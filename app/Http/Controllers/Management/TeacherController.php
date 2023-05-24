@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Http\Controllers\Management;
+
+use App\Http\Controllers\Controller;
+use App\Models\Currency;
+use App\Models\FamilyOwnerStatus;
+use App\Models\passwordsUpdate;
+use App\Models\Teacher;
+use App\Models\Trial;
+use Carbon\Carbon;
+use Carbon\CarbonTimeZone;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Validator;
+
+class TeacherController extends Controller
+{
+
+    private $resources = 'teachers';
+    private $resource = [
+        'route' => 'management.teachers',
+        'view' => "teachers",
+        'icon' => "book",
+        'title' => "TEACHERS",
+        'action' => "",
+        'header' => "Teachers"
+    ];
+
+    public function index()
+    {
+        $data['Active'] = Teacher::orderBy('id', 'DESC')->paginate(150);
+        $resource = $this->resource;
+        $titleOfTable =  "Active Teachers";
+
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
+    public function teacherScope($id)
+    {
+        if ($id == 'SoftDelete') {
+            $data['Active'] = Teacher::onlyTrashed()->orderBy('id')->paginate(50);
+            $titleOfTable = "Deleted Teachers";
+        } else {
+            $titleOfTable = $id . " Teachers";
+            $data['Active'] = Teacher::where('status', $id)->orderBy('id')->paginate(50);
+        }
+        $resource = $this->resource;
+
+        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
+    public function create()
+    {
+        $resource = $this->resource;
+        $resource['action'] = 'Create';
+        $countries = DB::table('countries')->select('id','name')->get();
+//        $date = Teacher::count();
+        $currency = Currency::orderBy('id')->get();
+
+        return view('management.views.'.$this->resources.'.create',compact( 'resource','currency','countries'));
+    }
+
+
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'user_name' => 'required',
+
+            'email' => 'required|email|unique:admins|unique:teachers',
+            'password' => 'min:6',
+            'phone' => 'required',
+
+            'status' => 'required',
+
+            'country' => 'required',
+            'city' => 'required',
+            'timezone' => 'required',
+
+            'currency' => 'required',
+            'hour_rate' => 'required',
+
+            'zoom_email' => 'required',
+            'zoom_password' => 'required',
+            'zoom_meeting_link' => 'required',
+        ]);
+
+
+        $inputs = $request->only(['first_name','last_name','user_name','email','timezone','password','phone','status','country','city','currency','hour_rate','zoom_email','zoom_password','zoom_meeting_link']);
+
+        $inputs['image'] = "https://ui-avatars.com/api/?name=".$request->first_name."+".$request->last_name."&background=random&rounded=true&bold=true&uppercase=true";
+
+        $newTz = new CarbonTimeZone($request->timezone);
+        $selectTz = $newTz->toOffsetName();
+
+        $inputs['timezone_diff'] = $selectTz;
+
+
+        $teacher = Teacher::create($inputs);
+
+        passwordsUpdate::updateOrCreate([
+            'user_id'     => $teacher->id,
+            'user_type'     => '2'
+            ],['password'          => $inputs['password']
+            ]);
+
+        session()->flash('success', "Create new teacher successfully");
+        return redirect()->route($this->resource['route'].'.index');
+    }
+
+
+    public function show($id)
+    {
+        $data = Teacher::findOrFail($id);
+        $resource = $this->resource;
+        $resource['action'] = 'Show';
+        $teacherTrials = Trial::where('teacher_id', $id)->get();
+        $tz = $data['timeZone'];
+        if(count($teacherTrials) > 0){
+            foreach ($teacherTrials as $trial){
+                $date = Carbon::createFromFormat('Y-m-d H:i:s', $trial['Date_Time'], 'UTC');
+                if(str_contains($tz,"+")){
+                    $trial['StudentTime'] = $date->addHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
+                }else{
+                    $trial['StudentTime'] = $date->subHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
+
+                }
+            }
+            $data['Trials'] = $teacherTrials;
+        }
+
+        return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        $resource = $this->resource;
+        $resource['action'] = 'Edit';
+        $item = Teacher::findOrFail($id);
+        $date = Teacher::count();
+        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource','date'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        $rules =  [
+            'f_name' => 'required',
+            'l_name' => 'required',
+            'user_name' => 'required',
+            'email' => 'required|email|unique:teachers,email,'.$id,
+            'password' => 'nullable|min:6',
+            'image' => 'nullable|mimes:jpeg,jpg,png,gif',
+            'age' => 'required',
+            'gender' => 'required',
+            'phone' => 'required',
+            'city' => 'required',
+            'country' => 'required',
+            'timeZone' => 'required',
+            'status' => 'required',
+            'zoom_email' => 'required',
+            'zoomPassword' => 'nullable',
+            'zoomMeetingLink' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+        if($validator->fails()) {
+            session()->flash('danger',$validator->errors()->all()[0]);
+            return back();
+        }
+
+        $item = Teacher::find($id);
+        $inputs = $request->except('image','status_date');
+
+        if($item->status != $inputs['status']){
+            $now = Carbon::now('UTC');
+            $inputs['status_date'] = $now;
+        }
+
+        if ($request->image)
+        {
+            if (strpos($item->image, '/uploads/') !== false) {
+                $image = str_replace( asset('').'storage/', '', $item->image);
+                Storage::disk('public')->delete($image);
+            }
+            $inputs['image'] =$this->uploadFile($request->image, 'users');
+        }
+        $item->update($inputs);
+
+        session()->flash('success', __('dashboard.updated'));
+        return redirect()->route($this->resource['route'].'.index');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $item = Teacher::findOrFail($id);
+        if (strpos($item->image, '/uploads/') !== false) {
+            $image = str_replace( asset('').'storage/', '', $item->image);
+            Storage::disk('public')->delete($image);
+        }
+        $item->delete();
+        session()->flash('success', __('dashboard.deleted'));
+        return redirect()->route($this->resource['route'].'.index');
+    }
+
+    public function search(Request $request)
+    {
+        $resource = $this->resource;
+        $data = Teacher::where('f_name', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('l_name', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('email', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('age', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('gender', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('phone', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('city', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('country', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('timezone', 'LIKE', '%'.$request->text.'%')
+            ->orWhere('status', 'LIKE', '%'.$request->text.'%')
+            ->paginate(10);
+        return view('management.views.' .$this->resources. '.index', compact('data', 'resource'));
+
+    }
+}

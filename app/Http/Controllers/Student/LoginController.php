@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Session;
+
+class LoginController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        if (Auth::guard('student')->check())
+        {
+            return redirect('student/home');
+        }
+
+        return view('Student.login');
+    }
+
+    public function login(Request $request)
+    {
+        if (Auth::guard('student')->attempt(['email'=>$request->email, 'password'=>$request->password])){
+            if(Auth::guard('student')->user()->status == 'active'){
+                return redirect('student/home');
+            }else{
+                Session::flash('danger', 'You are not allowed');
+                return redirect()->back();
+            }
+
+        }
+        session()->flash('danger',__('dashboard.login_fail'));
+        return back();
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::guard('student')->logout();
+
+        return redirect(route('student.login'));
+    }
+
+}

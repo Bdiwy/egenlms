@@ -1,0 +1,203 @@
+
+<div class="row">
+    <div class="col-12">
+        <div class="">
+            <h4 class="fw-bolder text-dark">Main information</h4>
+        </div>
+    </div>
+
+    <div class="col-md-6 ">
+        <div class="row">
+            <label class="fw-bolder col-12">Teacher name<b class="text-danger">*</b></label>
+            <div class="mb-10 fv-row col-6">
+                {!!Form::text('first_name', null, array( 'id' => 'first_name', 'placeholder'=>'First name',
+                'class'=>'form-control'. ($errors->has('first_name') ? ' is-invalid' : null)))!!}
+            </div>
+            <div class="mb-10 fv-row col-6">
+                {!!Form::text('last_name', null, array(
+                    'id' => 'l_name',
+                    'placeholder'=>'Last name',
+                    'class'=>'form-control'. ($errors->has('last_name') ? ' is-invalid' : null)
+                    ))
+                !!}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Email<b class="text-danger">*</b></label>
+                {!!Form::email('email', null, array('id' => 'email', 'placeholder'=>'Email',
+                'class'=>'form-control'. ($errors->has('email') ? ' is-invalid' : null)))!!}
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>
+                {!!Form::password('password', array('id' => 'password','placeholder'=>'Password', 'class'=>'form-control'. ($errors->has('password') ? ' is-invalid' : null)))!!}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <label class="fw-bolder ">Username to login<b class="text-danger">*</b></label>
+        {!!Form::text('user_name', null, array('id' => 'user_name', 'placeholder'=>'Username',
+        'class'=>'form-control'. ($errors->has('user_name') ? ' is-invalid' : null)))!!}
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Main Phone<b class="text-danger">*</b></label>
+                {!!Form::number('phone', null, array('id' => 'phone', 'placeholder'=>'Phone',
+                'class'=>'form-control'. ($errors->has('phone') ? ' is-invalid' : null)))!!}
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Alt-Phone </label><small> [optional]</small>
+                {!!Form::number('alt_phone', null, array('id' => 'altphone', 'placeholder'=>'Alternative Phone',
+                'class'=>'form-control'))!!}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <label class="fw-bolder mt-3">Teacher age</label><small> [optional]</small>
+        {!!Form::number('age', null, array('id' => 'age', 'placeholder'=>'Age','class'=>'form-control'))!!}
+    </div>
+
+    <div class="col-md-6">
+        <label class="fw-bolder mt-3">Teacher gender</label><small> [optional]</small>
+        <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender" data-control="select2"
+                data-hide-search="true" data-placeholder="Choose gender">
+            <option disabled selected>Choose gender</option>
+            <option @if(isset($item) && $item->gender=='male') selected @endif value="male">Male</option>
+            <option @if(isset($item) && $item->gender=='male') selected @endif value="female">Female</option>
+        </select>
+    </div>
+
+    <div class="col-12">
+        <label class="fw-bolder mt-3">Teacher Status<b class="text-danger">*</b></label>
+        <select name="status" id="status" class="form-select form-select-solid {{($errors->has('status') ? ' is-invalid' : null)}}" data-control="select2"
+                data-hide-search="true" data-placeholder="Choose status">
+            {{--            <option disabled selected>Select status</option>--}}
+
+                <option @if(isset($item) && $item->status == "Active")
+                            selected
+                        @endif
+                        value="Active"> Active
+                </option>
+            <option @if(isset($item) && $item->status == "Deactivated")
+                            selected
+                        @endif
+                        value="Deactivated"> Deactivated
+                </option>
+
+        </select>
+    </div>
+
+    <div class="col-12 my-2">
+        <hr class="">
+    </div>
+    <div class="col-12">
+        <div class="">
+            <h4 class="fw-bolder text-dark">Location information</h4>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-10 fv-row">
+            <label class="fw-bolder" for="country_select">Teacher Country<b class="text-danger">*</b></label>
+            <select name="country" id="country_select" class="form-select form-select-solid {{($errors->has('country') ? ' is-invalid' : null)}}" required data-token="{{csrf_token()}}" data-control="select2"
+                    data-hide-search="true" data-placeholder="Choose country">
+                <option disabled selected>Choose country</option>
+                @foreach($countries as $country)
+                    <option @if(isset($item) && $item->country == $country->id) selected @endif value="{{$country->id}}">{{$country->name}}</option>
+                @endforeach
+
+            </select>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-10 fv-row">
+            <label class="fw-bolder" for="city_select">Teacher city<b class="text-danger">*</b></label>
+            <select name="city" id="city_select" required class="form-select form-select-solid {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                <option disabled selected>Choose country first</option>
+                @if(isset($item))
+                    <option selected value="{{$item->city}}">{{App\Models\City::where('id',$item->city)->first()->name}}</option>
+                @endif
+            </select>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From UTC)</small>
+            <select name="timezone" id="timezone_select" data-token="{{csrf_token()}}" required class="{{($errors->has('timezone') ? ' is-invalid' : null)}} form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                <option disabled selected>Choose country first</option>
+                @if(isset($item))
+                    <option selected value="{{$item->timezone}}">{{$item->timezone}}</option>
+                @endif
+            </select>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Time difference</label><small> (From localtime)</small>
+            {!!Form::text('timezone_diff', null, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!}
+
+        </div>
+    </div>
+
+    <!-- Payment method -->
+    <div class="col-12 my-2">
+        <hr class="">
+    </div>
+    <div class="col-12">
+        <div class="">
+            <h4 class="fw-bolder text-dark">Salary information</h4>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Currency<b class="text-danger"></b></label>
+            <select name="currency" id="currancy_select" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                @foreach($currency as $cur)
+                    <option @if(isset($item) && $item->currency==$cur->code) selected @endif value='{{$cur->code}}'>{{$cur->name }} - {{$cur->symbol}} ({{$cur->symbol_native}})</option>\
+                @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Hour rate<b class="text-danger"></b></label>
+            {!!Form::number('hour_rate', null, array('id' => 'hour_rate', 'placeholder'=>'Hour Rate','class'=>'form-control'))!!}
+        </div>
+    </div>
+
+    <!-- Zoom information -->
+    <div class="col-12 my-2">
+        <hr class="">
+    </div>
+    <div class="col-12">
+        <div class="">
+            <h4 class="fw-bolder text-dark">Zoom information</h4>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Zoom email<b class="text-danger">*</b></label>
+            {!!Form::text('zoom_email', null, array('id' => 'zoom_email', 'placeholder'=>'zoom email','class'=>'form-control'))!!}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Zoom password<b class="text-danger">*</b></label>
+            {!!Form::text('zoom_password', null, array('id' => 'zoom_password', 'placeholder'=>'Zoom Password','class'=>'form-control'))!!}
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Zoom meeting link<b class="text-danger">*</b></label>
+            {!!Form::text('zoom_meeting_link', null, array('id' => 'zoom_meeting_link', 'placeholder'=>'Zoom Meeting link','class'=>'form-control'))!!}
+        </div>
+    </div>
+
+</div>
+
+
+
+
