@@ -1,0 +1,39 @@
+@php
+    $headers = [
+            $resource['action'] => '.index',
+        ];
+@endphp
+@extends('management.layouts.app')
+@section('title', __('dashboard.'.$resource['title']))
+
+@section('content')
+<div class="layout-px-spacing">
+    <div class="middle-content container-xxl p-0">
+    @include('management.components.header')
+        <div class="card mt-4">
+            <div class="card-body">
+                {{ Form::model($memberCourseDetails, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', $parent_id,$item->id,$memberCourseDetails->member_course_id,$memberCourseDetails->id], 'class' => 'students_form', 'files' => false)) }}
+                <div class="box-body">
+                    @include('management.views.' .$resource['view']. '.form')
+                </div>
+                <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+
+                {!!Form::close()!!}
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+    <script>
+        $(function () {
+            'use strict';
+
+            $('.students_form').on('submit',function (e) {
+                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
+            })
+
+        });
+    </script>
+@endsection

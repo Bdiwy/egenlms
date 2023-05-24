@@ -27,7 +27,7 @@
                             <th class="text-center">Language</th>
                             <th class="text-center">Active course</th>
                             <th class="text-center">Additional course</th>
-                            <th class="text-center">Settings</th>
+                            <th class="text-center">Settings (here)</th>
                         </tr>
                         <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                         </thead>
@@ -58,15 +58,30 @@
 
 
                                             <li>
-                                                <a href="{{ route($resource['route'].'.show',$item->id )}}" class="dropdown-item">
+                                                <a href="{{ route('management.members.show',[ $item->id  ])}}" class="dropdown-item">
                                                     Show Details
                                                 </a>
                                             </li>
+
+                                            <li>
+                                                <a href="{{ route('management.members.member_courses.create',[$item->parent->id, $item->id  ] )}}" class="dropdown-item">
+                                                    Add Courses
+                                                </a>
+                                            </li>
+
                                             <li>
                                                 <a href="{{ route($resource['route'].'.edit',[$item->parent->id,$item->id] )}}" class="dropdown-item">
                                                     Edit
                                                 </a>
                                             </li>
+
+                                            <li>
+                                                <a href="{{ route('management.members.suspend',[ $item->parent->id,$item->id]) }}"
+                                                    class="dropdown-item">
+                                                    Suspend Student 
+                                                </a>
+                                            </li>
+
                                             <li>
 
                                                 <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="" class="deletForm" method="POST">

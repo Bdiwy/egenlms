@@ -32,4 +32,15 @@ class Teacher extends Authenticatable
     }
 
 
+    public function member_courses()
+    {
+        return $this->hasMany(MemberCourse::class, 'teacher_id');
+    }
+
+    // public function member_courses()
+    // {
+    //     return $this->hasMany(MemberCourse::class, 'family_member_id');
+    // }
+
+
 }

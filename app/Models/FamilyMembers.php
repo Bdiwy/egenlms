@@ -17,7 +17,7 @@ class FamilyMembers extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Student::class, 'parent_id','id');
+        return $this->belongsTo(Student::class, 'parent_id');
     }
 
     public function language()
@@ -28,6 +28,11 @@ class FamilyMembers extends Model
     public function active_course()
     {
         return $this->belongsTo(Course::class, 'active_course_id');
+    }
+
+    public function courses()
+    {
+        return $this->hasMany(MemberCourse::class, 'family_member_id');
     }
 
     public function additional_course()

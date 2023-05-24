@@ -154,9 +154,10 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id',$id)->first();
         $resource = $this->resource;
+        $payment_mode = Payment_mode::select('code', 'name')->get(); 
         $resource['action'] = 'Show';
 //        $children = FamilyMembers::where('parent_id', $id)->get();
-        $data['UserInfo'] = $UserData;
+        $data = $UserData;
 //        $data['Children'] = $children;
        /* if(count($children) > 0){
             $childrenIds = $children->pluck('id');
@@ -178,7 +179,7 @@ class StudentController extends Controller
                 $data['Trials'] = $familyTrials;
             }
         }*/
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
+        return view('management.views.'.$this->resources.'.show',compact('data', 'resource', 'payment_mode'));
 
     }
 
@@ -214,10 +215,11 @@ class StudentController extends Controller
         $item = Student::find($id);
         $inputs = $request->all();
 
-        passwordsUpdate::updateOrCreate(
-            ['user_id'     => $id],
-            ['password'          => $inputs['password']]);
-
+        if ($request->has('password') && !empty($request->password)) {
+            passwordsUpdate::updateOrCreate(
+                ['user_id'     => $id],
+                ['password'          => $inputs['password']]);
+        }
         $item->update($inputs);
 
         session()->flash('success', "Updated successfully");
@@ -232,6 +234,7 @@ class StudentController extends Controller
             "gender"    => 'nullable|string',
             "hour_rate" => 'nullable|numeric',
             "total_hour"    => 'nullable|numeric',
+            "payment_method"    => 'nullable|numeric',
         ]);
 
         $item = Student::find($id);

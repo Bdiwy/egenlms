@@ -14,9 +14,9 @@ return new class extends Migration
     public function up()
     {
         Schema::create('passwords_updates', function (Blueprint $table) {
-            $table->increments('id');
-            $table->integer('user_id');
-            $table->integer('user_type')->default('1'); # 1-> families || 2-> teachers || 3-> admin
+            $table->bigIncrements('id');
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('user_type')->default('1'); # 1-> families || 2-> teachers || 3-> admin
             $table->string('password');
             $table->timestamps();
         });
