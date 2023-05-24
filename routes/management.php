@@ -17,9 +17,10 @@ Route::get('management/signin', 'Management\LoginController@index')->name('manag
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
 
 Route::get('test',function (){
-//    $martinDateFactory = new Factory(['timezone' => 'Europe/London']);
-//    $johnDateFactory = new Factory(['timezone' => 'Africa/Cairo']);
-//    $gameStart = Carbon::parse('2022-11-24 4:00:00', 'UTC');
+
+    //    $martinDateFactory = new Factory(['timezone' => 'Europe/London']);
+    //    $johnDateFactory = new Factory(['timezone' => 'Africa/Cairo']);
+    return $gameStart = Carbon::parse(now(), 'Africa/Cairo')->format('h:i');
 //    $toDisplay = $martinDateFactory->make($gameStart);
 //    $notificationForJohn = $johnDateFactory->make($gameStart);
 //    echo $toDisplay;
@@ -92,7 +93,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-
         Route::get('members/{id}/member_course_details/show/{member_course_details_id}', 'MemberCourseDetailsController@show')->name('members.member_course_details.show');
         Route::get('members/{id}/member_course_details/{member_course_id}', 'MemberCourseDetailsController@index')->name('members.member_course_details.index');
         Route::get('members/{id}/member_course_details/create', 'MemberCourseDetailsController@create')->name('members.member_course_details.create');
@@ -155,7 +155,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
     Route::resource('admins', 'AdminController');
 
+
     // add_teacher_courses
+
     Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
     Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
     Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');

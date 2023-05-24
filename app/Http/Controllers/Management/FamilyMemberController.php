@@ -436,7 +436,9 @@ class FamilyMemberController extends Controller
                                 ) {
                                     continue;
                                 } else {
+
                                     // return $memMemberCourse;
+
                                     $check['$MemberCourseStart'] = $MemberCourseStart;
                                     $check['$MemberCourseEnd'] = $MemberCourseEnd;
                                     $check['$StudentMemberCourseDateTimeStart'] = $StudentMemberCourseDateTimeStart;

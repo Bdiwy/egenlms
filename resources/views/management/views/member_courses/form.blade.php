@@ -151,6 +151,7 @@
             @endforeach
         </select>
 
+
             <label class="fw-bolder mt-3">
                 <span class="required">start Date (here)</span>
                 <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
@@ -173,6 +174,7 @@
                 </div>
             </div>
 
+
             @if(isset($resource['action']) && $resource['action']!='Edit')
             <input  class="form-check-input mt-3" type="checkbox" name="createInvoice"
                     value="1" id="flexCreateInvoice">
@@ -182,12 +184,15 @@
             @endif
 
 
+
             {{-- <x-flatpickr multiple /> --}}
             {{-- <x-flatpickr id="laravel-flatpickr" multiple /> --}}
 
 
 
+
         @if(isset($resource['action']) && $resource['action']=='Edit')
+
         @php
             $headers = [
                 $resource['header'] => '#'

@@ -17,13 +17,16 @@ use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+
 use App\Traits\CheckInvoice;
+
 use Illuminate\Support\Facades\Storage;
 
 class MemberCourseDetailsController extends Controller
 {
 
     use CheckInvoice;
+
 
     private $resources = 'member_course_details';
     private $resource = [
@@ -287,6 +290,7 @@ class MemberCourseDetailsController extends Controller
             // add invoice
             $this->createInvoice($parent->id ,$total_member_course_price, $student_id , $request['course_id'] , $member_course->id);
         }
+
         foreach($final_schedual as $item)
         {
             MemberCourseDetails ::create(

@@ -17,13 +17,17 @@ use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+
 use App\Traits\CheckInvoice;
+
 use Illuminate\Support\Facades\Storage;
 
 class MemberCourseController extends Controller
 {
 
     use CheckInvoice;
+
+
     private $resources = 'member_courses';
     private $resource = [
         'route' => 'management.members.member_courses',
@@ -49,7 +53,6 @@ class MemberCourseController extends Controller
         $resource = $this->resource;
         return view('management.views.'.$this->resource['view'] .'.index',compact('data', 'resource'));
     }
-
 
 
     public function indexFamilyMemberCourses()
@@ -135,7 +138,6 @@ class MemberCourseController extends Controller
     public function store(Request $request, $id ,$student_id)
     {
 
-
         $student = FamilyMembers::find($student_id);
         $request->validate([
             'start_date' => 'required|after:yesterday',
@@ -164,6 +166,7 @@ class MemberCourseController extends Controller
             $arry_of_dates[$index]['name'] =$date[1];
 
         }
+
         // return $request->schedule;
         foreach($arry_of_dates as $index1=>$arry_of_date){
             foreach($request->schedule as $index2 => $sched){
@@ -199,6 +202,7 @@ class MemberCourseController extends Controller
                                 }
 
 
+
                             }else{
                                     $final_schedual[$index1]['date']=$arry_of_date['date'];
                                     $final_schedual[$index1]['name']=$arry_of_date['name'];
@@ -208,16 +212,14 @@ class MemberCourseController extends Controller
                             }
 
 
-
-
-
-
                         }elseif($contains==false){
 
                         }
 
                     }else{
+
                     }
+
             }
         }
         if(count($final_schedual)<=0)
@@ -233,19 +235,20 @@ class MemberCourseController extends Controller
         $total_member_course_hours = ( $total_member_course_duration /60) ;
 
 
+
         // validation for total_member_course_hours
 
         $parent_member_courses = $parent->member_course()->where('status',1)->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach($parent_member_courses as $parent_member_course)
         {
-
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
         }
         $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
         if(($total_member_course_hours > $total_unused_hours_of_parent_member_courses))
         {
             // validation false
+
             session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
             return back()->withInput();
         }
@@ -254,10 +257,6 @@ class MemberCourseController extends Controller
         // return $hours = intdiv($total_member_course_duration, 60).':'. ($total_member_course_duration % 60);
 
         // return $final_schedual;
-
-
-
-
 
 
         $inputs = $request->only(['duration','teacher_id','course_id']);
@@ -295,8 +294,10 @@ class MemberCourseController extends Controller
                     // $teacherMemberCoursesEnd = Carbon::parse($tecMemberCourses['start_date'])->addMinutes($tecMemberCourses['duration']);
                       $teacherMemberCoursesEnd = Carbon::parse($teacherMemberCoursesStart)->addMinutes($tecMemberCourses['duration']);
 
+
                     $teacherMemberCourseDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $teacherMemberCoursesStart, 'UTC');
                      $teacherMemberCourseDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $teacherMemberCoursesEnd, 'UTC');
+
 
                     if (
                         (($teacherMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeStart->gte($MemberCourseStart)))
@@ -504,11 +505,10 @@ class MemberCourseController extends Controller
 
 
 
-
-
                     }elseif(!isset($member_course_schedule['value']) && !isset($request_schedule['value'])){
                         // return 'true 2';
                         // there is now value in two cases
+
                         if( $member_course_schedule['duration'] == $request_schedule['duration']){
 
                                 if( $member_course_schedule['time'] == $request_schedule['time']){
@@ -530,12 +530,14 @@ class MemberCourseController extends Controller
 
                 }
 
+
             }
         }
 
         // return 'here 1';
 
         // chech if there is changes
+
         if($member_course->total_hours != $request->suggested_total_hours){
             // true
             // return 'here 1';
@@ -598,7 +600,9 @@ class MemberCourseController extends Controller
             $arry_of_dates[$index]['name'] =$date[1];
 
 
+
         }
+
         $request_suggested_total_hours=$request->suggested_total_hours;
 
         $total_suggested_total_hours_after_edits = ($request_suggested_total_hours * 60) -$total_old_member_course_duration;
@@ -631,7 +635,9 @@ class MemberCourseController extends Controller
                                     $total_member_course_duration +=$sched['duration'];
                                 }else{
 
+
                                 }
+
 
                             }else{
                                     $final_schedual[$index1]['date']=$arry_of_date['date'];
@@ -646,7 +652,9 @@ class MemberCourseController extends Controller
                         }
 
                     }else{
+
                     }
+
             }
         }
 
@@ -658,7 +666,9 @@ class MemberCourseController extends Controller
         }
         // return $total_old_member_course_duration;
          $total_member_course_hours = ( ($total_member_course_duration+$total_old_member_course_duration) /60) ;
+
         // validation for total_member_course_hours
+
         $parent_member_courses = $parent->member_course()->where('status',1)->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach($parent_member_courses as $parent_member_course)
@@ -671,7 +681,9 @@ class MemberCourseController extends Controller
          $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
         if(($total_member_course_hours > $total_unused_hours_of_parent_member_courses))
         {
+
             // validation false
+
             // return 'here';
             session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
             return back()->withInput();
