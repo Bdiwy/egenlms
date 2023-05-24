@@ -49,6 +49,9 @@
                                     <tr>
                                         <th class="text-center" scope="col" width="5%"> # </th>
                                         <th class="text-center" scope="col">name</th>
+                                        {{-- <th class="text-center" scope="col">total_hours</th>
+                                        <th class="text-center" scope="col">price</th> --}}
+                                        
                                         <th class="text-center" scope="col">settings</th>
                                     </tr>
                                     <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
@@ -58,7 +61,9 @@
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td class="text-center">{{ $item->name }}</td>
-
+                                            {{-- <td class="text-center">{{ $item->total_hours }}</td>
+                                            <td class="text-center">{{ $item->price }}</td> --}}
+                                            
                                             <td class="text-center" colspan="2">
                                                 <div class="btn-group">
                                                     <button type="button"

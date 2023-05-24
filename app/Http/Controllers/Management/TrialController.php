@@ -30,8 +30,12 @@ class TrialController extends Controller
         $parent_id = $id;
         $resource['action'] = 'Create';
         $resource = $this->resource;
-        $familyMembers = FamilyMembers::where('parent_id', $parent_id)->pluck('user_name', 'id');
-        $teachers = Teacher::pluck("user_name", 'id');
+        $familyMembers = FamilyMembers::where('parent_id', $parent_id)->select('name', 'id','parent_id')->get();
+        // foreach($familyMembers as $familyMember)
+        // {
+        //    return  $familyMember->parent;
+        // }
+        $teachers = Teacher::select("first_name",'last_name', 'id')->get();
         return view('management.views.' . $this->resources . '.create', compact('resource', 'teachers', 'familyMembers', 'parent_id'));
     }
 
@@ -40,15 +44,20 @@ class TrialController extends Controller
         $admin = Auth::guard('admin')->user();
         $tz = $admin['timeZone'];
         $rules =  [
-            'Name' => 'required',
-            'Subject' => 'required',
-            'Description' => 'required',
+            // 'Name' => 'required',
+            // 'Subject' => 'required',
+            // 'time' => 'required',
             'Date_Time' => 'required',
             'duration' => 'required',
             'student_id' => 'required',
             'teacher_id' => 'required',
         ];
         $request['Date_Time'] = str_replace('T', ' ', $request['Date_Time']);
+        $date =  date("Y-m-d", strtotime($request['Date_Time']));
+        $time =  date("H:i", strtotime($request['Date_Time']));
+
+       
+
         $End_Date = Carbon::parse($request['Date_Time'])->addMinutes($request['duration']);
 
         $validator = Validator::make($request->all(), $rules);
@@ -58,8 +67,9 @@ class TrialController extends Controller
         }
 
 
-        $TrialStartUTC = $this->convertTimeToUTCzone($request['Date_Time'], $tz);
-        $TrialEndUTC = $this->convertTimeToUTCzone($End_Date, $tz);
+         $TrialStartUTC = $this->convertTimeToUTCzone($request['Date_Time'], 'UTC');
+          $TrialEndUTC = $this->convertTimeToUTCzone($End_Date,  'UTC');
+         
         //
 
         $TrialStart = Carbon::createFromFormat('Y-m-d H:i', $TrialStartUTC, 'UTC');
@@ -67,14 +77,19 @@ class TrialController extends Controller
 
         //        $TrialEnd->addHour();
         // check teacher doesn't have any active trial same time
-        $teacherTrialsTimes = Trial::where('teacher_id', $request['teacher_id'])
-            ->where('Status', 'Active')
-            ->select('Date_Time', 'duration')
+         $teacherTrialsTimes = Trial::where('teacher_id', $request['teacher_id'])
+            ->where('status', 1)
+            ->select('date','time', 'duration')
             ->get();
 
         foreach ($teacherTrialsTimes as $tecTrials) {
-            $teacherTrialsStart = $tecTrials['Date_Time'];
-            $teacherTrialsEnd = Carbon::parse($tecTrials['Date_Time'])->addMinutes($tecTrials['duration']);
+            // $teacherTrialsStart = $tecTrials['Date_Time'];
+             $teacherTrialsStart = date('Y-m-d H:i:s', strtotime("$tecTrials->date $tecTrials->time"));
+              $teacherTrialsStart = $this->convertTimeToUTCzone($teacherTrialsStart, 'UTC');
+              $teacherTrialsStart = Carbon::createFromFormat('Y-m-d H:i', $teacherTrialsStart, 'UTC');
+            // $teacherTrialsEnd = Carbon::parse($tecTrials['Date_Time'])->addMinutes($tecTrials['duration']);
+              $teacherTrialsEnd = Carbon::parse($teacherTrialsStart)->addMinutes($tecTrials['duration']);
+
             $teacherTrialDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $teacherTrialsStart, 'UTC');
             $teacherTrialDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $teacherTrialsEnd, 'UTC');
             if (
@@ -93,17 +108,21 @@ class TrialController extends Controller
 
                 //                dd($check);
                 session()->flash('danger', 'Teacher has another trial in this time');
-                return redirect()->route('management.students.show', $id);
+                return redirect()->route('management.members.show', $id);
             }
         }
 
         $memberTrials = Trial::where('student_id', $request['student_id'])
-            ->where('Status', 'Active')
-            ->select('Date_Time', 'duration')
+            ->where('status', 1)
+            ->select('date','time', 'duration')
             ->get();
         foreach ($memberTrials as $memTrial) {
-            $studentTrialsStart = $memTrial['Date_Time'];
-            $studentTrialsEnd = Carbon::parse($memTrial['Date_Time'])->addMinutes($memTrial['duration']);
+            // $studentTrialsStart = $memTrial['Date_Time'];
+            $studentTrialsStart = date('Y-m-d H:i:s', strtotime("$memTrial->date $memTrial->time"));
+            $studentTrialsStart = $this->convertTimeToUTCzone($studentTrialsStart, 'UTC');
+              $studentTrialsStart = Carbon::createFromFormat('Y-m-d H:i', $studentTrialsStart, 'UTC');
+            $studentTrialsEnd = Carbon::parse($studentTrialsStart)->addMinutes($memTrial['duration']);
+
             $StudentTrialDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $studentTrialsStart, 'UTC');
             $StudentTrialDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $studentTrialsEnd, 'UTC');
             if (
@@ -122,19 +141,19 @@ class TrialController extends Controller
 
                 //                dd($check);
                 session()->flash('danger', 'family member has another trial in this time');
-                return redirect()->route('management.students.show', $id);
+                return redirect()->route('management.members.show', $id);
             }
         }
 
 
         $inputs = $request->except('Date_Time');
-        $inputs['Date_Time'] = $TrialStart;
-        $inputs['Status'] = "Active";
-
+        $inputs['date'] = $date;
+        $inputs['time'] = $time;
+        $inputs['status'] = 1;
         Trial::create($inputs);
 
         session()->flash('success', __('dashboard.created'));
-        return redirect()->route('management.students.show', $id);
+        return redirect()->route('management.members.show', $id);
     }
 
     /**
@@ -201,11 +220,11 @@ class TrialController extends Controller
         $admin = Auth::guard('admin')->user();
         $tz = $admin['timeZone'];
         $rules =  [
-            'Name' => 'required',
-            'Subject' => 'required',
-            'Description' => 'required',
-            'Date_Time' => 'nullable',
-            'duration' => 'nullable',
+            // 'Name' => 'required',
+            // 'Subject' => 'required',
+            // 'time' => 'required',
+            'Date_Time' => 'required',
+            'duration' => 'required',
             'student_id' => 'required',
             'teacher_id' => 'required',
         ];
@@ -214,26 +233,40 @@ class TrialController extends Controller
         $request['Date_Time'] = str_replace('T', ' ', $request['Date_Time']);
         $request['End_Date'] = Carbon::parse($request['Date_Time'])->addMinutes($request['duration']);
 
+        // $request['Date_Time'] = str_replace('T', ' ', $request['Date_Time']);
+        $date =  date("Y-m-d", strtotime($request['Date_Time']));
+        $time =  date("H:i", strtotime($request['Date_Time']));
+
+       
+
+        $End_Date = Carbon::parse($request['Date_Time'])->addMinutes($request['duration']);
+
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             session()->flash('danger', $validator->errors()->all()[0]);
             return back();
         }
-
-        $TrialStartUTC = $this->convertTimeToUTCzone($request['Date_Time'], $tz);
-        $TrialEndUTC = $this->convertTimeToUTCzone($request['End_Date'], $tz);
+        $TrialStartUTC = $this->convertTimeToUTCzone($request['Date_Time'], 'UTC');
+        $TrialEndUTC = $this->convertTimeToUTCzone($End_Date,  'UTC');
+        // $TrialStartUTC = $this->convertTimeToUTCzone($request['Date_Time'], $tz);
+        // $TrialEndUTC = $this->convertTimeToUTCzone($request['End_Date'], $tz);
 
         $TrialStart = Carbon::createFromFormat('Y-m-d H:i', $TrialStartUTC, 'UTC');
         $TrialEnd = Carbon::createFromFormat('Y-m-d H:i', $TrialEndUTC, 'UTC');
 
         $teacherTrialsTimes = Trial::where('teacher_id', $request['teacher_id'])
-            ->where('Status', 'Active')->where('id', '!=', $id)
-            ->select('Date_Time', 'duration')
+            ->where('status', 1)
+            ->select('date','time', 'duration')
             ->get();
 
         foreach ($teacherTrialsTimes as $tecTrials) {
-            $teacherTrialsStart = $tecTrials['Date_Time'];
-            $teacherTrialsEnd = Carbon::parse($tecTrials['Date_Time'])->addMinutes($tecTrials['duration']);
+            // $teacherTrialsStart = $tecTrials['Date_Time'];
+             $teacherTrialsStart = date('Y-m-d H:i:s', strtotime("$tecTrials->date $tecTrials->time"));
+              $teacherTrialsStart = $this->convertTimeToUTCzone($teacherTrialsStart, 'UTC');
+              $teacherTrialsStart = Carbon::createFromFormat('Y-m-d H:i', $teacherTrialsStart, 'UTC');
+            // $teacherTrialsEnd = Carbon::parse($tecTrials['Date_Time'])->addMinutes($tecTrials['duration']);
+              $teacherTrialsEnd = Carbon::parse($teacherTrialsStart)->addMinutes($tecTrials['duration']);
+
             $teacherTrialDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $teacherTrialsStart, 'UTC');
             $teacherTrialDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $teacherTrialsEnd, 'UTC');
             if (
@@ -252,17 +285,21 @@ class TrialController extends Controller
 
                 //                dd($check);
                 session()->flash('danger', 'Teacher has another trial in this time');
-                return redirect()->route('management.students.show', $user);
+                return redirect()->route('management.members.show', $id);
             }
         }
 
         $memberTrials = Trial::where('student_id', $request['student_id'])
-            ->where('Status', 'Active')->where('id', '!=', $id)
-            ->select('Date_Time', 'duration')
+            ->where('status', 1)
+            ->select('date','time', 'duration')
             ->get();
         foreach ($memberTrials as $memTrial) {
-            $studentTrialsStart = $memTrial['Date_Time'];
-            $studentTrialsEnd = Carbon::parse($memTrial['Date_Time'])->addMinutes($memTrial['duration']);
+            // $studentTrialsStart = $memTrial['Date_Time'];
+            $studentTrialsStart = date('Y-m-d H:i:s', strtotime("$memTrial->date $memTrial->time"));
+            $studentTrialsStart = $this->convertTimeToUTCzone($studentTrialsStart, 'UTC');
+              $studentTrialsStart = Carbon::createFromFormat('Y-m-d H:i', $studentTrialsStart, 'UTC');
+            $studentTrialsEnd = Carbon::parse($studentTrialsStart)->addMinutes($memTrial['duration']);
+
             $StudentTrialDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $studentTrialsStart, 'UTC');
             $StudentTrialDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $studentTrialsEnd, 'UTC');
             if (
@@ -281,17 +318,20 @@ class TrialController extends Controller
 
                 //                dd($check);
                 session()->flash('danger', 'family member has another trial in this time');
-                return redirect()->route('management.students.show', $user);
+                return redirect()->route('management.members.show', $id);
             }
         }
 
-        $inputs = $request->except('Date_Time', 'End_Date');
-        $inputs['Date_Time'] = $TrialStart;
-        $inputs['Status'] = "Active";
+
+        $inputs = $request->except('Date_Time');
+        $inputs['date'] = $date;
+        $inputs['time'] = $time;
+        $inputs['status'] = 1;
+        // Trial::create($inputs);
         $item->update($inputs);
 
         session()->flash('success', __('dashboard.updated'));
-        return redirect()->route('management.students.show', $user);
+        return redirect()->route('management.members.show', $user);
     }
 
     public function showAllTrials()

@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
-use App\Models\Course;
-use App\Models\FamilyMembers;
-use App\Models\Language;
-use App\Models\Student;
-use App\Models\Teacher;
-use App\Models\Trial;
-use Illuminate\Http\Request;
 use Validator;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+use App\Models\Trial;
+use App\Models\Course;
+use App\Models\Student;
+use App\Models\MemberCourse;
+use App\Models\MemberCourseDetails;
+use App\Models\Teacher;
+use App\Models\Language;
+use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
 
 class FamilyMemberController extends Controller
@@ -82,10 +86,105 @@ class FamilyMemberController extends Controller
                 'accounting_statement' => 'required|numeric', # 1-> paid ** 2-> paid if contaunio ** 3-> free
             ]);
 
-            $inputTrial = $request->only('date','time','teacher_id','duration','accounting_statement');
-            $inputTrial['student_id'] = $memebrs->id;
-            $inputTrial['status'] = '1';
-            Trial::create($inputTrial);
+            // new code with validation
+
+        // $request['Date_Time'] = str_replace('T', ' ', $request['Date_Time']);
+        $date =  date("Y-m-d", strtotime($request['date']));
+        $time =  date("H:i", strtotime($request['time']));
+        $request['Date_Time'] = date('Y-m-d H:i:s', strtotime("$date $time"));
+
+
+
+
+        $End_Date = Carbon::parse($request['Date_Time'])->addMinutes($request['duration']);
+
+
+
+         $TrialStartUTC = $this->convertTimeToUTCzone($request['Date_Time'], 'UTC');
+          $TrialEndUTC = $this->convertTimeToUTCzone($End_Date,  'UTC');
+
+        //
+
+        $TrialStart = Carbon::createFromFormat('Y-m-d H:i', $TrialStartUTC, 'UTC');
+        $TrialEnd = Carbon::createFromFormat('Y-m-d H:i', $TrialEndUTC, 'UTC');
+
+        //        $TrialEnd->addHour();
+        // check teacher doesn't have any active trial same time
+         $teacherTrialsTimes = Trial::where('teacher_id', $request['teacher_id'])
+            ->where('status', 1)
+            ->select('date','time', 'duration')
+            ->get();
+
+        foreach ($teacherTrialsTimes as $tecTrials) {
+            // $teacherTrialsStart = $tecTrials['Date_Time'];
+             $teacherTrialsStart = date('Y-m-d H:i:s', strtotime("$tecTrials->date $tecTrials->time"));
+              $teacherTrialsStart = $this->convertTimeToUTCzone($teacherTrialsStart, 'UTC');
+              $teacherTrialsStart = Carbon::createFromFormat('Y-m-d H:i', $teacherTrialsStart, 'UTC');
+            // $teacherTrialsEnd = Carbon::parse($tecTrials['Date_Time'])->addMinutes($tecTrials['duration']);
+              $teacherTrialsEnd = Carbon::parse($teacherTrialsStart)->addMinutes($tecTrials['duration']);
+
+            $teacherTrialDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $teacherTrialsStart, 'UTC');
+            $teacherTrialDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $teacherTrialsEnd, 'UTC');
+            if (
+                (($teacherTrialDateTimeStart->gte($TrialEnd)) && ($teacherTrialDateTimeStart->gte($TrialStart)))
+                ||
+                (($teacherTrialDateTimeEnd->lte($TrialEnd)) && ($teacherTrialDateTimeEnd->lte($TrialStart)))
+            ) {
+                continue;
+            } else {
+                $check['$TrialStart'] = $TrialStart;
+                $check['$TrialEnd'] = $TrialEnd;
+                $check['$teacherTrialDateTimeStart'] = $teacherTrialDateTimeStart;
+                $check['$teacherTrialDateTimeEnd'] = $teacherTrialDateTimeEnd;
+                $check['1st'] = (($teacherTrialDateTimeStart->gte($TrialEnd)) && ($teacherTrialDateTimeStart->gte($TrialStart)));
+                $check['2nd'] = (($teacherTrialDateTimeEnd->lte($TrialEnd)) && ($teacherTrialDateTimeEnd->lte($TrialStart)));
+
+                //                dd($check);
+                session()->flash('danger', 'Teacher has another trial in this time');
+                return redirect()->route('management.members.show', $id);
+            }
+        }
+
+        $memberTrials = Trial::where('student_id', $request['student_id'])
+            ->where('status', 1)
+            ->select('date','time', 'duration')
+            ->get();
+        foreach ($memberTrials as $memTrial) {
+            // $studentTrialsStart = $memTrial['Date_Time'];
+            $studentTrialsStart = date('Y-m-d H:i:s', strtotime("$memTrial->date $memTrial->time"));
+            $studentTrialsStart = $this->convertTimeToUTCzone($studentTrialsStart, 'UTC');
+              $studentTrialsStart = Carbon::createFromFormat('Y-m-d H:i', $studentTrialsStart, 'UTC');
+            $studentTrialsEnd = Carbon::parse($studentTrialsStart)->addMinutes($memTrial['duration']);
+
+            $StudentTrialDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $studentTrialsStart, 'UTC');
+            $StudentTrialDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $studentTrialsEnd, 'UTC');
+            if (
+                (($StudentTrialDateTimeStart->gte($TrialEnd)) && ($StudentTrialDateTimeStart->gte($TrialStart)))
+                ||
+                (($StudentTrialDateTimeEnd->lte($TrialEnd)) && ($StudentTrialDateTimeEnd->lte($TrialStart)))
+            ) {
+                continue;
+            } else {
+                $check['$TrialStart'] = $TrialStart;
+                $check['$TrialEnd'] = $TrialEnd;
+                $check['$StudentTrialDateTimeStart'] = $StudentTrialDateTimeStart;
+                $check['$StudentTrialDateTimeEnd'] = $StudentTrialDateTimeEnd;
+                $check['1st'] = (($StudentTrialDateTimeStart->gte($TrialEnd)) && ($StudentTrialDateTimeStart->gte($TrialStart)));
+                $check['2nd'] = (($StudentTrialDateTimeEnd->lte($TrialEnd)) && ($StudentTrialDateTimeEnd->lte($TrialStart)));
+
+                //                dd($check);
+                session()->flash('danger', 'family member has another trial in this time');
+                return redirect()->route('management.members.show', $id);
+            }
+        }
+
+
+        $inputs = $request->except('Date_Time');
+        $inputs['date'] = $date;
+        $inputs['time'] = $time;
+        $inputs['status'] = 1;
+        Trial::create($inputs);
+
 
         }
 
@@ -93,13 +192,347 @@ class FamilyMemberController extends Controller
         return redirect()->route('management.families.show',$id);
     }
 
+    // suspend
+    public function suspend($user_id ,$student_id){
+        $parent_id= $user_id;
+        $UserInfo = FamilyMembers::findOrFail($student_id);
+        $data['UserInfo'] = $UserInfo;
+        // $data['UserCourses'] = $UserInfo->courses()->where('status',1)->get();
+        $resource = $this->resource;
+        $resource['action'] = 'Suspend';
+        return view('management.views.'.$this->resources.'.suspend',compact('data', 'resource' ,'parent_id'));
+    }
+
+    // applySuspend
+    public function applySuspend(Request $request,$user_id ,$student_id){
+        // return $request->all();
+        $student = FamilyMembers::find($student_id);
+        if(count($student->courses)!=0){
+
+            foreach($student->courses as $student_course){
+                $array_of_days = [];
+                // return $student_course->member_course_details;
+
+
+                // start here
+
+
+                    $member_course = MemberCourse::find($student_course->id);
+                    $parent = Student::find($student_course->parent_id);
+                    $parent_total_hours = $parent->total_hour;
+                    $parent_hour_rate = $parent->hour_rate;
+                    $returnDate = Carbon::createFromFormat('Y-m-d', $request['return_date']);
+                    $dateRange = CarbonPeriod::create($returnDate->format('Y-m-d'), $returnDate->addMonth(1)->format('Y-m-d'));
+                    $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+                    $arry_of_dates=[];
+                    $new_array=[];
+                    $final_schedual=[];
+                    $total_member_course_duration = 0;
+                    $total_old_member_course_duration = 0;
+                    $total_member_course_price = 0;
+                    // $schedule=$student_course->schedule;
+                    $schedule = json_decode($student_course->schedule, true);
+                    $today = Carbon::now()->format('Y-m-d');
+                    foreach($member_course->member_course_details as $index0=>$member_course_detail){
+                        $member_course_detail_date = Carbon::createFromFormat('Y-m-d', $member_course_detail->date)->format('Y-m-d');
+                        $member_course_detail_date = Carbon::parse($member_course_detail_date);
+                        if($member_course_detail_date->lessThanOrEqualTo($today)){
+                            // $total_member_course_duration +=$member_course_detail->duration;
+                            $total_old_member_course_duration +=$member_course_detail->duration;
+                        }else{
+                            // if(count($schedule)>0){
+                            //     foreach($schedule as $schedule_item){
+                            //         $contains = str_contains( $schedule_item['value'] ,$member_course_detail->day);
+                            //         if($contains==true){
+                            //             return $member_course_detail->day;
+                            //         }elseif($contains==false){
+                            //             $schedule[$index0]['value'] = $member_course_detail->day;
+                            //             // $schedule[$index0]['date'] = $member_course_detail->date;
+                            //             $schedule[$index0]['duration'] = $member_course_detail->duration;
+                            //             $schedule[$index0]['time'] = $member_course_detail->time;
+                            //         }
+                            //     }
+                            // }else{
+                            //     // return 'here';
+                            //     $schedule[$index0]['value'] = $member_course_detail->day;
+                            //     // $schedule[$index0]['date'] = $member_course_detail->date;
+                            //     $schedule[$index0]['duration'] = $member_course_detail->duration;
+                            //     $schedule[$index0]['time'] = $member_course_detail->time;
+                            // }
+
+                        }
+
+                    }
+                    // return $schedule;
+                    $request->schedule = $schedule;
+                    $request->suggested_total_hours = $member_course->total_hours;
+                    // return $total_member_course_duration;
+                    // return $total_old_member_course_duration;
+                    foreach($dates as $index=> $date){
+                        $first_section = explode(',', $date);
+                        $date = explode(' ', $first_section[0]);
+                        $arry_of_dates[$index]['date'] =$date[0];
+                        $arry_of_dates[$index]['name'] =$date[1];
+
+
+                    }
+
+                    // return $request->schedule ;
+                    // return $arry_of_dates ;
+
+                     $request_suggested_total_hours=$request->suggested_total_hours;
+                    // return $total_member_course_duration;
+                       $total_suggested_total_hours_after_edits = ($request_suggested_total_hours * 60) -$total_old_member_course_duration;
+                //    return $total_suggested_total_hours_after_edits;
+                    // return $dates ;
+                    foreach($arry_of_dates as $index1=>$arry_of_date){
+                        foreach($request->schedule as $index2 => $sched){
+                                if(isset($sched['value']))
+                                {
+                                    if(!$sched['time'])
+                                    {
+                                        return back()->withErrors('somting went wrong some times field on schedual is missing')->withInput();
+                                    }
+                                    if(!$sched['duration'])
+                                    {
+                                        return back()->withErrors('somting went wrong some duration field on schedual is missing')->withInput();
+                                    }
+                                    $contains = str_contains( $sched['value'] ,$arry_of_date['name']);
+                                    if($contains==true)
+                                    {
+                                        // return 'true';
+                                        if($request->suggested_total_hours!=null){
+                                        // return 'true';
+
+                                            // $request_suggested_total_hours=$request->suggested_total_hours;
+                                            // $total_suggested_total_hours_after_edits = ($request_suggested_total_hours * 60) -$total_member_course_duration;
+                                        //   return  $total_member_course_duration;
+                                            // if(($request->suggested_total_hours * 60) >$total_member_course_duration){
+                                            if($total_suggested_total_hours_after_edits >$total_member_course_duration){
+                                        // return 'true';
+                                                // return $total_suggested_total_hours_after_edits;
+                                                // $new_array[]=$arry_of_date['date'];
+                                                $final_schedual[$index1]['date']=$arry_of_date['date'];
+                                                $final_schedual[$index1]['name']=$arry_of_date['name'];
+                                                $final_schedual[$index1]['time']=$sched['time'];
+                                                $final_schedual[$index1]['duration']=$sched['duration'];
+                                                $total_member_course_duration +=$sched['duration'];
+                                            }else{
+                                                // return $index2;
+                                                // return $total_member_course_duration;
+                                            }
+
+                                        }else{
+                                                // $final_schedual[$index1]['date']=$arry_of_date['date'];
+                                                // $final_schedual[$index1]['name']=$arry_of_date['name'];
+                                                // $final_schedual[$index1]['time']=$sched['time'];
+                                                // $final_schedual[$index1]['duration']=$sched['duration'];
+                                                // $total_member_course_duration +=$sched['duration'];
+                                        }
+
+                                    }elseif($contains==false){
+
+                                    }
+
+                                }else{
+
+                                    // return 'false';
+
+                                }
+                        }
+                    }
+                    // return $new_array;
+                    // return  $total_member_course_duration;
+                    $final_schedual;
+                    if(count($final_schedual)<=0)
+                    {
+                        return back()->withErrors('somting went wrong you must select at least one day from Schedule ')->withInput();
+                    }
+                    // return $total_old_member_course_duration;
+                    $total_member_course_hours = ( ($total_member_course_duration+$total_old_member_course_duration) /60) ;
+                    // validation for total_member_course_hours
+                    $parent_member_courses = $parent->member_course()->where('status',1)->get();
+                    $total_used_hours_of_parent_member_courses = 0;
+                    foreach($parent_member_courses as $parent_member_course)
+                    {
+                        if($parent_member_course->id != $member_course->id){
+                        $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
+                        }
+                    }
+                    //  $total_used_hours_of_parent_member_courses;
+                    $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
+                    //  $total_unused_hours_of_parent_member_courses;
+
+                    if(($total_member_course_hours > $total_unused_hours_of_parent_member_courses))
+                    {
+                        // validation false
+                        // return 'here';
+                        session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
+                        return back()->withInput();
+                    }
+
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours ;
+                    $inputs = $request->only(['duration','teacher_id','course_id']);
+                    foreach($final_schedual as $schedual_item){
+                        $schedual_item;
+                    $schedual_item['date'] = str_replace('T', ' ', $schedual_item['date']);
+                    $date =  date("Y-m-d", strtotime($schedual_item['date']));
+                    $time =  date("H:i", strtotime($schedual_item['time']));
+                    $date_time= date('Y-m-d H:i:s', strtotime("$date $time"));
+                    $End_Date = Carbon::parse($date_time, 'UTC')->addMinutes($schedual_item['duration']);
+                    $MemberCourseStartUTC = date('Y-m-d H:i:s', strtotime("$date $time"));
+                    $MemberCourseStartUTC = $this->convertTimeToUTCzone($MemberCourseStartUTC, 'UTC');
+                    $MemberCourseEndUTC = $this->convertTimeToUTCzone($End_Date,  'UTC');
+                    $MemberCourseStart = Carbon::createFromFormat('Y-m-d H:i', $MemberCourseStartUTC, 'UTC');
+                    $MemberCourseEnd = Carbon::createFromFormat('Y-m-d H:i', $MemberCourseEndUTC, 'UTC');
+                    // check teacher doesn't have any active trial same time
+                    $teacherMemberCourses = MemberCourse::where('teacher_id', $request['teacher_id'])
+                        ->where('family_member_id','!=',$student_id)
+                        ->where('status', 1)
+                        ->get();
+                        foreach ($teacherMemberCourses as $teacherMemberCourse) {
+                            foreach ($teacherMemberCourse->member_course_details as $tecMemberCourses) {
+                                $teacherMemberCoursesStart = date('Y-m-d H:i:s', strtotime("$tecMemberCourses->date $tecMemberCourses->time"));
+                                $teacherMemberCoursesStart = $this->convertTimeToUTCzone($teacherMemberCoursesStart, 'UTC');
+                                $teacherMemberCoursesStart = Carbon::createFromFormat('Y-m-d H:i', $teacherMemberCoursesStart, 'UTC');
+                                $teacherMemberCoursesEnd = Carbon::parse($teacherMemberCoursesStart)->addMinutes($tecMemberCourses['duration']);
+                                $teacherMemberCourseDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $teacherMemberCoursesStart, 'UTC');
+                                $teacherMemberCourseDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $teacherMemberCoursesEnd, 'UTC');
+                                if (
+                                    (($teacherMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeStart->gte($MemberCourseStart)))
+                                    ||
+                                    (($teacherMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeEnd->lte($MemberCourseStart)))
+                                ) {
+                                    continue;
+                                } else {
+                                    $check['$MemberCourseStart'] = $MemberCourseStart;
+                                    $check['$MemberCourseEnd'] = $MemberCourseEnd;
+                                    $check['$teacherMemberCourseDateTimeStart'] = $teacherMemberCourseDateTimeStart;
+                                    $check['$teacherMemberCourseDateTimeEnd'] = $teacherMemberCourseDateTimeEnd;
+                                    $check['1st'] = (($teacherMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeStart->gte($MemberCourseStart)));
+                                    $check['2nd'] = (($teacherMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeEnd->lte($MemberCourseStart)));
+                                    session()->flash('danger', 'Teacher has another session in this time');
+                                    return back()->withInput();
+                                }
+                            }
+                        }
+
+                    $memberMemberCourses = MemberCourse::where('family_member_id', $student_id)
+                        ->where('course_id','!=',$request['course_id'])
+                        ->where('status', 1)
+                        ->get();
+                        foreach ($memberMemberCourses as $memberMemberCourse) {
+                            foreach ($memberMemberCourse->member_course_details as $memMemberCourse) {
+                                $studentMemberCoursesStart = date('Y-m-d H:i:s', strtotime("$memMemberCourse->date $memMemberCourse->time"));
+                                $studentMemberCoursesStart = $this->convertTimeToUTCzone($studentMemberCoursesStart, 'UTC');
+                                $studentMemberCoursesStart = Carbon::createFromFormat('Y-m-d H:i', $studentMemberCoursesStart, 'UTC');
+                                $studentMemberCoursesEnd = Carbon::parse($studentMemberCoursesStart)->addMinutes($memMemberCourse['duration']);
+                                $StudentMemberCourseDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $studentMemberCoursesStart, 'UTC');
+                                $StudentMemberCourseDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $studentMemberCoursesEnd, 'UTC');
+                                if (
+                                    (($StudentMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeStart->gte($MemberCourseStart)))
+                                    ||
+                                    (($StudentMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeEnd->lte($MemberCourseStart)))
+                                ) {
+                                    continue;
+                                } else {
+                                    return $memMemberCourse;
+                                    $check['$MemberCourseStart'] = $MemberCourseStart;
+                                    $check['$MemberCourseEnd'] = $MemberCourseEnd;
+                                    $check['$StudentMemberCourseDateTimeStart'] = $StudentMemberCourseDateTimeStart;
+                                    $check['$StudentMemberCourseDateTimeEnd'] = $StudentMemberCourseDateTimeEnd;
+                                    $check['1st'] = (($StudentMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeStart->gte($MemberCourseStart)));
+                                    $check['2nd'] = (($StudentMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeEnd->lte($MemberCourseStart)));
+                                    session()->flash('danger', 'family member has another session in this time');
+                                    return back()->withInput();
+
+                                }
+                            }
+                        }
+
+                    }
+                    // $inputs['total_hours'] = $total_member_course_hours;
+                    // $inputs['price'] = $total_member_course_price;
+                    // $inputs['start_date'] = $request['start_date'];
+                    // $inputs['family_member_id'] = $student_id;
+                    // $inputs['teacher_id'] = $request['teacher_id'];
+                    // $inputs['course_id'] = $request['course_id'];
+                    // $inputs['parent_id'] = $parent->id;
+                    // $inputs['status'] = 1;
+
+                    // $member_course->update($inputs);
+                    // $member_course = MemberCourse::create($inputs);
+
+                    // $member_course->schedule = $request['schedule'];
+                    // $member_course->save();
+
+
+                    $today = Carbon::now()->format('Y-m-d');
+                    foreach($member_course->member_course_details as $member_course_detail){
+                        $member_course_detail_date = Carbon::createFromFormat('Y-m-d', $member_course_detail->date)->format('Y-m-d');
+                        $member_course_detail_date = Carbon::parse($member_course_detail_date);
+                        if($member_course_detail_date->lessThanOrEqualTo($today)){
+                            // return 'here 1';
+                        }else{
+                            // $member_course_detail->forceDelete();
+                            $member_course_detail->delete();
+
+                        }
+
+                    }
+
+                    foreach($final_schedual as $item)
+                    {
+                        MemberCourseDetails ::create(
+                            ['member_course_id'=>$member_course->id,
+                            'day'=>$item['name'],
+                            'date'=>$item['date'],
+                            'time'=>$item['time'],
+                            'duration'=>$item['duration'],
+                            'status'=>'1',
+                            'type'=>'1']
+                        );
+                    }
+
+
+                    session()->flash('success', __('dashboard.updated'));
+                    return redirect()->route('management.members.show', $user_id);
+
+
+                // end here
+            }
+
+        }else{
+            session()->flash('success', "there is no courses for student ". $student->name ." to suspend ");
+            return redirect()->route('management.members.index', $user_id);
+
+        }
+
+
+    }
     public function show($id)
     {
         $UserInfo = FamilyMembers::findOrFail($id);
+        $familyMembers = FamilyMembers::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
         $data['UserInfo'] = $UserInfo;
-        $resource = $this->resource;
+        $data['UserCourses'] = $UserInfo->courses()->where('status',1)->get();
+          $resource = $this->resource;
         $resource['action'] = 'Show';
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
+        // return $data['UserInfo']->parent;
+        return view('management.views.'.$this->resources.'.show',compact('data', 'resource' , 'familyMembers'));
+    }
+
+
+    public function member_courses($id)
+    {
+        $UserInfo = FamilyMembers::findOrFail($id);
+        // $familyMembers = FamilyMembers::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
+        $data['UserInfo'] = $UserInfo;
+        $data['UserCourses'] = $UserInfo->courses()->where('status',1)->get();
+          $resource = $this->resource;
+        $resource['action'] = 'Show ';
+        // return $data['UserInfo']->parent;
+        return view('management.views.'.$this->resources.'.courses',compact('data', 'resource'));
     }
 
     public function edit($user,$id)

@@ -21,7 +21,7 @@
                         <!--begin: Pic-->
                         <div class="me-7 mb-4">
                             <div class="symbol symbol-100px symbol-lg-160px symbol-fixed position-relative">
-                                <img src="{{$data['UserInfo']->image}}" alt="image" />
+                                <img src="{{$data['UserInfo']->parent->image}}" alt="image" />
                                 <div class="position-absolute translate-middle bottom-0 start-100 mb-6 bg-success rounded-circle border border-4 border-white h-20px w-20px"></div>
                             </div>
                         </div>
@@ -34,7 +34,7 @@
                                 <div class="d-flex flex-column">
                                     <!--begin::Name-->
                                     <div class="d-flex align-items-center mb-2">
-                                        <a href="#" class="text-gray-900 text-hover-primary fs-2 fw-bolder me-1">{{ $data['UserInfo']->f_name . " " . $data['UserInfo']->l_name }}</a>
+                                        <a href="#" class="text-gray-900 text-hover-primary fs-2 fw-bolder me-1">{{ $data['UserInfo']->name . " " . $data['UserInfo']->parent->first_name }}</a>
                                         <a href="#">
                                             <!--begin::Svg Icon | path: icons/duotune/general/gen026.svg-->
                                             <span class="svg-icon svg-icon-1 svg-icon-primary">
@@ -66,7 +66,7 @@
                                                     <path d="M12.0624 13.0453C13.7193 13.0453 15.0624 11.7022 15.0624 10.0453C15.0624 8.38849 13.7193 7.04535 12.0624 7.04535C10.4056 7.04535 9.06241 8.38849 9.06241 10.0453C9.06241 11.7022 10.4056 13.0453 12.0624 13.0453Z" fill="currentColor" />
                                                 </svg>
                                             </span>
-                                            <!--end::Svg Icon-->{{$data['UserInfo']->city . ", " . $data['UserInfo']->country}}</a>
+                                            <!--end::Svg Icon-->{{ ($data['UserInfo']->parent->city_object ? $data['UserInfo']->parent->city_object->name : " --- " ) . ", " . ( $data['UserInfo']->parent->country_object ? $data['UserInfo']->parent->country_object->name : " --- " )}}</a>
                                         <a href="#" class="d-flex align-items-center text-gray-400 text-hover-primary mb-2">
                                             <!--begin::Svg Icon | path: icons/duotune/communication/com011.svg-->
                                             <span class="svg-icon svg-icon-4 me-1">
@@ -75,7 +75,7 @@
                                                     <path d="M21 5H2.99999C2.69999 5 2.49999 5.10005 2.29999 5.30005L11.2 13.3C11.7 13.7 12.4 13.7 12.8 13.3L21.7 5.30005C21.5 5.10005 21.3 5 21 5Z" fill="currentColor" />
                                                 </svg>
                                             </span>
-                                            <!--end::Svg Icon-->{{$data['UserInfo']->email}}</a>
+                                            <!--end::Svg Icon-->{{$data['UserInfo']->parent->email}}</a>
                                     </div>
                                     <!--end::Info-->
                                 </div>
@@ -122,7 +122,7 @@
                                                     </svg>
                                                 </span>
                                                 <!--end::Svg Icon-->
-                                                <div class="fs-2 fw-bolder" data-kt-countup="true" data-kt-countup-value="75">0</div>
+                                                <div class="fs-2 fw-bolder" data-kt-countup="true" data-kt-countup-value="75">{{ count($data['UserCourses']) }}</div>
                                             </div>
                                             <!--end::Number-->
                                             <!--begin::Label-->
@@ -142,11 +142,11 @@
                                                     </svg>
                                                 </span>
                                                 <!--end::Svg Icon-->
-                                                <div class="fs-2 fw-bolder" data-kt-countup="true" data-kt-countup-value="2" >0</div>
+                                                <div class="fs-2 fw-bolder" data-kt-countup="true" data-kt-countup-value="2" >{{ $familyMembers->count() }}</div>
                                             </div>
                                             <!--end::Number-->
                                             <!--begin::Label-->
-                                            <div class="fw-bold fs-6 text-gray-400">Family Members</div>
+                                            <div class="fw-bold fs-6 text-gray-400">Other Family Members</div>
                                             <!--end::Label-->
                                         </div>
                                         <!--end::Stat-->
@@ -164,6 +164,52 @@
                 </div>
             </div>
             <!--end::Navbar-->
+
+        <div class="row">
+            <div class="col-12 ">
+                <div class="text-end page-meta">
+                    {{-- <a href="{{route('management.members.status','Active')}}" type="button" class=" btn btn-success" >
+                        <i data-feather="activity"></i> Active Families 
+                    </a>
+                    <a href="{{route('management.members.status','Suspended')}}" type="button" class=" btn btn-dark" >
+                        <i data-feather="alert-circle"></i> Suspended Families
+                    </a>
+                    <a href="{{route('management.members.status','Deactivated')}}" type="button" class=" btn btn-warning" >
+                        <i data-feather="plus"></i> Deactivated Families 
+                    </a> --}}
+                    <a href="{{ route('management.members.suspend',[ $data['UserInfo']->parent->id , $data['UserInfo']->id ]) }}" 
+                        type="button" class=" btn btn-dark">
+                        <i data-feather="alert-circle"></i> Suspend Student
+                    </a>
+                    {{-- <ul class="dropdown-menu dropdown-menu-end" style="">
+                        <li>
+                            <a href="{{ route('management.members.suspend',[ $data['UserInfo']->parent->id , $data['UserInfo']->id ]) }}"
+                                class="dropdown-item">
+                                Suspend Student 
+                            </a>
+                        </li>
+                    </ul> --}}
+
+
+                    {{-- <a type="button"
+                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bx bx-dots-vertical-rounded"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="">
+                        <li>
+                            <a href="{{ route('management.members.member_course_details.index',[ 1 , 1 , 1 ]) }}"
+                                class="dropdown-item">
+                                Show Details
+                            </a>
+                        </li>
+                    </ul> --}}
+
+
+
+                </div>
+            </div>
+        </div>
             <!--begin::details View-->
             <div class="card mb-5 mb-xl-10" id="kt_profile_details_view">
                 <!--begin::Card header-->
@@ -174,7 +220,7 @@
                     </div>
                     <!--end::Card title-->
                     <!--begin::Action-->
-                    <a href="{{route('management.students.edit',$data['UserInfo']->id)}}" class="btn btn-primary align-self-center">Edit Profile</a>
+                    <a href="{{route('management.members.edit',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="btn btn-primary align-self-center">Edit Profile</a>
                     <!--end::Action-->
                 </div>
                 <!--begin::Card header-->
@@ -187,7 +233,7 @@
                         <!--end::Label-->
                         <!--begin::Col-->
                         <div class="col-lg-8">
-                            <span class="fw-bolder fs-6 text-gray-800">{{ $data['UserInfo']->f_name . " " . $data['UserInfo']->l_name }}</span>
+                            <span class="fw-bolder fs-6 text-gray-800">{{ $data['UserInfo']->parent->first_name . " " . $data['UserInfo']->parent->last_name }}</span>
                         </div>
                         <!--end::Col-->
                     </div>
@@ -200,7 +246,7 @@
                         <!--end::Label-->
                         <!--begin::Col-->
                         <div class="col-lg-8 d-flex align-items-center">
-                            <span class="fw-bolder fs-6 text-gray-800 me-2">{{$data['UserInfo']->phone}}</span>
+                            <span class="fw-bolder fs-6 text-gray-800 me-2">{{$data['UserInfo']->parent->phone}}</span>
                             <span class="badge badge-success">Verified</span>
                         </div>
                         <!--end::Col-->
@@ -227,7 +273,7 @@
                         <!--end::Label-->
                         <!--begin::Col-->
                         <div class="col-lg-8">
-                            <a href="#" class="fw-bold fs-6 text-gray-800 text-hover-primary">{{$data['UserInfo']->country}}</a>
+                            <a href="#" class="fw-bold fs-6 text-gray-800 text-hover-primary">{{$data['UserInfo']->parent->country_object ? $data['UserInfo']->parent->country_object->name : " --- "}}</a>
                         </div>
                         <!--end::Col-->
                     </div>
@@ -239,7 +285,7 @@
                         <!--end::Label-->
                         <!--begin::Col-->
                         <div class="col-lg-8">
-                            <span class="fw-bolder fs-6 text-gray-800">{{$data['UserInfo']->timeZone}}</span>
+                            <span class="fw-bolder fs-6 text-gray-800">{{$data['UserInfo']->parent->timezone}}</span>
                         </div>
                         <!--end::Col-->
                     </div>
@@ -264,8 +310,8 @@
                         <div class="card-header pt-7">
                             <!--begin::Title-->
                             <h3 class="card-title align-items-start flex-column">
-                                <span class="card-label fw-bolder text-dark">Family Members</span>
-                                <span class="text-gray-400 mt-1 fw-bold fs-6">Total 75 of Family members</span>
+                                <span class="card-label fw-bolder text-dark">Other Family Members</span>
+                                <span class="text-gray-400 mt-1 fw-bold fs-6">Total {{ $familyMembers->count() }} of Family members</span>
                             </h3>
                             <!--end::Title-->
                             <!--end::Actions-->
@@ -291,54 +337,62 @@
                                 <!--end::Table head-->
                                 <!--begin::Table body-->
                                 <tbody class="fw-bolder text-gray-600">
-{{--                                @foreach($data['UserInfo'] as $item)--}}
-                                    <tr>
-                                        <!--begin::Item-->
-                                        <td>
-                                            hussin
-                                        </td>
-                                        <!--end::Item-->
-                                        <!--begin::Product ID-->
-                                        <td class="text-end">50</td>
-                                        <!--end::Product ID-->
-                                        <!--begin::Date added-->
-                                        <td class="text-end">male</td>
-                                        <!--end::Date added-->
-                                        <!--begin::Price-->
-                                        <td class="text-end">maghrabi</td>
-                                        <!--end::Price-->
-                                        <!--begin::Status-->
-                                        <td class="text-end">
-                                            <span class="badge py-3 px-4 fs-7 badge-light-primary">grandba</span>
-                                        </td>
-                                        <td class="text-end">
-                                            <a href="#" class="btn btn-light btn-active-light-primary btn-sm" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Actions
-                                                <span class="svg-icon svg-icon-5 m-0">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                                    <path d="M11.4343 12.7344L7.25 8.55005C6.83579 8.13583 6.16421 8.13584 5.75 8.55005C5.33579 8.96426 5.33579 9.63583 5.75 10.05L11.2929 15.5929C11.6834 15.9835 12.3166 15.9835 12.7071 15.5929L18.25 10.05C18.6642 9.63584 18.6642 8.96426 18.25 8.55005C17.8358 8.13584 17.1642 8.13584 16.75 8.55005L12.5657 12.7344C12.2533 13.0468 11.7467 13.0468 11.4343 12.7344Z" fill="currentColor" />
-                                                </svg>
-                                            </span>
-                                            </a>
-                                            <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-125px py-4" data-kt-menu="true">
-                                                <div class="menu-item px-3">
-                                                    <a href="{{route('management.members.show',$data['UserInfo']->id)}}" class="menu-link px-3">Show details</a>
-                                                </div>
-                                                <div class="menu-item px-3">
-                                                    <a href="{{route('management.members.edit',$data['UserInfo']->id)}}" class="menu-link px-3">Edit {{$data['UserInfo']->f_name}}</a>
-                                                </div>
-                                                <div class="menu-item px-3">
-                                                    <form  action="{{ route('management.member.destroy', $data['UserInfo']->id) }}" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="" type="submit" id="kt_docs_sweetalert_html" class="menu-link px-3 deleteStud">Delete</a>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </td>
+                                    {{-- @if(!$familyMembers->Empty()) --}}
+                                        @foreach($familyMembers as $item)
+                                            <tr>
+                                                <!--begin::Item-->
+                                                <td>
+                                                    {{ $item->name }}
+                                                </td>
+                                                <!--end::Item-->
+                                                <!--begin::Product ID-->
+                                                <td class="text-end">{{ $item->age }}</td>
+                                                <!--end::Product ID-->
+                                                <!--begin::Date added-->
+                                                <td class="text-end">{{ $item->gender }}</td>
+                                                <!--end::Date added-->
+                                                <!--begin::Price-->
+                                                <td class="text-end">{{ $item->parent->first_name }}</td>
+                                                <!--end::Price-->
+                                                <!--begin::Status-->
+                                                <td class="text-end">
+                                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">grandba</span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <a href="#" class="btn btn-light btn-active-light-primary btn-sm" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Actions
+                                                        <span class="svg-icon svg-icon-5 m-0">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                                            <path d="M11.4343 12.7344L7.25 8.55005C6.83579 8.13583 6.16421 8.13584 5.75 8.55005C5.33579 8.96426 5.33579 9.63583 5.75 10.05L11.2929 15.5929C11.6834 15.9835 12.3166 15.9835 12.7071 15.5929L18.25 10.05C18.6642 9.63584 18.6642 8.96426 18.25 8.55005C17.8358 8.13584 17.1642 8.13584 16.75 8.55005L12.5657 12.7344C12.2533 13.0468 11.7467 13.0468 11.4343 12.7344Z" fill="currentColor" />
+                                                        </svg>
+                                                    </span>
+                                                    </a>
+                                                    <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-125px py-4" data-kt-menu="true">
+                                                        <div class="menu-item px-3">
+                                                            <a href="{{route('management.members.show',$data['UserInfo']->id)}}" class="menu-link px-3">Show details</a>
+                                                        </div>
+                                                        <div class="menu-item px-3">
+                                                            <a href="{{route('management.members.edit',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="menu-link px-3">Edit {{$data['UserInfo']->f_name}}</a>
+                                                        </div>
+                                                        <div class="menu-item px-3">
+                                                            <form  action="{{ route('management.members.destroy', $data['UserInfo']->id) }}" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a href="" type="submit" id="kt_docs_sweetalert_html" class="menu-link px-3 deleteStud">Delete</a>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </td>
 
-                                    </tr>
-                                    <!--end::Status-->
-{{--                                @endforeach--}}
+                                            </tr>
+                                            <!--end::Status-->
+                                        
+                                        @endforeach  
+                                    {{-- @else --}}
+                                            {{-- <tr> --}}
+                                               {{-- <div> no data found</div> --}}
+                                            {{-- </tr> --}}
+                                    {{-- @endif --}}
+                               
                                 </tbody>
                                 <!--end::Table body-->
                             </table>
@@ -367,8 +421,8 @@
                         <div class="card-header pt-7">
                             <!--begin::Title-->
                             <h3 class="card-title align-items-start flex-column">
-                                <span class="card-label fw-bolder text-dark">trial course</span>
-                                <span class="text-gray-400 mt-1 fw-bold fs-6">Total 5 Courses in progress</span>
+                                <span class="card-label fw-bolder text-dark">Courses</span>
+                                <span class="text-gray-400 mt-1 fw-bold fs-6">Total {{ count($data['UserCourses']) }} Courses</span>
                             </h3>
                             <!--end::Title-->
                             <!--end::Actions-->
@@ -385,197 +439,83 @@
                                     <th class="min-w-100px">Student name</th>
                                     <th class="text-end pe-3 min-w-100px">Teacher Name </th>
                                     <th class="text-end pe-3 min-w-150px">Date</th>
-                                    <th class="text-end pe-3 min-w-150px">Start time</th>
+                                    {{-- <th class="text-end pe-3 min-w-150px">Start time</th> --}}
                                     <th class="text-end pe-3 min-w-100px">Status</th>
                                     <th class="text-end pe-3 min-w-50px">Price</th>
+                                    <th class="text-end pe-3 min-vh-100" > Action </th>
                                 </tr>
                                 <!--end::Table row-->
                                 </thead>
                                 <!--end::Table head-->
                                 <!--begin::Table body-->
                                 <tbody class="fw-bolder text-gray-600">
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">Macbook Air M1</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#XGY-356</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">02 Apr, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-primary">In Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$1,230</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">Surface Laptop 4</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#YHD-047</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">01 Apr, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-danger">Out of Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$1,060</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">Logitech MX 250</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#SRR-678</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">24 Mar, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-primary">In Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$64</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">AudioEngine HD3</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#PXF-578</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">24 Mar, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-danger">Out of Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$1,060</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">HP Hyper LTR</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#PXF-778</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">16 Jan, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-primary">In Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$4500</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">Dell 32 UltraSharp</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#XGY-356</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">22 Dec, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-warning">Low Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$1,060</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
-                                <tr>
-                                    <!--begin::Item-->
-                                    <td>
-                                        <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">Google Pixel 6 Pro</a>
-                                    </td>
-                                    <!--end::Item-->
-                                    <!--begin::Product ID-->
-                                    <td class="text-end">#XVR-425</td>
-                                    <!--end::Product ID-->
-                                    <!--begin::Date added-->
-                                    <td class="text-end">27 Dec, 2022</td>
-                                    <!--end::Date added-->
-                                    <!--begin::Price-->
-                                    <td class="text-end">23:57</td>
-                                    <!--end::Price-->
-                                    <!--begin::Status-->
-                                    <td class="text-end">
-                                        <span class="badge py-3 px-4 fs-7 badge-light-primary">In Stock</span>
-                                    </td>
-                                    <!--end::Status-->
-                                    <!--begin::Qty-->
-                                    <td class="text-end" data-order="124">
-                                        <span class="text-dark fw-bolder">$1,060</span>
-                                    </td>
-                                    <!--end::Qty-->
-                                </tr>
+                                    @foreach ($data['UserCourses'] as $course)
+                                        
+                                    
+                                        <tr>
+                                            <!--begin::Item-->
+                                            <td>
+                                                <a href="../../demo18/dist/apps/ecommerce/catalog/edit-product.html" class="text-dark text-hover-primary">{{ $course->family_member->name }}</a>
+                                            </td>
+                                            <!--end::Item-->
+                                            <!--begin::Product ID-->
+                                            <td class="text-end">{{ $course->teacher->first_name }}</td>
+                                            <!--end::Product ID-->
+                                            <!--begin::Date added-->
+                                            <td class="text-end">{{ $course->start_date }}</td>
+                                            <!--end::Date added-->
+                                            <!--begin::Price-->
+                                            {{-- <td class="text-end">23:57</td> --}}
+                                            <!--end::Price-->
+                                            <!--begin::Status-->
+                                            <td class="text-end">
+                                                {{ $course->status_value }}
+                                            </td>
+                                            <!--end::Status-->
+                                            <!--begin::Qty-->
+                                            <td class="text-end" data-order="124">
+                                                <span class="text-dark fw-bolder">{{ $course->price }}</span>
+                                            </td>
+
+                                            <td class="text-center" colspan="2">
+                                                <div class="btn-group">
+                                                    <button type="button"
+                                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end" style="">
+                                                        <li>
+                                                            <a href="{{ route('management.members.member_course_details.index',[ $data['UserInfo']->parent->id,$data['UserInfo']->id ,$course->id]) }}"
+                                                                class="dropdown-item">
+                                                                Show Details
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('management.members.member_courses.edit', [ $data['UserInfo']->parent->id,$data['UserInfo']->id ,$course->id]) }}"
+                                                                class="dropdown-item">
+                                                                Edit
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <form
+                                                                action="{{ route('management.members.member_course_details.destroy', [ $data['UserInfo']->parent->id,$data['UserInfo']->id ,$course->id]) }}"
+                                                                style="" class="deletForm" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                    Delete
+                                                                </a>
+                                                            </form>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </td>
+
+                                            <!--end::Qty-->
+                                        </tr>
+                                    @endforeach
+
                                 </tbody>
                                 <!--end::Table body-->
                             </table>

@@ -12,6 +12,8 @@ class Trial extends Model
 
 
     public function student(){
-        return $this->hasone('App\Models\FamilyMembers','id');
+        return $this->belongsTo(FamilyMembers::class,'student_id');
     }
+
+
 }

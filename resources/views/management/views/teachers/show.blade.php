@@ -353,13 +353,15 @@
                                         <!--begin::Table row-->
                                         <tr class="text-start text-gray-400 fw-bolder fs-7 text-uppercase gs-0">
                                             <th class="min-w-100px">Student name</th>
-                                            <th class="text-end pe-3 min-w-50px">Trial name</th>
+                                            {{-- <th class="text-end pe-3 min-w-50px">Trial name</th>
                                             <th class="text-end pe-3 min-w-100px">Subject </th>
                                             <th class="text-end pe-3 min-w-150px">Description</th>
                                             <th class="text-end pe-3 min-w-150px">Status</th>
-                                            <th class="text-end pe-3 min-w-150px">Note</th>
+                                            <th class="text-end pe-3 min-w-150px">Note</th> --}}
                                             <th class="text-end pe-3 min-w-100px">Date</th>
                                             <th class="text-end pe-3 min-w-100px">Time</th>
+                                            <th class="text-end pe-3 min-w-100px">Duration</th>
+
                                         </tr>
                                         <!--end::Table row-->
                                         </thead>
@@ -370,30 +372,30 @@
                                             <tr>
                                                 <!--begin::Qty-->
                                                 <td data-order="124">
-                                                    <span class="text-dark fw-bolder">{{$item->student_id['name'] }}</span>
+                                                    <span class="text-dark fw-bolder">{{$item->student['name'] }}</span>
                                                 </td>
                                                 <!--end::Qty-->
                                                 <!--begin::Item-->
-                                                <td class="text-end"> {{$item->Name}}</td>
+                                                {{-- <td class="text-end"> {{$item->Name}}</td>
                                                 <!--end::Item-->
                                                 <!--begin::Product ID-->
                                                 <td class="text-end">{{$item->Subject}}</td>
                                                 <!--end::Product ID-->
                                                 <!--begin::Date added-->
-                                                <td class="text-end">{{$item->Description}}</td>
+                                                <td class="text-end">{{$item->Description}}</td> --}}
                                                 <!--end::Date added-->
                                                 <!--begin::Price-->
-                                                <td class="text-end">{{$item->Status}}</td>
+                                                {{-- <td class="text-end">{{$item->Status}}</td> --}}
                                                 <!--end::Price-->
                                                 <!--begin::Price-->
-                                                <td class="text-end">{{$item->admin_note}}</td>
+                                                <td class="text-end">{{$item->date}}</td>
                                                 <!--end::Price-->
                                                 <!--begin::Status-->
                                                 <td class="text-end">
-                                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">{{Carbon::parse($item->Date_Time)->format('d M Y')}}</span>
+                                                    {{$item->time}}
                                                 </td>
                                                 <td class="text-end">
-                                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">{{Carbon::parse($item->Date_Time)->format('h:i a')}}</span>
+                                                    {{$item->duration}} Minutes
                                                 </td>
                                                 <!--end::Status-->
                                             </tr>
@@ -411,106 +413,187 @@
                 </div>
                 <!--end::details View-->
 
-{{--                <div class="tab-pane fade" id="kt_general_widget_1_3">--}}
-{{--                    <div class="card">--}}
-{{--                        <div class="card-header cursor-pointer">--}}
-{{--                            <div class="card-title m-0">--}}
-{{--                                <h3 class="fw-bolder m-0">Family Members</h3>--}}
-{{--                            </div>--}}
-{{--                            <!--end::Card title-->--}}
-{{--                            <!--begin::Action-->--}}
-{{--                            <a href="{{route('management.members.create',$data->id)}}" class="btn btn-primary align-self-center">Add Family Member</a>--}}
-{{--                            <!--end::Action-->--}}
-{{--                        </div>--}}
-{{--                        <div class="card-body p-9">--}}
-{{--                        @if(isset($data['Children']))--}}
-{{--                            <!--begin::Row-->--}}
-{{--                                <div class="col-xl-12 mb-xl-10">--}}
-{{--                                    <!--begin::Col-->--}}
-{{--                                    <div class="col-xl-12">--}}
-{{--                                        <!--begin::Table Widget 5-->--}}
-{{--                                        <!--begin::Table-->--}}
-{{--                                        <table class="table align-middle table-row-dashed fs-6 gy-3" >--}}
-{{--                                            <!--begin::Table head-->--}}
-{{--                                            <thead>--}}
-{{--                                            <!--begin::Table row-->--}}
-{{--                                            <tr class="text-start text-gray-400 fw-bolder fs-7 text-uppercase gs-0">--}}
-{{--                                                <th class="min-w-100px">Student name</th>--}}
-{{--                                                <th class="text-end pe-3 min-w-100px">Age </th>--}}
-{{--                                                <th class="text-end pe-3 min-w-150px">Gender</th>--}}
-{{--                                                <th class="text-end pe-3 min-w-150px">Parent name</th>--}}
-{{--                                                <th class="text-end pe-3 min-w-100px">relationShip</th>--}}
-{{--                                                <th class="text-end pe-3 min-w-100px">Actions</th>--}}
-{{--                                            </tr>--}}
-{{--                                            <!--end::Table row-->--}}
-{{--                                            </thead>--}}
-{{--                                            <!--end::Table head-->--}}
-{{--                                            <!--begin::Table body-->--}}
-{{--                                            <tbody class="fw-bolder text-gray-600">--}}
-{{--                                            @if(isset($data['Children']))--}}
-{{--                                                @foreach($data['Children'] as $item)--}}
-{{--                                                    <tr>--}}
-{{--                                                        <!--begin::Item-->--}}
-{{--                                                        <td>--}}
-{{--                                                            {{$item->f_name . " " . $item->l_name}}--}}
-{{--                                                        </td>--}}
-{{--                                                        <!--end::Item-->--}}
-{{--                                                        <!--begin::Product ID-->--}}
-{{--                                                        <td class="text-end">{{$item->age}}</td>--}}
-{{--                                                        <!--end::Product ID-->--}}
-{{--                                                        <!--begin::Date added-->--}}
-{{--                                                        <td class="text-end">{{$item->gender}}</td>--}}
-{{--                                                        <!--end::Date added-->--}}
-{{--                                                        <!--begin::Price-->--}}
-{{--                                                        <td class="text-end">{{$item->student->f_name . " " . $item->student->l_name}}</td>--}}
-{{--                                                        <!--end::Price-->--}}
-{{--                                                        <!--begin::Status-->--}}
-{{--                                                        <td class="text-end">--}}
-{{--                                                            <span class="badge py-3 px-4 fs-7 badge-light-primary">{{$item->relationShip}}</span>--}}
-{{--                                                        </td>--}}
-{{--                                                        <td class="text-end">--}}
-{{--                                                            <a href="#" class="btn btn-light btn-active-light-primary btn-sm" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Actions--}}
-{{--                                                                <span class="svg-icon svg-icon-5 m-0">--}}
-{{--                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">--}}
-{{--                                                <path d="M11.4343 12.7344L7.25 8.55005C6.83579 8.13583 6.16421 8.13584 5.75 8.55005C5.33579 8.96426 5.33579 9.63583 5.75 10.05L11.2929 15.5929C11.6834 15.9835 12.3166 15.9835 12.7071 15.5929L18.25 10.05C18.6642 9.63584 18.6642 8.96426 18.25 8.55005C17.8358 8.13584 17.1642 8.13584 16.75 8.55005L12.5657 12.7344C12.2533 13.0468 11.7467 13.0468 11.4343 12.7344Z" fill="currentColor" />--}}
-{{--                                            </svg>--}}
-{{--                                        </span>--}}
-{{--                                                            </a>--}}
-{{--                                                            <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-125px py-4" data-kt-menu="true">--}}
-{{--                                                                <div class="menu-item px-3">--}}
-{{--                                                                    <a href="{{route('management.members.show',$item->id)}}" class="menu-link px-3">Show details</a>--}}
-{{--                                                                </div>--}}
-{{--                                                                <div class="menu-item px-3">--}}
-{{--                                                                    <a href="{{route('management.members.edit',[$data['UserInfo']->id,$item->id])}}" class="menu-link px-3">Edit {{$item->f_name}}</a>--}}
-{{--                                                                </div>--}}
-{{--                                                                <div class="menu-item px-3">--}}
-{{--                                                                    <form  action="{{ route('management.member.destroy', $item->id) }}" method="POST">--}}
-{{--                                                                        @csrf--}}
-{{--                                                                        @method('DELETE')--}}
-{{--                                                                        <a href="" type="submit" id="kt_docs_sweetalert_html" class="menu-link px-3 deleteStud">Delete</a>--}}
-{{--                                                                    </form>--}}
-{{--                                                                </div>--}}
-{{--                                                            </div>--}}
-{{--                                                        </td>--}}
+                <div class="tab-pane fade" id="kt_general_widget_1_3">
+                    <div class="card">
+                        <div class="card-header cursor-pointer">
+                            <div class="card-title m-0">
+                                <h3 class="fw-bolder m-0">Courses</h3>
+                            </div>
+                            <!--end::Card title-->
+                            <!--begin::Action-->
+                            <a href="{{route('management.teacher_courses.create',$data->id)}}" class="btn btn-primary align-self-center">Add Course</a>
+                            <!--end::Action-->
+                        </div>
+                        <div class="card-body p-9">
+                        @if(isset($data['Courses']))
+                            <!--begin::Row-->
+                                <div class="row gy-5 g-xl-10">
+                                    <!--begin::Table-->
+                                    <table class="table align-middle table-row-dashed fs-6 gy-3" >
+                                        <!--begin::Table head-->
+                                        <thead>
+                                        <!--begin::Table row-->
+                                        <tr class="text-start text-gray-400 fw-bolder fs-7 text-uppercase gs-0">
+                                            <th class="min-w-100px">Student name</th>
+                                            <th class="text-end pe-3 min-w-50px">Course name</th>
+                                            {{-- <th class="text-end pe-3 min-w-100px">Subject </th> --}}
+                                            {{-- <th class="text-end pe-3 min-w-150px">Description</th> --}}
+                                            <th class="text-end pe-3 min-w-150px">Status</th>
+                                            {{-- <th class="text-end pe-3 min-w-150px">Note</th> --}}
+                                            <th class="text-end pe-3 min-w-100px">Start Date</th>
+                                            <th class="text-end pe-3 min-w-100px">Total Hours</th>
+                                            <th class="text-end pe-3 min-w-100px">Price</th>
 
-{{--                                                    </tr>--}}
-{{--                                                    <!--end::Status-->--}}
+                                        </tr>
+                                        <!--end::Table row-->
+                                        </thead>
+                                        <!--end::Table head-->
+                                        <!--begin::Table body-->
+                                        <tbody class="fw-bolder text-gray-600">
+                                        @foreach($data['Courses'] as $course_item)
+                                            <tr>
+                                                <!--begin::Qty-->
+                                                <td data-order="124">
+                                                    <span class="text-dark fw-bolder">{{$course_item->family_member['name'] }}</span>
+                                                </td>
+                                                <!--end::Qty-->
+                                                <!--begin::Item-->
+                                                <td class="text-end"> {{$course_item->course->name}}</td>
+                                                <!--end::Item-->
+                                                <!--begin::Product ID-->
+                                                <td class="text-end">{{$course_item->status_value}}</td>
+                                                <!--end::Product ID-->
+                                                <!--begin::Date added-->
+                                                <td class="text-end">{{$course_item->start_date}}</td>
+                                                <!--end::Date added-->
+                                                <!--begin::Price-->
+                                                <td class="text-end">{{$course_item->total_hours}}</td>
+                                                <!--end::Price-->
+                                                <!--begin::Price-->
+                                                <td class="text-end">{{$course_item->price}}</td>
+                                                <!--end::Price-->
+                                                <!--begin::Status-->
+                                                <td class="text-end">
+                                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">{{Carbon::parse($course_item->Date_Time)->format('d M Y')}}</span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span class="badge py-3 px-4 fs-7 badge-light-primary">{{Carbon::parse($course_item->Date_Time)->format('h:i a')}}</span>
+                                                </td>
+                                                <!--end::Status-->
+                                            </tr>
+                                        @endforeach
+                                        </tbody>
+                                        <!--end::Table body-->
+                                    </table>
+                                    <!--end::Table-->
+                                    <!--end::Col-->
+                                </div>
+                                <!--end::Row-->
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+               {{-- <div class="tab-pane fade" id="kt_general_widget_1_3">
+                   <div class="card">
+                       <div class="card-header cursor-pointer">
+                           <div class="card-title m-0">
+                               <h3 class="fw-bolder m-0">Family Members</h3>
+                           </div>
+                           <!--end::Card title-->
+                           <!--begin::Action-->
+                           <a href="{{route('management.members.create',$data->id)}}" class="btn btn-primary align-self-center">Add Family Member</a>
+                           <!--end::Action-->
+                       </div>
+                       <div class="card-body p-9">
+                       @if(isset($data['Children']))
+                           <!--begin::Row-->
+                               <div class="col-xl-12 mb-xl-10">
+                                   <!--begin::Col-->
+                                   <div class="col-xl-12">
+                                       <!--begin::Table Widget 5-->
+                                       <!--begin::Table-->
+                                       <table class="table align-middle table-row-dashed fs-6 gy-3" >
+                                           <!--begin::Table head-->
+                                           <thead>
+                                           <!--begin::Table row-->
+                                           <tr class="text-start text-gray-400 fw-bolder fs-7 text-uppercase gs-0">
+                                               <th class="min-w-100px">Student name</th>
+                                               <th class="text-end pe-3 min-w-100px">Age </th>
+                                               <th class="text-end pe-3 min-w-150px">Gender</th>
+                                               <th class="text-end pe-3 min-w-150px">Parent name</th>
+                                               <th class="text-end pe-3 min-w-100px">relationShip</th>
+                                               <th class="text-end pe-3 min-w-100px">Actions</th>
+                                           </tr>
+                                           <!--end::Table row-->
+                                           </thead>
+                                           <!--end::Table head-->
+                                           <!--begin::Table body-->
+                                           <tbody class="fw-bolder text-gray-600">
+                                           @if(isset($data['Children']))
+                                               @foreach($data['Children'] as $item)
+                                                   <tr>
+                                                       <!--begin::Item-->
+                                                       <td>
+                                                           {{$item->f_name . " " . $item->l_name}}
+                                                       </td>
+                                                       <!--end::Item-->
+                                                       <!--begin::Product ID-->
+                                                       <td class="text-end">{{$item->age}}</td>
+                                                       <!--end::Product ID-->
+                                                       <!--begin::Date added-->
+                                                       <td class="text-end">{{$item->gender}}</td>
+                                                       <!--end::Date added-->
+                                                       <!--begin::Price-->
+                                                       <td class="text-end">{{$item->student->f_name . " " . $item->student->l_name}}</td>
+                                                       <!--end::Price-->
+                                                       <!--begin::Status-->
+                                                       <td class="text-end">
+                                                           <span class="badge py-3 px-4 fs-7 badge-light-primary">{{$item->relationShip}}</span>
+                                                       </td>
+                                                       <td class="text-end">
+                                                           <a href="#" class="btn btn-light btn-active-light-primary btn-sm" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">Actions
+                                                               <span class="svg-icon svg-icon-5 m-0">
+                                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                               <path d="M11.4343 12.7344L7.25 8.55005C6.83579 8.13583 6.16421 8.13584 5.75 8.55005C5.33579 8.96426 5.33579 9.63583 5.75 10.05L11.2929 15.5929C11.6834 15.9835 12.3166 15.9835 12.7071 15.5929L18.25 10.05C18.6642 9.63584 18.6642 8.96426 18.25 8.55005C17.8358 8.13584 17.1642 8.13584 16.75 8.55005L12.5657 12.7344C12.2533 13.0468 11.7467 13.0468 11.4343 12.7344Z" fill="currentColor" />
+                                           </svg>
+                                       </span>
+                                                           </a>
+                                                           <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-125px py-4" data-kt-menu="true">
+                                                               <div class="menu-item px-3">
+                                                                   <a href="{{route('management.members.show',$item->id)}}" class="menu-link px-3">Show details</a>
+                                                               </div>
+                                                               <div class="menu-item px-3">
+                                                                   <a href="{{route('management.members.edit',[$data['UserInfo']->id,$item->id])}}" class="menu-link px-3">Edit {{$item->f_name}}</a>
+                                                               </div>
+                                                               <div class="menu-item px-3">
+                                                                   <form  action="{{ route('management.member.destroy', $item->id) }}" method="POST">
+                                                                       @csrf
+                                                                       @method('DELETE')
+                                                                       <a href="" type="submit" id="kt_docs_sweetalert_html" class="menu-link px-3 deleteStud">Delete</a>
+                                                                   </form>
+                                                               </div>
+                                                           </div>
+                                                       </td>
+
+                                                   </tr>
+                                                   <!--end::Status-->
 
 
-{{--                                                @endforeach--}}
-{{--                                            @endif--}}
-{{--                                            </tbody>--}}
-{{--                                            <!--end::Table body-->--}}
-{{--                                        </table>--}}
-{{--                                        <!--end::Table-->--}}
-{{--                                    </div>--}}
-{{--                                    <!--end::Col-->--}}
-{{--                                </div>--}}
-{{--                                <!--end::Row-->--}}
-{{--                            @endif--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                </div>--}}
+                                               @endforeach
+                                           @endif
+                                           </tbody>
+                                           <!--end::Table body-->
+                                       </table>
+                                       <!--end::Table-->
+                                   </div>
+                                   <!--end::Col-->
+                               </div>
+                               <!--end::Row-->
+                           @endif
+                       </div>
+                   </div>
+               </div> --}}
             </div>
 
 
