@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html
     lang="en"
-    class="light-style layout-menu-fixed"
+    class="light-style layout-navbar-fixed layout-menu-fixed"
     dir="ltr"
     data-theme="theme-default"
-    data-template="vertical-menu-template-free">
+    data-assets-path="{{asset('storage/assets').'/'}}"
+    data-template="vertical-menu-template-free"
+    >
 <head>
     <meta charset="utf-8" />
     <meta
@@ -94,6 +96,8 @@
 
     <!-- Overlay -->
     <div class="layout-overlay layout-menu-toggle"></div>
+    <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+    <div class="drag-target"></div>
 </div>
 <!-- / Layout wrapper -->
 

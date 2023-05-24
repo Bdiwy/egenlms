@@ -13,10 +13,10 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('courses', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('name');
-            $table->timestamps();
+        Schema::table('students', function (Blueprint $table) {
+            $table->after('invoice_type', function ($table) {
+                $table->integer('invoice_payment_type')->default(0);
+            });
         });
     }
 
@@ -27,6 +27,8 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('courses');
+        Schema::table('students', function (Blueprint $table) {
+            //
+        });
     }
 };

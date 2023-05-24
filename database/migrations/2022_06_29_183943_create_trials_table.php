@@ -14,19 +14,19 @@ return new class extends Migration
     public function up()
     {
         Schema::create('trials', function (Blueprint $table) {
-            $table->increments('id');
+            $table->bigIncrements('id');
 
             $table->date('date');
             $table->time('time');
             $table->integer('duration');
 
-            $table->integer('student_id')->unsigned()->nullable();
+            $table->unsignedBigInteger('student_id')->nullable();
             $table->foreign('student_id')->references('id')->on('family_members')->onDelete('SET NULL');
 
-            $table->integer('teacher_id')->unsigned()->nullable();
+            $table->unsignedBigInteger('teacher_id')->nullable();
             $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('SET NULL');
 
-            $table->integer('accounting_statement');
+            $table->unsignedBigInteger('accounting_statement');
 
             $table->string('status');
 

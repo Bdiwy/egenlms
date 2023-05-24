@@ -48,5 +48,22 @@ class Student extends Authenticatable
         return $this->hasMany(FamilyMembers::class, 'parent_id','id');
     }
 
+    // member_course
+    public function member_course()
+    {
+        return $this->hasMany(MemberCourse::class, 'parent_id');
+    }
+
+    public function counrty_object()
+    {
+        return $this->belongsTo(Country::class, 'counrty');
+    }
+
+
+    public function city_object()
+    {
+        return $this->belongsTo(City::class, 'city');
+    }
+
 
 }

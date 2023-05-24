@@ -19,6 +19,7 @@ class AdminSeeder extends Seeder
         DB::table('admins')->insert([
             'name' => 'Mahmoud Beshbeshy',
             'email' => 'mbTest@gmail.com',
+            'username' => '12345',
 //            'api_token' => 'Paid',
             'role' => 'SuperAdmin',
             'city' => 'Cairo',

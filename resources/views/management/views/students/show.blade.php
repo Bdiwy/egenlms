@@ -36,6 +36,38 @@
                 </li>
             </ul>
             <div class="tab-content">
+
+                <div class="col-12 ">
+                    <div class="text-end page-meta">
+                        {{-- <a href="{{route('management.members.status','Active')}}" type="button" class=" btn btn-success" >
+                            <i data-feather="activity"></i> Active Families \
+                        </a> --}}
+                        <a  type="button" class=" btn btn-dark" style="color: white;"
+                            data-bs-toggle="dropdown" aria-expanded="false" >
+                            Invoice For Every Childern
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="">
+                            @foreach ($data['UserInfo']->familyMembers as $familyMember)
+                                <li> <box-icon name='file'></box-icon> <a href="{{route('management.families.invoice.detailed',[$data['UserInfo']->id , $familyMember->id])}}" target="_blank" class="dropdown-item"> {{ $familyMember->name }}</a></li>
+                            @endforeach
+                        </ul>
+
+                        <a href="{{route('management.families.invoice.combiend',$data['UserInfo']->id)}}" type="button" target="_blank" class=" btn btn-warning" >
+                            <box-icon name='file'></box-icon> Combined Invoice
+                        </a>
+                        {{-- <a href="{{route('management.members.status','SoftDelete')}}" type="button" class=" btn btn-danger" >
+                            <i data-feather="x"></i> Deleted Families
+                        </a> --}}
+
+                        <a href="{{ route('management.invoices.createParentInvoice',$data['UserInfo']->id ) }}" type="button"class="my-2 btn btn-primary">
+                            <i data-feather="plus"></i>
+                            Create Invoice
+                        </a>
+
+                    </div>
+                </div>
+
+
                 <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
                     {{-- ********  Parent and family Basic information  ******* --}}
                     <div class="row">
@@ -132,6 +164,12 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end" style="">
                                     <li><a href="{{route($resource['route'].'.edit',$data['UserInfo']->id)}}" class="dropdown-item"> Edit profile</a></li>
+                                    <li>
+                                        <a href="{{ route('management.families.suspend',$data['UserInfo']->id) }}"
+                                            class="dropdown-item">
+                                            Family Suspend
+                                        </a>
+                                    </li>
                                     <li><a href="{{route('management.trials.create',$data['UserInfo']->id)}}" class="dropdown-item"> Add trial</a></li>
                                     <li><a href="{{route('management.members.create',$data['UserInfo']->id)}}" class="dropdown-item"> Add child</a></li>
 
@@ -212,7 +250,7 @@
                                     </tr>
                                     <tr>
                                         <td class="fw-bolder">Payment method:</td>
-                                        <td>{{App\Models\Payment_mode::select('name')->where('code',$data['UserInfo']->payment_method)->first()->name}}</td>
+                                        <td>{{App\Models\Payment_mode::select('name')->where('code',$data['UserInfo']->payment_method)->first() ?  App\Models\Payment_mode::select('name')->where('code',$data['UserInfo']->payment_method)->first()->name : "" }} </td>
 
                                         <td class="fw-bolder">Invoice Type: </td>
                                         <td> {!! ($data['UserInfo']->invoice_type)=='1'?'<span class="badge bg-warning">Non-Recurring</span>':'<span class="badge bg-success">Recurring</span>' !!}</td>

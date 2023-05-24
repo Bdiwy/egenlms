@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('teachers', function (Blueprint $table) {
-            $table->increments('id');
+            $table->bigIncrements('id');
             $table->string('first_name');
             $table->string('last_name');
             $table->string('user_name')->unique();
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->rememberToken();
 
 
-            $table->integer('age')->nullable();
+            $table->unsignedBigInteger('age')->nullable();
             $table->string('gender')->nullable();
             $table->string('image')->nullable();
             $table->string('status');

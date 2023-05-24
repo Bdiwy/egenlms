@@ -53,6 +53,7 @@ class TeacherController extends Controller
 
     public function create()
     {
+        
         $resource = $this->resource;
         $resource['action'] = 'Create';
         $countries = DB::table('countries')->select('id','name')->get();
@@ -119,9 +120,17 @@ class TeacherController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Show';
         $teacherTrials = Trial::where('teacher_id', $id)->get();
-        $tz = $data['timeZone'];
+        $teacherCourses = $data->member_courses;
+
+         $tz = $data['timezone_diff'];
         if(count($teacherTrials) > 0){
             foreach ($teacherTrials as $trial){
+                // return $trial;
+
+                $trial_date =  date("Y-m-d", strtotime($trial['date']));
+                $trial_time =  date("H:i", strtotime($trial['time']));
+                $trial['Date_Time'] = date('Y-m-d H:i:s', strtotime("$trial_date $trial_time"));
+
                 $date = Carbon::createFromFormat('Y-m-d H:i:s', $trial['Date_Time'], 'UTC');
                 if(str_contains($tz,"+")){
                     $trial['StudentTime'] = $date->addHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
@@ -131,6 +140,26 @@ class TeacherController extends Controller
                 }
             }
             $data['Trials'] = $teacherTrials;
+        }
+
+
+        if(count($teacherCourses) > 0){
+            foreach ($teacherCourses as $course){
+                // return $trial;
+
+                $course_date =  date("Y-m-d", strtotime($course['date']));
+                $course_time =  date("H:i", strtotime($course['time']));
+                $course['Date_Time'] = date('Y-m-d H:i:s', strtotime("$course_date $course_time"));
+
+                $date = Carbon::createFromFormat('Y-m-d H:i:s', $course['Date_Time'], 'UTC');
+                if(str_contains($tz,"+")){
+                    $course['StudentTime'] = $date->addHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
+                }else{
+                    $course['StudentTime'] = $date->subHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
+
+                }
+            }
+            $data['Courses'] = $teacherCourses;
         }
 
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
@@ -147,8 +176,10 @@ class TeacherController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = Teacher::findOrFail($id);
+        $countries = DB::table('countries')->select('id','name')->get();
+        $currency = Currency::orderBy('id')->get();
         $date = Teacher::count();
-        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource','date'));
+        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource','date','countries','currency'));
     }
 
     /**

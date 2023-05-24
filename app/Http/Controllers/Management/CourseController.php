@@ -43,6 +43,7 @@ class CourseController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
+
         ]);
 
         $course = Course::create($request->all());
@@ -65,6 +66,7 @@ class CourseController extends Controller
     {
         $request->validate([
             'name' => 'required',
+            
         ]);
 
         $Course = Course::findOrfail($id);
