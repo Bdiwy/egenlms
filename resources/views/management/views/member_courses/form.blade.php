@@ -152,22 +152,6 @@
         </select>
 
 
-
-            {{-- <label class="fw-bolder mt-3">
-                <span class="required">Date Time</span>
-                <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-            </label>
-            <div class="mb-10 fv-row col-12">
-                    <div class='input-group date' id='datetimepicker6'>
-                        <input type='datetime-local' id="Date_Time" required name="Date_Time" required placeholder="Date Time" @if(isset($item)) value="{{$item->Date_Time}}" @endif  class="form-control  "   />
-                        <span class="input-group-addon">
-                            <span class="glyphicon glyphicon-calendar"></span>
-                        </span>
-                </div>
-            </div> --}}
-
-
-
             <label class="fw-bolder mt-3">
                 <span class="required">start Date (here)</span>
                 <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
@@ -191,13 +175,24 @@
             </div>
 
 
+            @if(isset($resource['action']) && $resource['action']!='Edit')
+            <input  class="form-check-input mt-3" type="checkbox" name="createInvoice"
+                    value="1" id="flexCreateInvoice">
+                    <label class="form-check-label mt-3" for="flexCheckDefault">
+                        create Invoice
+                    </label>
+            @endif
+
+
 
             {{-- <x-flatpickr multiple /> --}}
             {{-- <x-flatpickr id="laravel-flatpickr" multiple /> --}}
 
 
 
-            @if(isset($resource['action']) && $resource['action']=='Edit')
+
+        @if(isset($resource['action']) && $resource['action']=='Edit')
+
         @php
             $headers = [
                 $resource['header'] => '#'

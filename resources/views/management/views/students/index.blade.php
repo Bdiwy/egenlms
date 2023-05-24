@@ -139,6 +139,26 @@
                                                             Edit
                                                         </a>
                                                     </li>
+
+                                                    <li>
+                                                        <a href="{{ route('management.invoices.ShowParentInvoice',$item->id )}}" class="dropdown-item">
+                                                            Show Invoices
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <a href="{{ route('management.invoices.createParentInvoice',$item->id )}}" class="dropdown-item">
+                                                            Create Invoice
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <a href="{{ route('management.families.suspend',$item->id) }}"
+                                                            class="dropdown-item">
+                                                            Suspend
+                                                        </a>
+                                                    </li>
+
                                                     <li>
 
                                                         <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="" class="deletForm" method="POST">

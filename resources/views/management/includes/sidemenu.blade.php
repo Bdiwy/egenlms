@@ -46,6 +46,13 @@
                         <div > List of Students </div>
                     </a>
                 </li>
+
+                <li class="menu-item">
+                    <a class="menu-link" href="{{route('management.family_member_courses.index')}}">
+                        <div> List of Family Member Courses </div>
+                    </a>
+                </li>
+
                 <li class="menu-item {{active_route('create-family')}}">
                     <a class="menu-link" href="{{route('management.create.family')}}">
                         <div >  Add new Family </div>
@@ -73,6 +80,44 @@
                 </li>
             </ul>
         </li>
+
+
+        <!--Family  Member Courses -->
+        {{-- <li class="menu-item {{active_route('family_member_courses',true)}}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i data-feather="monitor" class='menu-icon'></i>
+                <div data-i18n="Analytics">Family  Member Courses</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item">
+                    <a class="menu-link" href="{{route('management.family_member_courses.index')}}">
+                        <div data-i18n="Without menu"> List of Family  Member Courses </div>
+                    </a>
+                </li>
+
+            </ul>
+        </li> --}}
+
+        <!-- Invoices -->
+        <li class="menu-item {{active_route('invoices',true)}}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
+                <div >Invoices</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item">
+                    <a class="menu-link" href="{{route('management.invoices.index')}}">
+                        <div > List of Invoices </div>
+                    </a>
+                </li>
+                {{-- <li class="menu-item">
+                    <a class="menu-link" href="{{route('management.payments.create')}}">
+                        <div data-i18n="Without menu">Add new payment </div>
+                    </a>
+                </li> --}}
+            </ul>
+        </li>
+
 
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Settings</span>

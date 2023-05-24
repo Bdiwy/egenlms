@@ -15,6 +15,65 @@
         @include('management.components.header')
     </div>
 
+    <div class="col-12">
+
+        <div class="nav-align-top my-4">
+            <ul class="nav nav-pills mb-3 nav-fill" role="tablist">
+                <li class="nav-item">
+                    <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-home" aria-controls="navs-pills-justified-home" aria-selected="true">
+                        <i class="tf-icons bx bx-home"></i> Basic information
+{{--                        <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger">3</span>--}}
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-profile" aria-controls="navs-pills-justified-profile" aria-selected="false">
+                        <i class="tf-icons bx bx-user"></i> Family members
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-messages" aria-controls="navs-pills-justified-messages" aria-selected="false">
+                        <i class="tf-icons bx bx-message-square"></i> Trails
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content">
+
+                <div class="col-12 ">
+                    <div class="text-end page-meta">
+                        {{-- <a href="{{route('management.members.status','Active')}}" type="button" class=" btn btn-success" >
+                            <i data-feather="activity"></i> Active Families \
+                        </a> --}}
+                        <a  type="button" class=" btn btn-dark" style="color: white;"
+                            data-bs-toggle="dropdown" aria-expanded="false" >
+                            Invoice For Every Childern
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="">
+                            @foreach ($data['UserInfo']->familyMembers as $familyMember)
+                                <li> <box-icon name='file'></box-icon> <a href="{{route('management.families.invoice.detailed',[$data['UserInfo']->id , $familyMember->id])}}" target="_blank" class="dropdown-item"> {{ $familyMember->name }}</a></li>
+                            @endforeach
+                        </ul>
+
+                        <a href="{{route('management.families.invoice.combiend',$data['UserInfo']->id)}}" type="button" target="_blank" class=" btn btn-warning" >
+                            <box-icon name='file'></box-icon> Combined Invoice
+                        </a>
+                        {{-- <a href="{{route('management.members.status','SoftDelete')}}" type="button" class=" btn btn-danger" >
+                            <i data-feather="x"></i> Deleted Families
+                        </a> --}}
+
+                        <a href="{{ route('management.invoices.createParentInvoice',$data['UserInfo']->id ) }}" type="button"class="my-2 btn btn-primary">
+                            <i data-feather="plus"></i>
+                            Create Invoice
+                        </a>
+
+                    </div>
+                </div>
+
+
+                <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
+                    {{-- ********  Parent and family Basic information  ******* --}}
+                    <div class="row">
+
+
     <!-- User Sidebar -->
     <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
         <!-- User Card -->
@@ -44,6 +103,7 @@
                             <h5 class="mb-0">{{is_null($data->total_hour)?'0':$data->total_hour}}</h5>
                             <span>Total hours</span>
                         </div>
+
                     </div>
                     <div class="d-flex align-items-start mt-3 gap-3">
                         <span class="badge bg-label-primary p-2 rounded"><i class="bx bx-customize bx-sm"></i></span>
@@ -136,6 +196,7 @@
                         <li class="mb-3">
                             <span class="fw-bold me-2">Total fees</span>
                             <span>{!! (is_null($data->hour_rate)?'
+
                                             <span class="badge bg-danger">Not added</span>
                                             ':$data->hour_rate*$data->total_hour.' '.$data->currency) !!}</span>
                         </li>
