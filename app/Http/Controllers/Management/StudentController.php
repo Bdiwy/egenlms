@@ -423,6 +423,7 @@ class StudentController extends Controller
                 }
 
 
+
             }
             // return $request->all();
 
@@ -433,6 +434,7 @@ class StudentController extends Controller
 
             return $e->getMessage();
         }
+
 
     }
 
