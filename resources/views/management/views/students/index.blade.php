@@ -84,8 +84,10 @@
                                                 <img alt="avatar" src="{{$item->image}}" class="rounded-circle" />
                                             </div>
                                             <div class="media-body align-self-center">
-                                                <h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
-                                                <span>{{$item->email}}</span>
+                                                <a href="{{ route($resource['route'].'.show',$item->id )}}">
+                                                    <h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
+                                                    <span>{{$item->email}}</span>
+                                                </a>
                                             </div>
                                         </div>
                                     </td>

@@ -424,19 +424,17 @@ class StudentController extends Controller
 
 
 
-
-
             }
             // return $request->all();
 
-
             session()->flash('success', __('dashboard.updated'));
-                return redirect()->route('management.families.show', $user_id);
+            return redirect()->route('management.families.show', $user_id);
 
-          } catch (\Exception $e) {
+        } catch (\Exception $e) {
 
-              return $e->getMessage();
-          }
+            return $e->getMessage();
+        }
+
 
     }
 
