@@ -37,12 +37,22 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Families
     Route::resource('families', 'StudentController');
+    // suspend
+    Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
+    Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
     Route::get('family/create-family', 'StudentController@create')->name('create.family'); # just to side menu to add active class
+    // invoices
+    Route::get('families/{id}/invoices/combiend', 'StudentController@combiendInvoice')->name('families.invoice.combiend');
+    Route::get('families/{id}/invoices/{student_id}/detailed', 'StudentController@detailedInvoice')->name('families.invoice.detailed');
+
+
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
     Route::get('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::put('families/updateData/{id}', 'StudentController@add_missing_data')->name('students.addMissingData');
+
+
 
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data','StudentController@getCityTimezone');
@@ -81,7 +91,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::DELETE('members/{id}/member_courses/delete/{member_course_id}', 'MemberCourseController@destroy')->name('members.member_courses.destroy');
 
 
-        
 
 
         Route::get('members/{id}/member_course_details/show/{member_course_details_id}', 'MemberCourseDetailsController@show')->name('members.member_course_details.show');
@@ -98,7 +107,22 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
 
     });
+    # All Family Member Courses Route
+    Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
 
+
+    // management/get-member-courses-by-parent
+    # All Family Member Courses by Parent Route
+    Route::post('get-member-courses-by-parent', 'MemberCourseController@FamilyMemberCoursesByParent');
+    // calculate-member-courses-total-price
+    Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
+    # Invoices Route
+    Route::resource('invoices','InvoiceController');
+
+    // ShowParentInvoice
+    Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
+    // createParentInvoice
+    Route::get('invoices/create-parent-invoice/{id}', 'InvoiceController@createParentInvoice')->name('invoices.createParentInvoice');
     # Payments Route
     Route::resource('payments','PaymentController');
 
@@ -131,7 +155,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
     Route::resource('admins', 'AdminController');
 
-    // add_teacher_courses 
+
+    // add_teacher_courses
+
     Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
     Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
     Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');

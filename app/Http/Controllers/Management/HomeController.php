@@ -33,7 +33,7 @@ class HomeController extends Controller
         ];
         $resource = $this->resource;
 
-
+/*
         $events = [];
  
          $member_courses = MemberCourseDetails::where('status',1)->with(['member_course'])->get();
@@ -59,11 +59,11 @@ class HomeController extends Controller
             // return $events;
         }
 
-
+*/  
         // return $events;
 
 
 //        dd($data);
-        return view('management.home',compact('resource','events'));
+        return view('management.home',compact('resource'));
     }
 }

@@ -84,8 +84,10 @@
                                                 <img alt="avatar" src="{{$item->image}}" class="rounded-circle" />
                                             </div>
                                             <div class="media-body align-self-center">
-                                                <h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
-                                                <span>{{$item->email}}</span>
+                                                <a href="{{ route($resource['route'].'.show',$item->id )}}">
+                                                    <h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
+                                                    <span>{{$item->email}}</span>
+                                                </a>
                                             </div>
                                         </div>
                                     </td>
@@ -139,6 +141,26 @@
                                                             Edit
                                                         </a>
                                                     </li>
+
+                                                    <li>
+                                                        <a href="{{ route('management.invoices.ShowParentInvoice',$item->id )}}" class="dropdown-item">
+                                                            Show Invoices
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <a href="{{ route('management.invoices.createParentInvoice',$item->id )}}" class="dropdown-item">
+                                                            Create Invoice
+                                                        </a>
+                                                    </li>
+
+                                                    <li>
+                                                        <a href="{{ route('management.families.suspend',$item->id) }}"
+                                                            class="dropdown-item">
+                                                            Suspend
+                                                        </a>
+                                                    </li>
+
                                                     <li>
 
                                                         <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="" class="deletForm" method="POST">

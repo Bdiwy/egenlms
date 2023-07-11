@@ -15,6 +15,7 @@
         @include('management.components.header')
     </div>
 
+
     <!-- User Sidebar -->
     <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
         <!-- User Card -->
@@ -44,6 +45,7 @@
                             <h5 class="mb-0">{{is_null($data->total_hour)?'0':$data->total_hour}}</h5>
                             <span>Total hours</span>
                         </div>
+
                     </div>
                     <div class="d-flex align-items-start mt-3 gap-3">
                         <span class="badge bg-label-primary p-2 rounded"><i class="bx bx-customize bx-sm"></i></span>
@@ -126,30 +128,29 @@
                             </span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Payment method</span>
-                            <span>{!! App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first() ?  App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first()->name : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
+                            <span class="fw-bold me-2">Payment method:</span>
+                            <span>{!!App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first() ?  App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first()->name : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Invoice Type</span>
+                            <span class="fw-bold me-2">Invoice Type: </span>
                             <span>{!! ($data->invoice_type)=='1'?'<span class="badge bg-warning">Non-Recurring</span>':'<span class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Total fees</span>
+                            <span class="fw-bold me-2">Total fees: </span>
                             <span>{!! (is_null($data->hour_rate)?'
+
                                             <span class="badge bg-danger">Not added</span>
                                             ':$data->hour_rate*$data->total_hour.' '.$data->currency) !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Hour rate</span>
+                            <span class="fw-bold me-2">Hour rate: </span>
                             <span>{!! (is_null($data->hour_rate)?'
                                             <span class="badge bg-danger">Not added</span>
                                             ':$data->hour_rate.' '.$data->currency) !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Total hours</span>
-                            <span>{!! (is_null($data->hour_rate)?'
-                                           <span class="badge bg-danger">Not added</span>
-                                           ':$data->total_hour.' Hours/month') !!}</span>
+                            <span class="fw-bold me-2">Total hours: </span>
+                            <span>{!! (is_null($data->hour_rate)?'<span class="badge bg-danger">Not added</span>':$data->total_hour.' Hours/month') !!}</span>
                         </li>
                     </ul>
                     <div class="d-flex justify-content-center pt-3">
@@ -208,23 +209,65 @@
         <!-- User Pills -->
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
-                <a class="nav-link active" href="javascript:void(0);"><i class="bx bx-user me-1"></i>Account</a>
+                <a class="nav-link active" href="javascript:void(0);"><i class="bx bx-user me-1"></i>Basic information</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="app-user-view-security.html"><i class="bx bx-lock-alt me-1"></i>Security</a>
+                <a class="nav-link" href="app-user-view-security.html"><i class="bx bx-lock-alt me-1"></i>Billing & Plans</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="app-user-view-billing.html"><i class="bx bx-detail me-1"></i>Billing & Plans</a>
+                <a class="nav-link" href="app-user-view-billing.html"><i class="bx bx-detail me-1"></i>Task & notes</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="app-user-view-notifications.html"><i class="bx bx-bell me-1"></i>Notifications</a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="app-user-view-connections.html"><i class="bx bx-link-alt me-1"></i>Connections</a>
+            <li class="nav-item d-flex">
+                <a class="nav-link" href="app-user-view-connections.html"><i class="bx bx-link-alt me-1"></i>Settings</a>
+            
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end" style="">
+                        <li>
+                            <a href="{{route('management.members.create',$data->id)}}" class="dropdown-item"> Add new child</a>
+                        </li>
+                        <li>
+                            <a href="{{route('management.trials.create',$data->id)}}" class="dropdown-item"> Add new trial</a>
+                        </li>
+                        <li>
+                            <a href="{{route($resource['route'].'.edit',$data->id)}}" class="dropdown-item"> Edit profile</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('management.invoices.createParentInvoice',$data->id ) }}">Create Invoice</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{route('management.families.invoice.combiend',$data->id)}}">Combined Invoice</a>
+                        </li>
+                        
+                        
+                        
+
+                    </ul>
+                </div>
             </li>
         </ul>
         <!--/ User Pills -->
 
+        {{-- Start controlles 
+        <div class="card">
+            <div class="text-end page-meta">
+                <a  type="button" class=" btn btn-dark" style="color: white;"
+                    data-bs-toggle="dropdown" aria-expanded="false" >
+                    Invoice For Every Childern
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" style="">
+                    @foreach ($data->familyMembers as $familyMember)
+                        <li> <box-icon name='file'></box-icon> <a href="{{route('management.families.invoice.detailed',[$data->id , $familyMember->id])}}" target="_blank" class="dropdown-item"> {{ $familyMember->name }}</a></li>
+                    @endforeach
+                </ul>
+
+            </div>
+        </div>
+        end controlles --}}
+        
         <!-- Project table -->
         <div class="card mb-4">
             <h5 class="card-header">User's Projects List</h5>

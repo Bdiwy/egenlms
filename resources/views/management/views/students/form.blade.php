@@ -153,6 +153,19 @@
             </select>
         </div>
     </div>
+    {{-- invoice_payment_type --}}
+
+    <div class="col-md-6">
+        <div class="mb-10 fv-row">
+            <label class="fw-bolder" for="country_select">Invoice Payment Type<b class="text-danger"></b></label>
+            <select name="invoice_type"  class="form-select form-select-solid" data-control="select2">
+                <option @if(isset($item) && $item->invoice_payment_type=='1') selected @endif value="1">For Every Student </option>
+                <option @if(isset($item) && $item->invoice_payment_type=='2') selected @endif value="2">Combined</option>
+            </select>
+        </div>
+    </div>
+
+
     <div class="col-md-6">
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>

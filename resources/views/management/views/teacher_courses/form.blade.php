@@ -196,6 +196,15 @@
             </div>
 
 
+
+            @if(isset($resource['action']) && $resource['action']!='Edit')
+            <input  class="form-check-input mt-3" type="checkbox" name="createInvoice"
+                    value="1" id="flexCreateInvoice">
+                    <label class="form-check-label mt-3" for="flexCheckDefault">
+                        create Invoice
+                    </label>
+            @endif
+
             
             {{-- <x-flatpickr multiple /> --}}
             {{-- <x-flatpickr id="laravel-flatpickr" multiple /> --}}

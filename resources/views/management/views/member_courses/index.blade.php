@@ -25,6 +25,9 @@
                             <th class=" text-center">Date</th>
                             {{-- <th class=" text-center">Start time</th> --}}
                             <th class=" text-center">Status</th>
+
+                            <th class=" text-center">Has Invoice</th>
+
                             <th class=" text-center">Price</th>
 
                         </tr>
@@ -41,6 +44,9 @@
                                 </td>
                                 <td class="text-center">{{$item->start_date}} </td>
                                 <td class="text-center">{{$item->status_value}}</td>
+
+                                <td class="text-center">{{$item->has_invoice_value}}</td>
+
                                 <td class="text-center">{{$item->price}}</td>
 
 

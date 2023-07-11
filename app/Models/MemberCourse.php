@@ -16,7 +16,8 @@ class MemberCourse extends Model
 
 
     protected $appends = [
-        'status_value'
+        'status_value','has_invoice_value'
+
     ];
 
     public function getStatusValueAttribute(){
@@ -39,6 +40,16 @@ class MemberCourse extends Model
         }
         
     }
+
+    public function getHasInvoiceValueAttribute(){
+        if($this->has_invoice==0){
+            return 'NOt Yet';
+        }elseif($this->has_invoice==1){
+            return 'Yes';
+        }
+        
+    }
+
 
     public function teacher()
     {
