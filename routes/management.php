@@ -37,6 +37,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Families
     Route::resource('families', 'StudentController');
+    Route::get('families/show-billing/{id}', 'StudentController@show_billing')->name('families.show_billing');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');

@@ -479,12 +479,14 @@ class StudentController extends Controller
 
     public function show($id)
     {
-        $UserData = Student::with('familyMembers')->where('id',$id)->first();
+         $UserData = Student::with('familyMembers')->where('id',$id)->first();
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('code', 'name')->get(); 
         $resource['action'] = 'Show';
-//        $children = FamilyMembers::where('parent_id', $id)->get();
+    //    $children = FamilyMembers::where('parent_id', $id)->get();
+         
         $data = $UserData;
+        
 //        $data['Children'] = $children;
        /* if(count($children) > 0){
             $childrenIds = $children->pluck('id');
@@ -508,6 +510,24 @@ class StudentController extends Controller
         }*/
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource', 'payment_mode'));
 
+    }
+
+    public function show_billing ($id)
+    {
+         $UserData = Student::with('familyMembers')->where('id',$id)->first();
+         $resource = $this->resource;
+         $payment_mode = Payment_mode::select('code', 'name')->get();
+         $resource['action'] = 'Show';
+        //  --- << Code below is from Fareed >> ---
+         $total_invoice = DB::table('invoices')->where('student_id',$id)->get();
+         
+
+
+         $data = $UserData;
+
+
+         return view('management.views.'.$this->resources.'.billing_show',compact('data', 'resource',
+         'payment_mode', 'total_invoice'));
     }
 
     public function edit($id)
