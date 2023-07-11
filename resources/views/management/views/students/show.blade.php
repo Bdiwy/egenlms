@@ -15,63 +15,6 @@
         @include('management.components.header')
     </div>
 
-    <div class="col-12">
-
-        <div class="nav-align-top my-4">
-            <ul class="nav nav-pills mb-3 nav-fill" role="tablist">
-                <li class="nav-item">
-                    <button type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-home" aria-controls="navs-pills-justified-home" aria-selected="true">
-                        <i class="tf-icons bx bx-home"></i> Basic information
-{{--                        <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger">3</span>--}}
-                    </button>
-                </li>
-                <li class="nav-item">
-                    <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-profile" aria-controls="navs-pills-justified-profile" aria-selected="false">
-                        <i class="tf-icons bx bx-user"></i> Family members
-                    </button>
-                </li>
-                <li class="nav-item">
-                    <button type="button" class="nav-link" role="tab" data-bs-toggle="tab" data-bs-target="#navs-pills-justified-messages" aria-controls="navs-pills-justified-messages" aria-selected="false">
-                        <i class="tf-icons bx bx-message-square"></i> Trails
-                    </button>
-                </li>
-            </ul>
-            <div class="tab-content">
-
-                <div class="col-12 ">
-                    <div class="text-end page-meta">
-                        {{-- <a href="{{route('management.members.status','Active')}}" type="button" class=" btn btn-success" >
-                            <i data-feather="activity"></i> Active Families \
-                        </a> --}}
-                        <a  type="button" class=" btn btn-dark" style="color: white;"
-                            data-bs-toggle="dropdown" aria-expanded="false" >
-                            Invoice For Every Childern
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" style="">
-                            @foreach ($data['UserInfo']->familyMembers as $familyMember)
-                                <li> <box-icon name='file'></box-icon> <a href="{{route('management.families.invoice.detailed',[$data['UserInfo']->id , $familyMember->id])}}" target="_blank" class="dropdown-item"> {{ $familyMember->name }}</a></li>
-                            @endforeach
-                        </ul>
-
-                        <a href="{{route('management.families.invoice.combiend',$data['UserInfo']->id)}}" type="button" target="_blank" class=" btn btn-warning" >
-                            <box-icon name='file'></box-icon> Combined Invoice
-                        </a>
-                        {{-- <a href="{{route('management.members.status','SoftDelete')}}" type="button" class=" btn btn-danger" >
-                            <i data-feather="x"></i> Deleted Families
-                        </a> --}}
-
-                        <a href="{{ route('management.invoices.createParentInvoice',$data['UserInfo']->id ) }}" type="button"class="my-2 btn btn-primary">
-                            <i data-feather="plus"></i>
-                            Create Invoice
-                        </a>
-
-                    </div>
-                </div>
-
-
-                <div class="tab-pane fade active show" id="navs-pills-justified-home" role="tabpanel">
-                    {{-- ********  Parent and family Basic information  ******* --}}
-                    <div class="row">
 
 
     <!-- User Sidebar -->
@@ -186,31 +129,29 @@
                             </span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Payment method</span>
-                            <span>{!! App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first() ?  App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first()->name : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
+                            <span class="fw-bold me-2">Payment method:</span>
+                            <span>{!!App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first() ?  App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first()->name : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Invoice Type</span>
+                            <span class="fw-bold me-2">Invoice Type: </span>
                             <span>{!! ($data->invoice_type)=='1'?'<span class="badge bg-warning">Non-Recurring</span>':'<span class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Total fees</span>
+                            <span class="fw-bold me-2">Total fees: </span>
                             <span>{!! (is_null($data->hour_rate)?'
 
                                             <span class="badge bg-danger">Not added</span>
                                             ':$data->hour_rate*$data->total_hour.' '.$data->currency) !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Hour rate</span>
+                            <span class="fw-bold me-2">Hour rate: </span>
                             <span>{!! (is_null($data->hour_rate)?'
                                             <span class="badge bg-danger">Not added</span>
                                             ':$data->hour_rate.' '.$data->currency) !!}</span>
                         </li>
                         <li class="mb-3">
-                            <span class="fw-bold me-2">Total hours</span>
-                            <span>{!! (is_null($data->hour_rate)?'
-                                           <span class="badge bg-danger">Not added</span>
-                                           ':$data->total_hour.' Hours/month') !!}</span>
+                            <span class="fw-bold me-2">Total hours: </span>
+                            <span>{!! (is_null($data->hour_rate)?'<span class="badge bg-danger">Not added</span>':$data->total_hour.' Hours/month') !!}</span>
                         </li>
                     </ul>
                     <div class="d-flex justify-content-center pt-3">
@@ -269,23 +210,65 @@
         <!-- User Pills -->
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
-                <a class="nav-link active" href="javascript:void(0);"><i class="bx bx-user me-1"></i>Account</a>
+                <a class="nav-link active" href="javascript:void(0);"><i class="bx bx-user me-1"></i>Basic information</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="app-user-view-security.html"><i class="bx bx-lock-alt me-1"></i>Security</a>
+                <a class="nav-link" href="app-user-view-security.html"><i class="bx bx-lock-alt me-1"></i>Billing & Plans</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="app-user-view-billing.html"><i class="bx bx-detail me-1"></i>Billing & Plans</a>
+                <a class="nav-link" href="app-user-view-billing.html"><i class="bx bx-detail me-1"></i>Task & notes</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="app-user-view-notifications.html"><i class="bx bx-bell me-1"></i>Notifications</a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="app-user-view-connections.html"><i class="bx bx-link-alt me-1"></i>Connections</a>
+            <li class="nav-item d-flex">
+                <a class="nav-link" href="app-user-view-connections.html"><i class="bx bx-link-alt me-1"></i>Settings</a>
+            
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end" style="">
+                        <li>
+                            <a href="{{route('management.members.create',$data->id)}}" class="dropdown-item"> Add new child</a>
+                        </li>
+                        <li>
+                            <a href="{{route('management.trials.create',$data->id)}}" class="dropdown-item"> Add new trial</a>
+                        </li>
+                        <li>
+                            <a href="{{route($resource['route'].'.edit',$data->id)}}" class="dropdown-item"> Edit profile</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('management.invoices.createParentInvoice',$data->id ) }}">Create Invoice</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{route('management.families.invoice.combiend',$data->id)}}">Combined Invoice</a>
+                        </li>
+                        
+                        
+                        
+
+                    </ul>
+                </div>
             </li>
         </ul>
         <!--/ User Pills -->
 
+        {{-- Start controlles 
+        <div class="card">
+            <div class="text-end page-meta">
+                <a  type="button" class=" btn btn-dark" style="color: white;"
+                    data-bs-toggle="dropdown" aria-expanded="false" >
+                    Invoice For Every Childern
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" style="">
+                    @foreach ($data->familyMembers as $familyMember)
+                        <li> <box-icon name='file'></box-icon> <a href="{{route('management.families.invoice.detailed',[$data->id , $familyMember->id])}}" target="_blank" class="dropdown-item"> {{ $familyMember->name }}</a></li>
+                    @endforeach
+                </ul>
+
+            </div>
+        </div>
+        end controlles --}}
+        
         <!-- Project table -->
         <div class="card mb-4">
             <h5 class="card-header">User's Projects List</h5>

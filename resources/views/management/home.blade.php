@@ -7,9 +7,6 @@
 
 @section('title', "Dashboard")
 
-@php
-    $counter =1;
-@endphp
 @section('styles') 
     <style>
         a.card-body{
@@ -26,48 +23,55 @@
             border-right: 1px solid #d9dee3!important;
             border-left: 1px solid #d9dee3!important; 
         }
+        a i.i-size-own {
+            font-size: 29px;
+            margin-top: -5px;
+            margin-right: 8px;
+        }
 
     </style>
 @endsection
 
+
 @section('content')
 
 <div class="col-md-6 text-center">
+
     <div class="card">
         <div class="card-body">
             <div class="row border-bottom">
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-primary ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Total</span>
+                    <i class="i-size-own bx bx-home-circle"></i>                    
+                    <span class="d-block">Total (120)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-success  middle">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Taken</span>
+                    <i class="i-size-own bx bx-book-add"></i>
+                    <span class="d-block">Taken (10)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-dark ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Remaining</span>
+                    <i class="i-size-own bx bx-reset"></i>
+                    <span class="d-block">Remaining (10)</span>
                 </a>
 
             </div>
 
             <div class="row">
                 <a href="#" class="col-md-4  card-body btn btn-outline-danger ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Absent</span>
+                    <i class="i-size-own bx bx-user-x"></i>
+                    <span class="d-block">Absent (10)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-warning middle">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Cancel</span>
+                    <i class="i-size-own bx bx-x"></i>
+                    <span class="d-block">Cancel (10)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-info ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Waiting 6, Running 10</span>
+                    <i class="i-size-own bx bx-alarm-snooze"></i>
+                    <span class="d-block">Waiting (10)</span>
                 </a>
             </div>
         </div>
@@ -81,77 +85,192 @@
             <div class="row border-bottom">
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-danger ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Declined</span>
+                    <i class="i-size-own bx bx-home-circle"></i>
+                    <span class="d-block">Declined (10)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-danger middle">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Suspended</span>
+                    <i class="i-size-own bx bx-home-circle"></i>
+                    <span class="d-block">Suspended (10)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-warning ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Trial</span>
+                    <i class="i-size-own bx bx-home-circle"></i>
+                    <span class="d-block">Trial (10)</span>
                 </a>
 
             </div>
 
             <div class="row">
                 <a href="#" class="col-md-4  card-body btn btn-outline-info ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Advance</span>
+                    <i class="i-size-own bx bx-home-circle"></i>
+                    <span class="d-block">Advance (10)</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-warning middle">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Re-Scheduled</span>
+                    <i class="i-size-own bx bx-home-circle"></i>
+                    <span class="d-block">Re (10)-Scheduled</span>
                 </a>
 
                 <a href="#" class="col-md-4  card-body btn btn-outline-info ">
-                    <h3 class="card-title mb-0" style="color: inherit">120</h3>
-                    <span class="d-block">Current Classes</span>
+                    <i class="i-size-own bx bx-home-circle"></i>
+                    <span class="d-block">Current (10) Classes</span>
                 </a>
             </div>
         </div>
     </div>
 </div>
 
-
-{{-- start of schedual --}}
-{{-- </div> --}}
-<div id='calendar'></div>
+{{--
+<div class="col-md-6">
+    <div class="card">
+        <div class="row">
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-6">
+    <div class="card">
+        <div class="row">
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="#" class="btn-transition btn btn-outline-primary" >
+                    <div class=" d-flex align-items-baseline justify-content-center">
+                        <div class="avatar flex-shrink-0">
+                            <i class="bx-md bx bx-home-circle"></i>
+                            
+                        </div>
+                        <span class="d-block" style="margin-left: 10px">Total <b>(120)</b></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+--}}
 
 @endsection
 
 
 @section('scripts')
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar-scheduler@6.1.4/index.global.min.js'></script>
-{{-- <script>
-
-    document.addEventListener('DOMContentLoaded', function() {
-      var calendarEl = document.getElementById('calendar');
-      var calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth'
-      });
-      calendar.render();
-    });
-
-</script> --}}
-
-<script> 
-    document.addEventListener('DOMContentLoaded', function () {
-        var calendarEl = document.getElementById('calendar');
-
-        console.log( @json($events));
-        var calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: 'timeGridWeek',
-            slotMinTime: '00:00:00',
-            slotMaxTime: '23:59:00',
-            events: @json($events),
-        });
-        calendar.render();
-    });
-</script>
 
 @endsection
