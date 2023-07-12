@@ -221,20 +221,20 @@
     <!-- User Pills -->
     <ul class="nav nav-pills flex-column flex-md-row mb-3">
         <li class="nav-item">
-            <a class="nav-link" href="javascript:void(0);"><i class="bx bx-user me-1"></i>Basic information</a>
+            <a class="nav-link {{active_route('basic-information')}}" href="{{route('management.families.show',$data->id)}}"><i class="bx bx-user me-1"></i>Basic information</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link active" href="{{route('management.families.show_billing',$data->id)}}"><i class="bx bx-lock-alt me-1"></i>Billing &
+            <a class="nav-link {{active_route('show-billing')}}" href="{{route('management.families.show_billing',$data->id)}}"><i class="bx bx-lock-alt me-1"></i>Billing &
                 Plans</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="app-user-view-billing.html"><i class="bx bx-detail me-1"></i>Task & notes</a>
+            <a class="nav-link {{active_route('show-task-notes')}}" href="{{route('management.families.show_task_notes',$data->id)}}"><i class="bx bx-detail me-1"></i>Task & notes</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" href="app-user-view-notifications.html"><i class="bx bx-bell me-1"></i>Notifications</a>
+            <a class="nav-link {{active_route('show-notifications')}}" href="{{route('management.families.show_notifications',$data->id)}}"><i class="bx bx-bell me-1"></i>Notifications</a>
         </li>
         <li class="nav-item d-flex">
-            <a class="nav-link" href="app-user-view-connections.html"><i class="bx bx-link-alt me-1"></i>Settings</a>
+            <a class="nav-link {{active_route('show-settings')}}" href="{{route('management.families.show_settings',$data->id)}}"><i class="bx bx-link-alt me-1"></i>Settings</a>
 
             <div class="btn-group">
                 <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"

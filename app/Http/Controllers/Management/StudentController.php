@@ -522,12 +522,53 @@ class StudentController extends Controller
          $total_invoice = DB::table('invoices')->where('student_id',$id)->get();
          
 
-
          $data = $UserData;
 
 
          return view('management.views.'.$this->resources.'.billing_show',compact('data', 'resource',
          'payment_mode', 'total_invoice'));
+    }
+    public function show_task_notes ($id)
+    {
+         $UserData = Student::with('familyMembers')->where('id',$id)->first();
+         $resource = $this->resource;
+         $payment_mode = Payment_mode::select('code', 'name')->get();
+         $resource['action'] = 'Show';
+
+
+         $data = $UserData;
+
+
+         return view('management.views.'.$this->resources.'.show_task_notes',compact('data', 'resource',
+         'payment_mode'));
+    }
+    public function show_notifications ($id)
+    {
+         $UserData = Student::with('familyMembers')->where('id',$id)->first();
+         $resource = $this->resource;
+         $payment_mode = Payment_mode::select('code', 'name')->get();
+         $resource['action'] = 'Show';
+         
+
+         $data = $UserData;
+
+
+         return view('management.views.'.$this->resources.'.show_notifications',compact('data', 'resource',
+         'payment_mode' ));
+    }
+    public function show_settings ($id)
+    {
+         $UserData = Student::with('familyMembers')->where('id',$id)->first();
+         $resource = $this->resource;
+         $payment_mode = Payment_mode::select('code', 'name')->get();
+         $resource['action'] = 'Show';
+
+         
+         $data = $UserData;
+
+
+         return view('management.views.'.$this->resources.'.show_settings   ',compact('data', 'resource',
+         'payment_mode' ));
     }
 
     public function edit($id)

@@ -37,7 +37,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Families
     Route::resource('families', 'StudentController');
+    Route::get('families/basic-information/{id}', 'StudentController@show')->name('families.show');
     Route::get('families/show-billing/{id}', 'StudentController@show_billing')->name('families.show_billing');
+    Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
+    Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
+    Route::get('families/show-settings/{id}','StudentController@show_settings')->name('families.show_settings');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
@@ -172,6 +176,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::any('teachers/search', 'TeacherController@search')->name('teachers.search');
     Route::get('teachers/scope/{id}', 'TeacherController@teacherScope')->name('teachers.status');
     Route::resource('teachers', 'TeacherController');
+    Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
+    Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
+    Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
 
     # logout route

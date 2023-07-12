@@ -4,8 +4,9 @@
 
 
 <!-- Invoice table -->
-<h5>Billings & Invoices</h5>
-<div class="card mb-4">
+<div class="card">
+<div class="card-body">
+    <h5>Billings & Invoices</h5>
     <div class="table-responsive mb-3">
         <table class="table datatable-invoice border-top">
             <thead>
@@ -34,7 +35,7 @@
                                 data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bx bx-dots-vertical-rounded"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end" style="">
+                            <ul class="dropdown-menu dropdown-menu-end">
 
 
                                 <li>
@@ -83,6 +84,7 @@
             </tbody>
         </table>
     </div>
+</div>
 </div>
 <!-- /Invoice table -->
 

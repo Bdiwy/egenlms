@@ -2,60 +2,67 @@
 
 @section('show_parent_content')
 <div class="card mb-4">
-    <h5 class="card-header">Family Members</h5>
-    
-    <div class="table-responsive mb-3">
-        <div>
-            <table class="table border-top dtr-column">
-                <thead>
-                    <tr>
-                        <th rowspan="1" colspan="1">Student Name</th>
-                        <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
-                        <th rowspan="1" colspan="1">Subscription</th>
-                        <th rowspan="1" colspan="1">Options</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($data->familyMembers as $student)
-                    <tr class="odd">
-                        <td valign="top" class="dataTables_empty">{{ $student->name }}</td>
-                        <td valign="top" class="dataTables_empty">Course Detials</td>
-                        <td valign="top" class="dataTables_empty">Certificate</td>
-                        <td class="text-center">
-                                                                        <div class="btn-group">
-                                        <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+    <div class="card-body">
+        <h5>Family Memebers</h5>
+        <div class="table-responsive mb-3">
+            <div>
+                <table class="table border-top dtr-column">
+                    <thead>
+                        <tr>
+                            <th rowspan="1" colspan="1">Student Name</th>
+                            <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
+                            <th rowspan="1" colspan="1">Subscription</th>
+                            <th rowspan="1" colspan="1">Options</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($data->familyMembers as $student)
+                            <tr class="odd">
+                                <td valign="top" class="dataTables_empty">{{ $student->name }}</td>
+                                <td valign="top" class="dataTables_empty">Course Detials</td>
+                                <td valign="top" class="dataTables_empty">Certificate</td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <button type="button"
+                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end" style="">
 
 
                                             <li>
-                                                <a href="{{route('management.members.show',$student->id)}}" class="dropdown-item">
+                                                <a href="{{ route('management.members.show',$student->id) }}"
+                                                    class="dropdown-item">
                                                     Show Details
                                                 </a>
                                             </li>
 
                                             <li>
-                                                <a href="{{ route('management.members.member_courses.create',[$data->id, $student->id  ] )}}" class="dropdown-item">
+                                                <a href="{{ route('management.members.member_courses.create',[$data->id, $student->id  ] ) }}"
+                                                    class="dropdown-item">
                                                     Add Courses
                                                 </a>
                                             </li>
 
                                             <li>
-                                                <a href="{{ route('management.members.edit',[$data->id,$student->id] )}}" class="dropdown-item">
+                                                <a href="{{ route('management.members.edit',[$data->id,$student->id] ) }}"
+                                                    class="dropdown-item">
                                                     Edit
                                                 </a>
                                             </li>
 
                                             <li>
-                                                <a href="{{ route('management.members.suspend',[$data->id,$student->id]) }}" class="dropdown-item">
-                                                    Suspend Student 
+                                                <a href="{{ route('management.members.suspend',[$data->id,$student->id]) }}"
+                                                    class="dropdown-item">
+                                                    Suspend Student
                                                 </a>
                                             </li>
 
                                             <li>
 
-                                                <form action="http://127.0.0.1:8000/management/members/delete/1" style="" class="deletForm" method="POST">
+                                                <form action="http://127.0.0.1:8000/management/members/delete/1"
+                                                    style="" class="deletForm" method="POST">
                                                     @csrf
                                                     @method('DELETE')
                                                     <a href="javascript:;" class="dropdown-item deleteStud">
@@ -68,12 +75,13 @@
                                     </div>
 
                                 </td>
-                    </tr>
-                    @endforeach
-                    
+                            </tr>
+                        @endforeach
 
-                </tbody>
-            </table>
+
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

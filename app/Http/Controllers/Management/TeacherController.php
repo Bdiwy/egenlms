@@ -119,10 +119,11 @@ class TeacherController extends Controller
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
-        $teacherTrials = Trial::where('teacher_id', $id)->get();
-        $teacherCourses = $data->member_courses;
+        // $teacherTrials = Trial::where('teacher_id', $id)->get();
+        // $teacherCourses = $data->member_courses;
 
-         $tz = $data['timezone_diff'];
+        //  $tz = $data['timezone_diff'];
+         /*
         if(count($teacherTrials) > 0){
             foreach ($teacherTrials as $trial){
                 // return $trial;
@@ -142,7 +143,6 @@ class TeacherController extends Controller
             $data['Trials'] = $teacherTrials;
         }
 
-
         if(count($teacherCourses) > 0){
             foreach ($teacherCourses as $course){
                 // return $trial;
@@ -160,9 +160,16 @@ class TeacherController extends Controller
                 }
             }
             $data['Courses'] = $teacherCourses;
-        }
+        }*/
 
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
+    }
+    public function show_schedule ($id)
+    {
+        $data = Teacher::findOrFail($id);
+        $resource = $this->resource;
+        $resource['action'] = 'Show';
+        return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'));
     }
 
     /**
@@ -192,22 +199,20 @@ class TeacherController extends Controller
     public function update(Request $request, $id)
     {
         $rules =  [
-            'f_name' => 'required',
-            'l_name' => 'required',
+            'first_name' => 'required',
+            'last_name' => 'required',
             'user_name' => 'required',
             'email' => 'required|email|unique:teachers,email,'.$id,
             'password' => 'nullable|min:6',
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
-            'age' => 'required',
-            'gender' => 'required',
             'phone' => 'required',
             'city' => 'required',
             'country' => 'required',
-            'timeZone' => 'required',
+            'timezone' => 'required',
             'status' => 'required',
             'zoom_email' => 'required',
             'zoomPassword' => 'nullable',
-            'zoomMeetingLink' => 'required',
+            'zoom_meeting_link' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
