@@ -479,7 +479,7 @@ class StudentController extends Controller
 
     public function show($id)
     {
-         $UserData = Student::with('familyMembers')->where('id',$id)->first();
+        $UserData = Student::with('familyMembers')->where('id',$id)->first();
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('code', 'name')->get(); 
         $resource['action'] = 'Show';

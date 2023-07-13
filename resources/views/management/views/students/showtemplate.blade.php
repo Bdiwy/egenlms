@@ -61,8 +61,8 @@
             <div class="info-container">
                 <ul class="list-unstyled">
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Contact:</span>
-                        <span>
+                        <i class="bx bx-phone"></i> <span class="fw-bold me-2">Phone:</span>
+                        <span> 
                             <a target="_blank" class="btn btn-small bg-label-primary"
                                 href="https://api.whatsapp.com/send?phone={{ $data->phone }}">{{ $data->phone }}</a>
                             @if(!is_null($data->alt_phone))
@@ -73,15 +73,15 @@
                         </span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Username:</span>
+                        <i class="bx bx-user"></i> <span class="fw-bold me-2">User Name:</span>
                         <span>{{ $data->user_name }}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Email:</span>
+                        <i class="bx bx-envelope"></i><span class="fw-bold me-2"> Email:</span>
                         <span>{{ $data->email }}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Password:</span>
+                        <i class='bx bx-lock-alt'></i><span class="fw-bold me-2"> Password:</span>
                         <span>
                             <span class="textOfPassword "
                                 data-password="{{ App\Models\passwordsUpdate::select('password')->where('user_id',$data->id)->first()->password }}">**********</span>
@@ -92,7 +92,7 @@
                         </span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Address:</span>
+                        <i class='bx bx-location-plus' ></i><span class="fw-bold me-2">Address:</span>
                         <span>
                             {{$address= App\Models\State::select('name')->where('id',$data->city)->first()->name .
                                                 ", " .
@@ -100,24 +100,24 @@
                         </span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Age</span>
+                        <i class="bx bx-star"></i><span class="fw-bold me-2">Age</span>
                         <span>{!! $data->age??'<span class="badge bg-danger">Not added</span>' !!}</span>
                     </li>
 
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Gender:</span>
+                        <i class="bx bx-star"></i><span class="fw-bold me-2">Gender:</span>
                         <span>{!! $data->gender??'<span class="badge bg-danger">Not added</span>' !!}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Timezone:</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold me-2">Timezone:</span>
                         <span>{{ $data->timezone }}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Time difference <small>(UTC)</small> :</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold me-2">Time Difference <small>(UTC)</small> :</span>
                         <span>{{ $data->timezone_diff }}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Time difference <small>(Localtime)</small>:</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold me-2">Time Difference <small>(Localtime)</small>:</span>
                         <span>
                             @php
                                 $selectTz= $data->timezone_diff;
@@ -133,32 +133,32 @@
                         </span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Payment method:</span>
+                        <i class='bx bxl-paypal' ></i><span class="fw-bold me-2">Payment Method:</span>
                         <span>{!!App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first() ?
                             App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first()->name
                             : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Invoice Type: </span>
+                        <i class='bx bx-money-withdraw'></i><span class="fw-bold me-2">Invoice Type: </span>
                         <span>{!! ($data->invoice_type)=='1'?'<span
                                 class="badge bg-warning">Non-Recurring</span>':'<span
                                 class="badge bg-success">Recurring</span>' !!}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Total fees: </span>
+                        <i class='bx bx-coin-stack'></i><span class="fw-bold me-2">Total Fees: </span>
                         <span>{!! (is_null($data->hour_rate)?'
 
                             <span class="badge bg-danger">Not added</span>
                             ':$data->hour_rate*$data->total_hour.' '.$data->currency) !!}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Hour rate: </span>
+                        <i class='bx bx-coin-stack'></i><span class="fw-bold me-2">Hour Rate: </span>
                         <span>{!! (is_null($data->hour_rate)?'
                             <span class="badge bg-danger">Not added</span>
                             ':$data->hour_rate.' '.$data->currency) !!}</span>
                     </li>
                     <li class="mb-3">
-                        <span class="fw-bold me-2">Total hours: </span>
+                        <i class='bx bx-hourglass' ></i><span class="fw-bold me-2">Total Hours: </span>
                         <span>{!! (is_null($data->hour_rate)?'<span class="badge bg-danger">Not
                                 added</span>':$data->total_hour.' Hours/month') !!}</span>
                     </li>
@@ -182,37 +182,6 @@
             </div>
         </div>
     </div>
-    <!-- /User Card -->
-    <!-- Plan Card -->
-    <!-- <div class="card mb-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start">
-                <span class="badge bg-label-primary">Standard</span>
-                <div class="d-flex justify-content-center">
-                    <sup class="h5 pricing-currency mt-3 mb-0 me-1 text-primary">$</sup>
-                    <h1 class="display-5 mb-0 text-primary">99</h1>
-                    <sub class="fs-6 pricing-duration mt-auto mb-3">/month</sub>
-                </div>
-            </div>
-            <ul class="ps-3 g-2 my-4">
-                <li class="mb-2">10 Users</li>
-                <li class="mb-2">Up to 10 GB storage</li>
-                <li>Basic Support</li>
-            </ul>
-            <div class="d-flex justify-content-between align-items-center mb-1">
-                <span>Days</span>
-                <span>65% Completed</span>
-            </div>
-            <div class="progress mb-1" style="height: 8px">
-                <div class="progress-bar" role="progressbar" style="width: 65%" aria-valuenow="65" aria-valuemin="0"
-                    aria-valuemax="100"></div>
-            </div>
-            <span>4 days remaining</span>
-            <div class="d-grid w-100 mt-4 pt-2">
-            </div>
-        </div>
-    </div> -->
-    <!-- /Plan Card -->
 </div>
 <!--/ User Sidebar -->
 
@@ -262,10 +231,6 @@
                             href="{{ route('management.families.invoice.combiend',$data->id) }}">Combined
                             Invoice</a>
                     </li>
-
-
-
-
                 </ul>
             </div>
         </li>
@@ -295,25 +260,7 @@ end controlles --}}
 
 <!-- /Activity Timeline -->
 
-<!-- Invoice table -->
-<!-- <div class="card mb-4">
-    <div class="table-responsive mb-3">
-        <table class="table datatable-invoice border-top">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>ID</th>
-                    <th><i class="bx bx-trending-up"></i></th>
-                    <th>Total</th>
-                    <th>Issued Date</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-        </table>
-    </div>
-</div> -->
-<!-- /Invoice table -->
-</div>
+</div>      
 <!--/ User Content -->
 
 

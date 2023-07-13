@@ -1,11 +1,28 @@
-@extends('management.views.teachers.showtemplate')
+@php
+    use Carbon\Carbon;
 
-@section('teacher_template_content')
+    $headers = [
+    $resource['header'] => $resource['route'].'.index',
+    $resource['action'] => '#',
+    ];
+@endphp
+@extends('management.layouts.app')
+@section('styles')
+<link rel="stylesheet"
+    href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+@endsection
+@section('content')
 
-<div class="card">
-    <div class="card-body">
-        <h1>مرحبا</h1>
-    </div>
+@include('management.components.header')
+
+<!-- Header -->
+@include('management.views.teachers.show_teacher_header')
+
 </div>
 
 @endsection
+@section('script')
+
+<script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+@endsection
+

@@ -67,9 +67,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
     // member_courses
-    // Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
+    Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
 
-    // Route::get('family/members/{user}/edit/{id}', 'FamilyMemberController@edit')->name('members.edit');
+    Route::get('family/members/{user}/edit/{id}', 'FamilyMemberController@edit')->name('members.edit');
 //    Route::get('family/trials/{id}', 'TrialController@show')->name('trials.show');
     Route::DELETE('members/delete/{id}', 'FamilyMemberController@destroy')->name('members.destroy');
 
@@ -178,7 +178,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('teachers', 'TeacherController');
     Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
     Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
-    Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
+    Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
 
     # logout route

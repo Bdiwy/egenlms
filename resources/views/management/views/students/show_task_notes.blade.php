@@ -47,13 +47,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Edit
                                         </a>
                                     </li>
 
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Delete
                                         </a>
                                     </li>
@@ -79,13 +79,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Edit
                                         </a>
                                     </li>
 
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Delete
                                         </a>
                                     </li>
@@ -111,13 +111,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Edit
                                         </a>
                                     </li>
 
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Delete
                                         </a>
                                     </li>
@@ -176,13 +176,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Edit
                                         </a>
                                     </li>
 
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Delete
                                         </a>
                                     </li>
@@ -205,13 +205,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Edit
                                         </a>
                                     </li>
 
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Delete
                                         </a>
                                     </li>
@@ -234,13 +234,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Edit
                                         </a>
                                     </li>
 
                                     <li>
-                                        <a href="http://127.0.0.1:8000/management" class="dropdown-item">
+                                        <a href="#" class="dropdown-item">
                                             Delete
                                         </a>
                                     </li>
