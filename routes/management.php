@@ -179,6 +179,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
     Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
+    Route::get('teacher/teacher-settings/{id}','TeacherController@show_settings')->name('teachers.settings');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
 
     # logout route

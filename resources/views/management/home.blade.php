@@ -29,7 +29,7 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-globe fa-beat fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-sitemap fa-xl" style="color: #38ff74;"></i>
                                     
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
@@ -42,7 +42,7 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -54,7 +54,7 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -80,7 +80,7 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -92,7 +92,7 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -106,11 +106,11 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-rotate-right fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-arrow-rotate-right fa-xl" style="color: #94a1b8;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
-                                        <span>Romaning</span>
+                                        <span>Remaining</span>
                                         <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
@@ -118,7 +118,7 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -161,7 +161,7 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-globe fa-beat fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-sitemap fa-xl" style="color: #38ff74;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -173,7 +173,7 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -185,7 +185,7 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -211,7 +211,7 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -223,7 +223,7 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -237,11 +237,11 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-rotate-right fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-arrow-rotate-right fa-xl" style="color: #94a1b8;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
-                                        <span>Romaning</span>
+                                        <span>Remaining</span>
                                         <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
@@ -249,7 +249,7 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">

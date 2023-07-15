@@ -10,7 +10,6 @@
                 <thead>
                     <tr>
                         <th>Student Name</th>
-                        <th>Parent Name</th>
                         <th>Course</th>
                         <th>Language</th>
                         <th>Country</th>
@@ -20,13 +19,12 @@
                 </thead>
                 <tbody class="table-border-bottom-0">
                     <tr>
-                        <td>Mohammad</td>
-                        <td>Fareed</td>
-                        <td>Course Title</td>
+                        <td><a href="#" title="View Parent Profile" target="_blank">Mohammad Fareed</a></td>
+                        <td><a href="#" title="View Course Details" target="_blank">Course Name</a></td>
                         <td>English</td>
                         <td>UK</td>
                         <td>Male</td>
-                        <td><a href="#">View</a></td>
+                        <td><a href="#" title="View History">View</a></td>
                     </tr>
                 </tbody>
             </table>

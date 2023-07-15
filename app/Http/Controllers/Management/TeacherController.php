@@ -171,6 +171,13 @@ class TeacherController extends Controller
         $resource['action'] = 'Show';
         return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'));
     }
+    public function show_settings ($id)
+    {
+        $data = Teacher::findOrFail($id);
+        $resource = $this->resource;
+        $resource['action'] = 'Show';
+        return view('management.views.'.$this->resources.'.show_settings',compact('data', 'resource'));
+    }
 
     public function show_salary ($id)
     {

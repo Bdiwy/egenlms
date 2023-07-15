@@ -11,6 +11,7 @@
                         <tr>
                             <th rowspan="1" colspan="1">Student Name</th>
                             <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
+                            <th class="text-nowrap" rowspan="1" colspan="1">Course Detials</th>
                             <th rowspan="1" colspan="1">Subscription</th>
                             <th rowspan="1" colspan="1">Options</th>
                         </tr>
@@ -18,9 +19,10 @@
                     <tbody>
                         @foreach($data->familyMembers as $student)
                             <tr class="odd">
-                                <td valign="top" class="dataTables_empty">{{ $student->name }}</td>
-                                <td valign="top" class="dataTables_empty">Course Detials</td>
-                                <td valign="top" class="dataTables_empty">Certificate</td>
+                                <td valign="top" class="dataTables_empty"><a href="{{ route('management.members.show',$student->id) }}" title="View Child Profile" target="_blank">{{ $student->name }}</a></td>
+                                <td valign="top" class="dataTables_empty"><a href="#" title="View Teacher Profile" target="_blank">Sayed Khaled</a></td>
+                                <td valign="top" class="dataTables_empty"><a href="#" title="View Course Details" target="_blank">Arabic Lang Course</a></td>
+                                <td valign="top" class="dataTables_empty">4 H</td>
                                 <td class="text-center">
                                     <div class="btn-group">
                                         <button type="button"
@@ -29,8 +31,6 @@
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end" style="">
-
-
                                             <li>
                                                 <a href="{{ route('management.members.show',$student->id) }}"
                                                     class="dropdown-item">

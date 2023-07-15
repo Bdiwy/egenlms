@@ -72,14 +72,14 @@
                     @foreach($data->courses as $course)
                     <tr>
                         <td>{{ $data->name . " " . $data->parent->first_name }}</td>
-                        <td><a target="_blank" href="{{route('management.teachers.show',$course->teacher_id)}}" title="Teacher's profile"> {{ teacher_name($course->teacher_id) }} </a> </td>
+                        <td><a target="_blank" href="{{route('management.teachers.show',$course->teacher_id)}}" title="View Teacher Profile"> {{ teacher_name($course->teacher_id) }} </a> </td>
                         <td><a href="
                             {{ route('management.members.member_course_details.index',[ $course->parent_id,$data->id ,$course->id]) }}
-                            " title="Student Timetable">{{ course_name($course->course_id) }}<p><small>(SA431532)</small> </p></a>
+                            " title="View Course Details">{{ course_name($course->course_id) }}<p><small>(SA431532)</small> </p></a>
                         </td>
                         <td>20 H</td>
                         <td><a href="#"
-                                title="Show another page for all notes from teacher and admin about this student">View
+                                title="View Notes">View
                         </td>
                         <td><span class="badge bg-success">Active</span></td>
                         <td>
