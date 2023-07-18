@@ -12,7 +12,7 @@
 @endsection 
 @section('content')
 
-<div class="layout-px-spacing">
+{{-- <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
     @include('management.components.header')
         <div class=" layout-top-spacing">
@@ -24,7 +24,54 @@
             </div>
         </div>
     </div>
+</div> --}}
+
+
+<div class="card">
+    <div class="card-header" style="text-align:center">
+        <h5>{{ "Adding Course To: " . $item->name ." ". $item->parent->first_name ." ". $item->parent->last_name }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label for="defaultSelect" class="form-label">Default select</label>
+            <select id="defaultSelect" class="form-select">
+                <option>Default select</option>
+                <option value="1">One</option>
+                <option value="2">Two</option>
+                <option value="3">Three</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="defaultSelect" class="form-label">Default select</label>
+            <select id="defaultSelect" class="form-select">
+                <option>Default select</option>
+                <option value="1">One</option>
+                <option value="2">Two</option>
+                <option value="3">Three</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="defaultSelect" class="form-label">Default select</label>
+            <select id="defaultSelect" class="form-select">
+                <option>Default select</option>
+                <option value="1">One</option>
+                <option value="2">Two</option>
+                <option value="3">Three</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="defaultSelect" class="form-label">Default select</label>
+            <select id="defaultSelect" class="form-select">
+                <option>Default select</option>
+                <option value="1">One</option>
+                <option value="2">Two</option>
+                <option value="3">Three</option>
+            </select>
+        </div>
+    </div>
 </div>
+
 @endsection
 
 @section('scripts')

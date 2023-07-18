@@ -72,14 +72,14 @@
                                 @foreach($data['Active'] as $item)
                                 <tr>
                                     <td>{{ $counter++}}</td>
-                                    <td class="text-center">
+                                    <td class="text-start">
                                         <div class="d-flex">
                                             <div class="avatar me-2">
                                                 <img alt="avatar" src="{{$item->image}}" class="rounded-circle" />
                                             </div>
                                             <div class="media-body align-self-center">
-                                                <h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
-                                                <span>{{$item->email}}</span>
+                                                <a href="{{ route($resource['route'].'.show',$item->id )}}" target="_blank"><h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
+                                                <span>{{$item->email}}</span></a>
                                             </div>
                                         </div>
                                     </td>
@@ -105,7 +105,7 @@
                                                 </a>
                                             @else
 
-                                            <a href="{{ route($resource['route'].'.show',$item->id )}}" class="action-btn btn-view bs-tooltip me-2" data-toggle="tooltip" data-placement="top" title="View">
+                                            <a href="{{ route($resource['route'].'.show',$item->id )}}" target="_blank" class="action-btn btn-view bs-tooltip me-2" data-toggle="tooltip" data-placement="top" title="View">
                                                 <i data-feather="eye"></i>
                                             </a>
                                             <a href="{{ route($resource['route'].'.edit',$item->id )}}" class="action-btn btn-edit bs-tooltip me-2" data-toggle="tooltip" data-placement="top" title="Edit">

@@ -7,8 +7,8 @@
 {{-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script> --}}
 <!-- Icons. Uncomment required icon fonts -->
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/boxicons.css') }}" />
-{{-- <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/flag-icons.css') }}" /> --}}
+ <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
+{{--<link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/flag-icons.css') }}" /> --}}
 
 <!-- Core CSS -->
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/rtl/core.css') }}" class="template-customizer-core-css" />

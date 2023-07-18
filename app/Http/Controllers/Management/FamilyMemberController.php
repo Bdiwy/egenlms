@@ -514,14 +514,18 @@ class FamilyMemberController extends Controller
     }
     public function show($id)
     {
-        $UserInfo = FamilyMembers::findOrFail($id);
-        $familyMembers = FamilyMembers::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
-        $data['UserInfo'] = $UserInfo;
-        $data['UserCourses'] = $UserInfo->courses()->where('status',1)->get();
+        $UserInfo = FamilyMembers::with(
+            ['courses' => function ($query) {
+            $query->where('status', '1');
+            }])->findOrFail($id);
+        // $familyMembers = FamilyMembers::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
+        $data = $UserInfo;
+        
           $resource = $this->resource;
         $resource['action'] = 'Show';
         // return $data['UserInfo']->parent;
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource' , 'familyMembers'));
+        return view('management.views.'.$this->resources.'.show',compact('data', 'resource' ));
+
     }
 
 
@@ -534,6 +538,9 @@ class FamilyMemberController extends Controller
           $resource = $this->resource;
         $resource['action'] = 'Show ';
         // return $data['UserInfo']->parent;
+
+        // $total_invoice = DB::table('invoices')->where('student_id',$id)->get();
+
         return view('management.views.'.$this->resources.'.courses',compact('data', 'resource'));
     }
 
