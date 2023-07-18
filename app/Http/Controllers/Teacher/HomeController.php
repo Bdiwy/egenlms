@@ -16,28 +16,20 @@ class HomeController extends Controller
 
         return view('teacher.home');
     }
-    public function homePage()
+    public function schedule()
     {
-        return view('teacher.views.homePage');
+        return view('teacher.schedule');
     }
-    public function weekly()
+    public function studentslist()
     {
-        return view('teacher.views.weekly');
+        return view('teacher.studentslist');
     }
-    public function listStudent()
+    public function salary()
     {
-        return view('teacher.views.listStudent');
+        return view('teacher.salary');
     }
-    public function course()
+    public function library()
     {
-        return view('teacher.views.course');
-    }
-    public function salaryDetails()
-    {
-        return view('teacher.views.salaryDetails');
-    }
-    public function classDetails()
-    {
-        return view('teacher.views.classDetails');
+        return view('teacher.library');
     }
 }
