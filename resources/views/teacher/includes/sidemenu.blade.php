@@ -1,4 +1,4 @@
-
+{{-- 
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     <div class="app-brand demo">
         <a href="{{route('teacher.home')}}" class="app-brand-link">
@@ -86,4 +86,76 @@
 
 
     </ul>
+</aside> --}}
+
+
+
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+    <div class="app-brand demo">
+        <a href="{{route('teacher.home')}}" class="app-brand-link">
+              <span class="app-brand-logo demo">
+                <!-- Logo -->
+              </span>
+            <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
+        </a>
+
+        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+            <i class="bx bx-chevron-left bx-sm align-middle"></i>
+        </a>
+    </div>
+
+    <div class="menu-inner-shadow"></div>
+
+    <ul class="menu-inner py-1">
+        <!-- Home -->
+        <li class="menu-item {{active_route('home')}}">
+            <a href="{{route('teacher.home')}}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                <div>Home</div>
+            </a>
+        </li>
+
+        <!-- TimeTable -->
+        <li class="menu-item {{active_route('timetable')}}">
+            <a href="{{route('teacher.timetable')}}" class="menu-link">
+                <i data-feather="monitor" class='menu-icon'></i>
+                <div>TimeTable</div>
+            </a>
+        </li>
+
+        <!-- List Of Students -->
+        <li class="menu-item {{active_route('studentslist')}}">
+            <a href="{{route('teacher.studentslist')}}" class="menu-link ">
+                <i class="menu-icon" data-feather="user-check"></i>
+                <div>List Of Students</div>
+            </a>
+        </li>
+
+        <!-- Salary -->
+        <li class="menu-item {{active_route('salary')}}">
+            <a href="{{route('teacher.salary')}}" class="menu-link">
+                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
+                <div >Salary</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{active_route('library')}}">
+            <a href="{{route('teacher.library')}}" class="menu-link">
+                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
+                <div>Library</div>
+            </a>
+        </li>
+
+        <li class="menu-item">
+            <a href="{{route('teacher.logout')}}" class="menu-link">
+                <i class="menu-icon tf-icons" data-feather="log-out"></i>
+
+                <div data-i18n="Analytics">logout</div>
+            </a>
+        </li>
+    </ul>
+
 </aside>
+
+
+

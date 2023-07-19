@@ -16,28 +16,47 @@ class HomeController extends Controller
 
         return view('teacher.home');
     }
-    public function homePage()
+    // public function homePage()
+    // {
+    //     return view('teacher.views.homePage');
+    // }
+    // public function weekly()
+    // {
+    //     return view('teacher.views.weekly');
+    // }
+    // public function listStudent()
+    // {
+    //     return view('teacher.views.listStudent');
+    // }
+    // public function course()
+    // {
+    //     return view('teacher.views.course');
+    // }
+    // public function salaryDetails()
+    // {
+    //     return view('teacher.views.salaryDetails');
+    // }
+    // public function classDetails()
+    // {
+    //     return view('teacher.views.classDetails');
+    // }
+    // New Funcs
+
+    public function timetable()
     {
-        return view('teacher.views.homePage');
+        return view('teacher.views.timetable');
     }
-    public function weekly()
+    public function studentslist()
     {
-        return view('teacher.views.weekly');
+        return view('teacher.views.studentslist');
     }
-    public function listStudent()
+    public function salary()
     {
-        return view('teacher.views.listStudent');
+        return view('teacher.views.salary');
     }
-    public function course()
+    public function library()
     {
-        return view('teacher.views.course');
+        return view('teacher.views.library');
     }
-    public function salaryDetails()
-    {
-        return view('teacher.views.salaryDetails');
-    }
-    public function classDetails()
-    {
-        return view('teacher.views.classDetails');
-    }
+
 }
