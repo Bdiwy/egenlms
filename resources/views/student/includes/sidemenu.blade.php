@@ -1,13 +1,13 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     <div class="app-brand demo">
-        <a href="{{route('teacher.home')}}" class="app-brand-link">
+        <a href="{{route('student.home')}}" class="app-brand-link">
               <span class="app-brand-logo demo">
                 <!-- Logo -->
               </span>
             <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
         </a>
 
-        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
             <i class="bx bx-chevron-left bx-sm align-middle"></i>
         </a>
     </div>
@@ -15,76 +15,66 @@
     <div class="menu-inner-shadow"></div>
 
     <ul class="menu-inner py-1">
-        <!-- Dashboard -->
-        <li class="menu-item active">
+        <!-- Home -->
+        <li class="menu-item {{active_route('home')}}">
             <a href="{{route('student.home')}}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">Dashboard</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('student.homePage')}}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">homePage</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{ route('student.students') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics"> List of Students</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{ route('student.course_material') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">  Course Material </div>
+                <i class="fa-solid fa-house fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Home</div>
             </a>
         </li>
 
-                <li class="menu-item">
-                    <a href="{{ route('student.complaint') }}" class="menu-link">
-                        <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                        </i>Regarding Teacher
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a href="{{ route('student.new_complaint_other') }}" class="menu-link">
-                        <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                        </i>Other Issues
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a href="{{ route('student.complaint_pending') }}" class="menu-link">
-                        <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                        </i>Complaint Records
-                    </a>
-                </li>
-
-        <li class="menu-item">
-            <a href="{{ route('student.ind_details') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">  Invoice(s) </div>
+        <!-- TimeTable -->
+        <li class="menu-item {{active_route('timetable')}}">
+            <a href="{{route('student.timetable')}}" class="menu-link">
+                <i class="fa-regular fa-calendar-days fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 7px">Schedule</div>
             </a>
         </li>
-        <li class="menu-item">
-            <a href="{{ route('student.refer_friend') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">   Refer A Friend </div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="https://www.edusystem.com/sheikh-blog/" target="_blank" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">   Blog </div>
+        
+        <!-- List Of Students -->
+        <li class="menu-item {{active_route('studentslist')}}">
+            <a href="{{route('student.studentslist')}}" class="menu-link">
+                <i class="fa-solid fa-users fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 7px">Family members</div>
             </a>
         </li>
 
+        <!-- Salary -->
+        <li class="menu-item {{active_route('billing')}}">
+            <a href="{{route('student.billing')}}" class="menu-link">
+                <i class="fa-solid fa-dollar-sign fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 7px">Billing</div>
+            </a>
+        </li> 
+
+        <!-- library -->
+        <li class="menu-item {{active_route('library')}}">
+            <a href="{{route('student.library')}}" class="menu-link">
+                <i class="fa-solid fa-book fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Library</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{active_route('offers')}}">
+            <a href="#" class="menu-link">
+                <i class="fa-solid fa-bullhorn fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Offers</div>
+            </a>
+        </li>
+                <li class="menu-item {{active_route('policy')}}">
+            <a href="#" class="menu-link">
+                <i class="fa-solid fa-triangle-exclamation fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Pliocy</div>
+            </a>
+        </li>                
+
         <li class="menu-item">
-            <a href="{{ route('student.logout') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">    Logout </div>
+            <a href="{{route('student.logout')}}" class="menu-link">
+                <i class="fa-solid fa-arrow-right-from-bracket fa-lg" style="color: #697a8d;"></i>
+                <div data-i18n="Analytics" style="padding-left: 5px">Logout</div>
             </a>
         </li>
     </ul>
+
 </aside>
 

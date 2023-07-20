@@ -6,7 +6,7 @@
 
 @endsection
 
-@section('title', 'Teacher TimeTable')
+@section('title', 'Teacher Schedule')
 
 
 @section('content')

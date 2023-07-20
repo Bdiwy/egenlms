@@ -1,95 +1,3 @@
-{{-- 
-<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-    <div class="app-brand demo">
-        <a href="{{route('teacher.home')}}" class="app-brand-link">
-              <span class="app-brand-logo demo">
-                <!-- Logo -->
-              </span>
-            <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
-        </a>
-
-        <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
-            <i class="bx bx-chevron-left bx-sm align-middle"></i>
-        </a>
-    </div>
-
-    <div class="menu-inner-shadow"></div>
-
-    <ul class="menu-inner py-1">
-        <!-- Dashboard -->
-        <li class="menu-item active">
-            <a href="{{route('teacher.home')}}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div data-i18n="Analytics">Dashboard</div>
-            </a>
-        </li>
-        <!-- Courses -->
-
-        <!-- Dashboard -->
-
-        <li class="menu-item">
-            <a href="{{route('teacher.homePage')}}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-credit-card"></i>
-                <div data-i18n="Analytics">homePage</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('teacher.weekly')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="calendar"></i>
-                <div data-i18n="Analytics">Weekly</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('teacher.listStudent')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="users"></i>
-                <div data-i18n="Analytics">List of Students</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('teacher.course')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="book-open"></i>
-                <div data-i18n="Analytics"> Course Material</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('teacher.salaryDetails')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
-                <div data-i18n="Analytics"> Salary Details</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('teacher.classDetails')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="box"></i>
-
-                <div data-i18n="Analytics">ClassDetails</div>
-            </a>
-        </li>
-        <li class="menu-item">
-            <a href="{{route('teacher.logout')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="log-out"></i>
-
-                <div data-i18n="Analytics">logout</div>
-            </a>
-        </li>
-        <!-- Courses -->
-
-
-
-        <!-- Families -->
-        <div class="scrollbar-sidebar">
-            <div class="app-sidebar__inner">
-            <!-- Main menu start  --><ul class="vertical-nav-menu">
-
-
-
-            </div></div></ul>
-
-
-    </ul>
-</aside> --}}
-
-
-
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     <div class="app-brand demo">
         <a href="{{route('teacher.home')}}" class="app-brand-link">
@@ -110,47 +18,54 @@
         <!-- Home -->
         <li class="menu-item {{active_route('home')}}">
             <a href="{{route('teacher.home')}}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                <div>Home</div>
+                <i class="fa-solid fa-house fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Home</div>
             </a>
         </li>
 
         <!-- TimeTable -->
         <li class="menu-item {{active_route('timetable')}}">
             <a href="{{route('teacher.timetable')}}" class="menu-link">
-                <i data-feather="monitor" class='menu-icon'></i>
-                <div>TimeTable</div>
+                <i class="fa-regular fa-calendar-days fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Schedule</div>
             </a>
         </li>
 
         <!-- List Of Students -->
         <li class="menu-item {{active_route('studentslist')}}">
-            <a href="{{route('teacher.studentslist')}}" class="menu-link ">
-                <i class="menu-icon" data-feather="user-check"></i>
-                <div>List Of Students</div>
+            <a href="{{route('teacher.studentslist')}}" class="menu-link">
+                <i class="fa-solid fa-users fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">List Of Students</div>
             </a>
         </li>
 
         <!-- Salary -->
         <li class="menu-item {{active_route('salary')}}">
             <a href="{{route('teacher.salary')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
-                <div >Salary</div>
+                <i class="fa-solid fa-dollar-sign fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Salary</div>
             </a>
         </li>
 
         <li class="menu-item {{active_route('library')}}">
             <a href="{{route('teacher.library')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
-                <div>Library</div>
+                <i class="fa-solid fa-book fa-lg" style="color: #697a8d;"></i>
+                <div style="padding-left: 5px">Library</div>
             </a>
         </li>
 
+    </li>
+    <li class="menu-item {{active_route('policy')}}">
+<a href="#" class="menu-link">
+    <i class="fa-solid fa-triangle-exclamation fa-lg" style="color: #697a8d;"></i>
+    <div style="padding-left: 5px">Pliocy</div>
+</a>
+</li> 
+
         <li class="menu-item">
             <a href="{{route('teacher.logout')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="log-out"></i>
-
-                <div data-i18n="Analytics">logout</div>
+                <i class="fa-solid fa-arrow-right-from-bracket fa-lg" style="color: #697a8d;"></i>
+                <div data-i18n="Analytics" style="padding-left: 5px">Logout</div>
             </a>
         </li>
     </ul>
