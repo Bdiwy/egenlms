@@ -4,44 +4,48 @@
 
 @endsection
 
-@section('title', 'Teacher Dashboard')
+@section('title', 'Student Home')
 
 
 @section('content')
 
-<div class="card">
-    <div class="card-header">
-        <h6><strong>Today's Classes</strong></h6>
-    </div>
-    <div class="card-body">
-        <div class="table-responsive text-nowrap">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
+
+              <!-- Hoverable Table rows -->
+              <div class="card">
+                <h5 class="card-header demo-inline-spacing">Today's Classes 
+                    <input type="text" id="bs-datepicker-autoclose" placeholder="MM/DD/YYYY" class="form-control" onchange="this.form.submit()" style="width: 20% !important">
+
+                </h5>
+                <div class="table-responsive text-nowrap">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
                         <th>Class Time</th>
                         <th>Student Name</th>
-                        <th>Course Details</th>
-                        <th>Prog</th>
+                        <th>Course Detials</th>
+                        <th>Progress</th>
                         <th>Status</th>
                         <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="table-border-bottom-0">
-                    <tr>
+                      </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                      <tr>
                         <td>2:00 PM</td>
-                        <td>Sayed Fareed</td>
-                        <td><a href="#" title="View Course Detials" target="_blank">Arabic Language Course</a></td>
+                        <td>Mohammad Fareed</td>
+                        <td>Arabic Language Course</td>
+                        <td><a href="#" title="View Notes">View</a></td>
                         <td><span class="badge bg-label-primary me-1">Regular (Pending)</span></td>
                         <td>
                             <button type="button" class="btn btn-label-success">Start</button>
-                            <button type="button" class="btn btn-label-success">Requset Cancel</button>
-                            <button type="button" class="btn btn-label-success">Enter Class Room</button>
+                            <button type="button" class="btn btn-label-warning">Request Cancel</button>
                         </td>
-                    </tr>
-            </table>
-        </div>
-    </div>
-</div>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <!--/ Hoverable Table rows -->
+
 
 @endsection
 
