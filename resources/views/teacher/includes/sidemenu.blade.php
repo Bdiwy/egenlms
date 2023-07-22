@@ -1,4 +1,6 @@
+
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+
     <div class="app-brand demo">
         <a href="{{route('teacher.home')}}" class="app-brand-link">
               <span class="app-brand-logo demo">
@@ -18,10 +20,13 @@
         <!-- Home -->
         <li class="menu-item {{active_route('home')}}">
             <a href="{{route('teacher.home')}}" class="menu-link">
+
                 <i class="fa-solid fa-house fa-lg" style="color: #697a8d;"></i>
                 <div style="padding-left: 5px">Home</div>
+
             </a>
         </li>
+
 
         <!-- TimeTable -->
         <li class="menu-item {{active_route('timetable')}}">
@@ -44,13 +49,17 @@
             <a href="{{route('teacher.salary')}}" class="menu-link">
                 <i class="fa-solid fa-dollar-sign fa-lg" style="color: #697a8d;"></i>
                 <div style="padding-left: 5px">Salary</div>
+
+       
             </a>
         </li>
+
 
         <li class="menu-item {{active_route('library')}}">
             <a href="{{route('teacher.library')}}" class="menu-link">
                 <i class="fa-solid fa-book fa-lg" style="color: #697a8d;"></i>
                 <div style="padding-left: 5px">Library</div>
+
             </a>
         </li>
 
@@ -64,13 +73,12 @@
 
         <li class="menu-item">
             <a href="{{route('teacher.logout')}}" class="menu-link">
+
                 <i class="fa-solid fa-arrow-right-from-bracket fa-lg" style="color: #697a8d;"></i>
-                <div data-i18n="Analytics" style="padding-left: 5px">Logout</div>
+                <div style="padding-left: 5px">Logout</div>
             </a>
         </li>
     </ul>
 
 </aside>
-
-
 

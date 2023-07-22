@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html
     lang="en"
-    class="light-style layout-menu-fixed"
+    class="light-style layout-navbar-fixed layout-menu-fixed"
     dir="ltr"
     data-theme="theme-default"
-    data-template="vertical-menu-template-free">
+    data-assets-path="{{asset('storage/assets').'/'}}"
+    data-template="vertical-menu-template-free"
+    >
 <head>
     <meta charset="utf-8" />
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"/>
 
-    <title>Dashboard</title>
+
+    <title>LMS| Dashboard</title>
 
     <meta name="description" content="" />
 
@@ -19,6 +22,8 @@
 {{--    <link rel="icon" type="image/x-icon" href="{{asset('storage/assets/img/favicon/favicon.ico')}}" />--}}
 
     @include('teacher.includes.styles')
+    @yield('styles')
+
     <script>
         var link = "{{url('/')}}";
     </script>
@@ -59,7 +64,7 @@
                             @if (\Session::has('danger'))
                                 @foreach((array) Session::get('danger') as $alert)
                             <div class="alert alert-danger alert-dismissible" role="alert">
-
+                                
                                 {{$alert}}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
@@ -91,6 +96,8 @@
 
     <!-- Overlay -->
     <div class="layout-overlay layout-menu-toggle"></div>
+    <!-- Drag Target Area To SlideIn Menu On Small Screens -->
+    <div class="drag-target"></div>
 </div>
 <!-- / Layout wrapper -->
 
@@ -101,6 +108,7 @@
 
 <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
 @yield('scripts')
+
 </body>
 </html>
 

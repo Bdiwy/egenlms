@@ -16,6 +16,7 @@ class HomeController extends Controller
 
         return view('teacher.home');
     }
+
     public function timetable()
     {
         return view('teacher.views.timetable');

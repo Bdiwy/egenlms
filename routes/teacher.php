@@ -25,6 +25,7 @@ Route::post('teacher/signin', 'Teacher\LoginController@login')->name('teacher.lo
 Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['teacher:teacher', 'locale'])->group(function () {
 
     Route::get('home', 'HomeController@index')->name('home');
+
     // Route::get('homePage','HomeController@homePage')->name('homePage');
     // Route::get('weekly', 'HomeController@weekly')->name('weekly');
     // Route::get('listStudent','HomeController@listStudent')->name('listStudent');
@@ -43,5 +44,5 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
 
 
 
-});
 
+});
