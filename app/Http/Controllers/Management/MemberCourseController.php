@@ -128,8 +128,7 @@ class MemberCourseController extends Controller
         }
         $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
         // return$hours_average;
-        return view('management.views.'.$this->resource['view'].'.create',compact('resource','parent_id','hours_average','parent','languages','courses','teachers','item',
-    'available_hours_count'));
+        return view('management.views.'.$this->resource['view'].'.create',compact('resource','parent_id','hours_average','parent','languages','courses','teachers','item','available_hours_count'));
 
     }
 
