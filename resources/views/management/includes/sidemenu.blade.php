@@ -105,7 +105,7 @@
         {{-- <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Users</span>
         </li> --}}
-
+        
         <!-- Invoices -->
         <li class="menu-item {{active_route('invoices',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -126,6 +126,32 @@
             </ul>
         </li>
 
+        <!-- Salaries -->
+        <li class="menu-item {{active_route('salaries',true)}}">
+            <a class="menu-link" href="{{route('management.salaries')}}">
+                <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i>
+                <div>Salaries</div>
+            </a>
+        </li>
+
+        <!-- Search Schedule -->
+        <li class="menu-item {{active_route('searchschedule',true)}}">
+            <a class="menu-link" href="{{route('management.searchschedule')}}">
+                <i class="menu-icon fa-solid fa-magnifying-glass fa-lg"></i>
+                <div>Search Schedule</div>
+            </a>
+        </li>
+        
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Reports</span>
+        </li>
+
+        <li class="menu-item {{active_route('salary-class-report',true)}}">
+            <a class="menu-link" href="{{route('management.salary_class_report')}}">
+                <i class="menu-icon fa-solid fa-chart-pie fa-lg"></i>
+                <div>Salary Class Report</div>
+            </a>
+        </li>
 
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Settings</span>
@@ -222,7 +248,8 @@
                     </a>
                 </li>
             </ul>
-        <li class="menu-item">
+        
+            <li class="menu-item">
             <a href="{{route('management.admins.index')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
                 <div>Staff Members</div>

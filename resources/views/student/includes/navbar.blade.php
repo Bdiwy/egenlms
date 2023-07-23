@@ -29,11 +29,11 @@
             <!--/ Style Switcher -->
 
             <!-- Quick links  -->
-              @include('teacher.components.quicklinks')
+              @include('student.components.quicklinks')
             <!-- Quick links -->
               
             <!-- Notification -->
-              @include('teacher.components.notification')
+              @include('student.components.notification')
             <!--/ Notification -->
             
             <!-- User -->
@@ -56,8 +56,8 @@
                                 </div>
                                 <div class="flex-grow-1">
 
-                                    <span class="fw-semibold d-block">{{ Auth::guard('teacher')->user()->name }}</span>
-                                    <small class="text-muted">Teacher</small>
+                                    <span class="fw-semibold d-block">{{ Auth::guard('student')->user()->name }}</span>
+                                    <small class="text-muted">Student</small>
                                 </div>
                             </div>
                         </a>
@@ -81,16 +81,16 @@
                         <div class="dropdown-divider"></div>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('teacher.logout') }}"
+                        <a class="dropdown-item" href="{{ route('student.logout') }}"
                             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                             <i class="bx bx-power-off me-2"></i>
                             <span class="align-middle">Log Out</span>
                         </a>
 
-                        <form id="logout-form" action="{{route('teacher.logout')}}" method="GET"
+                        <form id="logout-form" action="{{route('student.logout')}}" method="GET"
                             style="display: none;">
                             @csrf
-                            <input type="hidden" name="id" value="{{ Auth::guard('teacher')->user()->id }}">
+                            <input type="hidden" name="id" value="{{ Auth::guard('student')->user()->id }}">
                         </form>
                     </li>
                 </ul>

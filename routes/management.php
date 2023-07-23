@@ -51,6 +51,18 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/{id}/invoices/combiend', 'StudentController@combiendInvoice')->name('families.invoice.combiend');
     Route::get('families/{id}/invoices/{student_id}/detailed', 'StudentController@detailedInvoice')->name('families.invoice.detailed');
 
+    # Search Schedule
+    Route::resource('searchschedule', 'SearchScheduleController');
+    Route::get('searchschedule', 'SearchScheduleController@index')->name('searchschedule');
+
+    # Salaries
+    Route::resource('salaries', 'SalariesController');
+    Route::get('salaries', 'SalariesController@index')->name('salaries');
+
+
+    # Salary Class Report
+    Route::resource('salary-class-report', 'SalaryClassReportController');
+    Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
 
 
     # show families after filtering Active,deactivate, suspended
@@ -182,6 +194,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-settings/{id}','TeacherController@show_settings')->name('teachers.settings');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
+
 
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
