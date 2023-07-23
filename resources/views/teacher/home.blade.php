@@ -1,7 +1,5 @@
 @extends('teacher.layouts.app')
 
-
-
 @section('styles')
 
 @endsection
@@ -48,6 +46,7 @@
     </div>
 </div>
 <!--/ Hoverable Table rows -->
+
 
 @endsection
 

@@ -9,6 +9,9 @@
 @endphp
 @extends('management.layouts.app')
 
+@section('styles')
+
+@endsection
 @section('content')
 <div class="col-12 mb-4">
     @include('management.components.header')

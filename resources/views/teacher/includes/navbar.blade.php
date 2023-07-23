@@ -56,7 +56,9 @@
                                 </div>
                                 <div class="flex-grow-1">
 
-                                    <span class="fw-semibold d-block">{{ Auth::guard('teacher')->user()->name }}</span>
+
+                                    <span class="fw-semibold d-block">{{ Auth::guard('teacher')->user()->first_name }}</span>
+
                                     <small class="text-muted">Teacher</small>
                                 </div>
                             </div>
@@ -78,6 +80,7 @@
                         </a>
                     </li>
                     <li>
+
                         <div class="dropdown-divider"></div>
                     </li>
                     <li>
@@ -87,7 +90,8 @@
                             <span class="align-middle">Log Out</span>
                         </a>
 
-                        <form id="logout-form" action="{{route('teacher.logout')}}" method="GET"
+
+                        <form id="logout-form" action="{{ route('teacher.logout') }}" method="POST"
                             style="display: none;">
                             @csrf
                             <input type="hidden" name="id" value="{{ Auth::guard('teacher')->user()->id }}">

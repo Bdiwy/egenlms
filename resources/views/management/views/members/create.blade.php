@@ -8,7 +8,10 @@
 @section('title', $resource['title'])
 
 @section('styles')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/flatpickr/flatpickr.css')}}">
+    <link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css')}}">
+    <link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css')}}">
+    <link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/pickr/pickr-themes.css')}}">
     <style>
         .form-control[readonly] {
             background: #fff;
@@ -88,7 +91,11 @@
 @endsection
 
 @section('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    {{-- <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> --}}
+    <script src="{{asset('storage/assets/vendor/libs/flatpickr/flatpickr.js')}}"></script>
+    <script src="{{asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js')}}"></script>
+    <script src="{{asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js')}}"></script>
+    <script src="{{asset('storage/assets/vendor/libs/pickr/pickr.js')}}"></script>
 
     <script>
         $(function () {
