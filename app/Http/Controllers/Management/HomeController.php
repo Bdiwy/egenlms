@@ -66,4 +66,14 @@ class HomeController extends Controller
 //        dd($data);
         return view('management.home',compact('resource'));
     }
+
+    public function statistics(){
+        $statistics = [
+            'admins'            => Admin::count(),
+        ];
+        $resource = $this->resource;
+        return view('management.statistics',compact('resource'));
+
+
+    }
 }

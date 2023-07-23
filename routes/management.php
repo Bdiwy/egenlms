@@ -34,6 +34,7 @@ Route::get('test',function (){
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['admin:admin', 'locale'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
+    Route::get('statistics', 'HomeController@statistics')->name('statistics');
 
     # Families
     Route::resource('families', 'StudentController');

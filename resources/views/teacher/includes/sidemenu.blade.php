@@ -20,7 +20,6 @@
         <!-- Home -->
         <li class="menu-item {{active_route('home')}}">
             <a href="{{route('teacher.home')}}" class="menu-link">
-
                 <i class="fa-solid fa-house fa-lg" style="color: #697a8d;"></i>
                 <div style="padding-left: 5px">Home</div>
 
@@ -31,7 +30,7 @@
         <!-- TimeTable -->
         <li class="menu-item {{active_route('timetable')}}">
             <a href="{{route('teacher.timetable')}}" class="menu-link">
-                <i class="fa-regular fa-calendar-days fa-lg" style="color: #697a8d;"></i>
+                <i class="menu-icon fa-solid fa-calendar-check fa-lg" style="color: #2b5291;"></i>
                 <div style="padding-left: 5px">Schedule</div>
             </a>
         </li>
@@ -39,15 +38,15 @@
         <!-- List Of Students -->
         <li class="menu-item {{active_route('studentslist')}}">
             <a href="{{route('teacher.studentslist')}}" class="menu-link">
-                <i class="fa-solid fa-users fa-lg" style="color: #697a8d;"></i>
-                <div style="padding-left: 5px">List Of Students</div>
+                <i class="menu-icon fa-solid fa-users fa-lg" style="color: #2b5291;"></i>
+                <div style="padding-left: 5px">List of Students</div>
             </a>
         </li>
 
         <!-- Salary -->
         <li class="menu-item {{active_route('salary')}}">
             <a href="{{route('teacher.salary')}}" class="menu-link">
-                <i class="fa-solid fa-dollar-sign fa-lg" style="color: #697a8d;"></i>
+                <i class="menu-icon fa-solid fa-dollar-sign fa-lg" style="color: #2b5291;"></i>
                 <div style="padding-left: 5px">Salary</div>
 
        
@@ -57,7 +56,7 @@
 
         <li class="menu-item {{active_route('library')}}">
             <a href="{{route('teacher.library')}}" class="menu-link">
-                <i class="fa-solid fa-book fa-lg" style="color: #697a8d;"></i>
+                <i class="menu-icon fa-solid fa-book-open-reader fa-lg" style="color: #2b5291;"></i>
                 <div style="padding-left: 5px">Library</div>
 
             </a>
@@ -66,16 +65,15 @@
     </li>
     <li class="menu-item {{active_route('policy')}}">
 <a href="#" class="menu-link">
-    <i class="fa-solid fa-triangle-exclamation fa-lg" style="color: #697a8d;"></i>
+    <i class="menu-icon fa-solid fa-triangle-exclamation fa-lg" style="color: #2b5291;"></i>
     <div style="padding-left: 5px">Pliocy</div>
 </a>
 </li> 
 
         <li class="menu-item">
             <a href="{{route('teacher.logout')}}" class="menu-link">
-
                 <i class="fa-solid fa-arrow-right-from-bracket fa-lg" style="color: #697a8d;"></i>
-                <div style="padding-left: 5px">Logout</div>
+                <div data-i18n="Analytics" style="padding-left: 5px">Logout</div>
             </a>
         </li>
     </ul>
