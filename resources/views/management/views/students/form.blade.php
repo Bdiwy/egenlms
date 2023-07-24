@@ -167,7 +167,7 @@
 
 
     <div class="col-md-6">
-        <div class="mb-10 fv-row">
+        <div class="mb-10 mt-3 fv-row">
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>
             <select name="payment_method"  class="form-select form-select-solid" data-control="select2">
                 @foreach($payment_mode as $mode)
