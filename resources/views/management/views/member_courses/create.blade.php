@@ -12,7 +12,7 @@
 @endsection 
 @section('content')
 
-{{-- <div class="layout-px-spacing">
+<div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
     @include('management.components.header')
         <div class=" layout-top-spacing">
@@ -24,10 +24,10 @@
             </div>
         </div>
     </div>
-</div> --}}
+</div>
 
 
-<div class="card">
+{{-- <div class="card">
     <div class="card-header" style="text-align:center">
         <h5>{{ "Adding Course To: " . $item->name ." ". $item->parent->first_name ." ". $item->parent->last_name }}
         </h5>
@@ -70,7 +70,7 @@
             </select>
         </div>
     </div>
-</div>
+</div> --}}
 
 @endsection
 

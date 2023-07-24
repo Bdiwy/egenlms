@@ -16,24 +16,22 @@
 
 <!-- Hoverable Table rows -->
 <div class="card">
-    <div class="card-header d-flex justify-content-between">
-        <div class="col-6 h5">
-            <h5 class="card-title ">Staff Members
+    <div class="card-header" style="display: inline-flex; justify-content: space-between;">
+            {{-- <h5 class="card-title ">Staff Members</h5> --}}
             <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
-                aria-expanded="false" style="margin-left: 10px">
-                Show Role
-            </button>
-            <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="javascript:void(0);">Owner</a></li>
-                <li><a class="dropdown-item" href="javascript:void(0);">Manager</a></li>
-                <li><a class="dropdown-item" href="javascript:void(0);">Accountant</a></li>
-                <li><a class="dropdown-item" href="javascript:void(0);">Supervisor</a></li>
-                <li><a class="dropdown-item" href="javascript:void(0);">Support</a></li>
-                <li>
-            </ul>
-            <button type="button" class="btn btn-primary">Add Member</button>
-        </h5>
-    </div>
+            aria-expanded="false" style="margin-left: 10px">
+            Show Role
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="javascript:void(0);">Owner</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0);">Manager</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0);">Accountant</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0);">Supervisor</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0);">Support</a></li>
+            <li>
+        </ul>
+        <button type="button" class="btn btn-primary">Add Member</button>
+
 
     </div>
     <div class="table-responsive text-nowrap">

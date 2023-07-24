@@ -18,13 +18,13 @@
         <!-- Dashboard -->
         <li class="menu-item {{active_route('home')}}">
             <a href="{{route('management.home')}}" class="menu-link ">
-                <i class="menu-icon fa-solid fa-house fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-house fa-lg"></i>
                 <div>Dashboard</div>
             </a>
         </li>
         <li class="menu-item {{active_route('statistics')}}">
             <a class="menu-link" href="{{route('management.statistics')}}">
-                <i class="menu-icon fa-solid fa-chart-line fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-chart-line fa-lg"></i>
                     <div > Statistics </div>
             </a>
         </li>
@@ -36,7 +36,7 @@
         <!-- Families -->
         <li class="menu-item {{active_route('famil',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-users fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-users fa-lg"></i>
                 <div>Families</div>
             </a>
 
@@ -69,7 +69,7 @@
         <!-- Teacher -->
         <li class="menu-item {{active_route('teacher',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-person-chalkboard fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-person-chalkboard fa-lg"></i>
                 <div>Teachers</div>
             </a>
             <ul class="menu-sub">
@@ -105,11 +105,11 @@
         {{-- <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Users</span>
         </li> --}}
-
+        
         <!-- Invoices -->
         <li class="menu-item {{active_route('invoices',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-dollar-sign fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-dollar-sign fa-lg"></i>
                 <div >Invoices</div>
             </a>
             <ul class="menu-sub">
@@ -126,6 +126,32 @@
             </ul>
         </li>
 
+        <!-- Salaries -->
+        <li class="menu-item {{active_route('salaries',true)}}">
+            <a class="menu-link" href="{{route('management.salaries')}}">
+                <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i>
+                <div>Salaries</div>
+            </a>
+        </li>
+
+        <!-- Search Schedule -->
+        <li class="menu-item {{active_route('searchschedule',true)}}">
+            <a class="menu-link" href="{{route('management.searchschedule')}}">
+                <i class="menu-icon fa-solid fa-magnifying-glass fa-lg"></i>
+                <div>Search Schedule</div>
+            </a>
+        </li>
+        
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Reports</span>
+        </li>
+
+        <li class="menu-item {{active_route('salary-class-report',true)}}">
+            <a class="menu-link" href="{{route('management.salary_class_report')}}">
+                <i class="menu-icon fa-solid fa-chart-pie fa-lg"></i>
+                <div>Salary Class Report</div>
+            </a>
+        </li>
 
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Settings</span>
@@ -133,7 +159,7 @@
 
         <li class="menu-item {{active_route('payments',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-regular fa-credit-card fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-regular fa-credit-card fa-lg"></i>
                 <div>Payment Methods</div>
             </a>
             <ul class="menu-sub">
@@ -151,7 +177,7 @@
         </li>
         <li class="menu-item {{active_route('location',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-location-dot fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-location-dot fa-lg"></i>
                 <div>Location</div>
             </a>
             <ul class="menu-sub">
@@ -189,7 +215,7 @@
         </li>
         <li class="menu-item {{active_route('settings',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-book-open-reader fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-book-open-reader fa-lg"></i>
                 <div> Courses </div>
             </a>
             <ul class="menu-sub">
@@ -207,7 +233,7 @@
         </li>
         <li class="menu-item {{active_route('banks',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-building-columns fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-building-columns fa-lg"></i>
                 <div> Banks </div>
             </a>
             <ul class="menu-sub">
@@ -222,9 +248,10 @@
                     </a>
                 </li>
             </ul>
-        <li class="menu-item">
+        
+            <li class="menu-item">
             <a href="{{route('management.admins.index')}}" class="menu-link">
-                <i class="menu-icon fa-solid fa-people-roof fa-lg" style="color: #2b5291;"></i>
+                <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
                 <div>Staff Members</div>
             </a>
         </li>
