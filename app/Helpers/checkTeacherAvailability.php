@@ -1,4 +1,5 @@
 <?php
+use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Teacher;
 
@@ -24,4 +25,9 @@ function teacher_name($id) {
     // return $id;
     $teacher_name = Teacher::select('first_name','last_name')->where('id',$id)->first();
     return $teacher_name->first_name .' '.$teacher_name->last_name;
+}
+function admin_name ($id) {
+    $admin_name = Admin::select('name')->where('id',$id)->first();
+    return $admin_name->name;
+
 }

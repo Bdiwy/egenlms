@@ -138,6 +138,7 @@
                                                             </form>
                                                         </a>
                                                     @else
+
                                                         <a href="{{ route($resource['route'] . '.show', $item->id) }}"
                                                             class="dropdown-item">
                                                             <i class="fa-regular fa-eye"></i>
@@ -153,11 +154,15 @@
                                                             <i class="fa-solid fa-dollar-sign"></i>
                                                              Show Invoices
                                                         </a>
+                                                        @if ($titleOfTable == 'Active Families')
                                                         <a href="{{ route('management.families.suspend', $item->id) }}"
                                                             class="dropdown-item">
                                                             <i class="fa-solid fa-circle-exclamation"></i>
                                                              Suspend
                                                         </a>
+                                                        @else
+                                                            
+                                                        @endif
                                                         <form
                                                             action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                             style="" class="deletForm" method="POST">
