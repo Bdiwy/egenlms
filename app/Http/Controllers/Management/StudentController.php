@@ -42,7 +42,7 @@ class StudentController extends Controller
 
     public function index()
     {
-        $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
+        $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(1);
         $resource = $this->resource;
         $titleOfTable =  "Active Families";
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -447,9 +447,9 @@ class StudentController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students',
-            'email' => 'required|email|unique:admins|unique:teachers',
+            'email' => 'required|email|unique:students|unique:admins|unique:teachers',
             'password' => 'min:6',
-            'phone' => 'required',
+            'phone' => 'required|unique:students',
             'city' => 'required',
             'country' => 'required',
             'timezone' => 'required',

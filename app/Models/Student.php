@@ -2,19 +2,51 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-// import sanctum api
-use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Activitylog\LogOptions;
+// import sanctum api
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Facades\CauserResolver;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
 
 class Student extends Authenticatable
 {
-    use HasFactory, HasApiTokens;
-    use SoftDeletes;
+    use HasFactory, HasApiTokens,LogsActivity,SoftDeletes;
+
     protected $guarded = [];
+    
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        CauserResolver::setCauser(Auth::guard('admin')->user());
+        return LogOptions::defaults('Parents')
+            ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour']) // Replace with the attributes you want to log    
+            // ->performedOn(true)
+            // ->causedBy(Admin::class)
+            ->dontSubmitEmptyLogs();
+        /*return [
+            'log_name' => 'Parents', // A custom log name (optional)
+            // 'log_description' => 'YourModel activity', // A description for the log (optional)
+            'log_attributes' => ['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour'], // Only these attributes will be logged (optional)
+            // 'log_only_dirty' => true
+        ];*/
+    }
+    /*
+    public function performActionAndLogActivity()
+    {
+        // Perform your action here
+
+        // Log the activity with the associated user ID (causer_id)
+        Activity::causedBy(auth()->user()) // Associate the activity with the authenticated user
+            ->performedOn($this) // Specify the model instance on which the activity is performed (e.g., User)
+            ->log('Activity description'); // Log the activity with a description
+    }*/
 
 
     protected $hidden = [
