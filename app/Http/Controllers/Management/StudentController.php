@@ -25,6 +25,7 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 class StudentController extends Controller
 {
@@ -42,7 +43,7 @@ class StudentController extends Controller
 
     public function index()
     {
-        $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(1);
+        $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
         $titleOfTable =  "Active Families";
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -486,6 +487,8 @@ class StudentController extends Controller
     //    $children = FamilyMembers::where('parent_id', $id)->get();
          
         $data = $UserData;
+        $timeline = Activity::where('subject_id',$id)->orderBy('id','DESC')->paginate(1);
+
         
 //        $data['Children'] = $children;
        /* if(count($children) > 0){
@@ -508,7 +511,7 @@ class StudentController extends Controller
                 $data['Trials'] = $familyTrials;
             }
         }*/
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource', 'payment_mode'));
+        return view('management.views.'.$this->resources.'.show',compact('data', 'timeline','resource', 'payment_mode'));
 
     }
 

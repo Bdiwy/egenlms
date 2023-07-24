@@ -25,16 +25,17 @@ class Student extends Authenticatable
     public function getActivitylogOptions(): LogOptions
     {
         CauserResolver::setCauser(Auth::guard('admin')->user());
-        return LogOptions::defaults('Parents')
+        return LogOptions::defaults()
+            ->useLogName('Parent')
             ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour']) // Replace with the attributes you want to log    
             // ->performedOn(true)
             // ->causedBy(Admin::class)
+            ->logOnlyDirty(true)
             ->dontSubmitEmptyLogs();
         /*return [
             'log_name' => 'Parents', // A custom log name (optional)
             // 'log_description' => 'YourModel activity', // A description for the log (optional)
             'log_attributes' => ['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour'], // Only these attributes will be logged (optional)
-            // 'log_only_dirty' => true
         ];*/
     }
     /*
