@@ -49,6 +49,12 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
+    public function category()
+    {
+        return view('management.views.students.category');
+
+    }
+
     public function oneScope($id)
     {
         if ($id == 'SoftDelete') {

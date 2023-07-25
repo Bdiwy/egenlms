@@ -1,13 +1,16 @@
 @extends('management.layouts.app')
 
 @php
-    $counter = 1;
-    use App\Models\Country;
+$counter = 1;
+use App\Models\Country;
 
 @endphp
 
 @section('styles')
-
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
 
 @section('content')
@@ -18,20 +21,19 @@
         <div class="card-header d-flex" style="justify-content: space-between;">
             <h5>Salary Class Report</h5>
             <div class="btn-group" style="justify-items: space-between;">
-                    <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
-                        aria-expanded="false" style="margin-right: 10px;">
-                        Filter By
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="javascript:void(0);">Student</a></li>
-                        <li><a class="dropdown-item" href="javascript:void(0);">Date</a></li>
-                    </ul>
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
+                    aria-expanded="false" style="margin-right: 10px;">
+                    Filter By
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="javascript:void(0);">Student</a></li>
+                    <li><a class="dropdown-item" href="javascript:void(0);">Date</a></li>
+                </ul>
 
                 <div class="dateRangePicker">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
-                        <input type="text" id="dateRangePicker" placeholder="MM/DD/YYYY" class="form-control">
-                        <span class="input-group-text">to</span>
-                        <input type="text" placeholder="MM/DD/YYYY" class="form-control">
+                        <span class="input-group-text">Range</span>
+                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     </div>
                 </div>
             </div>
@@ -85,7 +87,7 @@
                                 <li>
                                     <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                         Edit</a>
-                                </li>                                
+                                </li>
                                 <li>
                                     <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
                                         Delete</a>
@@ -107,3 +109,16 @@
 @endsection
 
 @section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script>
+$(function() {
+
+    $('.basicFlatpickr').flatpickr({
+        mode: 'range',
+    })
+})
+</script>
+@endsection
