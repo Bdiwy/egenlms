@@ -43,8 +43,8 @@
                                 <td class="text-center">{{$item->age}} </td>
                                 <td class="text-center">{{$item->gender}}</td>
                                 <td class="text-center">{{App\Models\Language::select('name')->where('id',$item->language)->first()->name}}</td>
-                                <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->active_course_id)->first()->name}}</td>
-                                <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->additional_course_id)->first()->name}}</td>
+                                {{-- <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->active_course_id)->first()->name}}</td> --}}
+                                {{-- <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->additional_course_id)->first()->name}}</td> --}}
 
                                 <td class="text-center" >
                                     @php
@@ -58,7 +58,7 @@
 
 
                                             <li>
-                                                <a href="{{ route('management.members.show',[ $item->id  ])}}" class="dropdown-item">
+                                                <a href="{{ route('management.members.show',[ $item->id])}}" class="dropdown-item">
                                                     Show Details
                                                 </a>
                                             </li>

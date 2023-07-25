@@ -487,7 +487,7 @@ class StudentController extends Controller
     //    $children = FamilyMembers::where('parent_id', $id)->get();
          
         $data = $UserData;
-        $timeline = Activity::where('subject_id',$id)->orderBy('id','DESC')->paginate(1);
+        $timeline = Activity::where('subject_id',$id)->orderBy('id','DESC')->paginate(150);
 
         
 //        $data['Children'] = $children;
