@@ -394,7 +394,7 @@ class MemberCourseController extends Controller
         }
 
         session()->flash('success', __('dashboard.created'));
-        return redirect()->route('management.members.show', $id);
+        return redirect()->route('management.members.show', $student_id);
 
 
     }

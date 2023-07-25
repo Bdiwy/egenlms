@@ -124,6 +124,9 @@
                                                 </button>
                                                 <div class="dropdown-menu">
                                                     @if ($titleOfTable == 'Deleted Families')
+                                                        <a href="{{route('management.members.restore',$item->id)}}" class="text-success dropdown-item">
+                                                            <i class="fa-solid fa-rotate-right"></i> Restore
+                                                        </a>
                                                         <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                             class="dropdown-item">
                                                             <form
@@ -131,8 +134,7 @@
                                                                 class="d-inline-block" method="POST">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <span class="text-danger deleteStud"><i
-                                                                        data-feather="trash-2" class=""></i> Force
+                                                                <span class="text-danger deleteStud"><i class="fa-regular fa-trash-can"></i> Force
                                                                     Delete</span>
 
                                                             </form>
