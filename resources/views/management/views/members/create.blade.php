@@ -33,7 +33,7 @@
                         <div class="row mt-3">
                             <div class="col-12">
 
-                                <input type="checkbox" class="form-check-input chkBestSeller" name="hasTrial"
+                                <input type="checkbox" class="form-check-input chkBestSeller" @if(old('hasTrial')) checked @endif name="hasTrial"
                                     id="exampleCheck1">
                                 <label class="form-check-label addTrial" style="margin-top: 2px" for="exampleCheck1">Add
                                     trial</label>
@@ -54,7 +54,7 @@
 
                                     <div class="col-md-6">
                                         <label class="fw-bolder mt-3">Teacher</label>
-                                        <select name="teacher_id" class="form-select">
+                                        <select name="teacher_id" class="form-select {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
                                             <option selected disabled>Choose teacher</option>
                                             @foreach ($teachers as $teacher)
                                                 <option value="{{ $teacher->id }}">{{ $teacher->first_name }}
@@ -65,7 +65,7 @@
                                     <div class="col-md-6">
 
                                         <label class="fw-bolder mt-3">Duration (min)</label>
-                                        <select name="duration" class="form-select">
+                                        <select name="duration" class="form-select {{ $errors->has('duration') ? ' is-invalid' : null }}">
                                             <option value="15">15</option>
                                             <option value="30" selected>30</option>
                                             <option value="45">45</option>
@@ -77,7 +77,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="fw-bolder mt-3">Trial statement </label><small> (According to teacher)</small>
-                                        <select name="accounting_statement" class="form-select">
+                                        <select name="accounting_statement" class="form-select {{ $errors->has('accounting_statement') ? ' is-invalid' : null }}">
                                             <option value="1">Paid</option>
                                             <option value="2" selected>Paid if continue</option>
                                             <option value="3">Free</option>
@@ -87,13 +87,13 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="fw-bolder mt-3">Date </label><small> (Student date)</small>
-                                        <input class="form-control basicFlatpickr" name="date" type="date"
+                                        <input class="form-control basicFlatpickr {{ $errors->has('date') ? ' is-invalid' : null }}" name="date" type="date"
                                             value="{{ date('Y-m-d', time()) }}" id="">
 
                                     </div>
                                     <div class="col-md-6">
                                         <label class="fw-bolder mt-3">Time </label><small> (Student time)</small>
-                                        <input class="form-control timeFlatpickr" type="time" name="time"
+                                        <input class="form-control timeFlatpickr {{ $errors->has('time') ? ' is-invalid' : null }}" type="time" name="time"
                                             value="{{ date('h:i', time()) }}">
 
                                     </div>
@@ -133,7 +133,7 @@
             });
 
             $('.basicFlatpickr').flatpickr({
-                minDate: 'today'
+                minDate: 'today',
             });
 
             $('.timeFlatpickr').flatpickr({
@@ -141,7 +141,10 @@
                 noCalendar: true,
 
             });
-
+            // if ($('.chkBestSeller').hasAttr('checked')) {
+            if (typeof $('.chkBestSeller').attr('checked') !== 'undefined') {
+                $('.addTrial').next().toggle();
+            }
             $('.chkBestSeller').on('change', function() {
                 $('.addTrial').next().toggle();
             });

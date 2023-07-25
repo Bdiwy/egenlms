@@ -29,9 +29,9 @@
         </li>
 
 
-        {{-- <li class="menu-header small text-uppercase">
+        <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Users</span>
-        </li> --}}
+        </li> 
         <!-- Families -->
         <li class="menu-item {{active_route('famil',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -169,6 +169,7 @@
         <span class="menu-header-text">Reports</span>
     </li>
 
+main
     <li class="menu-item {{active_route('salary-class-report',true)}}">
         <a class="menu-link" href="{{route('management.salary_class_report')}}">
             <i class="menu-icon fa-solid fa-chart-pie fa-lg"></i>
@@ -278,6 +279,15 @@
             <div>Staff Members</div>
         </a>
     </li>
+
+
+        <li class="menu-item {{active_route('system',false)}}">
+            <a href="{{route('management.system-information.edit',1)}}" class="menu-link">
+                {{-- <i class=" fa-solid fa-people-roof fa-lg"></i> --}}
+                <i class="menu-icon fa-solid fa-gear"></i>
+                <div>System settings</div>
+            </a>
+        </li>
 
     </ul>
 

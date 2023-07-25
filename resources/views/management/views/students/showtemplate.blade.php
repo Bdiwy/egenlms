@@ -89,8 +89,11 @@
                             <span class="textOfPassword "
                                 data-password="{{ App\Models\passwordsUpdate::select('password')->where('user_id',$data->id)->first()->password }}">**********</span>
                             <span class="showPassword" style="cursor: pointer">
-                                <i data-feather="eye" class="text-muted"
-                                    style="margin-top:-8px;width: 18px;height:18px;"></i>
+                                {{-- <i class="fa-regular fa-eye"></i> --}}
+
+                                <i class="text-muted fa-regular fa-eye" 
+                                style="margin-top:-8px;width: 18px;height:18px;"></i>
+                                
                             </span>
                         </span>
                     </li>
