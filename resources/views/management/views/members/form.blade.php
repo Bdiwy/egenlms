@@ -1,5 +1,5 @@
 <div class="pb-10 pb-lg-15">
-    <h2 class="fw-bolder text-dark">Student information</h2>
+    <h2 class="fw-bolder">Student information</h2>
 </div>
 
 <label class="fw-bolder mt-3">Student name</label>
@@ -43,27 +43,6 @@
     </div>
 </div>
 
-<div class="row">
-    <div class="col-md-6">
-        <label class="fw-bolder mt-3">Active course</label>
-        <select name="active_course" class="form-select {{ ($errors->has('active_course') ? ' is-invalid' : null)}}">
-            <option selected disabled>Choose course</option>
-            @foreach($courses as $course)
-                <option @if(isset($item) && $item->active_course_id== $course->id) selected @endif value="{{$course->id}}">{{$course->name}}</option>
-            @endforeach
-
-        </select>
-    </div>
-    <div class="col-md-6">
-        <label class="fw-bolder mt-3">Additional course</label>
-        <select name="additional_course" class="form-select {{ ($errors->has('additional_course') ? ' is-invalid' : null)}}">
-            <option disabled>Choose course</option>
-            @foreach($courses as $course)
-                <option @if(isset($item) && $item->additional_course_id== $course->id) selected @endif value="{{$course->id}}">{{$course->name}}</option>
-            @endforeach
-        </select>
-    </div>
-</div>
 
 
 
