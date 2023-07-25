@@ -1,13 +1,16 @@
 @php
-    $headers = [
-    $resource['header'] => '#'
-    ];
+$headers = [
+$resource['header'] => '#'
+];
 @endphp
 @extends('management.layouts.app')
 @section('styles')
-<link rel="stylesheet"
-    href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
-     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 
 @endsection
 @section('title', "Dashboard")
@@ -29,8 +32,9 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-sitemap fa-xl" style="color: #38ff74;"></i>
-                                    
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-sitemap fa-xl"
+                                        style="color: #38ff74;"></i>
+
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -42,7 +46,8 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -54,7 +59,8 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -68,7 +74,8 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check fa-xl"
+                                        style="color: #38ff74;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -80,7 +87,8 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -92,7 +100,8 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -106,7 +115,8 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-arrow-rotate-right fa-xl" style="color: #94a1b8;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i
+                                        class="fa-solid fa-arrow-rotate-right fa-xl" style="color: #94a1b8;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -118,7 +128,8 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -130,7 +141,8 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-calendar-check fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-calendar-check fa-xl"
+                                        style="color: #38ff74;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -161,7 +173,8 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-sitemap fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-sitemap fa-xl"
+                                        style="color: #38ff74;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -173,7 +186,8 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -185,7 +199,8 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -199,7 +214,8 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check fa-xl"
+                                        style="color: #38ff74;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -211,7 +227,8 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -223,7 +240,8 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #e1624c;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #e1624c;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -237,7 +255,8 @@
                     <div class="col-md-4">
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-arrow-rotate-right fa-xl" style="color: #94a1b8;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i
+                                        class="fa-solid fa-arrow-rotate-right fa-xl" style="color: #94a1b8;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -249,7 +268,8 @@
                         </div>
                         <div class="report-list-item rounded-2 mb-3">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl" style="color: #efe834;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user fa-xl"
+                                        style="color: #efe834;"></i>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
@@ -261,7 +281,8 @@
                         </div>
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
-                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-rotate-left fa-xl" style="color: #38ff74;"></i>
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-rotate-left fa-xl"
+                                        style="color: #38ff74;"></i>
 
                                 </div>
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
@@ -280,41 +301,42 @@
 </div>
 
 <!-- Tools -->
-{{-- <div class="row">
+<div class="mt-4">
     <div class="card">
-        <div class="card-body">
-            <div class="dt-action-buttons text-end pt-3 pt-md-0">
-                <div class="dt-buttons btn-group flex-wrap">
-                    <div class="btn-group"><button
-                            class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2"
-                            tabindex="0" type="button" aria-haspopup="dialog" aria-expanded="false"><span><i
-                                    class="bx bx-export me-sm-1"></i>
-                                <span>flatpickr-human-friendly</span></span><span class="dt-down-arrow"></span></button>
+        <div class="card-header">
+            <div class="dateRangePicker">
+                <div class="input-group input-daterange" id="bs-datepicker-daterange" style="justify-content: space-between;">
+                    <div class="btn-group">
+                        <span class="input-group-text">From</span>
+                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+
+                        <span class="input-group-text">To</span>
+                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-success dropdown-toggle show"
+                            data-bs-toggle="dropdown" aria-expanded="true">
+                            View
+                        </button>
+                        <ul class="dropdown-menu" data-popper-placement="top-start">
+                            <li><a class="dropdown-item" href="javascript:void(0);">20</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0);">50</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0);">100</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0);">150</a></li>
+                        </ul>
                     </div>
                 </div>
-            </div>
-            <div class="d-md-inline-block" style="display: inline-flex;">
-                <div>
-                    <label for="flatpickr-human-friendly" class="form-label">From</label>
-                    <input type="hidden" class="form-control flatpickr-input" placeholder="Month DD, YYYY"
-                        id="flatpickr-human-friendly"><input class="form-control input active"
-                        placeholder="Month DD, YYYY" tabindex="0" type="text" readonly="readonly">
-                </div>
-                <div>
-                    <label for="flatpickr-human-friendly" class="form-label">To Date</label>
-                    <input type="hidden" class="form-control flatpickr-input" placeholder="Month DD, YYYY"
-                        id="flatpickr-human-friendly"><input class="form-control input active"
-                        placeholder="Month DD, YYYY" tabindex="0" type="text" readonly="readonly">
-                </div>
-
             </div>
         </div>
     </div>
 </div>
-</div> --}}
 <!-- /Tools -->
 
 <div class="col-12 mt-4">
+
+
+
+
     <!-- Hoverable Table rows -->
     <div class="card">
         <div class="card-header d-flex justify-content-between">
@@ -374,13 +396,14 @@
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Teacher Login</a>                                    
-                                        <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Student Login</a>                                        
+                                        Send Teacher Login</a>
+                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                        Send Student Login</a>
                                 </div>
                             </div>
                         </td>
-                    </tr>                    <tr>
+                    </tr>
+                    <tr>
                         <td>2:00 PM</td>
                         <td><a href="#">Ali Mohammad</a>
                             <p><small>12:00 PM</small></p>
@@ -416,13 +439,14 @@
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Teacher Login</a>                                    
-                                        <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Student Login</a>                                        
+                                        Send Teacher Login</a>
+                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                        Send Student Login</a>
                                 </div>
                             </div>
                         </td>
-                    </tr>                    <tr>
+                    </tr>
+                    <tr>
                         <td>2:00 PM</td>
                         <td><a href="#">Ali Mohammad</a>
                             <p><small>12:00 PM</small></p>
@@ -458,9 +482,9 @@
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Teacher Login</a>                                    
-                                        <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Student Login</a>                                        
+                                        Send Teacher Login</a>
+                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                        Send Student Login</a>
                                 </div>
                             </div>
                         </td>
@@ -473,5 +497,16 @@
 </div>
 @endsection
 @section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script>
+$(function() {
 
+    $('.basicFlatpickr').flatpickr({
+        // mode: 'date',
+    })
+})
+</script>
 @endsection
