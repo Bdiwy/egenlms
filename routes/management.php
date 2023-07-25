@@ -16,17 +16,11 @@ Route::get('/admin', function () {
 Route::get('management/signin', 'Management\LoginController@index')->name('management.login.form');
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
 
+
 Route::get('test',function (){
 
-    //    $martinDateFactory = new Factory(['timezone' => 'Europe/London']);
-    //    $johnDateFactory = new Factory(['timezone' => 'Africa/Cairo']);
-    return $gameStart = Carbon::parse(now(), 'Africa/Cairo')->format('h:i');
-//    $toDisplay = $martinDateFactory->make($gameStart);
-//    $notificationForJohn = $johnDateFactory->make($gameStart);
-//    echo $toDisplay;
-//    echo "<br>";
-//    echo "<br>";
-//    echo $notificationForJohn;
+
+
 
 });
 
@@ -196,7 +190,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
 
 
+    # Settings
+    Route::resource('system-information', SettingsController::class);
+
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
+
 
 });
