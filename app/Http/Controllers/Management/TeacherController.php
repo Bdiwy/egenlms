@@ -293,4 +293,9 @@ class TeacherController extends Controller
         return view('management.views.' .$this->resources. '.index', compact('data', 'resource'));
 
     }
+
+    public function category()
+    {
+        return view('management.views.teachers.category');
+    }
 }
