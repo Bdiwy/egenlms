@@ -123,7 +123,7 @@ class FamilyMemberController extends Controller
             } else {
                 # this is mean classes found in this date and time according to teacher
                 session()->flash('danger', 'Teacher has another trial in this time');
-                return redirect()->route('management.members.create', $id);
+                return redirect()->route('management.members.create', $id)->withInput();
             }
 
 
@@ -464,6 +464,7 @@ class FamilyMemberController extends Controller
 
 
     }
+
     public function show($id)
     {
         
@@ -520,24 +521,23 @@ class FamilyMemberController extends Controller
             'gender' => 'required',
             'teacher_note' => 'nullable',
             'admin_note' => 'nullable',
-            'active_course' => 'required|numeric',
-            'additional_course' => 'nullable',
         ]);
 
-        $inputs = $request->except(['active_course','additional_course']);
 
-
-        $inputs['active_course_id'] = $request->active_course;
-        $inputs['additional_course_id'] = $request->additional_course;
         $item = FamilyMembers::find($id);
+        $inputs = $request->all();
 
         $inputs['parent_id'] = $user;
 
-        $item->update($inputs);
+        if($item->update($inputs)){
 
-        session()->flash('success', "Edit successfully");
-
-        return redirect()->route('management.families.show',$user);
+            
+            session()->flash('success', "Edit successfully");
+            
+            return redirect()->route('management.families.show',$user);
+        } else {
+            echo "noe";
+        }
 
     }
 

@@ -123,18 +123,24 @@
                         <span>{{ $data->timezone_diff }}</span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(Localtime)</small>:</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(Localtime)</small>: </span>
                         <span>
                             @php
-                                $selectTz= $data->timezone_diff;
-                                $adminTz = system_tz(); 
-                                if (strpos($selectTz,'-')){
-                                $selectTz = str_replace([':', '00'],' ',$selectTz);
-                                echo abs($selectTz)*-1+($adminTz*-1);
-                                } else {
-                                $selectTz = str_replace([':', '00'],' ',$selectTz);
-                                echo (int)$selectTz+($adminTz*-1);
-                                }
+                            $datetime1 = Carbon::now($data->timezone);
+                            $datetime2 = Carbon::now(system_tz());
+
+                            // Calculate timezone offsets
+                            $offset1 = $datetime1->offset / 3600; // Convert seconds to hours
+                            $offset2 = $datetime2->offset / 3600; // Convert seconds to hours
+
+                            // Calculate the difference in hours, considering the timezone offsets
+                            $diff = ($datetime1->timestamp - $datetime2->timestamp) / 3600;
+
+                            // Add the timezone offsets to the difference
+                            $diff += ($offset1 - $offset2);
+
+                            // Output the difference
+                            echo $diff;
                             @endphp
                         </span>
                     </li>
