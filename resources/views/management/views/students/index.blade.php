@@ -6,6 +6,9 @@
     use App\Models\Student;
     
 @endphp
+@section('styles')
+<link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css')}}">
+@endsection
 @section('content')
 
 <div class="col-12">
@@ -34,27 +37,27 @@
                                 <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
                                     <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa-solid fa-sort "></i> <span class="ml-2">Filtter</span>
+                                        <i class="fa-solid fa-sort "></i> <span class="ms-2"> Filtter</span>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
                                             <a class="dropdown-item" href="{{ route('management.members.status', 'Active') }}">
-                                                <i data-feather="activity"></i> Active Families ({{ Student::where('status', 'Active')->count() }})
+                                                <i class="fa-solid fa-check"></i> Active Families ({{ Student::where('status', 'Active')->count() }})
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="{{ route('management.members.status', 'Suspended') }}">
-                                                <i data-feather="alert-circle"></i> Suspended Families ({{ Student::where('status', 'Suspended')->count() }})
+                                                <i class="fa-solid fa-circle-exclamation"></i> Suspended Families ({{ Student::where('status', 'Suspended')->count() }})
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="{{ route('management.members.status', 'Deactivated') }}">
-                                                <i data-feather="plus"></i> Deactivated Families ({{ Student::where('status', 'Deactivated')->count() }})
+                                                <i class="fa-solid fa-xmark"></i> Deactivated Families ({{ Student::where('status', 'Deactivated')->count() }})
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item" href="{{ route('management.members.status', 'SoftDelete') }}">
-                                                <i data-feather="x"></i> Deleted Families ({{ Student::onlyTrashed()->count() }})
+                                                <i class="fa-regular fa-trash-can"></i> Deleted Families ({{ Student::onlyTrashed()->count() }})
                                             </a>
                                         </li>
                                     </ul>
@@ -199,7 +202,8 @@
 @endsection
 
 @section('scripts')
-    <script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
+   <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
 
 
     <script>
@@ -215,8 +219,8 @@
                 confirmButtonText: "Yes, Delete!",
                 cancelButtonText: 'Nope, cancel it',
                 customClass: {
-                    confirmButton: "btn btn-primary mr-2",
-                    cancelButton: "btn btn-danger ml-3"
+                    confirmButton: "btn btn-primary me-2",
+                    cancelButton: "btn btn-danger"
                 }
             }).then((result) => {
                 if (result.isConfirmed) {

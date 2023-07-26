@@ -1,12 +1,13 @@
 <?php
 
 use Carbon\Carbon;
-use Carbon\CarbonTimeZone;
 use Carbon\Factory;
+use Nette\Utils\DateTime;
+use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Nette\Utils\DateTime;
 
 
 Route::get('/admin', function () {
@@ -19,7 +20,24 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 Route::get('test',function (){
 
+    $timezone1 = 'Africa/cairo'; // Replace this with the first time zone
+    $timezone2 = 'America/Vancouver';       // Replace this with the second time zone
 
+    // Set the timezone for each Carbon instance
+    Carbon::setTestNow(Carbon::now($timezone1));
+    $currentDateTimeZone1 = Carbon::now();
+
+    Carbon::setTestNow(Carbon::now($timezone2));
+    $currentDateTimeZone2 = Carbon::now();
+
+    // Reset the test now setting
+    Carbon::setTestNow();
+
+    // Calculate the time difference
+    $timeDifference = $currentDateTimeZone1->diff($currentDateTimeZone2);
+
+    // Output the time difference
+    echo "Time Difference: " . $timeDifference->formformat('') . PHP_EOL;
 
 
 });
