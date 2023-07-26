@@ -303,9 +303,11 @@ $resource['header'] => '#'
 <!-- Tools -->
 <div class="mt-4">
     <div class="card">
-        <div class="card-header">
+        {{-- <div class="card-header"> </div> --}}
+        <div class="card-body">
             <div class="dateRangePicker">
-                <div class="input-group input-daterange" id="bs-datepicker-daterange" style="justify-content: space-between;">
+                <div class="input-group input-daterange" id="bs-datepicker-daterange"
+                    style="justify-content: space-between;">
                     <div class="btn-group">
                         <span class="input-group-text">From</span>
                         <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
@@ -313,9 +315,11 @@ $resource['header'] => '#'
                         <span class="input-group-text">To</span>
                         <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     </div>
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-outline-success dropdown-toggle show"
-                            data-bs-toggle="dropdown" aria-expanded="true">
+                    <div class="group">
+                        <button type="button" class="btn btn-outline-primary">Search</button>
+
+                        <button type="button" class="btn btn-outline-success dropdown-toggle"
+                            data-bs-toggle="dropdown">
                             View
                         </button>
                         <ul class="dropdown-menu" data-popper-placement="top-start">
@@ -323,11 +327,27 @@ $resource['header'] => '#'
                             <li><a class="dropdown-item" href="javascript:void(0);">50</a></li>
                             <li><a class="dropdown-item" href="javascript:void(0);">100</a></li>
                             <li><a class="dropdown-item" href="javascript:void(0);">150</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0);">200</a></li>
                         </ul>
+
+                        <button type="button" class="btn btn-outline-success dropdown-toggle"
+                        data-bs-toggle="dropdown">
+                        Teacher
+                    </button>
+                    <ul class="dropdown-menu" data-popper-placement="top-start">
+                        <li><a class="dropdown-item" href="javascript:void(0);">Sayed Khaled</a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);">Fareed</a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);">Khaled</a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);">Omar</a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0);">Osama</a></li>
+                    </ul>
                     </div>
                 </div>
             </div>
+
         </div>
+
+
     </div>
 </div>
 <!-- /Tools -->
