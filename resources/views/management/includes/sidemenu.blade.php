@@ -64,7 +64,7 @@
                 </li>
 
                 <li class="menu-item {{active_route('family-category')}}">
-                    <a class="menu-link" href="{{route('management.families_category')}}">
+                    <a class="menu-link" href="{{route('management.category.index')}}">
                         <div>Families Category</div>
                     </a>
                 </li>

@@ -1,4 +1,13 @@
 @extends('management.layouts.app')
+@php
+$counter = 1;
+use App\Models\Country;
+
+@endphp
+
+@section('header')
+
+@endsection
 
 @section('content')
 
@@ -20,7 +29,7 @@
                 <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
             </ul>
 
-            <button type="button" class="btn btn-outline-primary">Add Category</button>
+            <a type="button" class="btn btn-outline-primary" href="{{ route('management.category.create') }}">Add Category</a>
         </div>
     </div>
     <div class="card-body">
@@ -28,6 +37,7 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>Category</th>
                         <th>Members</th>
                         <th>Status</th>
@@ -36,6 +46,7 @@
                 </thead>
                 <tbody class="table-border-bottom-0">
                     <tr>
+                        <td>{{$counter++}}</td>
                         <td>Category (A)</td>
                         <td>Members (20)</td>
 
@@ -67,5 +78,5 @@
 
 @endsection
 @section('scripts')
-
+  
 @endsection

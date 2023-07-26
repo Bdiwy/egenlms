@@ -37,7 +37,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
     Route::get('families/show-settings/{id}','StudentController@show_settings')->name('families.show_settings');
-    Route::get('family-category','StudentController@category')->name('families_category');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
@@ -54,6 +53,15 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Salaries
     Route::resource('salaries', 'SalariesController');
     Route::get('salaries', 'SalariesController@index')->name('salaries');
+
+
+    # Category Routs
+    // Route::resource('products', CategoryController::class);
+    Route::resource('category', 'CategoryController');
+    // Route::post('create', 'CategoryController@destroy')->name('category.create');
+    // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
+    // Route::get('family-category','CategoryController@create')->name('families_category');
+
 
 
     # Salary Class Report
