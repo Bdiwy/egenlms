@@ -1,17 +1,19 @@
 @php
     $headers = [
-       $resource['header'] => '#'
-            ];
+        $resource['header'] => '#',
+    ];
 @endphp
 @extends('management.layouts.app')
 
-@section('title', __('management.'.$resource['title']))
+@section('title', __('management.' . $resource['title']))
 
 @php
-    $counter =1;
+    $counter = 1;
     use App\Models\Teacher;
 @endphp
-
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @section('content')
 
 
@@ -19,23 +21,11 @@
         <!-- BREADCRUMB -->
 
         <div class="row">
-            <div class="col-4">
+            <div class="col-12">
                 @include('management.components.header')
             </div>
-            <div class="col-8 ">
-                <div class="text-end page-meta">
-                    <a href="{{route('management.teachers.status','Active')}}" type="button" class=" btn btn-success" >
-                        <i data-feather="activity"></i> Active Teachers ({{Teacher::where('status','Active')->count()}})
-                    </a>
-                    <a href="{{route('management.teachers.status','Deactivated')}}" type="button" class=" btn btn-warning" >
-                        <i data-feather="plus"></i> Deactivated Teachers ({{Teacher::where('status','Deactivated')->count()}})
-                    </a>
-                    <a href="{{route('management.teachers.status','SoftDelete')}}" type="button" class=" btn btn-danger" >
-                        <i data-feather="x"></i> Deleted Teachers ({{Teacher::onlyTrashed()->count()}})
-                    </a>
 
-                </div>
-            </div>
+
         </div>
 
         <!-- /BREADCRUMB -->
@@ -46,10 +36,39 @@
                     <div class="table-responsive">
                         <div class="container">
                             <div class="row">
-                                <div class="col-6 h5">{{$titleOfTable}}</div>
+                                <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
-                                    <a href="{{route('management.teachers.create')}}" type="button" class="my-2 btn btn-primary" >
-                                        <i data-feather="plus"></i> create
+                                    <button
+                                        class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
+                                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa-solid fa-sort me-2"></i> <span> Filtter</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('management.teachers.status', 'Active') }}">
+                                                <i class="fa-solid fa-check"></i> Active Teachers
+                                                ({{ Teacher::where('status', 'Active')->count() }})
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('management.teachers.status', 'Deactivated') }}">
+                                                <i class="fa-solid fa-xmark"></i> Deactivated Teachers
+                                                ({{ Teacher::where('status', 'Deactivated')->count() }})
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('management.teachers.status', 'SoftDelete') }}">
+                                                <i class="fa-regular fa-trash-can"></i> Deleted Teachers
+                                                ({{ Teacher::onlyTrashed()->count() }})
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    <a href="{{ route('management.teachers.create') }}" type="button"
+                                        class="my-2 btn btn-primary">
+                                        <i data-feather="plus"></i> Create
                                     </a>
                                 </div>
                             </div>
@@ -69,64 +88,86 @@
                                 <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                             </thead>
                             <tbody>
-                                @foreach($data['Active'] as $item)
-                                <tr>
-                                    <td>{{ $counter++}}</td>
-                                    <td class="text-start">
-                                        <div class="d-flex">
-                                            <div class="avatar me-2">
-                                                <img alt="avatar" src="{{$item->image}}" class="rounded-circle" />
+                                @foreach ($data['Active'] as $item)
+                                    <tr>
+                                        <td>{{ $counter++ }}</td>
+                                        <td class="text-start">
+                                            <div class="d-flex">
+                                                <div class="avatar me-2">
+                                                    <img alt="avatar" src="{{ $item->image }}" class="rounded-circle" />
+                                                </div>
+                                                <div class="media-body align-self-center">
+                                                    <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                        target="_blank">
+                                                        <h6 class="mb-0">{{ $item->first_name . ' ' . $item->last_name }}
+                                                        </h6>
+                                                        <span>{{ $item->email }}</span>
+                                                    </a>
+                                                </div>
                                             </div>
-                                            <div class="media-body align-self-center">
-                                                <a href="{{ route($resource['route'].'.show',$item->id )}}" target="_blank"><h6 class="mb-0">{{ $item->first_name.' '.$item->last_name}}</h6>
-                                                <span>{{$item->email}}</span></a>
+                                        </td>
+                                        <td class="text-center"> <span class="table-inner-text">{{ $item->phone }}</span>
+                                        </td>
+                                        <td class="text-center">{{ $item->zoom_email }}</td>
+                                        <td class="text-center">{!! $item->gender ?? '<span class="badge rounded-pill bg-danger">empty</span>' !!}</td>
+                                        <td class="text-center">{{ $item->country }}</td>
+                                        <td class="text-center">{{ $item->timezone }}</td>
+                                        <td class="text-center">
+                                            <div class="dropdown">
+                                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                                </button>
+                                                <div class="dropdown-menu">
+                                                    @if ($titleOfTable == 'Deleted Teachers')
+                                                        <a href="{{ route('management.members.restore', $item->id) }}"
+                                                            class="dropdown-item text-success">
+                                                            <i class="fa-solid fa-rotate-right"></i> Restore
+                                                        </a>
+                                                        <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                            class="dropdown-item">
+                                                            <form
+                                                                action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                                class="d-inline-block" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <span class="text-danger deleteStud"><i
+                                                                        class="fa-regular fa-trash-can"></i> Force
+                                                                    Delete</span>
+
+                                                            </form>
+                                                        </a>
+                                                    @else
+                                                        <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                            target="_blank" class="dropdown-item">
+                                                            <i class="fa-regular fa-eye"></i>
+                                                            Show Details
+                                                        </a>
+                                                        <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
+                                                            class="dropdown-item">
+                                                            <i class="fa-regular fa-pen-to-square"></i>
+                                                            Edit {{ $item->first_name }}
+                                                        </a>
+                                                        <form
+                                                            action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                            style="display: inline-block" method="POST">
+                                                            <a href="#" class="deleteStud dropdown-item">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                                Delete {{ $item->first_name }}
+                                                            </a>
+                                                        </form>
+                                                    @endif
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="text-center"> <span class="table-inner-text">{{$item->phone}}</span> </td>
-                                    <td class="text-center">{{$item->zoom_email}}</td>
-                                    <td class="text-center">{{$item->gender}}</td>
-                                    <td class="text-center">{{$item->country}}</td>
-                                    <td class="text-center">{{$item->timezone}}</td>
-                                    <td class="text-center">
-                                        <div class="action-btns">
-                                            @if ($titleOfTable == 'Deleted Teachers')
-                                                <a href="{{route('management.members.restore',$item->id)}}" class="btn btn-success">
-                                                    <i data-feather="repeat" class="text-white"></i> Restore
-                                                </a>
-
-                                                <a href="{{ route($resource['route'].'.destroy',$item->id )}}" class="action-btn btn-delete">
-                                                    <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" class="d-inline-block" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <span class="text-danger deleteStud"><i data-feather="trash-2" class=""></i> Force Delete</span>
-
-                                                    </form>
-                                                </a>
-                                            @else
-
-                                            <a href="{{ route($resource['route'].'.show',$item->id )}}" target="_blank" class="action-btn btn-view bs-tooltip me-2" data-toggle="tooltip" data-placement="top" title="View">
-                                                <i data-feather="eye"></i>
-                                            </a>
-                                            <a href="{{ route($resource['route'].'.edit',$item->id )}}" class="action-btn btn-edit bs-tooltip me-2" data-toggle="tooltip" data-placement="top" title="Edit">
-                                                <i data-feather="edit-2"></i>
-                                            </a>
-                                            <a href="{{ route($resource['route'].'.destroy',$item->id )}}" class="action-btn btn-delete bs-tooltip" data-toggle="tooltip" data-placement="top" title="Delete">
-                                                <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="display: inline-block" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <i data-feather="trash-2" class="deleteStud"></i>
-                                                </form>
-                                            </a>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </td>
+                                    </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
-                    <div class="pagination-no_spacing mt-4" >
+                    <div class="pagination-no_spacing mt-4">
                         {!! $data['Active']->links() !!}
                     </div>
                 </div>
@@ -138,31 +179,33 @@
 @endsection
 
 @section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
 
-<script>
-    // const button = document.getElementById('kt_docs_sweetalert_html');
-    $('.deleteStud').on('click', function(e){
-        e.preventDefault();
-        var form = $(this).parents('form');
-        Swal.fire({
-            html: `Are you sure you want to <strong>Delete</strong> ?`,
-            icon: "question",
-            buttonsStyling: false,
-            showCancelButton: true,
-            confirmButtonText: "Yes, Delete!",
-            cancelButtonText: 'Nope, cancel it',
-            customClass: {
-                confirmButton: "btn btn-primary mr-2",
-                cancelButton: "btn btn-danger ml-3"
-            }
-        }).then((result) =>{
-            if(result.isConfirmed){
-                form.submit();
-            }
+    <script>
+        // const button = document.getElementById('kt_docs_sweetalert_html');
+        $('.deleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
         });
-
-    });
-</script>
+    </script>
 
 
 

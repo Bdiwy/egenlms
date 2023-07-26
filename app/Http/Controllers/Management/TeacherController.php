@@ -258,22 +258,25 @@ class TeacherController extends Controller
         return redirect()->route($this->resource['route'].'.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        $item = Teacher::findOrFail($id);
-        if (strpos($item->image, '/uploads/') !== false) {
-            $image = str_replace( asset('').'storage/', '', $item->image);
-            Storage::disk('public')->delete($image);
+
+        $student = Teacher::withTrashed()->find($id);
+
+        if (is_null($student->deleted_at)) {
+            $student->delete();
+            session()->flash('success', "Deleted successfully");
+        } else {
+            if (strpos($student->image, '/uploads/') !== false) {
+                $image = str_replace(asset('') . 'storage/', '', $student->image);
+                Storage::disk('public')->delete($image);
+            }
+            $student->forceDelete();
+            session()->flash('success', "Force delete successfully");
         }
-        $item->delete();
-        session()->flash('success', __('dashboard.deleted'));
-        return redirect()->route($this->resource['route'].'.index');
+        return back();
+
+
     }
 
     public function search(Request $request)

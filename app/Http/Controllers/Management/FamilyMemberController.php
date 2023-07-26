@@ -16,6 +16,7 @@ use App\Models\FamilyMembers;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class FamilyMemberController extends Controller
@@ -85,19 +86,45 @@ class FamilyMemberController extends Controller
                 'active_course' => 'required|numeric',
                 'accounting_statement' => 'required|numeric', # 1-> paid ** 2-> paid if contaunio ** 3-> free
             ]);
-            $inputs['active_course_id'] = $request->active_course;
+            $trailinputs['active_course_id'] = $request->active_course;
 
             $date =  date("Y-m-d", strtotime($request['date'])); # student date
+            $date1 =  $request['date']; # student date
+            $start_time2 =  $request['time']; # student time
             $start_time =  date("H:i", strtotime($request['time'])); # student time
 
             $end_time = Carbon::parse($start_time)->addMinutes($request['duration']);
 
             $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
             $parent_tz  = parent_tz($id); # get parent tz from DB
+            $system_tz  = system_tz(); # get system tz from DB
 
-            $datetime = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+            $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
+            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+            $system_time = convertTimezone( $student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
-            $teacher_time = convertTimezone($datetime, $parent_tz, $teacher_tz); # get teacher time from student time 
+            $teacher_id = $request['teacher_id'];
+            $duration = $request['duration'];
+            if (checkAvailablitiyTeacher($teacher_id, $student_time, $duration)) {
+                # this is mean no classes found in this date and time according to teacher 
+                $trailinputs['admin_date']   = date('Y-m-d', strtotime($system_time)) ;
+                $trailinputs['teacher_date']     = date('Y-m-d', strtotime($teacher_time));
+                $trailinputs['student_date']     = $date;
+                $trailinputs['admin_time']   = date('H:i', strtotime($system_time));
+                $trailinputs['teacher_time']     = date('H:i', strtotime($teacher_time));
+                $trailinputs['student_time']     = $start_time;
+                $trailinputs['admin_id']     = Auth::guard('admin')->user()->id;
+                $trailinputs['duration']     = $duration;
+                $trailinputs['student_id']   = $memebrs->id;
+                $trailinputs['teacher_id']   = $teacher_id;
+                $trailinputs['accounting_statement']     = $request->accounting_statement;
+                $trailinputs['status']   = 1;
+                Trial::create($trailinputs);
+            } else {
+                # this is mean classes found in this date and time according to teacher
+                session()->flash('danger', 'Teacher has another trial in this time');
+                return redirect()->route('management.members.create', $id);
+            }
 
 
 
