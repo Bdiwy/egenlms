@@ -1,6 +1,7 @@
 <?php
 use App\Models\Admin;
 use App\Models\Course;
+use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Teacher;
 
@@ -31,6 +32,11 @@ function parent_tz($id) {
     // return $id;
     $student_name = Student::select('timezone')->where('id',$id)->first();
     return $student_name->timezone;
+}
+function system_tz() {
+    // return $id;
+    $Setting_name = Setting::select('timezone')->first();
+    return $Setting_name->timezone;
 }
 function admin_name ($id) {
     $admin_name = Admin::select('name')->where('id',$id)->first();

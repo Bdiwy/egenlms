@@ -127,7 +127,7 @@
                         <span>
                             @php
                                 $selectTz= $data->timezone_diff;
-                                $adminTz = \Auth::guard('admin')->user()->timeZone;
+                                $adminTz = system_tz(); 
                                 if (strpos($selectTz,'-')){
                                 $selectTz = str_replace([':', '00'],' ',$selectTz);
                                 echo abs($selectTz)*-1+($adminTz*-1);

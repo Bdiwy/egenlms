@@ -110,14 +110,17 @@ class StudentController extends Controller
 //        $tz = Timezone::where('id',$request->id)->first();
         $newTz = new CarbonTimeZone($request->id);
         $selectTz = $newTz->toOffsetName();
+        
+        $adminTzr = new CarbonTimeZone(system_tz()); # system timezone
+        $adminTz= $adminTzr->toOffsetName();
 
-        $adminTz = Auth::guard('admin')->user()->timeZone;
-
+        // $adminTz = str_replace([':', '00'],' ',$adminTz);
+        
         if (strpos($selectTz,'-')){
-            $selectTz = str_replace([':', '00'],' ',$selectTz);
+            // $selectTz = str_replace([':', '00'],' ',$selectTz);
             return abs($selectTz)*-1+($adminTz*-1);
         } else {
-            $selectTz = str_replace([':', '00'],' ',$selectTz);
+            // $selectTz = str_replace([':', '00'],' ',$selectTz);
             return (int)$selectTz+($adminTz*-1);
         }
 

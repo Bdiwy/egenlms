@@ -169,7 +169,6 @@
         <span class="menu-header-text">Reports</span>
     </li>
 
-main
     <li class="menu-item {{active_route('salary-class-report',true)}}">
         <a class="menu-link" href="{{route('management.salary_class_report')}}">
             <i class="menu-icon fa-solid fa-chart-pie fa-lg"></i>
