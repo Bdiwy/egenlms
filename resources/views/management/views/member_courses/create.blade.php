@@ -1,88 +1,90 @@
 @php
-        $headers = [
-            ];
+    $headers = [];
 @endphp
 @extends('management.layouts.app')
-@section('title', __('dashboard.'.$resource['title']))
 @section('styles')
-
-<link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
-<link href="{{asset('storage/admin/src/plugins/css/dark/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
-
-@endsection 
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+@endsection
 @section('content')
+    <div class="col-12">
+        @include('management.components.header')
+    </div>
 
-<div class="layout-px-spacing">
-    <div class="middle-content container-xxl p-0">
-    @include('management.components.header')
-        <div class=" layout-top-spacing">
-            <div class="widget-content widget-content-area br-8">
-            {{ Form::open(array('route'=>[$resource['route']. '.store',[$parent_id,$item->id]],'files'=>false ,'class' => 'students_form')) }}
-                            @include('management.views.' .$resource['view']. '.form')
-                <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
-            {!!Form::close()!!}
+    <div class="mt-3">
+        <div class="middle-content container-xxl p-0">
+            <div class="card">
+                <div class="card-body">
+                    {{ Form::open(['route' => [$resource['route'] . '.store', [$parent_id, $item->id]], 'files' => false, 'class' => 'students_form']) }}
+                    @include('management.views.' . $resource['view'] . '.form')
+                    <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+                    {!! Form::close() !!}
+                </div>
             </div>
         </div>
     </div>
-</div>
-
-
-{{-- <div class="card">
-    <div class="card-header" style="text-align:center">
-        <h5>{{ "Adding Course To: " . $item->name ." ". $item->parent->first_name ." ". $item->parent->last_name }}
-        </h5>
-    </div>
-    <div class="card-body">
-        <div class="mb-3">
-            <label for="defaultSelect" class="form-label">Default select</label>
-            <select id="defaultSelect" class="form-select">
-                <option>Default select</option>
-                <option value="1">One</option>
-                <option value="2">Two</option>
-                <option value="3">Three</option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label for="defaultSelect" class="form-label">Default select</label>
-            <select id="defaultSelect" class="form-select">
-                <option>Default select</option>
-                <option value="1">One</option>
-                <option value="2">Two</option>
-                <option value="3">Three</option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label for="defaultSelect" class="form-label">Default select</label>
-            <select id="defaultSelect" class="form-select">
-                <option>Default select</option>
-                <option value="1">One</option>
-                <option value="2">Two</option>
-                <option value="3">Three</option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label for="defaultSelect" class="form-label">Default select</label>
-            <select id="defaultSelect" class="form-select">
-                <option>Default select</option>
-                <option value="1">One</option>
-                <option value="2">Two</option>
-                <option value="3">Three</option>
-            </select>
-        </div>
-    </div>
-</div> --}}
-
 @endsection
 
 @section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script>
-        $(function () {
+        $(function() {
             'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
+            $('.students_form').on('submit', function(e) {
+                $('.sbmit_btn').html(
+                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                );
             })
 
         });
+    </script>
+
+    <script type="text/javascript">
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+        var yyyy = today.getFullYear();
+
+        // today = mm + '/' + dd + '/' + yyyy;
+        today = yyyy + '-' + mm + '-' + dd;
+        $(function() {
+            $('.basicFlatpickr').flatpickr({
+                minDate: 'today',
+            });
+
+            $('.timeFlatpickr').flatpickr({
+                enableTime: true,
+                noCalendar: true,
+
+            });
+            /*
+            $('#datetimepicker6').datetimepicker();
+            $('#datetimepicker7').datetimepicker({
+                useCurrent: false //Important! See issue #1075
+            });
+            $("#datetimepicker6").on("dp.change", function(e) {
+                $('#datetimepicker7').data("DateTimePicker").minDate(today);
+            });
+            $("#datetimepicker7").on("dp.change", function(e) {
+                $('#datetimepicker6').data("DateTimePicker").maxDate(e.date);
+            });*/
+        });
+    </script>
+    <script type="text/javascript">
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+        var yyyy = today.getFullYear();
+
+        // today = mm + '/' + dd + '/' + yyyy;
+        today = yyyy + '-' + mm + '-' + dd;
+
+        document.getElementById("Date_Time").min = today;
     </script>
 @endsection

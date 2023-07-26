@@ -5,6 +5,22 @@
     <h5 style="    text-align: center;">Available Hours Count  <span style="background-color: #f0ad4e;border-radius: 10px;padding: 3px 7px;"> {{ $available_hours_count }} </span></h5>
     <div class="col-md-6">
 
+        <div class="col-md-12">
+            {{-- @dd($hours_average) --}}
+            @php
+            if(isset($resource['action']) && $resource['action']=='Edit'){
+                $hours_average =$memberCourse->total_hours;
+                $available_hours_count += $memberCourse->total_hours;
+            }else{
+                // $hours_average = $hours_average;
+            }
+            @endphp
+
+            <label class="fw-bolder mt-3">Total Hours</label><small> </small>
+
+            {!!Form::number('suggested_total_hours',$hours_average, array('id' => 'age', 'step' => '0.01', 'required' ,'min'=>'0','max'=>$available_hours_count  ,'class'=>'form-control'))!!}
+        </div>
+
 
         <label class="fw-bolder mt-3">Courses</label>
         <select name="course_id" required class="form-select">
@@ -23,118 +39,9 @@
         </select>
 
 
-        <div class="col-md-12">
-            {{-- @dd($hours_average) --}}
-            @php
-            if(isset($resource['action']) && $resource['action']=='Edit'){
-                $hours_average =$memberCourse->total_hours;
-                $available_hours_count += $memberCourse->total_hours;
-            }else{
-                // $hours_average = $hours_average;
-            }
-            @endphp
-
-            <label class="fw-bolder mt-3">Suggested Total Hours</label><small> </small>
-
-                    {!!Form::number('suggested_total_hours',$hours_average, array('id' => 'age', 'step' => '0.01', 'required' ,'min'=>'0',
-                    'max'=>$available_hours_count  ,'class'=>'form-control'))!!}
-        </div>
+        
 
 
-        <label class="fw-bolder mt-3">Schedule</label>
-        {{-- @dd($memberCourse->member_course_details) --}}
-
-
-            @php
-                $days_array = [
-                    0=>"Sat  ",
-                    1=>"Sun  ",
-                    2=>"Mon  ",
-                    3=>"Tue  ",
-                    4=>"Wed  ",
-                    5=>"Thu  ",
-                    6=>"Fri  "
-                ]
-
-
-            @endphp
-
-            @for ($i=0 ; $i<7 ; $i++)
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="schedule[{{ $i }}][value]"
-                    @if(isset($resource['action']) && $resource['action']=='Edit')
-                        @php
-                            $memberCourseSchedule = json_decode($memberCourse->schedule, true);
-                        //  dd($memberCourseSchedule);
-                        @endphp
-                        @if(isset($memberCourseSchedule[$i]['value']))
-                                @if(str_contains( $days_array[$i] ,$memberCourseSchedule[$i]['value']))
-                                    checked
-                                @endif
-                        @endif
-                    @endif
-                    value="{{ $days_array[$i] }} " id="flexCheckDefault">
-                    <label class="form-check-label" for="flexCheckDefault">
-                        {{ $days_array[$i]  }}
-                    </label>
-
-                    <label class="form-check-label " style="margin-left: 10%" for="flexCheckDefault">
-                        from time
-                    </label>
-                    <input type="time" name="schedule[{{ $i }}][time]"
-                        @if(isset($memberCourseSchedule[$i]['time']))
-                            @if($memberCourseSchedule[$i]['time'])
-                                value="{{ $memberCourseSchedule[$i]['time'] }}"
-                            @else
-                                value="{{ old('schedule['.$i.'][time]') }}"
-                            @endif
-                        @else
-                            value="{{ old('schedule['.$i.'][time]') }}"
-                        @endif
-                    >
-                    {{-- @dd($memberCourseSchedule[$i]['duration']) --}}
-
-                    <label class="fw-bolder " style="margin-left: 10%">Duration (min)</label>
-                    <select name="schedule[{{ $i }}][duration]" required class="form-select w-25 d-inline">
-                        <option @if( old('schedule[{{ $i}}][duration]')  == 15 ) selected @endif
-                            @if(isset($memberCourseSchedule[$i]['duration']))
-                                @if($memberCourseSchedule[$i]['duration']==15)
-                                selected
-                                @endif
-                            @endif
-                        value="15">15</option>
-                        <option @if( old('schedule[{{ $i}}][duration]')  == 30 ) selected @endif
-                            @if(isset($memberCourseSchedule[$i]['duration']))
-                                @if($memberCourseSchedule[$i]['duration']==30)
-                                selected
-                                @endif
-                            @endif
-                        value="30" >30</option>
-                        <option @if( old('schedule[{{ $i}}][duration]')  == 45 ) selected @endif
-                            @if(isset($memberCourseSchedule[$i]['duration']))
-                                @if($memberCourseSchedule[$i]['duration']==45)
-                                selected
-                                @endif
-                            @endif
-                        value="45">45</option>
-                        <option @if( old('schedule[{{ $i}}][duration]')  == 60 ) selected @endif
-                            @if(isset($memberCourseSchedule[$i]['duration']))
-                                @if($memberCourseSchedule[$i]['duration']==60)
-                                selected
-                                @endif
-                            @endif
-                        value="60">60</option>
-
-                    </select>
-
-                </div>
-            @endfor
-
-
-
-
-    </div>
-    <div class="col-md-6">
 
         <label class="fw-bolder mt-3">Teacher</label>
         <select name="teacher_id" required class="form-select">
@@ -152,25 +59,18 @@
         </select>
 
 
-            <label class="fw-bolder mt-3">
-                <span class="required">start Date (here)</span>
-                <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-            </label>
+            <label class="fw-bolder mt-3">Start Date </label> <small>(Choose the nearest day from the schedule)</small>
             <div class="mb-10 fv-row col-12">
                     <div class='input-group date' id='datetimepicker6'>
-                        <input type='date'  required name="start_date" required placeholder="Date Time"
+                        <input type='date' class="basicFlatpickr form-control" required name="start_date" placeholder="Date Time"
                         @if(isset($resource['action']) && $resource['action']=='Edit')
                             value="{{$memberCourse->start_date}}"
                         @else
 
-                        id="Date_Time"
                         value="{{ old('start_date')  }}"
                         @endif
                         {{-- @if(isset($item)) value="{{$item->start_date}}" @else value="{{ old('start_date')  }}" @endif  --}}
-                         class="form-control  "   />
-                        <span class="input-group-addon">
-                            <span class="glyphicon glyphicon-calendar"></span>
-                        </span>
+                         class="form-control" />
                 </div>
             </div>
 
@@ -178,9 +78,9 @@
             @if(isset($resource['action']) && $resource['action']!='Edit')
             <input  class="form-check-input mt-3" type="checkbox" name="createInvoice"
                     value="1" id="flexCreateInvoice">
-                    <label class="form-check-label mt-3" for="flexCheckDefault">
-                        create Invoice
-                    </label>
+            <label class="form-check-label mt-3" for="flexCheckDefault">
+                create Invoice
+            </label>
             @endif
 
 
@@ -191,6 +91,7 @@
 
 
 
+            {{--  this form returned when edit course  --}}
         @if(isset($resource['action']) && $resource['action']=='Edit')
 
         @php
@@ -273,6 +174,99 @@
             </div>
         @endif
 
+            
+
+
+
+    </div>
+    <div class="col-md-6">
+        @php
+                $days_array = [
+                    0=>"Sat  ",
+                    1=>"Sun  ",
+                    2=>"Mon  ",
+                    3=>"Tue  ",
+                    4=>"Wed  ",
+                    5=>"Thu  ",
+                    6=>"Fri  "
+                ]
+
+
+            @endphp
+
+            @for ($i=0 ; $i<7 ; $i++)
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="schedule[{{ $i }}][value]"
+                    @if(isset($resource['action']) && $resource['action']=='Edit')
+                        @php
+                            $memberCourseSchedule = json_decode($memberCourse->schedule, true);
+                        //  dd($memberCourseSchedule);
+                        @endphp
+                        @if(isset($memberCourseSchedule[$i]['value']))
+                                @if(str_contains( $days_array[$i] ,$memberCourseSchedule[$i]['value']))
+                                    checked
+                                @endif
+                        @endif
+                    @endif
+                    value="{{ $days_array[$i] }} " id="flexCheckDefault">
+                    <label class="form-check-label" for="flexCheckDefault">
+                        {{ $days_array[$i]  }}
+                    </label>
+
+                    <label class="form-check-label " style="margin-left: 10%" for="flexCheckDefault">
+                        from time
+                    </label>
+                    <input type="time" class="timeFlatpickr form-control-inline" name="schedule[{{ $i }}][time]"
+                        @if(isset($memberCourseSchedule[$i]['time']))
+                            @if($memberCourseSchedule[$i]['time'])
+                                value="{{ $memberCourseSchedule[$i]['time'] }}"
+                            @else
+                                value="{{ old('schedule['.$i.'][time]') }}"
+                            @endif
+                        @else
+                            value="{{ old('schedule['.$i.'][time]') }}"
+                        @endif
+                    >
+                    {{-- @dd($memberCourseSchedule[$i]['duration']) --}}
+
+                    <label class="fw-bolder " style="margin-left: 10%">Duration (min)</label>
+                    <select name="schedule[{{ $i }}][duration]" required class="form-select w-25 d-inline">
+                        <option @if( old('schedule[{{ $i}}][duration]')  == 15 ) selected @endif
+                            @if(isset($memberCourseSchedule[$i]['duration']))
+                                @if($memberCourseSchedule[$i]['duration']==15)
+                                selected
+                                @endif
+                            @endif
+                        value="15">15</option>
+                        <option @if( old('schedule[{{ $i}}][duration]')  == 30 ) selected @endif
+                            @if(isset($memberCourseSchedule[$i]['duration']))
+                                @if($memberCourseSchedule[$i]['duration']==30)
+                                selected
+                                @endif
+                            @endif
+                        value="30" >30</option>
+                        <option @if( old('schedule[{{ $i}}][duration]')  == 45 ) selected @endif
+                            @if(isset($memberCourseSchedule[$i]['duration']))
+                                @if($memberCourseSchedule[$i]['duration']==45)
+                                selected
+                                @endif
+                            @endif
+                        value="45">45</option>
+                        <option @if( old('schedule[{{ $i}}][duration]')  == 60 ) selected @endif
+                            @if(isset($memberCourseSchedule[$i]['duration']))
+                                @if($memberCourseSchedule[$i]['duration']==60)
+                                selected
+                                @endif
+                            @endif
+                        value="60">60</option>
+
+                    </select>
+
+                </div>
+            @endfor
+
+
+        
 
 
 
@@ -284,38 +278,4 @@
 </div>
 
 
-
-<script type="text/javascript">
-var today = new Date();
-var dd = String(today.getDate()).padStart(2, '0');
-var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
-var yyyy = today.getFullYear();
-
-// today = mm + '/' + dd + '/' + yyyy;
-today = yyyy + '-' + mm + '-' + dd;
-    $(function () {
-        $('#datetimepicker6').datetimepicker();
-        $('#datetimepicker7').datetimepicker({
-            useCurrent: false //Important! See issue #1075
-        });
-        $("#datetimepicker6").on("dp.change", function (e) {
-            $('#datetimepicker7').data("DateTimePicker").minDate(today);
-        });
-        $("#datetimepicker7").on("dp.change", function (e) {
-            $('#datetimepicker6').data("DateTimePicker").maxDate(e.date);
-        });
-    });
-
-</script>
-<script type="text/javascript">
-var today = new Date();
-var dd = String(today.getDate()).padStart(2, '0');
-var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
-var yyyy = today.getFullYear();
-
-// today = mm + '/' + dd + '/' + yyyy;
-today = yyyy + '-' + mm + '-' + dd;
-
-    document.getElementById("Date_Time").min = today;
-</script>
 {{-- @include('flatpickr::components.script') --}}

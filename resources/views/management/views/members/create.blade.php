@@ -88,13 +88,13 @@
                                     <div class="col-md-6">
                                         <label class="fw-bolder mt-3">Date </label><small> (Student date)</small>
                                         <input class="form-control basicFlatpickr {{ $errors->has('date') ? ' is-invalid' : null }}" name="date" type="date"
-                                            value="{{ date('Y-m-d', time()) }}" id="">
+                                            value="{{ (old("date"))?old("date"):date('Y-m-d', time())}}" id="">
 
                                     </div>
                                     <div class="col-md-6">
                                         <label class="fw-bolder mt-3">Time </label><small> (Student time)</small>
                                         <input class="form-control timeFlatpickr {{ $errors->has('time') ? ' is-invalid' : null }}" type="time" name="time"
-                                            value="{{ date('h:i', time()) }}">
+                                            value="{{ (old("time"))?old("time"):date('h:i', time())}}">
 
                                     </div>
 
