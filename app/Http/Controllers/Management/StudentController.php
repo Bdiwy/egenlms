@@ -107,22 +107,23 @@ class StudentController extends Controller
 
     public function getTimeDifference (Request $request)
     {
-//        $tz = Timezone::where('id',$request->id)->first();
-        $newTz = new CarbonTimeZone($request->id);
-        $selectTz = $newTz->toOffsetName();
-        
-        $adminTzr = new CarbonTimeZone(system_tz()); # system timezone
-        $adminTz= $adminTzr->toOffsetName();
 
-        // $adminTz = str_replace([':', '00'],' ',$adminTz);
-        
-        if (strpos($selectTz,'-')){
-            // $selectTz = str_replace([':', '00'],' ',$selectTz);
-            return abs($selectTz)*-1+($adminTz*-1);
-        } else {
-            // $selectTz = str_replace([':', '00'],' ',$selectTz);
-            return (int)$selectTz+($adminTz*-1);
-        }
+        $datetime1 = Carbon::now($request->id);
+        $datetime2 = Carbon::now(system_tz());
+
+        // Calculate timezone offsets
+        $offset1 = $datetime1->offset / 3600; // Convert seconds to hours
+        $offset2 = $datetime2->offset / 3600; // Convert seconds to hours
+
+        // Calculate the difference in hours, considering the timezone offsets
+        $diff = ($datetime1->timestamp - $datetime2->timestamp) / 3600;
+
+        // Add the timezone offsets to the difference
+        $diff += ($offset1 - $offset2);
+
+        // Output the difference
+        return $diff;
+
 
     }
 

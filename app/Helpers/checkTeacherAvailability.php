@@ -46,14 +46,16 @@ function overlappingTrial($teacher_id, $newClassStartTime, $duration) {
         
         $newClassStartTime = Carbon::parse( $newClassStartTime);
         $newClassEndTime = $newClassStartTime->copy()->addMinutes($duration);
+
+       
         
         if ($newClassStartTime >= $existingClassStartTime && $newClassStartTime < $existingClassEndTime 
             ||
             $newClassEndTime > $existingClassStartTime && $newClassEndTime <= $existingClassEndTime) 
         {
-            return false; // Overlapping class found
-        } else {
             return true; // Overlapping class not found
+        } else {
+            return false; // Overlapping class found
         }
 
     }
@@ -80,9 +82,9 @@ function overlappingClasses($teacher_id, $newClassStartTime, $duration) {
             ||
             $newClassEndTime > $existingClassStartTime && $newClassEndTime <= $existingClassEndTime) 
         {
-            return false; // Overlapping class found
-        } else {
             return true; // Overlapping class not found
+        } else {
+            return false; // Overlapping class found
         }
 
     }
