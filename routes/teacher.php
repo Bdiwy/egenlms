@@ -40,6 +40,7 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
     Route::get('salary', 'HomeController@salary')->name('salary');
     Route::get('library', 'HomeController@library')->name('library');
+    Route::get('class-report', 'HomeController@report')->name('report');
 
 
 
