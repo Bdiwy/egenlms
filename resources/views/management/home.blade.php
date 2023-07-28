@@ -315,9 +315,9 @@ $resource['header'] => '#'
                         <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     </div>
                     <div class="group">
-                        <button type="button" class="btn btn-outline-primary">Search</button>
+                        <button type="button" class="btn btn-primary">Search</button>
 
-                        <button type="button" class="btn btn-outline-success dropdown-toggle"
+                        <button type="button" class="btn btn-primary dropdown-toggle"
                             data-bs-toggle="dropdown">
                             View
                         </button>
@@ -329,7 +329,7 @@ $resource['header'] => '#'
                             <li><a class="dropdown-item" href="javascript:void(0);">200</a></li>
                         </ul>
 
-                        <button type="button" class="btn btn-outline-success dropdown-toggle"
+                        <button type="button" class="btn btn-primary dropdown-toggle"
                         data-bs-toggle="dropdown">
                         Teacher
                     </button>
