@@ -2,6 +2,7 @@
 
 use Carbon\Carbon;
 use Carbon\Factory;
+use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
@@ -20,8 +21,8 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 Route::get('test',function (){
 
-
     
+    return day_code('Fri');
 
 });
 
