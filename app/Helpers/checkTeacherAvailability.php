@@ -32,10 +32,8 @@ function checkAvailablitiyTeacher($teacher_id, $newClassStartTime, $duration) {
 
 function overlappingTrial($teacher_id, $newClassStartTime, $duration) {
 
-    $teacherTrialsTimes = Trial::where([
-                ['teacher_id', $teacher_id],
-                ['status', 1]
-                ])
+    $teacherTrialsTimes = Trial::where('teacher_id', $teacher_id)
+                ->whereIn('status', [0, 1])
                 ->select('teacher_date','teacher_time', 'duration')
                 ->get();
                 
@@ -46,12 +44,14 @@ function overlappingTrial($teacher_id, $newClassStartTime, $duration) {
         
         $newClassStartTime = Carbon::parse( $newClassStartTime);
         $newClassEndTime = $newClassStartTime->copy()->addMinutes($duration);
-
-       
-        
-        if ($newClassStartTime >= $existingClassStartTime && $newClassStartTime < $existingClassEndTime 
+/*
+        (($StudentMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeStart->gte($MemberCourseStart)))
             ||
-            $newClassEndTime > $existingClassStartTime && $newClassEndTime <= $existingClassEndTime) 
+            (($StudentMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeEnd->lte($MemberCourseStart)))
+  */      
+        if ($newClassStartTime->gte($existingClassEndTime) && $newClassStartTime->gte($existingClassStartTime)
+            ||
+            $newClassEndTime->lte($existingClassEndTime) && $newClassEndTime->lte($existingClassStartTime))
         {
             return true; // Overlapping class not found
         } else {
@@ -63,25 +63,25 @@ function overlappingTrial($teacher_id, $newClassStartTime, $duration) {
 }
 function overlappingClasses($teacher_id, $newClassStartTime, $duration) {
 
-    $teacherTrialsTimes = MemberCourseDetails::where([
-                ['teacher_id', $teacher_id],
-                ['status', 1]
-                ])
-                ->select('teacher_date','teacher_time', 'duration')
-                ->get();
+    $teacherTrialsTimes = MemberCourseDetails::where('teacher_id', $teacher_id)
+        ->whereIn('status', [0, 1])
+        ->select('teacher_date', 'teacher_time', 'duration')
+        ->get();
+    
                 
     foreach ($teacherTrialsTimes as $tecTrials) {
     
-        $existingClassStartTime = Carbon::createFromFormat('Y-m-d H:i', "$tecTrials->teacher_date $tecTrials->teacher_time");
+        $existingClassStartTime = Carbon::parse("$tecTrials->teacher_date $tecTrials->teacher_time");
         $existingClassEndTime = $existingClassStartTime->copy()->addMinutes($tecTrials->duration);
 
-        $newClassStartTime = Carbon::createFromFormat('Y-m-d H:i', $newClassStartTime);
+        $newClassStartTime = Carbon::parse( $newClassStartTime);
         $newClassEndTime = $newClassStartTime->copy()->addMinutes($duration);
-        
-        if ($newClassStartTime >= $existingClassStartTime && $newClassStartTime < $existingClassEndTime 
+
+        if (
+            $newClassStartTime->gte($existingClassEndTime) && $newClassStartTime->gte($existingClassStartTime)
             ||
-            $newClassEndTime > $existingClassStartTime && $newClassEndTime <= $existingClassEndTime) 
-        {
+            $newClassEndTime->lte($existingClassEndTime) && $newClassEndTime->lte($existingClassStartTime)
+        ) {
             return true; // Overlapping class not found
         } else {
             return false; // Overlapping class found
