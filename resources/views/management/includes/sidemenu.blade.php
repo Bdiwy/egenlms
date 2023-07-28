@@ -1,10 +1,9 @@
-
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     <div class="app-brand demo">
         <a href="{{route('management.home')}}" class="app-brand-link">
-              <span class="app-brand-logo demo">
+            <span class="app-brand-logo demo">
                 <!-- Logo -->
-              </span>
+            </span>
             <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
         </a>
 
@@ -17,32 +16,38 @@
     <ul class="menu-inner py-1">
         <!-- Dashboard -->
         <li class="menu-item {{active_route('home')}}">
-            <a href="{{route('management.home')}}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+            <a href="{{route('management.home')}}" class="menu-link ">
+                <i class="menu-icon fa-solid fa-house fa-lg"></i>
                 <div>Dashboard</div>
+            </a>
+        </li>
+        <li class="menu-item {{active_route('statistics')}}">
+            <a class="menu-link" href="{{route('management.statistics')}}">
+                <i class="menu-icon fa-solid fa-chart-line fa-lg"></i>
+                <div> Statistics </div>
             </a>
         </li>
 
 
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Users</span>
-        </li>
+        </li> 
         <!-- Families -->
         <li class="menu-item {{active_route('famil',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i data-feather="monitor" class='menu-icon'></i>
+                <i class="menu-icon fa-solid fa-users fa-lg"></i>
                 <div>Families</div>
             </a>
 
             <ul class="menu-sub">
                 <li class="menu-item {{active_route('families')}}">
                     <a class="menu-link" href="{{route('management.families.index')}}">
-                        <div > List of Families </div>
+                        <div> List of Families </div>
                     </a>
                 </li>
                 <li class="menu-item {{active_route('family/members')}}">
                     <a class="menu-link" href="{{route('management.members.index')}}">
-                        <div > List of Students </div>
+                        <div> List of Students </div>
                     </a>
                 </li>
 
@@ -54,7 +59,13 @@
 
                 <li class="menu-item {{active_route('create-family')}}">
                     <a class="menu-link" href="{{route('management.create.family')}}">
-                        <div >  Add new Family </div>
+                        <div> Add new Family </div>
+                    </a>
+                </li>
+
+                <li class="menu-item {{active_route('family-category')}}">
+                    <a class="menu-link" href="{{route('management.category.index')}}">
+                        <div>Families Category</div>
                     </a>
                 </li>
             </ul>
@@ -63,18 +74,23 @@
         <!-- Teacher -->
         <li class="menu-item {{active_route('teacher',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon" data-feather="user-check"></i>
+                <i class="menu-icon fa-solid fa-person-chalkboard fa-lg"></i>
                 <div>Teachers</div>
             </a>
             <ul class="menu-sub">
                 <li class="menu-item {{active_route('teachers')}}">
                     <a class="menu-link" href="{{route('management.teachers.index')}}">
-                        <div > List of teachers </div>
+                        <div> List of teachers </div>
                     </a>
                 </li>
                 <li class="menu-item {{active_route('create-teacher')}}">
                     <a class="menu-link" href="{{route('management.create.teachers')}}">
-                        <div > Add new teacher </div>
+                        <div> Add new teacher </div>
+                    </a>
+                </li>
+                <li class="menu-item {{active_route('teacher-category')}}">
+                    <a class="menu-link" href="{{route('management.teachers.category')}}">
+                        <div> Teachers Category </div>
                     </a>
                 </li>
             </ul>
@@ -83,143 +99,194 @@
 
         <!--Family  Member Courses -->
         {{-- <li class="menu-item {{active_route('family_member_courses',true)}}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i data-feather="monitor" class='menu-icon'></i>
-                <div data-i18n="Analytics">Family  Member Courses</div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.family_member_courses.index')}}">
-                        <div data-i18n="Without menu"> List of Family  Member Courses </div>
-                    </a>
-                </li>
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i data-feather="monitor" class='menu-icon'></i>
+            <div data-i18n="Analytics">Family Member Courses</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.family_member_courses.index')}}">
+                    <div data-i18n="Without menu"> List of Family Member Courses </div>
+                </a>
+            </li>
 
-            </ul>
+        </ul>
+        </li> --}}
+        {{-- <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Users</span>
         </li> --}}
 
         <!-- Invoices -->
         <li class="menu-item {{active_route('invoices',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
-                <div >Invoices</div>
+                <i class="menu-icon fa-solid fa-dollar-sign fa-lg"></i>
+                <div>Invoices</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item">
+                <li class="menu-item {{active_route('invoices',true)}}">
                     <a class="menu-link" href="{{route('management.invoices.index')}}">
-                        <div > List of Invoices </div>
+                        <div> List of Invoices </div>
                     </a>
                 </li>
                 {{-- <li class="menu-item">
                     <a class="menu-link" href="{{route('management.payments.create')}}">
-                        <div data-i18n="Without menu">Add new payment </div>
-                    </a>
-                </li> --}}
-            </ul>
-        </li>
+                <div data-i18n="Without menu">Add new payment </div>
+                </a>
+        </li> --}}
+    </ul>
+    </li>
+
+    <!-- Salaries -->
+    <li class="menu-item {{active_route('salaries',true)}}">
+        <a class="menu-link" href="{{route('management.salaries')}}">
+            <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i>
+            <div>Salaries</div>
+        </a>
+    </li>
+
+    <!-- Search Schedule -->
+    <li class="menu-item {{active_route('schedule' , true)}}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon fa-solid fa-magnifying-glass fa-sm"></i>
+            <div>Search Schedule</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item {{active_route('search-schedule',true)}}">
+                <a class="menu-link" href="{{route('management.search-schedule')}}">
+                    <div>Search</div>
+                </a>
+            </li>
+            <li class="menu-item {{active_route('request-schedule', true)}}">
+                <a class="menu-link" href="{{route('management.request-schedule')}}">
+                    <div>Request</div>
+                </a>
+            </li>
+        </ul>
+    </li>
 
 
-        <li class="menu-header small text-uppercase">
-            <span class="menu-header-text">Settings</span>
-        </li>
+    <li class="menu-header small text-uppercase">
+        <span class="menu-header-text">Reports</span>
+    </li>
 
-        <li class="menu-item {{active_route('payments',true)}}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons" data-feather="dollar-sign"></i>
-                <div>Payment methods</div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.payments.index')}}">
-                        <div > List of payments </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.payments.create')}}">
-                        <div >Add new payment </div>
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="menu-item {{active_route('location',true)}}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon" data-feather="map-pin"></i>
-                <div>Location</div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.countries.index')}}">
-                        <div > Countries </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.states.index')}}">
-                        <div > States </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.cities.index')}}">
-                        <div > Cities </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.timezones.index')}}">
-                        <div > Timezone </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.currencies.index')}}">
-                        <div > Currencies </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.languages.index')}}">
-                        <div > Languages </div>
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="menu-item {{active_route('settings',true)}}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons" data-feather="copy"></i>
-                <div> Courses </div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.courses.index')}}">
-                        <div > List of Courses </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.courses.create')}}">
-                        <div > Add new course </div>
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="menu-item {{active_route('banks',true)}}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon tf-icons" data-feather="briefcase"></i>
-                <div> Banks </div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.banks.index')}}">
-                        <div > List of Bank </div>
-                    </a>
-                </li>
-                <li class="menu-item">
-                    <a class="menu-link" href="{{route('management.banks.create')}}">
-                        <div > Add new Bank </div>
-                    </a>
-                </li>
-            </ul>
-        <li class="menu-item">
-            <a href="{{route('management.admins.index')}}" class="menu-link">
-                <i class="menu-icon tf-icons" data-feather="shield"></i>
-                <div>Staff members</div>
-            </a>
-        </li>
+    <li class="menu-item {{active_route('salary-class-report',true)}}">
+        <a class="menu-link" href="{{route('management.salary_class_report')}}">
+            <i class="menu-icon fa-solid fa-chart-pie fa-lg"></i>
+            <div>Salary Class Report</div>
+        </a>
+    </li>
 
+    <li class="menu-header small text-uppercase">
+        <span class="menu-header-text">Settings</span>
+    </li>
+
+    <li class="menu-item {{active_route('payments',true)}}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon fa-regular fa-credit-card fa-lg"></i>
+            <div>Payment Methods</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.payments.index')}}">
+                    <div> List of payments </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.payments.create')}}">
+                    <div>Add new payment </div>
+                </a>
+            </li>
+        </ul>
+    </li>
+    <li class="menu-item {{active_route('location',true)}}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon fa-solid fa-location-dot fa-lg"></i>
+            <div>Location</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.countries.index')}}">
+                    <div> Countries </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.states.index')}}">
+                    <div> States </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.cities.index')}}">
+                    <div> Cities </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.timezones.index')}}">
+                    <div> Timezone </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.currencies.index')}}">
+                    <div> Currencies </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.languages.index')}}">
+                    <div> Languages </div>
+                </a>
+            </li>
+        </ul>
+    </li>
+    <li class="menu-item {{active_route('settings',true)}}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon fa-solid fa-book-open-reader fa-lg"></i>
+            <div> Courses </div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.courses.index')}}">
+                    <div> List of Courses </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.courses.create')}}">
+                    <div> Add new course </div>
+                </a>
+            </li>
+        </ul>
+    </li>
+    <li class="menu-item {{active_route('banks',true)}}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon fa-solid fa-building-columns fa-lg"></i>
+            <div> Banks </div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.banks.index')}}">
+                    <div> List of Bank </div>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" href="{{route('management.banks.create')}}">
+                    <div> Add new Bank </div>
+                </a>
+            </li>
+        </ul>
+
+    <li class="menu-item">
+        <a href="{{route('management.admins.index')}}" class="menu-link">
+            <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
+            <div>Staff Members</div>
+        </a>
+    </li>
+
+
+        <li class="menu-item {{active_route('system',false)}}">
+            <a href="{{route('management.system-information.edit',1)}}" class="menu-link">
+                {{-- <i class=" fa-solid fa-people-roof fa-lg"></i> --}}
+                <i class="menu-icon fa-solid fa-gear"></i>
+                <div>System settings</div>
+            </a>
+        </li>
 
     </ul>
 

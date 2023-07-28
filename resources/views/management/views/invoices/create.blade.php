@@ -6,8 +6,6 @@
     ];
 @endphp
 @extends('management.layouts.app')
-<blade
-    section|(%26%2339%3Btitle%26%2339%3B%2C%20__(%26%2339%3Bdashboard.%26%2339%3B.%24resource%5B%26%2339%3Btitle%26%2339%3B%5D))%0D />
 @section('styles')
 
 {{-- <link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css') }}"

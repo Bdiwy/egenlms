@@ -11,11 +11,11 @@
             {{-- Previous Page Link --}}
             @if ($paginator->onFirstPage())
                 <li class="page-item prev">
-                    <a class="page-link" href="javascript:;"><i data-feather="arrow-left" width="18" height="18"></i></a>
+                    <a class="page-link" href="javascript:;"><i class="fa-solid fa-arrow-left" width="24" style="font-size:19px" height="24" style="font-size:19px"></i></a>
                 </li>
             @else
                 <li class="page-item prev">
-                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev"><i width="18" height="18" data-feather="arrow-left"></i></a>
+                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev"><i width="24" style="font-size:19px" height="24" style="font-size:19px" class="fa-solid fa-arrow-left"></i></a>
                 </li>
             @endif
 
@@ -30,7 +30,7 @@
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
-                            <li class="page-item"><a class="page-link active">{{ $page }}</a></li>
+                            <li class="page-item"><a class="page-link active bg-primary text-white" >{{ $page }}</a></li>
                         @else
                             <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
                         @endif
@@ -41,11 +41,11 @@
             {{-- Next Page Link --}}
             @if ($paginator->hasMorePages())
                 <li class="page-item next">
-                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next"><i width="18" height="18" data-feather="arrow-right"></i></a>
+                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next"><i class="fa-solid fa-arrow-right" width="24" style="font-size:19px" height="24" style="font-size:19px"></i></a>
                 </li>
             @else
                 <li class="page-item next">
-                    <a class="page-link" href="javasecript:;"><i data-feather="arrow-right" width="18" height="18"></i></a>
+                    <a class="page-link" href="javasecript:;"><i class="fa-solid fa-arrow-right" width="24" style="font-size:19px" height="24" style="font-size:19px"></i></a>
                 </li>
             @endif
         </ul>

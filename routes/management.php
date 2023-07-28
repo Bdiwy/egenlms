@@ -1,12 +1,14 @@
 <?php
 
 use Carbon\Carbon;
-use Carbon\CarbonTimeZone;
 use Carbon\Factory;
+use Carbon\CarbonPeriod;
+use Nette\Utils\DateTime;
+use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Nette\Utils\DateTime;
 
 
 Route::get('/admin', function () {
@@ -16,17 +18,11 @@ Route::get('/admin', function () {
 Route::get('management/signin', 'Management\LoginController@index')->name('management.login.form');
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
 
+
 Route::get('test',function (){
 
-    //    $martinDateFactory = new Factory(['timezone' => 'Europe/London']);
-    //    $johnDateFactory = new Factory(['timezone' => 'Africa/Cairo']);
-    return $gameStart = Carbon::parse(now(), 'Africa/Cairo')->format('h:i');
-//    $toDisplay = $martinDateFactory->make($gameStart);
-//    $notificationForJohn = $johnDateFactory->make($gameStart);
-//    echo $toDisplay;
-//    echo "<br>";
-//    echo "<br>";
-//    echo $notificationForJohn;
+    
+    return day_code('Fri');
 
 });
 
@@ -34,6 +30,7 @@ Route::get('test',function (){
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['admin:admin', 'locale'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
+    Route::get('statistics', 'HomeController@statistics')->name('statistics');
 
     # Families
     Route::resource('families', 'StudentController');
@@ -50,6 +47,28 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/{id}/invoices/combiend', 'StudentController@combiendInvoice')->name('families.invoice.combiend');
     Route::get('families/{id}/invoices/{student_id}/detailed', 'StudentController@detailedInvoice')->name('families.invoice.detailed');
 
+    # Search Schedule
+    Route::resource('searchschedule', 'SearchScheduleController');
+    Route::get('search-schedule', 'SearchScheduleController@index')->name('search-schedule');
+    Route::get('request-schedule', 'SearchScheduleController@request_schedule')->name('request-schedule');
+
+    # Salaries
+    Route::resource('salaries', 'SalariesController');
+    Route::get('salaries', 'SalariesController@index')->name('salaries');
+
+
+    # Category Routs
+    // Route::resource('products', CategoryController::class);
+    Route::resource('category', 'CategoryController');
+    // Route::post('create', 'CategoryController@destroy')->name('category.create');
+    // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
+    // Route::get('family-category','CategoryController@create')->name('families_category');
+
+
+
+    # Salary Class Report
+    Route::resource('salary-class-report', 'SalaryClassReportController');
+    Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
 
 
     # show families after filtering Active,deactivate, suspended
@@ -181,8 +200,14 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-settings/{id}','TeacherController@show_settings')->name('teachers.settings');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
+    Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
+
+
+    # Settings
+    Route::resource('system-information', SettingsController::class);
 
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
+
 
 });

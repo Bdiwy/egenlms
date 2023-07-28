@@ -22,11 +22,16 @@
 {{--    <link rel="icon" type="image/x-icon" href="{{asset('storage/assets/img/favicon/favicon.ico')}}" />--}}
 
     @include('management.includes.styles')
-    @yield('styles')
-
+    
     <script>
         var link = "{{url('/')}}";
     </script>
+    @yield('styles')
+    <style>
+        .swal2-backdrop-show {
+            z-index: 99999 !important;
+        }
+    </style>
 </head>
 
 <body>

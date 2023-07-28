@@ -56,7 +56,9 @@
                                 </div>
                                 <div class="flex-grow-1">
 
+
                                     <span class="fw-semibold d-block">{{ Auth::guard('teacher')->user()->first_name }}</span>
+
                                     <small class="text-muted">Teacher</small>
                                 </div>
                             </div>
@@ -78,16 +80,7 @@
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="#">
-                            <span class="d-flex align-items-center align-middle">
-                                <i class="flex-shrink-0 bx bx-credit-card me-2"></i>
-                                <span class="flex-grow-1 align-middle">Billing</span>
-                                <span
-                                    class="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20">4</span>
-                            </span>
-                        </a>
-                    </li>
-                    <li>
+
                         <div class="dropdown-divider"></div>
                     </li>
                     <li>
@@ -96,6 +89,7 @@
                             <i class="bx bx-power-off me-2"></i>
                             <span class="align-middle">Log Out</span>
                         </a>
+
 
                         <form id="logout-form" action="{{ route('teacher.logout') }}" method="POST"
                             style="display: none;">

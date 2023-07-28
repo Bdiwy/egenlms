@@ -25,6 +25,7 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 class StudentController extends Controller
 {
@@ -46,6 +47,12 @@ class StudentController extends Controller
         $resource = $this->resource;
         $titleOfTable =  "Active Families";
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
+    public function category()
+    {
+        return view('management.views.students.category');
+
     }
 
     public function oneScope($id)
@@ -100,19 +107,23 @@ class StudentController extends Controller
 
     public function getTimeDifference (Request $request)
     {
-//        $tz = Timezone::where('id',$request->id)->first();
-        $newTz = new CarbonTimeZone($request->id);
-        $selectTz = $newTz->toOffsetName();
 
-        $adminTz = Auth::guard('admin')->user()->timeZone;
+        $datetime1 = Carbon::now($request->id);
+        $datetime2 = Carbon::now(system_tz());
 
-        if (strpos($selectTz,'-')){
-            $selectTz = str_replace([':', '00'],' ',$selectTz);
-            return abs($selectTz)*-1+($adminTz*-1);
-        } else {
-            $selectTz = str_replace([':', '00'],' ',$selectTz);
-            return (int)$selectTz+($adminTz*-1);
-        }
+        // Calculate timezone offsets
+        $offset1 = $datetime1->offset / 3600; // Convert seconds to hours
+        $offset2 = $datetime2->offset / 3600; // Convert seconds to hours
+
+        // Calculate the difference in hours, considering the timezone offsets
+        $diff = ($datetime1->timestamp - $datetime2->timestamp) / 3600;
+
+        // Add the timezone offsets to the difference
+        $diff += ($offset1 - $offset2);
+
+        // Output the difference
+        return $diff;
+
 
     }
 
@@ -447,9 +458,9 @@ class StudentController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students',
-            'email' => 'required|email|unique:admins|unique:teachers',
+            'email' => 'required|email|unique:students|unique:admins|unique:teachers',
             'password' => 'min:6',
-            'phone' => 'required',
+            'phone' => 'required|unique:students',
             'city' => 'required',
             'country' => 'required',
             'timezone' => 'required',
@@ -486,6 +497,8 @@ class StudentController extends Controller
     //    $children = FamilyMembers::where('parent_id', $id)->get();
          
         $data = $UserData;
+        $timeline = Activity::where('subject_id',$id)->orderBy('id','DESC')->paginate(150);
+
         
 //        $data['Children'] = $children;
        /* if(count($children) > 0){
@@ -508,7 +521,7 @@ class StudentController extends Controller
                 $data['Trials'] = $familyTrials;
             }
         }*/
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource', 'payment_mode'));
+        return view('management.views.'.$this->resources.'.show',compact('data', 'timeline','resource', 'payment_mode'));
 
     }
 

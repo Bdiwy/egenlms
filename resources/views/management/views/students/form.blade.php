@@ -1,7 +1,7 @@
 <div class="row">
     <div class="col-12">
         <div class="">
-            <h4 class="fw-bolder text-dark">Main information</h4>
+            <h4 class="fw-bolder">Main information</h4>
         </div>
     </div>
 
@@ -88,7 +88,7 @@
     </div>
     <div class="col-12">
         <div class="">
-            <h4 class="fw-bolder text-dark">Location information</h4>
+            <h4 class="fw-bolder">Location information</h4>
         </div>
     </div>
     <div class="col-md-6">
@@ -140,7 +140,7 @@
     </div>
     <div class="col-12">
         <div class="">
-            <h4 class="fw-bolder text-dark">Payment information</h4>
+            <h4 class="fw-bolder">Payment information</h4>
         </div>
     </div>
 
@@ -167,7 +167,7 @@
 
 
     <div class="col-md-6">
-        <div class="mb-10 fv-row">
+        <div class="mb-10 mt-3 fv-row">
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>
             <select name="payment_method"  class="form-select form-select-solid" data-control="select2">
                 @foreach($payment_mode as $mode)

@@ -9,6 +9,9 @@
 @endphp
 @extends('management.layouts.app')
 
+@section('styles')
+
+@endsection
 @section('content')
 <div class="col-12 mb-4">
     @include('management.components.header')
@@ -61,7 +64,7 @@
             <div class="info-container">
                 <ul class="list-unstyled">
                     <li class="mb-3">
-                        <i class="bx bx-phone"></i> <span class="fw-bold me-2">Phone:</span>
+                        <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
                         <span> 
                             <a target="_blank" class="btn btn-small bg-label-primary"
                                 href="https://api.whatsapp.com/send?phone={{ $data->phone }}">{{ $data->phone }}</a>
@@ -73,26 +76,29 @@
                         </span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-user"></i> <span class="fw-bold me-2">User Name:</span>
+                        <i class="bx bx-user"></i> <span class="fw-bold  "> User Name:</span>
                         <span>{{ $data->user_name }}</span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-envelope"></i><span class="fw-bold me-2"> Email:</span>
+                        <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
                         <span>{{ $data->email }}</span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-lock-alt'></i><span class="fw-bold me-2"> Password:</span>
+                        <i class='bx bx-lock-alt'></i><span class="fw-bold  "> Password:</span>
                         <span>
                             <span class="textOfPassword "
                                 data-password="{{ App\Models\passwordsUpdate::select('password')->where('user_id',$data->id)->first()->password }}">**********</span>
                             <span class="showPassword" style="cursor: pointer">
-                                <i data-feather="eye" class="text-muted"
-                                    style="margin-top:-8px;width: 18px;height:18px;"></i>
+                                {{-- <i class="fa-regular fa-eye"></i> --}}
+
+                                <i class="text-muted fa-regular fa-eye" 
+                                style="margin-top:-8px;width: 18px;height:18px;"></i>
+                                
                             </span>
                         </span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-location-plus' ></i><span class="fw-bold me-2">Address:</span>
+                        <i class='bx bx-location-plus' ></i><span class="fw-bold  "> Address:</span>
                         <span>
                             {{$address= App\Models\State::select('name')->where('id',$data->city)->first()->name .
                                                 ", " .
@@ -100,65 +106,71 @@
                         </span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-star"></i><span class="fw-bold me-2">Age</span>
+                        <i class="bx bx-star"></i><span class="fw-bold  "> Age</span>
                         <span>{!! $data->age??'<span class="badge bg-danger">Not added</span>' !!}</span>
                     </li>
 
                     <li class="mb-3">
-                        <i class="bx bx-star"></i><span class="fw-bold me-2">Gender:</span>
+                        <i class="bx bx-star"></i><span class="fw-bold  "> Gender:</span>
                         <span>{!! $data->gender??'<span class="badge bg-danger">Not added</span>' !!}</span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-flag"></i><span class="fw-bold me-2">Timezone:</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold  "> Timezone:</span>
                         <span>{{ $data->timezone }}</span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-flag"></i><span class="fw-bold me-2">Time Difference <small>(UTC)</small> :</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(UTC)</small> :</span>
                         <span>{{ $data->timezone_diff }}</span>
                     </li>
                     <li class="mb-3">
-                        <i class="bx bx-flag"></i><span class="fw-bold me-2">Time Difference <small>(Localtime)</small>:</span>
+                        <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(Localtime)</small>: </span>
                         <span>
                             @php
-                                $selectTz= $data->timezone_diff;
-                                $adminTz = \Auth::guard('admin')->user()->timeZone;
-                                if (strpos($selectTz,'-')){
-                                $selectTz = str_replace([':', '00'],' ',$selectTz);
-                                echo abs($selectTz)*-1+($adminTz*-1);
-                                } else {
-                                $selectTz = str_replace([':', '00'],' ',$selectTz);
-                                echo (int)$selectTz+($adminTz*-1);
-                                }
+                            $datetime1 = Carbon::now($data->timezone);
+                            $datetime2 = Carbon::now(system_tz());
+
+                            // Calculate timezone offsets
+                            $offset1 = $datetime1->offset / 3600; // Convert seconds to hours
+                            $offset2 = $datetime2->offset / 3600; // Convert seconds to hours
+
+                            // Calculate the difference in hours, considering the timezone offsets
+                            $diff = ($datetime1->timestamp - $datetime2->timestamp) / 3600;
+
+                            // Add the timezone offsets to the difference
+                            $diff += ($offset1 - $offset2);
+
+                            // Output the difference
+                            echo $diff;
                             @endphp
                         </span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bxl-paypal' ></i><span class="fw-bold me-2">Payment Method:</span>
+                        <i class='bx bxl-paypal' ></i><span class="fw-bold  "> Payment Method:</span>
                         <span>{!!App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first() ?
                             App\Models\Payment_mode::select('name')->where('code',$data->payment_method)->first()->name
                             : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-money-withdraw'></i><span class="fw-bold me-2">Invoice Type: </span>
+                        <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Invoice Type: </span>
                         <span>{!! ($data->invoice_type)=='1'?'<span
                                 class="badge bg-warning">Non-Recurring</span>':'<span
                                 class="badge bg-success">Recurring</span>' !!}</span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-coin-stack'></i><span class="fw-bold me-2">Total Fees: </span>
+                        <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                         <span>{!! (is_null($data->hour_rate)?'
 
                             <span class="badge bg-danger">Not added</span>
                             ':$data->hour_rate*$data->total_hour.' '.$data->currency) !!}</span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-coin-stack'></i><span class="fw-bold me-2">Hour Rate: </span>
+                        <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
                         <span>{!! (is_null($data->hour_rate)?'
                             <span class="badge bg-danger">Not added</span>
                             ':$data->hour_rate.' '.$data->currency) !!}</span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-hourglass' ></i><span class="fw-bold me-2">Total Hours: </span>
+                        <i class='bx bx-hourglass' ></i><span class="fw-bold  "> Total Hours: </span>
                         <span>{!! (is_null($data->hour_rate)?'<span class="badge bg-danger">Not
                                 added</span>':$data->total_hour.' Hours/month') !!}</span>
                     </li>
@@ -175,9 +187,8 @@
                         <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
                             data-bs-target="#exampleModal">Complete profile</a>
                     @endif
-                    <a href="javascript:;" class="btn btn-primary me-3" data-bs-target="#editUser"
-                        data-bs-toggle="modal">Edit</a>
-                    <a href="javascript:;" class="btn btn-label-danger suspend-user">Suspended</a>
+                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="btn btn-primary me-3" data-bs-target="#editUser">Edit</a>
+                    <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a>
                 </div>
             </div>
         </div>
