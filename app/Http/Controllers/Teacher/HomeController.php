@@ -34,4 +34,10 @@ class HomeController extends Controller
         return view('teacher.views.library');
     }
 
+    public function report()
+    {
+
+        return view('teacher.views.report');
+    }
+
 }

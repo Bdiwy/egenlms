@@ -1,14 +1,13 @@
-
 @extends('management.layouts.app')
 @section('title', $resource['title'])
 
-@php
-    $counter =1;
-    use App\Models\Student;
+@php    
+$counter =1;
+use App\Models\Student;
 
 @endphp
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @section('content')
 
@@ -52,8 +51,10 @@
                                     </li>
                                     <li>
 
-                                        <a href="{{route('management.members.status','Suspended')}}" class=" dropdown-item" >
-                                            <i class="fa-solid fa-circle-exclamation"></i> Suspended Families ({{Student::where('status','Suspended')->count()}})
+                                        <a href="{{route('management.members.status','Suspended')}}"
+                                            class=" dropdown-item">
+                                            <i class="fa-solid fa-circle-exclamation"></i> Suspended Families
+                                            ({{Student::where('status','Suspended')->count()}})
                                         </a>
                                     </li>
                                     <li>
@@ -83,7 +84,7 @@
                             <tr>
                                 <th scope="col" width="5%"> # </th>
                                 <th class="ps-0" scope="col">Family name</th>
-                                <th  scope="col">Phone</th>
+                                <th scope="col">Phone</th>
                                 <th class="text-center" scope="col">Username</th>
                                 <th class="text-center" scope="col">Country</th>
                                 <th class="text-center" scope="col">Hour rate</th>
@@ -113,84 +114,95 @@
                                 <td> <span class="table-inner-text">+{{$item->phone}}</span> </td>
 
                                 <td class="text-center">{{$item->user_name}}</td>
-                                <td class="text-center">{{App\Models\Country::where('id',$item->country)->first()->name}}</td>
+                                <td class="text-center">
+                                    {{App\Models\Country::where('id',$item->country)->first()->name}}</td>
                                 <td class="text-center">
                                     {!! (is_null($item->hour_rate)?'
-                                        <span class="badge bg-danger">Not added</span>
-                                        ':$item->hour_rate.' '.$item->currency) !!}
+                                    <span class="badge bg-danger">Not added</span>
+                                    ':$item->hour_rate.' '.$item->currency) !!}
                                 </td>
                                 <td class="text-center">
                                     {!! (is_null($item->total_hour)?'
-                                        <span class="badge bg-danger">Not added</span>
-                                        ':$item->total_hour.' hours') !!}
+                                    <span class="badge bg-danger">Not added</span>
+                                    ':$item->total_hour.' hours') !!}
                                 </td>
 
                                 <td class="text-center" colspan="2">
 
                                     <div class="dropdown">
                                         <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                                </button>
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
                                         <ul class="dropdown-menu dropdown-menu-end" style="">
 
                                             @if ($titleOfTable == 'Deleted Families')
-                                                <li>
-                                                    <a href="{{route('management.members.restore',$item->id)}}" class="text-success dropdown-item">
-                                                        <i data-feather="repeat" class=""></i> Restore
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a href="{{ route($resource['route'].'.destroy',$item->id )}}" class="dropdown-item">
-                                                        <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" class="d-inline-block" method="POST">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <span class="text-danger deleteStud"><i data-feather="trash-2" class=""></i> Force Delete</span>
-
-                                                        </form>
-                                                    </a>
-                                                </li>
-                                            @else
-                                                <li>
-                                                    <a href="{{ route($resource['route'].'.show',$item->id )}}" class="dropdown-item">
-                                                        Show Details
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a href="{{ route($resource['route'].'.edit',$item->id )}}" class="dropdown-item">
-                                                        Edit
-                                                    </a>
-                                                </li>
-
-                                                <li>
-                                                    <a href="{{ route('management.invoices.ShowParentInvoice',$item->id )}}" class="dropdown-item">
-                                                        Show Invoices
-                                                    </a>
-                                                </li>
-
-                                                <li>
-                                                    <a href="{{ route('management.invoices.createParentInvoice',$item->id )}}" class="dropdown-item">
-                                                        Create Invoice
-                                                    </a>
-                                                </li>
-
-                                                <li>
-                                                    <a href="{{ route('management.families.suspend',$item->id) }}"
-                                                        class="dropdown-item">
-                                                        Suspend
-                                                    </a>
-                                                </li>
-
-                                                <li>
-
-                                                    <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="" class="deletForm" method="POST">
+                                            <li>
+                                                <a href="{{route('management.members.restore',$item->id)}}"
+                                                    class="text-success dropdown-item">
+                                                    <i data-feather="repeat" class=""></i> Restore
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route($resource['route'].'.destroy',$item->id )}}"
+                                                    class="dropdown-item">
+                                                    <form
+                                                        action="{{ route($resource['route'].'.destroy', $item->id ) }}"
+                                                        class="d-inline-block" method="POST">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                                            Delete
-                                                        </a>
+                                                        <span class="text-danger deleteStud"><i data-feather="trash-2"
+                                                                class=""></i> Force Delete</span>
+
                                                     </form>
-                                                </li>
+                                                </a>
+                                            </li>
+                                            @else
+                                            <li>
+                                                <a href="{{ route($resource['route'].'.show',$item->id )}}"
+                                                    class="dropdown-item">
+                                                    Show Details
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route($resource['route'].'.edit',$item->id )}}"
+                                                    class="dropdown-item">
+                                                    Edit
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{ route('management.invoices.ShowParentInvoice',$item->id )}}"
+                                                    class="dropdown-item">
+                                                    Show Invoices
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{ route('management.invoices.createParentInvoice',$item->id )}}"
+                                                    class="dropdown-item">
+                                                    Create Invoice
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{ route('management.families.suspend',$item->id) }}"
+                                                    class="dropdown-item">
+                                                    Suspend
+                                                </a>
+                                            </li>
+
+                                            <li>
+
+                                                <form action="{{ route($resource['route'].'.destroy', $item->id ) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <a href="javascript:;" class="dropdown-item deleteStud">
+                                                        Delete
+                                                    </a>
+                                                </form>
+                                            </li>
                                             @endif
                                         </ul>
                                     </div>
@@ -200,7 +212,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="pagination-no_spacing mt-4" >
+                <div class="pagination-no_spacing mt-4">
                     {!! $data['Active']->links() !!}
                 </div>
             </div>
@@ -212,33 +224,33 @@
 
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-            <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
 
 
 
 <script>
-    // const button = document.getElementById('kt_docs_sweetalert_html');
-    $('.deleteStud').on('click', function(e){
-        e.preventDefault();
-        var form = $(this).parents('form');
-        Swal.fire({
-            html: `Are you sure you want to <strong>Delete</strong> ?`,
-            icon: "question",
-            buttonsStyling: false,
-            showCancelButton: true,
-            confirmButtonText: "Yes, Delete!",
-            cancelButtonText: 'Nope, cancel it',
-            customClass: {
-                confirmButton: "btn btn-primary mr-2",
-                cancelButton: "btn btn-danger ml-3"
-            }
-        }).then((result) =>{
-            if(result.isConfirmed){
-                form.submit();
-            }
-        });
-
+// const button = document.getElementById('kt_docs_sweetalert_html');
+$('.deleteStud').on('click', function(e) {
+    e.preventDefault();
+    var form = $(this).parents('form');
+    Swal.fire({
+        html: `Are you sure you want to <strong>Delete</strong> ?`,
+        icon: "question",
+        buttonsStyling: false,
+        showCancelButton: true,
+        confirmButtonText: "Yes, Delete!",
+        cancelButtonText: 'Nope, cancel it',
+        customClass: {
+            confirmButton: "btn btn-primary mr-2",
+            cancelButton: "btn btn-danger ml-3"
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
     });
+
+});
 </script>
 
 
