@@ -171,6 +171,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     #courses route
     Route::resource('settings/courses','CourseController');
 
+    # Library route
+    // Route::resource('library', 'LibraryController');
+    Route::get('library','LibraryController@index')->name('index');
+
+
     #Bank route
     Route::resource('banks','BankController');
 
