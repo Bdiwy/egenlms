@@ -116,6 +116,26 @@
             <span class="menu-header-text">Users</span>
         </li> --}}
 
+        <!-- Search Schedule -->
+        <li class="menu-item {{active_route('schedule' , true)}}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon fa-solid fa-magnifying-glass fa-sm"></i>
+                <div>Search Schedule</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{active_route('search-schedule',true)}}">
+                    <a class="menu-link" href="{{route('management.search-schedule')}}">
+                        <div>Search</div>
+                    </a>
+                </li>
+                <li class="menu-item {{active_route('request-schedule', true)}}">
+                    <a class="menu-link" href="{{route('management.request-schedule')}}">
+                        <div>Request</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
         <!-- Invoices -->
         <li class="menu-item {{active_route('invoices',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -143,27 +163,6 @@
             <div>Salaries</div>
         </a>
     </li>
-
-    <!-- Search Schedule -->
-    <li class="menu-item {{active_route('schedule' , true)}}">
-        <a href="javascript:void(0);" class="menu-link menu-toggle">
-            <i class="menu-icon fa-solid fa-magnifying-glass fa-sm"></i>
-            <div>Search Schedule</div>
-        </a>
-        <ul class="menu-sub">
-            <li class="menu-item {{active_route('search-schedule',true)}}">
-                <a class="menu-link" href="{{route('management.search-schedule')}}">
-                    <div>Search</div>
-                </a>
-            </li>
-            <li class="menu-item {{active_route('request-schedule', true)}}">
-                <a class="menu-link" href="{{route('management.request-schedule')}}">
-                    <div>Request</div>
-                </a>
-            </li>
-        </ul>
-    </li>
-
 
     <li class="menu-header small text-uppercase">
         <span class="menu-header-text">Reports</span>
@@ -254,6 +253,27 @@
             </li>
         </ul>
     </li>
+
+        <!-- Library -->
+        <li class="menu-item {{active_route('schedule' , true)}}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon fa-solid fa-book fa-lg"></i>
+                <div>Library</div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{active_route('search-schedule',true)}}">
+                    <a class="menu-link" href="{{route('management.library.index')}}">
+                        <div>List of Books</div>
+                    </a>
+                </li>
+                <li class="menu-item {{active_route('request-schedule', true)}}">
+                    <a class="menu-link" href="{{route('management.library.index')}}">
+                        <div>Add new Book</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
     <li class="menu-item {{active_route('banks',true)}}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
             <i class="menu-icon fa-solid fa-building-columns fa-lg"></i>
