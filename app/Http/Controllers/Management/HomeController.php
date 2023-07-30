@@ -21,11 +21,6 @@ class HomeController extends Controller
         'action' => "",
         'header' => "home"
     ];
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index(){
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
 
@@ -42,15 +37,15 @@ class HomeController extends Controller
             'tAbsentClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
             'reschedualClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
             // trial classes
-            'totalTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'remainingTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'attendTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'sCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'tCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'aCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'sAbsentTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            'tAbsentTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'Trial' => Trial::where([['admin_date',$today],['status','1']])->count(), # returned today form suspended
+            // 'totalTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'remainingTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'attendTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'sCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'tCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'aCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'sAbsentTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // 'tAbsentTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
+            // // 'Trial' => Trial::where([['admin_date',$today],['status','1']])->count(), # returned today form suspended
 
         ];
         $resource = $this->resource;
