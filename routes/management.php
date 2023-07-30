@@ -7,6 +7,7 @@ use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -20,10 +21,29 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
+    /*
+    $dateString = '2023-07-29'; // Replace this with your date string or variable
 
-    
-    return day_code('Fri');
+    // Create a Carbon instance from the date string
+    $carbonDate = Carbon::createFromFormat('Y-m-d', $dateString);
 
+    // Get the short name of the day (e.g., Mon, Tue, Wed, etc.)
+    $shortDayName = $carbonDate->format('D');
+
+    // Output the short day name
+    echo $shortDayName; // Output: Sat
+*/
+    $tt = MemberCourseDetails::where('teacher_id', '3')
+    ->whereIn('class_status', ['0', '1', '2', '3'
+    ])
+    ->select('teacher_date', 'teacher_time', 'duration', 'type', 'student_id')
+    ->get();
+
+    if ($tt->count() == '0') {
+        echo "no ";
+    } else {
+        echo "there";
+    }
 });
 
 
@@ -170,6 +190,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     #courses route
     Route::resource('settings/courses','CourseController');
+
+    # Library route
+    Route::resource('library','LibraryController');
+
+
 
     #Bank route
     Route::resource('banks','BankController');
