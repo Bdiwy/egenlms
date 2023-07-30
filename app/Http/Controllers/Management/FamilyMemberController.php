@@ -105,24 +105,30 @@ class FamilyMemberController extends Controller
 
             $teacher_id = $request['teacher_id'];
             $duration = $request['duration'];
-            if (checkAvailablitiyTeacher($teacher_id, $student_time, $duration)) {
+            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+
+            if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher 
-                $trailinputs['admin_date']   = date('Y-m-d', strtotime($system_time)) ;
-                $trailinputs['teacher_date']     = date('Y-m-d', strtotime($teacher_time));
-                $trailinputs['student_date']     = $date;
-                $trailinputs['admin_time']   = date('H:i', strtotime($system_time));
-                $trailinputs['teacher_time']     = date('H:i', strtotime($teacher_time));
-                $trailinputs['student_time']     = $start_time;
-                $trailinputs['admin_id']     = Auth::guard('admin')->user()->id;
-                $trailinputs['duration']     = $duration;
-                $trailinputs['student_id']   = $memebrs->id;
-                $trailinputs['teacher_id']   = $teacher_id;
-                $trailinputs['accounting_statement']     = $request->accounting_statement;
-                $trailinputs['status']   = 1;
-                Trial::create($trailinputs);
+                $trailinputs['parent_id']             = $id;
+                $trailinputs['student_id']            = $memebrs->id;
+                $trailinputs['teacher_id']            = $teacher_id;
+                $trailinputs['admin_id']              = Auth::guard('admin')->user()->id;
+                $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+                $trailinputs['student_date']          = $date;
+                $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
+                $trailinputs['admin_time']            = date('H:i', strtotime($system_time));
+                $trailinputs['student_time']          = $start_time;
+                $trailinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
+                $trailinputs['duration']              = $duration;
+                $trailinputs['status']                = 1;
+                $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
+                $trailinputs['class_status']          = 1; # Status of payment (course status)
+                $trailinputs['accounting_statement']  = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                MemberCourseDetails::create($trailinputs);
             } else {
                 # this is mean classes found in this date and time according to teacher
-                session()->flash('danger', 'Teacher has another trial in this time');
+                session()->flash('danger', "$checkTeacher[1]");
+
                 return redirect()->route('management.members.create', $id)->withInput();
             }
 

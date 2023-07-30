@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class MemberCourseController extends Controller
@@ -108,6 +109,7 @@ class MemberCourseController extends Controller
     public function create($id , $family_member_id)
     {
 
+        
         $resource = $this->resource;
         $parent_id = $id;
         $resource['action'] = 'Create Member Course';
@@ -146,8 +148,8 @@ class MemberCourseController extends Controller
             'schedule' => 'required|array',
             // 'value.*' => 'required',
         ]);
-        DB::beginTransaction();
 
+        DB::beginTransaction();
         $parent = Student::find($id);
         $parent_total_hours = $parent->total_hour; # total parent hours
         $parent_hour_rate = $parent->hour_rate; # total parent hours
@@ -196,15 +198,10 @@ class MemberCourseController extends Controller
         }
         if (count($final_schedual) <= 0) {
 
-            return back()->withErrors('somting went wrong you must select at least one day from Schedule ')->withInput();
+            return back()->withErrors('something went wrong you must select at least one day from schedule ')->withInput();
         }
-        // return ($request->suggested_total_hours * 60);
-        // return $total_member_course_duration ;
-        // return $final_schedual;
 
         $total_member_course_hours = ($total_member_course_duration / 60);
-
-
 
         // validation for total_member_course_hours
 
@@ -216,7 +213,7 @@ class MemberCourseController extends Controller
         $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses;
         if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses)) # check if selected hours is equal to total parent hours or not
         {
-            session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
+            session()->flash('danger', 'number of hours of this course is greater than hours allocated to parent');
             return back()->withInput();
         }
 
@@ -244,13 +241,9 @@ class MemberCourseController extends Controller
 
         // If you need the filtered array to be re-indexed with consecutive numeric keys
         $filteredArray = array_values($filteredArray);
-
         // Now, $filteredArray will only contain the items with the "value" key
-        
         $member_course->schedule = $filteredArray;
-
         $member_course->save();
-
         // create sessions in member course details
         foreach ($final_schedual as $schedual_item) {
 
@@ -267,33 +260,39 @@ class MemberCourseController extends Controller
 
             $duration = $schedual_item['duration'];
             $teacher_id = $inputs['teacher_id'];
-            if (checkAvailablitiyTeacher($teacher_id, $student_time, $duration)) {
+            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+
+
+            if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher 
-
-                $classesinputs['parent_id']         = $id;
-                $classesinputs['student_id']        = $student_id;
-                $classesinputs['teacher_id']        = $teacher_id;
-                $classesinputs['admin_date']        = date('Y-m-d', strtotime($system_time));
-                $classesinputs['student_date']      = $student_time;
-                $classesinputs['teacher_date']      = date('Y-m-d', strtotime($teacher_time));
-                $classesinputs['admin_time']        = date('H:i', strtotime($system_time));
-                $classesinputs['student_time']      = $student_time;
-                $classesinputs['teacher_time']      = date('H:i', strtotime($teacher_time));
-                $classesinputs['day']               = day_code($schedual_item['name']);
-                $classesinputs['duration']          = $duration;
-                $classesinputs['status']            = 0; 
-                $classesinputs['member_course_id']  = $member_course->id;
+                $classesinputs['parent_id']             = $id;
+                $classesinputs['student_id']            = $student_id;
+                $classesinputs['teacher_id']            = $teacher_id;
+                $classesinputs['admin_id']              = Auth::guard('admin')->user()->id;
+                $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+                $classesinputs['student_date']          = $student_time;
+                $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
+                $classesinputs['student_time']          = $student_time;
+                $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
+                $classesinputs['day']                   = day_code($schedual_item['name']);
+                $classesinputs['duration']              = $duration;
+                $classesinputs['status']                = 1; # stauts of class and trial
+                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial 
+                $classesinputs['class_status']          = 0; # Status of payment (course status)
+                $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id']      = $inputs['course_id'];
+                $classesinputs['member_course_id']      = $member_course->id;
                 MemberCourseDetails::create($classesinputs);
-
             } else {
                 # this is mean classes found in this date and time according to teacher
-                session()->flash('danger', 'Teacher has another session in this time');
+                session()->flash('danger', "$checkTeacher[1]");
                 // return redirect()->route('management.members.show', $student_id)->withInput();
                 return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
 
             }
         }
-        
+
         if ($request->createInvoice == 1) {
             // add invoice
             $this->createInvoice($parent->id, $total_member_course_price, $student_id, $request['course_id'], $member_course->id);
@@ -369,6 +368,7 @@ class MemberCourseController extends Controller
 
         }
          $memberCourse->member_course_details;
+         return $array_of_days;
         return view('management.views.'.$this->resource['view'].'.edit',compact('resource','parent_id','hours_average','parent','languages','courses','teachers','item', 'available_hours_count','memberCourse','array_of_days'));
 
     }

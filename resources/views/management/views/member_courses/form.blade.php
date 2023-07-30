@@ -16,42 +16,44 @@
             'required',
             'min' => '0',
             'max' => $available_hours_count,
-            'class' => 'form-control',
+            'class' => 'form-control {{ $errors->has("suggested_total_hours") ? "is-invalid" : null }}',
         ]) !!}
 
         <label class="fw-bolder mt-3">Courses</label>
-        <select name="course_id" required class="form-select">
+        <select name="course_id" required class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
             <option selected disabled>Choose Courses</option>
             @foreach ($courses as $course)
                 <option value="{{ $course->id }}"
                 @if (isset($resource['action']) && $resource['action'] == 'Edit') 
-                    @if ($memberCourse->course_id == $course->id or old('course_id') == $course->id) 
+                    @if (($memberCourse->course_id == $course->id)) 
                         selected 
                     @endif 
                 @endif
+                {{ (old('course_id') == $course->id)?'selected':''}}
                 >{{ $course->name}}</option>
             @endforeach
         </select>
 
         <label class="fw-bolder mt-3">Teacher</label>
-        <select name="teacher_id" required class="form-select">
+        <select name="teacher_id" required class="form-select {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
             <option selected disabled>Choose teacher</option>
             @foreach ($teachers as $teacher)
                 <option value="{{ $teacher->id }}"
-                @if (isset($resource['action']) && $resource['action'] == 'Edit') 
-                    @if ($memberCourse->teacher_id == $teacher->id or old('teacher_id') == $teacher->id) 
+                @if ((isset($resource['action']) && $resource['action'] == 'Edit'))
+                    @if (($memberCourse->teacher_id == $teacher->id))
                         selected 
-                    @endif 
+                    @endif
+                @else
+                {{ (old('teacher_id') == $teacher->id)?'selected':''}}
                 @endif
                     > {{ $teacher->first_name }} {{ $teacher->last_name }}</option>
             @endforeach
         </select>
 
-        <label class="fw-bolder mt-3">Start Date </label> <small>(Choose the nearest day from the schedule)</small>
+        <label class="fw-bolder mt-3">First session date </label> <small>(Choose the nearest day from the schedule)</small>
         <div class="mb-10 fv-row col-12">
             <div class='input-group date' id='datetimepicker6'>
-                <input type='date' class="basicFlatpickr form-control" required name="start_date"
-                    placeholder="Date Time"
+                <input type='date' class="basicFlatpickr form-control {{ $errors->has('start_date') ? ' is-invalid' : null }}" required name="start_date" placeholder="Date Time"
                     @if (isset($resource['action']) && $resource['action'] == 'Edit') 
                         value="{{ $memberCourse->start_date }}"
                     @else
@@ -64,7 +66,7 @@
         @if (isset($resource['action']) && $resource['action'] != 'Edit')
             <div class="input-group mt-3">
                 <div class="input-group-text">
-                    <input class="form-check-input" type="checkbox" name="createInvoice" value="1"
+                    <input class="form-check-input" type="checkbox" name="createInvoice" {{ !is_null(old('createInvoice'))?'checked':''}} value="1"
                         id="flexCreateInvoice">
                     <label class="form-check-label mt-1 ms-2" for="flexCreateInvoice">
                         Create Invoice
@@ -180,18 +182,30 @@
                     @endif>
 
                 <select name="schedule[{{ $i }}][duration]" required class="form-control">
-                    <option @if (isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == 15) selected @endif 
-                    @if( old('schedule[{{ $i}}][duration]')  == 15 ) selected @endif
+                    <option 
+                    @if ((isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == "15") or (old('schedule[{{ $i}}][duration]')  == "15")) 
+                        selected 
+                    @endif 
                     value="15"> 15 </option>
-                    <option @if (isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == 30) selected @endif 
-                    @if( old('schedule[{{ $i}}][duration]')  == 30 ) selected @endif
-                    value="30">30</option>
-                    <option @if (isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == 45) selected @endif 
-                    @if( old('schedule[{{ $i}}][duration]')  == 45 ) selected @endif
-                    value="45">45</option>
-                    <option @if (isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == 60) selected @endif 
-                    @if( old('schedule[{{ $i}}][duration]')  == 60 ) selected @endif
-                    value="60">60</option>
+
+                    <option 
+                    @if ((isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == "30") or (old('schedule[{{ $i}}][duration]')  == "30")) 
+                        selected 
+                    @endif 
+                    value="30"> 30 </option>
+
+                    <option 
+                    @if ((isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == "45") or (old('schedule[{{ $i}}][duration]')  == "45")) 
+                        selected 
+                    @endif 
+                    value="45"> 45 </option>
+
+                    <option 
+                    @if ((isset($memberCourseSchedule[$i]['duration']) && $memberCourseSchedule[$i]['duration'] == "60") or (old('schedule[{{ $i}}][duration]')  == "60")) 
+                        selected 
+                    @endif 
+                    value="60"> 60 </option>
+
 
                 </select>
 
