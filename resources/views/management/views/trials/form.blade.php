@@ -1,175 +1,84 @@
-
-
-<div class="row" >
-
-    <div class="col-md-6">
-
-
-        <label class="fw-bolder mt-3">Family Members</label>
-        <select name="student_id" required class="form-select">
-            <option selected disabled>Choose Family Members</option>
-            @foreach($familyMembers as $familyMember)
-            
-                <option value="{{$familyMember->id}}">{{$familyMember->name}} {{$familyMember->parent->first_name}} {{$familyMember->parent->last_name}}</option>
-            @endforeach
-        </select>
-
-
-        
-
-        <label class="fw-bolder mt-3">Duration (min)</label>
-        <select name="duration" required class="form-select">
-            <option value="15">15</option>
-            <option value="30" selected>30</option>
-            <option value="45">45</option>
-            <option value="60">60</option>
-
-        </select>
-
-        <label class="fw-bolder mt-3">Trial statement</label>
-        <select name="accounting_statement" required class="form-select">
-            <option value="1">Paid</option>
-            <option value="2" selected>Paid if continue</option>
-            <option value="3">Free</option>
-
-        </select>
-
-
-    </div>
-    <div class="col-md-6">
-
-        <label class="fw-bolder mt-3">Teacher</label>
-        <select name="teacher_id" required class="form-select">
-            <option selected disabled>Choose teacher</option>
-            @foreach($teachers as $teacher)
-                <option value="{{$teacher->id}}">{{$teacher->first_name}} {{$teacher->last_name}}</option>
-            @endforeach
-        </select>
-
-
-        {{-- <div class="row"> --}}
-            <label class="fw-bolder mt-3">
-                <span class="required">Date Time</span>
-                <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-            </label>
-            <div class="mb-10 fv-row col-12">
-                    <div class='input-group date' id='datetimepicker6'>
-                        <input type='datetime-local' id="Date_Time" required name="Date_Time" required placeholder="Date Time" @if(isset($item)) value="{{$item->Date_Time}}" @endif  class="form-control  "   />
-                        <span class="input-group-addon">
-                            <span class="glyphicon glyphicon-calendar"></span>
-                        </span>
-                </div>
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Child name</label>
+                <select name="student_id" required class="form-select {{ $errors->has('student_id') ? ' is-invalid' : null }}">
+                    <option selected disabled>Choose Child name</option>
+                    @foreach ($familyMembers as $familyMember)
+                    <option value="{{ $familyMember->id }}" @if (isset($item) && $item->student_id == $familyMember->id || old('student_id')) selected @endif>
+                        {{ $familyMember->name }} {{ $familyMember->parent->first_name }} {{ $familyMember->parent->last_name }}
+                    </option>
+                    @endforeach
+                </select>
             </div>
-            {{-- <div class="mb-10 fv-row col-6">
-                    <div class='input-group date' id='datetimepicker7'>
-                        <input type='number' id="duration" name="duration" placeholder="Duration in Minutes like 30 Minutes " @if(isset($item)) value="{{$item->duration}}" @endif class="form-control form-control-lg form-control-solid"  />
-                        <span class="input-group-addon">
-                            <span class="glyphicon glyphicon-calendar"></span>
-                        </span>
-                    </div>
-            </div> --}}
-        {{-- </div> --}}
-
-        {{-- <label class="fw-bolder mt-3">Date</label>
-        <input class="form-control basicFlatpickr"  name="date" type="date" value="{{date('Y-m-d',time())}}" id="">
-
-        <label class="fw-bolder mt-3">Time</label>
-        <input class="form-control timeFlatpickr" type="time" name="time" value="{{date('h:i',time())}}"> --}}
-    </div>
-
-    
 
 
-</div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Active course</label>
+                <select name="active_course"
+                    class="form-select {{ $errors->has('active_course') ? ' is-invalid' : null }}">
+                    <option selected disabled>Choose course</option>
+                    @foreach ($courses as $course)
+                    
+                        <option @if (isset($item) && $item->active_course_id == $course->id || old('active_course')) selected @endif value="{{ $course->id }}">
+                            {{ $course->name }}</option>
+                    @endforeach
 
-{{-- <div class="fv-row mb-7">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required">{{__("dashboard.Name")}}</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the member's name."></i>
-    </label>
-    {!!Form::text('Name', null, array('required', 'id' => 'Name', 'placeholder'=>__('dashboard.Name'), 'class'=>'form-control form-control-solid'))!!}
-</div>
+                </select>
+            </div>
 
-<div class="fv-row mb-7">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required">Subject</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-    </label>
-    {!!Form::text('Subject', null, array('required', 'id' => 'Subject', 'placeholder'=>'Subject', 'class'=>'form-control form-control-solid'))!!}
-</div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Teacher</label>
+                <select name="teacher_id" class="form-select {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
+                    <option selected disabled>Choose teacher</option>
+                    @foreach ($teachers as $teacher)
+                        <option value="{{ $teacher->id }}" @if (isset($item) && $item->teacher_id == $teacher->id || old('teacher_id')) selected @endif>
+                            {{ $teacher->first_name }} {{ $teacher->last_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-6">
 
-<div class="fv-row mb-7">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required">Description</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-    </label>
-    {!!Form::textarea('Description', null, array('required', 'id' => 'Description', 'placeholder'=>'Description', 'class'=>'form-control form-control-solid'))!!}
-</div>
+                <label class="fw-bolder mt-3">Duration (min)</label>
+                <select name="duration" class="form-select {{ $errors->has('duration') ? ' is-invalid' : null }}">
+                    <option value="15" @if (isset($item) && $item->duration == "15" || old('duration') == "15") selected @endif>15</option>
+                    <option value="30" @if (isset($item) && $item->duration == "30" || old('duration') == "30") selected @endif>30</option>
+                    <option value="45" @if (isset($item) && $item->duration == "45" || old('duration') == "45") selected @endif>45</option>
+                    <option value="60" @if (isset($item) && $item->duration == "60" || old('duration') == "60") selected @endif>60</option>
 
-<div class="fv-row mb-7">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required">Note</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-    </label>
-    {!!Form::textarea('admin_note', null, array('required', 'id' => 'admin_note', 'placeholder'=>'admin_note', 'class'=>'form-control form-control-solid'))!!}
-</div>
+                </select>
 
-<div class="row">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required">Date Time</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-    </label>
-    <div class="mb-10 fv-row col-6">
-            <div class='input-group date' id='datetimepicker6'>
-                <input type='datetime-local' id="Date_Time" name="Date_Time" placeholder="Date Time" @if(isset($item)) value="{{$item->Date_Time}}" @endif  class="form-control form-control-lg form-control-solid"   />
-                <span class="input-group-addon">
-                    <span class="glyphicon glyphicon-calendar"></span>
-                </span>
+
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Trial statement </label><small> (According to teacher)</small>
+                <select name="accounting_statement"
+                    class="form-select {{ $errors->has('accounting_statement') ? ' is-invalid' : null }}">
+                    <option value="1" @if (isset($item) && $item->accounting_statement == "1" || old('accounting_statement') == "1") selected @endif>Paid</option>
+                    <option value="2" @if (isset($item) && $item->accounting_statement == "2" || old('accounting_statement') == "2") selected @endif>Paid if continue</option>
+                    <option value="3" @if (isset($item) && $item->accounting_statement == "3" || old('accounting_statement') == "3") selected @endif>Free</option>
+
+                </select>
+
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Date </label><small> (Student date)</small>
+                <input class="form-control basicFlatpickr {{ $errors->has('date') ? ' is-invalid' : null }}"
+                    name="date" type="date" value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}"
+                    id="">
+
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Time </label><small> (Student time)</small>
+                <input class="form-control timeFlatpickr {{ $errors->has('time') ? ' is-invalid' : null }}"
+                    type="time" name="time" value="{{ old('time') ? old('time') : date('h:i', time()) }}">
+
+            </div>
+
+
+
         </div>
     </div>
-    <div class="mb-10 fv-row col-6">
-            <div class='input-group date' id='datetimepicker7'>
-                <input type='number' id="duration" name="duration" placeholder="Duration in Minutes like 30 Minutes " @if(isset($item)) value="{{$item->duration}}" @endif class="form-control form-control-lg form-control-solid"  />
-                <span class="input-group-addon">
-                    <span class="glyphicon glyphicon-calendar"></span>
-                </span>
-            </div>
-    </div>
 </div>
-
-
-
-
-
-
-<div class="fv-row mb-7">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required"> Family Member</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-    </label>
-    {!!Form::select('student_id', $familyMembers, null, array('required', 'id' => 'student_id', 'placeholder'=>'Choose Family Member', 'class'=>'form-control form-control-solid'))!!}
-</div>
-
-
-<div class="fv-row mb-7">
-    <label class="fs-6 fw-bold form-label mt-3">
-        <span class="required"> Teacher</span>
-        <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
-    </label>
-    {!!Form::select('teacher_id', $teachers, null, array('required', 'id' => 'teacher_id', 'placeholder'=>'Choose Family Member', 'class'=>'form-control form-control-solid'))!!}
-</div> --}}
-
-<script type="text/javascript">
-    $(function () {
-        $('#datetimepicker6').datetimepicker();
-        $('#datetimepicker7').datetimepicker({
-            useCurrent: false //Important! See issue #1075
-        });
-        $("#datetimepicker6").on("dp.change", function (e) {
-            $('#datetimepicker7').data("DateTimePicker").minDate(e.date);
-        });
-        $("#datetimepicker7").on("dp.change", function (e) {
-            $('#datetimepicker6').data("DateTimePicker").maxDate(e.date);
-        });
-    });
-</script>

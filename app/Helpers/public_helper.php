@@ -2,6 +2,7 @@
 use Carbon\Carbon;
 use App\Models\Admin;
 use App\Models\Course;
+use App\Models\FamilyMembers;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -44,6 +45,11 @@ function admin_name ($id) {
     return $admin_name->name;
 
 }
+function student_name ($id) {
+    $admin_name = FamilyMembers::select('name')->where('id',$id)->first();
+    return $admin_name->name;
+
+}
 function day_name($id,$type=null) {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
     if (is_null($type)) {
@@ -72,9 +78,6 @@ function day_code($shortDayName)
     if (array_key_exists($shortDayName, $dayCodes)) {
         return $dayCodes[$shortDayName];
     } else {
-        // Handle the case where an invalid short name was provided
-        // For example, return an error message or set a default day ID.
-        // For this example, we'll set the default day ID to 0 (Sunday).
         return 0;
     }
 }

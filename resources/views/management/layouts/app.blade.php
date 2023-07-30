@@ -70,14 +70,14 @@
                                 @foreach((array) Session::get('danger') as $alert)
                             <div class="alert alert-danger alert-dismissible" role="alert">
                                 
-                                {{$alert}}
+                                {!! $alert !!}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                                 @endforeach
                             @endif
                             @if (\Session::has('success'))
                             <div class="alert alert-success alert-dismissible" role="alert">
-                                {{ \Session::get('success') }}
+                                {!! \Session::get('success') !!}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                             @endif
