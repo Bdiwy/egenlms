@@ -11,16 +11,18 @@ $resource['header'] => '#'
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 <style>
-    .report-list-item span {
-        font-size: 14px
-    }
-    .report-list-item h5 {
-        font-size: 14px;
-        font-weight: bold
-    }
-    .click-to-go{
-        color: var(--bs-card-color);
-    }
+.report-list-item span {
+    font-size: 14px
+}
+
+.report-list-item h5 {
+    font-size: 14px;
+    font-weight: bold
+}
+
+.click-to-go {
+    color: var(--bs-card-color);
+}
 </style>
 @endsection
 @section('title', "Dashboard")
@@ -68,9 +70,8 @@ $resource['header'] => '#'
                     </div>
                 </div>
                 <div class="group col-6">
-                    <button type="button" class="btn btn-outline-primary dropdown-toggle"
-                    data-bs-toggle="dropdown">
-                    Teacher
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        Teacher
                     </button>
                     <ul class="dropdown-menu" data-popper-placement="top-start">
                         <li><a class="dropdown-item" href="javascript:void(0);">Sayed Khaled</a></li>
@@ -83,17 +84,13 @@ $resource['header'] => '#'
                     <button type="button" class="ms-2 btn btn-primary">Search</button>
 
                 </div>
-            </div> 
+            </div>
         </div>
     </div>
 </div>
 <!-- /Tools -->
 
 <div class="col-12 mt-4">
-
-
-
-
     <!-- Hoverable Table rows -->
     <div class="card">
         <div class="card-header d-flex justify-content-between">
@@ -144,9 +141,11 @@ $resource['header'] => '#'
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i>
                                         Reverse Action</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-check'></i>
-                                        Mark as Attended</a>
+                                        Attend Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
+                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                        Absent Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i
                                             class="bx bx-edit-alt me-1"></i>
                                         Edit Class</a>
@@ -187,9 +186,11 @@ $resource['header'] => '#'
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i>
                                         Reverse Action</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-check'></i>
-                                        Mark as Attended</a>
+                                        Attend Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
+                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                        Absent Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i
                                             class="bx bx-edit-alt me-1"></i>
                                         Edit Class</a>
@@ -230,9 +231,11 @@ $resource['header'] => '#'
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i>
                                         Reverse Action</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-check'></i>
-                                        Mark as Attended</a>
+                                        Attend Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
+                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                        Absent Class</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i
                                             class="bx bx-edit-alt me-1"></i>
                                         Edit Class</a>
