@@ -255,19 +255,19 @@
     </li>
 
         <!-- Library -->
-        <li class="menu-item {{active_route('schedule' , true)}}">
+        <li class="menu-item {{active_route('library', true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon fa-solid fa-book fa-lg"></i>
                 <div>Library</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{active_route('search-schedule',true)}}">
+                <li class="menu-item {{active_route('library.index',true)}}">
                     <a class="menu-link" href="{{route('management.library.index')}}">
                         <div>List of Books</div>
                     </a>
                 </li>
-                <li class="menu-item {{active_route('request-schedule', true)}}">
-                    <a class="menu-link" href="{{route('management.library.index')}}">
+                <li class="menu-item {{active_route('library.create', true)}}">
+                    <a class="menu-link" href="{{route('management.library.create')}}">
                         <div>Add new Book</div>
                     </a>
                 </li>
