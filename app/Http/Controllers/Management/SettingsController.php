@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 
 class SettingsController extends Controller
 {
@@ -39,15 +40,20 @@ class SettingsController extends Controller
         $resource = $this->resource;
         
         $item = Setting::first();
+        $countries = Country::select('name','id')->get();
 
         return view('management.views.settings.index',compact(
-            'resource','item'
+            'resource','item', 'countries'
         ));
     }
 
     public function update(Request $request, $id)
     {
-        //
+
+        $bank = Setting::findOrfail($id);
+        $bank->update($request->all());
+        session()->flash('success', 'Update Successfully');
+        return redirect()->route($this->resource['route'] . '.edit',$id);
     }
 
     public function destroy($id)

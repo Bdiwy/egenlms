@@ -33,23 +33,14 @@ Route::get('test',function (){
     // Output the short day name
     echo $shortDayName; // Output: Sat
 */
-    $tt = MemberCourseDetails::where('teacher_id', '3')
-    ->whereIn('class_status', ['0', '1', '2', '3'
-    ])
-    ->select('teacher_date', 'teacher_time', 'duration', 'type', 'student_id')
-    ->get();
-
-    if ($tt->count() == '0') {
-        echo "no ";
-    } else {
-        echo "there";
-    }
+return view('management.test');
 });
 
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['admin:admin', 'locale'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
+    Route::get('home-trial', 'HomeController@trial')->name('home.trial');
     Route::get('statistics', 'HomeController@statistics')->name('statistics');
 
     # Families
@@ -162,6 +153,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
     # Invoices Route
     Route::resource('invoices','InvoiceController');
+    Route::get('invoices-resend/{id}','InvoiceController@resend')->name('invoices.resend');
 
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');

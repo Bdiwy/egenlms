@@ -63,17 +63,6 @@
                 noCalendar: true,
 
             });
-            /*
-            $('#datetimepicker6').datetimepicker();
-            $('#datetimepicker7').datetimepicker({
-                useCurrent: false //Important! See issue #1075
-            });
-            $("#datetimepicker6").on("dp.change", function(e) {
-                $('#datetimepicker7').data("DateTimePicker").minDate(today);
-            });
-            $("#datetimepicker7").on("dp.change", function(e) {
-                $('#datetimepicker6').data("DateTimePicker").maxDate(e.date);
-            });*/
         });
     </script>
     <script type="text/javascript">

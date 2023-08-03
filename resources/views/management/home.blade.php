@@ -114,21 +114,22 @@ $resource['header'] => '#'
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
+                    @foreach ($data as $item)
                     <tr>
-                        <td>2:00 PM</td>
-                        <td><a href="#">Ali Mohammad</a>
-                            <p><small>12:00 PM</small></p>
+                        <td>{{date('h:i a',strtotime($item->admin_time))}}</td>
+                        <td><a href="#">{{student_name($item->student_id)}}</a>
+                            <p><small>{{date('h:i a',strtotime($item->student_time))}}</small></p>
                         </td>
-                        <td><a href="#">Mohammad Fareed</a>
-                            <p><small>12:00 PM</small></p>
+                        <td><a href="#">{{teacher_name($item->teacher_id)}}</a>
+                            <p><small>{{date('h:i a',strtotime($item->teacher_time))}}</small></p>
                         </td>
-                        <td>Arabic Language Course <a href="#">(view)</a>
-                            <p><small>(30)</small></p>
+                        <td>{{course_name($item->active_course_id)}} <a href="#">(view)</a>
+                            <p><small>({{$item->duration}} mins)</small></p>
                         </td>
                         <td>
-                            <p class="badge bg-success">8 H</p>
+                            {!! hours_left($item->member_course_id) !!}
                         </td>
-                        <td><span class="badge bg-primary">Pending</span>
+                        <td>{!! $item->status !!}
                             <p><small><a href="#">Show Details</a></small></p>
                         </td>
                         <td>
@@ -159,96 +160,7 @@ $resource['header'] => '#'
                             </div>
                         </td>
                     </tr>
-                    <tr>
-                        <td>2:00 PM</td>
-                        <td><a href="#">Ali Mohammad</a>
-                            <p><small>12:00 PM</small></p>
-                        </td>
-                        <td><a href="#">Mohammad Fareed</a>
-                            <p><small>12:00 PM</small></p>
-                        </td>
-                        <td>Arabic Language Course <a href="#">(view)</a>
-                            <p><small>(30)</small></p>
-                        </td>
-                        <td>
-                            <p class="badge bg-success">8 H</p>
-                        </td>
-                        <td><span class="badge bg-primary">Pending</span>
-                            <p><small><a href="#">Show Details</a></small></p>
-                        </td>
-                        <td>
-                            <div class="dropdown">
-                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i>
-                                        Reverse Action</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-check'></i>
-                                        Attend Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
-                                        Cancel Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                                        Absent Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i
-                                            class="bx bx-edit-alt me-1"></i>
-                                        Edit Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-door-open'></i>
-                                        Enter Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Teacher Login</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Student Login</a>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>2:00 PM</td>
-                        <td><a href="#">Ali Mohammad</a>
-                            <p><small>12:00 PM</small></p>
-                        </td>
-                        <td><a href="#">Mohammad Fareed</a>
-                            <p><small>12:00 PM</small></p>
-                        </td>
-                        <td>Arabic Language Course <a href="#">(view)</a>
-                            <p><small>(30)</small></p>
-                        </td>
-                        <td>
-                            <p class="badge bg-success">8 H</p>
-                        </td>
-                        <td><span class="badge bg-primary">Pending</span>
-                            <p><small><a href="#">Show Details</a></small></p>
-                        </td>
-                        <td>
-                            <div class="dropdown">
-                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i>
-                                        Reverse Action</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-check'></i>
-                                        Attend Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
-                                        Cancel Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                                        Absent Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i
-                                            class="bx bx-edit-alt me-1"></i>
-                                        Edit Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-door-open'></i>
-                                        Enter Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Teacher Login</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                        Send Student Login</a>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
+                    @endforeach
                 </tbody>
             </table>
         </div>

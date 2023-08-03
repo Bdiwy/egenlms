@@ -14,6 +14,35 @@ class MemberCourseDetails extends Model
     public $table = 'member_course_details';
     protected $guarded = [];
 
+    public function getStatusAttribute($value)
+    {
+
+        switch ($value) {
+            case $value == '1':
+                return '<span class="badge bg-primary">Pending</span>';
+            case $value == '2':
+                return '<span class="badge bg-info">Wating</span>';
+            case $value == '3':
+                return '<span class="badge bg-danger">Teacher Absent</span>';
+            case $value == '4':
+                return '<span class="badge bg-danger">Student Absent</span>';
+            case $value == '5':
+                return '<span class="badge bg-warning">Teacher Cancel</span>';
+            case $value == '6':
+                return '<span class="badge bg-warning">Student Cancel</span>';
+            case $value == '7':
+                return '<span class="badge bg-warning">Admin Cancel</span>';
+            case $value == '8':
+                return '<span class="badge bg-success">Attended</span>';
+            case $value == '9':
+                return '<span class="badge bg-dark">Reschduled</span>';
+            case $value == '10':
+                return '<span class="badge bg-info">Running</span>';
+            case $value == '11':
+                return '<span class="badge bg-warning">Makeup</span>';
+        }
+
+    }
 
 
     // public function teacher()

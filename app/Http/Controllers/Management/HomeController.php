@@ -14,6 +14,8 @@ use PHPUnit\Framework\Constraint\Count;
 
 class HomeController extends Controller
 {
+    private $stathomePage;
+
     private $resource = [
         'route' => 'management.home',
         'icon' => "home",
@@ -21,36 +23,57 @@ class HomeController extends Controller
         'action' => "",
         'header' => "home"
     ];
-    public function index(){
+
+    public function __construct(){
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
-
-        $statistics = [
-            'admins'            => Admin::count(),
+        
+        $this->stathomePage = [
             // regular classes
-            'totalClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'remainingClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'attendClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'sCancelClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'tCancelClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'aCancelClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'sAbsentClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'tAbsentClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
-            'reschedualClasses' => MemberCourseDetails::where([['admin_date',$today],['status','1']])->count(),
+            'totalClasses'      => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->count(),
+            'pendingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '1']])->count(),
+            'waitingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '2']])->count(), # also remainning
+            'tAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '3']])->count(),
+            'sAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '4']])->count(),
+            'tCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '5']])->count(),
+            'sCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '6']])->count(),
+            'aCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '7']])->count(),
+            'attendClasses'     => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '8']])->count(),
+            'reschedualClasses' => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '9']])->count(),
+            'runningClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '10']])->count(),
+            'makupClasses'      => MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', '11']])->count(),
+            'unpaidClasses'     => MemberCourseDetails::where([['admin_date', $today], ['type', '1'], ['class_status', '0']])->count(),
+
             // trial classes
-            // 'totalTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'remainingTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'attendTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'sCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'tCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'aCancelTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'sAbsentTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // 'tAbsentTrial' => Trial::where([['admin_date',$today],['status','1']])->count(),
-            // // 'Trial' => Trial::where([['admin_date',$today],['status','1']])->count(), # returned today form suspended
-
+            'totalTrial'      => MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->count(),
+            'pendingTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '1']])->count(),
+            'waitingTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '2']])->count(), # also remainning
+            'tAbsentTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '3']])->count(),
+            'sAbsentTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '4']])->count(),
+            'tCancelTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '5']])->count(),
+            'sCancelTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '6']])->count(),
+            'aCancelTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '7']])->count(),
+            'attendTrial'     => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '8']])->count(),
+            'reschedualTrial' => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '9']])->count(),
+            'runningTrial'    => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '10']])->count(),
+            'makupTrial'      => MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', '11']])->count(),
         ];
-        $resource = $this->resource;
+    }
 
-/*
+
+    public function index(Request $request)
+    {
+        $resource = $this->resource;
+        $stat = $this->stathomePage;
+        $is_status = $request->input('status');
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        if (is_null($is_status)) {
+            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
+        } else {
+            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', $is_status]])->get();
+        }
+        return view('management.home', compact('resource', 'stat', 'data'));
+
+        /*
         $events = [];
  
          $member_courses = MemberCourseDetails::where('status',1)->with(['member_course'])->get();
@@ -76,12 +99,27 @@ class HomeController extends Controller
             // return $events;
         }
 
-*/  
+*/
         // return $events;
 
 
-//        dd($data);
-        return view('management.home',compact('resource'));
+        //        dd($data);
+        
+    }
+    
+    public function trial (Request $request) 
+    {
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        $is_status = $request->input('trial');
+        if(is_null($is_status)){
+            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->get();
+        } else {
+            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', $is_status]])->get();
+        }
+        $resource = $this->resource;
+        $stat = $this->stathomePage;
+        
+        return view('management.home',compact('resource', 'stat', 'data'));
     }
 
     public function statistics(){
