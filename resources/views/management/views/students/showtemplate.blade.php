@@ -7,11 +7,13 @@
     ];
     $counter = 1;
 @endphp
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @extends('management.layouts.app')
 
-@section('styles')
 
-@endsection
+
 @section('content')
 <div class="col-12 mb-4">
     @include('management.components.header')
@@ -100,9 +102,7 @@
                     <li class="mb-3">
                         <i class='bx bx-location-plus' ></i><span class="fw-bold  "> Address:</span>
                         <span>
-                            {{$address= App\Models\State::select('name')->where('id',$data->city)->first()->name .
-                                                ", " .
-                                                App\Models\Country::select('name')->where('id',$data->country)->first()->name}}
+                            {{full_address($data->city,$data->country)}}
                         </span>
                     </li>
                     <li class="mb-3">
@@ -204,8 +204,11 @@
             <a class="nav-link {{active_route('basic-information')}}" href="{{route('management.families.show',$data->id)}}"><i class="bx bx-user me-1"></i>Basic information</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link {{active_route('show-billing')}}" href="{{route('management.families.show_billing',$data->id)}}"><i class="bx bx-lock-alt me-1"></i>Billing &
-                Plans</a>
+            <a class="nav-link {{active_route('show-billing')}}" href="{{route('management.families.show_billing',$data->id)}}"><i class="bx bx-lock-alt me-1"></i>
+                Billing & Plans
+                @php $invovvy = App\Models\Invoice::where([['parent_id',$data->id],['status','0']])->count(); @endphp 
+                {!! ($invovvy>0)?"<span class='badge bg-danger ms-1'>$invovvy</span>":'' !!}
+            </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{active_route('show-task-notes')}}" href="{{route('management.families.show_task_notes',$data->id)}}"><i class="bx bx-detail me-1"></i>Task & notes</a>
@@ -222,25 +225,25 @@
                 <ul class="dropdown-menu dropdown-menu-end" style="">
                     <li>
                         <a href="{{ route('management.members.create',$data->id) }}"
-                            class="dropdown-item"> Add new child</a>
+                            class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new child</a>
                     </li>
                     <li>
                         <a href="{{ route('management.trials.create',$data->id) }}"
-                            class="dropdown-item"> Add new trial</a>
+                            class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new trial</a>
                     </li>
                     <li>
                         <a href="{{ route($resource['route'].'.edit',$data->id) }}"
-                            class="dropdown-item"> Edit profile</a>
+                            class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i> Edit profile</a>
                     </li>
                     <li>
                         <a class="dropdown-item"
-                            href="{{ route('management.invoices.createParentInvoice',$data->id ) }}">Create
-                            Invoice</a>
+                            href="{{ route('management.invoices.createParentInvoice',$data->id ) }}">
+                            <i class="fa-solid fa-dollar-sign "></i> Create Invoice</a>
                     </li>
                     <li>
                         <a class="dropdown-item"
-                            href="{{ route('management.families.invoice.combiend',$data->id) }}">Combined
-                            Invoice</a>
+                            href="{{ route('management.families.invoice.combiend',$data->id) }}">
+                            <i class="fa-solid fa-dollar-sign "></i> Combined Invoice</a>
                     </li>
                 </ul>
             </div>
@@ -359,8 +362,15 @@ end controlles --}}
 @endsection
 
 @section('scripts')
-<script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
+
+ <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+
 <script>
+
+$(function(){
+
+
     var check = true;
     $('.showPassword').on('click', function (e) {
         e.preventDefault();
@@ -376,24 +386,26 @@ end controlles --}}
         }
     });
 
-    $('.deleteStud').on('click', function (e) {
-        e.preventDefault();
-        var form = $(this).parents('form');
-        Swal.fire({
-            html: `Are you sure you want to <strong>Delete</strong> ?`,
-            icon: "question",
-            buttonsStyling: false,
-            showCancelButton: true,
-            confirmButtonText: "Yes, Delete!",
-            cancelButtonText: 'Nope, cancel it',
-            customClass: {
-                confirmButton: "btn btn-primary mr-2",
-                cancelButton: "btn btn-danger ml-3"
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.submit();
-            }
+    $('.deleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
         });
 
     });

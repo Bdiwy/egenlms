@@ -1,11 +1,15 @@
 <?php
 use Carbon\Carbon;
 use App\Models\Admin;
+use App\Models\State;
 use App\Models\Course;
-use App\Models\FamilyMembers;
+use App\Models\Country;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\MemberCourse;
+use App\Models\FamilyMembers;
+use App\Models\MemberCourseDetails;
 
 // function to add active class in active route by passing $var
 function active_route($var,$type=false)
@@ -40,6 +44,9 @@ function system_tz() {
     $Setting_name = Setting::select('timezone')->first();
     return $Setting_name->timezone;
 }
+function system_details(){
+    return Setting::first();
+}
 function admin_name ($id) {
     $admin_name = Admin::select('name')->where('id',$id)->first();
     return $admin_name->name;
@@ -50,11 +57,23 @@ function student_name ($id) {
     return $admin_name->name;
 
 }
+function parent_name ($id) {
+    $teacher_name = Student::select('first_name', 'last_name')->where('id', $id)->first();
+    return $teacher_name->first_name . ' ' . $teacher_name->last_name;
+
+}
+function full_address ($city,$country,$state=null) {
+
+    $address= State::select('name')->where('id', $city)->first()->name .' , '.Country::select('name')->where('id',$country)->first()->name;
+    return $address;
+}
 function day_name($id,$type=null) {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
     if (is_null($type)) {
+        # return full name
         return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('l');
     }
+    # return short name
     return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('D');   
 }
 function day_code($shortDayName)
@@ -80,4 +99,68 @@ function day_code($shortDayName)
     } else {
         return 0;
     }
+}
+
+function getDayNameChecked($i, $data)
+{
+    foreach ($data as $key => $item) {
+        $value = $item['value'];
+        $time = $item['time'];
+        $duration = $item['duration'];
+        if (day_name($i, 'short') == $value) {
+            $day = "checked";
+            $newtime = $time;
+            $newduration = $duration;
+            return 'checked';
+        } 
+    } 
+    
+}
+function getTimeChecked($i, $data)
+{
+    foreach ($data as $key => $item) {
+        $value = $item['value'];
+        $time = $item['time'];
+        $duration = $item['duration'];
+        if (day_name($i, 'short') == $value) {
+            $newtime = $time;
+            return $time;
+        } 
+    } 
+}
+function getDurationChecked($i, $data)
+{
+    foreach ($data as $key => $item) {
+        $value = $item['value'];
+        $time = $item['time'];
+        $duration = $item['duration'];
+        if (day_name($i, 'short') == $value) {
+            $newduration = $duration;
+            return $newduration;
+        } 
+    } 
+}
+
+function getCourseDefailsOfStudent ($id)
+{
+    return MemberCourse::select('id','teacher_id', 'total_hours','course_id')->whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->get();
+    // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
+}
+
+function hours_left ($member_course_id)
+{
+    $duration = MemberCourseDetails::where([['member_course_id', $member_course_id],['status',8]])->sum('duration'); # in mins
+    $sessionsHours = $duration/60;
+
+    $total_hours = MemberCourse::select('total_hours')->where('id', $member_course_id)->first()->total_hours;
+
+    $diff = $total_hours-$sessionsHours;
+    if ($diff > ($total_hours/2)) {
+        return '<p class="badge bg-primary">'.$diff.'</p>';
+    } else {
+        return '<p class="badge bg-danger">'.$diff.'</p>';
+
+    }
+    
+    // return $total_hours;
 }

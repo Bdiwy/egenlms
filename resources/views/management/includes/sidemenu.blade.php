@@ -3,6 +3,8 @@
         <a href="{{route('management.home')}}" class="app-brand-link">
             <span class="app-brand-logo demo">
                 <!-- Logo -->
+                <img src="{{asset('storage/'.system_details()->logo)}}" style="width:30px" alt="">
+
             </span>
             <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
         </a>
