@@ -29,7 +29,7 @@
         @endif
 
         <label class="fw-bolder mt-3">
-            <span class="required">Invoice Date</span>
+            <span class="required">Invoice Date </span>
             <i class="fas fa-exclamation-circle ms-1 fs-7" data-bs-toggle="tooltip" title="Enter the Subject."></i>
         </label>
         <div class="mb-10 fv-row col-12">

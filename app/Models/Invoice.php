@@ -28,6 +28,10 @@ class Invoice extends Model
         
     }
 
+    protected $casts = [
+        'member_course_id' => 'array',
+    ];
+
     public function getTypeValueAttribute(){
         if($this->type==0){
             return 'Compiend';
