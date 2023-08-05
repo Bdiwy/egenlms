@@ -186,6 +186,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Library route
     Route::resource('library','LibraryController');
 
+    # Accountant Agenda route
+    Route::resource('accountant/agenda', 'AgendaController');
+
 
 
     #Bank route
