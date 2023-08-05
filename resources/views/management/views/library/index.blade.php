@@ -4,18 +4,17 @@ $counter = 1;
 
 @endphp
 
-
+{{-- TODO >>Add View Acces to in the library books to be bale to slect who can view the books<< --}}
 
 @section('content')
 <div class="card">
     <div class="card-header">
-        <div class="nav-bar">
+        <div class="nav-bar d-flex justify-content-between">
             <div class="group">
                 <button type="button" class="btn btn-primary">Add Category</button>
                 <button type="button" class="btn btn-primary">Add Book</button>
             </div>
-
-            <div class="btn-group">
+            <div class="group">
                 <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
                     aria-expanded="false">
                     Filter By Category
@@ -51,8 +50,7 @@ $counter = 1;
                         <td>2023/07/14</td>
                         <td>100</td>
                         <td>150</td>
-                        <td><span class="badge bg-label-primary me-1">Active</span></td>
-                        {{-- <td><span class="badge bg-label-primary me-1">Active</span></td> --}}
+                        <td><span class="badge bg-primary">Public</span></td>
                         <td>
                             <div class="dropdown">
                                 <button type="button" class="btn p-0 dropdown-toggle hide-arrow"

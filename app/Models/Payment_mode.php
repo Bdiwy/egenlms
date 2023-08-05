@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class Payment_mode extends Model
 {
     use HasFactory;
-    protected $guarded = [];
     protected $fillable = [
         'code',
         'name'

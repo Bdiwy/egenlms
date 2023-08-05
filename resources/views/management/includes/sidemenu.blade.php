@@ -3,6 +3,8 @@
         <a href="{{route('management.home')}}" class="app-brand-link">
             <span class="app-brand-logo demo">
                 <!-- Logo -->
+                <img src="{{asset('storage/'.system_details()->logo)}}" style="width:30px" alt="">
+
             </span>
             <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
         </a>
@@ -137,11 +139,20 @@
         </li>
 
         <!-- Invoices -->
-        <li class="menu-item {{active_route('invoices',true)}}">
+        <li class="menu-item {{active_route('accountant',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-dollar-sign fa-lg"></i>
-                <div>Invoices</div>
+                <i class="menu-icon fa-solid fa-sack-dollar fa-lg"></i>
+                <div>Accountant</div>
             </a>
+
+            <ul class="menu-sub">
+                <li class="menu-item {{active_route('agenda',true)}}">
+                    <a class="menu-link" href="{{route('management.agenda.index')}}">
+                        <div>Agenda</div>
+                    </a>
+                </li>
+            </ul>
+
             <ul class="menu-sub">
                 <li class="menu-item {{active_route('invoices',true)}}">
                     <a class="menu-link" href="{{route('management.invoices.index')}}">
@@ -152,17 +163,20 @@
                     <a class="menu-link" href="{{route('management.payments.create')}}">
                 <div data-i18n="Without menu">Add new payment </div>
                 </a>
-        </li> --}}
-    </ul>
-    </li>
+            </li> --}}
+            </ul>
+            <ul class="menu-sub">
+                <li class="menu-item {{active_route('salaries',true)}}">
+                    <a class="menu-link" href="{{route('management.salaries')}}">
+                        {{-- <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i> --}}
+                        <div>Salaries</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
 
     <!-- Salaries -->
-    <li class="menu-item {{active_route('salaries',true)}}">
-        <a class="menu-link" href="{{route('management.salaries')}}">
-            <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i>
-            <div>Salaries</div>
-        </a>
-    </li>
+
 
     <li class="menu-header small text-uppercase">
         <span class="menu-header-text">Reports</span>
@@ -254,25 +268,25 @@
         </ul>
     </li>
 
-        <!-- Library -->
-        <li class="menu-item {{active_route('library', true)}}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon fa-solid fa-book fa-lg"></i>
-                <div>Library</div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item {{active_route('library.index',true)}}">
-                    <a class="menu-link" href="{{route('management.library.index')}}">
-                        <div>List of Books</div>
-                    </a>
-                </li>
-                <li class="menu-item {{active_route('library.create', true)}}">
-                    <a class="menu-link" href="{{route('management.library.create')}}">
-                        <div>Add new Book</div>
-                    </a>
-                </li>
-            </ul>
-        </li>
+    <!-- Library -->
+    <li class="menu-item {{active_route('library', true)}}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <i class="menu-icon fa-solid fa-book fa-lg"></i>
+            <div>Library</div>
+        </a>
+        <ul class="menu-sub">
+            <li class="menu-item {{active_route('library.index',true)}}">
+                <a class="menu-link" href="{{route('management.library.index')}}">
+                    <div>List of Books</div>
+                </a>
+            </li>
+            <li class="menu-item {{active_route('library.create', true)}}">
+                <a class="menu-link" href="{{route('management.library.create')}}">
+                    <div>Add new Book</div>
+                </a>
+            </li>
+        </ul>
+    </li>
 
     <li class="menu-item {{active_route('banks',true)}}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
