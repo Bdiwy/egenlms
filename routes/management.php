@@ -63,6 +63,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('search-schedule', 'SearchScheduleController@index')->name('search-schedule');
     Route::get('request-schedule', 'SearchScheduleController@request_schedule')->name('request-schedule');
 
+
+    # Search Teacher
+    Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
+
     # Salaries
     Route::resource('salaries', 'SalariesController');
     Route::get('salaries', 'SalariesController@index')->name('salaries');
@@ -187,7 +191,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('library','LibraryController');
 
     # Accountant Agenda route
-    Route::resource('accountant/agenda', 'AgendaController');
+    Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
+    Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
 
 
 

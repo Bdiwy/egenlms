@@ -147,7 +147,7 @@
 
             <ul class="menu-sub">
                 <li class="menu-item {{active_route('agenda',true)}}">
-                    <a class="menu-link" href="{{route('management.agenda.index')}}">
+                    <a class="menu-link" href="{{route('management.agenda.income')}}">
                         <div>Agenda</div>
                     </a>
                 </li>
