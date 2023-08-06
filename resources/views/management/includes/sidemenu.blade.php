@@ -29,6 +29,28 @@
                 <div> Statistics </div>
             </a>
         </li>
+        <li class="menu-item {{active_route('reports')}}">
+            <a class="menu-link menu-toggle" href="javascript:void(0);">
+                <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
+                <div> Reports </div>
+            </a>
+
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('reports')}}">
+                    <a class="menu-link" href="{{route('management.reports')}}">
+                        <div>Owner Report</div>
+                    </a>
+                </li>
+
+                <li class="menu-item {{active_route('salary-class-report',true)}}">
+                    <a class="menu-link" href="{{route('management.salary_class_report')}}">
+                        <div>Salary Class Report</div>
+                    </a>
+                </li>
+
+
+            </ul>
+        </li>
 
 
         <li class="menu-header small text-uppercase">
@@ -174,20 +196,6 @@
                 </li>
             </ul>
         </li>
-
-    <!-- Salaries -->
-
-
-    <li class="menu-header small text-uppercase">
-        <span class="menu-header-text">Reports</span>
-    </li>
-
-    <li class="menu-item {{active_route('salary-class-report',true)}}">
-        <a class="menu-link" href="{{route('management.salary_class_report')}}">
-            <i class="menu-icon fa-solid fa-chart-pie fa-lg"></i>
-            <div>Salary Class Report</div>
-        </a>
-    </li>
 
     <li class="menu-header small text-uppercase">
         <span class="menu-header-text">Settings</span>

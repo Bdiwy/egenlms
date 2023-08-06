@@ -42,6 +42,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
     Route::get('statistics', 'HomeController@statistics')->name('statistics');
+    Route::get('reports', 'HomeController@reports')->name('reports');
 
     # Families
     Route::resource('families', 'StudentController');
