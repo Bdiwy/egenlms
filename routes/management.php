@@ -42,6 +42,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
     Route::get('statistics', 'HomeController@statistics')->name('statistics');
+    Route::get('reports', 'HomeController@reports')->name('reports');
 
     # Families
     Route::resource('families', 'StudentController');
@@ -62,6 +63,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('searchschedule', 'SearchScheduleController');
     Route::get('search-schedule', 'SearchScheduleController@index')->name('search-schedule');
     Route::get('request-schedule', 'SearchScheduleController@request_schedule')->name('request-schedule');
+
+
+    # Search Teacher
+    Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
 
     # Salaries
     Route::resource('salaries', 'SalariesController');
@@ -187,7 +192,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('library','LibraryController');
 
     # Accountant Agenda route
-    Route::resource('accountant/agenda', 'AgendaController');
+    Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
+    Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
 
 
 

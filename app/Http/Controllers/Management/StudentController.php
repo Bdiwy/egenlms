@@ -55,6 +55,11 @@ class StudentController extends Controller
         return view('management.views.students.category');
     }
 
+    public function search_teacher(){
+
+        return view('management.views.students.search_teacher');
+    }
+
     public function oneScope($id)
     {
         if ($id == 'SoftDelete') {
