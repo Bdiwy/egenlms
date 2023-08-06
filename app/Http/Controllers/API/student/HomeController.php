@@ -28,8 +28,7 @@ class HomeController extends ApiBaseController
 
     public function homePage(Request $request){
 
-        $student = Auth::guard('student-api')->user();
-        
+         $student = Auth::guard('student-api')->user();
         if($student->member_course_datails){
             $member_courses = $student->member_course_datails;
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
