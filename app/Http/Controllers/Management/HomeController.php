@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use Carbon\Carbon;
 use App\Models\Admin;
 use App\Models\Trial;
+use App\Models\Teacher;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\MemberCourseDetails;
@@ -66,12 +67,13 @@ class HomeController extends Controller
         $stat = $this->stathomePage;
         $is_status = $request->input('status');
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        $teachers = Teacher::select('first_name','last_name')->where('status', 'Active')->get();
         if (is_null($is_status)) {
-            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
+            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->orderBy('admin_time','ASC')->get();
         } else {
-            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', $is_status]])->get();
+            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
         }
-        return view('management.home', compact('resource', 'stat', 'data'));
+        return view('management.home', compact('resource', 'teachers','stat', 'data'));
 
         /*
         $events = [];
@@ -112,9 +114,9 @@ class HomeController extends Controller
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
         $is_status = $request->input('trial');
         if(is_null($is_status)){
-            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->get();
+            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->orderBy('admin_time','ASC')->get();
         } else {
-            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', $is_status]])->get();
+            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', $is_status]])->orderBy('admin_time','ASC')->get();
         }
         $resource = $this->resource;
         $stat = $this->stathomePage;
@@ -131,4 +133,15 @@ class HomeController extends Controller
 
 
     }
+    public function reports(){
+        $reports = [
+            'admins'=> Admin::count(),
+        ];
+        $resource = $this->resource;
+        return view('management.report',compact('resource'));
+
+
+    }
+
+
 }

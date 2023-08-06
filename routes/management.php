@@ -42,6 +42,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
     Route::get('statistics', 'HomeController@statistics')->name('statistics');
+    Route::get('reports', 'HomeController@reports')->name('reports');
 
     # Families
     Route::resource('families', 'StudentController');
@@ -62,6 +63,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('searchschedule', 'SearchScheduleController');
     Route::get('search-schedule', 'SearchScheduleController@index')->name('search-schedule');
     Route::get('request-schedule', 'SearchScheduleController@request_schedule')->name('request-schedule');
+
+
+    # Search Teacher
+    Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
 
     # Salaries
     Route::resource('salaries', 'SalariesController');
@@ -128,6 +133,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
+        
         Route::get('members/{id}/member_course_details/show/{member_course_details_id}', 'MemberCourseDetailsController@show')->name('members.member_course_details.show');
         Route::get('members/{id}/member_course_details/{member_course_id}', 'MemberCourseDetailsController@index')->name('members.member_course_details.index');
         Route::get('members/{id}/member_course_details/create', 'MemberCourseDetailsController@create')->name('members.member_course_details.create');
@@ -135,6 +141,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/{member_course_id}/member_course_details/edit/{member_course_details_id}', 'MemberCourseDetailsController@edit')->name('members.member_course_details.edit');
         Route::PATCH('members/{id}/member_courses/{member_course_id}/member_course_details/update/{member_course_details_id}', 'MemberCourseDetailsController@update')->name('members.member_course_details.update');
         Route::DELETE('members/{id}/member_course_details/delete/{member_course_details_id}', 'MemberCourseDetailsController@destroy')->name('members.member_course_details.destroy');
+        
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
@@ -142,6 +149,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
 
     });
+
+    Route::get('reverseActions/{id}', 'MemberCourseDetailsController@reversActions')->name('reversActions.dashboard');
+
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
 
@@ -187,7 +197,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('library','LibraryController');
 
     # Accountant Agenda route
-    Route::resource('accountant/agenda', 'AgendaController');
+    Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
+    Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
 
 
 
