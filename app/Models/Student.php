@@ -11,11 +11,12 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Facades\CauserResolver;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 
-class Student extends Authenticatable
+class Student extends Authenticatable implements JWTSubject
 {
     use HasFactory, HasApiTokens,LogsActivity,SoftDeletes;
 
@@ -97,6 +98,24 @@ class Student extends Authenticatable
     {
         return $this->belongsTo(City::class, 'city');
     }
+
+
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Return a key value array, containing any custom claims to be added to the JWT.
+     *
+     * @return array
+     */
+    public function getJWTCustomClaims()
+    {
+        return [];
+    }
+
+
 
 
 }
