@@ -139,9 +139,17 @@ class HomeController extends Controller
         ];
         $resource = $this->resource;
         return view('management.report',compact('resource'));
-
-
     }
+
+    public function new_request(){
+        $reports = [
+            'admins'=> Admin::count(),
+        ];
+        $resource = $this->resource;
+        return view('management.new_request',compact('resource'));
+    }
+
+
 
 
 }
