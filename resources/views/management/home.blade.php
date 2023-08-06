@@ -2,6 +2,7 @@
 $headers = [
 $resource['header'] => '#'
 ];
+$counter=1;
 @endphp
 @extends('management.layouts.app')
 @section('styles')
@@ -10,6 +11,7 @@ $resource['header'] => '#'
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 <style>
 .report-list-item span {
     font-size: 14px
@@ -24,18 +26,21 @@ $resource['header'] => '#'
     color: var(--bs-card-color);
 }
 </style>
+
 @endsection
 @section('title', "Dashboard")
 
 @section('content')
-
 
 <div class="col-md-6">
     <div class="card">
         <div class="card-header d-flex justify-content-between">
             <div>
                 <h5 class="card-title mb-0">Regular Classes Report</h5>
-
+            </div>
+            <div>
+                {{-- <i class="fa-solid fa-chevron-up"></i>
+                <i class="fa-regular fa-circle-xmark"></i> --}}
             </div>
         </div>
         @include('management.components.regularClasses')
@@ -73,12 +78,12 @@ $resource['header'] => '#'
                     <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
                         Teacher
                     </button>
+
                     <ul class="dropdown-menu" data-popper-placement="top-start">
-                        <li><a class="dropdown-item" href="javascript:void(0);">Sayed Khaled</a></li>
-                        <li><a class="dropdown-item" href="javascript:void(0);">Fareed</a></li>
-                        <li><a class="dropdown-item" href="javascript:void(0);">Khaled</a></li>
-                        <li><a class="dropdown-item" href="javascript:void(0);">Omar</a></li>
-                        <li><a class="dropdown-item" href="javascript:void(0);">Osama</a></li>
+                        @foreach ($teachers as $teacher)    
+                        <li><a class="dropdown-item" href="javascript:void(0);">{{$teacher->first_name.' '.$teacher->last_name}}</a></li>
+                        @endforeach
+                        
                     </ul>
 
                     <button type="button" class="ms-2 btn btn-primary">Search</button>
@@ -104,18 +109,20 @@ $resource['header'] => '#'
             <table class="table table-hover">
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>Class Time</th>
                         <th>Student Name</th>
                         <th>Teacher Name</th>
                         <th>Course Details</th>
-                        <th>Subscription</th>
+                        <th>Left hours</th>
                         <th>Class Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
-                    @foreach ($data as $item)
+                    @forelse ($data as $item)
                     <tr>
+                        <td>{{$counter++}}</td>
                         <td>{{date('h:i a',strtotime($item->admin_time))}}</td>
                         <td><a href="#">{{student_name($item->student_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->student_time))}}</small></p>
@@ -127,10 +134,13 @@ $resource['header'] => '#'
                             <p><small>({{$item->duration}} mins)</small></p>
                         </td>
                         <td>
-                            {!! hours_left($item->member_course_id) !!}
+                            {!! hours_left($item->member_course_id,$item->type) !!}
                         </td>
-                        <td>{!! $item->status !!}
-                            <p><small><a href="#">Show Details</a></small></p>
+                        <td>
+                            <a href="#">
+                            {!! $item->status !!}
+                            <p><small> Show Details </small></p>
+                            </a>
                         </td>
                         <td>
                             <div class="dropdown">
@@ -139,28 +149,38 @@ $resource['header'] => '#'
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i>
-                                        Reverse Action</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-check'></i>
+                                    <a class="dropdown-item reverseClass" data-session_id="{{$item->id}}" href="{{route('management.reversActions.dashboard',$item->id)}}">
+                                        <i class='bx bx-revision'></i>
+                                        Reverse Action
+                                    </a>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);">
+                                        <i class='bx bx-plus'></i>
+                                        Add Queue
+                                    </a>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                         Attend Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                         Absent Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i
                                             class="bx bx-edit-alt me-1"></i>
                                         Edit Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-door-open'></i>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Teacher Login</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Student Login</a>
                                 </div>
                             </div>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr>
+                        <td colspan="8"><div class="alert alert-danger">No session today</div></td>
+                    </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -173,12 +193,34 @@ $resource['header'] => '#'
 <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
 <script>
 $(function() {
+    $('.basicFlatpickr').flatpickr();
+    $('.reverseClass').on('click', function(e) {
+            e.preventDefault();
+            alert()
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
 
-    $('.basicFlatpickr').flatpickr({
-        // mode: 'date',
-    })
+        });
 })
 </script>
+
 @endsection
