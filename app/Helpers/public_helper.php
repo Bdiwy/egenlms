@@ -147,20 +147,55 @@ function getCourseDefailsOfStudent ($id)
     // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
 }
 
-function hours_left ($member_course_id)
+function hours_left ($member_course_id,$type)
 {
-    $duration = MemberCourseDetails::where([['member_course_id', $member_course_id],['status',8]])->sum('duration'); # in mins
-    $sessionsHours = $duration/60;
+    if ($type == '1') {
+        $duration = MemberCourseDetails::where([['member_course_id', $member_course_id],['status',8]])->sum('duration'); # in mins
+        $sessionsHours = $duration/60; #get 
+        $total_hours = MemberCourse::select('total_hours')->where('id', $member_course_id)->first()->total_hours;
 
-    $total_hours = MemberCourse::select('total_hours')->where('id', $member_course_id)->first()->total_hours;
-
-    $diff = $total_hours-$sessionsHours;
-    if ($diff > ($total_hours/2)) {
-        return '<p class="badge bg-primary">'.$diff.'</p>';
+        $diff = $total_hours-$sessionsHours;
+        if ($diff > ($total_hours/2)) {
+            return '<p class="badge bg-primary">'.$diff.' H</p>';
+        } else {
+            return '<p class="badge bg-danger">'.$diff.' H</p>';
+            
+        }       
     } else {
-        return '<p class="badge bg-danger">'.$diff.'</p>';
-
+        return '<p class="badge bg-info"> Trial </p>';
     }
     
     // return $total_hours;
+}
+
+function status($status)
+{
+    // return $id;
+    if ($status == 1) {
+        $status = 'Pending';
+    } elseif ($status == 2) {
+        $status = 'Waiting';
+    } elseif ($status == 3) {
+        $status = 'Teacher Absent';
+    } elseif ($status == 4) {
+        $status = 'Student Absent';
+    } elseif ($status == 5) {
+        $status = 'Teacher Cancel';
+    } elseif ($status == 6) {
+        $status = 'Student Cancel';
+    } elseif ($status == 7) {
+        $status = 'Admin Cancel';
+    } elseif ($status == 8) {
+        $status = 'Attended';
+    } elseif ($status == 9) {
+        $status = 'Rescheduled';
+    } elseif ($status == 10) {
+        $status = 'Running';
+    } elseif ($status == 11) {
+        $status = 'Make-up';
+    } else {
+        $status = 'Un Known Status';
+    }
+
+    return $status;
 }

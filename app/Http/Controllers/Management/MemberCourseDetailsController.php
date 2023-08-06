@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use notify;
 use DateTime;
 use Validator;
 use Carbon\Carbon;
@@ -13,14 +14,25 @@ use App\Models\Language;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Str;
 use App\Models\MemberCourse;
+use App\Traits\CheckInvoice;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+
 use App\Models\MemberCourseDetails;
+
 use App\Http\Controllers\Controller;
-
-use App\Traits\CheckInvoice;
-
 use Illuminate\Support\Facades\Storage;
+/*
+class MemberCourseDetailsController extends Controller
+{
+    public function index () {
+
+    }
+
+    
+}
+*/
+
 
 class MemberCourseDetailsController extends Controller
 {
@@ -38,9 +50,16 @@ class MemberCourseDetailsController extends Controller
         'header' => "Member Course Details"
     ];
 
+    public function reversActions($id)
+    {
+        MemberCourseDetails::where('id', $id)->update(['status' => '1']);
+        return redirect()->back();
+    }
+
+    /*
     public function index($user_id ,$student_id ,$course_member_id)
     {
-//        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
+        // return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
         $UserInfo = FamilyMembers::findOrFail($student_id);
         $CourseInfo = MemberCourse::findOrFail($course_member_id);
         $data['UserInfo'] = $UserInfo;
@@ -332,6 +351,7 @@ class MemberCourseDetailsController extends Controller
         // return $data['UserInfo']->parent;
         return view('management.views.'.$this->resources.'.courses',compact('data', 'resource'));
     }
+    */
 
     public function edit($user_id ,$student_id ,$course_member_id , $member_course_details_id)
     {

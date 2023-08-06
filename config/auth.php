@@ -52,6 +52,13 @@ return [
             'driver' => 'session',
             'provider' => 'students',
         ],
+        'student-api' => [
+            'driver' => 'jwt',
+            'provider' => 'students',
+        ], 'teacher-api' => [
+            'driver' => 'jwt',
+            'provider' => 'teachers',
+        ],
     ],
 
     /*
