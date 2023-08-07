@@ -77,8 +77,9 @@ $resource['header'] => '#'
         </div>
     </div>
 </div>
+
 <div class="row">
-    <h6>Date Range</h6>
+    <h5 >Date Range</h5>
     <div class="dateRangePicker col-md-4 mb-4">
         <div class="input-daterange d-flex" id="bs-datepicker-daterange">
             <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
@@ -88,75 +89,88 @@ $resource['header'] => '#'
 </div>
 
 <div class="col-md-12 d-flex mb-4">
-
     <div class="card col-md-6">
         <div class="card-header">
-            <h6>New Requests</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">New Requests</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Requests</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-solid fa-users text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Total Request</span>
+                                        <h5 class="mb-0">1000</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Trial</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-award text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>On Trial</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Pending</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-exclamation text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Pending</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Booked & Paid</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-bookmark text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Booked & Paid</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Booked & UnPaid</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-bookmark text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Booked & UnPaid</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Archive</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-box-archive text-dark fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Archive</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
@@ -169,38 +183,47 @@ $resource['header'] => '#'
 
     <div class="card col-md-4 ms-1">
         <div class="card-header">
-            <h6>Stopped</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">Stopped</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-12">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Stopped</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-solid fa-users text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Stopped</span>
+                                        <h5 class="mb-0">1000</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Returned</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-rotate-left text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Returned</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Susbended Families</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-users text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Suspended</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
@@ -213,7 +236,7 @@ $resource['header'] => '#'
 
     <div class="card col-md-2 ms-1">
         <div class="card-header">
-            <h6>Growth Percentage</h6>
+            <h5 class="card-title mb-0">Growth Percentage</h5>
         </div>
         <div class="card-body">
             <div id="growthChart"></div>
@@ -225,106 +248,128 @@ $resource['header'] => '#'
 <div class="col-md-12 d-flex mb-4">
     <div class="card col-md-6">
         <div class="card-header">
-            <h6>Regular Classes</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">Regular Classes</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Classes</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-brands fa-leanpub text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Total Classes</span>
+                                        <h5 class="mb-0">1000</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Attended</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Cancel</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Cancel</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Student Cancel</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Cancel</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
+
+
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Attended</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Admin Cancel</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Admin Cancel</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Absent</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Studet Absent</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    
                     <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Absent</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Absent</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Rescheduled To</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-clock text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Rescheduled To</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Make-up</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-calendar-check text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Make-Up</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
@@ -337,72 +382,85 @@ $resource['header'] => '#'
 
     <div class="card col-md-6 ms-1">
         <div class="card-header">
-            <h6>Trial Classes</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">Trial Classes</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Trials</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-brands fa-leanpub text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Total Classes</span>
+                                        <h5 class="mb-0">1000</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Attended</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Cancel</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Cancel</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Student Cancel</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Cancel</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Attended</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Absent</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Absent</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Absent</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Studet Absent</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
@@ -413,112 +471,134 @@ $resource['header'] => '#'
         </div>
     </div>
 
-    
+
 </div>
 
 <div class="col-md-12 d-flex mb-4">
     <div class="card col-md-6">
         <div class="card-header">
-            <h6>Regular Classes/Hours</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">Regular Classes / Hours</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Hours</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-brands fa-leanpub text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Total Hours</span>
+                                        <h5 class="mb-0">1000</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Attended Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Cancel</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Cancel Hours</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Student Cancel</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Cancel Hours</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
+
+
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Attended</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Admin Cancel Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Admin Cancel</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Absent Hours</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Studet Absent</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    
                     <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Absent Hours</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Absent</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Rescheduled To Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-clock text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Rescheduled To</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Make-up Hours</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-calendar-check text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Make-Up</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
@@ -531,72 +611,85 @@ $resource['header'] => '#'
 
     <div class="card col-md-6 ms-1">
         <div class="card-header">
-            <h6>Trial Classes/Hours</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">Trial Classes / Hours</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Trials Hours</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-brands fa-leanpub text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Total Hours</span>
+                                        <h5 class="mb-0">1000</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Attended Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Cancel</span>
+                                        <h5 class="mb-0">200</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Cancel Hours</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Student Cancel</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Cancel Hours</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-circle-check text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Attended</span>
+                                        <h5 class="mb-0">150</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Absent Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Teacher Absent</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Absent Hours</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-user text-danger fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>Studet Absent</span>
+                                        <h5 class="mb-0">50</h5>
                                     </div>
                                 </div>
                             </div>
@@ -607,23 +700,166 @@ $resource['header'] => '#'
         </div>
     </div>
 
-    
+
 </div>
 
-
-<div class="col-md-12 d-flex">
-    <div class="card col-md-6">
+<div class="col-md-9 d-flex">
+    <div class="card col-md-12">
         <div class="card-header">
-            <h6>Invoices</h6>
-            <div class="card-body">
+            <div>
+                <h5 class="card-title mb-0">Income Currencies</h5>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="report-list">
                 <div class="row">
                     <div class="col-md-4">
-                        <div class="report-list">
+
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2">
+                                    <i class="fa-solid fa-dollar-sign text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>USD <small>(United State Dollar)</small></span>
+                                        <h5 class="mb-0">1000</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-euro-sign text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>EUR <small>(Euro)</small></span>
+                                        <h5 class="mb-0">150</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-coins text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>AED <small>(United Arab Emirates Dirham)</small></span>
+                                        <h5 class="mb-0">150</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i
+                                        class="fa-solid fa-dollar-sign text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>AUD <small>(Australian Dollar)</small></span>
+                                        <h5 class="mb-0">200</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i
+                                        class="fa-solid fa-sterling-sign text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>GBP <small>(British Pound)</small></span>
+                                        <h5 class="mb-0">50</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-list-item rounded-2">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-coins text-primary fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>QR <small>(Qatari Rial)</small></span>
+                                        <h5 class="mb-0">50</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i
+                                        class="fa-solid fa-dollar-sign text-success fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>CAD <small>(Canadian Dollar)</small></span>
+                                        <h5 class="mb-0">200</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-coins text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>KD <small>(Kuwaiti Dinar)</small></span>
+                                        <h5 class="mb-0">200</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-list-item rounded-2 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-coins text-warning fa-xl"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                    <div class="d-flex flex-column">
+                                        <span>EGP <small>(Egyptian Pound)</small></span>
+                                        <h5 class="mb-0">200</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 d-flex ms-3">
+        <div class="card col-md-12">
+            <div class="card-header">
+                <div>
+                    <h5 class="card-title mb-0">Invoices</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="report-list">
+                    <div class="row">
+                        <div class="col-md-12">
+    
+    
                             <div class="report-list-item rounded-2 mb-3">
                                 <div class="d-flex align-items-start">
+                                    <div class="report-list-icon shadow-sm me-2">
+                                        <i class="fa-solid fa-file-invoice-dollar text-primary fa-xl"></i>
+                                    </div>
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
-                                            <span>Total Invoices</span>
+                                            <span>Total</span>
                                             <h5 class="mb-0">1000</h5>
                                         </div>
                                     </div>
@@ -631,88 +867,24 @@ $resource['header'] => '#'
                             </div>
                             <div class="report-list-item rounded-2 mb-3">
                                 <div class="d-flex align-items-start">
+                                    <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-file-invoice-dollar text-success fa-xl"></i>
+                                    </div>
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>Paid</span>
-                                            <h5 class="mb-0">21</h5>
+                                            <h5 class="mb-0">150</h5>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="report-list-item rounded-2">
+                            <div class="report-list-item rounded-2 mb-3">
                                 <div class="d-flex align-items-start">
+                                    <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-file-invoice-dollar text-warning fa-xl"></i>
+                                    </div>
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>UnPaid</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Amount</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Admin Cancel Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Absent Hours</span>
-                                            <h5 class="mb-0">24</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Absent Hours</span>
-                                            <h5 class="mb-0">50</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Rescheduled To Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Make-up Hours</span>
-                                            <h5 class="mb-0">24</h5>
+                                            <h5 class="mb-0">150</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -724,85 +896,6 @@ $resource['header'] => '#'
         </div>
     </div>
 
-    <div class="card col-md-6 ms-1">
-        <div class="card-header">
-            <h6>Trial Classes/Hours</h6>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Total Trials Hours</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Attended Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Cancel Hours</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="report-list">
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Cancel Hours</span>
-                                            <h5 class="mb-0">1000</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Student Absent Hours</span>
-                                            <h5 class="mb-0">21</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-list-item rounded-2 mb-3">
-                                <div class="d-flex align-items-start">
-                                    <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                        <div class="d-flex flex-column">
-                                            <span>Teacher Absent Hours</span>
-                                            <h5 class="mb-0">54</h5>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    
 </div>
 
 @endsection

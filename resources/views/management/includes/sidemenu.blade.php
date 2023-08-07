@@ -29,6 +29,14 @@
                 <div> Statistics </div>
             </a>
         </li>
+
+        <li class="menu-item {{active_route('new-request')}}">
+            <a href="{{route('management.new_request')}}" class="menu-link ">
+                <i class="menu-icon fa-solid fa-user-plus"></i>
+                <div>New Requests</div>
+            </a>
+        </li>
+
         <li class="menu-item {{active_route('reports')}}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
