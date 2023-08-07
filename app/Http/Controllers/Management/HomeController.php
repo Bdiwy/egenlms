@@ -113,6 +113,8 @@ class HomeController extends Controller
     {
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
         $is_status = $request->input('trial');
+        $teachers = Teacher::select('first_name','last_name')->where('status', 'Active')->get();
+
         if(is_null($is_status)){
             $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->orderBy('admin_time','ASC')->get();
         } else {
@@ -121,7 +123,7 @@ class HomeController extends Controller
         $resource = $this->resource;
         $stat = $this->stathomePage;
         
-        return view('management.home',compact('resource', 'stat', 'data'));
+        return view('management.home',compact('resource', 'teachers','stat', 'data'));
     }
 
     public function statistics(){

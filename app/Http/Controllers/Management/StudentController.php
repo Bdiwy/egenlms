@@ -630,13 +630,17 @@ class StudentController extends Controller
 
         if (is_null($student->deleted_at)) {
             $student->delete();
-            $familyMembers = FamilyMembers::where('parent_id', $id)->get();
-            foreach ($familyMembers as $Member) {
-                $Member->delete();
-            }
+            FamilyMembers::where('parent_id', $id)->delete();
+            $courses = MemberCourse::where('parent_id',$id)->delete();
+            $classes = MemberCourseDetails::where('parent_id',$id)->delete();
+            
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
+            FamilyMembers::where('parent_id', $id)->forceDelete();
+            $courses = MemberCourse::where('parent_id',$id)->forceDelete();
+            $classes = MemberCourseDetails::where('parent_id',$id)->forceDelete();
+
             session()->flash('success', "Force delete successfully");
         }
         return back();
