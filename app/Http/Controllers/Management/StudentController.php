@@ -443,6 +443,7 @@ class StudentController extends Controller
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
+            'group_id' => 'required',
         ]);
 
         $inputs = $request->except('timezone_diff');
@@ -579,6 +580,8 @@ class StudentController extends Controller
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
+            'group_id' => 'required',
+
         ]);
 
         $item = Student::find($id);

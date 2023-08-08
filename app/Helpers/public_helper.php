@@ -150,7 +150,7 @@ function getCourseDefailsOfStudent ($id)
 function hours_left ($member_course_id,$type)
 {
     if ($type == '1') {
-        $duration = MemberCourseDetails::where([['member_course_id', $member_course_id],['status',8]])->sum('duration'); # in mins
+        $duration = MemberCourseDetails::whereIn('status',['4','8'])->where('member_course_id',$member_course_id)->sum('duration'); # in mins
         $sessionsHours = $duration/60; #get 
         $total_hours = MemberCourse::select('total_hours')->where('id', $member_course_id)->first()->total_hours;
 
@@ -198,4 +198,9 @@ function status($status)
     }
 
     return $status;
+}
+
+function meating_link ($id){
+    $teacher_name = Teacher::select('zoom_meeting_link')->where('id',$id)->first();
+    return $teacher_name->zoom_meeting_link;
 }
