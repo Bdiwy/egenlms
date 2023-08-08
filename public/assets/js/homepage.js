@@ -183,4 +183,28 @@ $(function () {
     })
     // End mark session as attended
 
+
+    // Edit sessions in fuature will added
+    // $('.editClass').on('click', function (e) {
+    //     e.preventDefault();
+    //     var session_class_id = $(this).data('session_id');
+    //     // alert(session_class_id);
+    //     $('.class_id_form_add_queue').val(session_class_id);
+
+    // });
+    // $('#editClass_form').on('submit', function (e) {
+    //     e.preventDefault();
+    //     saveWithAjax('/management/mark-as-absent', 'editClass_form', 'textqueue', 'textqueue');
+    //     var session_class_id = $('.class_id_form_add_queue').val();
+    //     var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
+    //     elementsWithStatus1.find('span:first').remove();
+    //     elementsWithStatus1.prepend('<span class="badge bg-danger">Absent</span>')
+    // })
+    // End edit sessions
+
+
+    $(".sendTeacherLogin,.sendParentLogin").on('click',function name(params) {
+        
+    });
+    
 })
