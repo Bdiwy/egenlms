@@ -46,7 +46,12 @@ $counter=1;
         @include('management.components.regularClasses')
     </div>
 </div>
-<div class="col-md-6">
+
+
+
+
+
+<div class="col-md-4">
     <div class="card">
         <div class="card-header d-flex justify-content-between">
             <div>
@@ -56,6 +61,36 @@ $counter=1;
         @include('management.components.trialClasses')
     </div>
 </div>
+
+<div class="col-md-2">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <div>
+                <h5 class="card-title mb-0">Helpers</h5>
+            </div>
+        </div>
+        @include('management.components.helpers')
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <!-- Tools -->
 <div class="mt-4">
