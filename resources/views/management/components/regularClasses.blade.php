@@ -8,7 +8,7 @@
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2">
-                                <i class="fa-solid fa-sitemap fa-xl text-success"></i>
+                                <i class="fa-solid fa-network-wired fa-xl text-primary"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
@@ -19,7 +19,7 @@
                         </div>
                     </div>
                 </a>
-                
+
                 <a href="home?status=6" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
@@ -36,6 +36,58 @@
                         </div>
                     </div>
                 </a>
+
+                <a href="home?status=5" class="click-to-go">
+
+                    <div class="report-list-item rounded-2 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="report-list-icon shadow-sm me-2"><i
+                                    class="fa-regular fa-user fa-xl text-warning"></i>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                <div class="d-flex flex-column">
+                                    <span>Teacher Cancel</span>
+                                    <h5 class="mb-0">{{ $stat['tCancelClasses'] }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="home?status=7" class="click-to-go">
+                    <div class="report-list-item rounded-2 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="report-list-icon shadow-sm me-2"><i
+                                    class="fa-regular fa-user fa-xl text-warning"></i>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                <div class="d-flex flex-column">
+                                    <span>Admin Cancel</span>
+                                    <h5 class="mb-0">{{ $stat['aCancelClasses'] }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="home?status=8" class="click-to-go">
+
+                    <div class="report-list-item rounded-2 mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="report-list-icon shadow-sm me-2"><i
+                                    class="fa-regular fa-circle-check fa-xl text-success"></i>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                <div class="d-flex flex-column">
+                                    <span>Attended</span>
+                                    <h5 class="mb-0">{{ $stat['attendClasses'] }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
                 <a href="home?status=4" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
@@ -55,7 +107,7 @@
 
                 <a href="home?status=3" class="click-to-go">
 
-                    <div class="report-list-item rounded-2">
+                    <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2"><i
                                     class="fa-regular fa-user fa-xl text-danger"></i>
@@ -69,62 +121,12 @@
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="col-md-4">
-                <a href="home?status=1" class="click-to-go">
 
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2">
-                                <i class="fa-solid fa-sitemap fa-xl text-success"></i>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
-                                    <span>Pending</span>
-                                    <h5 class="mb-0">{{ $stat['pendingClasses'] }}</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                <a href="home?status=8" class="click-to-go">
-
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-regular fa-circle-check fa-xl text-success"></i>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
-                                    <span>Attended</span>
-                                    <h5 class="mb-0">{{ $stat['attendClasses'] }}</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
                 <a href="home?status=5" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-regular fa-user fa-xl text-warning"></i>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
-                                    <span>Teacher Cancel</span>
-                                    <h5 class="mb-0">{{ $stat['tCancelClasses'] }}</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                <a href="home?status=5" class="click-to-go">
-
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-regular fa-user fa-xl text-warning"></i>
+                            <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-network-wired fa-xl text-danger"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
@@ -135,35 +137,20 @@
                         </div>
                     </div>
                 </a>
-                
+
             </div>
             <div class="col-md-4">
-                <a href="home?status=2" class="click-to-go">
+                <a href="home?status=1" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-solid fa-arrow-rotate-right fa-xl text-secondary"></i>
+                            <div class="report-list-icon shadow-sm me-2">
+                                <i class="fa-solid fa-question fa-xl text-dark"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
-                                    <span>Remaining</span>
-                                    <h5 class="mb-0">{{ $stat['waitingClasses'] }}</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                <a href="home?status=7" class="click-to-go">
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-regular fa-user fa-xl text-warning"></i>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
-                                    <span>Admin Cancel</span>
-                                    <h5 class="mb-0">{{ $stat['aCancelClasses'] }}</h5>
+                                    <span>Pending</span>
+                                    <h5 class="mb-0">{{ $stat['pendingClasses'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -174,7 +161,7 @@
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-solid fa-calendar-check fa-xl text-success"></i>
+                                    class="fa-solid fa-clock-rotate-left fa-xl text-dark"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
@@ -187,10 +174,10 @@
                 </a>
                 <a href="home?status=9" class="click-to-go">
 
-                    <div class="report-list-item rounded-2 ">
+                    <div class="report-list-item rounded-2 mb-3 ">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-solid fa-calendar-check fa-xl text-success"></i>
+                                    class="fa-solid fa-thumbs-up fa-xl text-success"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
@@ -201,6 +188,24 @@
                         </div>
                     </div>
                 </a>
+
+                <a href="home-trial?trial=9" class="click-to-go">
+
+                    <div class="report-list-item rounded-2">
+                        <div class="d-flex align-items-start">
+                            <div class="report-list-icon shadow-sm me-2"><i class="fa-solid fa-rotate-left fa-xl text-success"></i>
+
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                                <div class="d-flex flex-column">
+                                    <span>Returned Today</span>
+                                    <h5 class="mb-0">{{$stat['reschedualTrial']}}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </a>
+
             </div>
         </div>
     </div>
