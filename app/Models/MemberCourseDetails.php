@@ -4,16 +4,34 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Facades\CauserResolver;
+use Illuminate\Support\Facades\Auth;
+
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
 class MemberCourseDetails extends Model
 {
-    use HasFactory;
-    use softDeletes;
+    use HasFactory,softDeletes;
     public $table = 'member_course_details';
     protected $guarded = [];
-
+/*
+    public function getActivitylogOptions(): LogOptions
+    {
+        CauserResolver::setCauser(Auth::guard('admin')->user());
+        return LogOptions::defaults()
+        ->useLogName('Classes')
+        // ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour'])
+        // Replace with the attributes you want to log
+        // ->performedOn(true)
+        // ->causedBy(Admin::class)
+        ->logOnlyDirty(true)
+        ->dontSubmitEmptyLogs();
+    
+    }
+*/
     public function getStatusAttribute($value)
     {
 

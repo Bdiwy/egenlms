@@ -46,7 +46,12 @@ $counter=1;
         @include('management.components.regularClasses')
     </div>
 </div>
-<div class="col-md-6">
+
+
+
+
+
+<div class="col-md-4">
     <div class="card">
         <div class="card-header d-flex justify-content-between">
             <div>
@@ -56,6 +61,36 @@ $counter=1;
         @include('management.components.trialClasses')
     </div>
 </div>
+
+<div class="col-md-2">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <div>
+                <h5 class="card-title mb-0">Helpers</h5>
+            </div>
+        </div>
+        @include('management.components.helpers')
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <!-- Tools -->
 <div class="mt-4">
@@ -137,7 +172,7 @@ $counter=1;
                             {!! hours_left($item->member_course_id,$item->type) !!}
                         </td>
                         <td>
-                            <a href="#">
+                            <a href="#" data-status="{{$item->id}}">
                             {!! $item->status !!}
                             <p><small> Show Details </small></p>
                             </a>
@@ -149,19 +184,19 @@ $counter=1;
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu">
-                                    <a class="dropdown-item reverseClass" data-session_id="{{$item->id}}" href="{{route('management.reversActions.dashboard',$item->id)}}">
+                                    <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}" data-session_id="{{$item->id}}" href="#">
                                         <i class='bx bx-revision'></i>
                                         Reverse Action
                                     </a>
-                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);">
+                                    <a class="dropdown-item add-queue" data-bs-toggle="modal" data-bs-target="#addQueueAction" data-session_id="{{$item->id}}" href="javascript:void(0);">
                                         <i class='bx bx-plus'></i>
                                         Add Queue
                                     </a>
-                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
+                                    <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                         Attend Class</a>
                                     <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
-                                    <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                    <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                         Absent Class</a>
                                     <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i
                                             class="bx bx-edit-alt me-1"></i>
@@ -186,6 +221,7 @@ $counter=1;
         </div>
     </div>
     <!--/ Hoverable Table rows -->
+    @include('management.components.model_homepage__btn_Actions');
 </div>
 @endsection
 @section('scripts')
@@ -194,33 +230,7 @@ $counter=1;
 <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
-<script>
-$(function() {
-    $('.basicFlatpickr').flatpickr();
-    $('.reverseClass').on('click', function(e) {
-            e.preventDefault();
-            alert()
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Delete</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Delete!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary mr-2",
-                    cancelButton: "btn btn-danger ml-3"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
-
-        });
-})
-</script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script src="{{ asset('assets/js/homepage.js') }}"></script>
 
 @endsection
