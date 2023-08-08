@@ -131,3 +131,60 @@
   </div>
 </div>
 {{-- End Model of mark as absent --}}
+
+
+
+{{-- Model of Edit sessions  make it in future as feature
+<div class="modal fade" id="editClass" tabindex="-1" aria-labelledby="editClassLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="#" method="POST" id="editClass_form">
+      @csrf
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="editClassLabel">Edit class</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="class_id" class="class_id_form_add_queue">
+          <label for="">Who is absent ?</label>
+          <select class="form-control" name="absent_by">
+            <option value="4">Student Absent</option>
+            <option value="3">Teacher Absent</option>
+          </select>
+          <div class="">
+                  <label class="fw-bolder mt-3">Note</label>
+                  <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom message" rows="3"></textarea>
+                  <small id="messageErrors" class="textqueue text-danger"></small>
+              </div>
+          <div class="mb-3 mt-3 d-flex justify-content-between">
+                <div class="input-group-text">
+                    <input class="form-check-input chkBestSellercolomessage" checked type="radio" name="sendMessage" value="0" id="flexCheckDefault3">
+                    <label for="flexCheckDefault3" class="mt-1 ms-2"> Send <b>Default</b> Message </label>
+                </div>
+          
+                <div class="input-group-text">
+                    <input class="form-check-input chkBestSellercolomessage" type="radio" name="sendMessage" value="1" id="flexCheckDefault4">
+                    <label for="flexCheckDefault4" class="mt-1 ms-2"> Send <b>Custom</b> Message </label>
+                </div>
+          </div>
+          
+          <div class="markabsent_e" style="display: none;">
+              <div class="">
+                  <label class="fw-bolder mt-3">Custom Message</label>
+                  <textarea name="message" class="form-control textqueue" id="" placeholder="Write custom message" rows="3"></textarea>
+                  <small id="messageErrors" class="textqueue text-danger"></small>
+              </div>
+              
+
+          </div>
+          
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary sbmit_btn_form_data"  data-bs-dismiss="modal">Save changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{{-- End Model of Edit sessions --}}

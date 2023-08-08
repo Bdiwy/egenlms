@@ -151,10 +151,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     });
 
+    // sessions actions
     Route::post('reverseActions', 'MemberCourseDetailsController@reversActions');
     Route::post('addqueueActions', 'MemberCourseDetailsController@add_queueActions');
     Route::post('mark-as-attend', 'MemberCourseDetailsController@mark_as_attend');
     Route::post('mark-as-absent', 'MemberCourseDetailsController@mark_as_absent');
+    // sessions actions
+
 
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
@@ -165,6 +168,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('get-member-courses-by-parent', 'MemberCourseController@FamilyMemberCoursesByParent');
     // calculate-member-courses-total-price
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
+    
     # Invoices Route
     Route::resource('invoices','InvoiceController');
     Route::get('invoices-resend/{id}','InvoiceController@resend')->name('invoices.resend');
