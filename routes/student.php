@@ -28,6 +28,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
     Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
     Route::get('library', 'HomeController@library')->name('library');
     Route::get('billing', 'HomeController@billing')->name('billing');
+    Route::get('student-history/{id}', 'HomeController@history')->name('history');
     Route::get('logout', 'LoginController@logout')->name('logout');
 
 });

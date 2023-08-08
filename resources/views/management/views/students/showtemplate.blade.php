@@ -89,7 +89,7 @@
                         <i class='bx bx-lock-alt'></i><span class="fw-bold  "> Password:</span>
                         <span>
                             <span class="textOfPassword "
-                                data-password="{{ App\Models\passwordsUpdate::select('password')->where('user_id',$data->id)->first()->password }}">**********</span>
+                                data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()->password }}">**********</span>
                             <span class="showPassword" style="cursor: pointer">
                                 {{-- <i class="fa-regular fa-eye"></i> --}}
 
@@ -364,7 +364,7 @@ end controlles --}}
 @section('scripts')
 
  <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
 <script>
 
@@ -373,6 +373,7 @@ $(function(){
 
     var check = true;
     $('.showPassword').on('click', function (e) {
+        alert();
         e.preventDefault();
         var password = $('.textOfPassword').data('password');
         var stars = '***********';
