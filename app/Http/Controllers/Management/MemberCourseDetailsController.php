@@ -14,11 +14,15 @@ use App\Models\Language;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Str;
 use App\Models\MemberCourse;
+use App\Models\Class_queue;
 use App\Traits\CheckInvoice;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\Whatsapp_sender;
+use Illuminate\Support\Facades\DB;
 
 use App\Models\MemberCourseDetails;
+use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
@@ -50,11 +54,170 @@ class MemberCourseDetailsController extends Controller
         'header' => "Member Course Details"
     ];
 
-    public function reversActions($id)
+    public function reversActions(Request $request)
     {
-        MemberCourseDetails::where('id', $id)->update(['status' => '1']);
-        return redirect()->back();
+
+        $data = MemberCourseDetails::where('id', $request->id)->update([
+            'status' => '1',
+            'summary' => NULL,
+            'homework' => NULL,
+            'note' => NULL,
+            'files' => NULL
+            ]
+        );
+        // return redirect()->back();
+        if ($data) {
+            return  response()->json([
+                'msg' => "Reversed successfully",
+                'status' => 1
+            ], 200);
+        } else {
+            return response()->json([
+            'msg' => "Something is wrong try again later",
+            'status' => 0
+            ], 200);
+        }
     }
+
+    public function add_queueActions(Request $request)
+    {
+        
+        $request->validate([
+            'class_id' => 'required|numeric',
+            'text' => 'required|string',
+            
+        ]);
+        $admin = Auth::guard('admin')->user()->id;
+        $session_id = $request->class_id;
+        $text = $request->text;
+        $data = Class_queue::create([
+            "admin_id" => $admin,
+            "class_id" =>$session_id,
+            "text" =>$text
+        ]);
+        // $data = MemberCourseDetails::where('id', $request->id)->update(['status' => '1']);
+        // return redirect()->back();
+        if ($data) {
+            return response()->json([
+                'msg' => "Added successfully",
+                'status' => 1
+            ], 200);
+        } else {
+            return response()->json([
+                'msg' => "Something is wrong try again later",
+                'status' => 0
+            ], 200);
+        }
+    }
+
+    public function mark_as_attend(Request $request)
+    {
+        
+        if ($request->markAsAttend == '0') {
+            $request->validate([
+                'class_id' => 'required|numeric',
+            ]);
+            $data = MemberCourseDetails::where('id', $request->class_id)->update(['status' => '8']);
+            if ($data) {
+                return response()->json([
+                    'msg' => "Added successfully",
+                    'status' => 1
+                ], 200);
+            } else {
+                return response()->json([
+                    'msg' => "Something is wrong try again later",
+                    'status' => 0
+                ], 200);
+            }
+
+        } 
+
+        if ($request->markAsAttend == '1') {
+            $request->validate([
+                'class_id' => 'required|numeric',
+                'homework' => 'required|string',
+                'summary' => 'required|string',
+            ]);
+            $data = MemberCourseDetails::where('id', $request->class_id)->update([
+                'status' => '8',
+                'homework'=>$request->homework,
+                'summary'=>$request->summary
+
+            ]);
+
+            if ($data) {
+            return response()->json([
+                    'msg' => "Added successfully",
+                    'status' => 1
+                ], 200);
+            } else {
+                return response()->json([
+                    'msg' => "Something is wrong try again later",
+                    'status' => 0
+                ], 200);
+            }
+        }
+
+        return response()->json([
+        'msg' => "Something is wrong try again later",
+        'status' => 0
+        ], 200);
+        
+        
+    }
+    public function mark_as_absent(Request $request)
+    {
+        $request->validate([
+        'class_id' => 'required|numeric',
+        'absent_by' => 'required|numeric',
+        'note' =>'nullable|string'
+        ]);
+        $message='';
+        if ($request->sendMessage == '0') {
+            // default message
+            $message = "default message her ";
+        } 
+
+        if ($request->sendMessage == '1') {
+            // custtom message
+            $request->validate([
+                'message' => 'required|string',
+            ]);
+            $message = $request->message;
+        }
+
+        DB::beginTransaction();
+
+        $data = MemberCourseDetails::where('id', $request->class_id)->update([
+            'status' => $request->absent_by,
+            'note'  => $request->note,
+        ]);
+
+        // edit this function to check parent notification channal and send the report via it
+        Whatsapp_sender::create([
+            'is_private' => '0',
+            'group_id'  => 'groupname',
+            'number'    =>'+3442423242442',
+            'alt_group' => 'system_group_name',
+            'message' => $message
+        ]);
+
+        DB::commit();
+            return response()->json([
+                'msg' => "Added successfully",
+                'status' => 1
+            ], 200);
+       
+        DB::rollBack();
+            return response()->json([
+                'msg' => "Something is wrong try again later",
+                'status' => 0
+            ], 200);
+        
+        
+        
+    }
+
 
     /*
     public function index($user_id ,$student_id ,$course_member_id)

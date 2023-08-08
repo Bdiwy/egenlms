@@ -151,7 +151,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     });
 
-    Route::get('reverseActions/{id}', 'MemberCourseDetailsController@reversActions')->name('reversActions.dashboard');
+    Route::post('reverseActions', 'MemberCourseDetailsController@reversActions');
+    Route::post('addqueueActions', 'MemberCourseDetailsController@add_queueActions');
+    Route::post('mark-as-attend', 'MemberCourseDetailsController@mark_as_attend');
+    Route::post('mark-as-absent', 'MemberCourseDetailsController@mark_as_absent');
 
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
