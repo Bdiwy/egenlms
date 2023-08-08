@@ -15,9 +15,9 @@ return new class extends Migration
     {
         Schema::create('settings', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('logo')->nullable();
-            $table->string('company_name')->nullable();
-            $table->string('timezone')->nullable();
+            $table->string('logo')->nullable()->default('uploads/logo.png');
+            $table->string('company_name')->nullable()->default('System');
+            $table->string('timezone')->nullable()->default('Africa/Cairo');
             $table->timestamps();
         });
     }
