@@ -84,6 +84,7 @@ class TeacherController extends Controller
 
             'currency' => 'required',
             'hour_rate' => 'required',
+            'group_id' => 'required',
 
             'zoom_email' => 'required',
             'zoom_password' => 'required',
@@ -91,7 +92,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['first_name','last_name','user_name','email','timezone','password','phone','status','country','city','currency','hour_rate','zoom_email','zoom_password','zoom_meeting_link']);
+        $inputs = $request->only(['group_id','first_name','last_name','user_name','email','timezone','password','phone','status','country','city','currency','hour_rate','zoom_email','zoom_password','zoom_meeting_link']);
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=".$request->first_name."+".$request->last_name."&background=random&rounded=true&bold=true&uppercase=true";
 
@@ -228,6 +229,8 @@ class TeacherController extends Controller
             'zoom_email' => 'required',
             'zoomPassword' => 'nullable',
             'zoom_meeting_link' => 'required',
+            'group_id' => 'required',
+
         ];
 
         $validator = Validator::make($request->all(), $rules);

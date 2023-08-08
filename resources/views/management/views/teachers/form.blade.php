@@ -69,7 +69,7 @@
         </select>
     </div>
 
-    <div class="col-12">
+    <div class="col-6">
         <label class="fw-bolder mt-3">Teacher Status<b class="text-danger">*</b></label>
         <select name="status" id="status" class="form-select form-select-solid {{($errors->has('status') ? ' is-invalid' : null)}}" data-control="select2"
                 data-hide-search="true" data-placeholder="Choose status">
@@ -87,6 +87,11 @@
                 </option>
 
         </select>
+    </div>
+    <div class="col-md-6">
+        <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger">*</b></label>
+        {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Group id',
+                'class'=>'form-control'. ($errors->has('group_id') ? ' is-invalid' : null)))!!}
     </div>
 
     <div class="col-12 my-2">
