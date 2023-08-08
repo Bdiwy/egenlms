@@ -172,10 +172,19 @@ class MemberCourseDetailsController extends Controller
         'absent_by' => 'required|numeric',
         'note' =>'nullable|string'
         ]);
+        $familymember = MemberCourseDetails::select('student_id')->where('id', $request->class_id)->first();
+        $familymemberData = FamilyMembers::select('name')->where('id',$familymember->student_id)->first();
         $message='';
+        $student_name=$familymemberData->name;
         if ($request->sendMessage == '0') {
             // default message
-            $message = "default message her ";
+            if ($request->absent_by == "4") {
+                
+                $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at ".system_details()->company_name." did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :https://".strtolower(str_replace(' ', '',system_details()->company_name)).".com/privacy-policy/\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
+            } else {
+                $message = "We inform you that the class was registered as absent\n\n".system_details()->company_name." Support team";
+            }
+
         } 
 
         if ($request->sendMessage == '1') {
@@ -193,12 +202,14 @@ class MemberCourseDetailsController extends Controller
             'note'  => $request->note,
         ]);
 
+        $parentId = MemberCourseDetails::select('parent_id')->where('id', $request->class_id)->first();
+        $parentData = Student::select('phone','group_id')->where('id',$parentId->parent_id)->first();
         // edit this function to check parent notification channal and send the report via it
         Whatsapp_sender::create([
             'is_private' => '0',
-            'group_id'  => 'groupname',
-            'number'    =>'+3442423242442',
-            'alt_group' => 'system_group_name',
+            'group_id' => $parentData->group_id,
+            'number' => $parentData->phone,
+            'alt_group' => system_details()->group_id,
             'message' => $message
         ]);
 
@@ -216,6 +227,11 @@ class MemberCourseDetailsController extends Controller
         
         
         
+    }
+
+    public function edit_one_class (Request $request)
+    {
+        return $request;
     }
 
 
