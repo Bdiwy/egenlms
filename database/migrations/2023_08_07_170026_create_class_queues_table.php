@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreign('class_id')->references('id')->on('member_course_details')->onDelete('SET NULL');
 
             $table->longText('text');
-            $table->string()->default('0');
+            $table->string('status')->default('0');
             $table->timestamps();
         });
     }
