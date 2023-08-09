@@ -67,20 +67,30 @@ function full_address ($city,$country,$state=null) {
     $address= State::select('name')->where('id', $city)->first()->name .' , '.Country::select('name')->where('id',$country)->first()->name;
     return $address;
 }
-function day_name($id,$type=null) {
+function day_name($shortDayName,$type=null) {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
-    if (is_null($type)) {
-        # return full name
-        return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('l');
+    $dayCodes = [
+        "0" => 'Sat',
+        "1" => 'Sun',
+        "2" => 'Mon',
+        "3" => 'Tue',
+        "4" => 'Wed',
+        "5" => 'Thu',
+        "6" => 'Fri',
+    ];
+
+    // Check if the short day name is valid and return the day code
+    if (array_key_exists($shortDayName, $dayCodes)) {
+        return $dayCodes[$shortDayName];
+    } else {
+        return 0;
     }
-    # return short name
-    return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('D');   
+   
+    // return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('D');   
 }
 function day_code($shortDayName)
 {
-
     // Create a Carbon instance representing the current date
-    $currentDate = Carbon::now()->startOfWeek(Carbon::SUNDAY);
 
     // Map the short day names to their respective day codes
     $dayCodes = [
@@ -198,6 +208,35 @@ function status($status)
     }
 
     return $status;
+}
+
+function getStatusBadge($value)
+{
+
+    switch ($value) {
+        case $value == '1':
+            return '<span class="badge bg-primary">Pending</span>';
+        case $value == '2':
+            return '<span class="badge bg-info">Wating</span>';
+        case $value == '3':
+            return '<span class="badge bg-danger">Teacher Absent</span>';
+        case $value == '4':
+            return '<span class="badge bg-danger">Student Absent</span>';
+        case $value == '5':
+            return '<span class="badge bg-warning">Teacher Cancel</span>';
+        case $value == '6':
+            return '<span class="badge bg-warning">Student Cancel</span>';
+        case $value == '7':
+            return '<span class="badge bg-warning">Admin Cancel</span>';
+        case $value == '8':
+            return '<span class="badge bg-success">Attended</span>';
+        case $value == '9':
+            return '<span class="badge bg-dark">Reschduled</span>';
+        case $value == '10':
+            return '<span class="badge bg-info">Running</span>';
+        case $value == '11':
+            return '<span class="badge bg-warning">Makeup</span>';
+    }
 }
 
 function meating_link ($id){

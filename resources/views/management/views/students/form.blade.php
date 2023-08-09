@@ -63,8 +63,8 @@
         <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender" data-control="select2"
             data-hide-search="true" data-placeholder="Choose gender">
             <option disabled selected>Choose gender</option>
-            <option @if(isset($item) && $item->gender=='male') selected @endif value="male">Male</option>
-            <option @if(isset($item) && $item->gender=='male') selected @endif value="female">Female</option>
+            <option @if(isset($item) && $item->gender =='male') selected @endif value="male">Male</option>
+            <option @if(isset($item) && $item->gender =='female') selected @endif value="female">Female</option>
         </select>
     </div>
 
@@ -74,7 +74,8 @@
             data-hide-search="true" data-placeholder="Choose status">
 {{--            <option disabled selected>Select status</option>--}}
             @foreach($status as $stat)
-            <option @if(isset($item) &&$stat->name == $item->status)
+            <option 
+                @if(isset($item) && $stat->name == $item->status)
                 selected
                 @endif
                 value="{{$stat->name}}"> {{$stat->name}}
