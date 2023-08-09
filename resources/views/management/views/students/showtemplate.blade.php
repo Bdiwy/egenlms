@@ -88,9 +88,11 @@
                     <li class="mb-3">
                         <i class='bx bx-lock-alt'></i><span class="fw-bold"> Password:</span>
                         <span>
-                            <span class="textOfPassword"
-                            data-password="{{ App\Models\passwordsUpdate::select('password')->where('user_id',$data->id)->first()->password }}">**********</span>
-                            <span class="showPassword" id="showPassword" style="cursor: pointer">
+
+                            <span class="textOfPassword "
+                                data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()->password }}">**********</span>
+                            <span class="showPassword" style="cursor: pointer">
+
                                 {{-- <i class="fa-regular fa-eye"></i> --}}
 
                                 <i class="text-muted fa-regular fa-eye" 
@@ -359,5 +361,59 @@ end controlles --}}
 
 {{-- Models --}}
 
+@endsection
+
+
+@section('scripts')
+
+ <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+<script>
+
+$(function(){
+
+
+    var check = true;
+    $('.showPassword').on('click', function (e) {
+        alert();
+        e.preventDefault();
+        var password = $('.textOfPassword').data('password');
+        var stars = '***********';
+
+        if (check) {
+            $('.textOfPassword').html(password);
+            check = false;
+        } else {
+            $('.textOfPassword').html(stars);
+            check = true;
+        }
+    });
+
+    $('.deleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
+        });
+
+    });
+
+</script>
 @endsection
 

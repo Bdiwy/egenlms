@@ -35,7 +35,7 @@
         <li class="menu-item {{active_route('studentslist')}}">
             <a href="{{route('student.studentslist')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-users fa-lg"></i>
-                <div style="padding-left: 7px">Family members</div>
+                <div style="padding-left: 7px">Family Details</div>
             </a>
         </li>
 
@@ -78,7 +78,7 @@
         <li class="menu-item">
             <a href="{{route('student.logout')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-arrow-right-from-bracket fa-lg"></i>
-                <div data-i18n="Analytics" style="padding-left: 5px">Logout</div>
+                <div data-i18n="Logout" style="padding-left: 5px">Logout</div>
             </a>
         </li>
     </ul>
