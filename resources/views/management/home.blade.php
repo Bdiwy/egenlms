@@ -48,9 +48,6 @@ $counter=1;
 </div>
 
 
-
-
-
 <div class="col-md-4">
     <div class="card">
         <div class="card-header d-flex justify-content-between">
@@ -72,24 +69,6 @@ $counter=1;
         @include('management.components.helpers')
     </div>
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 <!-- Tools -->
@@ -173,7 +152,7 @@ $counter=1;
                         </td>
                         <td>
                             <a href="#" data-status="{{$item->id}}">
-                            {!! $item->status !!}
+                            {!! getStatusBadge($item->status) !!}
                             <p><small> Show Details </small></p>
                             </a>
                         </td>
@@ -194,7 +173,7 @@ $counter=1;
                                     </a>
                                     <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                         Attend Class</a>
-                                    <a class="dropdown-item " data-bs-toggle="modal" data-bs-target="#" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
+                                    <a class="dropdown-item cancelMarkClass" data-class_date="{{$item->student_date}}" data-class_time="{{$item->student_time}}" data-bs-toggle="modal" data-bs-target="#cancelClass" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
                                     <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                         Absent Class</a>
@@ -206,9 +185,9 @@ $counter=1;
                                         --}}
                                     <a class="dropdown-item" target="_blank" data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
-                                    <a class="dropdown-item sendTeacherLogin" data-user_id="{{$item->teacher_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                    <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->teacher_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Teacher Login</a>
-                                    <a class="dropdown-item sendParentLogin" data-user_id="{{$item->parent_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                    <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->parent_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Student Login</a>
                                 </div>
                             </div>
@@ -224,7 +203,7 @@ $counter=1;
         </div>
     </div>
     <!--/ Hoverable Table rows -->
-    @include('management.components.model_homepage__btn_Actions');
+    @include('management.components.model_homepage__btn_Actions')
 </div>
 @endsection
 @section('scripts')
@@ -234,6 +213,7 @@ $counter=1;
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script src="{{ asset('assets/js/moment.js') }}"></script>
 <script src="{{ asset('assets/js/homepage.js') }}"></script>
 
 @endsection

@@ -69,7 +69,8 @@ return [
     |
     */
 
-    'timezone' => 'Africa/Cairo',
+    // 'timezone' => 'Africa/Cairo',
+    'timezone' => 'Asia/Riyadh',
 //    'timezone' => 'UTC',
 
     /*
@@ -160,6 +161,7 @@ return [
         /*
          * Laravel Framework Service Providers...
          */
+
         Illuminate\Auth\AuthServiceProvider::class,
         Illuminate\Broadcasting\BroadcastServiceProvider::class,
         Illuminate\Bus\BusServiceProvider::class,
@@ -167,6 +169,7 @@ return [
         Illuminate\Foundation\Providers\ConsoleSupportServiceProvider::class,
         Illuminate\Cookie\CookieServiceProvider::class,
         Illuminate\Database\DatabaseServiceProvider::class,
+        
         Illuminate\Encryption\EncryptionServiceProvider::class,
         Illuminate\Filesystem\FilesystemServiceProvider::class,
         Illuminate\Foundation\Providers\FoundationServiceProvider::class,
@@ -187,9 +190,9 @@ return [
         /*
          * Package Service Providers...
          */
-
+        
         /*
-         * Application Service Providers...
+        * Application Service Providers...
          */
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,

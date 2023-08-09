@@ -86,18 +86,20 @@
                         <span>{{ $data->email }}</span>
                     </li>
                     <li class="mb-3">
-                        <i class='bx bx-lock-alt'></i><span class="fw-bold  "> Password:</span>
+                        <i class='bx bx-lock-alt'></i><span class="fw-bold"> Password:</span>
                         <span>
+
                             <span class="textOfPassword "
                                 data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()->password }}">**********</span>
                             <span class="showPassword" style="cursor: pointer">
+
                                 {{-- <i class="fa-regular fa-eye"></i> --}}
 
                                 <i class="text-muted fa-regular fa-eye" 
                                 style="margin-top:-8px;width: 18px;height:18px;"></i>
                                 
                             </span>
-                        </span>
+                        </button>
                     </li>
                     <li class="mb-3">
                         <i class='bx bx-location-plus' ></i><span class="fw-bold  "> Address:</span>
@@ -361,6 +363,7 @@ end controlles --}}
 
 @endsection
 
+
 @section('scripts')
 
  <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
@@ -413,3 +416,4 @@ $(function(){
 
 </script>
 @endsection
+
