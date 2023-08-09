@@ -1,13 +1,12 @@
 @php
-    $headers = [
-    $resource['action'] => '#',
-    ];
+$headers = [
+$resource['action'] => '#',
+];
 @endphp
 @extends('management.layouts.app')
 
 @section('styles')
-<link rel="stylesheet"
-    href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
 @endsection
 @section('content')
 
@@ -18,13 +17,12 @@
         <div class="col-12">
             <div class="card mb-4">
                 <div class="user-profile-header-banner">
-                    <img src="{{ asset('storage/assets/img/pages/profile-banner.png') }}"
-                        alt="Banner image" class="rounded-top" />
+                    <img src="{{ asset('storage/assets/img/pages/profile-banner.png') }}" alt="Banner image"
+                        class="rounded-top" />
                 </div>
                 <div class="user-profile-header d-flex flex-column flex-sm-row text-sm-start text-center mb-4">
                     <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto">
-                        <img src="{{ $data->parent->image }}" alt="user image "
-                            style="border-color:transparent"
+                        <img src="{{ $data->parent->image }}" alt="user image " style="border-color:transparent"
                             class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" />
                     </div>
                     <div class="flex-grow-1 mt-3 mt-sm-5">
@@ -49,122 +47,68 @@
         </div>
     </div>
 </div>
-<!-- /Header -->
-{{-- Start Courses --}}
-<div class="card mb-4">
-    <div class="card-body">
-        <h5>Courses</h5>
-        <div class="card-datatable mt-4 table-responsive">
-            <table class="datatables-basic table border-top">
-                <thead>
-                    <tr>
-                        <th>Student Name</th>
-                        <th>Teacher Name</th>
-                        <th>Course/Serial no</th>
-                        <th>Course Hours</th>
-                        <th>Notes</th>
-                        <th>Status</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    
-                    @foreach($data->courses as $course)
-                    <tr>
-                        <td>{{ $data->name . " " . $data->parent->first_name }}</td>
-                        <td><a target="_blank" href="{{route('management.teachers.show',$course->teacher_id)}}" title="View Teacher Profile"> {{ teacher_name($course->teacher_id) }} </a> </td>
-                        <td><a href="
-                            {{ route('management.members.member_course_details.index',[ $course->parent_id,$data->id ,$course->id]) }}
-                            " title="View Course Details">{{ course_name($course->course_id) }}<p><small>(SA431532)</small> </p></a>
-                        </td>
-                        <td>20 H</td>
-                        <td><a href="#"
-                                title="View Notes">View
-                        </td>
-                        <td><span class="badge bg-success">Active</span></td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
 
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Suspend
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Deactivate
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                    <tr>
-                        <td>{{ $data->name . " " . $data->parent->first_name }}
-                        </td>
-                        <td><a href="#" title="Teacher's profile">Sayed Khaled</td>
-                        <td><a href="#" title="Student Timetable">Quran Memorization Course<p><small>(SA431532)</small>
-                                </p>
-                        </td>
-                        <td>20 H</td>
-                        <td><a href="#"
-                                title="Show another page for all notes from teacher and admin about this student">View
-                        </td>
-                        <td><span class="badge bg-danger">Suspended</span></td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
+<div class="col-md-12">
+    <div class="card">
+        <div class="card-header">
+            <h5>Courses</h5>
 
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Suspend
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Activate
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    
-                </tbody>
-            </table>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Teacher Name</th>
+                            <th>Course/SER</th>
+                            <th>Subscription</th>
+                            <th>Courses Status</th>
+
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        <tr>
+                            <td>1</td>
+                            <td>Sayed Khaled</td>
+                            <td>1140973083</td>
+                            <td>1200</td>
+                            <td>40</td>
+    
+                            <td><span class="badge bg-label-danger">UnPaid</span></td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button"
+                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
+                                                Mark as Paid</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                Edit</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
+                                                Delete</a>
+                                        </li>
+
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
+
+
+
 @endsection

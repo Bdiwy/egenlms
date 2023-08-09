@@ -21,50 +21,35 @@ use Carbon\Carbon;
 
 <!-- Hoverable Table rows -->
 <div class="card">
-    <div class="card-header">
-        <h5 class="demo-inline-spacing">Billing Detials For:
-        </h5>
-        <div class="btn-group col-2">
-            <input type="text" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control"
-                onchange="this.form.submit()">
-        </div>
-    </div>
-
+    <h5 class="card-header">Billing Details</h5>
     <div class="table-responsive text-nowrap">
         <table class="table table-hover">
             <thead>
                 <tr>
+                    <th>serial no</th>
                     <th>Month-Year</th>
-                    <th>Created at</th>
                     <th>Due Date</th>
-                    <th>Paid Date</th>
+                    <th>Type</th>
                     <th>Amount</th>
                     <th>Status</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody class="table-border-bottom-0">
+                @foreach ($total_invoice as $item)
                 <tr>
-                    <td>July-2023</td>
-                    <td>Thursday, July 20, 2023
+                    <td> {{$item->serial}} </td>
+                    <td> {{date('d M, o ',strtotime($item->created_at))}} </td>
+                    <td>{{date('d M, o ',strtotime($item->due_date))}}</td>
+                    <td>{{$item->type_value}}</td>
+                    <td> {{$item->price ." ". $item->currency}} </td>
+                    <td>
+                        {!! $item->status == '1' ? '<span class="badge bg-success">Paid</span>' : '<span
+                            class="badge bg-danger">UnPaid</span>' !!}
                     </td>
-                    <td>Thursday, July 20, 2023
-                    </td>
-                    <td>Thursday, July 20, 2023
-                    </td>
-                    <td>0</td>
-                    <td><span class="badge bg-success">Paid</span></td>
+                    <td> {!! $item->status == '1' ? : ' <a href="#" type="button" class="btn rounded-pill btn-label-primary">Pay Now</a> ' !!} </td>
                 </tr>
-                <tr>
-                    <td>July-2023</td>
-                    <td>Thursday, July 20, 2023
-                    </td>
-                    <td>Thursday, July 20, 2023
-                    </td>
-                    <td>Thursday, July 20, 2023
-                    </td>
-                    <td>0</td>
-                    <td> <a href="#" title="Pay Now"> <span class="badge bg-danger">Unpaid</span></a></td>
-                </tr>
+                @endforeach
             </tbody>
         </table>
     </div>

@@ -7,7 +7,9 @@
     aria-expanded="false"
     >
     <i class="bx bx-bell bx-sm"></i>
-    <span class="badge bg-danger rounded-pill badge-notifications">2</span>
+    <span class="badge bg-danger rounded-pill badge-notifications">
+        @php $invovvy = App\Models\Invoice::where([['parent_id',\Auth::guard('student')->user()->id],['status','0']])->count(); @endphp 
+        {!! ($invovvy>0)?"$invovvy":'0' !!}</span>
     </a>
     <ul class="dropdown-menu dropdown-menu-end py-0">
     <li class="dropdown-menu-header border-bottom">

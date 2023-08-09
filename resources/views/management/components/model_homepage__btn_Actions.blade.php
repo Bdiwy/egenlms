@@ -188,3 +188,61 @@
   </div>
 </div>
 {{-- End Model of Edit sessions --}}
+
+
+{{-- Model of cancel class --}} 
+<div class="modal fade" id="cancelClass" tabindex="-1" aria-labelledby="cancelClassLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="#" method="POST" id="cancelClass_form">
+      @csrf
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="cancelClassLabel">Cancel class</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="class_id" class="class_id_form_add_queue">
+          <label for="">Who is wnat cancel ?</label>
+          <select class="form-control" name="cancel_by">
+            <option value="6">Student cancel</option>
+            <option value="5">Teacher cancel</option>
+          </select>
+          <div class="">
+                  <label class="fw-bolder mt-3">Note</label>
+                  <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom note" rows="3"></textarea>
+                  <small id="messageErrors" class="textqueue text-danger"></small>
+              </div>
+          <div class="mb-3 mt-3 d-flex justify-content-between">
+            <div class="input-group-text">
+                    <input class="form-check-input markClassAbsentBtnRadio__class" checked type="radio" name="makupclass" value="0" id="flexCheckDefault5">
+                    <label for="flexCheckDefault5" class="mt-1 ms-2"> Auto makeup class </label>
+                </div>
+                <div class="input-group-text">
+                    <input class="form-check-input markClassAbsentBtnRadio__class" type="radio" name="makupclass" value="1" id="flexCheckDefault6">
+                    <label for="flexCheckDefault6" class="mt-1 ms-2"> Reschedual class to anther time </label>
+                </div>
+          
+                
+          </div>
+          
+          <div class="markClassAbsent__class" style="display: none;">
+              <div class="">
+                  <label class="fw-bolder mt-3">Select new date and time </label><span class="ms-2 badge bg-primary"> (student timezone) </span>
+                  <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date" id="reschadualData"> 
+                  <input type="time" name="time" class="form-control flatbicker__reschedual" id="reschadualTime"> 
+                  <small id="messageErrors" class="textqueue text-danger"></small>
+              </div>
+              
+
+          </div>
+          
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{{-- End Model of Edit sessions --}}

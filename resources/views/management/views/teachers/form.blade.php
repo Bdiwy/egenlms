@@ -65,7 +65,7 @@
                 data-hide-search="true" data-placeholder="Choose gender">
             <option disabled selected>Choose gender</option>
             <option @if(isset($item) && $item->gender=='male') selected @endif value="male">Male</option>
-            <option @if(isset($item) && $item->gender=='male') selected @endif value="female">Female</option>
+            <option @if(isset($item) && $item->gender=='female') selected @endif value="female">Female</option>
         </select>
     </div>
 

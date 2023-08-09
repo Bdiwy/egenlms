@@ -14,16 +14,16 @@ use Illuminate\Support\Facades\Storage;
 
 class MemberCourseDetails extends Model
 {
-    use HasFactory,softDeletes;
+    use HasFactory,softDeletes,LogsActivity;
     public $table = 'member_course_details';
     protected $guarded = [];
-/*
+
     public function getActivitylogOptions(): LogOptions
     {
         CauserResolver::setCauser(Auth::guard('admin')->user());
         return LogOptions::defaults()
         ->useLogName('Classes')
-        // ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour'])
+        ->logOnly(["student_id","teacher_id","admin_date","student_date","teacher_date","admin_time","student_time","teacher_time","day","duration","status","class_status","accounting_statement","active_course_id","summary","homework","note","files","notify_at","started_at","ended_at","deleted_at","created_at","updated_at"])
         // Replace with the attributes you want to log
         // ->performedOn(true)
         // ->causedBy(Admin::class)
@@ -31,36 +31,7 @@ class MemberCourseDetails extends Model
         ->dontSubmitEmptyLogs();
     
     }
-*/
-    public function getStatusAttribute($value)
-    {
 
-        switch ($value) {
-            case $value == '1':
-                return '<span class="badge bg-primary">Pending</span>';
-            case $value == '2':
-                return '<span class="badge bg-info">Wating</span>';
-            case $value == '3':
-                return '<span class="badge bg-danger">Teacher Absent</span>';
-            case $value == '4':
-                return '<span class="badge bg-danger">Student Absent</span>';
-            case $value == '5':
-                return '<span class="badge bg-warning">Teacher Cancel</span>';
-            case $value == '6':
-                return '<span class="badge bg-warning">Student Cancel</span>';
-            case $value == '7':
-                return '<span class="badge bg-warning">Admin Cancel</span>';
-            case $value == '8':
-                return '<span class="badge bg-success">Attended</span>';
-            case $value == '9':
-                return '<span class="badge bg-dark">Reschduled</span>';
-            case $value == '10':
-                return '<span class="badge bg-info">Running</span>';
-            case $value == '11':
-                return '<span class="badge bg-warning">Makeup</span>';
-        }
-
-    }
 
 
     // public function teacher()
