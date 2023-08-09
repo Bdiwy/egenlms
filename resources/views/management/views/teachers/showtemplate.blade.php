@@ -65,7 +65,7 @@
                         <span
                             class="{{ $data->alt_phone == '' ? 'badge bg-danger' : '' }}">
                             {{ $data->alt_phone ?? 'Not Added' }}
-                        </span> </span>
+                        </span>
                     </li>
                     <li class="d-flex align-items-center mb-3">
                         <i class="bx bx-envelope"></i><span class="fw-semibold mx-2">Email:</span>

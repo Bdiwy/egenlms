@@ -1,6 +1,8 @@
 @extends('teacher.layouts.app')
 
-
+@php
+$counter = 1
+@endphp
 
 @section('styles')
 
@@ -19,23 +21,33 @@
                   <table class="table table-hover">
                     <thead>
                       <tr>
+                        <th>#</th>
                         <th>Student Name</th>
-                        <th>Country</th>
-                        <th>Gender</th>
-                        <th>Age</th>
-                        <th>Course Detials</th>
+                        <th>Teacher Name</th>
+                        <th>Course Name</th>
                         <th>History</th>
-                      </tr>
+                        <th>Schedule</th>
+                    </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
+                      @foreach ($data as $item)
+                      @forelse (getCourseDefailsOfStudent($item->id) as $course)
                       <tr>
-                        <td>Albert Cook</td>
-                        <td>UK</td>
-                        <td>Male</td>
-                        <td>10</td>
-                        <td>Arabic Language Course</td>
-                        <td><a href="#" title="View History">View</a></td>
+                        <td> {{$counter++}} </td>
+                        <td> {{ $item->name }} </td>
+                        <td> {{teacher_name($course->teacher_id)}} </td>
+                        <td> {{course_name($course->course_id)}} </td>
+                        <td><a href="{{route('teacher.history',$item->id)}}" title="View Notes" class="ms-2" target="_blank">View</a></td>
+                        <td><a href="{{route('teacher.timetable')}}" title="View Schedule" class="ms-2" target="_blank">View</a></td>
                       </tr>
+                      @empty
+                      <tr>
+        
+                      </tr>
+        
+                  @endforelse
+        
+                  @endforeach
                     </tbody>
                   </table>
                 </div>

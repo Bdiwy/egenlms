@@ -48,8 +48,9 @@
                         </tr>
                             
                         @endforeach
-                    </tbody>
-                  </table>
+                      </tbody>
+                    </table>
+                   <div class="d-flex justify-content-end mt-3"> {{$data->links()}}</div>
                 </div>
               </div>
               <!--/ Hoverable Table rows -->

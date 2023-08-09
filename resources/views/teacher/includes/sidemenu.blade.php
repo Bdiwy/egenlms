@@ -38,7 +38,7 @@
         <li class="menu-item {{ active_route('studentslist') }}">
             <a href="{{ route('teacher.studentslist') }}" class="menu-link">
                 <i class="menu-icon fa-solid fa-users fa-lg"></i>
-                <div style="padding-left: 5px">List of Students</div>
+                <div style="padding-left: 5px">Students List</div>
             </a>
         </li>
 

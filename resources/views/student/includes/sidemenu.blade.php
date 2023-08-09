@@ -35,7 +35,7 @@
         <li class="menu-item {{active_route('studentslist')}}">
             <a href="{{route('student.studentslist')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-users fa-lg"></i>
-                <div style="padding-left: 7px">Family members</div>
+                <div style="padding-left: 7px">Family Details</div>
             </a>
         </li>
 

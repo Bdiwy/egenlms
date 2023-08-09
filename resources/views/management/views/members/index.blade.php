@@ -7,8 +7,6 @@
 @extends('management.layouts.app')
 @section('title', $resource['title'])
 
-
-
 @section('content')
 <div class="">
     <div class="middle-content container-xxl p-0">
@@ -22,11 +20,10 @@
                             <th scope="col" width="5%"> # </th>
                             <th class="text-center">Student name</th>
                             <th class="text-center">Parent name</th>
-                            <th class="text-center">Age</th>
-                            <th class="text-center">Gender</th>
-                            <th class="text-center">Language</th>
-                            <th class="text-center">Active course</th>
-                            <th class="text-center">Additional course</th>
+                            <th class="text-center">Teacher Name</th>
+                            <th class="text-center">Course Name</th>
+                            <th class="text-center">Subscription</th>
+                            <th class="text-center">Student Status</th>
                             <th class="text-center">Settings (here)</th>
                         </tr>
                         <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
@@ -36,13 +33,15 @@
 
                             <tr>
                                 <td>{{ $counter++}}</td>
-                                <td class="text-center">{{$item->name}}</td>
+                                <td class="text-center"> <a href="{{ route('management.members.show',[ $item->id])}}" target="_blank"> {{$item->name}} </a></td>
                                 <td class="text-center">
-                                    <a href="{{route('management.families.show',$item->parent->id)}}"> {{$item->parent->first_name}} </a>
+                                    <a href="{{route('management.families.show',$item->parent->id)}}"> {{$item->parent->first_name ." ". $item->parent->last_name}} </a>
                                 </td>
-                                <td class="text-center">{{$item->age}} </td>
-                                <td class="text-center">{{$item->gender}}</td>
-                                <td class="text-center">{{App\Models\Language::select('name')->where('id',$item->language)->first()->name}}</td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                {{-- <td class="text-center">{{App\Models\Language::select('name')->where('id',$item->language)->first()->name}}</td> --}}
                                 {{-- <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->active_course_id)->first()->name}}</td> --}}
                                 {{-- <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->additional_course_id)->first()->name}}</td> --}}
 
@@ -59,18 +58,21 @@
 
                                             <li>
                                                 <a href="{{ route('management.members.show',[ $item->id])}}" class="dropdown-item">
+                                                    <i class="fa-regular fa-eye"></i>
                                                     Show Details
                                                 </a>
                                             </li>
 
                                             <li>
                                                 <a href="{{ route('management.members.member_courses.create',[$item->parent->id, $item->id  ] )}}" class="dropdown-item">
+                                                    <i class="fa-regular fa-plus"></i>
                                                     Add Courses
                                                 </a>
                                             </li>
 
                                             <li>
                                                 <a href="{{ route($resource['route'].'.edit',[$item->parent->id,$item->id] )}}" class="dropdown-item">
+                                                    <i class="fa-regular fa-pen-to-square"></i>
                                                     Edit
                                                 </a>
                                             </li>
@@ -78,6 +80,7 @@
                                             <li>
                                                 <a href="{{ route('management.members.suspend',[ $item->parent->id,$item->id]) }}"
                                                     class="dropdown-item">
+                                                    <i class="fa-solid fa-circle-exclamation"></i>
                                                     Suspend Student 
                                                 </a>
                                             </li>
@@ -88,6 +91,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <a href="javascript:;" class="dropdown-item deleteStud">
+                                                        <i class="fa-regular fa-trash-can"></i>
                                                         Delete
                                                     </a>
                                                 </form>
