@@ -246,9 +246,26 @@
 
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
-
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 <script>
+
+    var check = true;
+    $('.showPassword').on('click', function (e) {
+        e.preventDefault();
+        var password = $('.textOfPassword').data('password');
+        var stars = '***********';
+
+        if (check) {
+            $('.textOfPassword').html(password);
+            check = false;
+        } else {
+            $('.textOfPassword').html(stars);
+            check = true;
+        }
+    });
+
+
+
     $('.deleteStud,.deletForm').on('click', function (e) {
         e.preventDefault();
         var form = $(this).parents('form');

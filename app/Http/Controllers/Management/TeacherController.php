@@ -243,7 +243,7 @@ class TeacherController extends Controller
         $inputs = $request->except('image','status_date');
 
         if($item->status != $inputs['status']){
-            $now = Carbon::now('UTC');
+            $now = Carbon::now(system_tz());
             $inputs['status_date'] = $now;
         }
 

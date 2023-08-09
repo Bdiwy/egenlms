@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Carbon\Factory;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
@@ -21,19 +22,24 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    /*
-    $dateString = '2023-07-29'; // Replace this with your date string or variable
+    $referenceDate = Carbon::parse('2023-08-11');
+    $nearestMonday = $referenceDate->copy()->startOfWeek(Carbon::MONDAY)->addWeek();
 
-    // Create a Carbon instance from the date string
-    $carbonDate = Carbon::createFromFormat('Y-m-d', $dateString);
+    // echo "Nearest Monday after $referenceDate: $nearestMonday";
 
-    // Get the short name of the day (e.g., Mon, Tue, Wed, etc.)
-    $shortDayName = $carbonDate->format('D');
+    $dayCodes = [
+        '0' => 'Saturday',
+        '1' => 'Sunday',
+        '2' => 'Monday',
+        '3' => 'Tuesday',
+        '4' => 'Wednesday',
+        '5' => 'Thursday',
+        '6' => 'Friday',
+    ];
 
-    // Output the short day name
-    echo $shortDayName; // Output: Sat
-*/
-return view('management.test');
+    return $dayCodes['1'];
+
+
 });
 
 
@@ -156,6 +162,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('addqueueActions', 'MemberCourseDetailsController@add_queueActions');
     Route::post('mark-as-attend', 'MemberCourseDetailsController@mark_as_attend');
     Route::post('mark-as-absent', 'MemberCourseDetailsController@mark_as_absent');
+    Route::post('send-login-data', 'MemberCourseDetailsController@send_login_data');
+    Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     // sessions actions
 
 
@@ -249,4 +257,20 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('logout', 'LoginController@logout')->name('logout');
 
 
+});
+
+Route::get('/whatsapp-sender',function () {
+    return  response()->json([
+        'data' => App\Models\Whatsapp_sender::all(),
+        'status' => 1
+    ], 200);
+});
+
+Route::delete('/whatsapp-sender-delete/{id}',function (Request $request) {
+    App\Models\Whatsapp_sender::where('id', $request->id)->delete();
+
+    return  response()->json([
+        'data' =>"succfly",
+        'status' => 1
+    ], 200);
 });

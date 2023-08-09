@@ -1,6 +1,6 @@
 $(function () {
     'use strict';
-
+    var sttstt = '0';
     // add form to database ajax
     function saveWithAjax(route, form, element, input ) {
         var formData = new FormData($('#' + form)[0]);
@@ -28,7 +28,11 @@ $(function () {
                     })
                     $('.' + input).val('');
                     $('.' + element).html('');
-                
+                    $('.sbmit_btn_form_data').html(`Save changes`); 
+                    sttstt = "1";
+                    $('.modalCancel').click();
+
+
                 } else {
                     Swal.fire({
                         title: 'Error',
@@ -36,10 +40,9 @@ $(function () {
                         icon: 'error',
                         padding: '2em'
                     })
+                    $('.sbmit_btn_form_data').html(`Save changes`);
 
                 }
-                $('.sbmit_btn_form_data').html(`Save changes`);
-
 
             }, // success
             error: function (data) {
@@ -61,10 +64,18 @@ $(function () {
             }
         }); // ajax
         
-        return true;
     }
 
     $('.basicFlatpickr').flatpickr();
+    $('.basicFlatpickr_reschedual').flatpickr({
+        minDate: 'today',
+
+    });
+    $('.flatbicker__reschedual').flatpickr({
+        enableTime: true,
+        noCalendar: true,
+    });
+
     
     $('.reverseClass').on('click', function (e) {
         e.preventDefault();
@@ -203,8 +214,131 @@ $(function () {
     // End edit sessions
 
 
-    $(".sendTeacherLogin,.sendParentLogin").on('click',function name(params) {
-        
+    $(".sendTeacherLogin").on('click',function name(e) {
+        e.preventDefault();
+        var user_id__to_send = $(this).data('user_id');
+        var csrf_token = $(this).data('csrf_token');
+        Swal.fire({
+            html: `Are you sure ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes!",
+            cancelButtonText: 'Cancel',
+            customClass: {
+                confirmButton: "btn btn-primary mr-2",
+                cancelButton: "btn btn-danger ml-3"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var routey = "/management/send-login-data";
+
+                $.ajax({
+                    url: link + routey,
+                    type: 'post',
+                    data: {
+                        type:'teacher',
+                        id: user_id__to_send,
+                        _token: csrf_token,
+                    },
+                    success: function (data) {
+
+                        if (data.status == 1) {
+                            Swal.fire(
+                                'Successfully',
+                                data.msg,
+                                'success'
+                            );
+                        } else {
+                            Swal.fire(
+                                'Error',
+                                data.msg,
+                                'error'
+                            )
+                        }
+                    },
+                });
+            }
+        });
     });
     
+
+    $(".sendParentLogin").on('click', function name(e) {
+        e.preventDefault();
+        var user_id__to_send = $(this).data('user_id');
+        var csrf_token = $(this).data('csrf_token');
+        Swal.fire({
+            html: `Are you sure ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes!",
+            cancelButtonText: 'Cancel',
+            customClass: {
+                confirmButton: "btn btn-primary mr-2",
+                cancelButton: "btn btn-danger ml-3"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var routey = "/management/send-login-data";
+
+                $.ajax({
+                    url: link + routey,
+                    type: 'post',
+                    data: {
+                        type: 'parent',
+                        id: user_id__to_send,
+                        _token: csrf_token,
+                    },
+                    success: function (data) {
+
+                        if (data.status == 1) {
+                            Swal.fire(
+                                'Successfully',
+                                data.msg,
+                                'success'
+                            );
+                        } else {
+                            Swal.fire(
+                                'Error',
+                                data.msg,
+                                'error'
+                            )
+                        }
+                    },
+                });
+            }
+        });
+
+
+    });
+
+
+
+    // mark session as absent
+    $('.markClassAbsentBtnRadio__class').on('change', function () {
+        $('.markClassAbsent__class').toggle();
+    });
+    $('.cancelMarkClass').on('click', function (e) {
+        e.preventDefault();
+        var session_class_id = $(this).data('session_id');
+        var classDate = $(this).data('class_date');
+        var ClassTime = $(this).data('class_time');
+        // alert(session_class_id);
+        $('.class_id_form_add_queue').val(session_class_id);
+        $('#reschadualData').val(classDate);
+        var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
+        $('#reschadualTime').val(convertedTime);
+    });
+    $('#cancelClass_form').on('submit', function (e) {
+        e.preventDefault();
+        saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');
+        if (sttstt == '1') {   
+            var session_class_id = $('.class_id_form_add_queue').val();
+            var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
+            elementsWithStatus1.find('span:first').remove();
+            elementsWithStatus1.prepend('<span class="badge bg-danger">cancel</span>')
+        }
+    })
+    // End mark session as attended
 })
