@@ -70,13 +70,8 @@ function full_address ($city,$country,$state=null) {
 function day_name($shortDayName,$type=null) {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
     $dayCodes = [
-        "0" => 'Sat',
-        "1" => 'Sun',
-        "2" => 'Mon',
-        "3" => 'Tue',
-        "4" => 'Wed',
-        "5" => 'Thu',
-        "6" => 'Fri',
+        "0" => 'Sat', "1" => 'Sun', "2" => 'Mon',
+        "3" => 'Tue', "4" => 'Wed', "5" => 'Thu', "6" => 'Fri',
     ];
 
     // Check if the short day name is valid and return the day code
