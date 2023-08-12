@@ -28,9 +28,9 @@ class HomeController extends ApiBaseController
 
     public function homePage(Request $request){
 
-         $student = Auth::guard('teacher-api')->user();
-        if($student->member_course_datails){
-            $member_courses = $student->member_course_datails;
+         $teacher = Auth::guard('teacher-api')->user();
+        if($teacher->member_course_datails){
+            $member_courses = $teacher->member_course_datails;
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
 
         }else{
@@ -46,12 +46,12 @@ class HomeController extends ApiBaseController
     // TimeTable Page
     public function TimeTablePage(Request $request){
 
-        $student = Auth::guard('teacher-api')->user();
+        $teacher = Auth::guard('teacher-api')->user();
         $arry_of_days=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
         $arry=array('Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null);
         // return $arry_of_days;
-        if($student->member_course){
-            $member_courses = $student->member_course;
+        if($teacher->member_course){
+            $member_courses = $teacher->member_course;
             foreach($member_courses as $member_course){
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
