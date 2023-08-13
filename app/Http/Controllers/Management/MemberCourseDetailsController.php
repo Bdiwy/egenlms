@@ -311,22 +311,13 @@ class MemberCourseDetailsController extends Controller
             $memebr_course__id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id; # get course id to select all courses
             $total_course__sessions = MemberCourseDetails::select('id','admin_date','student_date','teacher_date','admin_time','student_time','teacher_time','day')->where('member_course_id', $memebr_course__id)->get();
 
-            //  end($total_course__sessions);
             $last_session = $total_course__sessions->last();
-            return $request->class_id .'  => '. $last_session->day. " =>  " .$last_session__date = day_name($last_session->day); # short day name of last session
-            // return day_code('Mon');
-            
-            $his__schedual = MemberCourse::select('schedule')->where('id', $memebr_course__id)->get();
-            $days=[];
-            // $his__schedual[0]->schedule;
-            
-            foreach (json_decode($his__schedual[0]->schedule, true) as $day){
-                array_push($days,$day['value']);
-            }
-            // return $days;
+            $last_session__date = day_name($last_session->day); # short day name of last session
+
+            $his__schedual = MemberCourse::select('schedule')->where('id', $memebr_course__id)->first();
 
             $searchValue = $last_session__date;
-            $collection = json_decode($his__schedual[0]->schedule, true);
+            $collection = json_decode($his__schedual->schedule, true);
 
             $nextValue = null;
             $found = false;
@@ -344,7 +335,8 @@ class MemberCourseDetailsController extends Controller
             if ($nextValue !== null) {
                 return "Next value after '$searchValue' is: $nextValue";
             } else {
-                return "No value found after '$searchValue'";
+                // return "No value found after '$searchValue'";
+                return end($collection)['value'];
             }
 
 
