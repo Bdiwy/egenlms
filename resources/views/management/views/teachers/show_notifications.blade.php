@@ -1,0 +1,105 @@
+@php
+    use Carbon\Carbon;
+
+    $headers = [
+    $resource['header'] => $resource['route'].'.index',
+    $resource['action'] => '#',
+    ];
+@endphp
+@extends('management.layouts.app')
+@section('styles')
+<link rel="stylesheet"
+    href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+@endsection
+@section('content')
+<div class="col-12 mb-4">
+    @include('management.components.header')
+</div>
+
+
+
+<div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+
+@include('management.views.teachers.teacher_header')
+
+</div>
+<div class="col-xl-8 col-lg-7 col-md-12 order-0 order-md-1">
+
+    @include('management.views.teachers.teacher_nav')
+
+    <div class="col-md-12 order-0 order-md-1">
+
+    </div>
+
+    <div class="card mb-4">
+        <!-- Notifications -->
+        <div class="card-header">
+            <h5 class="card-title">Profile Notifications</h5>
+            <span class="card-subtitle">Control in how the family gets their notifications</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table border-top table-striped">
+                <thead>
+                    <tr>
+                        <th class="text-nowrap">Categorization</th>
+                        <th class="text-nowrap text-center"> SYSTEM CHAT</th>
+                        <th class="text-nowrap text-center"> WHATS APP</th>
+                        <th class="text-nowrap text-center"> EMAIL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-nowrap">Class Updates</td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="defaultCheck4" checked="">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="defaultCheck5" checked="">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="defaultCheck6" checked="">
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-nowrap">Salary</td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="defaultCheck10" checked="">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="defaultCheck11">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" id="defaultCheck12">
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body">
+            <button type="submit" class="btn btn-primary me-2">Save changes</button>
+            <button type="reset" class="btn btn-label-secondary">Discard</button>
+        </div>
+        <!-- /Notifications -->
+    </div>
+
+
+</div>
+
+
+
+@endsection
+@section('script')
+<script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+@endsection

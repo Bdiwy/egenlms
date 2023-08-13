@@ -26,16 +26,28 @@
 
 @endsection
 @section('content')
-<!-- Header -->
-@include('management.components.header')
-@include('management.views.teachers.show_teacher_header')
-<!-- /Header -->
+<div class="col-12 mb-4">
+    @include('management.components.header')
+</div>
 
 
-<!-- Body -->
+
+<div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+
+@include('management.views.teachers.teacher_header')
+
+</div>
+<div class="col-xl-8 col-lg-7 col-md-12 order-0 order-md-1">
+
+    @include('management.views.teachers.teacher_nav')
+
+    <div class="col-md-12 order-0 order-md-1">
+
+    </div>
 
 
-<!-- /Body -->
+</div>
+
 
 
 @endsection
