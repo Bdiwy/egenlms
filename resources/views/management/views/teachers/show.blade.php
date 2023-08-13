@@ -1,15 +1,47 @@
-@extends('management.views.teachers.showtemplate')
+@php
+use Carbon\Carbon;
 
-@section('teacher_template_content')
+$headers = [
+$resource['header'] => $resource['route'].'.index',
+$resource['action'] => '#',
+];
+@endphp
 
-<div class="card">
+
+@extends('management.layouts.app')
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+@endsection
+
+@section('content')
+
+<div class="col-12 mb-4">
+    @include('management.components.header')
+</div>
+
+
+
+<div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+
+@include('management.views.teachers.teacher_header')
+
+</div>
+
+<div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
+
+    @include('management.views.teachers.teacher_nav')
+
+
+<div class="card mb-4">
     <div class="card-body">
-        <h5 class="mb-4">List of Students</h5>
+        <h5 class="mb-4">List of students</h5>
         <div class="table-responsive text-nowrap">
             <table class="table card-table">
                 <thead>
                     <tr>
                         <th>Student Name</th>
+                        <th>Status</th>
                         <th>Course</th>
                         <th>Language</th>
                         <th>Country</th>
@@ -20,7 +52,8 @@
                 <tbody class="table-border-bottom-0">
                     <tr>
                         <td><a href="#" title="View Parent Profile" target="_blank">Mohammad Fareed</a></td>
-                        <td><a href="#" title="View Course Details" target="_blank">Course Name</a></td>
+                        <td> <span class="badge bg-success">Active</span> </td>
+                        <td>Quran Memorization</td>
                         <td>English</td>
                         <td>UK</td>
                         <td>Male</td>
@@ -32,68 +65,49 @@
     </div>
 </div>
 
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Add missing data </h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form action="{{ route('management.students.addMissingData', $data->id) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <div class="modal-body">
-                    @if(is_null($data->age))
-                    <label class="fw-bolder mt-3">Parent age</label>
-                    {!! Form::number('age', null, ['id' => 'age', 'placeholder' => 'Age', 'class' =>
-                    'form-control']) !!}
-                    @endif
 
-                    @if(is_null($data->alt_phone))
-                    <label class="fw-bolder mt-3">Alt-Phone </label>
-                    {!! Form::number('alt_phone', null, [
-                    'id' => 'altphone',
-                    'placeholder' => 'Alternative Phone',
-                    'class' => 'form-control',
-                    ]) !!}
-                    @endif
 
-                    @if(is_null($data->gender))
-                    <label class="fw-bolder mt-3">Parent gender</label>
-                    <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
-                        data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                    </select>
-                    @endif
-
-                    @if(is_null($data->hour_rate))
-                    <label class="fw-bolder mt-3">Hour rate</label>
-                    {!! Form::number('hour_rate', null, [
-                    'id' => 'hour_rate',
-                    'placeholder' => 'Hour Rate',
-                    'class' => 'form-control',
-                    ]) !!}
-                    @endif
-
-                    @if(is_null($data->total_hour))
-                    <label class="fw-bolder mt-3">Total of hours<b class="text-danger"></b> </label><small>
-                        (per
-                        month)</small>
-                    {!! Form::number('total_hour', null, [
-                    'id' => 'total_hour',
-                    'placeholder' => 'Total Hours',
-                    'class' => 'form-control',
-                    ]) !!}
-                    @endif
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title m-0">Profile activity</h5>
+    </div>
+    <div class="card-body">
+        <ul class="timeline pb-0 mb-0">
+            <li class="timeline-item timeline-item-transparent border-primary">
+                <span class="timeline-point-wrapper"><span class="timeline-point timeline-point-primary"></span></span>
+                <div class="timeline-event">
+                    <div class="timeline-header">
+                        <h6 class="mb-0">Order was placed (Order ID: #32543)</h6>
+                        <span class="text-muted">Tuesday 11:29 AM</span>
+                    </div>
+                    <p class="mt-2">Your order has been placed successfully</p>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Save changes</button>
+            </li>
+            <li class="timeline-item timeline-item-transparent border-transparent pb-0">
+                <span class="timeline-point-wrapper"><span
+                        class="timeline-point timeline-point-secondary"></span></span>
+                <div class="timeline-event pb-0">
+                    <div class="timeline-header">
+                        <h6 class="mb-0">Delivery</h6>
+                    </div>
+                    <p class="mt-2 mb-0">Package will be delivered by tomorrow</p>
                 </div>
-            </form>
-        </div>
+            </li>
+        </ul>
     </div>
 </div>
+
+</div>
+
+
+
+
+
+@endsection
+
+@section('script')
+
+<script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+
 
 @endsection
