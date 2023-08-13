@@ -51,7 +51,7 @@ $resource['action'] => '#',
                 </thead>
                 <tbody class="table-border-bottom-0">
                     <tr>
-                        <td><a href="#" title="View Parent Profile" target="_blank">Mohammad Fareed</a></td>
+                        <td><a href="{{route('management.members.show', '9')}}" title="View Student Profile" target="_blank">Mohammad Fareed</a></td>
                         <td> <span class="badge bg-success">Active</span> </td>
                         <td>Quran Memorization</td>
                         <td>English</td>

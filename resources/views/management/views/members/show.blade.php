@@ -10,7 +10,10 @@ $resource['action'] => '#',
 @endsection
 @section('content')
 
-@include('management.components.header')
+<div class="mb-4">
+    @include('management.components.header')
+</div>
+
 <div class="content-wrapper">
     <!-- Header -->
     <div class="row">
@@ -29,17 +32,36 @@ $resource['action'] => '#',
                         <div
                             class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-4 flex-md-row flex-column gap-4">
                             <div class="user-profile-info">
-                                <h4>{{ $data->name . " " . $data->parent->first_name . " " . $data->parent->last_name }}
+                                <h4 class="mb-0">{{ $data->name . " " . $data->parent->first_name . " " . $data->parent->last_name }}
                                 </h4>
+                                <p> <small class="badge bg-success">Active</small> </p>
 
                             </div>
-                            <div class="card-head d-flex justify-content-end demo-inline-spacing">
-                                <button href="javascript:;" class="btn btn-success">Book Course</button>
-                                <button href="#" class="btn btn-warning">Edit Profile</button>
-                                <button href="javascript:;" class="btn btn-warning">Suspend Student</button>
-                                <button href="javascript:;" class="btn btn-danger">Delete Student</button>
-
+                            <div class="group">
+                            <div class="btn-group">
+                                <a href="" type="button" class="btn btn-primary">Add Trial</a>
+                                <a href="" type="button" class="btn btn-primary">Add Course</a>
+                                <a href="" type="button" class="btn btn-primary">Search Teacher</a>
+                                <a href="" type="button" class="btn btn-primary">Edit Profile</a>
                             </div>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
+                                <ul class="dropdown-menu dropdown-menu-end" style="">
+                                    <li>
+                                        <a href="#" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
+                                    </li>
+                    
+                                    <li>
+                                        <a href="#" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
+                                    </li>
+                    
+                                    <li>
+                                        <a href="#" class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
                         </div>
                     </div>
                 </div>
@@ -51,7 +73,7 @@ $resource['action'] => '#',
 <div class="col-md-12">
     <div class="card">
         <div class="card-header">
-            <h5>Courses</h5>
+            <h5>List of Courses</h5>
 
         </div>
         <div class="card-body">
@@ -59,24 +81,27 @@ $resource['action'] => '#',
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>Student Name</th>
                             <th>Teacher Name</th>
-                            <th>Course/SER</th>
+                            <th>Course Name/SER</th>
                             <th>Subscription</th>
                             <th>Courses Status</th>
-
+                            <th>Certificates</th>
+                            <th>Reports</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
                         <tr>
-                            <td>1</td>
-                            <td>Sayed Khaled</td>
-                            <td>1140973083</td>
-                            <td>1200</td>
-                            <td>40</td>
+                            <td>Mohammed Fareed</td>
+                            <td>Sayed Ali</td>
+                            <td>Couran memorization <p><small>(Serial num)</small></p> </td>
+                            <td><span class="badge bg-primary">10H</span> </td>
+                            <td><span class="badge bg-success">Active</span></td>
+                            <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
+                            <a href="" type="button" class="ms-4 badge bg-label-primary"><i class='bx bx-plus' ></i></a></td>
     
-                            <td><span class="badge bg-label-danger">UnPaid</span></td>
+                            <td><a href="#">View</a></td>
                             <td>
                                 <div class="dropdown">
                                     <button type="button"
@@ -87,7 +112,7 @@ $resource['action'] => '#',
                                     <div class="dropdown-menu dropdown-menu-end">
                                         <li>
                                             <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
-                                                Mark as Paid</a>
+                                                Mark as Completed</a>
                                         </li>
                                         <li>
                                             <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
