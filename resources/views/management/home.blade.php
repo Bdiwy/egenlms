@@ -76,46 +76,87 @@ $counter=1;
     <div class="card">
         {{-- <div class="card-header"> </div> --}}
         <div class="card-body">
-            <div class="row">
-                <div class="col-12">
-                    <h5>Filtter classes</h5>
-                </div>
-                <div class="col-6">
-                    <div class="input-group mb-4 ">
-                        <div class="input-group-text"> From </div>
-                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
-                        <div class="input-group-text"> To </div>
-                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+            <form action="{{ route('management.filters.result') }}" target="'_blank'">
+                <div class="row">
+                    <div class="col-12">
+                        <h5>Filtter classes</h5>
                     </div>
+                    <div class="col-6">
+                        <div class="input-group mb-4 ">
+                            <div class="input-group-text"> From </div>
+                            <input type="date" name="from_date"
+                                @if (request()->has('from_date') && request()->from_date!=null)
+                                        value="{{ request()->from_date }}"
+                                @endif
+                            placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                            <div class="input-group-text"> To </div>
+                            <input type="date" name="to_date"
+                                @if (request()->has('to_date') && request()->to_date!=null)
+                                        value="{{ request()->to_date }}"
+                                @endif
+                            placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                        </div>
+                    </div>
+
+
+                    <div class="group col-3">
+
+                        <select class="form-select col-3" name="teacher_id" aria-label="Default select example">
+                            <option value="">Select Teacher</option>
+
+                            @foreach ($teachers as $teacher)
+                                <option
+                                @if (request()->has('teacher_id') && request()->teacher_id==$teacher->id)
+                                    selected
+                                @endif
+                                 value="{{ $teacher->id }}">{{$teacher->first_name.' '.$teacher->last_name}}</option>
+                            @endforeach
+                          </select>
+                        {{-- <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                            Teacher
+                        </button> --}}
+
+                        {{-- <ul class="dropdown-menu" data-popper-placement="top-start" name="teacher_id">
+                            @foreach ($teachers as $teacher)
+                            <li><a class="dropdown-item" href="javascript:void(0);">{{$teacher->first_name.' '.$teacher->last_name}}</a></li>
+                            @endforeach
+
+                        </ul> --}}
+                    </div>
+                    <div class="group col-3">
+                        <select class="form-select col-3" name="student_id" aria-label="Default select example">
+                            <option value="" >Select Family</option>
+
+                            @foreach ($families as $family)
+                                <option
+                                @if (request()->has('student_id') && request()->student_id==$family->id)
+                                    selected
+                                @endif
+                                 value="{{$family->id}}">{{$family->first_name.' '.$family->last_name}}</option>
+                            @endforeach
+                          </select>
+
+
+                        {{-- <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                            Families
+                        </button>
+
+                        <ul class="dropdown-menu" data-popper-placement="top-start" name="student_id">
+                            @foreach ($families as $family)
+                            <li><a class="dropdown-item" href="javascript:void(0);">{{$family->first_name.' '.$family->last_name}}</a></li>
+                            @endforeach
+
+                        </ul> --}}
+
+
+                    </div>
+                    <div class="group col-3">
+                        <button type="submit"  class="ms-2 btn btn-primary">Search</button>
+                    </div>
+
                 </div>
-                <div class="group col-6">
-                    <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                        Teacher
-                    </button>
+            </form>
 
-                    <ul class="dropdown-menu" data-popper-placement="top-start">
-                        @foreach ($teachers as $teacher)    
-                        <li><a class="dropdown-item" href="javascript:void(0);">{{$teacher->first_name.' '.$teacher->last_name}}</a></li>
-                        @endforeach
-                        
-                    </ul>
-
-
-                                        <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                        Families
-                    </button>
-
-                    <ul class="dropdown-menu" data-popper-placement="top-start">
-                        @foreach ($teachers as $teacher)    
-                        <li><a class="dropdown-item" href="javascript:void(0);">{{$teacher->first_name.' '.$teacher->last_name}}</a></li>
-                        @endforeach
-                        
-                    </ul>
-
-                    <button type="button" class="ms-2 btn btn-primary">Search</button>
-
-                </div>
-            </div>
         </div>
     </div>
 </div>
@@ -150,20 +191,20 @@ $counter=1;
                     <tr>
                         <td>{{$counter++}}</td>
                         <td>{{date('h:i a',strtotime($item->admin_time))}}</td>
-                        <td><a href="#">{{student_name($item->student_id)}}</a>
+                        <td><a href="{{route('management.members.show', $item->student_id)}}" target="_blank">{{student_name($item->student_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->student_time))}}</small></p>
                         </td>
-                        <td><a href="#">{{teacher_name($item->teacher_id)}}</a>
+                        <td><a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->teacher_time))}}</small></p>
                         </td>
-                        <td>{{course_name($item->active_course_id)}} <a href="#">(view)</a>
+                        <td>{{course_name($item->active_course_id)}} <a href="{{route('management.CourseHistory',$item->student_id)}}" target="_blank">(view)</a>
                             <p><small>({{$item->duration}} mins)</small></p>
                         </td>
                         <td>
                             {!! hours_left($item->member_course_id,$item->type) !!}
                         </td>
                         <td>
-                            <a href="#" data-status="{{$item->id}}">
+                            <a href="{{route('management.ClassHistory',$item->id)}}" target="_blank" data-status="{{$item->id}}">
                             {!! getStatusBadge($item->status) !!}
                             <p><small> Show Details </small></p>
                             </a>
@@ -189,7 +230,7 @@ $counter=1;
                                         Cancel Class</a>
                                     <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                         Absent Class</a>
-                                        {{-- 
+                                        {{--
                                             make it in future as feature
                                             <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i
                                                 class="bx bx-edit-alt me-1"></i>

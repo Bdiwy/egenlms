@@ -11,6 +11,7 @@
                         <thead>
                             <tr>
                                 <th rowspan="1" colspan="1">Student Name</th>
+                                <th rowspan="1" colspan="1">Student Status</th>
                                 <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
                                 <th class="text-nowrap" rowspan="1" colspan="1">Course Detials</th>
                                 <th rowspan="1" colspan="1">Subscription</th>
@@ -26,7 +27,21 @@
                                             {{ $student->name }}
                                         </a>
                                     </td>
-                                
+
+                                    <td>
+
+                                        @if($student->status == 'Active')
+                                            <span class="badge bg-label-success">{{ $student->status }}</span>
+                                        @elseif($student->status == 'Suspended')
+                                            <span class="badge bg-label-dark">{{ $student->status }}</span>
+                                        @elseif($student->status != null)
+                                        <span class="badge bg-label-dark">{{ $student->status }}</span>
+                                        @else
+                                            <span class="badge bg-label-warning">Not Defined</span>
+                                        @endif
+
+                                    </td>
+
                                     <td >
                                         <a href="#" title="View Teacher Profile" target="_blank">
                                             {{teacher_name($course->teacher_id)}}
@@ -38,7 +53,7 @@
                                         </a>
                                     </td>
                                     <td><span class="badge bg-primary"> {{$course->total_hours}} H</span></td>
-                                    
+
                                     <td class="text-center">
                                         <div class="dropdown">
                                             <button type="button"
@@ -58,7 +73,7 @@
                                                     <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-solid fa-plus"></i> Add Courses
-                                                        
+
                                                     </a>
                                                 </li>
 
@@ -117,7 +132,7 @@
                                             {{ $student->name }}
                                         </a>
                                     </td>
-                                
+
                                     <td >
                                         <span class="badge bg-danger">no added</span>
                                     </td>
@@ -125,7 +140,7 @@
                                         <span class="badge bg-danger">no added</span>
                                     </td>
                                     <td> <span class="badge bg-danger">no added</span></td>
-                                    
+
                                     <td class="text-center">
                                         <div class="dropdown">
                                             <button type="button"
@@ -145,7 +160,7 @@
                                                     <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-solid fa-plus"></i> Add Courses
-                                                        
+
                                                     </a>
                                                 </li>
 
@@ -194,7 +209,7 @@
 
                         </tbody>
                     </table>
-                    
+
                 {{-- </div> --}}
             </div>
         </div>
@@ -207,9 +222,9 @@
         <div class="card-body">
             <ul class="timeline">
                 @php
-                    $style_of_dots = ['primary','success','warning','info']    
+                    $style_of_dots = ['primary','success','warning','info']
                 @endphp
-                
+
                 @foreach ($timeline as $index => $timelines)
                 <li class="timeline-item timeline-item-transparent">
                     <span class="timeline-point-wrapper"><span class="timeline-point timeline-point-{{$style_of_dots[array_rand($style_of_dots)]}}"></span></span>

@@ -460,7 +460,9 @@ class StudentController extends Controller
 
 
         passwordsUpdate::updateOrCreate(
-            ['user_id'     => $newUser->id],
+            ['user_id'     => $newUser->id,
+                'user_type'     => '1'
+            ],
             ['password'          => $inputs['password']]
         );
 
@@ -589,7 +591,7 @@ class StudentController extends Controller
 
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(
-                ['user_id'     => $id],
+                ['user_id'     => $id, 'user_type'     => '1'],
                 ['password'          => $inputs['password']]
             );
         }

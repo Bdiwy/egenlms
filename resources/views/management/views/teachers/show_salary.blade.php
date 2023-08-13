@@ -5,6 +5,7 @@
     $resource['header'] => $resource['route'].'.index',
     $resource['action'] => '#',
     ];
+    $counter = 1
 @endphp
 @extends('management.layouts.app')
 @section('styles')
@@ -13,141 +14,54 @@
 @endsection
 @section('content')
 
-@include('management.components.header')
+<div class="col-12 mb-4">
+    @include('management.components.header')
+</div>
+
+<div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+@include('management.views.teachers.teacher_header')
+</div>
 
 
-@include('management.views.teachers.show_teacher_header')
+<div class="col-xl-8 col-lg-7 col-md-12 order-0 order-md-1">
 
-<div class="card">
-    <div class="card-subhead">
-        <h5 class="mb-4" style="padding-top: 30px;">List of Salaries</h5>
+    @include('management.views.teachers.teacher_nav')
 
-    </div>
-    <div class="card-head d-flex justify-content-end">
-        <button href="javascript:;" class="btn btn-primary me-3">Generate Salary</a></button>
-    </div>
-    <div class="card-body">
-        <div class="table-responsive text-nowrap">
-            <table class="table card-table">
-                <thead>
-                    <tr>
-                        <th>Month</th>
-                        <th>Teaching/H</th>
-                        <th>Student Absent/H</th>
-                        <th>Teacher Absent/H</th>
-                        <th>Gift</th>
-                        <th>Fine</th>
-                        <th>Satus</th>
-                        <th>ACtions</th>
-                    </tr>
-                </thead>
-                <tbody class="table-border-bottom-0">
-                    <tr>
-                        <td>June</td>
-                        <td>20 H</td>
-                        <td>3 H</td>
-                        <td>0.5 H</td>
-                        <td>--</td>
-                        <td>--</td>
-                        <td>
-                            <span class="badge bg-success">Sent</span>
-                            <!-- <span class="badge bg-danger">Pending</span> -->
-                        </td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>June</td>
-                        <td>20 H</td>
-                        <td>3 H</td>
-                        <td>0.5 H</td>
-                        <td>--</td>
-                        <td>--</td>
-                        <td>
-                            <!-- <span class="badge bg-success">Done</span> -->
-                            <span class="badge bg-danger">Pending</span>
-                        </td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>June</td>
-                        <td>20 H</td>
-                        <td>3 H</td>
-                        <td>0.5 H</td>
-                        <td>--</td>
-                        <td>--</td>
-                        <td>
-                            <!-- <span class="badge bg-success">Done</span> -->
-                            <span class="badge bg-danger">Pending</span>
-                        </td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+    <div class="col-md-12 order-0 order-md-1">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="mb-4">Salary</h5>
+                <div class="table-responsive text-nowrap">
+                    <table class="table card-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Fixed</th>
+                                <th>Gift</th>
+                                <th>Fine</th>
+                                <th>Total</th>
+                                <th>status  </th>
+                                <th>History</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-border-bottom-0">
+                            <tr>
+                                <td>{{date('M, d o ',strtotime('08,13 2023'))}}</td>
+                                <td>1500</td>
+                                <td>0</td>
+                                <td>300</td>
+                                <td>1200</td>
+                                <td><span class="badge bg-success">Sent</span></td>
+                                <td> <a href="">View</a> </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
+
+
 </div>
 
 @endsection

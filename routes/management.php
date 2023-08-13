@@ -46,6 +46,7 @@ Route::get('test',function (){
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['admin:admin', 'locale'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
+    Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
     Route::get('statistics', 'HomeController@statistics')->name('statistics');
     Route::get('reports', 'HomeController@reports')->name('reports');
@@ -140,7 +141,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-        
+
         Route::get('members/{id}/member_course_details/show/{member_course_details_id}', 'MemberCourseDetailsController@show')->name('members.member_course_details.show');
         Route::get('members/{id}/member_course_details/{member_course_id}', 'MemberCourseDetailsController@index')->name('members.member_course_details.index');
         Route::get('members/{id}/member_course_details/create', 'MemberCourseDetailsController@create')->name('members.member_course_details.create');
@@ -148,7 +149,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/{member_course_id}/member_course_details/edit/{member_course_details_id}', 'MemberCourseDetailsController@edit')->name('members.member_course_details.edit');
         Route::PATCH('members/{id}/member_courses/{member_course_id}/member_course_details/update/{member_course_details_id}', 'MemberCourseDetailsController@update')->name('members.member_course_details.update');
         Route::DELETE('members/{id}/member_course_details/delete/{member_course_details_id}', 'MemberCourseDetailsController@destroy')->name('members.member_course_details.destroy');
-        
+
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
@@ -170,13 +171,15 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
 
+    Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
+    Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
 
     // management/get-member-courses-by-parent
     # All Family Member Courses by Parent Route
     Route::post('get-member-courses-by-parent', 'MemberCourseController@FamilyMemberCoursesByParent');
     // calculate-member-courses-total-price
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
-    
+
     # Invoices Route
     Route::resource('invoices','InvoiceController');
     Route::get('invoices-resend/{id}','InvoiceController@resend')->name('invoices.resend');
@@ -245,7 +248,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
     Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
-    Route::get('teacher/teacher-settings/{id}','TeacherController@show_settings')->name('teachers.settings');
+    Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
     Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
 
