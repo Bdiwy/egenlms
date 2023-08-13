@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use notify;
 use DateTime;
+use Spatie\Activitylog\Models\Activity;
 use Validator;
 use Carbon\Carbon;
 use App\Models\Trial;
@@ -1213,5 +1214,22 @@ class MemberCourseDetailsController extends Controller
         // }
         session()->flash('success', "Deleted successfully");
         return back();
+    }
+
+
+    public function member_class_details($id){
+        
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note', 'status')->where('id', $id)->first();
+        $logs = Activity::Where([['log_name', 'Classes'], ['subject_id', $id]])->get();
+
+        return view('management.views.member_course_details.show_class_details', compact('data'));
+    }
+
+    public function member_course_details($id){
+        
+    $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->orderBy('id','desc')->paginate(15);
+
+    return view('management.views.member_course_details.show_course_details', compact('data'));
+
     }
 }
