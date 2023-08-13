@@ -100,6 +100,18 @@ $counter=1;
                         
                     </ul>
 
+
+                                        <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        Families
+                    </button>
+
+                    <ul class="dropdown-menu" data-popper-placement="top-start">
+                        @foreach ($teachers as $teacher)    
+                        <li><a class="dropdown-item" href="javascript:void(0);">{{$teacher->first_name.' '.$teacher->last_name}}</a></li>
+                        @endforeach
+                        
+                    </ul>
+
                     <button type="button" class="ms-2 btn btn-primary">Search</button>
 
                 </div>

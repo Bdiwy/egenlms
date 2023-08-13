@@ -7,11 +7,11 @@
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2">
-                                <i class="fa-solid fa-school fa-xl text-primary"></i>
+                                <i class="fa-solid fa-circle-question fa-xl text-primary"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
-                                    <span>Total queues</span>
+                                    <span>Total Queue</span>
                                     <h5 class="mb-0">{{ $stat['totalClasses'] }}</h5>
                                 </div>
                             </div>
