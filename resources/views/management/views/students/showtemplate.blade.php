@@ -67,7 +67,7 @@
                 <ul class="list-unstyled">
                     <li class="mb-3">
                         <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
-                        <span> 
+                        <span>
                             <a target="_blank" class="btn btn-small bg-label-primary"
                                 href="https://api.whatsapp.com/send?phone={{ $data->phone }}">{{ $data->phone }}</a>
                             @if(!is_null($data->alt_phone))
@@ -95,9 +95,9 @@
 
                                 {{-- <i class="fa-regular fa-eye"></i> --}}
 
-                                <i class="text-muted fa-regular fa-eye" 
+                                <i class="text-muted fa-regular fa-eye"
                                 style="margin-top:-8px;width: 18px;height:18px;"></i>
-                                
+
                             </span>
                         </button>
                     </li>
@@ -208,7 +208,7 @@
         <li class="nav-item">
             <a class="nav-link {{active_route('show-billing')}}" href="{{route('management.families.show_billing',$data->id)}}"><i class="bx bx-lock-alt me-1"></i>
                 Billing & Plans
-                @php $invovvy = App\Models\Invoice::where([['parent_id',$data->id],['status','0']])->count(); @endphp 
+                @php $invovvy = App\Models\Invoice::where([['parent_id',$data->id],['status','0']])->count(); @endphp
                 {!! ($invovvy>0)?"<span class='badge bg-danger ms-1'>$invovvy</span>":'' !!}
             </a>
         </li>
@@ -218,7 +218,7 @@
         <li class="nav-item">
             <a class="nav-link {{active_route('show-notifications')}}" href="{{route('management.families.show_notifications',$data->id)}}"><i class="bx bx-bell me-1"></i>Notifications</a>
         </li>
-        <li class="nav-item d-flex">
+        {{-- <li class="nav-item d-flex">
             <a class="nav-link {{active_route('show-settings')}}" href="{{route('management.families.show_settings',$data->id)}}"><i class="bx bx-link-alt me-1"></i>Settings</a>
 
             <div class="btn-group">
@@ -249,11 +249,11 @@
                     </li>
                 </ul>
             </div>
-        </li>
+        </li> --}}
     </ul>
     <!--/ User Pills -->
 
-    {{-- Start controlles 
+    {{-- Start controlles
         <div class="card">
             <div class="text-end page-meta">
                 <a  type="button" class=" btn btn-dark" style="color: white;"
@@ -276,7 +276,7 @@ end controlles --}}
 
 <!-- /Activity Timeline -->
 
-</div>      
+</div>
 <!--/ User Content -->
 
 
