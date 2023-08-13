@@ -255,6 +255,12 @@ class TeacherController extends Controller
             }
             $inputs['image'] =$this->uploadFile($request->image, 'users');
         }
+        if ($request->has('password') && !empty($request->password)) {
+            passwordsUpdate::updateOrCreate(
+                ['user_id'     => $id, 'user_type'     => '2'],
+                ['password'          => $inputs['password']]
+            );
+        }
         $item->update($inputs);
 
         session()->flash('success', __('dashboard.updated'));
