@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\API\student\HomeController;
+use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\TeacherController;
-use App\Http\Controllers\API\student\StudentAuthController;
+use App\Http\Controllers\API\Student\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,12 +21,12 @@ use App\Http\Controllers\API\student\StudentAuthController;
 //     return $request->user();
 // });
 
-Route::controller(StudentAuthController::class)->group(function () {
+Route::controller(AuthController::class)->group(function () {
     Route::post('student-login', 'login');
     Route::post('student-register', 'register');
     Route::post('student-logout', 'logout');
     Route::post('student-refresh', 'refresh');
-    Route::get('me', [StudentAuthController::class,'me']);
+    Route::get('me', [AuthController::class,'me']);
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
         Route::get('student-home-page', 'homePage');
         // TimeTablePage
