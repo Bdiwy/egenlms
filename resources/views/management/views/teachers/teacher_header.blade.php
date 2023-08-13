@@ -1,0 +1,135 @@
+
+
+<!-- User Sidebar -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="user-avatar-section">
+                <div class="d-flex align-items-center flex-column">
+                    <img class="img-fluid rounded my-4" src="{{ $data->image }}" height="110" width="110"
+                        alt="User avatar" />
+                    <div class="user-info text-center">
+                        <h4 class="mb-2"> <span
+                                class="text-muted fw-light">T.</span>{{ $data->first_name . " " . $data->last_name }}
+                        </h4>
+                        <h5>
+                            @if($data->status == 'Active')
+                            <span class="badge bg-label-success">{{ $data->status }}</span>
+                            @elseif($data->status == 'Suspended')
+                            <span class="badge bg-label-danger">{{ $data->status }}</span>
+
+                            @elseif($data->status == 'On Vacation')
+                            <span class="badge bg-label-info">{{ $data->status }}</span>
+
+                            @else
+                            <span class="badge bg-label-danger">{{ $data->status }}</span>
+                            @endif
+                        </h5>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-around flex-wrap my-4 py-3">
+                <div class="d-flex align-items-start me-4 mt-3 gap-3">
+                    <span class="badge bg-label-primary p-3 rounded"><i class="fa-regular fa-clock fa-2xl"></i></span>
+                    <div>
+                        <span>Teaching Hours</span>
+                        <h5 class="mb-0">40.5/H</h5>
+                    </div>
+
+                </div>
+                <div class="d-flex align-items-start mt-3 gap-3">
+                    <span class="badge bg-label-primary p-3 rounded"><i class="fa-solid fa-users fa-2xl"></i></span>
+                    <div>
+                        <span>Students list</span>
+                        <h5 class="mb-0">20</h5>
+                    </div>
+                </div>
+            </div>
+            <h5 class="pb-2 border-bottom mb-4">Details</h5>
+            <div class="info-container">
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
+                        <span>
+                            <a target="_blank" class="btn btn-small bg-label-primary"
+                                href="https://web.whatsapp.com/send/?phone=+{{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
+                            @if(!is_null($data->alt_phone))
+                            <a target="_blank"
+                                href="https://web.whatsapp.com/send/?phone=+{{ $data->alt_phone }}&type=phone_number&app_absent=0">
+                                / {{ $data->alt_phone }}
+                            </a>
+                            @endif
+                        </span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bx bx-user"></i> <span class="fw-bold  "> User Name:</span>
+                        <span>{{ $data->user_name }}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
+                        <span>{{ $data->email }}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class='bx bx-lock-alt'></i><span class="fw-bold"> Password:</span>
+                        <span>
+
+                            <span class="textOfPassword "
+                                data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()->password }}">**********</span>
+                            <span class="showPassword" style="cursor: pointer">
+
+                                {{-- <i class="fa-regular fa-eye"></i> --}}
+
+                                <i class="text-muted fa-regular fa-eye"
+                                    style="margin-top:-8px;width: 18px;height:18px;"></i>
+
+                            </span>
+                            </button>
+                    </li>
+                    <li class="mb-3">
+                        <i class='bx bx-location-plus'></i><span class="fw-bold  "> Address:</span>
+                        <span>
+                            {{full_address($data->city,$data->country)}}
+                        </span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bx bx-star"></i><span class="fw-bold  "> Age</span>
+                        <span>{!! $data->age??'<span class="badge bg-danger">Not added</span>' !!}</span>
+                    </li>
+
+                    <li class="mb-3">
+                        <i class="bx bx-star"></i><span class="fw-bold  "> Gender:</span>
+                        <span>{!! $data->gender??'<span class="badge bg-danger">Not added</span>' !!}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bx bx-flag"></i><span class="fw-bold  "> Timezone:</span>
+                        <span>{{ $data->timezone }}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(UTC)</small> :</span>
+                        <span>{{ $data->timezone_diff }}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
+                        <span>{!! (is_null($data->hour_rate)?'
+                            <span class="badge bg-danger">Not added</span>
+                            ':$data->hour_rate.' '.$data->currency) !!}</span>
+                    </li>
+                </ul>
+                <div class="d-flex justify-content-start pt-3">
+                    @if(
+                    is_null($data->hour_rate) or
+                    is_null($data->age) or
+                    is_null($data->alt_phone) or
+                    is_null($data->gender) or
+                    is_null($data->total_hour) or
+                    is_null($data->payment_method)
+                    )
+                    <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
+                        data-bs-target="#exampleModal">Complete profile</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
