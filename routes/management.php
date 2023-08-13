@@ -171,6 +171,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
 
+    Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
+    Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
 
     // management/get-member-courses-by-parent
     # All Family Member Courses by Parent Route
