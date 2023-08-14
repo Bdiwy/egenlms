@@ -99,7 +99,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
     Route::get('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::put('families/updateData/{id}', 'StudentController@add_missing_data')->name('students.addMissingData');
-
+    Route::put('families/createTask/{id}', 'StudentController@add_task_data')->name('students.addTaskData');
+    Route::put('families/createNote/{id}', 'StudentController@add_note_data')->name('students.addNoteData');
 
 
     # send ajax to get city and timezone when select country (family Form)

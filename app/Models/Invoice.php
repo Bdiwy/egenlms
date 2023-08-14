@@ -25,7 +25,7 @@ class Invoice extends Model
         }elseif($this->status==1){
             return 'Paid';
         }
-        
+
     }
 
     protected $casts = [
@@ -40,7 +40,7 @@ class Invoice extends Model
         }elseif($this->type==2){
             return 'Manual Invoice';
         }
-        
+
     }
 
     public function teacher()
