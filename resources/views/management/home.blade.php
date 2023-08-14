@@ -81,22 +81,18 @@ $counter=1;
                     <div class="col-12">
                         <h5>Filtter classes</h5>
                     </div>
-                    <div class="col-6">
-                        <div class="input-group mb-4 ">
-                            <div class="input-group-text"> From </div>
-                            <input type="date" name="from_date"
-                                @if (request()->has('from_date') && request()->from_date!=null)
-                                        value="{{ request()->from_date }}"
-                                @endif
-                            placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
-                            <div class="input-group-text"> To </div>
-                            <input type="date" name="to_date"
-                                @if (request()->has('to_date') && request()->to_date!=null)
-                                        value="{{ request()->to_date }}"
-                                @endif
-                            placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                    <div class="col-3">
+
+                        <div class="dateRangePicker">
+                            <div class="input-group input-daterange" id="bs-datepicker-daterange">
+                                <span class="input-group-text">Range</span>
+                                <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                            </div>
                         </div>
+
+
                     </div>
+
 
 
                     <div class="group col-3">
@@ -269,4 +265,13 @@ $counter=1;
 <script src="{{ asset('assets/js/moment.js') }}"></script>
 <script src="{{ asset('assets/js/homepage.js') }}"></script>
 
+
+<script>
+$(function() {
+
+    $('.basicFlatpickr').flatpickr({
+        mode: 'range',
+    })
+})
+</script>
 @endsection
