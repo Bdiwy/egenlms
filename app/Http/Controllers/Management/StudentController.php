@@ -511,7 +511,7 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $staff_members = Admin::select('id', 'name')->get();
         $tasks = $UserData->tasks;
-        $notes = $UserData->tasks;
+        $notes = $UserData->notes;
         $resource['action'] = 'Show';
 
 
@@ -644,13 +644,6 @@ class StudentController extends Controller
             'created_by'=> Auth::guard('admin')->user()->id,
             'created_for'=> $request->staff_member_id,
             ]);
-        // $task = new Task();
-        // $task->title = $request->title;
-        // $task->description = $request->description;
-        // $task->student_id = $id;
-        // $task->created_by = Auth::guard('admin')->user()->id;
-        // $task->created_for = $request->staff_member_id;
-        // $task->save();
 
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
@@ -660,23 +653,21 @@ class StudentController extends Controller
 
     public function add_note_data(Request $request, $id)
     {
-        $request->validate([
-            "age"   => 'nullable|numeric',
-            "alt_phone" => 'nullable|numeric',
-            "gender"    => 'nullable|string',
-            "hour_rate" => 'nullable|numeric',
-            "total_hour"    => 'nullable|numeric',
-            "payment_method"    => 'nullable|numeric',
-        ]);
+        // $request->validate([
+        //     "title"   => 'required|string',
+        //     "description" => 'required|string',
+        //     "staff_member_id"    => 'required|exist:admins,id',
+        // ]);
 
-        $item = Student::find($id);
-        $inputs = $request->all();
-
-
-        $item->update($inputs);
+        $student = Student::find($id);
+        $student->notes()->create([
+            'to_whom'=>$request->to_whom,
+            'description'=>$request->description,
+            'created_by'=> Auth::guard('admin')->user()->id,
+            ]);
 
         session()->flash('success', "Updated successfully");
-        return redirect()->route($this->resource['route'] . '.show', $id);
+        return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
     }
 
     public function restore($id)

@@ -98,21 +98,29 @@
             <table class="datatables-basic table border-top">
                 <thead>
                     <tr>
-                        <th></th>
                         <th>Date</th>
                         <th>Description</th>
                         <th>From</th>
                         <th>To</th>
+                        <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
+                    @foreach ($notes as $note)
                     <tr>
-                        <td></td>
-                        <td>12/07/2023</td>
-                        <td>some description</td>
-                        <td>T.Fareed</td>
-                        <td>Teacher only</td>
+                        <td>{{date('Y-m-d',strtotime($note->created_at))}}</td>
+                        <td>{{ $note->description }}</td>
+                        <td>{{ $note->by_admin->name }}</td>
+                        <td>{{ $note->to_whom_value }}</td>
+                        <td>
+                            @if($note->status == 1)
+                                <span class="badge bg-label-success">Active</span>
+                            @elseif($note->status == 0)
+                                <span class="badge bg-label-dark">Pending</span>
+                            @endif
+                            <!-- <span class="badge bg-danger">Pending</span> -->
+                        </td>
                         <td>
                             <div class="btn-group">
                                 <button type="button"
@@ -136,64 +144,8 @@
                             </div>
                         </td>
                     </tr>
-                    <tr>
-                        <td></td>
-                        <td>12/07/2023</td>
-                        <td>some description</td>
-                        <td>T.Fareed</td>
-                        <td>Management only</td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
+                    @endforeach
 
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td></td>
-                        <td>12/07/2023</td>
-                        <td>some description</td>
-                        <td>T.Fareed</td>
-                        <td>Teacher & Management</td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
                 </tbody>
             </table>
         </div>
@@ -222,7 +174,7 @@
 
 
 
-                        <label class="fw-bolder mt-3">Staff Members<b class="text-danger"></b> </label>
+                        <label class="fw-bolder mt-3">Assigned To<b class="text-danger"></b> </label>
                         <select name="staff_member_id" required class="form-select form-select-solid" data-control="select2">
                             <option value="" selected>Select Staff Member</option>
                             @foreach($staff_members as $staff_member)
@@ -282,12 +234,12 @@
                 <div class="modal-body">
 
 
-                    <label class="fw-bolder mt-3">Staff Members<b class="text-danger"></b> </label>
-                    <select name="staff_member_id" required class="form-select form-select-solid" data-control="select2">
-                        <option value="" selected>Select Staff Member</option>
-                        @foreach($staff_members as $staff_member)
-                            <option value="{{ $staff_member->id }}">{{ $staff_member->name }}</option>
-                        @endforeach
+                    <label class="fw-bolder mt-3">TO Whom<b class="text-danger"></b> </label>
+                    <select name="to_whom" required class="form-select form-select-solid" data-control="select2">
+                        <option value="" selected>Select To Whom</option>
+                        <option value="1">Teacher only</option>
+                        <option value="2">Management only</option>
+                        <option value="3">Teacher & Management</option>
                     </select>
 
 

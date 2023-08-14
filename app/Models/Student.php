@@ -111,6 +111,12 @@ class Student extends Authenticatable implements JWTSubject
     }
 
 
+    public function notes()
+    {
+        return $this->morphMany(Note::class,'user');
+    }
+
+
 
     public function getJWTIdentifier()
     {

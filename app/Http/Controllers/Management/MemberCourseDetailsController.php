@@ -36,7 +36,7 @@ class MemberCourseDetailsController extends Controller
 
     }
 
-    
+
 }
 */
 
@@ -307,7 +307,7 @@ class MemberCourseDetailsController extends Controller
             "time"          => "required|date_format:H:i",
         ]);
         if ($request->makupclass == '0') {
-            // auto make-up will applay 
+            // auto make-up will applay
             $memebr_course__id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id; # get course id to select all courses
             $total_course__sessions = MemberCourseDetails::select('id','admin_date','student_date','teacher_date','admin_time','student_time','teacher_time','day')->where('member_course_id', $memebr_course__id)->get();
 
@@ -353,7 +353,7 @@ class MemberCourseDetailsController extends Controller
         }
 
         if ($request->makupclass == '1') {
-            // no make-up it is reschdual 
+            // no make-up it is reschdual
             $classDetails = MemberCourseDetails::select('duration', 'parent_id', 'teacher_id')->where('id', $request->class_id)->first();
             $parentData = Student::select('id', 'timezone', 'phone', 'group_id')->where('id', $classDetails->parent_id)->first();
             $sendToGroupParent = $parentData->group_id;
@@ -476,11 +476,11 @@ class MemberCourseDetailsController extends Controller
         $total_used_hours_of_parent_member_courses = 0;
         foreach($parent_member_courses as $parent_member_course)
         {
-            
+
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
         }
         $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
-        
+
         return view('management.views.'.$this->resource['view'].'.create',compact('resource','parent_id','hours_average','parent','languages','courses','teachers','item',
     'available_hours_count'));
 
@@ -490,8 +490,8 @@ class MemberCourseDetailsController extends Controller
 
     public function store(Request $request, $id ,$student_id)
     {
-        
-        
+
+
         $student = FamilyMembers::find($student_id);
         $request->validate([
             'start_date' => 'required',
@@ -517,7 +517,7 @@ class MemberCourseDetailsController extends Controller
             $arry_of_dates[$index]['date'] =$date[0];
             $arry_of_dates[$index]['name'] =$date[1];
 
-        }       
+        }
         foreach($arry_of_dates as $index1=>$arry_of_date){
             foreach($request->schedule as $index2 => $sched){
                     if(isset($sched['value']))
@@ -545,9 +545,9 @@ class MemberCourseDetailsController extends Controller
                                     $final_schedual[$index1]['duration']=$sched['duration'];
                                     $total_member_course_duration +=$sched['duration'];
                                 }else{
-                                    
+
                                 }
-                                
+
                             }else{
                                     $final_schedual[$index1]['date']=$arry_of_date['date'];
                                     $final_schedual[$index1]['name']=$arry_of_date['name'];
@@ -561,7 +561,7 @@ class MemberCourseDetailsController extends Controller
                         }
 
                     }else{
-                    }  
+                    }
             }
         }
         if(count($final_schedual)<=0)
@@ -576,13 +576,13 @@ class MemberCourseDetailsController extends Controller
         $total_used_hours_of_parent_member_courses = 0;
         foreach($parent_member_courses as $parent_member_course)
         {
-            
+
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
         }
         $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
         if(($total_member_course_hours >= $total_unused_hours_of_parent_member_courses))
         {
-            // validation false 
+            // validation false
             session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
             return back()->withInput();
         }
@@ -606,7 +606,7 @@ class MemberCourseDetailsController extends Controller
             // ->select('date','time', 'duration')
             ->get();
             foreach ($teacherMemberCourses as $teacherMemberCourse) {
-                
+
                 foreach ($teacherMemberCourse->member_course_details as $tecMemberCourses) {
                     // return $tecMemberCourses;
                     // $teacherMemberCoursesStart = $tecMemberCourses['date'];
@@ -615,10 +615,10 @@ class MemberCourseDetailsController extends Controller
                       $teacherMemberCoursesStart = Carbon::createFromFormat('Y-m-d H:i', $teacherMemberCoursesStart, 'UTC');
                     // $teacherMemberCoursesEnd = Carbon::parse($tecMemberCourses['start_date'])->addMinutes($tecMemberCourses['duration']);
                       $teacherMemberCoursesEnd = Carbon::parse($teacherMemberCoursesStart)->addMinutes($tecMemberCourses['duration']);
-        
+
                     $teacherMemberCourseDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $teacherMemberCoursesStart, 'UTC');
                      $teacherMemberCourseDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $teacherMemberCoursesEnd, 'UTC');
-                     
+
                     if (
                         (($teacherMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeStart->gte($MemberCourseStart)))
                         ||
@@ -632,7 +632,7 @@ class MemberCourseDetailsController extends Controller
                         $check['$teacherMemberCourseDateTimeEnd'] = $teacherMemberCourseDateTimeEnd;
                         $check['1st'] = (($teacherMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeStart->gte($MemberCourseStart)));
                         $check['2nd'] = (($teacherMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($teacherMemberCourseDateTimeEnd->lte($MemberCourseStart)));
-        
+
                         //                dd($check);
                         session()->flash('danger', 'Teacher has another session in this time');
                         return back()->withInput();
@@ -640,7 +640,7 @@ class MemberCourseDetailsController extends Controller
                     }
                 }
             }
-        
+
 
         $memberMemberCourses = MemberCourse::where('family_member_id', $student_id)
             ->where('status', 1)
@@ -653,7 +653,7 @@ class MemberCourseDetailsController extends Controller
                     $studentMemberCoursesStart = $this->convertTimeToUTCzone($studentMemberCoursesStart, 'UTC');
                       $studentMemberCoursesStart = Carbon::createFromFormat('Y-m-d H:i', $studentMemberCoursesStart, 'UTC');
                     $studentMemberCoursesEnd = Carbon::parse($studentMemberCoursesStart)->addMinutes($memMemberCourse['duration']);
-        
+
                     $StudentMemberCourseDateTimeStart = Carbon::createFromFormat('Y-m-d H:i:s', $studentMemberCoursesStart, 'UTC');
                     $StudentMemberCourseDateTimeEnd = Carbon::createFromFormat('Y-m-d H:i:s', $studentMemberCoursesEnd, 'UTC');
                     if (
@@ -669,7 +669,7 @@ class MemberCourseDetailsController extends Controller
                         $check['$StudentMemberCourseDateTimeEnd'] = $StudentMemberCourseDateTimeEnd;
                         $check['1st'] = (($StudentMemberCourseDateTimeStart->gte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeStart->gte($MemberCourseStart)));
                         $check['2nd'] = (($StudentMemberCourseDateTimeEnd->lte($MemberCourseEnd)) && ($StudentMemberCourseDateTimeEnd->lte($MemberCourseStart)));
-        
+
                         //                dd($check);
                         session()->flash('danger', 'family member has another session in this time');
                         return back()->withInput();
@@ -677,7 +677,7 @@ class MemberCourseDetailsController extends Controller
                     }
                 }
             }
-        
+
         }
 
         $inputs['total_hours'] = $total_member_course_hours;
@@ -690,7 +690,7 @@ class MemberCourseDetailsController extends Controller
         $inputs['status'] = 1;
         $member_course = MemberCourse::create($inputs);
 
-        
+
         if($request->createInvoice==1){
             // add invoice
             $this->createInvoice($parent->id ,$total_member_course_price, $student_id , $request['course_id'] , $member_course->id);
@@ -708,7 +708,7 @@ class MemberCourseDetailsController extends Controller
                 'type'=>'1']
             );
         }
-        
+
         session()->flash('success', __('dashboard.created'));
         return redirect()->route('management.members.show', $id);
     }
@@ -825,7 +825,7 @@ class MemberCourseDetailsController extends Controller
 
         // return $total_old_member_course_duration;
         $total_member_course_hours = (($total_member_course_duration + $total_old_member_course_duration) / 60);
-        // validation for total_member_course_hours 
+        // validation for total_member_course_hours
         $parent_member_courses = $parent->member_course()->where('status', 1)->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
@@ -837,7 +837,7 @@ class MemberCourseDetailsController extends Controller
         // return $total_used_hours_of_parent_member_courses;
         $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses;
         if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses)) {
-            // validation false 
+            // validation false
             // return 'here';
             session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
             return back()->withInput();
@@ -845,7 +845,7 @@ class MemberCourseDetailsController extends Controller
 
         // if(($total_member_course_hours + $total_unused_hours_of_parent_member_courses) > $parent_total_hours)
         // {
-        //     // validation false 
+        //     // validation false
         //     // return 'here';
         //     session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
         //     return back()->withInput();
@@ -1046,7 +1046,7 @@ class MemberCourseDetailsController extends Controller
         }
         // return $total_old_member_course_duration;
         $total_member_course_hours = (($total_member_course_duration + $total_old_member_course_duration) / 60);
-        // validation for total_member_course_hours 
+        // validation for total_member_course_hours
         $parent_member_courses = $parent->member_course()->where('status', 1)->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
@@ -1056,7 +1056,7 @@ class MemberCourseDetailsController extends Controller
         // return $total_used_hours_of_parent_member_courses;
         $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses;
         if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses)) {
-            // validation false 
+            // validation false
             // return 'here';
             session()->flash('danger', 'number of hourses of this course is greater than hourses allocated to parent');
             return back()->withInput();
@@ -1210,15 +1210,16 @@ class MemberCourseDetailsController extends Controller
 
 
     public function member_class_details($id){
-        
+
         $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note', 'status')->where('id', $id)->first();
+        // return $data->activity_log ;
         $logs = Activity::Where([['log_name', 'Classes'], ['subject_id', $id]])->get();
 
         return view('management.views.member_course_details.show_class_details', compact('data'));
     }
 
     public function member_course_details($id){
-        
+
     $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->orderBy('id','desc')->paginate(15);
 
     return view('management.views.member_course_details.show_course_details', compact('data'));

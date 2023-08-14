@@ -9,10 +9,10 @@ class Task extends Model
 {
     use HasFactory;
     public $table = 'tasks';
-    public $protected = ['id'];
+    public $guarded = ['id'];
     public $fillable = [
         'title','description',
-        'created_by','created_for'
+        'created_by','created_for','status'
     ];
 
 
