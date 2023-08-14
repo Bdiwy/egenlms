@@ -232,19 +232,23 @@
 
 
                         <label class="fw-bolder mt-3">Task Title </label>
-                        {!! Form::text('title', 'required', [
+                        {!! Form::text('title', null, [
                         'id' => 'title',
                         'placeholder' => 'Task Title',
                         'class' => 'form-control',
+                        'required',
+
                         ]) !!}
 
 
 
                     <label class="fw-bolder mt-3">Task Description </label>
-                        {!! Form::textarea('description', 'required', [
+                        {!! Form::textarea('description', null, [
                         'id' => 'description',
                         'placeholder' => 'Task Description',
                         'class' => 'form-control',
+                        'required',
+
                         ]) !!}
 
 
@@ -289,10 +293,11 @@
 
 
                     <label class="fw-bolder mt-3">Note Description </label>
-                        {!! Form::textarea('description', 'required', [
+                        {!! Form::textarea('description', null, [
                         'id' => 'description',
                         'placeholder' => 'Note Description',
                         'class' => 'form-control',
+                        'required',
                         ]) !!}
 
 

@@ -10,9 +10,10 @@ class Task extends Model
     use HasFactory;
     public $table = 'tasks';
     public $protected = ['id'];
-    // public $fillable = [
-    //     'name'
-    // ];
+    public $fillable = [
+        'title','description',
+        'created_by','created_for'
+    ];
 
 
     // to_admin

@@ -510,8 +510,8 @@ class StudentController extends Controller
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $staff_members = Admin::select('id', 'name')->get();
-        $tasks = Task::where('student_id',$id)->get();
-        $notes = Task::where('student_id',$id)->get();
+        $tasks = $UserData->tasks;
+        $notes = $UserData->tasks;
         $resource['action'] = 'Show';
 
 
@@ -637,14 +637,20 @@ class StudentController extends Controller
         //     "description" => 'required|string',
         //     "staff_member_id"    => 'required|exist:admins,id',
         // ]);
-
-        $task = new Task();
-        $task->title = $request->title;
-        $task->description = $request->description;
-        $task->student_id = $id;
-        $task->created_by = Auth::guard('admin')->user()->id;
-        $task->created_for = $request->staff_member_id;
-        $task->save();
+        $student = Student::find($id);
+        $student->tasks()->create([
+            'title'=>$request->title,
+            'description'=>$request->description,
+            'created_by'=> Auth::guard('admin')->user()->id,
+            'created_for'=> $request->staff_member_id,
+            ]);
+        // $task = new Task();
+        // $task->title = $request->title;
+        // $task->description = $request->description;
+        // $task->student_id = $id;
+        // $task->created_by = Auth::guard('admin')->user()->id;
+        // $task->created_for = $request->staff_member_id;
+        // $task->save();
 
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show_task_notes', $id);

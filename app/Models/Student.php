@@ -21,14 +21,14 @@ class Student extends Authenticatable implements JWTSubject
     use HasFactory, HasApiTokens,LogsActivity,SoftDeletes;
 
     protected $guarded = [];
-    
+
 
     public function getActivitylogOptions(): LogOptions
     {
         CauserResolver::setCauser(Auth::guard('admin')->user());
         return LogOptions::defaults()
             ->useLogName('Parent')
-            ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour']) // Replace with the attributes you want to log    
+            ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour']) // Replace with the attributes you want to log
             // ->performedOn(true)
             // ->causedBy(Admin::class)
             ->logOnlyDirty(true)
@@ -103,6 +103,13 @@ class Student extends Authenticatable implements JWTSubject
     {
         return $this->belongsTo(City::class, 'city');
     }
+
+
+    public function tasks()
+    {
+        return $this->morphMany(Task::class,'user');
+    }
+
 
 
     public function getJWTIdentifier()
