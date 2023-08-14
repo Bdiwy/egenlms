@@ -32,7 +32,7 @@
                     <span class="badge bg-label-primary p-3 rounded"><i class="fa-regular fa-clock fa-2xl"></i></span>
                     <div>
                         <span>Teaching Hours</span>
-                        <h5 class="mb-0">40.5/H</h5>
+                        <h5 class="mb-0">{{ $total_teaching_hours }}/H</h5>
                     </div>
 
                 </div>
@@ -40,7 +40,7 @@
                     <span class="badge bg-label-primary p-3 rounded"><i class="fa-solid fa-users fa-2xl"></i></span>
                     <div>
                         <span>Students list</span>
-                        <h5 class="mb-0">20</h5>
+                        <h5 class="mb-0">{{ $count_of_teacher_students }}</h5>
                     </div>
                 </div>
             </div>
@@ -73,7 +73,9 @@
                         <span>
 
                             <span class="textOfPassword "
+
                                 data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','2'],['user_id',$data->id]])->first()->password }}">**********</span>
+
                             <span class="showPassword" style="cursor: pointer">
 
                                 {{-- <i class="fa-regular fa-eye"></i> --}}

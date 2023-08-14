@@ -72,7 +72,7 @@ class FamilyMemberController extends Controller
         $inputs = $request->only(['name','language','age','gender','teacher_note','admin_note']);
 
         $inputs['parent_id'] = $id;
-        
+
         DB::beginTransaction();
         $memebrs = FamilyMembers::create($inputs);
 
@@ -108,7 +108,7 @@ class FamilyMemberController extends Controller
             $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
 
             if ($checkTeacher[0]) {
-                # this is mean no classes found in this date and time according to teacher 
+                # this is mean no classes found in this date and time according to teacher
                 $trailinputs['parent_id']             = $id;
                 $trailinputs['student_id']            = $memebrs->id;
                 $trailinputs['teacher_id']            = $teacher_id;
@@ -121,7 +121,7 @@ class FamilyMemberController extends Controller
                 $trailinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
                 $trailinputs['duration']              = $duration;
                 $trailinputs['status']                = 1;
-                $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
+                $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial
                 $trailinputs['class_status']          = 1; # Status of payment (course status)
                 $trailinputs['accounting_statement']  = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                 MemberCourseDetails::create($trailinputs);
@@ -135,7 +135,7 @@ class FamilyMemberController extends Controller
 
 
         }
-        
+
 
         DB::commit();
         session()->flash('success', "Added successfully");
@@ -473,17 +473,20 @@ class FamilyMemberController extends Controller
 
     public function show($id)
     {
-        
+
         $UserInfo = FamilyMembers::with(
             ['courses' => function ($query) {
                 $query->orderBy('id', 'desc')->get();
             }])->findOrFail($id);
 
+         $data = $UserInfo;
 
-        // $UserInfo = FamilyMembers::with('courses')->findOrFail($id);
+       
+
         $data = $UserInfo;
         
         $resource = $this->resource;
+
         $resource['action'] = 'Show';
 
         $trials = MemberCourseDetails::Where([['student_id', $data->id], ['status', '2']])->get();
@@ -541,9 +544,9 @@ class FamilyMemberController extends Controller
 
         if($item->update($inputs)){
 
-            
+
             session()->flash('success', "Edit successfully");
-            
+
             return redirect()->route('management.families.show',$user);
         } else {
             echo "noe";

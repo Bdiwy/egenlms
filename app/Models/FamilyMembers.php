@@ -20,7 +20,7 @@ class FamilyMembers extends Model
         return $this->belongsTo(Student::class, 'parent_id');
     }
 
-    public function language()
+    public function languages()
     {
         return $this->belongsTo(Language::class, 'language');
     }
