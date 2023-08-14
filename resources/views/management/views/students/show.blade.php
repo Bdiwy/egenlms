@@ -134,6 +134,17 @@
                                     </td>
 
                                     <td >
+                                        @if($student->status == 'Active')
+                                        <span class="badge bg-label-success">{{ $student->status }}</span>
+                                    @elseif($student->status == 'Suspended')
+                                        <span class="badge bg-label-dark">{{ $student->status }}</span>
+                                    @elseif($student->status != null)
+                                    <span class="badge bg-label-dark">{{ $student->status }}</span>
+                                    @else
+                                        <span class="badge bg-label-warning">Not Defined</span>
+                                    @endif
+                                    </td>                                    
+                                    <td >
                                         <span class="badge bg-danger">no added</span>
                                     </td>
                                     <td>
