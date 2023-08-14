@@ -2,11 +2,19 @@
 $headers = [
 $resource['action'] => '#',
 ];
+
 @endphp
 @extends('management.layouts.app')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+
+
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/animate-css/animate.css') }}" />
+
 @endsection
 @section('content')
 
@@ -32,17 +40,28 @@ $resource['action'] => '#',
                         <div
                             class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-4 flex-md-row flex-column gap-4">
                             <div class="user-profile-info">
-                                <h4 class="mb-0">{{ $data->name . " " . $data->parent->first_name . " " . $data->parent->last_name }}
+                                <h4 class="mb-0">{{$data->name}}
                                 </h4>
-                                <p> <small class="badge bg-success">Active</small> </p>
+                                <p>
+                                    @if($data->status == 'Active')
+                                        <span class="badge bg-label-success">{{ $data->status }}</span>
+                                    @elseif($data->status == 'Suspended')
+                                        <span class="badge bg-label-danger">{{ $data->status }}</span>
+                                    @elseif($data->status != null)
+                                        <span class="badge bg-label-info">{{ $data->status }}</span>
+                                    @else
+                                        <span class="badge bg-label-warning">Not Defined</span>
+                                    @endif
+                                </p>
+                                
 
                             </div>
                             <div class="group">
                             <div class="btn-group">
-                                <a href="" type="button" class="btn btn-primary">Add Trial</a>
-                                <a href="" type="button" class="btn btn-primary">Add Course</a>
-                                <a href="" type="button" class="btn btn-primary">Search Teacher</a>
-                                <a href="" type="button" class="btn btn-primary">Edit Profile</a>
+                                <a href="{{ route('management.trials.create',$data->id) }}" type="button" class="btn btn-primary">Add Trial</a>
+                                <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-primary">Add Course</a>
+                                <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-primary">Search Teacher</a>
+                                <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-primary">Edit Profile</a>
                             </div>
                             <div class="btn-group">
                                 <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
@@ -52,7 +71,7 @@ $resource['action'] => '#',
                                     </li>
                     
                                     <li>
-                                        <a href="#" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
+                                        <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                     </li>
                     
                                     <li>
@@ -70,6 +89,57 @@ $resource['action'] => '#',
     </div>
 </div>
 
+
+
+
+
+<div class="col-md-12 mb-4">
+    <div class="card">
+        <div class="card-header">
+            <h5>List of Trials</h5>
+
+        </div>
+        <div class="card-body">
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date&Time  <span class="badge bg-primary">student time</span> </th>
+                            <th>Student Name</th>
+                            <th>Teacher Name</th>
+                            <th>Course Name/Dur</th>
+                            <th>History</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        @foreach ($trials as $item)
+                           
+                        <tr>
+                            <td>
+                                {{date('d M o ',strtotime($item->student_date))}} 
+                                {{date('h:i A',strtotime($item->student_time))}}
+                            </td>
+                            <td>{{student_name($item->student_id)}}</td>
+                            <td>{{teacher_name($item->teacher_id)}}</td>
+                            <td>{{course_name($item->active_course_id)}} ({{$item->duration}})</td>
+                            <td> <a href="">View</a> </td>
+                        </tr>
+                        @endforeach
+                        </div>
+                      </div>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
 <div class="col-md-12">
     <div class="card">
         <div class="card-header">
@@ -81,58 +151,154 @@ $resource['action'] => '#',
                 <table class="table table-hover">
                     <thead>
                         <tr>
+                            <th>Start Date</th>
                             <th>Student Name</th>
                             <th>Teacher Name</th>
                             <th>Course Name/SER</th>
                             <th>Subscription</th>
                             <th>Courses Status</th>
                             <th>Certificates</th>
-                            <th>Reports</th>
+                            <th>History</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                        <tr>
-                            <td>Mohammed Fareed</td>
-                            <td>Sayed Ali</td>
-                            <td>Couran memorization <p><small>(Serial num)</small></p> </td>
-                            <td><span class="badge bg-primary">10H</span> </td>
-                            <td><span class="badge bg-success">Active</span></td>
-                            <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
-                            <a href="" type="button" class="ms-4 badge bg-label-primary"><i class='bx bx-plus' ></i></a></td>
-    
-                            <td><a href="#">View</a></td>
-                            <td>
-                                <div class="dropdown">
-                                    <button type="button"
-                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-end">
-                                        <li>
-                                            <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
-                                                Mark as Completed</a>
-                                        </li>
-                                        <li>
-                                            <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
-                                                Edit</a>
-                                        </li>
-                                        <li>
-                                            <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                                Delete</a>
-                                        </li>
+                        @foreach ($data->courses as $item)
+                            <tr>
+                                <td>{{$item->start_date}}</td>
+                                <td>{{$data->name}}</td>
+                                <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a></td>
+                                <td><a type="button" data-bs-toggle="modal" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
+                                <td><span class="badge bg-primary">{{$item->total_hours}}H</span> </td>
+                                <td>
+                                    @if($item->status == '0')
+                                        <span class="badge bg-danger">Inactive</span>
+                                    @elseif($item->status == '1')
+                                        <span class="badge bg-primary">Active</span>
+                                    @elseif($item->status == '2')
+                                        <span class="badge bg-warning">Active&Unpaid</span>
+                                    @elseif($item->status == '3')
+                                        <span class="badge bg-danger">Suspended</span>
+                                    @elseif($item->status == '4')
+                                        <span class="badge bg-danger">Indebted</span>
+                                    @elseif($item->status == '5')
+                                        <span class="badge bg-success">Completed</span>
+                                    @endif
+                                </td>
+                                <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
+                                <a href="#" type="button" class="ms-4 badge bg-label-primary"><i class="fa-solid fa-plus fa-xl"></i></a></td>
+        
+                                <td><a href="{{route('management.CourseHistory',$data->id)}}" target="_blank">View</a></td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button"
+                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class='bx bx-copy'></i>
+                                                    Copy Course Data</a>
+                                            </li>                                            
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class='bx bx-plus' ></i>
+                                                    Add Free Classes</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                    Edit</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
+                                                    Delete</a>
+                                            </li>
 
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
-                        </tr>
+                                </td>
+                            </tr>
+                        @endforeach  
+
+                        </div>
+                      </div>
                     </tbody>
                 </table>
+
             </div>
         </div>
     </div>
 </div>
+
+
+
+
+
+
+
+
+<!-- Modal -->
+<div class="modal modal-top fade" id="modalTop" tabindex="-1">
+<div class="modal-dialog">
+    <form class="modal-content">
+    <div class="modal-header">
+        <h5 class="modal-title" id="modalTopTitle"><span class="badge bg-label-primary">Student Timetable</span></h5>
+        <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="modal"
+        aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Week Days</th>
+                                <th>Time&Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-border-bottom-0">
+                            </div>
+                            @foreach ($data->courses as $item)
+
+                            {{-- @foreach ($item->schedule as $day)
+                            <tr>
+                                <td>{{$day}}</td>
+                            </tr> --}}
+                                
+                            {{-- @endforeach --}}
+
+                            @endforeach
+                          </div>
+                        </tbody>
+                    </table>
+    
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+        Close
+        </button>
+    </div>
+    </form>
+</div>
+</div>
+
+
+@endsection
+
+@section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/popper/popper.js')}}"></script>
+<script src="{{ asset('storage/assets/js/ui-modals.js')}}"></script>
+<script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
+<script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
 
 

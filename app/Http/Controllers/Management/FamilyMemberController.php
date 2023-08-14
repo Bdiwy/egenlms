@@ -476,15 +476,19 @@ class FamilyMemberController extends Controller
         
         $UserInfo = FamilyMembers::with(
             ['courses' => function ($query) {
-            $query->where('status', '1');
+                $query->orderBy('id', 'desc')->get();
             }])->findOrFail($id);
-        // $familyMembers = FamilyMembers::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
+
+
+        // $UserInfo = FamilyMembers::with('courses')->findOrFail($id);
         $data = $UserInfo;
         
-          $resource = $this->resource;
+        $resource = $this->resource;
         $resource['action'] = 'Show';
-        // return $data['UserInfo']->parent;
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource' ));
+
+        $trials = MemberCourseDetails::Where([['student_id', $data->id], ['status', '2']])->get();
+
+        return view('management.views.'.$this->resources.'.show',compact('data', 'resource', 'trials' ));
 
     }
 
