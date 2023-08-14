@@ -95,7 +95,7 @@ class Student extends Authenticatable implements JWTSubject
 
     public function counrty_object()
     {
-        return $this->belongsTo(Country::class, 'counrty');
+        return $this->belongsTo(Country::class, 'country');
     }
 
 

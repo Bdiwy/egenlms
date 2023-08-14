@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Management;
 
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
+use App\Models\FamilyMembers;
 use App\Models\FamilyOwnerStatus;
 use App\Models\passwordsUpdate;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Trial;
 use Carbon\Carbon;
@@ -53,7 +55,7 @@ class TeacherController extends Controller
 
     public function create()
     {
-        
+
         $resource = $this->resource;
         $resource['action'] = 'Create';
         $countries = DB::table('countries')->select('id','name')->get();
@@ -120,6 +122,16 @@ class TeacherController extends Controller
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+        ->where(function ($query) {
+            $query->where([['status','=' ,5]])
+                ->orWhere([['status','=' ,7]]);
+        })
+        ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $count_of_teacher_students = count($array_of_teacher_students);
+        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
         // $teacherTrials = Trial::where('teacher_id', $id)->get();
         // $teacherCourses = $data->member_courses;
 
@@ -163,21 +175,46 @@ class TeacherController extends Controller
             $data['Courses'] = $teacherCourses;
         }*/
 
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
+        return view('management.views.'.$this->resources.'.show',compact('data', 'resource',
+        'total_teaching_hours','count_of_teacher_students','list_of_teacher_students'));
     }
     public function show_schedule ($id)
     {
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
-        return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'));
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+        ->where(function ($query) {
+            $query->where([['status','=' ,5]])
+                ->orWhere([['status','=' ,7]]);
+        })
+        ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $count_of_teacher_students = count($array_of_teacher_students);
+        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'
+        ,'total_teaching_hours','count_of_teacher_students',
+        'list_of_teacher_students'));
     }
     public function show_notifications ($id)
     {
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
-        return view('management.views.'.$this->resources.'.show_notifications',compact('data', 'resource'));
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+        ->where(function ($query) {
+            $query->where([['status','=' ,5]])
+                ->orWhere([['status','=' ,7]]);
+        })
+        ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $count_of_teacher_students = count($array_of_teacher_students);
+        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        return view('management.views.'.$this->resources.'.show_notifications',compact('data', 'resource'
+        ,'total_teaching_hours','count_of_teacher_students',
+        'list_of_teacher_students'));
     }
 
     public function show_salary ($id)
@@ -185,7 +222,19 @@ class TeacherController extends Controller
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
-        return view('management.views.'.$this->resources.'.show_salary',compact('data', 'resource'));
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+        ->where(function ($query) {
+            $query->where([['status','=' ,5]])
+                ->orWhere([['status','=' ,7]]);
+        })
+        ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $count_of_teacher_students = count($array_of_teacher_students);
+        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        return view('management.views.'.$this->resources.'.show_salary',compact('data', 'resource',
+        'total_teaching_hours','count_of_teacher_students',
+        'list_of_teacher_students'));
     }
 
     /**
