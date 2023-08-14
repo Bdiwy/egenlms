@@ -5,7 +5,8 @@
     <div class="card-header">
         <h5>Tasks</h5>
         <div class="d-flex justify-content-center">
-            <button href="javascript:;" class="btn btn-primary me-3">Create Task</a></button>
+            <button href="javascript:;" class="btn btn-primary me-3"data-bs-toggle="modal"
+            data-bs-target="#taskModal">Create Task</a></button>
             <select class="form-control" name="Filter1">
                 <option selected disabled>Filter Tasks By</option>
                 <option value="Teacher">Teacher</option>
@@ -29,13 +30,18 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @foreach ($tasks as $task)
                     <tr>
-                        <td>12/07/2023</td>
-                        <td>Invoice</td>
-                        <td>Send separated invoice to this family separated</td>
-                        <td>Fareed</td>
+                        <td>{{date('Y-m-d',strtotime($task->created_at))}}</td>
+                        <td>{{ $task->title }}</td>
+                        <td>{{ $task->description }}</td>
+                        <td>{{ $task->to_admin->name }}</td>
                         <td>
-                            <span class="badge bg-success">Done</span>
+                            @if($task->status == 1)
+                                <span class="badge bg-label-success">Active</span>
+                            @elseif($task->status == 0)
+                                <span class="badge bg-label-dark">Pending</span>
+                            @endif
                             <!-- <span class="badge bg-danger">Pending</span> -->
                         </td>
                         <td>
@@ -61,70 +67,9 @@
                             </div>
                         </td>
                     </tr>
-                    <tr>
-                        <td>12/07/2023</td>
-                        <td>Invoice</td>
-                        <td>Send separated invoice to this family separated</td>
-                        <td>Fareed</td>
-                        <td>
-                            <!-- <span class="badge bg-success">Done</span> -->
-                            <span class="badge bg-danger">Pending</span>
-                        </td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
+                    @endforeach
 
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>12/07/2023</td>
-                        <td>Invoice</td>
-                        <td>Send separated invoice to this family separated</td>
-                        <td>Fareed</td>
-                        <td>
-                            <!-- <span class="badge bg-success">Done</span> -->
-                            <span class="badge bg-danger">Pending</span>
-                        </td>
-                        <td>
-                            <div class="btn-group">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Edit
-                                        </a>
-                                    </li>
 
-                                    <li>
-                                        <a href="#" class="dropdown-item">
-                                            Delete
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
                 </tbody>
             </table>
         </div>
@@ -137,7 +82,8 @@
     <div class="card-header">
         <h5>Notes</h5>
         <div class="d-flex justify-content-center">
-            <button href="javascript:;" class="btn btn-primary me-3">Create Note</a></button>
+            <button href="javascript:;" class="btn btn-primary me-3"data-bs-toggle="modal"
+            data-bs-target="#noteModal">Create Note</a></button>
             <select class="form-control" name="Filter1">
                 <option selected disabled>Filter Notes By</option>
                 <option value="Teacher">Teacher</option>
@@ -253,4 +199,115 @@
         </div>
     </div>
 </div>
+
+
+
+
+
+{{-- Models --}}
+
+{{-- Add Task fields Form --}}
+<div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="taskModalLabel">Add Task Data </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('management.students.addTaskData', $data->id) }}"
+                method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-body">
+
+
+
+                        <label class="fw-bolder mt-3">Staff Members<b class="text-danger"></b> </label>
+                        <select name="staff_member_id" required class="form-select form-select-solid" data-control="select2">
+                            <option value="" selected>Select Staff Member</option>
+                            @foreach($staff_members as $staff_member)
+                                <option value="{{ $staff_member->id }}">{{ $staff_member->name }}</option>
+                            @endforeach
+                        </select>
+
+
+                        <label class="fw-bolder mt-3">Task Title </label>
+                        {!! Form::text('title', 'required', [
+                        'id' => 'title',
+                        'placeholder' => 'Task Title',
+                        'class' => 'form-control',
+                        ]) !!}
+
+
+
+                    <label class="fw-bolder mt-3">Task Description </label>
+                        {!! Form::textarea('description', 'required', [
+                        'id' => 'description',
+                        'placeholder' => 'Task Description',
+                        'class' => 'form-control',
+                        ]) !!}
+
+
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{-- Add Task fields Form --}}
+
+
+
+
+{{-- Add Note fields Form --}}
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="noteModalLabel">Add Note Data </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('management.students.addNoteData', $data->id) }}"
+                method="POST">
+                @csrf
+                @method('PUT')
+                <div class="modal-body">
+
+
+                    <label class="fw-bolder mt-3">Staff Members<b class="text-danger"></b> </label>
+                    <select name="staff_member_id" required class="form-select form-select-solid" data-control="select2">
+                        <option value="" selected>Select Staff Member</option>
+                        @foreach($staff_members as $staff_member)
+                            <option value="{{ $staff_member->id }}">{{ $staff_member->name }}</option>
+                        @endforeach
+                    </select>
+
+
+
+                    <label class="fw-bolder mt-3">Note Description </label>
+                        {!! Form::textarea('description', 'required', [
+                        'id' => 'description',
+                        'placeholder' => 'Note Description',
+                        'class' => 'form-control',
+                        ]) !!}
+
+
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{-- Add Note fields Form --}}
+
+
+
 @endsection

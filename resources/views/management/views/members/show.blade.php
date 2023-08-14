@@ -34,7 +34,21 @@ $resource['action'] => '#',
                             <div class="user-profile-info">
                                 <h4 class="mb-0">{{ $data->name . " " . $data->parent->first_name . " " . $data->parent->last_name }}
                                 </h4>
-                                <p> <small class="badge bg-success">Active</small> </p>
+                                <p>
+
+                                    @if($data->status == 'Active')
+                                        <small class="badge bg-label-success">{{ $data->status }}</small>
+                                    @elseif($data->status == 'Suspended')
+                                        <small class="badge bg-label-dark">{{ $data->status }}</small>
+                                    @elseif($data->status != null)
+                                    <small class="badge bg-label-dark">{{ $data->status }}</small>
+                                    @else
+                                        <small class="badge bg-label-warning">Not Defined</small>
+                                    @endif
+
+                                    {{-- <small class="badge bg-success">Active</small> --}}
+
+                                </p>
 
                             </div>
                             <div class="group">
@@ -50,11 +64,11 @@ $resource['action'] => '#',
                                     <li>
                                         <a href="#" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
                                     </li>
-                    
+
                                     <li>
                                         <a href="#" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                     </li>
-                    
+
                                     <li>
                                         <a href="#" class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
                                     </li>
@@ -82,6 +96,7 @@ $resource['action'] => '#',
                     <thead>
                         <tr>
                             <th>Student Name</th>
+                            <th> Student Status</th>
                             <th>Teacher Name</th>
                             <th>Course Name/SER</th>
                             <th>Subscription</th>
@@ -93,14 +108,27 @@ $resource['action'] => '#',
                     </thead>
                     <tbody class="table-border-bottom-0">
                         <tr>
-                            <td>Mohammed Fareed</td>
-                            <td>Sayed Ali</td>
+                            <td>{{ $data->name }}</td>
+                            <td>
+
+                                @if($data->status == 'Active')
+                                    <span class="badge bg-label-success">{{ $data->status }}</span>
+                                @elseif($data->status == 'Suspended')
+                                    <span class="badge bg-label-dark">{{ $data->status }}</span>
+                                @elseif($data->status != null)
+                                <span class="badge bg-label-dark">{{ $data->status }}</span>
+                                @else
+                                    <span class="badge bg-label-warning">Not Defined</span>
+                                @endif
+
+                            </td>
+                            <td>{{ $data->parent->first_name }} {{ $data->parent->last_name}}</td>
                             <td>Couran memorization <p><small>(Serial num)</small></p> </td>
                             <td><span class="badge bg-primary">10H</span> </td>
                             <td><span class="badge bg-success">Active</span></td>
                             <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
                             <a href="" type="button" class="ms-4 badge bg-label-primary"><i class='bx bx-plus' ></i></a></td>
-    
+
                             <td><a href="#">View</a></td>
                             <td>
                                 <div class="dropdown">

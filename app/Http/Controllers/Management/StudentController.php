@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Models\Task;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
@@ -508,6 +509,9 @@ class StudentController extends Controller
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('code', 'name')->get();
+        $staff_members = Admin::select('id', 'name')->get();
+        $tasks = Task::where('student_id',$id)->get();
+        $notes = Task::where('student_id',$id)->get();
         $resource['action'] = 'Show';
 
 
@@ -517,7 +521,10 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.show_task_notes', compact(
             'data',
             'resource',
-            'payment_mode'
+            'payment_mode',
+            'staff_members',
+            'tasks',
+            'notes'
         ));
     }
     public function show_notifications($id)
@@ -622,6 +629,50 @@ class StudentController extends Controller
         return redirect()->route($this->resource['route'] . '.show', $id);
     }
 
+
+    public function add_task_data(Request $request, $id)
+    {
+        // $request->validate([
+        //     "title"   => 'required|string',
+        //     "description" => 'required|string',
+        //     "staff_member_id"    => 'required|exist:admins,id',
+        // ]);
+
+        $task = new Task();
+        $task->title = $request->title;
+        $task->description = $request->description;
+        $task->student_id = $id;
+        $task->created_by = Auth::guard('admin')->user()->id;
+        $task->created_for = $request->staff_member_id;
+        $task->save();
+
+        session()->flash('success', "Updated successfully");
+        return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
+    }
+
+
+
+    public function add_note_data(Request $request, $id)
+    {
+        $request->validate([
+            "age"   => 'nullable|numeric',
+            "alt_phone" => 'nullable|numeric',
+            "gender"    => 'nullable|string',
+            "hour_rate" => 'nullable|numeric',
+            "total_hour"    => 'nullable|numeric',
+            "payment_method"    => 'nullable|numeric',
+        ]);
+
+        $item = Student::find($id);
+        $inputs = $request->all();
+
+
+        $item->update($inputs);
+
+        session()->flash('success', "Updated successfully");
+        return redirect()->route($this->resource['route'] . '.show', $id);
+    }
+
     public function restore($id)
     {
         $student = Student::withTrashed()->find($id)->restore();
@@ -638,7 +689,7 @@ class StudentController extends Controller
             FamilyMembers::where('parent_id', $id)->delete();
             $courses = MemberCourse::where('parent_id',$id)->delete();
             $classes = MemberCourseDetails::where('parent_id',$id)->delete();
-            
+
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
