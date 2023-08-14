@@ -50,15 +50,29 @@ $resource['action'] => '#',
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
-                    <tr>
-                        <td><a href="{{route('management.members.show', '9')}}" title="View Student Profile" target="_blank">Mohammad Fareed</a></td>
-                        <td> <span class="badge bg-success">Active</span> </td>
-                        <td>Quran Memorization</td>
-                        <td>English</td>
-                        <td>UK</td>
-                        <td>Male</td>
-                        <td><a href="#" title="View History">View</a></td>
-                    </tr>
+                    @foreach ($list_of_teacher_students as $student)
+                        <tr>
+                            <td><a href="{{route('management.members.show', $student->id)}}" title="View Student Profile" target="_blank">{{ $student->name }} {{ $student->parent->first_name }} </a></td>
+                            <td>
+                                {{-- <span class="badge bg-success">Active</span> --}}
+                                @if($student->status == 'Active')
+                                    <span class="badge bg-success">{{ $student->status }}</span>
+                                @elseif($student->status == 'Suspended')
+                                    <span class="badge bg-dark">{{ $student->status }}</span>
+                                @elseif($student->status != null)
+                                <span class="badge bg-dark">{{ $student->status }}</span>
+                                @else
+                                    <span class="badge bg-warning">Not Defined</span>
+                                @endif
+                            </td>
+                            <td>  -----  </td>
+                            <td>{{ $student->languages->name }}</td>
+                            <td>{{ $student->parent->counrty_object->name }}</td>
+                            <td>{{ $student->gender }}</td>
+                            <td><a href="#" title="View History">View</a></td>
+                        </tr>
+                    @endforeach
+
                 </tbody>
             </table>
         </div>
@@ -108,6 +122,25 @@ $resource['action'] => '#',
 @section('script')
 
 <script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script>
 
+    var check = true;
+    $('.showPassword').on('click', function (e) {
+        e.preventDefault();
+        var password = $('.textOfPassword').data('password');
+        var stars = '***********';
+
+        if (check) {
+            $('.textOfPassword').html(password);
+            check = false;
+        } else {
+            $('.textOfPassword').html(stars);
+            check = true;
+        }
+    });
+
+</script>
 
 @endsection

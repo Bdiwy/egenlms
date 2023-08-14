@@ -43,17 +43,22 @@ $resource['action'] => '#',
                                 <h4 class="mb-0">{{$data->name}}
                                 </h4>
                                 <p>
+
+
                                     @if($data->status == 'Active')
-                                        <span class="badge bg-label-success">{{ $data->status }}</span>
+                                        <small class="badge bg-label-success">{{ $data->status }}</small>
                                     @elseif($data->status == 'Suspended')
-                                        <span class="badge bg-label-danger">{{ $data->status }}</span>
+                                        <small class="badge bg-label-dark">{{ $data->status }}</small>
                                     @elseif($data->status != null)
-                                        <span class="badge bg-label-info">{{ $data->status }}</span>
+                                    <small class="badge bg-label-dark">{{ $data->status }}</small>
                                     @else
-                                        <span class="badge bg-label-warning">Not Defined</span>
+                                        <small class="badge bg-label-warning">Not Defined</small>
                                     @endif
+
+                                    
+
                                 </p>
-                                
+
 
                             </div>
                             <div class="group">
@@ -69,11 +74,11 @@ $resource['action'] => '#',
                                     <li>
                                         <a href="#" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
                                     </li>
-                    
+
                                     <li>
                                         <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                     </li>
-                    
+
                                     <li>
                                         <a href="#" class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
                                     </li>
@@ -153,6 +158,7 @@ $resource['action'] => '#',
                         <tr>
                             <th>Start Date</th>
                             <th>Student Name</th>
+                            <th> Student Status</th>
                             <th>Teacher Name</th>
                             <th>Course Name/SER</th>
                             <th>Subscription</th>
@@ -213,6 +219,7 @@ $resource['action'] => '#',
                                                 <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
                                                     Delete</a>
                                             </li>
+
 
                                         </div>
                                     </div>

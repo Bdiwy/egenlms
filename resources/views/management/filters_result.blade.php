@@ -193,10 +193,10 @@ $counter=1;
                         <td>{{$counter++}}</td>
                         <td>{{date('Y-m-d',strtotime($item->admin_date))}}</td>
                         <td>{{date('h:i a',strtotime($item->admin_time))}}</td>
-                        <td><a href="#">{{student_name($item->student_id)}}</a>
+                        <td><a href="{{ route('management.members.show',$item->student_id) }}">{{student_name($item->student_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->student_time))}}</small></p>
                         </td>
-                        <td><a href="#">{{teacher_name($item->teacher_id)}}</a>
+                        <td><a href="{{ route('management.teachers.show',$item->teacher_id) }}">{{teacher_name($item->teacher_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->teacher_time))}}</small></p>
                         </td>
                         <td>{{course_name($item->active_course_id)}} <a href="#">(view)</a>
@@ -206,7 +206,7 @@ $counter=1;
                             {!! hours_left($item->member_course_id,$item->type) !!}
                         </td>
                         <td>
-                            <a href="#" data-status="{{$item->id}}">
+                            <a href="{{route('management.ClassHistory',$item->id)}}" data-status="{{$item->id}}">
                             {!! getStatusBadge($item->status) !!}
                             <p><small> Show Details </small></p>
                             </a>

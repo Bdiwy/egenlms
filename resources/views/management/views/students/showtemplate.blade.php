@@ -90,7 +90,7 @@
                         <span>
 
                             <span class="textOfPassword "
-                                data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()->password }}">**********</span>
+                                data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()?App\Models\passwordsUpdate::select('password')->where([['user_type','1'],['user_id',$data->id]])->first()->password : "123456" }}">**********</span>
                             <span class="showPassword" style="cursor: pointer">
 
                                 {{-- <i class="fa-regular fa-eye"></i> --}}
