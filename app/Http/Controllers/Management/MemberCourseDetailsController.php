@@ -301,10 +301,8 @@ class MemberCourseDetailsController extends Controller
         $request->validate([
             "cancel_by"     => "required|numeric",
             "class_id"      => "required|numeric",
-            "date"          => "required|required|date|after_or_equal:today",
             "makupclass"    => "required|numeric",
             "note"          => "nullable|string",
-            "time"          => "required|date_format:H:i",
         ]);
         if ($request->makupclass == '0') {
             // auto make-up will applay
@@ -353,6 +351,10 @@ class MemberCourseDetailsController extends Controller
         }
 
         if ($request->makupclass == '1') {
+            $request->validate([
+                "date"          => "required|required|date|after_or_equal:today",
+                "time"          => "required|date_format:H:i",
+            ]);
             // no make-up it is reschdual
             $classDetails = MemberCourseDetails::select('duration', 'parent_id', 'teacher_id')->where('id', $request->class_id)->first();
             $parentData = Student::select('id', 'timezone', 'phone', 'group_id')->where('id', $classDetails->parent_id)->first();
