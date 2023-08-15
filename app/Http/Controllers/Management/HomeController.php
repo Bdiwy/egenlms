@@ -11,6 +11,7 @@ use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Class_queue;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Constraint\Count;
 
@@ -59,8 +60,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where('type', '1')->count(),
             'pendingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -76,8 +77,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '1']])->count(),
             'waitingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -93,8 +94,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '2']])->count(), # also remainning
             'tAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -110,8 +111,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '3']])->count(),
             'sAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -127,8 +128,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '4']])->count(),
             'tCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -144,8 +145,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '5']])->count(),
             'sCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -161,8 +162,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '6']])->count(),
             'aCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -178,8 +179,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '7']])->count(),
             'attendClasses'     => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -195,8 +196,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '8']])->count(),
             'reschedualClasses' => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -212,8 +213,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '9']])->count(),
             'runningClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -229,8 +230,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '10']])->count(),
             'makupClasses'      => MemberCourseDetails::whereIn('class_status', ['1', '2'])
@@ -246,8 +247,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['status', '11']])->count(),
             'unpaidClasses'     => MemberCourseDetails::
@@ -263,8 +264,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '1'], ['class_status', '0']])->count(),
 
@@ -282,8 +283,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2']])->count(),
             'pendingTrial'    => MemberCourseDetails::
@@ -299,8 +300,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '1']])->count(),
             'waitingTrial'    => MemberCourseDetails::
@@ -316,8 +317,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '2']])->count(), # also remainning
             'tAbsentTrial'    => MemberCourseDetails::
@@ -333,8 +334,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '3']])->count(),
             'sAbsentTrial'    => MemberCourseDetails::
@@ -350,8 +351,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '4']])->count(),
             'tCancelTrial'    => MemberCourseDetails::
@@ -367,8 +368,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '5']])->count(),
             'sCancelTrial'    => MemberCourseDetails::
@@ -384,8 +385,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '6']])->count(),
             'aCancelTrial'    => MemberCourseDetails::
@@ -401,8 +402,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '7']])->count(),
             'attendTrial'     => MemberCourseDetails::
@@ -418,8 +419,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '8']])->count(),
             'reschedualTrial' => MemberCourseDetails::
@@ -435,8 +436,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '9']])->count(),
             'runningTrial'    => MemberCourseDetails::
@@ -452,8 +453,8 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '10']])->count(),
             'makupTrial'      => MemberCourseDetails::
@@ -469,11 +470,70 @@ class HomeController extends Controller
             ->when($request->has('teacher_id')&&$request->teacher_id!=null, function ($query) use ($request) {
                 return $query->Where('teacher_id', $request->teacher_id);
             })
-            ->when(($request->has('from_date')&&$request->from_date!=null) && ($request->has('to_date')&&$request->to_date!=null), function ($query) use ($today) {
-                return $query->Where('admin_date', $today);
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
             })
             ->where([ ['type', '2'], ['status', '11']])->count(),
+
+
+            // Class_queue
+            'classQueue'      => Class_queue::
+            when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+            // Current hour
+            'currentHour'      => MemberCourseDetails::
+            when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('admin_date', $today);
+            })
+            // ->where(function ($query) {
+            //     $query->where([['status','=' ,4]])
+            //         ->orWhere([['status','=' ,8]]);
+            // })
+            ->sum('duration'),
+
+
+            'wattingClasses'      => MemberCourseDetails::
+            when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('admin_date', $today);
+            })
+            ->where(function ($query) {
+                $query->where([['status','=' ,2]]);
+            })
+            ->count(),
+
+
+            'runningClasses'      => MemberCourseDetails::
+            when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('admin_date', $today);
+            })
+            ->where(function ($query) {
+                $query->where([['status','=' ,10]]);
+            })
+            ->count(),
+
         ];
+        $this->stathomePage['currentHour'] = $this->stathomePage['currentHour'] / 60 ;
+        // dd($today);
+        // dd($this->stathomePage['classQueue']);
     }
 
 
