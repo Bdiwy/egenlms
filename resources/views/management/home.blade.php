@@ -12,6 +12,7 @@ $counter=1;
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
 <style>
 .report-list-item span {
     font-size: 14px
@@ -84,17 +85,23 @@ $counter=1;
                     <div class="col-3">
 
                         <div class="dateRangePicker">
-                            <div class="input-group input-daterange" id="bs-datepicker-daterange">
+                            <div class="input-group input-daterange">
                                 <span class="input-group-text">Range</span>
+
                                 <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+
                             </div>
                         </div>
-
-
+                        
+                        
+                        
                     </div>
-
-
-
+                    <div class="col-3 d-flex">
+                        <div class="input-group">
+                        <input type="time" class="form-control time-picker" placeholder="HH:MM">
+                        <input type="time" class="form-control time-picker" placeholder="HH:MM">
+                    </div>
+                    </div>
                     <div class="group col-3">
 
                         <select class="form-select col-3" name="teacher_id" aria-label="Default select example">
@@ -146,7 +153,7 @@ $counter=1;
 
 
                     </div>
-                    <div class="group col-3">
+                    <div class="group d-flex justify-content-end" style="margin-top: 10px">
                         <button type="submit"  class="ms-2 btn btn-primary">Search</button>
                     </div>
 
@@ -164,7 +171,6 @@ $counter=1;
         <div class="card-header d-flex justify-content-between">
             <div>
                 <h5 class="card-title mb-0">Classes Today</h5>
-                <small class="card-subtitle">Classes for {{ date('Y-m-d') }}</small>
             </div>
 
         </div>
@@ -258,12 +264,17 @@ $counter=1;
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js')}}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/js/moment.js') }}"></script>
-<script src="{{ asset('assets/js/homepage.js') }}"></script>
+<script src="{{ asset('storage/assets/js/moment.js') }}"></script>
+<script src="{{ asset('storage/assets/js/homepage.js') }}"></script>
+{{-- <script src="{{ asset('storage/assets/js/forms-pickers.js') }}"></script> --}}
+
+
+{{-- <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js') }}"></script> --}}
 
 
 <script>
@@ -271,6 +282,10 @@ $(function() {
 
     $('.basicFlatpickr').flatpickr({
         mode: 'range',
+    })
+    $('.time-picker').flatpickr({
+        enableTime: true,
+        noCalendar: true,
     })
 })
 </script>
