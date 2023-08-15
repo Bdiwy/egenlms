@@ -92,15 +92,12 @@ $counter=1;
 
                             </div>
                         </div>
-                        
-                        
-                        
                     </div>
                     <div class="col-3 d-flex">
                         <div class="input-group">
-                        <input type="time" class="form-control time-picker" placeholder="HH:MM">
-                        <input type="time" class="form-control time-picker" placeholder="HH:MM">
-                    </div>
+                            <input type="time" name="from_time" value="{{ request()->from_time }}" class="form-control time-picker" placeholder="HH:MM">
+                            <input type="time" name="to_time" value="{{ request()->to_time }}" class="form-control time-picker" placeholder="HH:MM">
+                        </div>
                     </div>
                     <div class="group col-3">
 
@@ -115,16 +112,7 @@ $counter=1;
                                  value="{{ $teacher->id }}">{{$teacher->first_name.' '.$teacher->last_name}}</option>
                             @endforeach
                           </select>
-                        {{-- <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                            Teacher
-                        </button> --}}
 
-                        {{-- <ul class="dropdown-menu" data-popper-placement="top-start" name="teacher_id">
-                            @foreach ($teachers as $teacher)
-                            <li><a class="dropdown-item" href="javascript:void(0);">{{$teacher->first_name.' '.$teacher->last_name}}</a></li>
-                            @endforeach
-
-                        </ul> --}}
                     </div>
                     <div class="group col-3">
                         <select class="form-select col-3" name="student_id" aria-label="Default select example">
@@ -139,17 +127,6 @@ $counter=1;
                             @endforeach
                           </select>
 
-
-                        {{-- <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                            Families
-                        </button>
-
-                        <ul class="dropdown-menu" data-popper-placement="top-start" name="student_id">
-                            @foreach ($families as $family)
-                            <li><a class="dropdown-item" href="javascript:void(0);">{{$family->first_name.' '.$family->last_name}}</a></li>
-                            @endforeach
-
-                        </ul> --}}
 
 
                     </div>
