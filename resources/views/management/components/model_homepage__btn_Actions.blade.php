@@ -15,7 +15,7 @@
           <small id="textErrors" class="textqueue text-danger"></small>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
           <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
         </div>
       </div>
@@ -65,8 +65,8 @@
           
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary sbmit_btn_form_data" data-bs-dismiss="modal" >Save changes</button>
+          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary sbmit_btn_form_data" >Save changes</button>
         </div>
       </div>
     </form>
@@ -96,7 +96,7 @@
           <div class="">
                   <label class="fw-bolder mt-3">Note</label>
                   <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom message" rows="3"></textarea>
-                  <small id="messageErrors" class="textqueue text-danger"></small>
+                  <small id="noteErrors" class="textqueue text-danger"></small>
               </div>
           <div class="mb-3 mt-3 d-flex justify-content-between">
                 <div class="input-group-text">
@@ -123,8 +123,8 @@
           
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary sbmit_btn_form_data"  data-bs-dismiss="modal">Save changes</button>
+          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
         </div>
       </div>
     </form>
@@ -230,7 +230,8 @@
                   <label class="fw-bolder mt-3">Select new date and time </label><span class="ms-2 badge bg-primary"> (student timezone) </span>
                   <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date" id="reschadualData"> 
                   <input type="time" name="time" class="form-control flatbicker__reschedual" id="reschadualTime"> 
-                  <small id="messageErrors" class="textqueue text-danger"></small>
+                  <small id="dateErrors" class="textqueue text-danger"></small><br>
+                  <small id="timeErrors" class="textqueue text-danger"></small>
               </div>
               
 
