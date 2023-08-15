@@ -55,7 +55,7 @@ $resource['action'] => '#',
                                         <small class="badge bg-label-warning">Not Defined</small>
                                     @endif
 
-                                    
+
 
                                 </p>
 
@@ -71,17 +71,26 @@ $resource['action'] => '#',
                             <div class="btn-group">
                                 <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
                                 <ul class="dropdown-menu dropdown-menu-end" style="">
+                                    @if($data->status == 'Active')
                                     <li>
-                                        <a href="#" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
+                                        <a href="{{ route('management.student.deactivate',$data->id) }}" class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
                                     </li>
+                                    @elseif($data->status == 'Deactive')
+                                    <li>
+                                        <a href="{{ route('management.student.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
+                                    </li>
+                                    @else
+                                    <li>
+                                        <a href="{{ route('management.student.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
+                                    </li>
+                                    @endif
+
 
                                     <li>
                                         <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                     </li>
 
-                                    <li>
-                                        <a href="#" class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
-                                    </li>
+
                                 </ul>
                             </div>
                         </div>
@@ -118,10 +127,10 @@ $resource['action'] => '#',
                     </thead>
                     <tbody class="table-border-bottom-0">
                         @foreach ($trials as $item)
-                           
+
                         <tr>
                             <td>
-                                {{date('d M o ',strtotime($item->student_date))}} 
+                                {{date('d M o ',strtotime($item->student_date))}}
                                 {{date('h:i A',strtotime($item->student_time))}}
                             </td>
                             <td>{{student_name($item->student_id)}}</td>
@@ -192,7 +201,7 @@ $resource['action'] => '#',
                                 </td>
                                 <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
                                 <a href="#" type="button" class="ms-4 badge bg-label-primary"><i class="fa-solid fa-plus fa-xl"></i></a></td>
-        
+
                                 <td><a href="{{route('management.CourseHistory',$data->id)}}" target="_blank">View</a></td>
                                 <td>
                                     <div class="dropdown">
@@ -205,7 +214,7 @@ $resource['action'] => '#',
                                             <li>
                                                 <a href="#" class="dropdown-item"><i class='bx bx-copy'></i>
                                                     Copy Course Data</a>
-                                            </li>                                            
+                                            </li>
                                             <li>
                                                 <a href="#" class="dropdown-item"><i class='bx bx-plus' ></i>
                                                     Add Free Classes</a>
@@ -224,7 +233,7 @@ $resource['action'] => '#',
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach  
+                        @endforeach
 
                         </div>
                       </div>
@@ -274,18 +283,18 @@ $resource['action'] => '#',
                             <tr>
                                 <td>{{$day}}</td>
                             </tr> --}}
-                                
+
                             {{-- @endforeach --}}
 
                             @endforeach
                           </div>
                         </tbody>
                     </table>
-    
+
                 </div>
             </div>
         </div>
-        
+
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">

@@ -116,6 +116,18 @@ class TeacherController extends Controller
         return redirect()->route($this->resource['route'].'.index');
     }
 
+    public function activate($id){
+        $data = Teacher::findOrFail($id);
+        $data->update(['status'=>'Active']);
+        return redirect()->back();
+    }
+
+    public function deactivate($id){
+        $data = Teacher::findOrFail($id);
+        $data->update(['status'=>'Deactive']);
+        return redirect()->back();
+    }
+
 
     public function show($id)
     {

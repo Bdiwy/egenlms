@@ -57,6 +57,19 @@ class FamilyMemberController extends Controller
 
     }
 
+
+    public function activate($id){
+        $data = FamilyMembers::findOrFail($id);
+        $data->update(['status'=>'Active']);
+        return redirect()->back();
+    }
+
+    public function deactivate($id){
+        $data = FamilyMembers::findOrFail($id);
+        $data->update(['status'=>'Deactive']);
+        return redirect()->back();
+    }
+
     public function store(Request $request, $id)
     {
 
@@ -191,7 +204,10 @@ class FamilyMemberController extends Controller
                     // $schedule=$student_course->schedule;
                     $schedule = json_decode($student_course->schedule, true);
                     $today = Carbon::now()->format('Y-m-d');
+                    return $member_course->member_course_details ;
+
                     foreach($member_course->member_course_details as $index0=>$member_course_detail){
+
                         $member_course_detail_date = Carbon::createFromFormat('Y-m-d', $member_course_detail->date)->format('Y-m-d');
                         $member_course_detail_date = Carbon::parse($member_course_detail_date);
                         if($member_course_detail_date->lessThanOrEqualTo($today)){
@@ -481,10 +497,10 @@ class FamilyMemberController extends Controller
 
          $data = $UserInfo;
 
-       
+
 
         $data = $UserInfo;
-        
+
         $resource = $this->resource;
 
         $resource['action'] = 'Show';
