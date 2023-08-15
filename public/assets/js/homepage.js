@@ -1,10 +1,10 @@
 $(function () {
     'use strict';
-    var sttstt = '0';
+    
     // add form to database ajax
     function saveWithAjax(route, form, element, input ) {
         var formData = new FormData($('#' + form)[0]);
-            
+        var sttstt = '0';
         $.ajax({
             url: link + route,
             method: 'post',
@@ -29,8 +29,18 @@ $(function () {
                     $('.' + input).val('');
                     $('.' + element).html('');
                     $('.sbmit_btn_form_data').html(`Save changes`); 
-                    sttstt = "1";
+                    
                     $('.modalCancel').click();
+                    var session_class_id = $('.class_id_form_add_queue').val();
+                    var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
+                    elementsWithStatus1.find('span:first').remove();
+                    if (form == 'cancelClass_form') {
+                        elementsWithStatus1.prepend('<span class="badge bg-danger">cancel</span>')
+                    } else if (form == "markAsabsent_form") {
+                        elementsWithStatus1.prepend('<span class="badge bg-danger">Absent</span>')
+                    } else if (form == "markAsAttended_form") {
+                        elementsWithStatus1.prepend('<span class="badge bg-success">Attended</span>')
+                    }
 
 
                 } else {
@@ -164,11 +174,7 @@ $(function () {
     });
     $('#markAsAttended_form').on('submit', function (e) {
         e.preventDefault();
-        var session_class_id = $('.class_id_form_add_queue').val();
         saveWithAjax('/management/mark-as-attend', 'markAsAttended_form', 'textqueue', 'textqueue');
-        var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
-        elementsWithStatus1.find('span:first').remove();
-        elementsWithStatus1.prepend('<span class="badge bg-success">Attended</span>')
     })
     // End mark session as attended
 
@@ -187,10 +193,6 @@ $(function () {
     $('#markAsabsent_form').on('submit', function (e) {
         e.preventDefault();
         saveWithAjax('/management/mark-as-absent', 'markAsabsent_form', 'textqueue', 'textqueue');
-        var session_class_id = $('.class_id_form_add_queue').val();
-        var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
-        elementsWithStatus1.find('span:first').remove();
-        elementsWithStatus1.prepend('<span class="badge bg-danger">Absent</span>')
     })
     // End mark session as attended
 
@@ -315,7 +317,7 @@ $(function () {
 
 
 
-    // mark session as absent
+    // mark session as cancel
     $('.markClassAbsentBtnRadio__class').on('change', function () {
         $('.markClassAbsent__class').toggle();
     });
@@ -333,12 +335,7 @@ $(function () {
     $('#cancelClass_form').on('submit', function (e) {
         e.preventDefault();
         saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');
-        if (sttstt == '1') {   
-            var session_class_id = $('.class_id_form_add_queue').val();
-            var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
-            elementsWithStatus1.find('span:first').remove();
-            elementsWithStatus1.prepend('<span class="badge bg-danger">cancel</span>')
-        }
+        // anotherFunction();
     })
     // End mark session as attended
 })

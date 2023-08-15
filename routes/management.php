@@ -48,9 +48,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
-    Route::get('statistics', 'HomeController@statistics')->name('statistics');
-    Route::get('reports', 'HomeController@reports')->name('reports');
-    Route::get('new-request', 'HomeController@new_request')->name('new_request');
+
 
     # Families
     Route::resource('families', 'StudentController');
@@ -76,9 +74,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Search Teacher
     Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
 
-    # Salaries
-    Route::resource('salaries', 'SalariesController');
-    Route::get('salaries', 'SalariesController@index')->name('salaries');
+
 
 
     # Category Routs
@@ -90,9 +86,19 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-    # Salary Class Report
+    # All Routs of Reports
+    Route::get('statistics', 'ReportsController@statistics')->name('statistics');
+    Route::get('owner-reports', 'ReportsController@index')->name('reports.owner-report');
+    Route::get('new-request', 'ReportsController@new_request')->name('new_request');
+
+    Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
+    Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
+
     Route::resource('salary-class-report', 'SalaryClassReportController');
     Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
+
+    Route::resource('salaries', 'SalariesController');
+    Route::get('salaries', 'SalariesController@index')->name('salaries');
 
 
     # show families after filtering Active,deactivate, suspended
@@ -216,9 +222,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Library route
     Route::resource('library','LibraryController');
 
-    # Accountant Agenda route
-    Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
-    Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
 
 
 

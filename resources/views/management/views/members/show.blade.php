@@ -158,7 +158,6 @@ $resource['action'] => '#',
                         <tr>
                             <th>Start Date</th>
                             <th>Student Name</th>
-                            <th> Student Status</th>
                             <th>Teacher Name</th>
                             <th>Course Name/SER</th>
                             <th>Subscription</th>
