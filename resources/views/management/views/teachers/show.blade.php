@@ -42,11 +42,13 @@ $resource['action'] => '#',
                     <tr>
                         <th>Student Name</th>
                         <th>Status</th>
-                        <th>Course</th>
-                        <th>Language</th>
+                        <th>Course Name</th>
+                        <th>COURSES STATUS</th>
+                        <th>Subscription</th>
+                        {{-- <th>Language</th> --}}
                         <th>Country</th>
-                        <th>Gender</th>
-                        <th>History</th>
+                        {{-- <th>Gender</th> --}}
+                        {{-- <th>History</th> --}}
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
@@ -67,21 +69,34 @@ $resource['action'] => '#',
                             </td>
 
                             <td>
-                                <button type="button" class="btn btn-primary" style="display:block;">
+                                {{-- <button type="button" class="btn btn-primary" style="display:block;">
                                     Notifications <span class="badge bg-warning">4</span>
                                 </button>
                                 <button type="button" class="btn btn-primary" style="display:block;">
                                     Notifications <span class="badge bg-warning">4</span>
-                                </button>
-                                <button type="button" class="btn btn-primary" style="display:block;">
-                                    Notifications <span class="badge bg-warning">4</span>
-                                </button>
+                                </button> --}}
+
+                                <a href="#" type="button" class="badge bg-primary d-block mb-1">Course 1</a>
+                                <a href="#" type="button" class="badge bg-primary d-block ">Course 2</a>
+
+                            </td>
+                            <td>
+                                <div class="col-9">
+                                    <span class="badge bg-success d-block mb-1">Active</span>
+                                    <span class="badge bg-danger d-block">Inactive</span>
+                                </div>
+                            </td>                         
+                            <td>
+                                <div class="col-4">
+                                    <span class="badge bg-primary d-block mb-1">10H</span>
+                                    <span class="badge bg-primary d-block">10H</span>
+                                </div>
                             </td>
 
-                            <td>{{ $student->languages->name }}</td>
+                            {{-- <td>{{ $student->languages->name }}</td> --}}
                             <td>{{ $student->parent->counrty_object->name }}</td>
-                            <td>{{ $student->gender }}</td>
-                            <td><a href="#" title="View History">View</a></td>
+                            {{-- <td>{{ $student->gender }}</td> --}}
+                            {{-- <td><a href="#" title="View History">View</a></td> --}}
                         </tr>
                     @endforeach
 
