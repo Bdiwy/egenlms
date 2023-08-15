@@ -12,7 +12,7 @@
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Total Queue</span>
-                                    <h5 class="mb-0">{{ $stat['totalClasses'] }}</h5>
+                                    <h5 class="mb-0">{{ $stat['classQueue'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -29,7 +29,7 @@
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Current Hour</span>
-                                    <h5 class="mb-0">{{ $stat['totalClasses'] }}</h5>
+                                    <h5 class="mb-0">{{ $stat['currentHour']  }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -46,13 +46,13 @@
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Waiting</span>
-                                    <h5 class="mb-0">{{ $stat['totalClasses'] }}</h5>
+                                    <h5 class="mb-0">{{ $stat['wattingClasses'] }}</h5>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </a>
-                                
+
                 <a href="{{route('management.home')}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
@@ -63,13 +63,13 @@
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Running</span>
-                                    <h5 class="mb-0">{{ $stat['totalClasses'] }}</h5>
+                                    <h5 class="mb-0">{{ $stat['runningClasses'] }}</h5>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </a>
-                
+
             </div>
         </div>
     </div>

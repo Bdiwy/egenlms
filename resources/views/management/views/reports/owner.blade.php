@@ -1,7 +1,5 @@
 @php
-    $headers = [
-    $resource['header'] => '#'
-    ];
+
 @endphp
 @extends('management.layouts.app')
 @section('styles')

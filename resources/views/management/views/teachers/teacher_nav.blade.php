@@ -28,9 +28,9 @@
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation</a>
                 </li>
 
-                <li>
+                {{-- <li>
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bx-error-circle' ></i> Suspend</a>
-                </li>
+                </li> --}}
 
                 <li>
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Deactivate</a>
