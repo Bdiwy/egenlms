@@ -124,12 +124,18 @@ class TeacherController extends Controller
         $resource['action'] = 'Show';
         $total_teaching_hours_in_minutes = $data->member_course_datails()
         ->where(function ($query) {
-            $query->where([['status','=' ,5]])
-                ->orWhere([['status','=' ,7]]);
+            $query->where([['status','=' ,4]])
+                ->orWhere([['status','=' ,8]]);
         })
         ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $array_of_teacher_students = $data->member_courses()
+        ->where(function ($query) {
+            $query->where([['status','=' ,0]])
+                ->orWhere([['status','=' ,1]])
+                ->orWhere([['status','=' ,2]])
+                ->orWhere([['status','=' ,3]]);
+        })->pluck('family_member_id');
         $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
         // $teacherTrials = Trial::where('teacher_id', $id)->get();
@@ -185,12 +191,19 @@ class TeacherController extends Controller
         $resource['action'] = 'Show';
         $total_teaching_hours_in_minutes = $data->member_course_datails()
         ->where(function ($query) {
-            $query->where([['status','=' ,5]])
-                ->orWhere([['status','=' ,7]]);
+            $query->where([['status','=' ,4]])
+                ->orWhere([['status','=' ,8]]);
         })
         ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $array_of_teacher_students = $data->member_courses()
+        ->where(function ($query) {
+            $query->where([['status','=' ,0]])
+                ->orWhere([['status','=' ,1]])
+                ->orWhere([['status','=' ,2]])
+                ->orWhere([['status','=' ,3]]);
+        })
+        ->pluck('family_member_id');
         $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
         return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'
@@ -204,12 +217,17 @@ class TeacherController extends Controller
         $resource['action'] = 'Show';
         $total_teaching_hours_in_minutes = $data->member_course_datails()
         ->where(function ($query) {
-            $query->where([['status','=' ,5]])
-                ->orWhere([['status','=' ,7]]);
+            $query->where([['status','=' ,4]])
+                ->orWhere([['status','=' ,8]]);
         })
         ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $array_of_teacher_students = $data->member_courses()->where(function ($query) {
+            $query->where([['status','=' ,0]])
+                ->orWhere([['status','=' ,1]])
+                ->orWhere([['status','=' ,2]])
+                ->orWhere([['status','=' ,3]]);
+        })->pluck('family_member_id');
         $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
         return view('management.views.'.$this->resources.'.show_notifications',compact('data', 'resource'
@@ -224,12 +242,17 @@ class TeacherController extends Controller
         $resource['action'] = 'Show';
         $total_teaching_hours_in_minutes = $data->member_course_datails()
         ->where(function ($query) {
-            $query->where([['status','=' ,5]])
-                ->orWhere([['status','=' ,7]]);
+            $query->where([['status','=' ,4]])
+                ->orWhere([['status','=' ,8]]);
         })
         ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()->where('status',0)->pluck('family_member_id');
+        $array_of_teacher_students = $data->member_courses()->where(function ($query) {
+            $query->where([['status','=' ,0]])
+                ->orWhere([['status','=' ,1]])
+                ->orWhere([['status','=' ,2]])
+                ->orWhere([['status','=' ,3]]);
+        })->pluck('family_member_id');
         $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
         return view('management.views.'.$this->resources.'.show_salary',compact('data', 'resource',
