@@ -32,9 +32,21 @@
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bx-error-circle' ></i> Suspend</a>
                 </li> --}}
 
-                <li>
-                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Deactivate</a>
-                </li>
+                @if($data->status == 'Active')
+                    <li>
+                        <a href="{{ route('management.teachers.deactivate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Deactivate</a>
+                    </li>
+                @elseif($data->status == 'Deactive')
+                    <li>
+                        <a href="{{ route('management.teachers.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Activate</a>
+                    </li>
+                @elseif($data->status == null)
+                    <li>
+                        <a href="{{ route('management.teachers.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Activate</a>
+                    </li>
+                @endif
+
+
 
                 <li>
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i
