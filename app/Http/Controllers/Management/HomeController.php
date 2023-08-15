@@ -621,9 +621,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
-            // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
-            //         return $query->Where('admin_date','<=', $request->to_date);
-            // })
+            ->when($request->has('from_time')&&$request->from_time!=null, function ($query) use ($request) {
+                    return $query->Where('admin_time','<=', $request->from_time);
+            })
+            ->when($request->has('to_time')&&$request->to_time!=null, function ($query) use ($request) {
+                return $query->Where('admin_time','>=', $request->to_time);
+            })
             ->when($request->has('student_id')&&$request->student_id!=null, function ($query) use ($request) {
                 return $query->Where('student_id', $request->student_id);
             })

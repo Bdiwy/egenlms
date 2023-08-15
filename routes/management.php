@@ -104,6 +104,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # show families after filtering Active,deactivate, suspended
     Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
     Route::get('families/restore/{id}', 'StudentController@restore')->name('members.restore');
+    Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
+    Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
     Route::put('families/updateData/{id}', 'StudentController@add_missing_data')->name('students.addMissingData');
     Route::put('families/createTask/{id}', 'StudentController@add_task_data')->name('students.addTaskData');
     Route::put('families/createNote/{id}', 'StudentController@add_note_data')->name('students.addNoteData');
@@ -116,6 +118,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # for general family members
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+
+
+    Route::get('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
+    Route::get('family/student-deactivate/{id}', 'FamilyMemberController@deactivate')->name('student.deactivate');
+
     // member_courses
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
 
@@ -250,6 +257,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teachers/scope/{id}', 'TeacherController@teacherScope')->name('teachers.status');
     Route::resource('teachers', 'TeacherController');
     Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
+    Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
+    Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
     Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
