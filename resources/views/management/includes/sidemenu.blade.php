@@ -155,8 +155,8 @@
             </a>
 
             <ul class="menu-sub">
-                <li  class="menu-item {{active_route('reports', true)}}">
-                    <a class="menu-link" href="{{route('management.reports')}}">
+                <li  class="menu-item {{active_route('owner', true)}}">
+                    <a class="menu-link" href="{{route('management.reports.owner-report')}}">
                         <div>Owner Report</div>
                     </a>
                 </li>

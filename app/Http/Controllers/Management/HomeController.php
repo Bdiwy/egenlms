@@ -692,30 +692,7 @@ class HomeController extends Controller
         return view('management.home',compact('resource', 'teachers','stat', 'data'));
     }
 
-    public function statistics(){
-        $statistics = [
-            'admins'            => Admin::count(),
-        ];
-        $resource = $this->resource;
-        return view('management.statistics',compact('resource'));
 
-
-    }
-    public function reports(){
-        $reports = [
-            'admins'=> Admin::count(),
-        ];
-        $resource = $this->resource;
-        return view('management.report',compact('resource'));
-    }
-
-    public function new_request(){
-        $reports = [
-            'admins'=> Admin::count(),
-        ];
-        $resource = $this->resource;
-        return view('management.new_request',compact('resource'));
-    }
 
 
 

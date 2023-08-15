@@ -1,8 +1,4 @@
 @php
-$headers = [
-$resource['header'] => '#'
-];
-
 $counter = 1
 @endphp
 @extends('management.layouts.app')

@@ -65,6 +65,7 @@ $resource['action'] => '#',
                                     <span class="badge bg-warning">Not Defined</span>
                                 @endif
                             </td>
+
                             <td>
                                 <button type="button" class="btn btn-primary" style="display:block;">
                                     Notifications <span class="badge bg-warning">4</span>
@@ -76,6 +77,7 @@ $resource['action'] => '#',
                                     Notifications <span class="badge bg-warning">4</span>
                                 </button>
                             </td>
+
                             <td>{{ $student->languages->name }}</td>
                             <td>{{ $student->parent->counrty_object->name }}</td>
                             <td>{{ $student->gender }}</td>
