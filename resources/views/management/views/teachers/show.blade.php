@@ -67,36 +67,39 @@ $resource['action'] => '#',
                                     <span class="badge bg-warning">Not Defined</span>
                                 @endif
                             </td>
-
+                            @php
+                                $student_courses = $student->courses()->where('teacher_id',$data->id)->get();
+                            @endphp
                             <td>
-                                {{-- <button type="button" class="btn btn-primary" style="display:block;">
-                                    Notifications <span class="badge bg-warning">4</span>
-                                </button>
-                                <button type="button" class="btn btn-primary" style="display:block;">
-                                    Notifications <span class="badge bg-warning">4</span>
-                                </button> --}}
-
-                                <a href="#" type="button" class="badge bg-primary d-block mb-1">Course 1</a>
-                                <a href="#" type="button" class="badge bg-primary d-block ">Course 2</a>
-
+                            @foreach ($student_courses as $student_course)
+                                <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-primary d-block mb-1">{{ $student_course->course->name }}</a>
+                                {{-- <a href="#" type="button" class="badge bg-primary d-block ">Course 2</a> --}}
+                            @endforeach
                             </td>
                             <td>
+                            @foreach ($student_courses as $student_course)
                                 <div class="col-9">
-                                    <span class="badge bg-success d-block mb-1">Active</span>
-                                    <span class="badge bg-danger d-block">Inactive</span>
-                                </div>
-                            </td>                         
-                            <td>
-                                <div class="col-4">
-                                    <span class="badge bg-primary d-block mb-1">10H</span>
-                                    <span class="badge bg-primary d-block">10H</span>
-                                </div>
-                            </td>
+                                    @if($student_course->status==1)
+                                        <span class="badge bg-success d-block mb-1"> Active</span>
+                                    @elseif($student_course->status==0)
+                                        <span class="badge bg-danger d-block mb-1">Inactive</span>
+                                    @endif
 
-                            {{-- <td>{{ $student->languages->name }}</td> --}}
+                                </div>
+
+                            @endforeach
+                            </td>
+                            <td>
+                            @foreach ($student_courses as $student_course)
+                                <div class="col-4">
+                                    <span class="badge bg-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
+                                    {{-- <span class="badge bg-primary d-block">10H</span> --}}
+                                </div>
+
+                            @endforeach
+                            </td>
                             <td>{{ $student->parent->counrty_object->name }}</td>
-                            {{-- <td>{{ $student->gender }}</td> --}}
-                            {{-- <td><a href="#" title="View History">View</a></td> --}}
+
                         </tr>
                     @endforeach
 
