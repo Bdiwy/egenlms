@@ -10,7 +10,7 @@
     <div class="layout-px-spacing">
         <div class="middle-content container-xxl p-0">
             @include('management.components.header')
-            <div class="card mt-4">
+            <div class="card mt-4 mb-2">
                 <div class="card-body">
                 {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update',$item->id], 'files' => true)) }}
 
@@ -24,7 +24,12 @@
             </div>
         </div>
     </div>
+    <div class="card mb-4">
+        <div class="card-header"></div>
+    </div>
 </div>
+
+
 
 @endsection
 
