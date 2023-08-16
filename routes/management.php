@@ -56,6 +56,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-billing/{id}', 'StudentController@show_billing')->name('families.show_billing');
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
+    Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
+
     Route::get('families/show-settings/{id}','StudentController@show_settings')->name('families.show_settings');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
@@ -260,9 +262,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
     Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
     Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
-    Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
+    Route::get('teacher/teacher-timetable/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
+    Route::post('teacher/teacher-notifications/{id}','TeacherController@store_notifications')->name('teachers.store_notifications');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
     Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
 

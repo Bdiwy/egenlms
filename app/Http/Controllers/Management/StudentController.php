@@ -556,9 +556,22 @@ class StudentController extends Controller
             'payment_mode'
         ));
     }
+
+    public function store_notifications(Request $request , $parent_id){
+        $student = Student::find($parent_id);
+        foreach( $request->except('_token') as $key =>$item){
+            if($student->user_notification_settings->where('key',$key)->first() ){
+                $student->user_notification_settings()->where('key',$key)->first()->update(['value'=>$item]);
+            }else{
+                $student->user_notification_settings()->updateOrCreate(['key'=>$key,'value'=>$item]);
+            }
+        }
+        return redirect()->back();
+    }
     public function show_settings($id)
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
+
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $resource['action'] = 'Show';

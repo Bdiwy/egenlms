@@ -29,18 +29,19 @@
             </div>
             <div class="d-flex justify-content-around flex-wrap my-4 py-3">
                 <div class="d-flex align-items-start me-4 mt-3 gap-3">
-                    <span class="badge bg-label-primary p-3 rounded"><i class="fa-regular fa-clock fa-2xl"></i></span>
+                    <span class="badge bg-label-primary p-2 rounded"><i class="bx bx-alarm bx-sm"></i></span>
                     <div>
+                        <h5 class="mb-0">
+                            {{ $total_teaching_hours }}</h5>
                         <span>Teaching Hours</span>
-                        <h5 class="mb-0">{{ $total_teaching_hours }}/H</h5>
                     </div>
 
                 </div>
                 <div class="d-flex align-items-start mt-3 gap-3">
-                    <span class="badge bg-label-primary p-3 rounded"><i class="fa-solid fa-users fa-2xl"></i></span>
+                    <span class="badge bg-label-primary p-2 rounded"><i class="bx bx-user bx-sm"></i></span>
                     <div>
-                        <span>Students list</span>
                         <h5 class="mb-0">{{ $count_of_teacher_students }}</h5>
+                        <span>Students list</span>
                     </div>
                 </div>
             </div>

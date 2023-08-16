@@ -12,7 +12,7 @@
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{active_route('teacher/teacher-schedule')}}" href="{{route('management.teachers.schedule', $data->id)}}"><i class='bx bxs-calendar  me-1'></i> Schedule</a>
+        <a class="nav-link {{active_route('teacher/teacher-timetable')}}" href="{{route('management.teachers.schedule', $data->id)}}"><i class='bx bxs-calendar  me-1'></i> Schedule</a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-notifications')}}" href="{{route('management.teachers.notifications', $data->id)}}"><i
