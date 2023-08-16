@@ -18,11 +18,11 @@ class CategoryController extends Controller
         'header' => "Families Category"
     ];
 
-    public function index()
+    public function students()
     {
         $data = Category::orderBy('id', 'DESC')->paginate(10);
         $resource = $this->resource;
-        return view('management.views.students.category.index',compact('data', 'resource'));
+        return view('management.views.category.students',compact('data', 'resource'));
     }
 
     public function create(Request $request)
@@ -51,6 +51,7 @@ class CategoryController extends Controller
     {
         $item = Category::findOrFail($id);
         $item->delete();
+        // return redirect()->route('management.views.category.students')->with('success','Company has been deleted successfully');
         return response()->json(null, 204);
     }
 }
