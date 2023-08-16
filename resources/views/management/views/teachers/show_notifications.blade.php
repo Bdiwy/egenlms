@@ -37,6 +37,7 @@
             <h5 class="card-title">Profile Notifications</h5>
             <span class="card-subtitle">Control in how the family gets their notifications</span>
         </div>
+    {{ Form::open(array('route'=>[$resource['route']. '.store_notifications',$data->id],'files'=>false, 'class' => 'notifications_form')) }}
         <div class="table-responsive">
             <table class="table border-top table-striped">
                 <thead>
@@ -91,6 +92,7 @@
             <button type="submit" class="btn btn-primary me-2">Save changes</button>
             <button type="reset" class="btn btn-label-secondary">Discard</button>
         </div>
+        {{ Form::close() }}
         <!-- /Notifications -->
     </div>
 

@@ -71,8 +71,8 @@
                     </a>
                 </li>
 
-                <li class="menu-item {{active_route('family-category')}}">
-                    <a class="menu-link" href="{{route('management.category.index')}}">
+                <li class="menu-item {{active_route('students_category')}}">
+                    <a class="menu-link" href="{{route('management.students_category')}}">
                         <div>Families Category</div>
                     </a>
                 </li>
