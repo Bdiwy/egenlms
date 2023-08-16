@@ -10,11 +10,6 @@ class ReportsController extends Controller
     public function index(){
         return view('management.views.reports.owner');
     }
-    public function statistics(){
-        return view('management.statistics');
-
-
-    }
 
     public function new_request(){
         return view('management.new_request');

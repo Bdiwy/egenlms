@@ -87,7 +87,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # All Routs of Reports
-    Route::get('statistics', 'ReportsController@statistics')->name('statistics');
+    Route::get('chat', 'ChatController@index')->name('chat');
     Route::get('owner-reports', 'ReportsController@index')->name('reports.owner-report');
     Route::get('new-request', 'ReportsController@new_request')->name('new_request');
 

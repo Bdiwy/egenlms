@@ -17,20 +17,18 @@ use App\Models\Country;
 @section('content')
 
 <!-- Hoverable Table rows -->
+<div class="col-12">
 <div class="card mb-4">
     <div class="row">
-        <div class="card-header d-flex" style="justify-content: space-between;">
-            <h5>List of Salaries</h5>
-            <div class="btn-group" style="justify-items: space-between;">
-                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
-                    aria-expanded="false" style="margin-right: 10px;">
-                    Filter By
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="javascript:void(0);">Teachers</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);">Staff</a></li>
-                </ul>
-                <div class="dateRangePicker">
+        <div class="card-header d-flex justify-content-between">
+            <div class="">
+                <h5>Teachers Salaries</h5>
+            </div>
+            <div class="d-flex justify-content-between">
+
+                <a href="#" type="button" class="btn btn-primary">Generate</a>
+
+                <div class="dateRangePicker ms-2">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
                         <span class="input-group-text">Range</span>
                         <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
@@ -45,15 +43,13 @@ use App\Models\Country;
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Employee Name</th>
+                        <th>Teacher Name</th>
                         <th>Cash Number</th>
                         <th>Fixed</th>
-                        <th>Class</th>
-                        <th>Hour</th>
-                        <th>Slot</th>
-                        <th>CSR</th>
-                        <th>ADJ</th>
-                        <th>ALW</th>
+                        <th>Classes</th>
+                        <th>Hours</th>
+                        <th>Fine</th>
+                        <th>Gift</th>
                         <th>TOTAL</th>
                         <th>Status</th>
                         <th>Actions</th>
@@ -63,16 +59,14 @@ use App\Models\Country;
                     <tr>
                         <td>{{ $counter++ }}</td>
                         <td>Sayed Khaled</td>
-                        <td>1140973083</td>
+                        <td>01140973083</td>
                         <td>1200</td>
                         <td>40</td>
                         <td>70</td>
                         <td>70</td>
                         <td>70</td>
-                        <td>70</td>
-                        <td>70</td>
                         <td>14000</td>
-                        <td><span class="badge bg-label-danger">UnPaid</span></td>
+                        <td><span class="badge bg-success">Sent</span></td>
                         <td>
                             <div class="dropdown">
                                 <button type="button"
@@ -81,6 +75,10 @@ use App\Models\Country;
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a href="#" class="dropdown-item disabled"><i class="bx bx-send"></i>
+                                            Send</a>
+                                    </li>
                                     <li>
                                         <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
                                             Mark as Paid</a>
@@ -103,7 +101,7 @@ use App\Models\Country;
         </div>
     </div>
 </div>
-
+</div>
 @endsection
 
 @section('scripts')
