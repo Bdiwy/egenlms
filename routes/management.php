@@ -262,7 +262,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
     Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
     Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
-    Route::get('teacher/teacher-schedule/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
+    Route::get('teacher/teacher-timetable/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
     Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
     Route::post('teacher/teacher-notifications/{id}','TeacherController@store_notifications')->name('teachers.store_notifications');
