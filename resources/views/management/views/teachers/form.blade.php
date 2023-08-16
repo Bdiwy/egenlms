@@ -172,6 +172,26 @@
         </div>
     </div>
 
+
+
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Fixed Salary<b class="text-danger"></b></label>
+            {!!Form::number('fixed_salary', null, array('id' => 'fixed_salary', 'step'=>'0.01','placeholder'=>'Fixed Salary','class'=>'form-control'))!!}
+        </div>
+    </div>
+
+
+
+    {{-- fine_per_hour --}}
+
+    <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Fine Per Hour<b class="text-danger"></b></label>
+            {!!Form::number('fine_per_hour', null, array('id' => 'fine_per_hour', 'step'=>'0.01','placeholder'=>'Fine Per Hour','class'=>'form-control'))!!}
+        </div>
+    </div>
+
     <!-- Zoom information -->
     <div class="col-12 my-2">
         <hr class="">

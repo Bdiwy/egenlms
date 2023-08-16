@@ -43,12 +43,12 @@
                                     </td>
 
                                     <td >
-                                        <a href="#" title="View Teacher Profile" target="_blank">
+                                        <a href="{{ route('management.teachers.show', $course->teacher_id) }}" title="View Teacher Profile" target="_blank">
                                             {{teacher_name($course->teacher_id)}}
                                         </a>
                                     </td>
                                     <td>
-                                        <a href="#" title="View Course Details" target="_blank">
+                                        <a href="{{ route('management.CourseHistory', $course->id) }}" title="View Course Details" target="_blank">
                                             {{course_name($course->course_id)}}
                                         </a>
                                     </td>
@@ -143,7 +143,7 @@
                                     @else
                                         <span class="badge bg-label-warning">Not Defined</span>
                                     @endif
-                                    </td>                                    
+                                    </td>
                                     <td >
                                         <span class="badge bg-danger">no added</span>
                                     </td>
