@@ -37,11 +37,13 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Fixed</th>
-                                <th>Gift</th>
+                                <th>Classes</th>
+                                <th>Hours</th>
                                 <th>Fine</th>
-                                <th>Total</th>
-                                <th>status  </th>
-                                <th>History</th>
+                                <th>Gift</th>
+                                <th>TOTAL</th>
+                                <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
@@ -51,8 +53,29 @@
                                 <td>0</td>
                                 <td>300</td>
                                 <td>1200</td>
+                                <td>1200</td>
+                                <td>1200</td>
                                 <td><span class="badge bg-success">Sent</span></td>
-                                <td> <a href="">View</a> </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button"
+                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                    Edit</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
+                                                    Delete</a>
+                                            </li>
+        
+                                        </div>
+                                    </div>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
