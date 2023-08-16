@@ -15,13 +15,13 @@ return new class extends Migration
     {
         Schema::create('teacher_salaries', function (Blueprint $table) {
             $table->increments('id');
-            $table->double('total_amount');
-            $table->double('fixed');
-            $table->double('fine');
-            $table->double('gift');
-            $table->integer('total_hours');
-            $table->integer('student_absent_hours');
-            $table->integer('attended_hours');
+            $table->double('total_amount')->default(0);
+            $table->double('fixed')->default(0);
+            $table->double('fine')->default(0);
+            $table->double('gift')->default(0);
+            $table->float('total_hours')->default(0);
+            $table->float('student_absent_hours')->default(0);
+            $table->float('attended_hours')->default(0);
 
             $table->unsignedBigInteger('teacher_id')->nullable();
             $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('SET NULL');

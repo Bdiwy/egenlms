@@ -192,6 +192,14 @@
         </div>
     </div>
 
+
+    {{-- <div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Cash Number <b class="text-danger"></b></label>
+            {!!Form::number('cash_number', null, array('id' => 'cash_number', 'placeholder'=>'Cash Number','class'=>'form-control'))!!}
+        </div>
+    </div> --}}
+
     <!-- Zoom information -->
     <div class="col-12 my-2">
         <hr class="">

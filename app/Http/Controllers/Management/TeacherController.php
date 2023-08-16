@@ -247,6 +247,19 @@ class TeacherController extends Controller
         'list_of_teacher_students'));
     }
 
+
+    public function store_notifications(Request $request , $teacher_id){
+        $teacher = Teacher::find($teacher_id);
+        foreach( $request->except('_token') as $key =>$item){
+            if($teacher->user_notification_settings->where('key',$key)->first() ){
+                $teacher->user_notification_settings()->where('key',$key)->first()->update(['value'=>$item]);
+            }else{
+                $teacher->user_notification_settings()->updateOrCreate(['key'=>$key,'value'=>$item]);
+            }
+        }
+        return redirect()->back();
+    }
+
     public function show_salary ($id)
     {
         $data = Teacher::findOrFail($id);
