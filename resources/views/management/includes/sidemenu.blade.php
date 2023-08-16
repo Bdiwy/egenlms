@@ -23,10 +23,10 @@
                 <div>Dashboard</div>
             </a>
         </li>
-        <li class="menu-item {{active_route('statistics')}}">
-            <a class="menu-link" href="{{route('management.statistics')}}">
-                <i class="menu-icon fa-solid fa-chart-line fa-lg"></i>
-                <div> Statistics </div>
+        <li class="menu-item {{active_route('chat')}}">
+            <a class="menu-link" href="{{route('management.chat')}}">
+                <i class="menu-icon fa-solid fa-comments fa-lg"></i>
+                <div> Chat </div>
             </a>
         </li>
 
@@ -71,8 +71,8 @@
                     </a>
                 </li>
 
-                <li class="menu-item {{active_route('family-category')}}">
-                    <a class="menu-link" href="{{route('management.category.index')}}">
+                <li class="menu-item {{active_route('students_category')}}">
+                    <a class="menu-link" href="{{route('management.students_category')}}">
                         <div>Families Category</div>
                     </a>
                 </li>

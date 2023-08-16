@@ -28,5 +28,8 @@ class AdminSeeder extends Seeder
             'image' => 'test',
             'password' => Hash::make('123456'),
         ]);
+        DB::table('settings')->insert([
+            'company_name' => 'Egensolve',
+        ]);
     }
 }

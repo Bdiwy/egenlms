@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::table('teachers', function (Blueprint $table) {
             $table->after('hour_rate',function($table){
-                $table->double('fine_per_hour');
-                $table->double('fixed_salary');
+                $table->double('fine_per_hour')->default(0);
+                $table->double('fixed_salary')->default(0);
             });
         });
     }

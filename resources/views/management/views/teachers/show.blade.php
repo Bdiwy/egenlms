@@ -45,10 +45,6 @@ $resource['action'] => '#',
                         <th>Course Name</th>
                         <th>COURSES STATUS</th>
                         <th>Subscription</th>
-                        {{-- <th>Language</th> --}}
-                        <th>Country</th>
-                        {{-- <th>Gender</th> --}}
-                        {{-- <th>History</th> --}}
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
@@ -58,13 +54,13 @@ $resource['action'] => '#',
                             <td>
                                 {{-- <span class="badge bg-success">Active</span> --}}
                                 @if($student->status == 'Active')
-                                    <span class="badge bg-success">{{ $student->status }}</span>
+                                    <span class="badge bg-label-success">{{ $student->status }}</span>
                                 @elseif($student->status == 'Suspended')
-                                    <span class="badge bg-dark">{{ $student->status }}</span>
+                                    <span class="badge bg-label-dark">{{ $student->status }}</span>
                                 @elseif($student->status != null)
-                                <span class="badge bg-dark">{{ $student->status }}</span>
+                                <span class="badge bg-label-dark">{{ $student->status }}</span>
                                 @else
-                                    <span class="badge bg-warning">Not Defined</span>
+                                    <span class="badge bg-label-warning">Not Defined</span>
                                 @endif
                             </td>
                             @php
@@ -72,17 +68,17 @@ $resource['action'] => '#',
                             @endphp
                             <td>
                             @foreach ($student_courses as $student_course)
-                                <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-primary d-block mb-1">{{ $student_course->course->name }}</a>
+                                <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
                                 {{-- <a href="#" type="button" class="badge bg-primary d-block ">Course 2</a> --}}
                             @endforeach
                             </td>
                             <td>
                             @foreach ($student_courses as $student_course)
                                 <div class="col-9">
-                                    @if($student_course->status==1)
-                                        <span class="badge bg-success d-block mb-1"> Active</span>
-                                    @elseif($student_course->status==0)
-                                        <span class="badge bg-danger d-block mb-1">Inactive</span>
+                                    @if($student_course->status==0)
+                                        <span class="badge bg-label-danger d-block mb-1">Inactive</span>
+                                    @elseif($student_course->status==1)
+                                        <span class="badge bg-label-success d-block mb-1">Active</span>
                                     @endif
 
                                 </div>
@@ -92,13 +88,12 @@ $resource['action'] => '#',
                             <td>
                             @foreach ($student_courses as $student_course)
                                 <div class="col-4">
-                                    <span class="badge bg-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
+                                    <span class="badge bg-label-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
                                     {{-- <span class="badge bg-primary d-block">10H</span> --}}
                                 </div>
 
                             @endforeach
                             </td>
-                            <td>{{ $student->parent->counrty_object->name }}</td>
 
                         </tr>
                     @endforeach
