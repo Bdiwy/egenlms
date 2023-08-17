@@ -262,10 +262,10 @@ function getTeacherCalender($teacher_id,$time,$day) {
         $student_name = student_name($session->family_member_id);
         foreach (json_decode($session->schedule, true) as $class) {
             $days_code = day_code($class['value']);
-            $time = $class['time']; # student time
-            $teacherTime = convertTimezone($time,$parent_tz, teacher_tz($teacher_id));
-            if ($days_code == $day ) {
-                return "$student_name"." (".$class['duration']. ") ".date('h:i a',strtotime($teacherTime)). " -> ".$time;
+            $student__time = $class['time']; # student time
+            $teacherTime = convertTimezone($student__time,$parent_tz, teacher_tz($teacher_id));
+            if ($days_code == $day and date('H:i', strtotime($teacherTime)) == $time ) {
+                echo "$student_name"." (".$class['duration']. ") ";
             } 
         }
     }

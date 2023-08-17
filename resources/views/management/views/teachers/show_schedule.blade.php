@@ -41,29 +41,26 @@
                     </thead>
                     <tbody>
                         @php
-                            $startTime = strtotime('00:00'); // Start at midnight
-                            $endTime = strtotime('23:45'); // End at 11:45 PM
-                            
-                            $currentMinute = 0;
-                            
-                            $formattedTime = date('h:i A', $startTime);
-                            echo $formattedTime . '<br>';
-                            $currentMinute = 15;
-                            @endphp
-                            @while ($startTime <= $endTime) 
+                         $startTime = strtotime('23:45');   
+                        @endphp
+                            @for ($i=0;$i<96;$i++)
                                 @php
-                                    $hour = date('H:i', $startTime = strtotime("+{$currentMinute} minutes", $startTime));
+                                    $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
                                 @endphp
                                 <tr>
 
                                     <td> {{date('h:i a',strtotime($hour))}}</td>
-                                    @for ($i = 0; $i < 7; $i++)
-                                    <td>{{getTeacherCalender($data->id, $hour,$i)}}</td>                                    
-                                    @endfor
+                                    <td>{{getTeacherCalender($data->id, $hour,0)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,1)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,2)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,3)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,4)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,5)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,6)}}</td>                                    
 
                                     
                                 </tr>
-                            @endwhile
+                            @endfor
                     </tbody>
                 </table>
             </div>

@@ -22,17 +22,34 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    $startTime = strtotime('00:00'); // Start at midnight
-    $endTime = strtotime('23:45');   // End at 11:45 PM
+    $scheduleData = DB::table('member_course_details')
+    ->select('student_id','day', 'teacher_time')
+    ->where([['teacher_id', '=', '3'],['type','=','1'],['reschedual_from',null]]) // Adjust this condition as needed
+    ->whereIn('class_status',['0','1','2','3'])
+    ->get();
 
-    $currentMinute = 0;
+    // Assuming $scheduleData is a collection of retrieved records
 
-    $formattedTime = date('h:i A', $startTime);
-    echo $formattedTime . "<br>";
-    while ($startTime <= $endTime) { // Change the loop condition
-        $currentMinute = 15;
-        echo date('h:i A', $startTime = strtotime("+{$currentMinute} minutes", $startTime)) . "<br>";
+    // Create an array to organize the schedule by days
+    $organizedSchedule = [];
+
+    foreach ($scheduleData as $schedule) {
+        $day = $schedule->day;
+        $time = $schedule->teacher_time;
+
+        // Assuming you want to format the time to HH:mm format
+        $formattedTime = Carbon::parse($time)->format('H:i');
+
+        if (!isset($organizedSchedule[$day])) {
+            $organizedSchedule[$day] = [];
+        }
+
+        // Add the formatted time only if it doesn't exist in the array already
+        if (!in_array($formattedTime, $organizedSchedule[$day])) {
+            $organizedSchedule[$day][] = $formattedTime;
+        }
     }
+    return $organizedSchedule;
 });
 
 
