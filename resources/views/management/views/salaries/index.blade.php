@@ -12,6 +12,7 @@ use App\Models\Country;
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 
 @section('content')
@@ -22,19 +23,22 @@ use App\Models\Country;
     <div class="row">
         <div class="card-header d-flex justify-content-between">
             <div class="">
-                <h5>Teachers Salaries</h5>
+                <h5>{{ $titleOfTable }}</h5>
             </div>
+            {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'notifications_form')) }}
+
             <div class="d-flex justify-content-between">
 
-                <a href="#" type="button" class="btn btn-primary">Generate</a>
-
+                {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
+                <button type="submit" class="btn btn-primary sbmit_btn">Generate</button>
                 <div class="dateRangePicker ms-2">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
                         <span class="input-group-text">Range</span>
-                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                        <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     </div>
                 </div>
             </div>
+            {{ Form::close() }}
         </div>
     </div>
     <div class="card-body">
@@ -56,46 +60,70 @@ use App\Models\Country;
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
-                    <tr>
-                        <td>{{ $counter++ }}</td>
-                        <td>Sayed Khaled</td>
-                        <td>01140973083</td>
-                        <td>1200</td>
-                        <td>40</td>
-                        <td>70</td>
-                        <td>70</td>
-                        <td>70</td>
-                        <td>14000</td>
-                        <td><span class="badge bg-success">Sent</span></td>
-                        <td>
-                            <div class="dropdown">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="#" class="dropdown-item disabled"><i class="bx bx-send"></i>
-                                            Send</a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
-                                            Mark as Paid</a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
-                                            Edit</a>
-                                    </li>
-                                    <li>
-                                        <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                            Delete</a>
-                                    </li>
+                    @foreach ($data as $teacher_salary)
+                        <tr>
+                            <td>{{ $counter++ }}</td>
+                            <td>{{ $teacher_salary->teacher->first_name }} {{ $teacher_salary->teacher->last_name }}</td>
+                            <td>{{ $teacher_salary->cash_number }}</td>
+                            <td>{{ $teacher_salary->fixed }}</td>
+                            <td>{{ $teacher_salary->total_hours }}</td>
+                            <td>{{ $teacher_salary->classes_number }}</td>
+                            <td>{{ $teacher_salary->fine }}</td>
+                            <td>{{ $teacher_salary->gift }}</td>
+                            <td>{{ $teacher_salary->total_amount }}</td>
+                            <td>
+                                @if($teacher_salary->status==0)
+                                    <span class="badge bg-info">Pending</span>
+                                @elseif($teacher_salary->status==1)
+                                    <span class="badge bg-success">Sent</span>
+                                @elseif($teacher_salary->status==2)
+                                    <span class="badge bg-primary">Mark as Paid</span>
+                                @endif
+                                {{-- <span class="badge bg-success">Sent</span> --}}
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button"
+                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a href="#" class="dropdown-item disabled"><i class="bx bx-send"></i>
+                                                Send</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
+                                                Mark as Paid</a>
+                                        </li>
+                                        <li>
+                                            <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                Edit</a>
+                                        </li>
+                                        <li>
+                                            {{-- <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
+                                                Delete</a> --}}
+                                            <form
+                                                action="{{ route($resource['route'] . '.destroy', $teacher_salary->id) }}"
+                                                style="display: inline-block" method="POST">
+                                                <a href="#" class="deleteStud dropdown-item">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                    Delete
+                                                </a>
+                                            </form>
+                                        </li>
 
+
+
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    @endforeach
+
                 </tbody>
             </table>
         </div>
@@ -105,10 +133,37 @@ use App\Models\Country;
 @endsection
 
 @section('scripts')
+
 <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+<script>
+    // const button = document.getElementById('kt_docs_sweetalert_html');
+    $('.deleteStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Delete</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Delete!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+</script>
 <script>
 $(function() {
 

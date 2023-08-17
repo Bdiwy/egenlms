@@ -48,44 +48,6 @@
 
                         <hr class="container-m-nx my-4" />
 
-                        <!-- Filter -->
-                        <div class="mb-4">
-                            <small class="text-small text-muted text-uppercase align-middle">Filter</small>
-                        </div>
-
-                        <div class="form-check mb-2">
-                            <input class="form-check-input select-all" type="checkbox" id="selectAll" data-value="all"
-                                checked />
-                            <label class="form-check-label" for="selectAll">View All</label>
-                        </div>
-
-                        <div class="app-calendar-events-filter">
-                            <div class="form-check form-check-danger mb-2">
-                                <input class="form-check-input input-filter" type="checkbox" id="select-personal"
-                                    data-value="personal" checked />
-                                <label class="form-check-label" for="select-personal">Personal</label>
-                            </div>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input input-filter" type="checkbox" id="select-business"
-                                    data-value="business" checked />
-                                <label class="form-check-label" for="select-business">Business</label>
-                            </div>
-                            <div class="form-check form-check-warning mb-2">
-                                <input class="form-check-input input-filter" type="checkbox" id="select-family"
-                                    data-value="family" checked />
-                                <label class="form-check-label" for="select-family">Family</label>
-                            </div>
-                            <div class="form-check form-check-success mb-2">
-                                <input class="form-check-input input-filter" type="checkbox" id="select-holiday"
-                                    data-value="holiday" checked />
-                                <label class="form-check-label" for="select-holiday">Holiday</label>
-                            </div>
-                            <div class="form-check form-check-info">
-                                <input class="form-check-input input-filter" type="checkbox" id="select-etc"
-                                    data-value="etc" checked />
-                                <label class="form-check-label" for="select-etc">ETC</label>
-                            </div>
-                        </div>
                     </div>
                 </div>
                 <!-- /Calendar Sidebar -->
@@ -151,56 +113,8 @@
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
     <script src="{{ asset('storage/assets/js/app-calendar.js') }}"></script>
+    {{-- <script src="{{ asset('storage/assets/js/app-calendar-events.js') }}"></script> --}}
     <script>
-        /**
-         * App Calendar Events
-         */
-
-        'use strict';
-
-        let date = new Date();
-        let nextDay = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
-        // prettier-ignore
-        let nextMonth = date.getMonth() === 11 ? new Date(date.getFullYear() + 1, 0, 1) : new Date(date.getFullYear(), date
-            .getMonth() + 1, 1);
-        // prettier-ignore
-        let prevMonth = date.getMonth() === 11 ? new Date(date.getFullYear() - 1, 0, 1) : new Date(date.getFullYear(), date
-            .getMonth() - 1, 1);
-
-        let events = [{
-                id: 1,
-                url: '',
-                title: 'Design Review',
-                start: date,
-                end: nextDay,
-                allDay: false,
-                extendedProps: {
-                    calendar: 'Business'
-                }
-            },
-            {
-                id: 2,
-                url: '',
-                title: 'Meeting With Client',
-                start: new Date(date.getFullYear(), date.getMonth() + 1, -11),
-                end: new Date(date.getFullYear(), date.getMonth() + 1, -10),
-                allDay: true,
-                extendedProps: {
-                    calendar: 'Business'
-                }
-            },
-            {
-                id: 3,
-                url: '',
-                title: 'Family Trip',
-                allDay: true,
-                start: new Date(date.getFullYear(), date.getMonth() + 1, -9),
-                end: new Date(date.getFullYear(), date.getMonth() + 1, -7),
-                extendedProps: {
-                    calendar: 'Holiday'
-                }
-            }
-
-        ];
+        // let events = ;
     </script>
 @endsection
