@@ -1,5 +1,6 @@
 <!-- User Pills -->
 <ul class="nav nav-pills flex-column flex-md-row mb-3">
+    
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-profile')}}"
             href="{{route('management.teachers.show',$data->id)}}"><i class="bx bx-user me-1"></i>Basic
