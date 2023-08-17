@@ -51,8 +51,8 @@ class HomeController extends ApiBaseController
         $arry=array('Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null);
         // return $arry_of_days;
         // return $teacher->member_courses;
-        if($teacher->member_course){
-             $member_courses = $teacher->member_course;
+        if($teacher->member_courses){
+             $member_courses = $teacher->member_courses;
             foreach($member_courses as $member_course){
                  $schedule = $member_course->schedule;
                  $schedule = json_decode($schedule);
