@@ -12,7 +12,7 @@
 <!-- Page CSS -->
 
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-academy.css') }}" />
-@endsectio
+@endsection
 
 @section('content')
 
@@ -57,7 +57,7 @@
                 <select id="select2_course_select" class="select2 form-select col-md-12"
                     data-placeholder="Filter Categories">
                     <option value="">Filter Categories</option>
-                    <option >All Categories</option>
+                    <option>All Categories</option>
                     <option>Quran Memorization</option>
                     <option>Arabic Language</option>
                     <option>Tafseer</option>
@@ -69,7 +69,7 @@
                 <div class="col-sm-6 col-lg-4">
                     <div class="card p-2 h-100 shadow-none border">
                         <div class="rounded-2 text-center mb-3">
-                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/Holy Quran.png') }}"
+                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/1.jpeg') }}"
                                     alt="quran" /></a>
                         </div>
                         <div class="card-body p-3 pt-2">
@@ -93,7 +93,7 @@
                 <div class="col-sm-6 col-lg-4">
                     <div class="card p-2 h-100 shadow-none border">
                         <div class="rounded-2 text-center mb-3">
-                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/arabic.jpg') }}"
+                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/2.jpeg') }}"
                                     alt="quran" /></a>
                         </div>
                         <div class="card-body p-3 pt-2">
@@ -117,7 +117,7 @@
                 <div class="col-sm-6 col-lg-4">
                     <div class="card p-2 h-100 shadow-none border">
                         <div class="rounded-2 text-center mb-3">
-                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/quran1.jpg') }}"
+                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/3.jpeg') }}"
                                     alt="quran" /></a>
                         </div>
                         <div class="card-body p-3 pt-2">
@@ -146,7 +146,6 @@
 
 
 @endsection
-
 
 @section('scripts')
 

@@ -26,7 +26,6 @@ $counter = 1
                         <tr>
                             <th>#</th>
                             <th>Student Name</th>
-                            <th>Teacher Name</th>
                             <th>Course Name</th>
                             <th>History</th>
                             <th>Schedule</th>
@@ -38,11 +37,11 @@ $counter = 1
                         <tr>
                             <td> {{$counter++}} </td>
                             <td> {{ $item->name }} </td>
-                            <td> {{teacher_name($course->teacher_id)}} </td>
                             <td> {{course_name($course->course_id)}} </td>
                             <td><a href="{{route('teacher.history',$item->id)}}" title="View Notes" class="ms-2"
                                     target="_blank">View</a></td>
-                            <td><a href="#" title="View Schedule" class="ms-2" data-bs-toggle="modal" data-bs-target="#modalTop">View</a></td>
+                            <td><a href="#" title="View Schedule" class="ms-2" data-bs-toggle="modal"
+                                    data-bs-target="#modalTop">View</a></td>
                         </tr>
                         @empty
                         <tr>

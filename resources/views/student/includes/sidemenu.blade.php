@@ -26,7 +26,7 @@
         <!-- TimeTable -->
         <li class="menu-item {{active_route('timetable')}}">
             <a href="{{route('student.timetable')}}" class="menu-link">
-                <i class="menu-icon fa-regular fa-calendar-days fa-lg"></i>
+                <i class="menu-icon fa-regular fa-calendar"></i>
                 <div style="padding-left: 7px">Schedule</div>
             </a>
         </li>
@@ -34,15 +34,15 @@
         <!-- List Of Students -->
         <li class="menu-item {{active_route('studentslist')}}">
             <a href="{{route('student.studentslist')}}" class="menu-link">
-                <i class="menu-icon fa-solid fa-users fa-lg"></i>
-                <div style="padding-left: 7px">Family Details</div>
+                <i class="menu-icon fa-solid fa-graduation-cap"></i>
+                <div style="padding-left: 7px">Students</div>
             </a>
         </li>
 
         <!-- Salary -->
         <li class="menu-item {{active_route('billing')}}">
             <a href="{{route('student.billing')}}" class="menu-link">
-                <i class="menu-icon fa-solid fa-dollar-sign fa-lg"></i>
+                <i class="menu-icon fa-solid fa-sack-dollar"></i>
                 <div style="padding-left: 7px">Billing</div>
             </a>
         </li> 
@@ -52,13 +52,6 @@
             <a href="{{route('student.library')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-book-open-reader fa-lg"></i>
                 <div style="padding-left: 5px">Library</div>
-            </a>
-        </li>
-
-        <li class="menu-item {{active_route('offers')}}">
-            <a href="#" class="menu-link">
-                <i class="menu-icon fa-solid fa-bullhorn fa-lg"></i>
-                <div style="padding-left: 5px">Offers</div>
             </a>
         </li>
 
