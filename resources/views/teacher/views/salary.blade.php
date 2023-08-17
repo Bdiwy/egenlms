@@ -1,59 +1,71 @@
 @extends('teacher.layouts.app')
 
-
-
 @section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 
 @endsection
-
-@section('title', 'Teacher Salary')
-
 
 @section('content')
 
 <!-- Hoverable Table rows -->
-<div class="card">
-    <h5 class="card-header demo-inline-spacing">Salary Detials For:
-        <input type="text" id="bs-datepicker-autoclose" placeholder="MM/DD/YYYY" class="form-control"
-            onchange="this.form.submit()" style="width: 20% !important">
 
-    </h5>
-    <div class="table-responsive text-nowrap">
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>Month-Year</th>
-                    <th>Fixed</th>
-                    <th>Class</th>
-                    <th>Hours</th>
-                    <th>Gift</th>
-                    <th>Fine</th>
-                    <th>Total</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody class="table-border-bottom-0">
-                <tr>
-                    <td>July-2023</td>
-                    <td>1500</td>
-                    <td>50</td>
-                    <td>60</td>
-                    <td>0</td>
-                    <td>0</td>
-                    <td>2100</td>
-                    <td><span class="badge bg-label-success">Paid</span></td>
-                </tr>                <tr>
-                    <td>July-2023</td>
-                    <td>1500</td>
-                    <td>50</td>
-                    <td>60</td>
-                    <td>0</td>
-                    <td>0</td>
-                    <td>2100</td>
-                    <td><span class="badge bg-label-danger">Unpaid</span></td>
-                </tr>
-            </tbody>
-        </table>
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h5>Salary</h5>
+            <div class="col-4 d-flex">
+                <div class="input-group">
+                    <div class="input-group-text"> Date </div>
+                    <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control flatpickr-input">
+                </div>
+                <a href="#" type="button" class="btn btn-label-primary ms-2">Search</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Month-Year</th>
+                            <th>Fixed</th>
+                            <th>Class</th>
+                            <th>Hours</th>
+                            <th>Gift</th>
+                            <th>Fine</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        <tr>
+                            <td>July-2023</td>
+                            <td>1500</td>
+                            <td>50</td>
+                            <td>60</td>
+                            <td>0</td>
+                            <td>0</td>
+                            <td>2100</td>
+                            <td><span class="badge bg-label-success">Paid</span></td>
+                        </tr>
+                        <tr>
+                            <td>July-2023</td>
+                            <td>1500</td>
+                            <td>50</td>
+                            <td>60</td>
+                            <td>0</td>
+                            <td>0</td>
+                            <td>2100</td>
+                            <td><span class="badge bg-label-danger">Unpaid</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 <!--/ Hoverable Table rows -->
@@ -64,5 +76,16 @@
 
 
 @section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script>
+$(function() {
 
+    $('.basicFlatpickr').flatpickr({
+        // mode: 'date',
+    })
+})
+</script>
 @endsection
