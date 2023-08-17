@@ -173,64 +173,58 @@ $resource['action'] => '#',
                     </thead>
                     <tbody class="table-border-bottom-0">
                         @foreach ($data->courses as $item)
-                        <tr>
-                            <td>{{$item->start_date}}</td>
-                            <td>{{$data->name}}</td>
-                            <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}"
-                                    target="_blank">{{teacher_name($item->teacher_id)}}</a></td>
-                            <td><a type="button" data-bs-toggle="modal" data-bs-target="#modalTop">
-                                    {{course_name($item->course_id)}}</a>
-                                <p><small>(Serial num)</small></p>
-                            </td>
-                            <td><span class="badge bg-primary">{{$item->total_hours}}H</span> </td>
-                            <td>
-                                @if($item->status == '0')
-                                <span class="badge bg-danger">Inactive</span>
-                                @elseif($item->status == '1')
-                                <span class="badge bg-primary">Active</span>
-                                @elseif($item->status == '2')
-                                <span class="badge bg-warning">Active&Unpaid</span>
-                                @elseif($item->status == '3')
-                                <span class="badge bg-danger">Suspended</span>
-                                @elseif($item->status == '4')
-                                <span class="badge bg-danger">Indebted</span>
-                                @elseif($item->status == '5')
-                                <span class="badge bg-success">Completed</span>
-                                @endif
-                            </td>
-                            <td><a href="#" type="button" class="badge bg-label-success">
-                                    <h6 class="mb-0">20</h6>
-                                </a>
-                                <a href="#" type="button" class="ms-4 badge bg-label-primary"><i
-                                        class="fa-solid fa-plus fa-xl"></i></a>
-                            </td>
+                            <tr>
+                                <td>{{$item->start_date}}</td>
+                                <td>{{$data->name}}</td>
+                                <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a></td>
+                                <td><a type="button" data-bs-toggle="modal" id="modalTop-{{$item->id}}" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
+                                <td><span class="badge bg-primary">{{$item->total_hours}}H</span> </td>
+                                <td>
+                                    @if($item->status == '0')
+                                        <span class="badge bg-danger">Inactive</span>
+                                    @elseif($item->status == '1')
+                                        <span class="badge bg-primary">Active</span>
+                                    @elseif($item->status == '2')
+                                        <span class="badge bg-warning">Active&Unpaid</span>
+                                    @elseif($item->status == '3')
+                                        <span class="badge bg-danger">Suspended</span>
+                                    @elseif($item->status == '4')
+                                        <span class="badge bg-danger">Indebted</span>
+                                    @elseif($item->status == '5')
+                                        <span class="badge bg-success">Completed</span>
+                                    @endif
+                                </td>
+                                <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
+                                <a href="#" type="button" class="ms-4 badge bg-label-primary"><i class="fa-solid fa-plus fa-xl"></i></a></td>
 
-                            <td><a href="{{route('management.CourseHistory',$data->id)}}" target="_blank">View</a></td>
-                            <td>
-                                <div class="dropdown">
-                                    <button type="button"
-                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-end">
-                                        <li>
-                                            <a href="#" class="dropdown-item disabled"><i class='bx bx-copy'></i>
-                                                Copy Course Data</a>
-                                        </li>
-                                        <li>
-                                            <a href="#" class="dropdown-item"><i class='bx bx-plus'></i>
-                                                Add Free Classes</a>
-                                        </li>
-                                        <li>
-                                            <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
-                                                Edit</a>
-                                        </li>
-                                        <li>
-                                            <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                                Delete</a>
-                                        </li>
+                                <td><a href="{{route('management.CourseHistory',$data->id)}}" target="_blank">View</a></td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button"
+                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class='bx bx-copy'></i>
+                                                    Copy Course Data</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class='bx bx-plus' ></i>
+                                                    Add Free Classes</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                    Edit</a>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
+                                                    Delete</a>
+                                            </li>
 
+
+                                        </div>
 
                                     </div>
                                 </div>
@@ -253,21 +247,52 @@ $resource['action'] => '#',
 
 
 <!-- Modal -->
-<div class="modal modal-top fade" id="modalTop" tabindex="-1">
-    <div class="modal-dialog">
-        <form class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalTopTitle">Student TimeTable</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+<div class="modal modal-top fade" id="schedule-popup" tabindex="-1">
+<div class="modal-dialog" style="width: auto;
+/* max-width: 80%; */
+/* height: 100%; */
+/* max-height: 75%; */
+margin: 35%;
+margin-top: 6%;">
+    <form class="modal-content">
+    <div class="modal-header">
+        <h5 class="modal-title" id="modalTopTitle"><span class="badge bg-label-primary">Student Timetable</span></h5>
+        <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="modal"
+        aria-label="Close" onclick="closePopup()"></button>
+    </div>
+    <div class="modal-body">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Week Days</th>
+                                <th>Time&Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-border-bottom-0" id="schedule-body">
+                        </div>
+
+                          </div>
+                        </tbody>
+                    </table>
+
+                </div>
             </div>
-            <div class="modal-body">
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-label-primary" data-bs-dismiss="modal">
-                    Close
-                </button>
-            </div>
-        </form>
+        </div>
+
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-label-secondary" onclick="closePopup()" data-bs-dismiss="modal">
+        Close
+        </button>
+
+
     </div>
 </div>
 
@@ -281,6 +306,81 @@ $resource['action'] => '#',
 <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
 <script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
+<script>
+$(document).find("a[id^='modalTop-']").on('click', function(event){
 
+var num = this.id.split('-')[1];
+// console.log('offer-popup');
+let body = document.getElementById("schedule-body");
+body.innerHTML = '';
+console.log(num);
+document.querySelector("#schedule-popup").classList.add('show');
+// getElementsByTagName
+document.body.style.overflow = "hidden";
+document.querySelector("#schedule-popup").style.display = "block";
+//     background-color: rgb(5,2,1,0.7);
+document.querySelector("#schedule-popup").style.backgroundColor = "rgb(5,2,1,0.7)";
+document.querySelector("#schedule-popup").setAttribute("role", "dialog");
+document.querySelector("#schedule-popup").setAttribute("aria-modal", "true");
+document.querySelector("#schedule-popup").removeAttribute("aria-hidden");
+
+//    get property offers
+var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+    $.ajax({
+        url: getCoursesUrl,
+        type: 'get',
+        success: function(data) {
+            console.log(data)
+
+            allCourseSchedule = data;
+            if(allCourseSchedule.length) {
+
+                allCourseSchedule.forEach((schedule) => {
+                console.log(schedule);
+
+                let element = `<tr>
+                    <td>
+                        ${schedule.value}
+                    </td>
+
+                    <td>
+                        ${schedule.time} & ${schedule.duration} Mins
+                    </td>
+
+
+
+                    </tr>`
+                $( "#schedule-body" ).append( element );
+            });
+        } else {
+            $( "#schedule-body" ).append( '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>' );
+        }
+            // $('#'+id).click();
+        }
+
+    });
+
+
+
+    // activeOffer
+
+
+
+
+});
+
+
+function closePopup() {
+        // document.querySelector("#offer-popup").modal('hide');
+        document.querySelector("#schedule-popup").classList.remove("show");
+        document.querySelector("#schedule-popup").style.display = "none";
+        document.body.style.overflow = "auto";
+        document.querySelector("#schedule-popup").removeAttribute("role");
+        document.querySelector("#schedule-popup").removeAttribute("aria-modal");
+        document.querySelector("#schedule-popup").setAttribute("aria-hidden", "true");
+
+    };
+
+</script>
 
 @endsection
