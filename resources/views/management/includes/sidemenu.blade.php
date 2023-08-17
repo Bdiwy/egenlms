@@ -184,14 +184,14 @@
             </ul>
             <ul class="menu-sub">
                 <li class="menu-item {{active_route('salaries',true)}}">
-                    <a class="menu-link" href="{{route('management.salaries')}}">
+                    <a class="menu-link" href="{{route('management.salaries.index')}}">
                         {{-- <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i> --}}
                         <div>Salaries</div>
                     </a>
                 </li>
             </ul>
 
-            <ul class="menu-sub">  
+            <ul class="menu-sub">
                 <li class="menu-item {{active_route('salary-class-report', true)}}">
                     <a class="menu-link" href="{{route('management.salary_class_report')}}">
                         <div>Salary Class Report</div>

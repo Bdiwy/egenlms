@@ -182,7 +182,7 @@ $resource['action'] => '#',
                                 <td>{{$item->start_date}}</td>
                                 <td>{{$data->name}}</td>
                                 <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a></td>
-                                <td><a type="button" data-bs-toggle="modal" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
+                                <td><a type="button" data-bs-toggle="modal" id="modalTop-{{$item->id}}" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
                                 <td><span class="badge bg-primary">{{$item->total_hours}}H</span> </td>
                                 <td>
                                     @if($item->status == '0')
@@ -253,8 +253,13 @@ $resource['action'] => '#',
 
 
 <!-- Modal -->
-<div class="modal modal-top fade" id="modalTop" tabindex="-1">
-<div class="modal-dialog">
+<div class="modal modal-top fade" id="schedule-popup" tabindex="-1">
+<div class="modal-dialog" style="width: auto;
+/* max-width: 80%; */
+/* height: 100%; */
+/* max-height: 75%; */
+margin: 35%;
+margin-top: 6%;">
     <form class="modal-content">
     <div class="modal-header">
         <h5 class="modal-title" id="modalTopTitle"><span class="badge bg-label-primary">Student Timetable</span></h5>
@@ -262,7 +267,7 @@ $resource['action'] => '#',
         type="button"
         class="btn-close"
         data-bs-dismiss="modal"
-        aria-label="Close"></button>
+        aria-label="Close" onclick="closePopup()"></button>
     </div>
     <div class="modal-body">
         <div class="card">
@@ -275,18 +280,9 @@ $resource['action'] => '#',
                                 <th>Time&Duration</th>
                             </tr>
                         </thead>
-                        <tbody class="table-border-bottom-0">
-                            </div>
-                            @foreach ($data->courses as $item)
+                        <tbody class="table-border-bottom-0" id="schedule-body">
+                        </div>
 
-                            {{-- @foreach ($item->schedule as $day)
-                            <tr>
-                                <td>{{$day}}</td>
-                            </tr> --}}
-
-                            {{-- @endforeach --}}
-
-                            @endforeach
                           </div>
                         </tbody>
                     </table>
@@ -297,7 +293,7 @@ $resource['action'] => '#',
 
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-label-secondary" onclick="closePopup()" data-bs-dismiss="modal">
         Close
         </button>
     </div>
@@ -315,6 +311,81 @@ $resource['action'] => '#',
 <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
 <script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
+<script>
+$(document).find("a[id^='modalTop-']").on('click', function(event){
 
+var num = this.id.split('-')[1];
+// console.log('offer-popup');
+let body = document.getElementById("schedule-body");
+body.innerHTML = '';
+console.log(num);
+document.querySelector("#schedule-popup").classList.add('show');
+// getElementsByTagName
+document.body.style.overflow = "hidden";
+document.querySelector("#schedule-popup").style.display = "block";
+//     background-color: rgb(5,2,1,0.7);
+document.querySelector("#schedule-popup").style.backgroundColor = "rgb(5,2,1,0.7)";
+document.querySelector("#schedule-popup").setAttribute("role", "dialog");
+document.querySelector("#schedule-popup").setAttribute("aria-modal", "true");
+document.querySelector("#schedule-popup").removeAttribute("aria-hidden");
+
+//    get property offers
+var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+    $.ajax({
+        url: getCoursesUrl,
+        type: 'get',
+        success: function(data) {
+            console.log(data)
+
+            allCourseSchedule = data;
+            if(allCourseSchedule.length) {
+
+                allCourseSchedule.forEach((schedule) => {
+                console.log(schedule);
+
+                let element = `<tr>
+                    <td>
+                        ${schedule.value}
+                    </td>
+
+                    <td>
+                        ${schedule.time} & ${schedule.duration} Mins
+                    </td>
+
+
+
+                    </tr>`
+                $( "#schedule-body" ).append( element );
+            });
+        } else {
+            $( "#schedule-body" ).append( '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>' );
+        }
+            // $('#'+id).click();
+        }
+
+    });
+
+
+
+    // activeOffer
+
+
+
+
+});
+
+
+function closePopup() {
+        // document.querySelector("#offer-popup").modal('hide');
+        document.querySelector("#schedule-popup").classList.remove("show");
+        document.querySelector("#schedule-popup").style.display = "none";
+        document.body.style.overflow = "auto";
+        document.querySelector("#schedule-popup").removeAttribute("role");
+        document.querySelector("#schedule-popup").removeAttribute("aria-modal");
+        document.querySelector("#schedule-popup").setAttribute("aria-hidden", "true");
+
+    };
+
+</script>
 
 @endsection
