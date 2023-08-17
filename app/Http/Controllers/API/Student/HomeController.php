@@ -55,29 +55,32 @@ class HomeController extends ApiBaseController
             foreach($member_courses as $member_course){
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
-                foreach($schedule as $sched){
-                    foreach($arry_of_days->keys() as $index=>$arry_of_day){
-                        // return $arry_of_day;
-                        if($sched->value == $arry_of_day){
-                            $new_data = array(
-                                'course_id'=>$member_course->course_id,
-                                'course_name'=>$member_course->course->name,
-                                'student_id'=>$member_course->family_member_id,
-                                'student_name'=>$member_course->family_member->name,
-                                'teacher_id'=>$member_course->teacher_id,
-                                'teacher_name'=>$member_course->teacher->name,
-                                // 'class_date'=>$member_course->class_date,
-                                // 'class_time'=>$member_course->class_time,
-                                // 'class_duration'=>$member_course->duration,
-                            );
-                            $arry[$arry_of_day][] = $new_data;
-                            // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
-                        }else{
+                if($schedule){
+                    foreach($schedule as $sched){
+                        foreach($arry_of_days->keys() as $index=>$arry_of_day){
+                            // return $arry_of_day;
+                            if($sched->value == $arry_of_day){
+                                $new_data = array(
+                                    'course_id'=>$member_course->course_id,
+                                    'course_name'=>$member_course->course->name,
+                                    'student_id'=>$member_course->family_member_id,
+                                    'student_name'=>$member_course->family_member->name,
+                                    'teacher_id'=>$member_course->teacher_id,
+                                    'teacher_name'=>$member_course->teacher->name,
+                                    // 'class_date'=>$member_course->class_date,
+                                    // 'class_time'=>$member_course->class_time,
+                                    // 'class_duration'=>$member_course->duration,
+                                );
+                                $arry[$arry_of_day][] = $new_data;
+                                // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
+                            }else{
 
+                            }
                         }
-                    }
 
+                    }
                 }
+
             }
             $member_courses =$arry;
 

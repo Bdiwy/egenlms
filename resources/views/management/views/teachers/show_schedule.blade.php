@@ -29,7 +29,40 @@
 
         <div class="card">
             <div class="card-bady">
-                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+
+                            @for ($i = 0; $i < 7; $i++)
+                                <th>{{ day_name($i) }}</th>
+                            @endfor
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php
+                         $startTime = strtotime('23:45');   
+                        @endphp
+                            @for ($i=0;$i<96;$i++)
+                                @php
+                                    $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
+                                @endphp
+                                <tr>
+
+                                    <td> {{date('h:i a',strtotime($hour))}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,0)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,1)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,2)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,3)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,4)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,5)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,6)}}</td>                                    
+
+                                    
+                                </tr>
+                            @endfor
+                    </tbody>
+                </table>
             </div>
         </div>
 
