@@ -22,24 +22,34 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    $referenceDate = Carbon::parse('2023-08-11');
-    $nearestMonday = $referenceDate->copy()->startOfWeek(Carbon::MONDAY)->addWeek();
+    $scheduleData = DB::table('member_course_details')
+    ->select('student_id','day', 'teacher_time')
+    ->where([['teacher_id', '=', '3'],['type','=','1'],['reschedual_from',null]]) // Adjust this condition as needed
+    ->whereIn('class_status',['0','1','2','3'])
+    ->get();
 
-    // echo "Nearest Monday after $referenceDate: $nearestMonday";
+    // Assuming $scheduleData is a collection of retrieved records
 
-    $dayCodes = [
-        '0' => 'Saturday',
-        '1' => 'Sunday',
-        '2' => 'Monday',
-        '3' => 'Tuesday',
-        '4' => 'Wednesday',
-        '5' => 'Thursday',
-        '6' => 'Friday',
-    ];
+    // Create an array to organize the schedule by days
+    $organizedSchedule = [];
 
-    return $dayCodes['1'];
+    foreach ($scheduleData as $schedule) {
+        $day = $schedule->day;
+        $time = $schedule->teacher_time;
 
+        // Assuming you want to format the time to HH:mm format
+        $formattedTime = Carbon::parse($time)->format('H:i');
 
+        if (!isset($organizedSchedule[$day])) {
+            $organizedSchedule[$day] = [];
+        }
+
+        // Add the formatted time only if it doesn't exist in the array already
+        if (!in_array($formattedTime, $organizedSchedule[$day])) {
+            $organizedSchedule[$day][] = $formattedTime;
+        }
+    }
+    return $organizedSchedule;
 });
 
 

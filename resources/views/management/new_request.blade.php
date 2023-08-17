@@ -19,7 +19,7 @@ $counter = 1
 
 @section('content')
 
-
+<div class="col-12">
 
 <div class="card mb-4">
     <div class="card-header">
@@ -204,7 +204,7 @@ $counter = 1
         </div>
     </div>
 </div>
-
+</div>
 @endsection
 
 
