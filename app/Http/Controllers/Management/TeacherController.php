@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\FamilyMembers;
 use App\Models\FamilyOwnerStatus;
+use App\Models\MemberCourse;
 use App\Models\passwordsUpdate;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -214,10 +215,29 @@ class TeacherController extends Controller
                 ->orWhere([['status','=' ,1]])
                 ->orWhere([['status','=' ,2]])
                 ->orWhere([['status','=' ,3]]);
-        })
-        ->pluck('family_member_id');
-        $count_of_teacher_students = count($array_of_teacher_students);
-        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        });
+        
+        $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
+        $list_of_teacher_students =FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
+        return $monthely_sessions = $array_of_teacher_students->get();
+
+        /*
+        [{
+                id: 1,
+                url: 'https://zoom.us/',
+                title: 'Design Review (60 min)',
+                start: date,
+                end: nextDay,
+                allDay: false,
+                extendedProps: {
+                    calendar: 'Business'
+                }
+            }
+            
+        ];*/
+
+
+
         return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'
         ,'total_teaching_hours','count_of_teacher_students',
         'list_of_teacher_students'));
