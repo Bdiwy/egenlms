@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
-use App\Models\Currency;
-use App\Models\FamilyMembers;
-use App\Models\FamilyOwnerStatus;
-use App\Models\MemberCourse;
-use App\Models\passwordsUpdate;
+use Validator;
+use Carbon\Carbon;
+use App\Models\Trial;
 use App\Models\Student;
 use App\Models\Teacher;
-use App\Models\Trial;
-use Carbon\Carbon;
+use App\Models\Currency;
+use Carbon\CarbonPeriod;
 use Carbon\CarbonTimeZone;
+use App\Models\MemberCourse;
 use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
+use App\Models\passwordsUpdate;
+use App\Models\FamilyOwnerStatus;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
-use Validator;
 
 class TeacherController extends Controller
 {
@@ -218,15 +219,32 @@ class TeacherController extends Controller
         
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students =FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
-        return $monthely_sessions = $array_of_teacher_students->get();
+        $monthely_sessions = $array_of_teacher_students->get();
 
         $scedual=[];
+        // $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(2)->format('Y-m-d')); # add one month on date given 
+        // $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         foreach ($monthely_sessions as $session) {
-            array_push($scedual,$session);
-        }
+            foreach (json_decode($session->schedule,true) as $class) {
+                $days_code = day_code($class['value']);
 
+
+                $onesession = "id: $session->id,
+                    url: '".route('management.members.show', $session->family_member_id)."',
+                    title: '".student_name($session->family_member_id)."',
+                    start: date,
+                    end: nextDay,
+                    allDay: false,
+                    extendedProps: {
+                        calendar: 'Business'
+                    }";
+                array_push($scedual, $days_code);
+            }
+        }
+// return $scedual;
         /*
-        [{
+        [
+            {
                 id: 1,
                 url: 'https://zoom.us/',
                 title: 'Design Review (60 min)',
