@@ -50,20 +50,68 @@
                 </thead>
                 <tbody>
                     <tr>
+                        <td class="text-nowrap">Class Reminders</td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input  name="class_reminders_by_chat" value="0" type="hidden"  />
+                                <input class="form-check-input" name="class_reminders_by_chat" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','class_reminders_by_chat')->first() && $data->user_notification_settings->where('key','class_reminders_by_chat')->first()->value==1)
+                                    checked
+                                @endif />
+
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input  name="class_reminders_by_whatsapp" value="0" type="hidden"  />
+                                <input class="form-check-input" name="class_reminders_by_whatsapp" value="1" type="checkbox" id="defaultCheck5"
+                                @if($data->user_notification_settings->where('key','class_reminders_by_whatsapp')->first() && $data->user_notification_settings->where('key','class_reminders_by_whatsapp')->first()->value==1)
+                                    checked
+                                @endif />
+
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input  name="class_reminders_by_email" value="0" type="hidden"  />
+                                <input class="form-check-input" name="class_reminders_by_email" value="1" type="checkbox" id="defaultCheck6"
+                                @if($data->user_notification_settings->where('key','class_reminders_by_email')->first() && $data->user_notification_settings->where('key','class_reminders_by_email')->first()->value==1)
+                                    checked
+                                @endif />
+
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
                         <td class="text-nowrap">Class Updates</td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="defaultCheck4" checked="">
+                                <input  name="class_updates_by_chat" value="0" type="hidden"  />
+                                <input class="form-check-input" name="class_updates_by_chat" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','class_updates_by_chat')->first() && $data->user_notification_settings->where('key','class_updates_by_chat')->first()->value==1)
+                                    checked
+                                @endif />
                             </div>
                         </td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="defaultCheck5" checked="">
+                                <input  name="class_updates_by_whatsapp" value="0" type="hidden"  />
+                                <input class="form-check-input" name="class_updates_by_whatsapp" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','class_updates_by_whatsapp')->first() && $data->user_notification_settings->where('key','class_updates_by_whatsapp')->first()->value==1)
+                                    checked
+                                @endif />
                             </div>
                         </td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="defaultCheck6" checked="">
+                                <input  name="class_updates_by_email" value="0" type="hidden"  />
+                                <input class="form-check-input" name="class_updates_by_email" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','class_updates_by_email')->first() && $data->user_notification_settings->where('key','class_updates_by_email')->first()->value==1)
+                                    checked
+                                @endif />
                             </div>
                         </td>
                     </tr>
@@ -71,17 +119,29 @@
                         <td class="text-nowrap">Salary</td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="defaultCheck10" checked="">
+                                <input  name="salary_by_chat" value="0" type="hidden"  />
+                                <input class="form-check-input" name="salary_by_chat" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','salary_by_chat')->first() && $data->user_notification_settings->where('key','salary_by_chat')->first()->value==1)
+                                    checked
+                                @endif />
                             </div>
                         </td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="defaultCheck11">
+                                <input  name="salary_by_whatsapp" value="0" type="hidden"  />
+                                <input class="form-check-input" name="salary_by_whatsapp" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','salary_by_whatsapp')->first() && $data->user_notification_settings->where('key','salary_by_whatsapp')->first()->value==1)
+                                    checked
+                                @endif />
                             </div>
                         </td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
-                                <input class="form-check-input" type="checkbox" id="defaultCheck12">
+                                <input  name="salary_by_email" value="0" type="hidden"  />
+                                <input class="form-check-input" name="salary_by_email" value="1" type="checkbox" id="defaultCheck4"
+                                @if($data->user_notification_settings->where('key','salary_by_email')->first() && $data->user_notification_settings->where('key','salary_by_email')->first()->value==1)
+                                    checked
+                                @endif />
                             </div>
                         </td>
                     </tr>

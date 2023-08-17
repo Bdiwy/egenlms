@@ -10,14 +10,116 @@ use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\passwordsUpdate;
 use App\Http\Controllers\Controller;
+use App\Models\MemberCourseDetails;
+use App\Models\Teacher;
+use App\Models\TeacherSalary;
 use Illuminate\Support\Facades\Validator;
 
 class SalariesController extends Controller
 {
+    private $resources = 'salaries';
+
+    private $resource = [
+        'route' => 'management.salaries',
+        'view' => "salaries",
+        'icon' => "user-secret",
+        'title' => "Teachers Salaries",
+        'action' => "",
+        'header' => "salaries"
+    ];
 
     public function index()
     {
-        return view('management.views.salaries.index');
+        $teacher_salaries = TeacherSalary::all();
+        $data = $teacher_salaries;
+        $resource = $this->resource;
+        $titleOfTable =  $this->resource['title'];
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+
+        // return view('management.views.salaries.index');
+    }
+
+
+    public function store(Request $request){
+        // return $request->all();
+
+        $array_of_dates = explode(' to ', $request->date_range);
+        $count_of_array_of_dates= count($array_of_dates);
+        if($count_of_array_of_dates == 1){
+            $from_date = explode(' to ', $request->date_range)[0];
+            $to_date = $from_date ;
+        }else{
+            $from_date = explode(' to ', $request->date_range)[0];
+            $to_date = explode(' to ', $request->date_range)[1];
+        }
+        $courses_ids = [];
+        $all_teachers =Teacher::where('status','Active')->get();
+        foreach($all_teachers as $teacher){
+            $all_teacher_classes = $teacher->member_course_datails()
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->where(function ($query) {
+                $query->where([['status','=' ,4]])
+                    ->orWhere([['status','=' ,8]]);
+            })->get();
+            $total_amount = 0;
+            $classes_number = 0;
+            $total_hours_number = 0;
+            $student_absent_hours = 0;
+            $attended_hours = 0;
+            foreach($all_teacher_classes as $all_classes  ){
+
+                $classes_number +=1;
+                if($all_classes->status == 4){
+                    $student_absent_hours +=1;
+                }elseif($all_classes->status == 8){
+                    $attended_hours +=1;
+                }
+            }
+
+            $total_hours_number = $student_absent_hours +  $attended_hours;
+            $total_amount = $total_hours_number * $teacher->hour_rate;
+            if($teacher->fixed_salay){
+                $fixed_salay = $teacher->fixed_salay;
+            }else{
+                $fixed_salay = 0;
+            }
+            $data = array(
+                'total_amount'=>$total_amount,
+                'fixed'=>$fixed_salay,
+                'fine'=>0,
+                'gift'=>0,
+                'total_hours'=>$total_hours_number,
+                'student_absent_hours'=>$student_absent_hours,
+                'attended_hours'=>$attended_hours,
+                'cash_number'=>$teacher->alt_phone,
+                'classes_number'=>$classes_number,
+                'teacher_id'=>$teacher->id,
+                'status'=>0,
+            );
+
+            $teacher_salary = TeacherSalary::create($data);
+
+
+        }
+        //  $all_courses_classes = MemberCourseDetails::
+
+        return redirect()->back();
+    }
+
+
+
+    public function destroy($id)
+    {
+
+        $teacher_salary = TeacherSalary::find($id);
+        $teacher_salary->delete();
+        session()->flash('success', "Deleted successfully");
+
+        return back();
+
+
     }
 
 }

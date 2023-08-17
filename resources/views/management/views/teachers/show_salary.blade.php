@@ -11,7 +11,9 @@
 @section('styles')
 <link rel="stylesheet"
     href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+
 @section('content')
 
 <div class="col-12 mb-4">
@@ -47,36 +49,57 @@
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
-                            <tr>
-                                <td>{{date('M, d o ',strtotime('08,13 2023'))}}</td>
-                                <td>1500</td>
-                                <td>0</td>
-                                <td>300</td>
-                                <td>1200</td>
-                                <td>1200</td>
-                                <td>1200</td>
-                                <td><span class="badge bg-success">Sent</span></td>
-                                <td>
-                                    <div class="dropdown">
-                                        <button type="button"
-                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bx bx-dots-vertical-rounded"></i>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-end">
-                                            <li>
-                                                <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
-                                                    Edit</a>
-                                            </li>
-                                            <li>
-                                                <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                                    Delete</a>
-                                            </li>
-        
+                            @foreach ($teacher_salaries as $salary)
+                                <tr>
+                                    <td>{{date('M, d o ',strtotime($salary->created_at))}}</td>
+                                    <td>{{ $salary->fixed }}</td>
+                                    <td>{{ $salary->classes_number }}</td>
+                                    <td>{{ $salary->total_hours }}</td>
+                                    <td>{{ $salary->fine }}</td>
+                                    <td>{{ $salary->gift }}</td>
+                                    <td>{{ $salary->total_amount }}</td>
+                                    <td>
+                                        @if($salary->status==0)
+                                            <span class="badge bg-info">Pending</span>
+                                        @elseif($salary->status==1)
+                                            <span class="badge bg-success">Sent</span>
+                                        @elseif($salary->status==2)
+                                            <span class="badge bg-primary">Mark as Paid</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button type="button"
+                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                <li>
+                                                    <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                        Edit</a>
+                                                </li>
+                                                <li>
+                                                    {{-- <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
+                                                        Delete</a> --}}
+                                                    <form
+                                                        action="{{ route($resource['route'] . '.destroy', $salary->id) }}"
+                                                        style="display: inline-block" method="POST">
+                                                        <a href="#" class="deleteStud dropdown-item">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <i class="fa-regular fa-trash-can"></i>
+                                                            Delete
+                                                        </a>
+                                                    </form>
+                                                </li>
+
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+                                </tr>
+                            @endforeach
+
                         </tbody>
                     </table>
                 </div>
@@ -90,5 +113,32 @@
 @endsection
 @section('script')
 
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+
 <script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+<script>
+    // const button = document.getElementById('kt_docs_sweetalert_html');
+    $('.deleteStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Delete</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Delete!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+</script>
 @endsection
