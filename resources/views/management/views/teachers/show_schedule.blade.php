@@ -113,8 +113,8 @@
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
     <script src="{{ asset('storage/assets/js/app-calendar.js') }}"></script>
+    {{-- <script src="{{ asset('storage/assets/js/app-calendar-events.js') }}"></script> --}}
     <script>
-    
-        // let events = {{lectuers}};    
+        // let events = ;
     </script>
 @endsection
