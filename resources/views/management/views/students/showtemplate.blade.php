@@ -218,8 +218,8 @@
         <li class="nav-item">
             <a class="nav-link {{active_route('show-notifications')}}" href="{{route('management.families.show_notifications',$data->id)}}"><i class="bx bx-bell me-1"></i>Notifications</a>
         </li>
-        {{-- <li class="nav-item d-flex">
-            <a class="nav-link {{active_route('show-settings')}}" href="{{route('management.families.show_settings',$data->id)}}"><i class="bx bx-link-alt me-1"></i>Settings</a>
+         <li class="nav-item d-flex">
+            {{-- <a class="nav-link {{active_route('show-settings')}}" href="{{route('management.families.show_settings',$data->id)}}"><i class="bx bx-link-alt me-1"></i>Settings</a> --}}
 
             <div class="btn-group">
                 <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
@@ -249,7 +249,7 @@
                     </li>
                 </ul>
             </div>
-        </li> --}}
+        </li> 
     </ul>
     <!--/ User Pills -->
 

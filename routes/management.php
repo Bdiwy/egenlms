@@ -22,24 +22,34 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    $referenceDate = Carbon::parse('2023-08-11');
-    $nearestMonday = $referenceDate->copy()->startOfWeek(Carbon::MONDAY)->addWeek();
+    $scheduleData = DB::table('member_course_details')
+    ->select('student_id','day', 'teacher_time')
+    ->where([['teacher_id', '=', '3'],['type','=','1'],['reschedual_from',null]]) // Adjust this condition as needed
+    ->whereIn('class_status',['0','1','2','3'])
+    ->get();
 
-    // echo "Nearest Monday after $referenceDate: $nearestMonday";
+    // Assuming $scheduleData is a collection of retrieved records
 
-    $dayCodes = [
-        '0' => 'Saturday',
-        '1' => 'Sunday',
-        '2' => 'Monday',
-        '3' => 'Tuesday',
-        '4' => 'Wednesday',
-        '5' => 'Thursday',
-        '6' => 'Friday',
-    ];
+    // Create an array to organize the schedule by days
+    $organizedSchedule = [];
 
-    return $dayCodes['1'];
+    foreach ($scheduleData as $schedule) {
+        $day = $schedule->day;
+        $time = $schedule->teacher_time;
 
+        // Assuming you want to format the time to HH:mm format
+        $formattedTime = Carbon::parse($time)->format('H:i');
 
+        if (!isset($organizedSchedule[$day])) {
+            $organizedSchedule[$day] = [];
+        }
+
+        // Add the formatted time only if it doesn't exist in the array already
+        if (!in_array($formattedTime, $organizedSchedule[$day])) {
+            $organizedSchedule[$day][] = $formattedTime;
+        }
+    }
+    return $organizedSchedule;
 });
 
 
@@ -101,7 +111,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
 
     Route::resource('salaries', 'SalariesController');
-    Route::get('salaries', 'SalariesController@index')->name('salaries');
+    // Route::get('salaries', 'SalariesController@index')->name('salaries');
 
 
     # show families after filtering Active,deactivate, suspended
@@ -190,7 +200,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
+    Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
 
+    // Route::get('get-course-schedule/{id}',[MemberCourseController::class,'getCourseSchedule'])->name('getCourseSchedule');
     // management/get-member-courses-by-parent
     # All Family Member Courses by Parent Route
     Route::post('get-member-courses-by-parent', 'MemberCourseController@FamilyMemberCoursesByParent');

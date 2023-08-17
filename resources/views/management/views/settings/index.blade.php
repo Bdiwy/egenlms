@@ -54,7 +54,7 @@ $resource['header'] => '#'
                               </div>
                               <div>
                                 <label for="defaultFormControlInput" class="fw-bolder mt-3 form-label ">Management Group ID</label>
-                                <input type="text" class="form-control" id="defaultFormControlInput" placeholder="+20123456789" aria-describedby="defaultFormControlHelp">
+                                <input type="text" class="form-control" id="defaultFormControlInput" placeholder="ID" aria-describedby="defaultFormControlHelp">
                               </div>
 
                         </div>
@@ -64,58 +64,5 @@ $resource['header'] => '#'
         </div>
     </div>
 </div>
-
-<!-- Modal -->
-<div class="modal modal-top fade" id="modalTop" tabindex="-1">
-    <div class="modal-dialog">
-        <form class="modal-content">
-        <div class="modal-header">
-            <h5 class="modal-title" id="modalTopTitle"><span class="badge bg-label-primary">Student Timetable</span></h5>
-            <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="modal"
-            aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            <div class="card">
-                <div class="card-body">
-                    <div class="table-responsive text-nowrap">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Week Days</th>
-                                    <th>Time&Duration</th>
-                                </tr>
-                            </thead>
-                            <tbody class="table-border-bottom-0">
-                                </div>
-                                @foreach ($data->courses as $item)
-    
-                                {{-- @foreach ($item->schedule as $day)
-                                <tr>
-                                    <td>{{$day}}</td>
-                                </tr> --}}
-    
-                                {{-- @endforeach --}}
-    
-                                @endforeach
-                              </div>
-                            </tbody>
-                        </table>
-    
-                    </div>
-                </div>
-            </div>
-    
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-            Close
-            </button>
-        </div>
-        </form>
-    </div>
-    </div>
 
 @endsection

@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
-use App\Models\Currency;
-use App\Models\FamilyMembers;
-use App\Models\FamilyOwnerStatus;
-use App\Models\MemberCourse;
-use App\Models\passwordsUpdate;
+use Validator;
+use Carbon\Carbon;
+use App\Models\Trial;
 use App\Models\Student;
 use App\Models\Teacher;
-use App\Models\Trial;
-use Carbon\Carbon;
+use App\Models\Currency;
+use Carbon\CarbonPeriod;
 use Carbon\CarbonTimeZone;
+use App\Models\MemberCourse;
 use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
+use App\Models\passwordsUpdate;
+use App\Models\FamilyOwnerStatus;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
-use Validator;
 
 class TeacherController extends Controller
 {
@@ -218,29 +219,6 @@ class TeacherController extends Controller
         
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students =FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
-        return $monthely_sessions = $array_of_teacher_students->get();
-
-        $scedual=[];
-        foreach ($monthely_sessions as $session) {
-            array_push($scedual,$session);
-        }
-
-        /*
-        [{
-                id: 1,
-                url: 'https://zoom.us/',
-                title: 'Design Review (60 min)',
-                start: date,
-                end: nextDay,
-                allDay: false,
-                extendedProps: {
-                    calendar: 'Business'
-                }
-            }
-            
-        ];*/
-
-
 
         return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'
         ,'total_teaching_hours','count_of_teacher_students',

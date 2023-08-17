@@ -1,0 +1,36 @@
+@php
+    $headers = [
+        $resource['header'] => $resource['route'].'.index',
+        $resource['action'] => '#',
+    ];
+@endphp
+@extends('management.layouts.app')
+@section('content')
+<div class="layout-px-spacing">
+    <div class="middle-content container-xxl p-0">
+        @include('management.components.header')
+        <div class="card mt-4">
+            <div class="card-body">
+                {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', $item->id], 'class' => 'teacher_salary_form', 'files' => false)) }}
+                @include('management.views.' .$resource['view']. '.form')
+                <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+                {!!Form::close()!!}
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+@section('scripts')
+    <script>
+        $(function () {
+            'use strict';
+
+            $('.students_form').on('submit',function (e) {
+                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
+            })
+
+        });
+    </script>
+@endsection

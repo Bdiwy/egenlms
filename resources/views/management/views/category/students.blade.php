@@ -18,7 +18,7 @@ $counter = 1
 
 <div class="card">
     <div class="card-header">
-        <h6>Teachers Category</h6>
+        <h6>Students Category</h6>
         <div class="btn-groub" style="display: flex; justify-content: space-between;">
             <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown"
                 aria-expanded="false">
@@ -43,7 +43,7 @@ $counter = 1
                     <tr>
                         <th>#</th>
                         <th>Category</th>
-                        <th>Members</th>
+                        <th>Students</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
@@ -53,9 +53,17 @@ $counter = 1
                     <tr>
                         <td>{{$counter++}}</td>
                         <td>{{$item->name}}</td>
-                        <td>Members (20)</td>
+                        <td>{{$item->members}}</td>
 
-                        <td><span class="badge bg-label-primary me-1">Active</span></td>
+                        <td>
+                            @if($item->status == "Active")
+                                <span class="badge bg-label-success">Active</span>
+                            @elseif($item->status == "Inactive")
+                                <span class="badge bg-label-warning">Inactive</span>
+                            @endif
+
+
+                        </td>
                         <td>
                             <div class="dropdown">
                                 <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
@@ -127,25 +135,4 @@ $counter = 1
 <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
 <script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
-<script>
-$(document).ready(function() {
-    $("#delete-category").on("click", function() {
-        var categoryId = $(this).data("id");
-        
-        $.ajax({
-            url: "/categories/" + categoryId, // Replace with your actual endpoint URL
-            type: "DELETE",
-            success: function(response) {
-                // Update the UI with the success message
-                $("#response-message").text(response.message).addClass("success").removeClass("error");
-            },
-            error: function(error) {
-                // Update the UI with the error message
-                $("#response-message").text(error.responseJSON.message).addClass("error").removeClass("success");
-            }
-        });
-    });
-});
-
-</script>
 @endsection

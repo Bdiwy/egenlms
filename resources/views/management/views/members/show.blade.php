@@ -10,10 +10,10 @@ $resource['action'] => '#',
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
 
 
-    <!-- Vendors CSS -->
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/animate-css/animate.css') }}" />
+<!-- Vendors CSS -->
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/animate-css/animate.css') }}" />
 
 @endsection
 @section('content')
@@ -43,57 +43,61 @@ $resource['action'] => '#',
                                 <h4 class="mb-0">{{$data->name}}
                                 </h4>
                                 <p>
-
-
                                     @if($data->status == 'Active')
-                                        <small class="badge bg-label-success">{{ $data->status }}</small>
+                                    <small class="badge bg-label-success">{{ $data->status }}</small>
                                     @elseif($data->status == 'Suspended')
-                                        <small class="badge bg-label-dark">{{ $data->status }}</small>
+                                    <small class="badge bg-label-dark">{{ $data->status }}</small>
                                     @elseif($data->status != null)
                                     <small class="badge bg-label-dark">{{ $data->status }}</small>
                                     @else
-                                        <small class="badge bg-label-warning">Not Defined</small>
+                                    <small class="badge bg-label-warning">Not Defined</small>
                                     @endif
-
-
-
                                 </p>
-
-
                             </div>
                             <div class="group">
-                            <div class="btn-group">
-                                <a href="{{ route('management.trials.create',$data->id) }}" type="button" class="btn btn-primary">Add Trial</a>
-                                <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-primary">Add Course</a>
-                                <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-primary">Search Teacher</a>
-                                <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-primary">Edit Profile</a>
+                                <div class="btn-group">
+                                    <a href="{{ route('management.trials.create',$data->id) }}" type="button"
+                                        class="btn btn-primary">Add Trial</a>
+                                    <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
+                                        type="button" class="btn btn-primary">Add Course</a>
+                                    <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
+                                        type="button" class="btn btn-primary">Search Teacher</a>
+                                    <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
+                                        type="button" class="btn btn-primary">Edit Profile</a>
+                                </div>
+                                <div class="btn-group">
+                                    <button type="button"
+                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                        data-bs-toggle="dropdown" aria-expanded="false"><i
+                                            class="bx bx-dots-vertical-rounded"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-end" style="">
+                                        @if($data->status == 'Active')
+                                        <li>
+                                            <a href="{{ route('management.student.deactivate',$data->id) }}"
+                                                class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
+                                        </li>
+                                        @elseif($data->status == 'Deactive')
+                                        <li>
+                                            <a href="{{ route('management.student.activate',$data->id) }}"
+                                                class="dropdown-item"><i class='bx bx-user-check'></i>Activate</a>
+                                        </li>
+                                        @else
+                                        <li>
+                                            <a href="{{ route('management.student.activate',$data->id) }}"
+                                                class="dropdown-item"><i class='bx bx-user-check'></i>Activate</a>
+                                        </li>
+                                        @endif
+
+
+                                        <li>
+                                            <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}"
+                                                class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
+                                        </li>
+
+
+                                    </ul>
+                                </div>
                             </div>
-                            <div class="btn-group">
-                                <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
-                                <ul class="dropdown-menu dropdown-menu-end" style="">
-                                    @if($data->status == 'Active')
-                                    <li>
-                                        <a href="{{ route('management.student.deactivate',$data->id) }}" class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
-                                    </li>
-                                    @elseif($data->status == 'Deactive')
-                                    <li>
-                                        <a href="{{ route('management.student.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
-                                    </li>
-                                    @else
-                                    <li>
-                                        <a href="{{ route('management.student.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-check' ></i>Activate</a>
-                                    </li>
-                                    @endif
-
-
-                                    <li>
-                                        <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}" class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
-                                    </li>
-
-
-                                </ul>
-                            </div>
-                        </div>
 
                         </div>
                     </div>
@@ -102,9 +106,6 @@ $resource['action'] => '#',
         </div>
     </div>
 </div>
-
-
-
 
 
 <div class="col-md-12 mb-4">
@@ -118,7 +119,7 @@ $resource['action'] => '#',
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Date&Time  <span class="badge bg-primary">student time</span> </th>
+                            <th>Date&Time <span class="badge bg-primary">student time</span> </th>
                             <th>Student Name</th>
                             <th>Teacher Name</th>
                             <th>Course Name/Dur</th>
@@ -139,18 +140,12 @@ $resource['action'] => '#',
                             <td> <a href="">View</a> </td>
                         </tr>
                         @endforeach
-                        </div>
-                      </div>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 </div>
-
-
-
-
 
 
 
@@ -182,7 +177,7 @@ $resource['action'] => '#',
                                 <td>{{$item->start_date}}</td>
                                 <td>{{$data->name}}</td>
                                 <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a></td>
-                                <td><a type="button" data-bs-toggle="modal" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
+                                <td><a type="button" data-bs-toggle="modal" id="modalTop-{{$item->id}}" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
                                 <td><span class="badge bg-primary">{{$item->total_hours}}H</span> </td>
                                 <td>
                                     @if($item->status == '0')
@@ -230,16 +225,14 @@ $resource['action'] => '#',
 
 
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
 
-                        </div>
-                      </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        @endforeach
                     </tbody>
                 </table>
-
             </div>
         </div>
     </div>
@@ -252,9 +245,16 @@ $resource['action'] => '#',
 
 
 
+
 <!-- Modal -->
-<div class="modal modal-top fade" id="modalTop" tabindex="-1">
-<div class="modal-dialog">
+
+<div class="modal modal-top fade" id="schedule-popup" tabindex="-1">
+<div class="modal-dialog" style="width: auto;
+/* max-width: 80%; */
+/* height: 100%; */
+/* max-height: 75%; */
+margin: 35%;
+margin-top: 6%;">
     <form class="modal-content">
     <div class="modal-header">
         <h5 class="modal-title" id="modalTopTitle"><span class="badge bg-label-primary">Student Timetable</span></h5>
@@ -262,7 +262,7 @@ $resource['action'] => '#',
         type="button"
         class="btn-close"
         data-bs-dismiss="modal"
-        aria-label="Close"></button>
+        aria-label="Close" onclick="closePopup()"></button>
     </div>
     <div class="modal-body">
         <div class="card">
@@ -275,18 +275,9 @@ $resource['action'] => '#',
                                 <th>Time&Duration</th>
                             </tr>
                         </thead>
-                        <tbody class="table-border-bottom-0">
-                            </div>
-                            @foreach ($data->courses as $item)
+                        <tbody class="table-border-bottom-0" id="schedule-body">
+                        </div>
 
-                            {{-- @foreach ($item->schedule as $day)
-                            <tr>
-                                <td>{{$day}}</td>
-                            </tr> --}}
-
-                            {{-- @endforeach --}}
-
-                            @endforeach
                           </div>
                         </tbody>
                     </table>
@@ -297,12 +288,12 @@ $resource['action'] => '#',
 
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+        <button type="button" class="btn btn-label-secondary" onclick="closePopup()" data-bs-dismiss="modal">
         Close
         </button>
+
+
     </div>
-    </form>
-</div>
 </div>
 
 
@@ -315,6 +306,81 @@ $resource['action'] => '#',
 <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
 <script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
+<script>
+$(document).find("a[id^='modalTop-']").on('click', function(event){
 
+var num = this.id.split('-')[1];
+// console.log('offer-popup');
+let body = document.getElementById("schedule-body");
+body.innerHTML = '';
+console.log(num);
+document.querySelector("#schedule-popup").classList.add('show');
+// getElementsByTagName
+document.body.style.overflow = "hidden";
+document.querySelector("#schedule-popup").style.display = "block";
+//     background-color: rgb(5,2,1,0.7);
+document.querySelector("#schedule-popup").style.backgroundColor = "rgb(5,2,1,0.7)";
+document.querySelector("#schedule-popup").setAttribute("role", "dialog");
+document.querySelector("#schedule-popup").setAttribute("aria-modal", "true");
+document.querySelector("#schedule-popup").removeAttribute("aria-hidden");
+
+//    get property offers
+var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+    $.ajax({
+        url: getCoursesUrl,
+        type: 'get',
+        success: function(data) {
+            console.log(data)
+
+            allCourseSchedule = data;
+            if(allCourseSchedule.length) {
+
+                allCourseSchedule.forEach((schedule) => {
+                console.log(schedule);
+
+                let element = `<tr>
+                    <td>
+                        ${schedule.value}
+                    </td>
+
+                    <td>
+                        ${schedule.time} & ${schedule.duration} Mins
+                    </td>
+
+
+
+                    </tr>`
+                $( "#schedule-body" ).append( element );
+            });
+        } else {
+            $( "#schedule-body" ).append( '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>' );
+        }
+            // $('#'+id).click();
+        }
+
+    });
+
+
+
+    // activeOffer
+
+
+
+
+});
+
+
+function closePopup() {
+        // document.querySelector("#offer-popup").modal('hide');
+        document.querySelector("#schedule-popup").classList.remove("show");
+        document.querySelector("#schedule-popup").style.display = "none";
+        document.body.style.overflow = "auto";
+        document.querySelector("#schedule-popup").removeAttribute("role");
+        document.querySelector("#schedule-popup").removeAttribute("aria-modal");
+        document.querySelector("#schedule-popup").setAttribute("aria-hidden", "true");
+
+    };
+
+</script>
 
 @endsection
