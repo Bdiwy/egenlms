@@ -26,7 +26,7 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        if (Auth::guard('student')->attempt(['email'=>$request->email, 'password'=>$request->password])){
+        if (Auth::guard('student')->attempt(['user_name'=>$request->email, 'password'=>$request->password])){
             if(Auth::guard('student')->user()->status == 'active'){
                 return redirect('student/home');
             }else{
