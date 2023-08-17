@@ -101,7 +101,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
 
     Route::resource('salaries', 'SalariesController');
-    Route::get('salaries', 'SalariesController@index')->name('salaries');
+    // Route::get('salaries', 'SalariesController@index')->name('salaries');
 
 
     # show families after filtering Active,deactivate, suspended
@@ -190,7 +190,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
+    Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
 
+    // Route::get('get-course-schedule/{id}',[MemberCourseController::class,'getCourseSchedule'])->name('getCourseSchedule');
     // management/get-member-courses-by-parent
     # All Family Member Courses by Parent Route
     Route::post('get-member-courses-by-parent', 'MemberCourseController@FamilyMemberCoursesByParent');

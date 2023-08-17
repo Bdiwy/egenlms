@@ -76,7 +76,7 @@
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
                                                 <li>
-                                                    <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                    <a href="{{ route('management.salaries' . '.edit', $salary->id) }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                         Edit</a>
                                                 </li>
                                                 <li>

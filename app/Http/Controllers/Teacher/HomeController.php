@@ -54,7 +54,7 @@ class HomeController extends Controller
     {
         $sname = student_name($id);
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->paginate(30);;
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->paginate(30);
 
         return view('teacher.views.history', compact('data', 'sname'));
 

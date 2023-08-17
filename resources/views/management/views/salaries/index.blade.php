@@ -73,7 +73,7 @@ use App\Models\Country;
                             <td>{{ $teacher_salary->total_amount }}</td>
                             <td>
                                 @if($teacher_salary->status==0)
-                                    <span class="badge bg-info">Pending</span>
+                                    <span class="badge bg-info">Pendding</span>
                                 @elseif($teacher_salary->status==1)
                                     <span class="badge bg-success">Sent</span>
                                 @elseif($teacher_salary->status==2)
@@ -98,7 +98,7 @@ use App\Models\Country;
                                                 Mark as Paid</a>
                                         </li>
                                         <li>
-                                            <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                            <a href="{{ route($resource['route'] . '.edit', $teacher_salary->id) }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                 Edit</a>
                                         </li>
                                         <li>

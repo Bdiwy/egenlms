@@ -107,10 +107,20 @@ class MemberCourseController extends Controller
          return response()->json($data);
     }
 
+
+    public function getCourseSchedule($id)
+    {
+        $member_course=MemberCourse::find($id);
+        // $member_course->schedule ;
+        $schedule = json_decode($member_course->schedule);
+        // $answers = OrderImportantInfoResource::collection($order->important_questions);
+        return  response()->json($schedule);
+    }
+
     public function create($id , $family_member_id)
     {
 
-        
+
         $resource = $this->resource;
         $parent_id = $id;
         $resource['action'] = 'Create Member Course';
@@ -156,7 +166,7 @@ class MemberCourseController extends Controller
         $parent_hour_rate = $parent->hour_rate; # total parent hours
 
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
-        $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given 
+        $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
         $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
         $arry_of_dates = [];
         $final_schedual = [];
@@ -211,10 +221,10 @@ class MemberCourseController extends Controller
 
         // validation for total_member_course_hours
 
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->get(); # get another courses in members_course table 
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->get(); # get another courses in members_course table
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
-            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours  
+            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
         }
         $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses;
         if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses)) # check if selected hours is equal to total parent hours or not
@@ -226,7 +236,7 @@ class MemberCourseController extends Controller
         $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
 
 
-        // create member course 
+        // create member course
         $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
         $inputs['total_hours'] = $total_member_course_hours;
         $inputs['price'] = $total_member_course_price;
@@ -269,7 +279,7 @@ class MemberCourseController extends Controller
 
 
             if ($checkTeacher[0]) {
-                # this is mean no classes found in this date and time according to teacher 
+                # this is mean no classes found in this date and time according to teacher
                 $classesinputs['parent_id']             = $id;
                 $classesinputs['student_id']            = $student_id;
                 $classesinputs['teacher_id']            = $teacher_id;
@@ -282,8 +292,8 @@ class MemberCourseController extends Controller
                 $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
                 $classesinputs['day']                   = day_code($schedual_item['name']);
                 $classesinputs['duration']              = $duration;
-                $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11 
-                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial 
+                $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
                 $classesinputs['class_status']          = 0; # Status of payment (course status)
                 $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                 $classesinputs['active_course_id']      = $inputs['course_id'];
@@ -533,7 +543,7 @@ class MemberCourseController extends Controller
                         {
                             session()->flash('danger', 'something went wrong times field on schedual is missing');
                             return back()->withInput();
-                        
+
                         }
                         if(!$sched['duration'])
                         {
@@ -635,7 +645,7 @@ class MemberCourseController extends Controller
 
             $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
             if ($checkTeacher[0]) {
-                # this is mean no classes found in this date and time according to teacher 
+                # this is mean no classes found in this date and time according to teacher
                 $classesinputs['parent_id']             = $id;
                 $classesinputs['student_id']            = $student_id;
                 $classesinputs['teacher_id']            = $teacher_id;
@@ -648,8 +658,8 @@ class MemberCourseController extends Controller
                 $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
                 $classesinputs['day']                   = day_code($schedual_item['name']);
                 $classesinputs['duration']              = $duration;
-                $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11 
-                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial 
+                $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
                 $classesinputs['class_status']          = 0; # Status of payment (course status)
                 $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                 $classesinputs['active_course_id']      = $inputs['course_id'];

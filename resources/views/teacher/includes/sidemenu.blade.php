@@ -29,7 +29,7 @@
         <!-- TimeTable -->
         <li class="menu-item {{ active_route('timetable') }}">
             <a href="{{ route('teacher.timetable') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-calendar-check fa-lg"></i>
+                <i class="menu-icon fa-regular fa-calendar"></i>
                 <div style="padding-left: 5px">Schedule</div>
             </a>
         </li>
@@ -37,15 +37,15 @@
         <!-- List Of Students -->
         <li class="menu-item {{ active_route('studentslist') }}">
             <a href="{{ route('teacher.studentslist') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-users fa-lg"></i>
-                <div style="padding-left: 5px">Students List</div>
+                <i class="menu-icon fa-solid fa-graduation-cap"></i>
+                <div style="padding-left: 5px">Students</div>
             </a>
         </li>
 
         <!-- Salary -->
         <li class="menu-item {{ active_route('salary') }}">
             <a href="{{ route('teacher.salary') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-dollar-sign fa-lg"></i>
+                <i class="menu-icon fa-solid fa-sack-dollar"></i>
                 <div style="padding-left: 5px">Salary</div>
 
 
@@ -55,7 +55,7 @@
 
         <li class="menu-item {{ active_route('library') }}">
             <a href="{{ route('teacher.library') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-book-open-reader fa-lg"></i>
+                <i class="menu-icon fa-solid fa-book-open-reader"></i>
                 <div style="padding-left: 5px">Library</div>
 
             </a>
@@ -64,14 +64,14 @@
         </li>
         <li class="menu-item {{ active_route('policy') }}">
             <a href="#" class="menu-link">
-                <i class="menu-icon fa-solid fa-triangle-exclamation fa-lg"></i>
+                <i class="menu-icon fa-solid fa-triangle-exclamation"></i>
                 <div style="padding-left: 5px">Pliocy</div>
             </a>
         </li>
 
         <li class="menu-item">
             <a href="{{ route('teacher.logout') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-arrow-right-from-bracket fa-lg"></i>
+                <i class="menu-icon fa-solid fa-arrow-right-from-bracket"></i>
                 <div style="padding-left: 5px">Logout</div>
             </a>
         </li>
