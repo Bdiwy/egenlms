@@ -19,6 +19,9 @@ $counter = 1;
 
 
 @section('content')
+
+<div class="col-12">
+
 {{-- START Currency CARD --}}
 <div class="card mb-4">
     <div class="card-header">
@@ -273,6 +276,7 @@ $counter = 1;
             </table>
         </div>
     </div>
+</div>
 </div>
 {{-- /END BODY CARD --}}
 

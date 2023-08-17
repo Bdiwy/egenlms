@@ -15,6 +15,8 @@ use App\Models\Country;
 
 @section('content')
 
+<div class="col-12">
+
 <!-- Hoverable Table rows -->
 <div class="card mb-4">
     <div class="row">
@@ -52,7 +54,7 @@ use App\Models\Country;
             </select>
         </div>
     </div>
-    <button type="button" class="btn btn-primary col-md-1 mb-3">Submit</button>
+    <button type="button" class="btn btn-primary col-md-1 mb-2 ms-2">Submit</button>
 </div>
 
 
@@ -73,7 +75,7 @@ use App\Models\Country;
     </div>
     @include('management.views.salary_class_report.bydate')
 </div>
-
+</div>
 
 @endsection
 

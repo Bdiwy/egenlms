@@ -18,6 +18,7 @@ $counter = 1;
 
 @section('content')
 
+<div class="col-12">
 
 <div class="card mb-4">
     @include('management.views.accountant.header')
@@ -119,6 +120,7 @@ $counter = 1;
             </table>
         </div>
     </div>
+</div>
 </div>
 @endsection
 
