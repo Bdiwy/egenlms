@@ -222,7 +222,7 @@ class TeacherController extends Controller
 
         $scedual=[];
         foreach ($monthely_sessions as $session) {
-            array_push
+            array_push($scedual,$session);
         }
 
         /*
