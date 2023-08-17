@@ -29,7 +29,43 @@
 
         <div class="card">
             <div class="card-bady">
-                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+
+                            @for ($i = 0; $i < 7; $i++)
+                                <th>{{ day_name($i) }}</th>
+                            @endfor
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php
+                            $startTime = strtotime('00:00'); // Start at midnight
+                            $endTime = strtotime('23:45'); // End at 11:45 PM
+                            
+                            $currentMinute = 0;
+                            
+                            $formattedTime = date('h:i A', $startTime);
+                            echo $formattedTime . '<br>';
+                            $currentMinute = 15;
+                            @endphp
+                            @while ($startTime <= $endTime) 
+                                @php
+                                    $hour = date('H:i', $startTime = strtotime("+{$currentMinute} minutes", $startTime));
+                                @endphp
+                                <tr>
+
+                                    <td> {{date('h:i a',strtotime($hour))}}</td>
+                                    @for ($i = 0; $i < 7; $i++)
+                                    <td>{{getTeacherCalender($data->id, $hour,$i)}}</td>                                    
+                                    @endfor
+
+                                    
+                                </tr>
+                            @endwhile
+                    </tbody>
+                </table>
             </div>
         </div>
 

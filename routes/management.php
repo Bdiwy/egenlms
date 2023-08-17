@@ -22,24 +22,17 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    $referenceDate = Carbon::parse('2023-08-11');
-    $nearestMonday = $referenceDate->copy()->startOfWeek(Carbon::MONDAY)->addWeek();
+    $startTime = strtotime('00:00'); // Start at midnight
+    $endTime = strtotime('23:45');   // End at 11:45 PM
 
-    // echo "Nearest Monday after $referenceDate: $nearestMonday";
+    $currentMinute = 0;
 
-    $dayCodes = [
-        '0' => 'Saturday',
-        '1' => 'Sunday',
-        '2' => 'Monday',
-        '3' => 'Tuesday',
-        '4' => 'Wednesday',
-        '5' => 'Thursday',
-        '6' => 'Friday',
-    ];
-
-    return $dayCodes['1'];
-
-
+    $formattedTime = date('h:i A', $startTime);
+    echo $formattedTime . "<br>";
+    while ($startTime <= $endTime) { // Change the loop condition
+        $currentMinute = 15;
+        echo date('h:i A', $startTime = strtotime("+{$currentMinute} minutes", $startTime)) . "<br>";
+    }
 });
 
 

@@ -69,17 +69,32 @@ function full_address ($city,$country,$state=null) {
 }
 function day_name($shortDayName,$type=null) {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
-    $dayCodes = [
-        "0" => 'Sat', "1" => 'Sun', "2" => 'Mon',
-        "3" => 'Tue', "4" => 'Wed', "5" => 'Thu', "6" => 'Fri',
-    ];
+    if (!is_null($type)) {
+        $dayCodes = [
+            "0" => 'Sat', "1" => 'Sun', "2" => 'Mon',
+            "3" => 'Tue', "4" => 'Wed', "5" => 'Thu', "6" => 'Fri',
+        ];
 
-    // Check if the short day name is valid and return the day code
-    if (array_key_exists($shortDayName, $dayCodes)) {
-        return $dayCodes[$shortDayName];
+        // Check if the short day name is valid and return the day code
+        if (array_key_exists($shortDayName, $dayCodes)) {
+            return $dayCodes[$shortDayName];
+        } else {
+            return 0;
+        }
     } else {
-        return 0;
+        $dayCodes = [
+            "0" => 'Saturday', "1" => 'Sunday', "2" => 'Monday',
+            "3" => 'Tuesday', "4" => 'Wednesday', "5" => 'Thursday', "6" => 'Friday',
+        ];
+
+        // Check if the short day name is valid and return the day code
+        if (array_key_exists($shortDayName, $dayCodes)) {
+            return $dayCodes[$shortDayName];
+        } else {
+            return 0;
+        }
     }
+    
    
     // return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('D');   
 }
@@ -237,4 +252,21 @@ function getStatusBadge($value)
 function meating_link ($id){
     $teacher_name = Teacher::select('zoom_meeting_link')->where('id',$id)->first();
     return $teacher_name->zoom_meeting_link;
+}
+
+function getTeacherCalender($teacher_id,$time,$day) {
+
+    $courses = MemberCourse::select('family_member_id', 'parent_id','schedule')->where('teacher_id',$teacher_id)->whereIn('status',['0','1','2','3'])->get();
+    foreach ($courses as $session) {
+        $parent_tz = parent_tz($session->parent_id);
+        $student_name = student_name($session->family_member_id);
+        foreach (json_decode($session->schedule, true) as $class) {
+            $days_code = day_code($class['value']);
+            $time = $class['time']; # student time
+            $teacherTime = convertTimezone($time,$parent_tz, teacher_tz($teacher_id));
+            if ($days_code == $day ) {
+                return "$student_name"." (".$class['duration']. ") ".date('h:i a',strtotime($teacherTime)). " -> ".$time;
+            } 
+        }
+    }
 }
