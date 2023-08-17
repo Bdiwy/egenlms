@@ -151,6 +151,7 @@ class TeacherController extends Controller
         })->pluck('family_member_id');
         $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+
         // $teacherTrials = Trial::where('teacher_id', $id)->get();
         // $teacherCourses = $data->member_courses;
 
@@ -195,7 +196,8 @@ class TeacherController extends Controller
         }*/
 
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource',
-        'total_teaching_hours','count_of_teacher_students','list_of_teacher_students'));
+        'total_teaching_hours','count_of_teacher_students',
+        'list_of_teacher_students',));
     }
     public function show_schedule ($id)
     {
@@ -300,9 +302,10 @@ class TeacherController extends Controller
         })->pluck('family_member_id');
         $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        $teacher_salaries = $data->teacher_salary;
         return view('management.views.'.$this->resources.'.show_salary',compact('data', 'resource',
         'total_teaching_hours','count_of_teacher_students',
-        'list_of_teacher_students'));
+        'list_of_teacher_students','teacher_salaries'));
     }
 
     /**
