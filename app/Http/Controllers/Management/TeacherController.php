@@ -213,15 +213,17 @@ class TeacherController extends Controller
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
         $array_of_teacher_students = $data->member_courses()
         ->where(function ($query) {
-            $query->where([['status','=' ,0]])
-                ->orWhere([['status','=' ,1]])
-                ->orWhere([['status','=' ,2]])
-                ->orWhere([['status','=' ,3]]);
+            $query->whereIn('status',['0','1','2','3']);
         });
         
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students =FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
         return $monthely_sessions = $array_of_teacher_students->get();
+
+        $scedual=[];
+        foreach ($monthely_sessions as $session) {
+            array_push($scedual,$session);
+        }
 
         /*
         [{
