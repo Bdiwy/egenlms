@@ -14,6 +14,8 @@ $resource['action'] => '#',
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/animate-css/animate.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
 
 @endsection
 @section('content')
@@ -74,17 +76,17 @@ $resource['action'] => '#',
                                         @if($data->status == 'Active')
                                         <li>
                                             <a href="{{ route('management.student.deactivate',$data->id) }}"
-                                                class="dropdown-item"><i class="bx bx-user-x"></i> Deactivate</a>
+                                                class="dropdown-item DeactiveStud"><i class="bx bx-user-x"></i> Deactivate</a>
                                         </li>
                                         @elseif($data->status == 'Deactive')
                                         <li>
                                             <a href="{{ route('management.student.activate',$data->id) }}"
-                                                class="dropdown-item"><i class='bx bx-user-check'></i>Activate</a>
+                                                class="dropdown-item ActivateStud"><i class='bx bx-user-check '></i>Activate</a>
                                         </li>
                                         @else
                                         <li>
                                             <a href="{{ route('management.student.activate',$data->id) }}"
-                                                class="dropdown-item"><i class='bx bx-user-check'></i>Activate</a>
+                                                class="dropdown-item ActivateStud"><i class='bx bx-user-check '></i>Activate</a>
                                         </li>
                                         @endif
 
@@ -111,7 +113,7 @@ $resource['action'] => '#',
 <div class="col-md-12 mb-4">
     <div class="card">
         <div class="card-header">
-            <h5>List of Trials</h5>
+            <h5>List of Trialss</h5>
 
         </div>
         <div class="card-body">
@@ -207,7 +209,7 @@ $resource['action'] => '#',
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-end">
                                             <li>
-                                                <a href="#" class="dropdown-item"><i class='bx bx-copy'></i>
+                                                <a href="{{ route('management.members.member_courses.create_new_copy',[$item->parent_id , $item->family_member_id,$item->id])  }} " class="dropdown-item"><i class='bx bx-copy'></i>
                                                     Copy Course Data</a>
                                             </li>
                                             <li>
@@ -215,12 +217,22 @@ $resource['action'] => '#',
                                                     Add Free Classes</a>
                                             </li>
                                             <li>
-                                                <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                <a href="{{ route('management.members.member_courses.edit',[$item->parent_id , $item->family_member_id,$item->id])  }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                     Edit</a>
                                             </li>
                                             <li>
-                                                <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                                    Delete</a>
+                                                <form
+                                                action="{{ route('management.members.member_courses.destroy',[$item->parent_id , $item->family_member_id,$item->id]) }}"
+                                                style="display: inline-block" method="POST">
+                                                <a href="#" class="DeleteStud dropdown-item">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                    Delete
+                                                </a>
+                                            </form>
+                                                {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i class="bx bx-x"></i>
+                                                    Delete</a> --}}
                                             </li>
 
 
@@ -305,6 +317,78 @@ margin-top: 6%;">
 <script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
 <script src="{{ asset('storage/assets/js/config.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+
+<script>
+    // const button = document.getElementById('kt_docs_sweetalert_html');
+    $('.ActivateStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Activate</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Activate!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+
+    $('.DeactiveStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Deactive</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Deactive!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+    $('.DeleteStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Delete</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Delete!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+</script>
 
 <script>
 $(document).find("a[id^='modalTop-']").on('click', function(event){

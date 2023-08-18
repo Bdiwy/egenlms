@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Management;
 
+// use DateTime;
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
+use App\Models\Teacher;
 use Carbon\CarbonTimeZone;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
-use App\Models\passwordsUpdate;
-use App\Http\Controllers\Controller;
-use App\Models\MemberCourseDetails;
-use App\Models\Teacher;
 use App\Models\TeacherSalary;
+use App\Models\passwordsUpdate;
+use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
+// use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
 
 class SalariesController extends Controller
@@ -81,6 +83,18 @@ class SalariesController extends Controller
 
     public function store(Request $request){
         // return $request->all();
+        $rules =  [
+            'date_range' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+        if($validator->fails()) {
+            session()->flash('danger',$validator->errors()->all()[0]);
+            return back();
+        }
+
+
+
 
         $array_of_dates = explode(' to ', $request->date_range);
         $count_of_array_of_dates= count($array_of_dates);
@@ -90,6 +104,19 @@ class SalariesController extends Controller
         }else{
             $from_date = explode(' to ', $request->date_range)[0];
             $to_date = explode(' to ', $request->date_range)[1];
+        }
+         $dateFrom = \Carbon\Carbon::createFromFormat('Y-m-d',$from_date);
+        $dateTo =\Carbon\Carbon::createFromFormat('Y-m-d',$to_date);
+        $diffInDays = $dateFrom->diffInDays($dateTo);
+        if(!$diffInDays<=28){
+            session()->flash('danger','the selected date range must be in a month range');
+            return back();
+        }
+        $teacher_salaries = TeacherSalary::where('from_date', $from_date )->where('to_date', $to_date )->get();
+        if(!count($teacher_salaries)==0){
+            // return 'count is not equal zero';
+            session()->flash('danger','these salaries in this period is generated before');
+            return back();
         }
         $courses_ids = [];
         $all_teachers =Teacher::where('status','Active')->get();
@@ -136,6 +163,8 @@ class SalariesController extends Controller
                 'classes_number'=>$classes_number,
                 'teacher_id'=>$teacher->id,
                 'status'=>0,
+                'from_date'=>$from_date,
+                'to_date'=>$to_date,
             );
 
             $teacher_salary = TeacherSalary::create($data);

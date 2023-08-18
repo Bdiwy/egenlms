@@ -16,7 +16,13 @@
     @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
+                @if(@isset($resource['new_action']) &&$resource['new_action'] == 'Create New Copy')
+                {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store', [$parent_id,$item->id ]], 'class' => 'students_form', 'files' => false)) }}
+
+                @else
                 {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false)) }}
+
+                @endif
                 <div class="box-body">
                     @include('management.views.' .$resource['view']. '.form')
                 </div>
