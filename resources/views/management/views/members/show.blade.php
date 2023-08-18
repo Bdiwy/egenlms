@@ -217,12 +217,22 @@ $resource['action'] => '#',
                                                     Add Free Classes</a>
                                             </li>
                                             <li>
-                                                <a href="#" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                <a href="{{ route('management.members.member_courses.edit',[$item->parent_id , $item->family_member_id,$item->id])  }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                     Edit</a>
                                             </li>
                                             <li>
-                                                <a href="#" class="dropdown-item DeleteStud"><i class="bx bx-x"></i>
-                                                    Delete</a>
+                                                <form
+                                                action="{{ route('management.members.member_courses.destroy',[$item->parent_id , $item->family_member_id,$item->id]) }}"
+                                                style="display: inline-block" method="POST">
+                                                <a href="#" class="DeleteStud dropdown-item">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                    Delete
+                                                </a>
+                                            </form>
+                                                {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i class="bx bx-x"></i>
+                                                    Delete</a> --}}
                                             </li>
 
 

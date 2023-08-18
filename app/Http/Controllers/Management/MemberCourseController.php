@@ -755,9 +755,9 @@ class MemberCourseController extends Controller
     public function destroy($id ,$student_id , $member_course_id)
     {
         $member_course = MemberCourse::find($member_course_id);
-        // foreach($member_course->member_course_details as $member_course_detail){
-        //     $member_course_detail->delete();
-        // }
+        foreach($member_course->member_course_details as $member_course_detail){
+            $member_course_detail->delete();
+        }
         $member_course->forceDelete();
         // if (is_null($student->deleted_at)) {
         //     $student->delete();

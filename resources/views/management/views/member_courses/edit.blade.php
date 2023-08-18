@@ -16,7 +16,7 @@
     @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                @if($resource['new_action'] &&$resource['new_action'] == 'Create New Copy')
+                @if(@isset($resource['new_action']) &&$resource['new_action'] == 'Create New Copy')
                 {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store', [$parent_id,$item->id ]], 'class' => 'students_form', 'files' => false)) }}
 
                 @else
