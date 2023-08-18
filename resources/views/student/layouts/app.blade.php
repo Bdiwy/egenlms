@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html
     lang="en"
-    class="light-style layout-menu-fixed"
+    class="light-style layout-navbar-fixed layout-menu-fixed"
     dir="ltr"
     data-theme="theme-default"
+    data-assets-path="{{asset('storage/assets').'/'}}"
     data-template="vertical-menu-template-free">
 <head>
     <meta charset="utf-8" />
@@ -11,14 +12,14 @@
         name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"/>
 
-    <title>Dashboard</title>
+    <title>{{system_details()->company_name}}</title>
 
     <meta name="description" content="" />
 
     <!-- Favicon -->
 {{--    <link rel="icon" type="image/x-icon" href="{{asset('storage/assets/img/favicon/favicon.ico')}}" />--}}
 
-    @include('teacher.includes.styles')
+    @include('student.includes.styles')
     <script>
         var link = "{{url('/')}}";
     </script>
@@ -60,7 +61,7 @@
                                 @foreach((array) Session::get('danger') as $alert)
                             <div class="alert alert-danger alert-dismissible" role="alert">
 
-                                {{$alert}}
+                                {{$alert}} s
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                                 @endforeach
