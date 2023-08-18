@@ -31,11 +31,11 @@
                         value="1"> Sent
                 </option>
 
-            <option @if(isset($item) && $item->status == 2)
+            {{-- <option @if(isset($item) && $item->status == 2)
                             selected
                         @endif
                         value="2">  Mark as Paid
-                </option>
+                </option> --}}
 
         </select>
     </div>

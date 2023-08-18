@@ -117,7 +117,8 @@ class MemberCourseController extends Controller
         return  response()->json($schedule);
     }
 
-    public function create($id , $family_member_id)
+
+    public function create(Request $request,$id , $family_member_id)
     {
 
 
@@ -145,7 +146,6 @@ class MemberCourseController extends Controller
         return view('management.views.'.$this->resource['view'].'.create',compact('resource','parent_id','hours_average','parent','languages','courses','teachers','item','available_hours_count'));
 
     }
-
 
 
     public function store(Request $request, $id ,$student_id)
@@ -375,6 +375,48 @@ class MemberCourseController extends Controller
         $resource['action'] = 'Create Member Course';
         $item = FamilyMembers::find($student_id);
         $memberCourse = MemberCourse::findOrFail($course_member_id);
+        $languages = Language::select('id','code','name','name_native')->get();
+        $courses = Course::all();
+        $teachers = Teacher::where('status','Active')->get();
+        $parent = Student::find($parent_id);
+        $parent_total_hours = $parent->total_hour;
+        $parent_family_member_count =$parent->familyMembers;
+        $parent_family_member_count = count($parent_family_member_count);
+        $hours_average= $parent_total_hours/$parent_family_member_count;
+        $parent_member_courses = $parent->member_course()->where('status',1)->get();
+        $total_used_hours_of_parent_member_courses = 0;
+        foreach($parent_member_courses as $parent_member_course)
+        {
+            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
+        }
+        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses ;
+        $resource['action'] = 'Edit';
+        $array_of_days = [];
+        foreach($memberCourse->member_course_details as $member_course_details_item)
+        {
+            if(!in_array($member_course_details_item->day, $array_of_days))
+            {
+                $array_of_days[] = $member_course_details_item->day;
+            }
+
+        }
+         $memberCourse->member_course_details;
+        //  return $array_of_days;
+        // return $memberCourse;
+        return view('management.views.'.$this->resource['view'].'.edit',compact('resource','parent_id','hours_average','parent','languages','courses','teachers','item', 'available_hours_count','memberCourse','array_of_days'));
+
+    }
+
+    // create_new_copy
+
+    public function create_new_copy($user_id ,$student_id ,$course_member_id)
+    {
+        $resource = $this->resource;
+        $parent_id = $user_id;
+        $resource['new_action'] = 'Create New Copy';
+        $item = FamilyMembers::find($student_id);
+        $memberCourse = MemberCourse::findOrFail($course_member_id);
+        $memberCourse->start_date = null;
         $languages = Language::select('id','code','name','name_native')->get();
         $courses = Course::all();
         $teachers = Teacher::where('status','Active')->get();
