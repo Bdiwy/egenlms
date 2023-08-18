@@ -21,7 +21,7 @@ Route::get('/student', function () {
 Route::get('student/signin', 'Student\LoginController@index')->name('student.login.form');
 Route::post('student/signin', 'Student\LoginController@login')->name('student.login');
 
-Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
+Route::prefix('student')->namespace('Student')->name('student.')->middleware('student:student')->group(function () {
 
     Route::get('home', 'HomeController@home')->name('home');
     Route::get('timetable', 'HomeController@timetable')->name('timetable');

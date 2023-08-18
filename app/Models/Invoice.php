@@ -16,7 +16,7 @@ class Invoice extends Model
 
 
     protected $appends = [
-        'status_value' , 'type_value'
+        'status_value'
     ];
 
     public function getStatusValueAttribute(){
@@ -32,16 +32,7 @@ class Invoice extends Model
         'member_course_id' => 'array',
     ];
 
-    public function getTypeValueAttribute(){
-        if($this->type==0){
-            return 'Compiend';
-        }elseif($this->type==1){
-            return 'For Every Child';
-        }elseif($this->type==2){
-            return 'Manual Invoice';
-        }
-
-    }
+    
 
     public function teacher()
     {
@@ -58,10 +49,7 @@ class Invoice extends Model
         return $this->belongsTo(FamilyMembers::class, 'family_member_id');
     }
 
-    public function course()
-    {
-        return $this->belongsTo(Course::class, 'course_id');
-    }
+
 
     public function member_course()
     {

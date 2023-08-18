@@ -1,17 +1,18 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     <div class="app-brand demo">
         <a href="{{route('student.home')}}" class="app-brand-link">
-              <span class="app-brand-logo demo">
+            <span class="app-brand-logo demo">
                 <!-- Logo -->
-              </span>
-            <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
+                <img src="{{asset('storage/'.system_details()->logo)}}" style="width:30px" alt="">
+
+            </span>
+            <span class="app-brand-text demo menu-text fw-bolder ms-2">{{system_details()->company_name}}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
             <i class="bx bx-chevron-left bx-sm align-middle"></i>
         </a>
     </div>
-
     <div class="menu-inner-shadow"></div>
 
     <ul class="menu-inner py-1">

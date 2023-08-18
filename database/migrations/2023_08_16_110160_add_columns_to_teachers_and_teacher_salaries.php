@@ -13,11 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('teachers', function (Blueprint $table) {
-            $table->after('fixed_salary',function($table){
-                // $table->string('cash_number')->nullable();
-            });
-        });
+        // Schema::table('teachers', function (Blueprint $table) {
+        //     $table->after('fixed_salary',function($table){
+        //         // $table->string('cash_number')->nullable();
+        //     });
+        // });
 
         Schema::table('teacher_salaries', function (Blueprint $table) {
             $table->after('attended_hours',function($table){
@@ -34,9 +34,9 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('teachers', function (Blueprint $table) {
-            //
-        });
+        // Schema::table('teachers', function (Blueprint $table) {
+        //     //
+        // });
 
         Schema::table('teacher_salaries', function (Blueprint $table) {
             //
