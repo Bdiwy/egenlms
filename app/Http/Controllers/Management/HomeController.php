@@ -51,6 +51,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -67,6 +73,12 @@ class HomeController extends Controller
             'pendingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -85,6 +97,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -101,6 +119,12 @@ class HomeController extends Controller
             'tAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -119,6 +143,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -135,6 +165,12 @@ class HomeController extends Controller
             'tCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -153,6 +189,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -169,6 +211,12 @@ class HomeController extends Controller
             'aCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -187,6 +235,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -203,6 +257,12 @@ class HomeController extends Controller
             'reschedualClasses' => MemberCourseDetails::whereIn('class_status', ['1', '2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -221,6 +281,12 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -237,6 +303,12 @@ class HomeController extends Controller
             'makupClasses'      => MemberCourseDetails::whereIn('class_status', ['1', '2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -255,6 +327,13 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
+
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -274,6 +353,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -290,6 +375,12 @@ class HomeController extends Controller
             'pendingTrial'    => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -308,6 +399,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -324,6 +421,12 @@ class HomeController extends Controller
             'tAbsentTrial'    => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -342,6 +445,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -358,6 +467,12 @@ class HomeController extends Controller
             'tCancelTrial'    => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -376,6 +491,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -392,6 +513,12 @@ class HomeController extends Controller
             'aCancelTrial'    => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -410,6 +537,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -426,6 +559,12 @@ class HomeController extends Controller
             'reschedualTrial' => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -444,6 +583,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
             // })
@@ -460,6 +605,12 @@ class HomeController extends Controller
             'makupTrial'      => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
             // ->when($request->has('to_date')&&$request->to_date!=null, function ($query) use ($request) {
             //         return $query->Where('admin_date','<=', $request->to_date);
@@ -492,6 +643,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
 
             ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
                 return $query->WhereDate('admin_date', $today);
@@ -507,6 +664,12 @@ class HomeController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            })
 
             ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
                 return $query->WhereDate('admin_date', $today);
@@ -520,6 +683,12 @@ class HomeController extends Controller
             'runningClasses'      => MemberCourseDetails::
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
+            })
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
 
             ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
@@ -594,6 +763,7 @@ class HomeController extends Controller
     public function filterResult(Request $request)
     {
         // return $request->all();
+    //    return \Carbon\Carbon::parse($request->to_time)->format('h:i:s');
         $array_of_dates = explode(' to ', $request->date_range);
         $count_of_array_of_dates= count($array_of_dates);
         if($count_of_array_of_dates == 1){
@@ -621,12 +791,15 @@ class HomeController extends Controller
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('admin_date', [$from_date , $to_date]);
             })
-            ->when($request->has('from_time')&&$request->from_time!=null, function ($query) use ($request) {
-                    return $query->Where('admin_time','<=', $request->from_time);
+            ->when(($request->has('from_time')&&$request->from_time!=null) && ($request->has('to_time')&&$request->to_time!=null), function ($query) use ($request) {
+                return $query->whereBetween('admin_time', [$request->from_time , $request->to_time]);
             })
-            ->when($request->has('to_time')&&$request->to_time!=null, function ($query) use ($request) {
-                return $query->Where('admin_time','>=', $request->to_time);
+            ->when(($request->has('from_time')&&$request->from_time!=null) && (!$request->has('to_time')&&$request->to_time==null) , function ($query) use ($request) {
+                    return $query->whereTime('admin_time','>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
             })
+            // ->when($request->has('to_time')&&$request->to_time!=null, function ($query) use ($request) {
+            //     return $query->whereTime('admin_time','<=', \Carbon\Carbon::parse($request->to_time)->format('h:i:s'));
+            // })
             ->when($request->has('student_id')&&$request->student_id!=null, function ($query) use ($request) {
                 return $query->Where('student_id', $request->student_id);
             })

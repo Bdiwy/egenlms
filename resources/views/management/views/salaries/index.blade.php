@@ -34,7 +34,7 @@ use App\Models\Country;
                 <div class="dateRangePicker ms-2">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
                         <span class="input-group-text">Range</span>
-                        <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                        <input type="date" name="date_range" required placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     </div>
                 </div>
             </div>
@@ -169,6 +169,18 @@ $(function() {
 
     $('.basicFlatpickr').flatpickr({
         mode: 'range',
+        allowInput: true,
+        onChange: function(dates) {
+        if (dates.length >= 28) {
+            var start = dates[0];
+            var end = dates[1];
+            console.log(start);
+            console.log(end);
+            // interact with selected dates here
+        }else{
+            preventDefault();
+        }
+    },
     })
 })
 </script>
