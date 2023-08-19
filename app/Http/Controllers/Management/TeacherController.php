@@ -216,9 +216,20 @@ class TeacherController extends Controller
         ->where(function ($query) {
             $query->whereIn('status',['0','1','2','3']);
         });
-        
+
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students =FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
+
+
+        // return $arry;
+
+        // $data = array('courses'=>$member_courses);
+        // return $this->sendResponse($data , 200);
+
+
+
+
+
 
         return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'
         ,'total_teaching_hours','count_of_teacher_students',

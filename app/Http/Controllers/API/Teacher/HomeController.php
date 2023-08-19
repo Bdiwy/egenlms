@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\ApiBaseController;
-use App\Http\Resources\MemberCourseResource;
-use App\Http\Resources\MemberCourseDetailsResource;
+use App\Http\Resources\Teacher\MemberCourseResource;
+use App\Http\Resources\Teacher\MemberCourseDetailsResource;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 
 class HomeController extends ApiBaseController
@@ -65,12 +65,12 @@ class HomeController extends ApiBaseController
                                     'course_id'=>$member_course->course_id,
                                     'course_name'=>$member_course->course->name,
                                     'student_id'=>$member_course->family_member_id,
-                                    'student_name'=>$member_course->family_member->name,
+                                    'student_name'=>student_name($member_course->family_member_id),
                                     'teacher_id'=>$member_course->teacher_id,
-                                    'teacher_name'=>$member_course->teacher->name,
-                                    // 'class_date'=>$member_course->class_date,
-                                    // 'class_time'=>$member_course->class_time,
-                                    // 'class_duration'=>$member_course->duration,
+                                    'teacher_name'=>teacher_name($member_course->teacher_id),
+                                    'class_date'=>$member_course->class_date,
+                                    'class_time'=>$member_course->class_time,
+                                    'class_duration'=>$member_course->duration,
                                 );
                                 $arry[$arry_of_day][] = $new_data;
                                 // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
