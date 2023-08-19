@@ -1,10 +1,7 @@
 @extends('student.layouts.app')
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 
@@ -16,13 +13,15 @@
     <div class="card">
         <div class="card-header">
             <h5 class="demo-inline-spacing">Today's Classes</h5>
+            <form action="" method="GET">    
             <div class="col-4 d-flex">
                 <div class="input-group">
                     <div class="input-group-text"> Date </div>
-                    <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control flatpickr-input">
+                    <input type="date" name="date" value="{{$today}}" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                 </div>
-                <a href="#" type="button" class="btn btn-label-primary ms-2">Search</a>
+                <button type="submit" class="btn btn-label-primary ms-2">Search</button>
             </div>
+            </form>
 
         </div>
         <div class="card-body">
@@ -61,8 +60,8 @@
                             <td>
                                 <a type="button" class="btn btn-label-success" target="_blank"
                                     data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}">Enter</a>
-                                <a type="button" class="btn btn-label-secondary" data-bs-toggle="modal"
-                                    data-bs-target="#modalTop">Cancel</a>
+                                <a type="button" class="btn btn-label-secondary cancel__btn" data-bs-toggle="modal"
+                                    data-bs-target="#modalTop" data-class_id="{{$item->id}}">Cancel</a>
                             </td>
                         </tr>
                         @endforeach
@@ -83,25 +82,35 @@
                 <h5 class="modal-title" id="modalTopTitle">Request Cancel</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+            <input type="hidden" name="class_id" class="class_id_form_add_queue">
+
             <div class="modal-body">
                 <div class="d-flex justify-content-between mb-4 ">
-                    <label class="form-check-label custom-option-content">
-                        <input name="customRadioTemp" class="form-check-input" type="radio" checked="true">
-                        <span class="custom-option-header">
-                            <span class="h6 mb-0">Reschedule Class</span>
-                    </label>
-                    <label class="form-check-label custom-option-content">
-                        <input name="customRadioTemp" class="form-check-input" type="radio">
-                        <span class="custom-option-header">
-                            <span class="h6 mb-0">Auto Make-up Class</span>
-                    </label>
-                </div>
-                <label class="fw-bolder mt-3">Date & Time</label>
+                    <div class="input-group">
+                        <div class="input-group-text"> 
+                            <input name="customRadioTemp" id="reschedual" class="form-check-input changeOption" value="0" type="radio"> 
+                            <label for="reschedual" class="h6 ms-2 mb-0 ">Reschedule Class</label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-group-text"> 
+                            <input id="automakup" name="customRadioTemp" class="form-check-input changeOption" value="1" type="radio" checked> 
 
-                <div class="d-flex justify-content-between">
-                    <input type="date" id="basicFlatpickr" placeholder="MM/DD/YYYY"
-                        class="form-control basicFlatpickr flatpickr-input">
-                    <input type="time" class="form-control time-picker flatpickr-input  ms-2" placeholder="HH:MM">
+                            <label for="automakup" class="h6 ms-2 mb-0 ">
+                                Auto Make-up Class
+                                <small class="d-block" style="font-size: 11px">This option will add new session in end of course</small>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+                <div style="display: none;" class="markClassClass__parent">
+                <label class="fw-bolder mt-3">Select new date and time</label>
+                    <div class="d-flex justify-content-between">
+                        <input type="date" placeholder="MM/DD/YYYY"
+                        class="form-control basicFlatpickr_scheduaal">
+                        <input type="time" class="form-control our_time_picker flatpickr-input  ms-2" placeholder="HH:MM">
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -123,11 +132,27 @@
 <script>
 $(function() {
 
-    $('.basicFlatpickr').flatpickr({})
-    $('.time-picker').flatpickr({
+    $('.basicFlatpickr').flatpickr({
+        mode:'range',
+        defaultDate: {!! $today !!}
+    });
+    $('.basicFlatpickr_scheduaal').flatpickr();
+    $('.our_time_picker').flatpickr({
         enableTime: true,
         noCalendar: true,
     })
+
+    $('.cancel__btn').on('click',function (e) {
+        var session_class_id = $(this).data('class_id');
+    })
+
+    $('.changeOption').on('click',function (e) {
+        $('.markClassClass__parent').toggle();
+    });
+    
+
+
+
 })
 </script>
 

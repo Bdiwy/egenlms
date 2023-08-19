@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class teacher
+class Teacher
 {
     /**
      * Handle an incoming request.

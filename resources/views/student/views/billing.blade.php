@@ -2,6 +2,7 @@
 
 @php
 use Carbon\Carbon;
+$counter =1;
 @endphp
 
 @section('styles')
@@ -14,7 +15,7 @@ use Carbon\Carbon;
 
 @section('content')
 
-
+<div class="col-12">
 <!-- Hoverable Table rows -->
 <div class="card">
     <div class="card-header">
@@ -25,10 +26,11 @@ use Carbon\Carbon;
             <table class="table table-hover">
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>serial no</th>
                         <th>Month-Year</th>
                         <th>Due Date</th>
-                        <th>Type</th>
+                        <th>Course</th>
                         <th>Amount</th>
                         <th>Status</th>
                         <th></th>
@@ -37,10 +39,19 @@ use Carbon\Carbon;
                 <tbody class="table-border-bottom-0">
                     @foreach ($total_invoice as $item)
                     <tr>
+                        <td>{{$counter++}}</td>
                         <td> {{$item->serial}} </td>
                         <td> {{date('d M, o ',strtotime($item->created_at))}} </td>
                         <td>{{date('d M, o ',strtotime($item->due_date))}}</td>
-                        <td>{{$item->type_value}}</td>
+                        <td>
+                            @php
+                               $courses = App\Models\MemberCourse::select('id','serial')->whereIn('id',$item->member_course_id)->get(); 
+                            @endphp
+                            @foreach ($courses as $course)
+                            <a class="badge bg-info d-block mb-2" href="{{ route('student.course_details', $course->id) }}">{{$course->serial}}</a>
+
+                            @endforeach
+                        </td>
                         <td> {{$item->price ." ". $item->currency}} </td>
                         <td>
                             {!! $item->status == '1' ? '<span class="badge bg-success">Paid</span>' : '<span
@@ -56,7 +67,8 @@ use Carbon\Carbon;
 
     </div>
     <!--/ Hoverable Table rows -->
-
+</div>
+</div>
     @endsection
 
 
