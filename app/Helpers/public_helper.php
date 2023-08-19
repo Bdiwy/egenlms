@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\Libirary;
 use App\Models\MemberCourse;
 use App\Models\FamilyMembers;
 use App\Models\MemberCourseDetails;
@@ -274,4 +275,9 @@ function getTeacherCalender($teacher_id,$time,$day) {
             } 
         }
     }
+}
+
+function category_library ($id)
+{
+    return Libirary::where(['id', $id])->first()->name;
 }

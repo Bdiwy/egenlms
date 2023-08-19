@@ -29,6 +29,7 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
+                            <th>Class Date</th>
                             <th>Class Time</th>
                             <th>Student Name</th>
                             <th>Teacher Name</th>
@@ -42,6 +43,7 @@
                     <tbody class="table-border-bottom-0">
                         @foreach ($sname as $item)
                         <tr>
+                            <td>{{date('Y-m-d',strtotime($item->student_date))}}</td>
                             <td>{{date('g:i A',strtotime($item->student_time))}}</td>
                             <td>{{student_name($item->student_id)}}</td>
                             <td>{{teacher_name($item->teacher_id)}}</td>
@@ -58,10 +60,14 @@
                             <td><a href="{{route('student.history',$item->student_id)}}" title="View Notes" class="ms-2"
                                     target="_blank">View</a></td>
                             <td>
+                                @if ($today_search == $item->student_date)
+                                    
                                 <a type="button" class="btn btn-label-success" target="_blank"
-                                    data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}">Enter</a>
+                                data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}">Enter</a>
                                 <a type="button" class="btn btn-label-secondary cancel__btn" data-bs-toggle="modal"
-                                    data-bs-target="#modalTop" data-class_id="{{$item->id}}">Cancel</a>
+                                data-bs-target="#modalTop" data-class_id="{{$item->id}}">Cancel</a>
+                                
+                                @endif
                             </td>
                         </tr>
                         @endforeach

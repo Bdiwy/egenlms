@@ -30,6 +30,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
     Route::get('billing', 'HomeController@billing')->name('billing');
     Route::get('student-history/{id}', 'HomeController@history')->name('history');
     Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
+    Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
     Route::get('logout', 'LoginController@logout')->name('logout');
 
 });
