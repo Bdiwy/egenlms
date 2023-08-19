@@ -357,7 +357,7 @@ use App\Models\Country;
             </div>
         </div>
         <div class="card-body">
-            <div class="row d-none">
+            <div class="row ">
                 <div class="col-md-6">
                     <label class="fw-bolder mt-3">Teacher Category</label>
                     <select class="form-select">
@@ -402,8 +402,8 @@ use App\Models\Country;
             </div>
 
 {{------------------------------------------------}}
-            <div class="col-md-12 d-flex justify-content-between">
-                <div class="row col-md-6">
+            <div class="col-md-12 d-flex justify-content-between d-none">
+                <div class="row col-md-6 ">
                     <div class="col-md-12">
                         <label class="fw-bolder mt-3">Teacher Category</label>
                         <select class="form-select">
