@@ -222,7 +222,6 @@
                     <label for="flexCheckDefault6" class="mt-1 ms-2"> Reschedual class to anther time </label>
                 </div>
           
-                
           </div>
           
           <div class="markClassAbsent__class" style="display: none;">

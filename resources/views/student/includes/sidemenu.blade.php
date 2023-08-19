@@ -36,7 +36,7 @@
         <li class="menu-item {{active_route('studentslist')}}">
             <a href="{{route('student.studentslist')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-graduation-cap"></i>
-                <div style="padding-left: 7px">Students</div>
+                <div style="padding-left: 7px">Courses</div>
             </a>
         </li>
 

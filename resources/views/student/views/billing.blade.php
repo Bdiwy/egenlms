@@ -45,10 +45,11 @@ $counter =1;
                         <td>{{date('d M, o ',strtotime($item->due_date))}}</td>
                         <td>
                             @php
-                               $courses = App\Models\MemberCourse::select('serial')->whereIn('id',$item->member_course_id)->get(); 
+                               $courses = App\Models\MemberCourse::select('id','serial')->whereIn('id',$item->member_course_id)->get(); 
                             @endphp
                             @foreach ($courses as $course)
-                            <a href="#">{{$course->serial}}</a>
+                            <a class="badge bg-info d-block mb-2" href="{{ route('student.course_details', $course->id) }}">{{$course->serial}}</a>
+
                             @endforeach
                         </td>
                         <td> {{$item->price ." ". $item->currency}} </td>
