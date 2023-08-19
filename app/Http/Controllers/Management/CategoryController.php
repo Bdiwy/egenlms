@@ -31,7 +31,7 @@ class CategoryController extends Controller
         $resource['action'] = 'Create';
         $date = Category::count();
         $resource = $this->resource;
-        return view('management.views.students.category.create',compact( 'resource','date'));
+        return redirect()->back();
     }
 
     public function show($id)
