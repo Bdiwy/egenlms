@@ -93,6 +93,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // Route::resource('products', CategoryController::class);
     Route::get('students-category', 'CategoryController@students')->name('students_category');
     Route::delete('students-category', 'CategoryController@destroy')->name('category.destroy');
+    // Route::get('students-category', 'CategoryController@create')->name('categories.create');
+
     // Route::post('create', 'CategoryController@destroy')->name('category.create');
     // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
     // Route::get('family-category','CategoryController@create')->name('families_category');

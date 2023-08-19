@@ -32,7 +32,7 @@ $counter = 1
             </ul>
 
             <a type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTop"
-                href="#">Add
+                href="#" method="POST">Add
                 Category</a>
         </div>
     </div>
