@@ -245,8 +245,8 @@ $counter=1;
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/moment.js') }}"></script>
-<script src="{{ asset('storage/assets/js/homepage.js') }}"></script>
+<script src="{{ asset('assets/js/moment.js') }}"></script>
+<script src="{{ asset('assets/js/homepage.js') }}"></script>
 {{-- <script src="{{ asset('storage/assets/js/forms-pickers.js') }}"></script> --}}
 
 
