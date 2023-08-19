@@ -166,6 +166,11 @@ function getCourseDefailsOfStudent ($id)
     return MemberCourse::select('id','teacher_id', 'total_hours','course_id')->whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->get();
     // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
 }
+function getCourseDefailsOfStudent__parent_dashboard ($id)
+{
+    return MemberCourse::select('id','teacher_id', 'total_hours','course_id','status')->where('family_member_id',$id)->get();
+    // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
+}
 
 function hours_left ($member_course_id,$type)
 {

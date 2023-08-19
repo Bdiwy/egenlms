@@ -61,13 +61,6 @@
                                             </li>
 
                                             <li>
-                                                <a href="javascript:;" class="dropdown-item">
-                                                    Download as PDF
-                                                </a>
-                                            </li>
-
-
-                                            <li>
                                                 <form action="{{route('management.invoices.destroy', $total_fee->id) }}"
                                                     style="" class="" method="POST">
                                                     @csrf

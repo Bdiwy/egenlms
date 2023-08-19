@@ -8,25 +8,48 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Invoice;
 
 use App\Http\Controllers\Controller;
+use App\Models\MemberCourse;
 use App\Models\Student;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
 
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function home()
+    private $id ;
+    public function id()
     {
-        $parentid = Auth::guard('student')->user()->id;
+        return $this->id = Auth::guard('student')->user()->id;
+    }
+    public function home(Request $request)
+    {
+        $parentid =$this->id();
         $st_timezone = Auth::guard('student')->user()->timezone;
-        $today = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
-        $sname = MemberCourseDetails::where([['parent_id', $parentid],['student_date', $today]])->get();
 
-        return view('student.home', compact('sname'));
+        if (!empty($request->input('date'))) { 
+            if (str_contains($request->input('date'), 'to')) {
+                $newDate = explode(' to ',$request->input('date'));
+                $date1 = $newDate[0];
+                $date2 = $newDate[1];
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])
+                ->where('parent_id', $parentid)
+                ->where('student_date', '>=', $date1)
+                ->where('student_date', '<=', $date2)
+                ->get();
+                $today = "['$date1' , '$date2']";
+            } else {
+                $date1 = $request->input('date');
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
+
+                $today = $request->input('date');
+            }
+            return view('student.home', compact('sname', 'today'));
+            
+        }
+        $today = "'".Carbon::parse(now(), $st_timezone)->format('Y-m-d')."'";
+        $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
+        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+
+        return view('student.home', compact('sname', 'today'));
     }
     public function timetable()
     {
@@ -34,7 +57,7 @@ class HomeController extends Controller
     }
     public function studentslist()
     {
-        $data = FamilyMembers::select('id', 'name')->get();
+        $data = FamilyMembers::where('parent_id',$this->id())->get();
         return view('student.views.studentslist', compact('data'));
     }
     public function library()
@@ -52,10 +75,16 @@ class HomeController extends Controller
     public function history($id)
     {
         $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->paginate(30);
-
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->orderBy('student_date','DESC')->paginate(30);
 
         return view('student.views.history', compact('data', 'sname'));
+    }
+    public function course_details($id)
+    {
+        // $sname = student_name($id);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files','status')->where('member_course_id', $id)->orderBy('student_date','DESC')->paginate(30);
+
+        return view('student.views.history_course', compact('data'));
     }
     public function logout()
     {

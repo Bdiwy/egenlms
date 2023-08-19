@@ -23,6 +23,8 @@
     <script>
         var link = "{{url('/')}}";
     </script>
+    @yield('styles')
+
 </head>
 
 <body>
