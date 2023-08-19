@@ -113,7 +113,7 @@ $resource['action'] => '#',
 <div class="col-md-12 mb-4">
     <div class="card">
         <div class="card-header">
-            <h5>List of Trialss</h5>
+            <h5>List of Trials</h5>
 
         </div>
         <div class="card-body">

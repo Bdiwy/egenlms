@@ -12,7 +12,7 @@
 
 
 @section('content')
-
+<div class="col-12">
 <!-- Hoverable Table rows -->
 <div class="card">
     <h5 class="card-header">{{$sname}}'s History</h5>
@@ -55,7 +55,7 @@
     </div>
 </div>
 <!--/ Hoverable Table rows -->
-
+</div>
 
 @endsection
 

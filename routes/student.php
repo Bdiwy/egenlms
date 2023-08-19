@@ -21,7 +21,7 @@ Route::get('/student', function () {
 Route::get('student/signin', 'Student\LoginController@index')->name('student.login.form');
 Route::post('student/signin', 'Student\LoginController@login')->name('student.login');
 
-Route::prefix('student')->namespace('Student')->name('student.')->middleware('student:student')->group(function () {
+Route::prefix('student')->namespace('Student')->name('student.')->middleware(['student:student'])->group(function () {
 
     Route::get('home', 'HomeController@home')->name('home');
     Route::get('timetable', 'HomeController@timetable')->name('timetable');
@@ -29,6 +29,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware('st
     Route::get('library', 'HomeController@library')->name('library');
     Route::get('billing', 'HomeController@billing')->name('billing');
     Route::get('student-history/{id}', 'HomeController@history')->name('history');
+    Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
     Route::get('logout', 'LoginController@logout')->name('logout');
 
 });
