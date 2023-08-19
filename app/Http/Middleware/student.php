@@ -6,9 +6,9 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class student
+class Student
 {
-    public function handle(Request $request, Closure $next, $guard = 'student')
+    public function handle($request, Closure $next, $guard = 'student')
     {
         if (Auth::guard($guard)->check()) {
             return $next($request);
@@ -16,3 +16,4 @@ class student
         return response()->view('student.login');
     }
 }
+

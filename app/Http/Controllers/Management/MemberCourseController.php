@@ -235,9 +235,14 @@ class MemberCourseController extends Controller
 
         $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
 
-
+        $prfix = substr(system_details()->company_name, 0, 2);
+        $serialNumber__course = $prfix . random_int(10000,99999);
+        while (Invoice::where('serial', $serialNumber__course)->exists()) {
+        $serialNumber__course = $prfix . random_int(10000,99999);
+        }
         // create member course
         $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+        $inputs['serial'] = $serialNumber__course;
         $inputs['total_hours'] = $total_member_course_hours;
         $inputs['price'] = $total_member_course_price;
         $inputs['start_date'] = $request['start_date'];
@@ -323,7 +328,7 @@ class MemberCourseController extends Controller
             $invoice->due_date = date('Y-m-d',time());
             $invoice->getway = $parent->payment_method;
             $invoice->parent_id = $parent->id;
-            $invoice->member_course_id = $member_course->id;
+            $invoice->member_course_id = ["$member_course->id"];
             $invoice->save();
 
             $member_course->has_invoice = $invoice->id;
