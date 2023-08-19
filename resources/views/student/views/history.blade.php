@@ -27,6 +27,7 @@
                     <th>Class Summary</th>
                     <th>Homework</th>
                     <th>Note</th>
+                    <th>Files</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -40,11 +41,14 @@
                     </td>
                     <td>{{student_name($item->student_id)}}</td>
                     <td>{{teacher_name($item->teacher_id)}}</td>
-                    <td>{{course_name($item->active_course_id)}}<p><small>Duration ({{$item->duration}})m</small> </p>
+                    <td>{{course_name($item->active_course_id)}}<p><small>Duration <span class="badge bg-primary">({{$item->duration}} m)</span></small> </p>
                     </td>
                     <td> {{$item->summary}} </td>
                     <td> {{$item->homework}} </td>
                     <td>{{$item->note}}</td>
+                    <td>
+                        <a href="{{$item->files}}">{{$item->files}}</a> 
+                    </td>
                     <td><span data-status="{{$item->id}}">{!! $item->status !!}</span></td>
                 </tr>
 

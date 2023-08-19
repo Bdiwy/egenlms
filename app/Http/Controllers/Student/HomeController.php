@@ -24,6 +24,8 @@ class HomeController extends Controller
     {
         $parentid =$this->id();
         $st_timezone = Auth::guard('student')->user()->timezone;
+        $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
+
 
         if (!empty($request->input('date'))) { 
             if (str_contains($request->input('date'), 'to')) {
@@ -40,16 +42,15 @@ class HomeController extends Controller
                 $date1 = $request->input('date');
                 $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
 
-                $today = $request->input('date');
+                $today = "['$date1']";
             }
-            return view('student.home', compact('sname', 'today'));
+            return view('student.home', compact('sname', 'today', 'today_search'));
             
         }
         $today = "'".Carbon::parse(now(), $st_timezone)->format('Y-m-d')."'";
-        $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
         $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
 
-        return view('student.home', compact('sname', 'today'));
+        return view('student.home', compact('sname', 'today', 'today_search'));
     }
     public function timetable()
     {
@@ -85,6 +86,10 @@ class HomeController extends Controller
         $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files','status')->where('member_course_id', $id)->orderBy('student_date','DESC')->paginate(30);
 
         return view('student.views.history_course', compact('data'));
+    }
+    public function privacyPolicy()
+    {
+        return view('student.views.privacy');
     }
     public function logout()
     {
