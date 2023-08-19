@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Http\Controllers\ApiBaseController;
-use App\Http\Resources\MemberCourseResource;
-use App\Http\Resources\MemberCourseDetailsResource;
+use App\Http\Resources\Student\MemberCourseResource;
+use App\Http\Resources\Student\MemberCourseDetailsResource;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 
 class HomeController extends ApiBaseController
@@ -64,9 +64,9 @@ class HomeController extends ApiBaseController
                                     'course_id'=>$member_course->course_id,
                                     'course_name'=>$member_course->course->name,
                                     'student_id'=>$member_course->family_member_id,
-                                    'student_name'=>$member_course->family_member->name,
+                                    'student_name'=>student_name($member_course->family_member_id),
                                     'teacher_id'=>$member_course->teacher_id,
-                                    'teacher_name'=>$member_course->teacher->name,
+                                    'teacher_name'=>teacher_name($member_course->teacher_id),
                                     // 'class_date'=>$member_course->class_date,
                                     // 'class_time'=>$member_course->class_time,
                                     // 'class_duration'=>$member_course->duration,
