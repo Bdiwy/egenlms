@@ -1,6 +1,6 @@
 <!-- User Pills -->
 <ul class="nav nav-pills flex-column flex-md-row mb-3">
-    
+
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-profile')}}"
             href="{{route('management.teachers.show',$data->id)}}"><i class="bx bx-user me-1"></i>Basic
@@ -26,7 +26,7 @@
                 data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
             <ul class="dropdown-menu dropdown-menu-end" style="">
                 <li>
-                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation</a>
+                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
                 </li>
 
                 {{-- <li>
@@ -35,15 +35,18 @@
 
                 @if($data->status == 'Active')
                     <li>
-                        <a href="{{ route('management.teachers.deactivate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Deactivate</a>
+                        <a href="{{ route('management.teachers.deactivate',$data->id) }}"
+                             class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a>
                     </li>
                 @elseif($data->status == 'Deactive')
                     <li>
-                        <a href="{{ route('management.teachers.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Activate</a>
+                        <a href="{{ route('management.teachers.activate',$data->id) }}"
+                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a>
                     </li>
                 @elseif($data->status == null)
                     <li>
-                        <a href="{{ route('management.teachers.activate',$data->id) }}" class="dropdown-item"><i class='bx bx-user-x' ></i> Activate</a>
+                        <a href="{{ route('management.teachers.activate',$data->id) }}"
+                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a>
                     </li>
                 @endif
 

@@ -28,7 +28,7 @@
             <option @if(isset($item) && $item->status == 1)
                             selected
                         @endif
-                        value="1"> Sent
+                        value="1"> Mark as Paid
                 </option>
 
             {{-- <option @if(isset($item) && $item->status == 2)

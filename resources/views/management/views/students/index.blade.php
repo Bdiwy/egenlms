@@ -4,7 +4,7 @@
 @php
     $counter = 1;
     use App\Models\Student;
-    
+
 @endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
@@ -59,9 +59,9 @@
                                         </li>
                                         <li>
                                             <a class="dropdown-item"
-                                                href="{{ route('management.members.status', 'Deactivated') }}">
-                                                <i class="fa-regular fa-circle-xmark"></i> Deactivated Families
-                                                ({{ Student::where('status', 'Deactivated')->count() }})
+                                                href="{{ route('management.members.status', 'Deactive') }}">
+                                                <i class="fa-regular fa-circle-xmark"></i> Deactive Families
+                                                ({{ Student::where('status', 'Deactive')->count() }})
                                             </a>
                                         </li>
                                         <li>
@@ -266,6 +266,9 @@
 
         });
     </script>
+
+
+
 
 
 

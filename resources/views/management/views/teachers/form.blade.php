@@ -80,10 +80,10 @@
                         @endif
                         value="Active"> Active
                 </option>
-            <option @if(isset($item) && $item->status == "Deactivated")
+            <option @if(isset($item) && $item->status == "Deactive")
                             selected
                         @endif
-                        value="Deactivated"> Deactivated
+                        value="Deactive"> Deactive
                 </option>
 
         </select>
