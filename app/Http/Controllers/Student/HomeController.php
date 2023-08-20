@@ -135,7 +135,7 @@ class HomeController extends Controller
     public function course_details($id)
     {
         // $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files','status')->where('member_course_id', $id)->orderBy('student_date','DESC')->paginate(30);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files','status')->where('member_course_id', $id)->paginate(30);
 
         return view('student.views.history_course', compact('data'));
     }
@@ -222,11 +222,158 @@ class HomeController extends Controller
             'status' => 0
         ]);
         
-        
-
-
-        
     }
+
+    public function pay_invoice (Request $request)
+    {
+        $invoice = $request->id;
+        $data = Invoice::with('parent')->where('id', $invoice)->first();
+        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        return view('student.views.payinvoice',compact('data', 'courses'));
+    }
+
+
+
+
+    public function success(Request $request)
+    {
+        if ($request->orderStatus == 'COMPLETED') {
+
+            $request->validate([
+                'amount'            => ["required"],
+                'currency'          => ["required"],
+                'orderStatus'       => ["required"],
+                'payee_address'     => ["required"],
+                'payerEmail'        => ["required"],
+                'time'              => ["required"],
+                'transactionId'     => ["required"],
+                'payerName'         => ["required"],
+            ]);
+
+            $startDate = Carbon::parse($request->time)->format('Y-m-d');
+
+            if ($request->item == '1') {
+                $endDate = Carbon::parse($request->time)->addDays(7)->format('Y-m-d');
+            } else if ($request->item == '2') {
+                $endDate = Carbon::parse($request->time)->addMonth()->format('Y-m-d');
+            } else if ($request->item == '3') {
+                $endDate = Carbon::parse($request->time)->addYear()->format('Y-m-d');
+            } else {
+                return response()->json([
+                    "status"    => '0',
+                    "msg"       => 'Something is wrong please refresh page and try again'
+                ]);
+            }
+
+            DB::beginTransaction();
+            $depart = Subscription::create([
+                "start_date"    => $startDate,
+                "end_date"      => $endDate,
+                "user_id"       => Auth::id(),
+                "transactionId" => $request->transactionId,
+                "time"          => $request->time,
+                "payerName"     => $request->payerName,
+                "payerEmail"    => $request->payerEmail,
+                "payee_address" => $request->payee_address,
+                "orderStatus"   => $request->orderStatus,
+                "currency"      => $request->currency,
+                "amount"        => $request->amount,
+            ]);
+
+            if ($depart) {
+
+                DB::commit();
+                return response()->json([
+                    "status"    => '1',
+                    "msg"       => 'Payment and Subscription Successfully',
+                ]);
+            } else {
+                DB::rollBack();
+                return response()->json([
+                    "status"    => '0',
+                    "msg"       => 'Something is wrong please refresh page and try again'
+                ]);
+            }
+        } else {
+            return response()->json([
+                "status"    => '0',
+                "msg"       => "Payment uncompleted"
+            ]);
+        }
+    }
+
+    public function error()
+    {
+        return 'User declined the payment!';
+    }
+
+    public function payment($id)
+    {
+        $data = [];
+
+        if ($id == '1') {
+            $tax = 10.6 * (4.5 / 100);
+            $number = 10.6 + $tax;
+            $data = [
+                'item'  => '1',
+                'price' => '10.6',
+                'type'  => 'weekly',
+                'name'  => 'Basic Plan',
+                'tax'   => number_format((float)$tax, 2, '.', ''),
+                'total' => number_format((float)$number, 2, '.', '')
+
+            ];
+        } else if ($id == '2') {
+            $tax = 31.9 * (4.5 / 100);
+            $number = 31.9 + $tax;
+            $data = [
+                'item'  => '2',
+                'price' => '31.9',
+                'type'  => 'weekly',
+                'name'  => 'Basic Plan',
+                'tax'   => number_format((float)$tax, 2, '.', ''),
+                'total' => number_format((float)$number, 2, '.', '')
+            ];
+        } else if ($id == '3') {
+            $tax = 186.1 * (4.5 / 100);
+            $number = 186.1 + $tax;
+            $data = [
+                'item'  => '3',
+                'price' => '186.1',
+                'type'  => 'weekly',
+                'name'  => 'Basic Plan',
+                'tax'   => number_format((float)$tax, 2, '.', ''),
+                'total' => number_format((float)$number, 2, '.', '')
+
+            ];
+        } else {
+            return "Something is wrong, Please try again later";
+        }
+        return view('system.clients.payment', ['data' => $data]);
+    }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     public function logout()
