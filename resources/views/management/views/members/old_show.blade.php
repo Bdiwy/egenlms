@@ -169,15 +169,15 @@
             <div class="col-12 ">
                 <div class="text-end page-meta">
                     {{-- <a href="{{route('management.members.status','Active')}}" type="button" class=" btn btn-success" >
-                        <i data-feather="activity"></i> Active Families 
+                        <i data-feather="activity"></i> Active Families
                     </a>
                     <a href="{{route('management.members.status','Suspended')}}" type="button" class=" btn btn-dark" >
                         <i data-feather="alert-circle"></i> Suspended Families
                     </a>
-                    <a href="{{route('management.members.status','Deactivated')}}" type="button" class=" btn btn-warning" >
-                        <i data-feather="plus"></i> Deactivated Families 
+                    <a href="{{route('management.members.status','Deactive')}}" type="button" class=" btn btn-warning" >
+                        <i data-feather="plus"></i> Deactive Families
                     </a> --}}
-                    <a href="{{ route('management.members.suspend',[ $data['UserInfo']->parent->id , $data['UserInfo']->id ]) }}" 
+                    <a href="{{ route('management.members.suspend',[ $data['UserInfo']->parent->id , $data['UserInfo']->id ]) }}"
                         type="button" class=" btn btn-dark">
                         <i data-feather="alert-circle"></i> Suspend Student
                     </a>
@@ -185,7 +185,7 @@
                         <li>
                             <a href="{{ route('management.members.suspend',[ $data['UserInfo']->parent->id , $data['UserInfo']->id ]) }}"
                                 class="dropdown-item">
-                                Suspend Student 
+                                Suspend Student
                             </a>
                         </li>
                     </ul> --}}
@@ -385,14 +385,14 @@
 
                                             </tr>
                                             <!--end::Status-->
-                                        
-                                        @endforeach  
+
+                                        @endforeach
                                     {{-- @else --}}
                                             {{-- <tr> --}}
                                                {{-- <div> no data found</div> --}}
                                             {{-- </tr> --}}
                                     {{-- @endif --}}
-                               
+
                                 </tbody>
                                 <!--end::Table body-->
                             </table>
@@ -450,8 +450,8 @@
                                 <!--begin::Table body-->
                                 <tbody class="fw-bolder text-gray-600">
                                     @foreach ($data['UserCourses'] as $course)
-                                        
-                                    
+
+
                                         <tr>
                                             <!--begin::Item-->
                                             <td>

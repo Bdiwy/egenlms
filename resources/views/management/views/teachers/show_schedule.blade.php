@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-calendar.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @section('content')
     <div class="col-12 mb-4">
@@ -41,7 +42,7 @@
                     </thead>
                     <tbody>
                         @php
-                         $startTime = strtotime('23:45');   
+                         $startTime = strtotime('23:45');
                         @endphp
                             @for ($i=0;$i<96;$i++)
                                 @php
@@ -50,15 +51,15 @@
                                 <tr>
 
                                     <td> {{date('h:i a',strtotime($hour))}}</td>
-                                    <td>{{getTeacherCalender($data->id, $hour,0)}}</td>                                    
-                                    <td>{{getTeacherCalender($data->id, $hour,1)}}</td>                                    
-                                    <td>{{getTeacherCalender($data->id, $hour,2)}}</td>                                    
-                                    <td>{{getTeacherCalender($data->id, $hour,3)}}</td>                                    
-                                    <td>{{getTeacherCalender($data->id, $hour,4)}}</td>                                    
-                                    <td>{{getTeacherCalender($data->id, $hour,5)}}</td>                                    
-                                    <td>{{getTeacherCalender($data->id, $hour,6)}}</td>                                    
+                                    <td>{{getTeacherCalender($data->id, $hour,0)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,1)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,2)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,3)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,4)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,5)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,6)}}</td>
 
-                                    
+
                                 </tr>
                             @endfor
                     </tbody>
@@ -75,7 +76,79 @@
     <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
     <script src="{{ asset('storage/assets/js/app-calendar.js') }}"></script>
     <script src="{{ asset('storage/assets/js/app-calendar-events.js') }}"></script>
+
+
     <script>
-        // let events = ;
+        // const button = document.getElementById('kt_docs_sweetalert_html');
+        $('.deleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
+        });
+
+
+
+        $('.activateStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Activate</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Activate!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
+        });
+
+
+        $('.deactivateStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Deactive</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Deactive!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
+        });
+
+
     </script>
 @endsection
