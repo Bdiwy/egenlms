@@ -133,7 +133,7 @@
                         <h5>Add new category</h5>
                         <label for="" class="mt-2">Category name</label>
                         <input type="text" class="mb-4 form-control" name="name" placeholder="Category name">
-                        <input type="hidden" vlaue="1" name="type_id">
+                        <input type="hidden" value="1" name="type_id">
 
                         <hr>
                         {{-- Table of categories --}}
