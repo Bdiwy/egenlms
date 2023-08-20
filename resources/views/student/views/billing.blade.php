@@ -57,8 +57,12 @@ $counter =1;
                             {!! $item->status == '1' ? '<span class="badge bg-success">Paid</span>' : '<span
                                 class="badge bg-danger">UnPaid</span>' !!}
                         </td>
-                        <td> {!! $item->status == '1' ? : ' <a href="#" type="button"
-                                class="btn rounded-pill btn-label-primary">Pay Now</a> ' !!} </td>
+                        <td>
+                            @if ($item->status != '1')
+                            <a href="{{route('student.pay_invoices',$item->id)}}" target="_blank" type="button" class="btn rounded-pill btn-label-primary">Pay Now</a>
+                            @endif
+                                
+                        </td>
                     </tr>
                     @endforeach
                 </tbody>
