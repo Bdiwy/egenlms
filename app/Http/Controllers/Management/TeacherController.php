@@ -150,9 +150,9 @@ class TeacherController extends Controller
                 ->orWhere([['status','=' ,2]])
                 ->orWhere([['status','=' ,3]]);
         })->pluck('family_member_id');
-        $count_of_teacher_students = count($array_of_teacher_students);
-        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
 
+        $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        $count_of_teacher_students = count($list_of_teacher_students);
         // $teacherTrials = Trial::where('teacher_id', $id)->get();
         // $teacherCourses = $data->member_courses;
 
@@ -253,8 +253,8 @@ class TeacherController extends Controller
                 ->orWhere([['status','=' ,2]])
                 ->orWhere([['status','=' ,3]]);
         })->pluck('family_member_id');
-        $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        $count_of_teacher_students = count($list_of_teacher_students);
         return view('management.views.'.$this->resources.'.show_notifications',compact('data', 'resource'
         ,'total_teaching_hours','count_of_teacher_students',
         'list_of_teacher_students'));
@@ -291,8 +291,8 @@ class TeacherController extends Controller
                 ->orWhere([['status','=' ,2]])
                 ->orWhere([['status','=' ,3]]);
         })->pluck('family_member_id');
-        $count_of_teacher_students = count($array_of_teacher_students);
         $list_of_teacher_students =FamilyMembers::whereIn('id',$array_of_teacher_students)->get();
+        $count_of_teacher_students = count($list_of_teacher_students);
         $teacher_salaries = $data->teacher_salary;
         return view('management.views.'.$this->resources.'.show_salary',compact('data', 'resource',
         'total_teaching_hours','count_of_teacher_students',

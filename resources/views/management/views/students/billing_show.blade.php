@@ -24,9 +24,9 @@
                                 <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
                                 <td>
                                     {!! $total_fee->status == '1'
-                                        ? '<span 
+                                        ? '<span
                                                             class="badge bg-success">Paid</span>'
-                                        : '<span 
+                                        : '<span
                                                             class="badge bg-danger">UnPaid</span>' !!}</td>
                                 <td>
                                     <div class="dropdown">
@@ -45,20 +45,31 @@
                                                 </a>
                                             </li>
 
-                                            <li>
+                                            <li >
                                                 <a href="{{ route('management.invoices.resend', $total_fee->id) }}"
-                                                    class="dropdown-item">
+                                                    class="dropdown-item disabled">
                                                     Re-Send
                                                 </a>
                                             </li>
 
+                                            @if($total_fee->status!=1)
+                                                <li>
+                                                    <form action="{{route('management.invoices.changeStatus', $total_fee->id) }}"
+                                                        style="" class="" method="POST">
+                                                        @csrf
+                                                        @method('POST')
+                                                        <a href="javascript:;" class="dropdown-item changeStatusStud">
+                                                            <i class="fa-regular fa-trash-can"></i>
+                                                            Mark as Paid
+                                                        </a>
+                                                    </form>
+                                                    {{-- <a href="javascript:;" class="dropdown-item">
+                                                        Mark as Paid
+                                                    </a> --}}
+                                                </li>
+                                            @endif
 
 
-                                            <li>
-                                                <a href="javascript:;" class="dropdown-item">
-                                                    Mark as Paid
-                                                </a>
-                                            </li>
 
                                             <li>
                                                 <form action="{{route('management.invoices.destroy', $total_fee->id) }}"
@@ -67,7 +78,7 @@
                                                     @method('DELETE')
                                                     <a href="javascript:;" class="dropdown-item deleteStud">
                                                         <i class="fa-regular fa-trash-can"></i>
-                                                        Delete 
+                                                        Delete
                                                     </a>
                                                 </form>
                                             </li>

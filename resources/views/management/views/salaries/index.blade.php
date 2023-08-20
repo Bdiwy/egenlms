@@ -70,14 +70,15 @@ use App\Models\Country;
                             <td>{{ $teacher_salary->classes_number }}</td>
                             <td>{{ $teacher_salary->fine }}</td>
                             <td>{{ $teacher_salary->gift }}</td>
-                            <td>{{ $teacher_salary->total_amount }}</td>
+                            <td>{{ $teacher_salary->total_amount -( $teacher_salary->fine )
+                                ( $teacher_salary->gift  + $teacher_salary->fixed )
+                            }} {{ $teacher_salary->teacher->currency }} </td>
                             <td>
                                 @if($teacher_salary->status==0)
                                     <span class="badge bg-info">Pendding</span>
                                 @elseif($teacher_salary->status==1)
-                                    <span class="badge bg-success">Sent</span>
-                                @elseif($teacher_salary->status==2)
-                                    <span class="badge bg-primary">Mark as Paid</span>
+                                    <span class="badge bg-success">Paid</span>
+
                                 @endif
                                 {{-- <span class="badge bg-success">Sent</span> --}}
                             </td>
@@ -89,10 +90,10 @@ use App\Models\Country;
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
-                                        <li>
+                                        {{-- <li>
                                             <a href="#" class="dropdown-item disabled"><i class="bx bx-send"></i>
                                                 Send</a>
-                                        </li>
+                                        </li> --}}
                                         <li>
                                             <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
                                                 Mark as Paid</a>

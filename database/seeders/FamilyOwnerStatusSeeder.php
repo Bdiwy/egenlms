@@ -19,7 +19,7 @@ class FamilyOwnerStatusSeeder extends Seeder
             'name' => 'Active',
         ]);
         DB::table('family_owner_statuses')->insert([
-            'name' => 'Deactivated',
+            'name' => 'Deactive',
         ]);
         DB::table('family_owner_statuses')->insert([
             'name' => 'Suspended',
