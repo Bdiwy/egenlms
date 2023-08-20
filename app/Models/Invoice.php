@@ -32,7 +32,7 @@ class Invoice extends Model
         'member_course_id' => 'array',
     ];
 
-    
+
 
     public function teacher()
     {
@@ -41,7 +41,7 @@ class Invoice extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Student::class, 'student_id');
+        return $this->belongsTo(Student::class, 'parent_id');
     }
 
     public function family_member()

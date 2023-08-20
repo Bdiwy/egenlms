@@ -249,7 +249,7 @@
                     </li>
                 </ul>
             </div>
-        </li> 
+        </li>
     </ul>
     <!--/ User Pills -->
 
@@ -414,6 +414,31 @@ $(function(){
 
     });
 
+</script>
+
+<script>
+    // const button = document.getElementById('kt_docs_sweetalert_html');
+    $('.changeStatusStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Cgange Status</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Cgange!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary mr-2",
+                cancelButton: "btn btn-danger ml-3"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
 </script>
 @endsection
 

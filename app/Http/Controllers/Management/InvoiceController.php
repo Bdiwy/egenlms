@@ -31,7 +31,7 @@ class InvoiceController extends Controller
         $data = Invoice::orderBy('id','DESC')->paginate(50);
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
-        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
     // ShowParentInvoice
@@ -41,7 +41,20 @@ class InvoiceController extends Controller
         $data = Invoice::where('student_id',$student->id)->orderBy('id','DESC')->paginate(50);
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
-        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
+
+    public function show($invoice_id)
+    {
+        $data = Invoice::find($invoice_id);
+        $student = Student::find($data->parent_id);
+         $data->member_course_id ;
+        $member_courses = MemberCourse::whereIn('id',$data->member_course_id)->get();
+        $resource = $this->resource;
+        $titleOfTable =  $resource['title'];
+        return view('management.views.' . $this->resource['view'] . '.show', compact('data','student',
+         'titleOfTable', 'resource','member_courses'));
     }
 
     public function create()
@@ -52,7 +65,7 @@ class InvoiceController extends Controller
         // $member_courses = MemberCourse::all();
         $todayDate = Carbon::now()->format('Y-m-d');
         $currency = null;
-        return view('management.views.'.$this->resources.'.createFree',compact('resource','students','todayDate','currency'));
+        return view('management.views.'.$this->resource['view'].'.createFree',compact('resource','students','todayDate','currency'));
     }
 
 
@@ -66,7 +79,7 @@ class InvoiceController extends Controller
         $member_courses = MemberCourse::where([['parent_id',$student_id],['has_invoice','0']])->get();
         $todayDate = Carbon::now()->format('Y-m-d');
         $currency = $student->currency;
-        return view('management.views.'.$this->resources.'.create',compact('resource','students','member_courses','todayDate','currency','student'));
+        return view('management.views.'.$this->resource['view'].'.create',compact('resource','students','member_courses','todayDate','currency','student'));
     }
 
 
@@ -81,7 +94,7 @@ class InvoiceController extends Controller
             'note' => 'nullable|string',
 
         ]);
-        
+
 
         $parent = Student::find($request->parent_id);
         $currency= $parent->currency;
@@ -120,7 +133,12 @@ class InvoiceController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Edit payment';
         $item = Invoice::findOrFail($id);
-        return view('management.views.'.$this->resources.'.edit',compact('resource','item'));
+        $students = Student::where('status','Active')->get();
+        // $member_courses = MemberCourse::where([['parent_id',$student_id],['has_invoice','0']])->get();
+        $todayDate = Carbon::now()->format('Y-m-d');
+        $currency = null;
+        return view('management.views.'.$this->resource['view'].'.edit',compact('resource','item',
+        'students','todayDate','currency'));
     }
 
 
@@ -143,6 +161,16 @@ class InvoiceController extends Controller
     {
         return "it will be resend";
     }
+
+
+    public function changeStatus(Request $request,$id)
+    {
+        $invoice = Invoice::findOrfail($id);
+        $invoice->update(['status'=>1]);
+        session()->flash('success','Update Invoice Status Successfully');
+        return redirect()->back();
+
+    }
     public function destroy($id)
     {
         DB::beginTransaction();
@@ -164,7 +192,7 @@ class InvoiceController extends Controller
             // Your code here
         }
         */
-        
+
         $payment->delete();
 
 

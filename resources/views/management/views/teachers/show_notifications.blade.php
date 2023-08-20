@@ -10,6 +10,7 @@
 @section('styles')
 <link rel="stylesheet"
     href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @section('content')
 <div class="col-12 mb-4">
@@ -163,5 +164,85 @@
 
 @endsection
 @section('script')
+<script src="{{ asset('storage/assets/vendor/libs/popper/popper.js')}}"></script>
+<script src="{{ asset('storage/assets/js/ui-modals.js')}}"></script>
+<script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
+<script src="{{ asset('storage/assets/js/config.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
 <script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+
+
+<script>
+
+
+$('.deleteStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Delete</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Delete!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+$('.activateStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Activate</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Activate!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+
+    $('.deactivateStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Deactive</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Deactive!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary",
+                cancelButton: "btn btn-danger"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+</script>
 @endsection
