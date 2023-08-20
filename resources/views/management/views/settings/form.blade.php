@@ -57,6 +57,13 @@
         </div>
     </div>
     <div class="col-12">
+        <label class="fw-bolder mt-3">Blog link </label>
+        <div class="mb-10 fv-row col-12">
+            {!!Form::text('blog_link', null, array( 'id' => 'name', 'placeholder'=>'https://egensolve.com/blogs',
+                'class'=>'form-control'. ($errors->has('blog_link') ? ' is-invalid' : null)))!!}
+        </div>
+    </div>
+    <div class="col-12">
         <label class="fw-bolder mt-3">System Timezone (php timezone)</label>
         <div class="mb-10 fv-row col-12">
              {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo',
