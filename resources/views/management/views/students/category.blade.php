@@ -4,13 +4,7 @@ $counter = 1
 @extends('management.layouts.app')
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
 
-
-<!-- Vendors CSS -->
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/animate-css/animate.css') }}" />
 
 @endsection
 
@@ -18,21 +12,10 @@ $counter = 1
 
 <div class="card">
     <div class="card-header">
-        <h6>Students Category</h6>
-        <div class="btn-groub" style="display: flex; justify-content: space-between;">
-            <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown"
-                aria-expanded="false">
-                Filter By
-            </button>
-            <ul class="dropdown-menu">
-                @foreach ($data as $item)
-                <li><a class="dropdown-item" href="javascript:void(0);">{{$item->name}}</a></li>
-
-                @endforeach
-            </ul>
-
-            <a type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTop"
-                href="#" method="POST">Add
+        <h5>Students Category</h5>
+        <div class="btn-groub" style="display: flex; justify-content: end;">
+            <a type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalTop" href="#"
+                method="POST">Add
                 Category</a>
         </div>
     </div>
@@ -42,27 +25,20 @@ $counter = 1
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Category</th>
-                        <th>Students</th>
+                        <th>Category Name</th>
+                        <th>Members</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
-                    @foreach ($data as $item)
                     <tr>
                         <td>{{$counter++}}</td>
-                        <td>{{$item->name}}</td>
-                        <td>{{$item->members}}</td>
+                        <td>Category name</td>
+                        <td>(10)</td>
 
                         <td>
-                            @if($item->status == "Active")
-                                <span class="badge bg-label-success">Active</span>
-                            @elseif($item->status == "Inactive")
-                                <span class="badge bg-label-warning">Inactive</span>
-                            @endif
-
-
+                            <span class="badge bg-label-success">Active</span>
                         </td>
                         <td>
                             <div class="dropdown">
@@ -72,23 +48,14 @@ $counter = 1
                                 </button>
                                 <div class="dropdown-menu">
                                     <a class="dropdown-item" href="javascript:void(0);"><i
-                                            class="fa-solid fa-plus fa-lg"></i>
-                                        Add</a>
+                                            class="fa-solid fa-plus fa-lg"></i>Add</a>
                                     <a class="dropdown-item" href="javascript:void(0);"><i
                                             class="bx bx-edit-alt me-1"></i> Edit</a>
-
-                                    @csrf
-                                    @method('DELETE')
-                                    <a class="dropdown-item"
-                                        href="{{route('management.category.destroy', $item->id)}}"><i
-                                            class="bx bx-trash me-1" id="delete-category" data-id="1" method="POST"></i>
-                                        Delete</a>
-                                        <div id="response-message"></div>
+                                    <a class="dropdown-item"><i class="bx bx-trash me-1"></i>Delete</a>
                                 </div>
                             </div>
                         </td>
                     </tr>
-                    @endforeach
                 </tbody>
             </table>
         </div>

@@ -67,6 +67,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
     Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
+    Route::get('students-category', 'StudentController@category')->name('students.category');
 
     Route::get('families/show-settings/{id}','StudentController@show_settings')->name('families.show_settings');
     // suspend
@@ -89,15 +90,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-    # Category Routs
-    // Route::resource('products', CategoryController::class);
-    Route::get('students-category', 'CategoryController@students')->name('students_category');
-    Route::delete('students-category', 'CategoryController@destroy')->name('category.destroy');
-    // Route::get('students-category', 'CategoryController@create')->name('categories.create');
 
-    // Route::post('create', 'CategoryController@destroy')->name('category.create');
-    // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
-    // Route::get('family-category','CategoryController@create')->name('families_category');
 
 
 
