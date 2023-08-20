@@ -25,12 +25,24 @@ class CategoryController extends Controller
         return view('management.views.category.students',compact('data', 'resource'));
     }
 
+    
+
     public function create(Request $request)
     {
         $resource = $this->resource;
         $resource['action'] = 'Create';
         $date = Category::count();
         $resource = $this->resource;
+        return redirect()->back();
+    }
+
+    public function store(Request $request)
+    {
+        // $resource = $this->resource;
+        // $resource['action'] = 'Create';
+        // $date = Category::count();
+        // $resource = $this->resource;
+        
         return redirect()->back();
     }
 
