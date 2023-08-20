@@ -38,7 +38,7 @@ class MemberCourse extends Model
         }elseif($this->status==8){
             return 'Reschedule';
         }
-        
+
     }
 
     public function getHasInvoiceValueAttribute(){
@@ -47,7 +47,7 @@ class MemberCourse extends Model
         }elseif($this->has_invoice==1){
             return 'Yes';
         }
-        
+
     }
 
 

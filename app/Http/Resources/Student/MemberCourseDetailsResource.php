@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Http\Resources\Student;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class MemberCourseResource extends JsonResource
+class MemberCourseDetailsResource extends JsonResource
 {
-    
+
     /**
      * Transform the resource into an array.
      *
@@ -15,14 +15,16 @@ class MemberCourseResource extends JsonResource
      */
     public function toArray($request)
     {
+        // if($this->class_status==)
         return [
             'id'=>$this->id,
             'teacher_name'=>teacher_name($this->teacher_id),
-            'student_name'=>student_name($this->family_member_id),
-            'course_name'=>$this->name_en,
-            'class_time'=>$this->name_en,
-            'class_duration'=>$this->name_en,
-            'class_status'=>$this->name_en,
+            'student_name'=>student_name($this->student_id),
+            'course_name'=>course_name($this->active_course_id),
+            'class_date'=>$this->student_date,
+            'class_time'=>$this->student_time,
+            'class_duration'=>$this->duration,
+            'class_status'=>status($this->status),
             // 'image'=>$this->image!=null ? $this->image : 'https://picsum.photos/200/300',
         ];
 

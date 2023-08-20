@@ -108,7 +108,7 @@ class SalariesController extends Controller
          $dateFrom = \Carbon\Carbon::createFromFormat('Y-m-d',$from_date);
         $dateTo =\Carbon\Carbon::createFromFormat('Y-m-d',$to_date);
         $diffInDays = $dateFrom->diffInDays($dateTo);
-        if(!$diffInDays<=28){
+        if($diffInDays<=28){
             session()->flash('danger','the selected date range must be in a month range');
             return back();
         }
