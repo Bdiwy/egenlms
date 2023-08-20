@@ -53,9 +53,9 @@
                                         </li>
                                         <li>
                                             <a class="dropdown-item"
-                                                href="{{ route('management.teachers.status', 'Deactivated') }}">
-                                                <i class="fa-solid fa-xmark"></i> Deactivated Teachers
-                                                ({{ Teacher::where('status', 'Deactivated')->count() }})
+                                                href="{{ route('management.teachers.status', 'Deactive') }}">
+                                                <i class="fa-solid fa-xmark"></i> Deactive Teachers
+                                                ({{ Teacher::where('status', 'Deactive')->count() }})
                                             </a>
                                         </li>
                                         <li>

@@ -76,17 +76,17 @@ $resource['action'] => '#',
                                         @if($data->status == 'Active')
                                         <li>
                                             <a href="{{ route('management.student.deactivate',$data->id) }}"
-                                                class="dropdown-item DeactiveStud"><i class="bx bx-user-x"></i> Deactivate</a>
+                                                class="dropdown-item deactivateStud"><i class="bx bx-user-x"></i> Deactivate</a>
                                         </li>
                                         @elseif($data->status == 'Deactive')
                                         <li>
                                             <a href="{{ route('management.student.activate',$data->id) }}"
-                                                class="dropdown-item ActivateStud"><i class='bx bx-user-check '></i>Activate</a>
+                                                class="dropdown-item activateStud"><i class='bx bx-user-check '></i>Activate</a>
                                         </li>
                                         @else
                                         <li>
                                             <a href="{{ route('management.student.activate',$data->id) }}"
-                                                class="dropdown-item ActivateStud"><i class='bx bx-user-check '></i>Activate</a>
+                                                class="dropdown-item activateStud"><i class='bx bx-user-check '></i>Activate</a>
                                         </li>
                                         @endif
 
@@ -322,7 +322,7 @@ margin-top: 6%;">
 
 <script>
     // const button = document.getElementById('kt_docs_sweetalert_html');
-    $('.ActivateStud').on('click', function(e) {
+    $('.activateStud').on('click', function(e) {
         e.preventDefault();
         var form = $(this).parents('form');
         Swal.fire({
@@ -345,7 +345,7 @@ margin-top: 6%;">
     });
 
 
-    $('.DeactiveStud').on('click', function(e) {
+    $('.deactivateStud').on('click', function(e) {
         e.preventDefault();
         var form = $(this).parents('form');
         Swal.fire({

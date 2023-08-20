@@ -332,5 +332,5 @@ function getTeacherCalender($teacher_id,$time,$day) {
 
 function category_library ($id)
 {
-    return Libirary::where(['id', $id])->first()->name;
+    return Libirary::where('id', $id)->first()->name;
 }
