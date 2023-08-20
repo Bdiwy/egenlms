@@ -5,6 +5,11 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <style>
+        td {
+            vertical-align: middle; /* You can change this value to 'top', 'bottom', 'middle', etc. */
+        }
+    </style>
 @endsection
 
 @section('content')
