@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Student;
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\Libirary;
 use App\Models\MemberCourse;
 
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\Cancel_request;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -17,9 +19,14 @@ class HomeController extends Controller
 {
 
     private $id ;
+    private $timezone ;
     public function id()
     {
         return $this->id = Auth::guard('student')->user()->id;
+    }
+    public function timezone()
+    {
+        return $this->id = Auth::guard('student')->user()->timezone;
     }
     public function home(Request $request)
     {
@@ -55,7 +62,50 @@ class HomeController extends Controller
     }
     public function timetable()
     {
-        return view('student.views.timetable');
+        $student = Auth::guard('student')->user();
+        $arry_of_days = collect(['Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null]);
+        $arry = array('Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null);
+        // return $arry_of_days;
+        if ($student->member_course) {
+            $member_courses = $student->member_course;
+            foreach ($member_courses as $member_course) {
+                $schedule = $member_course->schedule;
+                $schedule = json_decode($schedule);
+                if ($schedule) {
+                    foreach ($schedule as $sched) {
+                        foreach ($arry_of_days->keys() as $index => $arry_of_day) {
+                            // return $arry_of_day;
+                            if ($sched->value == $arry_of_day) {
+                                $new_data = array(
+                                    'Course name' => $member_course->course->name,
+                                    'Student name' => student_name($member_course->family_member_id),
+                                    'Teacher name' => teacher_name($member_course->teacher_id),
+                                    'Class time'=>$sched->time,
+                                    'Class duration'=>$sched->duration,
+                                );
+                                $arry[$arry_of_day][] = $new_data;
+                                // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
+                            } else {
+                            }
+                        }
+                    }
+                }
+            }
+            $member_courses = $arry;
+
+            // $member_courses = MemberCourseResource::collection($member_courses);
+
+        } else {
+            $member_courses = null;
+        }
+        // return $arry;
+
+        //  $data = array('courses' => $member_courses);
+        $data = array_filter($member_courses, function ($value) {
+            return $value !== null;
+        });
+        // return response()->json($data, 200);
+        return view('student.views.timetable',compact('data'));
     }
     public function studentslist()
     {
@@ -93,6 +143,92 @@ class HomeController extends Controller
     {
         return view('student.views.privacy');
     }
+
+
+    public function Cancel_request (Request $request) {
+        
+        if ($request->type == '0') {
+            // is reschedual
+            $request->validate([
+                "class_id"      => "required|numeric",
+                "teacher_id"      => "required|numeric",
+                "date"          => "required|required|date|after_or_equal:today",
+                "time"          => "required|date_format:H:i",
+                "type"          => "required",
+            ]);
+            $date =  date("Y-m-d", strtotime($request->date));
+            $time =  date("H:i", strtotime($request->time));
+            $teacherDate = Teacher::select('timezone')->where('id', $request->teacher_id)->first();
+            $class_duration = MemberCourseDetails::select('duration')->where('id', $request->class_id)->first();
+
+
+            $teacher_tz = $teacherDate->timezone; # get tz from DB
+            $parent_tz  = $this->timezone(); # get parent tz from DB
+            $system_tz  = system_tz(); # get system tz from DB
+
+            $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+            $duration = $class_duration->duration;
+            $checkTeacher = checkAvailablitiyTeacher($request->teacher_id, $teacher_time, $duration);
+            if ($checkTeacher[0]) {
+                Cancel_request::create([
+                    "class_id"  => $request->class_id,
+                    "user_id"   => $this->id(),
+                    "status"    => '0',
+                    "type"  => '2', # 2->is reschedual ## 1-> makup
+                    "date"  => $request->date,
+                    "time"  => $request->time,
+                    "timezone"  => $this->timezone(),
+                    "user_type" => '1',  # 1-> student # 2-> teacher
+                ]);
+                return response()->json([
+                    'msg'   => "Sent request successfully",
+                    'status' => 1
+                ]);
+
+            } else {
+                return response()->json([
+                    'msg' => "Teacher has session in this time",
+                    'status' => 0
+                ], 200);
+            }
+
+            
+        }
+
+        if ($request->type == '1') {
+            // is makup
+            $request->validate([
+                "class_id"      => "required|numeric",
+                "type"          => "required",
+            ]);
+            Cancel_request::create([
+                "class_id"  => $request->class_id,
+                "user_id"   => $this->id(),
+                "status"    => '0',
+                "type"  => '1', # 2->is reschedual ## 1-> makup
+                "timezone"  => $this->timezone(),
+                "user_type" => '1',  # 1-> student # 2-> teacher
+            ]);
+
+            return response()->json([
+                'msg'   => "Sent request successfully",
+                'status' => 1
+            ]);
+
+        }
+        return response()->json([
+            'msg'   => "Bad entries",
+            'status' => 0
+        ]);
+        
+        
+
+
+        
+    }
+
+
     public function logout()
     {
         return view('student.views.logout');
