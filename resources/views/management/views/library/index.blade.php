@@ -3,7 +3,10 @@
     $counter = 1;
     
 @endphp
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
+@endsection
 {{-- TODO >>Add View Acces to in the library books to be bale to slect who can view the books<< --}}
 
 @section('content')
@@ -36,7 +39,7 @@
                         </button>
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal"
                             data-bs-target="#materialexample"><i class="fa-solid fa-plus me-2"></i> Add
-                            Book</button>
+                            Material</button>
                     </div>
                 </div>
 
@@ -77,19 +80,27 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <div class="dropdown">
+                                        <form action="{{route('management.library.destroy',$post->id)}}" method="post">
+                                            @csrf
+                                            @method('DELETE')
+                                            {{-- <input type="hidden" value="{{$post->id}}">  --}}
+                                            <a class="deleteStud text-danger" href="#"><i
+                                                class="bx bx-trash me-1 "></i>
+                                                Delete</a>
+                                        </form>
+                                        {{-- <div class="dropdown">
                                             <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
                                                 data-bs-toggle="dropdown">
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <div class="dropdown-menu">
-                                                <a class="dropdown-item" href="javascript:void(0);"><i
-                                                        class="bx bx-edit-alt me-1"></i> Edit</a>
+                                                 <a class="dropdown-item" href="javascript:void(0);"><i
+                                                        class="bx bx-edit-alt me-1"></i> Edit</a> 
                                                 <a class="dropdown-item" href="javascript:void(0);"><i
                                                         class="bx bx-trash me-1"></i>
                                                     Delete</a>
                                             </div>
-                                        </div>
+                                        </div> --}}
                                     </td>
                                 </tr>
                             @empty
@@ -164,7 +175,7 @@
     <!-- Modal -->
     <div class="modal fade" id="materialexample" tabindex="-1" aria-labelledby="materialexampleLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
-            <form action="{{ route('management.library.store') }}" method="POST">
+            <form action="{{ route('management.library.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-content">
                     <div class="modal-header">
@@ -174,8 +185,10 @@
                     <div class="modal-body">
                         {{-- Form of add category --}}
                         <label for="" class="mt-2">Material name</label>
-                        <input type="text" class="mb-4 form-control" name="name" placeholder="Material name">
-                        <input type="hidden" vlaue="2" name="type_id">
+                        <input type="text" class="mb-2 form-control" name="name" placeholder="Material name">
+                        <input type="hidden" value="2" name="type_id">
+                        <label for="" class="">Type of material</label>
+
                         <select name="type" class="form-control" id="">
                             <option {{ $category == '1' ? 'selected' : '' }} value="1">Files</option>
                             <option {{ $category == '2' ? 'selected' : '' }} value="2">Video</option>
@@ -183,12 +196,16 @@
                             <option {{ $category == '4' ? 'selected' : '' }} value="4">Audio</option>
                             <option {{ $category == '5' ? 'selected' : '' }} value="5">Links</option>
                         </select>
-                        <select name="type" class="form-control" id="">
+                        <label for="" class="mt-2">Category</label>
+                        <select name="category_id" class="form-control" id="">
                             @foreach ($categories as $one_cat)
-                            <option value="{{$one_cat->}}">{{ $one_cat->name}}</option>
+                            <option value="{{$one_cat->id}}">{{ $one_cat->name}}</option>
                             @endforeach
-
                         </select>
+                        <label for="" class="mt-2">Material</label>
+                        <input type="file" class="form-control" name="file">
+                        <label for="" class="mt-2">Thumbnail</label>
+                        <input type="file" class="form-control" name="thumbnail">
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -201,7 +218,8 @@
 @endsection
 
 @section('scripts')
-    <script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
         // const button = document.getElementById('kt_docs_sweetalert_html');

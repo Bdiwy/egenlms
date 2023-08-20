@@ -30,7 +30,6 @@ class LibraryController extends Controller
     }
 
     public function store (Request $request) {
-
         if($request->type_id == '1') {
             // is category
             $request->validate([
@@ -52,10 +51,47 @@ class LibraryController extends Controller
 
         if($request->type_id == '2') {
             // is material
+            $request->validate([
+                'name' => 'required|string',
+                "type"  => 'required|numeric',
+                "category_id"  => 'required|numeric',
+                "file"  => 'required',
+                "thumbnail" => 'required',
+            ]);
+
+            $filename = $this->uploadFile($request->file,'library');
+            $thumbnail = $this->uploadFile($request->thumbnail,'library');
+
+            Libirary::create([
+                'name' => $request->name,
+                'type' => 'material',
+                'category_id' => $request->category_id,
+                'user_id' => Auth::guard('admin')->user()->id,
+                'file'  => $filename ,
+                'thumbnail' => $thumbnail,
+                'kind'  => $request->type,
+
+            ]);
+            session()->flash('success', 'Add Successfully');
+            return redirect()->back();
+
         }
 
         session()->flash('danger', 'Bad enteries');
         return redirect()->back();
+
+    }
+
+    public function destroy ($id) {
+
+        $lib = Libirary::find($id)->delete();
+        if ($lib) {
+            session()->flash('success', "Deleted successfully");
+            return redirect()->back();
+        } else {
+            session()->flash('danger', "Error try again");
+            return redirect()->back();
+        }
 
     }
 

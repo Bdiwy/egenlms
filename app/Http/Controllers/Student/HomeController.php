@@ -1,16 +1,17 @@
 <?php
 
 namespace App\Http\Controllers\Student;
-use App\Models\FamilyMembers;
 use Carbon\Carbon;
-use App\Models\MemberCourseDetails;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Invoice;
-
-use App\Http\Controllers\Controller;
-use App\Models\MemberCourse;
 use App\Models\Student;
+use App\Models\Libirary;
+use App\Models\MemberCourse;
+
 use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
+use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
 {
@@ -63,7 +64,8 @@ class HomeController extends Controller
     }
     public function library()
     {
-        return view('student.views.library');
+        $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        return view('student.views.library',compact('posts'));
     }
     public function billing()
     {
