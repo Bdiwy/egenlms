@@ -106,6 +106,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('owner-reports', 'ReportsController@index')->name('reports.owner-report');
     Route::get('new-request', 'ReportsController@new_request')->name('new_request');
 
+    // new-request
+    Route::resource('new-requests', 'NewRequestController');
+
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
     Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
 
