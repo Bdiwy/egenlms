@@ -145,7 +145,7 @@ $resource['action'] => '#',
 
 @endsection
 
-@section('script')
+@section('scripts')
 
 <script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
