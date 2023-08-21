@@ -26,16 +26,17 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        if (Auth::guard('teacher')->attempt(['email'=>$request->email, 'password'=>$request->password])){
-            if(Auth::guard('teacher')->user()->status == 'active'){
-                return redirect('teacher/home');
-            }else{
-                session()->flash('danger', 'You are not allowed');
-                return redirect()->back();
-            }
+        if (Auth::guard('teacher')->attempt(['user_name'=>$request->email, 'password'=>$request->password])){
+        if(Auth::guard('teacher')->user()->status == 'Active'){
+
+        return redirect(url()->previous());
+        }else{
+        Session::flash('danger', 'You account is <b>'.Auth::guard('teacher')->user()->status."</b> Please contact us");
+        return redirect()->back();
+        }
 
         }
-        session()->flash('danger',__('dashboard.login_fail'));
+        session()->flash('danger',"Username or password incorrect");
         return back();
     }
 
