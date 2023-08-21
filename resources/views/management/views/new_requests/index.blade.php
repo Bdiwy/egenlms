@@ -13,6 +13,8 @@ $counter = 1
 
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
 
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
 @endsection
 
 @section('title', "New_Request")
@@ -47,7 +49,7 @@ $counter = 1
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Total Request</span>
-                                    <h5 class="mb-0">1000</h5>
+                                    <h5 class="mb-0">{{ $stat['totalRequests'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -63,7 +65,7 @@ $counter = 1
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>On Trial</span>
-                                    <h5 class="mb-0">150</h5>
+                                    <h5 class="mb-0">{{ $stat['onTrialRequests'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -79,7 +81,7 @@ $counter = 1
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Booked & Paid</span>
-                                    <h5 class="mb-0">200</h5>
+                                    <h5 class="mb-0">{{ $stat['paidRequests'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -96,7 +98,7 @@ $counter = 1
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Booked & UnPaid</span>
-                                    <h5 class="mb-0">50</h5>
+                                    <h5 class="mb-0">{{ $stat['unpaidRequests'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -112,7 +114,7 @@ $counter = 1
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Pending</span>
-                                    <h5 class="mb-0">150</h5>
+                                    <h5 class="mb-0">{{ $stat['pendingRequests'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -128,7 +130,7 @@ $counter = 1
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Archive</span>
-                                    <h5 class="mb-0">50</h5>
+                                    <h5 class="mb-0">{{ $stat['archiveRequests'] }}</h5>
                                 </div>
                             </div>
                         </div>
@@ -188,7 +190,19 @@ $counter = 1
                         <td>{{ $item->phone }}</td>
                         <td>{{ $item->course_name }}</td>
                         <td>{{ $item->note }}</td>
-                        <td><span class="badge bg-primary">Pending</span></td>
+                        <td>
+                            @if($item->status==0)
+                            <span class="badge bg-primary">Pending</span>
+                            @elseif ($item->status==1)
+                            <span class="badge bg-info">On Trial</span>
+                            @elseif ($item->status==2)
+                            <span class="badge bg-success">Paid</span>
+                            @elseif ($item->status==3)
+                            <span class="badge bg-danger">Unpaid</span>
+                            @elseif ($item->status==4)
+                            <span class="badge bg-warning">Archive</span>
+                            @endif
+                        </td>
                         <td>
                             <div class="dropdown">
                                 <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
@@ -196,17 +210,93 @@ $counter = 1
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-plus fa-sm"></i>
+                                    <a class="dropdown-item" ><i class="fa-solid fa-user-plus fa-sm"></i>
                                         Create Account</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-check fa-sm"></i> On Trial</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-check fa-sm"></i>
-                                        Paid</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-xmark fa-sm"></i>
-                                        UnPaid</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-box-archive fa-sm"></i>
-                                        Archive</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-trash fa-sm"></i>
-                                        Delete</a>
+                                    {{-- <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-check fa-sm"></i>
+                                         On Trial</a> --}}
+                                    <a
+                                        class="dropdown-item">
+                                        <form
+                                            action="{{ route($resource['route'] . '.change-status', $item->id) }}"
+                                            class="d-inline-block" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                                <input hidden name="status" value="1">
+                                                <span class=" changeStauts">
+                                            <i class="fa-solid fa-user-check fa-sm"></i>
+
+                                            On Trial</span>
+
+                                        </form>
+                                    </a>
+                                    {{-- <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-check fa-sm"></i>
+                                        Paid</a> --}}
+                                        <a
+                                            class="dropdown-item">
+                                            <form
+                                                action="{{ route($resource['route'] . '.change-status', $item->id) }}"
+                                                class="d-inline-block" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <input hidden name="status" value="2">
+                                                <span class=" changeStauts">
+                                                <i class="fa-solid fa-user-check fa-sm"></i>
+
+                                                Paid</span>
+
+                                            </form>
+                                        </a>
+                                    {{-- <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-xmark fa-sm"></i>
+                                        UnPaid</a> --}}
+                                        <a
+                                            class="dropdown-item">
+                                            <form
+                                                action="{{ route($resource['route'] . '.change-status', $item->id) }}"
+                                                class="d-inline-block" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <input hidden name="status" value="3">
+
+                                                <span class=" changeStauts">
+                                                <i class="fa-solid fa-user-check fa-sm"></i>
+
+                                                UnPaid</span>
+
+                                            </form>
+                                        </a>
+                                    {{-- <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-box-archive fa-sm"></i>
+                                        Archive</a> --}}
+                                        <a
+                                            class="dropdown-item">
+                                            <form
+                                                action="{{ route($resource['route'] . '.change-status', $item->id) }}"
+                                                class="d-inline-block" method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <input hidden name="status" value="4">
+                                                <span class="changeStauts">
+                                                <i class="fa-solid fa-user-check fa-sm"></i>
+
+                                                Archive</span>
+
+                                            </form>
+                                        </a>
+                                    {{-- <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-trash fa-sm"></i>
+                                        Delete</a> --}}
+                                        <a href="javascript:void(0);"
+                                            class="dropdown-item">
+                                            <form
+                                                action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                class="d-inline-block" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <span class="text-danger deleteStud">
+                                                <i class="fa-regular fa-trash-can"></i>
+
+                                                    Delete</span>
+
+                                            </form>
+                                        </a>
                                 </div>
                             </div>
                         </td>
@@ -237,6 +327,10 @@ $counter = 1
 <script src="{{ asset('storage/assets/js/ui-cards-analytics.js') }}"></script>
 
 
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+
+
 <script>
 $(function() {
 
@@ -244,5 +338,58 @@ $(function() {
         mode: 'range',
     })
 })
+</script>
+
+
+<script>
+    // const button = document.getElementById('kt_docs_sweetalert_html');
+    $('.deleteStud').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Delete</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Delete!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary mr-2",
+                cancelButton: "btn btn-danger ml-3"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+
+
+    $('.changeStauts').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Change Stauts</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Change Stauts!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary mr-2",
+                cancelButton: "btn btn-danger ml-3"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+
+
+
 </script>
 @endsection

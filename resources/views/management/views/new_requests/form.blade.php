@@ -100,7 +100,7 @@
     </div>
 
 
-    <div class="col-md-6">
+    <div class="col-md-12">
         <label class="fw-bolder mt-3">Note<b class="text-danger">*</b></label>
         {!!Form::textarea('note', null, array('id' => 'note', 'placeholder'=>'Note',
         'class'=>'form-control'. ($errors->has('note') ? ' is-invalid' : null)))!!}

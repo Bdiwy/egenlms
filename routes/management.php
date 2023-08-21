@@ -108,6 +108,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     // new-request
     Route::resource('new-requests', 'NewRequestController');
+    Route::put('new-requests/change-status/{id}', 'NewRequestController@changeStatus')->name('new-requests.change-status');
+
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
     Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
