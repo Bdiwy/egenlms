@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 
 class HomeController extends Controller
 {
@@ -224,8 +225,9 @@ class HomeController extends Controller
 
     public function pay_invoice(Request $request)
     {
-        $invoice = $request->id;
-        $data = Invoice::with('parent')->where('id', $invoice)->first();
+        
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent')->where('serial', $invoice)->first();
         $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
         return view('student.views.payinvoice', compact('data', 'courses'));
     }
@@ -303,64 +305,6 @@ class HomeController extends Controller
     {
         return 'User declined the payment!';
     }
-
-    public function payment($id)
-    {
-        $data = [];
-
-        if ($id == '1') {
-            $tax = 10.6 * (4.5 / 100);
-            $number = 10.6 + $tax;
-            $data = [
-                'item'  => '1',
-                'price' => '10.6',
-                'type'  => 'weekly',
-                'name'  => 'Basic Plan',
-                'tax'   => number_format((float)$tax, 2, '.', ''),
-                'total' => number_format((float)$number, 2, '.', '')
-
-            ];
-        } else if ($id == '2') {
-            $tax = 31.9 * (4.5 / 100);
-            $number = 31.9 + $tax;
-            $data = [
-                'item'  => '2',
-                'price' => '31.9',
-                'type'  => 'weekly',
-                'name'  => 'Basic Plan',
-                'tax'   => number_format((float)$tax, 2, '.', ''),
-                'total' => number_format((float)$number, 2, '.', '')
-            ];
-        } else if ($id == '3') {
-            $tax = 186.1 * (4.5 / 100);
-            $number = 186.1 + $tax;
-            $data = [
-                'item'  => '3',
-                'price' => '186.1',
-                'type'  => 'weekly',
-                'name'  => 'Basic Plan',
-                'tax'   => number_format((float)$tax, 2, '.', ''),
-                'total' => number_format((float)$number, 2, '.', '')
-
-            ];
-        } else {
-            return "Something is wrong, Please try again later";
-        }
-        return view('system.clients.payment', ['data' => $data]);
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
