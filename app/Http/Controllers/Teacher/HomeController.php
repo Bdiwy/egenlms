@@ -37,31 +37,56 @@ class HomeController extends Controller
                 $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])
+                $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])
                     ->where('teacher_id', $teacher_id)
                     ->where('teacher_date', '>=', $date1)
                     ->where('teacher_date', '<=', $date2)->get();
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([
+                $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([
                     ['teacher_id', $teacher_id],
                     ['teacher_date', $date1]
                 ])->get();
 
                 $today = "['$date1']";
             }
-            return view('teacher.home', compact('data', 'today', 'today_search'));
+            $de ='';
+            foreach ($data as $item) {
+                $teacher_link = meating_link($item->teacher_id);
+                $startTime = Carbon::parse(now($this->timezone()))->timestamp;
+                $finishTime = Carbon::parse($item->teacher_time)->timestamp;
+
+                $totalDuration = $finishTime - $startTime;
+                $newTime = $totalDuration * 1000;
+                if ($newTime > 1000) {
+                    $de .= "
+            <script>
+            var ss_" . $item->id . " =  setInterval(() => {
+                 $('.actions" . $item->id . "').prepend(`
+                    <a type='button' class='btn btn-label-success' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
+                 `);
+
+                    clearInterval(ss_" . $item->id . ");
+                    }, " . $newTime . ")";
+
+                    $de .= "
+            </script>
+            ";
+                }
+            }
+            return view('teacher.home', compact('data', 'today', 'today_search', 'de'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([
+        $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', $today_search]
         ])->get();
-
+        $de='';
         foreach ($data as $item) {
-            $startTime = Carbon::parse(now('Africa/Cairo'))->timestamp;
-            $finishTime = Carbon::parse($item->time)->timestamp;
+            $teacher_link = meating_link($item->teacher_id);
+            $startTime = Carbon::parse(now($this->timezone()))->timestamp;
+            $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
             $totalDuration = $finishTime - $startTime;
             $newTime = $totalDuration * 1000;
@@ -69,35 +94,19 @@ class HomeController extends Controller
                 $de .= "
             <script>
             var ss_" . $item->id . " =  setInterval(() => {
-                 $('.popup-main-class').css(
-                     'display' , 'flex'
-                 ).html(`
-                    <div class='popup-dialog'>
-							<div class='row'>
-								<div class='col-12 mb-4'>
-									<img src='" . asset('assets/img/alarms.png') . "' >
-								</div>
-								<div class='col-md-6 text-right'><b>Date:</b> " . $item->date . "</div>
-								<div class='col-md-6 text-left'><b>Time:</b> " . Carbon::parse($item->time)->isoFormat('hh:mm A') . "</div>
-								<div class='col-12 mt-2 mb-4'><b>Note:</b> " . $item->note . "</div>
-								<div class='col-12'>
-									<a href=" . route('alarm.gotit.one', $item->id) . " class='btn btn-success'>Got it</a>
-									<a href=" . route('students.edit', $item->student_id) . " class='btn btn-primary'>Remember me later</a>
-								</div>
-							</div>
-						</div>
+                 $('.actions" . $item->id . "').prepend(`
+                    <a type='button' class='btn btn-label-success' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
                  `);
 
-                                    clearInterval(ss_" . $item->id . ");
-                                    }, " . $newTime . ")";
+                    clearInterval(ss_" . $item->id . ");
+                    }, " . $newTime . ")";
 
                 $de .= "
             </script>
             ";
             }
         }
-
-        return view('teacher.home', compact('data', 'today', 'today_search'));
+        return view('teacher.home', compact('data', 'today', 'today_search', 'de'));
     }
 
     public function timetable()
@@ -248,4 +257,27 @@ class HomeController extends Controller
         ]);
     }
 
+
+    public function change_class_status (Request $request)
+    {
+        $class_duration = MemberCourseDetails::where('id',$request->class_id)->first();
+        if($class_duration->status == '1') {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '2'
+            ]);
+            return response()->json([
+                'status' => '2'
+            ]);
+        }
+        if($class_duration->status == '2') {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '10'
+            ]);
+            return response()->json([
+                'status' => '10'
+            ]);
+        }
+
+
+    }
 }

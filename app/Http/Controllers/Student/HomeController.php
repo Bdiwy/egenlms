@@ -44,7 +44,7 @@ class HomeController extends Controller
                 $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])
                     ->where('parent_id', $parentid)
                     ->where('student_date', '>=', $date1)
                     ->where('student_date', '<=', $date2)
@@ -52,14 +52,14 @@ class HomeController extends Controller
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
 
                 $today = "['$date1']";
             }
             return view('student.home', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
 
         return view('student.home', compact('sname', 'today', 'today_search'));
     }
