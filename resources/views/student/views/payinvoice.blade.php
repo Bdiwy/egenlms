@@ -20,6 +20,7 @@
         var link = "{{ url('/') }}";
     </script>
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
 </head>
 
@@ -271,7 +272,10 @@
                                     </div>
                                 </div>
                             </section>
+                            <form id="form_to__payment"  action="" method="POST">
+                                @csrf
 
+                            </form>
 
 
                         </div>
@@ -299,12 +303,14 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     @include('student.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
     <script src="{{ asset('storage/assets/js/front-main.js') }}"></script>
     <script src="{{ asset('storage/assets/js/front-page-payment.js') }}"></script>
-
     @include('student.components.payment_files')
 
 </body>
