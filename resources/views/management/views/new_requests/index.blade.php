@@ -28,11 +28,13 @@ $counter = 1
         <div class="group d-flex" style="justify-content: space-between">
             <h5>New Requests Statistics</h5>
             <div class="dateRangePicker col-md-4 ">
-                <div class="input-group input-daterange" id="bs-datepicker-daterange">
-                    <span class="input-group-text">Range</span>
-                    <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
-                    <button type="button" class="btn btn-primary">Submit</button>
-                </div>
+                <form action="{{ route('management.new-requests.index') }}">
+                    <div class="input-group input-daterange" id="bs-datepicker-daterange">
+                        <span class="input-group-text">Range</span>
+                        <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

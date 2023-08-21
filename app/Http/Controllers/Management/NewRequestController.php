@@ -56,43 +56,43 @@ class NewRequestController extends Controller
             when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
             'pendingRequests'    => NewRequest::whereIn('status', ['0'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
             'onTrialRequests'    => NewRequest::whereIn('status', ['1'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
             'paidRequests'     => NewRequest::whereIn('status', ['2'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
 
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
             'unpaidRequests'     => NewRequest::whereIn('status', ['3'])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
 
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
 
             'archiveRequests'     => NewRequest::whereIn('status', ['4'])
@@ -100,9 +100,9 @@ class NewRequestController extends Controller
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
 
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
 
 
@@ -113,10 +113,26 @@ class NewRequestController extends Controller
         // dd($this->stathomePage['classQueue']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        $array_of_dates = explode(' to ', $request->date_range);
+        $count_of_array_of_dates= count($array_of_dates);
+        if($count_of_array_of_dates == 1){
+            $from_date = explode(' to ', $request->date_range)[0];
+            $to_date = $from_date ;
+        }else{
+            $from_date = explode(' to ', $request->date_range)[0];
+            $to_date = explode(' to ', $request->date_range)[1];
+        }
+
         $stat = $this->statVariable;
-        $new_requests = NewRequest::all();
+        $new_requests = NewRequest::
+        when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+            return $query->whereBetween('created_at', [$from_date , $to_date]);
+        })
+
+        ->get();
         $data = $new_requests;
         $resource = $this->resource;
         $titleOfTable =  $this->resource['title'];
