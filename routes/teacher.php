@@ -34,6 +34,8 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::get('student-history/{id}', 'HomeController@history')->name('history');
     Route::post('cancel-request-form', 'HomeController@Cancel_request');
     Route::post('enter-class', 'HomeController@change_class_status');
+    Route::post('classes-end', 'HomeController@classes_end')->name('classes.end');
+    Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
     Route::get('logout', 'LoginController@logout')->name('logout');
 
 

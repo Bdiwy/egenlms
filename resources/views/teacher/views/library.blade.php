@@ -4,10 +4,7 @@
 
 @section('styles')
 <!-- Vendors CSS -->
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/plyr/plyr.css') }}" />
 
 <!-- Page CSS -->
 
@@ -148,14 +145,6 @@
 @endsection
 
 @section('scripts')
-
-<!-- Helpers -->
-<script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
-<!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-<!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
-<script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
-<!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-<script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
 <!-- Vendors JS -->
 <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
