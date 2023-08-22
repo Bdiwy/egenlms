@@ -6,7 +6,7 @@
                 <img src="{{asset('storage/'.system_details()->logo)}}" style="width:30px" alt="">
 
             </span>
-            <span class="app-brand-text demo menu-text fw-bolder ms-2">System</span>
+            <span class="app-brand-text demo menu-text fw-bolder ms-2">{{system_details()->company_name}}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -65,14 +65,19 @@
                     </a>
                 </li>
 
-                <li class="menu-item {{active_route('create-family')}}">
+                <li class="menu-item {{active_route('students-category')}}">
                     <a class="menu-link" href="{{route('management.create.family')}}">
                         <div> Add new Family </div>
                     </a>
                 </li>
 
+
                 <li class="menu-item {{active_route('student-categories')}}">
                     <a class="menu-link" href="{{route('management.student-categories.index')}}">
+
+                {{-- <li class="menu-item {{active_route('students-category')}}">
+                    <a class="menu-link" href="{{route('management.students.category')}}"> --}}
+
                         <div>Families Category</div>
                     </a>
                 </li>

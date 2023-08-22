@@ -182,13 +182,13 @@ function hours_left ($member_course_id,$type)
 
         $diff = $total_hours-$sessionsHours;
         if ($diff > ($total_hours/2)) {
-            return '<p class="badge bg-primary">'.$diff.' H</p>';
+            return '<div class="badge bg-primary">'.$diff.' H</div>';
         } else {
-            return '<p class="badge bg-danger">'.$diff.' H</p>';
+            return '<div class="badge bg-danger">'.$diff.' H</div>';
 
         }
     } else {
-        return '<p class="badge bg-info"> Trial </p>';
+        return '<div class="badge bg-info"> Trial </div>';
     }
 
     // return $total_hours;

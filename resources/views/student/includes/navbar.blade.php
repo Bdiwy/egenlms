@@ -29,7 +29,7 @@
             <!--/ Style Switcher -->
 
             <!-- Quick links  -->
-              @include('student.components.quicklinks')
+              {{-- @include('student.components.quicklinks') --}}
             <!-- Quick links -->
               
             <!-- Notification -->
