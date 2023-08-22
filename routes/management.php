@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Management\StudentCategoriesController;
+use App\Http\Controllers\Management\TeacherCategoriesController;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Carbon\Factory;
@@ -109,12 +111,24 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
+    Route::resource('student-categories', StudentCategoriesController::class);
+
+    // Route::post('create', 'CategoryController@destroy')->name('category.create');
+    // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
+    // Route::get('family-category','CategoryController@create')->name('families_category');
+
+
 
 
     # All Routs of Reports
     Route::get('chat', 'ChatController@index')->name('chat');
     Route::get('owner-reports', 'ReportsController@index')->name('reports.owner-report');
     Route::get('new-request', 'ReportsController@new_request')->name('new_request');
+
+    // new-request
+    Route::resource('new-requests', 'NewRequestController');
+    Route::put('new-requests/change-status/{id}', 'NewRequestController@changeStatus')->name('new-requests.change-status');
+
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
     Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
@@ -294,6 +308,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/teacher-notifications/{id}','TeacherController@store_notifications')->name('teachers.store_notifications');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
     Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
+
+    Route::resource('teacher-categories', TeacherCategoriesController::class);
 
 
     # Settings
