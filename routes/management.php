@@ -24,34 +24,51 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    $scheduleData = DB::table('member_course_details')
-    ->select('student_id','day', 'teacher_time')
-    ->where([['teacher_id', '=', '3'],['type','=','1'],['reschedual_from',null]]) // Adjust this condition as needed
-    ->whereIn('class_status',['0','1','2','3'])
-    ->get();
+    $next_schedual__day = day_code('sun');
+    $next_schedual__time = '4:00';
+    $next_schedual__duration = "30";
 
-    // Assuming $scheduleData is a collection of retrieved records
+    $specificDate = Carbon::parse('2023-09-11'); // Replace with your desired date
 
-    // Create an array to organize the schedule by days
-    $organizedSchedule = [];
+    // Day of the week you want to find (0 for Sunday)
+    $targetDay = $next_schedual__day;
 
-    foreach ($scheduleData as $schedule) {
-        $day = $schedule->day;
-        $time = $schedule->teacher_time;
+    // Calculate the number of days to the target day
+    $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 7) % 7;
 
-        // Assuming you want to format the time to HH:mm format
-        $formattedTime = Carbon::parse($time)->format('H:i');
+    // Calculate the date of the first Sunday after the specific date
+    $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
 
-        if (!isset($organizedSchedule[$day])) {
-            $organizedSchedule[$day] = [];
-        }
+    // Output the result
+    return $new_date_of_makup = $firstSundayAfter->toDateString();
+    // $scheduleData = DB::table('member_course_details')
+    // ->select('student_id','day', 'teacher_time')
+    // ->where([['teacher_id', '=', '3'],['type','=','1'],['reschedual_from',null]]) // Adjust this condition as needed
+    // ->whereIn('class_status',['0','1','2','3'])
+    // ->get();
 
-        // Add the formatted time only if it doesn't exist in the array already
-        if (!in_array($formattedTime, $organizedSchedule[$day])) {
-            $organizedSchedule[$day][] = $formattedTime;
-        }
-    }
-    return $organizedSchedule;
+    // // Assuming $scheduleData is a collection of retrieved records
+
+    // // Create an array to organize the schedule by days
+    // $organizedSchedule = [];
+
+    // foreach ($scheduleData as $schedule) {
+    //     $day = $schedule->day;
+    //     $time = $schedule->teacher_time;
+
+    //     // Assuming you want to format the time to HH:mm format
+    //     $formattedTime = Carbon::parse($time)->format('H:i');
+
+    //     if (!isset($organizedSchedule[$day])) {
+    //         $organizedSchedule[$day] = [];
+    //     }
+
+    //     // Add the formatted time only if it doesn't exist in the array already
+    //     if (!in_array($formattedTime, $organizedSchedule[$day])) {
+    //         $organizedSchedule[$day][] = $formattedTime;
+    //     }
+    // }
+    // return $organizedSchedule;
 });
 
 
@@ -69,6 +86,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
     Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
+    Route::get('students-category', 'StudentController@category')->name('students.category');
 
     Route::get('families/show-settings/{id}','StudentController@show_settings')->name('families.show_settings');
     // suspend
@@ -91,17 +109,14 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-    # Category Routs
-    // Route::resource('products', CategoryController::class);
-    Route::get('students-category', 'CategoryController@students')->name('students_category');
-    Route::delete('students-category', 'CategoryController@destroy')->name('category.destroy');
-    // Route::get('students-category', 'CategoryController@create')->name('categories.create');
+
 
     Route::resource('student-categories', StudentCategoriesController::class);
 
     // Route::post('create', 'CategoryController@destroy')->name('category.create');
     // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
     // Route::get('family-category','CategoryController@create')->name('families_category');
+
 
 
 

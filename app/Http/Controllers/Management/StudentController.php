@@ -51,11 +51,6 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
-    public function category()
-    {
-        return view('management.views.students.category');
-    }
-
     public function search_teacher(){
 
         return view('management.views.students.search_teacher');
@@ -722,5 +717,10 @@ class StudentController extends Controller
             session()->flash('success', "Force delete successfully");
         }
         return back();
+    }
+
+    public function category()
+    {
+        return view('management.views.students.category');
     }
 }

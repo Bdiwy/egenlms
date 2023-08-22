@@ -65,14 +65,19 @@
                     </a>
                 </li>
 
-                <li class="menu-item {{active_route('create-family')}}">
+                <li class="menu-item {{active_route('students-category')}}">
                     <a class="menu-link" href="{{route('management.create.family')}}">
                         <div> Add new Family </div>
                     </a>
                 </li>
 
+
                 <li class="menu-item {{active_route('student-categories')}}">
                     <a class="menu-link" href="{{route('management.student-categories.index')}}">
+
+                {{-- <li class="menu-item {{active_route('students-category')}}">
+                    <a class="menu-link" href="{{route('management.students.category')}}"> --}}
+
                         <div>Families Category</div>
                     </a>
                 </li>

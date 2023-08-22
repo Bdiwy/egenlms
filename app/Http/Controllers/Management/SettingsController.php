@@ -49,9 +49,13 @@ class SettingsController extends Controller
 
     public function update(Request $request, $id)
     {
-
         $bank = Setting::findOrfail($id);
-        $bank->update($request->all());
+        $innputs = $request->all();
+        if($request->has('logo')) {
+            $filename = $this->uploadFile($request->logo, 'uploads');
+            $innputs['logo'] = $filename; 
+        }
+        $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
         return redirect()->route($this->resource['route'] . '.edit',$id);
     }
