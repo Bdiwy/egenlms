@@ -719,7 +719,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>USD <small>(United State Dollar)</small></span>
-                                            <h5 class="mb-0">1000</h5>
+                                            <h5 class="mb-0">{{ $stat['USDTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -732,7 +732,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>EUR <small>(Euro)</small></span>
-                                            <h5 class="mb-0">150</h5>
+                                            <h5 class="mb-0">{{ $stat['EURTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -745,7 +745,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>AED <small>(United Arab Emirates Dirham)</small></span>
-                                            <h5 class="mb-0">150</h5>
+                                            <h5 class="mb-0">{{ $stat['AEDTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -761,7 +761,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>AUD <small>(Australian Dollar)</small></span>
-                                            <h5 class="mb-0">200</h5>
+                                            <h5 class="mb-0">{{ $stat['AUDTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -774,7 +774,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>GBP <small>(British Pound)</small></span>
-                                            <h5 class="mb-0">50</h5>
+                                            <h5 class="mb-0">{{ $stat['GBPTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -787,7 +787,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>QR <small>(Qatari Rial)</small></span>
-                                            <h5 class="mb-0">50</h5>
+                                            <h5 class="mb-0">{{ $stat['QRTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -802,7 +802,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>CAD <small>(Canadian Dollar)</small></span>
-                                            <h5 class="mb-0">200</h5>
+                                            <h5 class="mb-0">{{ $stat['CADTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -815,7 +815,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>KD <small>(Kuwaiti Dinar)</small></span>
-                                            <h5 class="mb-0">200</h5>
+                                            <h5 class="mb-0">{{ $stat['KDTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -828,7 +828,7 @@
                                     <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                         <div class="d-flex flex-column">
                                             <span>EGP <small>(Egyptian Pound)</small></span>
-                                            <h5 class="mb-0">200</h5>
+                                            <h5 class="mb-0">{{ $stat['EGPTransactions'] }}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -861,7 +861,7 @@
                                             class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                             <div class="d-flex flex-column">
                                                 <span>Total</span>
-                                                <h5 class="mb-0">1000</h5>
+                                                <h5 class="mb-0">{{ $stat['totalInvoices'] }}</h5>
                                             </div>
                                         </div>
                                     </div>
@@ -875,7 +875,7 @@
                                             class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                             <div class="d-flex flex-column">
                                                 <span>Paid</span>
-                                                <h5 class="mb-0">150</h5>
+                                                <h5 class="mb-0">{{ $stat['totalPaidInvoices'] }}</h5>
                                             </div>
                                         </div>
                                     </div>
@@ -889,7 +889,7 @@
                                             class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                             <div class="d-flex flex-column">
                                                 <span>UnPaid</span>
-                                                <h5 class="mb-0">150</h5>
+                                                <h5 class="mb-0">{{ $stat['totalUnPaidInvoices'] }}</h5>
                                             </div>
                                         </div>
                                     </div>

@@ -8,6 +8,8 @@ use App\Models\Class_queue;
 use App\Models\Student;
 use App\Models\FamilyMembers;
 use App\Http\Controllers\Controller;
+use App\Models\Invoice;
+use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 
 class ReportsController extends Controller
@@ -742,35 +744,46 @@ class ReportsController extends Controller
 
 
             'totalActiveFamilies'     => Student::where('status', 'Active')
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
+            // ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+            //         return $query->whereBetween('created_at', [$from_date , $to_date]);
+            // })
 
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
             'totalDeactiveFamilies'     => Student::where('status', 'Deactive')
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
+            // ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+            //         return $query->whereBetween('created_at', [$from_date , $to_date]);
+            // })
 
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
 
             'totalActiveStudents'     => FamilyMembers::where('status', 'Active')
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
+            // ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+            //         return $query->whereBetween('created_at', [$from_date , $to_date]);
+            // })
 
-            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-                return $query->WhereDate('created_at', $today);
-            })
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
             ->count(),
 
             'totalDeactiveStudents'     => FamilyMembers::where('status', 'Deactive')
+            // ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+            //         return $query->whereBetween('created_at', [$from_date , $to_date]);
+            // })
+
+            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+            //     return $query->WhereDate('created_at', $today);
+            // })
+            ->count(),
+
+
+            'totalInvoices'     => Invoice::whereIn('status', [1,0])
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
                     return $query->whereBetween('created_at', [$from_date , $to_date]);
             })
@@ -779,6 +792,129 @@ class ReportsController extends Controller
                 return $query->WhereDate('created_at', $today);
             })
             ->count(),
+
+            'totalPaidInvoices'     => Invoice::where('status', 1)
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'totalUnPaidInvoices'     => Invoice::where('status', 0)
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'USDTransactions'     => Transaction::where('currancy', 'USD')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+            'AUDTransactions'     => Transaction::where('currancy', 'AUD')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'CADTransactions'     => Transaction::where('currancy', 'CAD')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'EURTransactions'     => Transaction::where('currancy', 'EUR')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'GBPTransactions'     => Transaction::where('currancy', 'GBP')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'KDTransactions'     => Transaction::where('currancy', 'KD')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'AEDTransactions'     => Transaction::where('currancy', 'AED')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'QRTransactions'     => Transaction::where('currancy', 'QR')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+            'EGPTransactions'     => Transaction::where('currancy', 'EGP')
+            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
+                    return $query->whereBetween('created_at', [$from_date , $to_date]);
+            })
+
+            ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                return $query->WhereDate('created_at', $today);
+            })
+            ->count(),
+
+
+
+
 
         ];
         $this->statistics['currentHour'] = $this->statistics['currentHour'] / 60 ;
