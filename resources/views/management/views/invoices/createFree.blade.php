@@ -56,7 +56,7 @@
                                                     $serialNumber = $prfix .  random_int(10000,99999);
                                                 }
                                                 @endphp
-                                                <input type="text" name="serial" class="form-control" placeholder="3905"
+                                                <input type="text" readonly name="serial" class="form-control" placeholder="3905"
                                                     value="{{ $serialNumber }}"
                                                     id="invoiceId" />
                                             </div>
@@ -108,13 +108,13 @@
                                                 <div class="col-md-6 col-12 mb-md-0 mb-3 ps-md-0">
                                                     <p class="mb-2 repeater-title">Course</p>
                                                     <select class="form-select course_id_details mb-2" name="member_course_id[]">
-                                                        
+
 
                                                     </select>
                                                 </div>
                                                 <div class="col-md-3 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Cost</p>
-                                                    <input type="number" id="" 
+                                                    <input type="number" id=""
                                                         class="form-control invoice-item-price mb-2" placeholder="00"
                                                         readonly min="" value="" />
                                                 </div>
@@ -134,10 +134,10 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                 <input type="hidden" name="price" value="">
                             </div>
-                            {{-- 
+                            {{--
                         <div class="row">
                             <div class="col-12">
                                 <button type="button" class="btn btn-primary" data-repeater-create>Add Item</button>
@@ -236,7 +236,7 @@
         });
     </script>
 
-    {{-- 
+    {{--
     <script>
         $(document).ready(function() {
             $('.basic-multiple').select2();
@@ -331,7 +331,7 @@
                     $('#MemberCoursesInvoice').val(data);
                     //   $('#MemberCoursesInvoice').empty();
                     //     data.forEach((item)=> {
-                    //         
+                    //
                     //     $('#MemberCoursesInvoice').append(`<option value="${ item.id }">${ item.name}</option>`);
                     //   });
 
@@ -344,6 +344,6 @@
 
         });
     </script>
-    
+
     {{-- <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script> --}}
 @endsection

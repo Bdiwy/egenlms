@@ -88,7 +88,7 @@ class FamilyMemberController extends Controller
 
         DB::beginTransaction();
         $memebrs = FamilyMembers::create($inputs);
-
+        $memebrs->update(['status'=>'Active']);
         if ($request->has('hasTrial') and $request->hasTrial == 'on') {
 
             $request->validate([
