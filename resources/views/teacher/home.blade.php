@@ -65,7 +65,7 @@
                                     <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
 
 
-                                    <td><a href="{{ route('teacher.history', $item->student_id) }}" title="View Notes"
+                                    <td><a href="{{ route('teacher.history.lesson', $item->student_id) }}" title="View Notes"
                                             class="ms-2" target="_blank">View</a></td>
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
@@ -292,17 +292,17 @@
                         }
                         $('.actions'+session_class_id).html('').append(`
                         <a type='button' class='btn btn-label-info enter_class' target='_blank'
-                                                    data-session_id='{{ $item->id }}' data-check='ture'
-                                                    href='{{ meating_link($item->teacher_id) }}'><i
+                                                    data-session_id='`+session_class_id+`' data-check='ture'
+                                                    href='`+ respo.link_class +`'><i
                                                         class='bx bx-door-open me-1'></i> Enter again</a>
 
                                                 <button type="button" class="endclass btn btn-label-success" data-bs-toggle="modal"
-                                                    data-bs-target="#endclass" data-session_id='{{ $item->id }}'>
+                                                    data-bs-target="#endclass" data-session_id='`+session_class_id+`'>
                                                     <i class='bx bx-check me-1'></i> End class
                                                 </button>
                                                 <a type="button" class="btn btn-label-danger markasAbsent_teacher" data-bs-toggle="modal"
                                                     data-bs-target="#markasAbsent_teacher"
-                                                    data-class_id="{{ $item->id }}">
+                                                    data-class_id="`+session_class_id+`">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                 </a>`)
 

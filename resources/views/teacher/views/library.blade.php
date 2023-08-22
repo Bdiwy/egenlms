@@ -1,13 +1,8 @@
 @extends('teacher.layouts.app')
 
-
-
 @section('styles')
-<!-- Vendors CSS -->
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
-
-<!-- Page CSS -->
-
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/plyr/plyr.css') }}" />
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-academy.css') }}" />
 @endsection
 
@@ -28,10 +23,10 @@
                     Education, talents, and career opportunities.
                     <span class="text-primary fw-medium text-nowrap">All in one place</span>.
                 </h3>
-                <p class="mb-4">
+                {{-- <p class="mb-4">
                     Grow your skill with the most reliable online courses and certifications in marketing,
                     information technology, programming, and data science.
-                </p>
+                </p> --}}
                 <div class="d-flex align-items-center justify-content-between app-academy-md-80">
                     <input type="search" placeholder="Search" class="form-control me-2" />
                     <button type="submit" class="btn btn-primary btn-icon"><i class="bx bx-search"></i></button>
@@ -54,6 +49,7 @@
                 <select id="select2_course_select" class="select2 form-select col-md-12"
                     data-placeholder="Filter Categories">
                     <option value="">Filter Categories</option>
+
                     <option>All Categories</option>
                     <option>Quran Memorization</option>
                     <option>Arabic Language</option>
@@ -63,79 +59,32 @@
         </div>
         <div class="card-body">
             <div class="row gy-4 mb-4">
+                @foreach ($posts as  $post)
                 <div class="col-sm-6 col-lg-4">
                     <div class="card p-2 h-100 shadow-none border">
                         <div class="rounded-2 text-center mb-3">
-                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/1.jpeg') }}"
-                                    alt="quran" /></a>
+                            <a href="{{asset('storage/uploads/'.$post->file)}}" target="_blank"><img class="img-fluid" src="{{ asset('storage/uploads/'.$post->thumbnail) }}"
+                                    alt="file" /></a>
                         </div>
                         <div class="card-body p-3 pt-2">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-label-primary">Quran & Tajweed</span>
+                                <span class="badge bg-label-primary">{{category_library($post->category_id)}}</span>
                             </div>
-                            <a href="#" class="h5">Hafs from Assem</a>
+                            <a href="{{asset('storage/uploads/'.$post->file)}}" class="h5" target="_blank">{{$post->name}}</a>
                             <p class="mt-2">Introductory course for Angular and framework basics in web development.</p>
                             <div class="d-flex flex-column flex-md-row gap-2 text-nowrap pe-xl-3 pe-xxl-0">
                                 <a class="app-academy-md-50 btn btn-label-secondary me-md-2 d-flex align-items-center"
-                                    href="#">
+                                    href="{{asset('storage/uploads/'.$post->file)}}" download="">
                                     <i class="bx bx-download align-middle me-2"></i><span>Download</span>
                                 </a>
-                                <a class="app-academy-md-50 btn btn-label-primary d-flex align-items-center" href="#">
+                                <a class="app-academy-md-50 btn btn-label-primary d-flex align-items-center" href="{{asset('storage/uploads/'.$post->file)}}" target="_blank">
                                     <span class="me-2">Open</span><i class="bx bx-book-open"></i>
                                 </a>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="card p-2 h-100 shadow-none border">
-                        <div class="rounded-2 text-center mb-3">
-                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/2.jpeg') }}"
-                                    alt="quran" /></a>
-                        </div>
-                        <div class="card-body p-3 pt-2">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-label-primary">Arabic Language (Grammar & Syntax)</span>
-                            </div>
-                            <a href="#" class="h5">Dr.Fareed</a>
-                            <p class="mt-2">Arabic Language (Grammar & Syntax) #Level-1.</p>
-                            <div class="d-flex flex-column flex-md-row gap-2 text-nowrap pe-xl-3 pe-xxl-0">
-                                <a class="app-academy-md-50 btn btn-label-secondary me-md-2 d-flex align-items-center"
-                                    href="#">
-                                    <i class="bx bx-download align-middle me-2"></i><span>Download</span>
-                                </a>
-                                <a class="app-academy-md-50 btn btn-label-primary d-flex align-items-center" href="#">
-                                    <span class="me-2">Open</span><i class="bx bx-book-open"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="card p-2 h-100 shadow-none border">
-                        <div class="rounded-2 text-center mb-3">
-                            <a href="#"><img class="img-fluid" src="{{ asset('assets/images/3.jpeg') }}"
-                                    alt="quran" /></a>
-                        </div>
-                        <div class="card-body p-3 pt-2">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-label-primary">Quran & Tajweed</span>
-                            </div>
-                            <a href="#" class="h5">Hafs from Assem</a>
-                            <p class="mt-2">Introductory course for Angular and framework basics in web development.</p>
-                            <div class="d-flex flex-column flex-md-row gap-2 text-nowrap pe-xl-3 pe-xxl-0">
-                                <a class="app-academy-md-50 btn btn-label-secondary me-md-2 d-flex align-items-center"
-                                    href="#">
-                                    <i class="bx bx-download align-middle me-2"></i><span>Download</span>
-                                </a>
-                                <a class="app-academy-md-50 btn btn-label-primary d-flex align-items-center" href="#">
-                                    <span class="me-2">Open</span><i class="bx bx-book-open"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+                @endforeach
             </div>
         </div>
     </div>
@@ -145,6 +94,14 @@
 @endsection
 
 @section('scripts')
+
+<!-- Helpers -->
+<script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
+<!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+<!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
+<script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
+<!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+<script src="{{ asset('storage/assets/js/config.js') }}"></script>
 
 <!-- Vendors JS -->
 <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
