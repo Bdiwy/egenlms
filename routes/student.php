@@ -38,5 +38,6 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
     Route::get('pay-invoices/{id}', 'HomeController@pay_invoice')->name('pay_invoices');
+    Route::post('invoices/status/success', 'HomeController@success');
     
 });
