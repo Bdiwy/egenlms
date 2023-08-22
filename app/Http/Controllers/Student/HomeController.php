@@ -1,25 +1,29 @@
 <?php
 
 namespace App\Http\Controllers\Student;
+
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Libirary;
-use App\Models\MemberCourse;
+use App\Models\Transaction;
 
+use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\Cancel_request;
+use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 
 class HomeController extends Controller
 {
 
-    private $id ;
-    private $timezone ;
+    private $id;
+    private $timezone;
     public function id()
     {
         return $this->id = Auth::guard('student')->user()->id;
@@ -30,33 +34,32 @@ class HomeController extends Controller
     }
     public function home(Request $request)
     {
-        $parentid =$this->id();
+        $parentid = $this->id();
         $st_timezone = Auth::guard('student')->user()->timezone;
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
 
 
-        if (!empty($request->input('date'))) { 
+        if (!empty($request->input('date'))) {
             if (str_contains($request->input('date'), 'to')) {
-                $newDate = explode(' to ',$request->input('date'));
+                $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])
-                ->where('parent_id', $parentid)
-                ->where('student_date', '>=', $date1)
-                ->where('student_date', '<=', $date2)
-                ->get();
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])
+                    ->where('parent_id', $parentid)
+                    ->where('student_date', '>=', $date1)
+                    ->where('student_date', '<=', $date2)
+                    ->get();
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
 
                 $today = "['$date1']";
             }
             return view('student.home', compact('sname', 'today', 'today_search'));
-            
         }
-        $today = "'".Carbon::parse(now(), $st_timezone)->format('Y-m-d')."'";
-        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2', '3'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
+        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
 
         return view('student.home', compact('sname', 'today', 'today_search'));
     }
@@ -80,8 +83,8 @@ class HomeController extends Controller
                                     'Course name' => $member_course->course->name,
                                     'Student name' => student_name($member_course->family_member_id),
                                     'Teacher name' => teacher_name($member_course->teacher_id),
-                                    'Class time'=>$sched->time,
-                                    'Class duration'=>$sched->duration,
+                                    'Class time' => $sched->time,
+                                    'Class duration' => $sched->duration,
                                 );
                                 $arry[$arry_of_day][] = $new_data;
                                 // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
@@ -105,37 +108,37 @@ class HomeController extends Controller
             return $value !== null;
         });
         // return response()->json($data, 200);
-        return view('student.views.timetable',compact('data'));
+        return view('student.views.timetable', compact('data'));
     }
     public function studentslist()
     {
-        $data = FamilyMembers::where('parent_id',$this->id())->get();
+        $data = FamilyMembers::where('parent_id', $this->id())->get();
         return view('student.views.studentslist', compact('data'));
     }
     public function library()
     {
         $posts = Libirary::where('category_id', '!=', null)->paginate(100);
-        return view('student.views.library',compact('posts'));
+        return view('student.views.library', compact('posts'));
     }
     public function billing()
     {
         $parentid = Auth::guard('student')->user()->id;
 
-        $total_invoice =Invoice::where('parent_id', $parentid)->get();
+        $total_invoice = Invoice::where('parent_id', $parentid)->get();
         return view('student.views.billing', compact('total_invoice'));
     }
 
     public function history($id)
     {
         $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('student_id', $id)->orderBy('student_date','DESC')->paginate(30);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note')->where('student_id', $id)->orderBy('student_date', 'DESC')->paginate(30);
 
         return view('student.views.history', compact('data', 'sname'));
     }
     public function course_details($id)
     {
         // $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files','status')->where('member_course_id', $id)->paginate(30);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
 
         return view('student.views.history_course', compact('data'));
     }
@@ -145,8 +148,9 @@ class HomeController extends Controller
     }
 
 
-    public function Cancel_request (Request $request) {
-        
+    public function Cancel_request(Request $request)
+    {
+
         if ($request->type == '0') {
             // is reschedual
             $request->validate([
@@ -185,15 +189,12 @@ class HomeController extends Controller
                     'msg'   => "Sent request successfully",
                     'status' => 1
                 ]);
-
             } else {
                 return response()->json([
                     'msg' => "Teacher has session in this time",
                     'status' => 0
                 ], 200);
             }
-
-            
         }
 
         if ($request->type == '1') {
@@ -215,21 +216,20 @@ class HomeController extends Controller
                 'msg'   => "Sent request successfully",
                 'status' => 1
             ]);
-
         }
         return response()->json([
             'msg'   => "Bad entries",
             'status' => 0
         ]);
-        
     }
 
-    public function pay_invoice (Request $request)
+    public function pay_invoice(Request $request)
     {
-        $invoice = $request->id;
-        $data = Invoice::with('parent')->where('id', $invoice)->first();
+        
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent')->where('serial', $invoice)->first();
         $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
-        return view('student.views.payinvoice',compact('data', 'courses'));
+        return view('student.views.payinvoice', compact('data', 'courses'));
     }
 
 
@@ -238,46 +238,45 @@ class HomeController extends Controller
     public function success(Request $request)
     {
         if ($request->orderStatus == 'COMPLETED') {
-
+            $invoice = Invoice::where('serial', $request->serial)->first();
+            if (!$invoice) {
+                return response()->json([
+                    "status"    => '0',
+                    "msg"       => 'Something is wrong please refresh page and try again'
+                ]);
+            } 
             $request->validate([
                 'amount'            => ["required"],
                 'currency'          => ["required"],
                 'orderStatus'       => ["required"],
                 'payee_address'     => ["required"],
-                'payerEmail'        => ["required"],
-                'time'              => ["required"],
                 'transactionId'     => ["required"],
-                'payerName'         => ["required"],
             ]);
 
-            $startDate = Carbon::parse($request->time)->format('Y-m-d');
-
-            if ($request->item == '1') {
-                $endDate = Carbon::parse($request->time)->addDays(7)->format('Y-m-d');
-            } else if ($request->item == '2') {
-                $endDate = Carbon::parse($request->time)->addMonth()->format('Y-m-d');
-            } else if ($request->item == '3') {
-                $endDate = Carbon::parse($request->time)->addYear()->format('Y-m-d');
-            } else {
-                return response()->json([
-                    "status"    => '0',
-                    "msg"       => 'Something is wrong please refresh page and try again'
-                ]);
-            }
 
             DB::beginTransaction();
-            $depart = Subscription::create([
-                "start_date"    => $startDate,
-                "end_date"      => $endDate,
-                "user_id"       => Auth::id(),
-                "transactionId" => $request->transactionId,
-                "time"          => $request->time,
-                "payerName"     => $request->payerName,
-                "payerEmail"    => $request->payerEmail,
-                "payee_address" => $request->payee_address,
-                "orderStatus"   => $request->orderStatus,
-                "currency"      => $request->currency,
-                "amount"        => $request->amount,
+            Invoice::where('serial', $request->serial)->update([
+                'status' => '1'
+            ]);
+            MemberCourse::where('has_invoice', $invoice->id)->update([
+                'status' => '1'
+            ]);
+            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                'class_status' => '1'
+            ]);
+
+            $depart = Transaction::create([
+                "head"  => 'Invoice',
+                "description"   => "Paypal Invoice from student dashboard",
+                "basic" => $request->amount,
+                "additional"    => 0,
+                "taxes" => 0,
+                "total" => $request->amount,
+                "currancy"  => $request->currency,
+                "getway"    => 'Paypal',
+                "transaction_id"    => $request->transactionId,
+                "type"  => '1',
+                "invoice_id" => $invoice->id
             ]);
 
             if ($depart) {
@@ -285,7 +284,7 @@ class HomeController extends Controller
                 DB::commit();
                 return response()->json([
                     "status"    => '1',
-                    "msg"       => 'Payment and Subscription Successfully',
+                    "msg"       => 'Payment Successfully',
                 ]);
             } else {
                 DB::rollBack();
@@ -307,64 +306,6 @@ class HomeController extends Controller
         return 'User declined the payment!';
     }
 
-    public function payment($id)
-    {
-        $data = [];
-
-        if ($id == '1') {
-            $tax = 10.6 * (4.5 / 100);
-            $number = 10.6 + $tax;
-            $data = [
-                'item'  => '1',
-                'price' => '10.6',
-                'type'  => 'weekly',
-                'name'  => 'Basic Plan',
-                'tax'   => number_format((float)$tax, 2, '.', ''),
-                'total' => number_format((float)$number, 2, '.', '')
-
-            ];
-        } else if ($id == '2') {
-            $tax = 31.9 * (4.5 / 100);
-            $number = 31.9 + $tax;
-            $data = [
-                'item'  => '2',
-                'price' => '31.9',
-                'type'  => 'weekly',
-                'name'  => 'Basic Plan',
-                'tax'   => number_format((float)$tax, 2, '.', ''),
-                'total' => number_format((float)$number, 2, '.', '')
-            ];
-        } else if ($id == '3') {
-            $tax = 186.1 * (4.5 / 100);
-            $number = 186.1 + $tax;
-            $data = [
-                'item'  => '3',
-                'price' => '186.1',
-                'type'  => 'weekly',
-                'name'  => 'Basic Plan',
-                'tax'   => number_format((float)$tax, 2, '.', ''),
-                'total' => number_format((float)$number, 2, '.', '')
-
-            ];
-        } else {
-            return "Something is wrong, Please try again later";
-        }
-        return view('system.clients.payment', ['data' => $data]);
-    }
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -379,5 +320,5 @@ class HomeController extends Controller
     public function logout()
     {
         return view('student.views.logout');
-    }   
+    }
 }
