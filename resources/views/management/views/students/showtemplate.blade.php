@@ -237,16 +237,60 @@
                         <a href="{{ route($resource['route'].'.edit',$data->id) }}"
                             class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i> Edit profile</a>
                     </li>
+
+
+                    @if($data->status == 'Active')
+                        <li>
+                            <form action="{{route('management.members.deactivate',$data->id) }}"
+                                style="" class="" method="GET">
+                                @csrf
+                                @method('GET')
+                                <a href="javascript:;" class="dropdown-item deactivateStud">
+                                   <i class="fa-regular fa-trash-can"></i> Deactivate
+                                </a>
+                            </form>
+                            {{-- <a href="{{ route('management.members.deactivate',$data->id) }}"
+                                class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a> --}}
+                        </li>
+                    @elseif($data->status == 'Deactive')
+                        <li>
+                            <form action="{{route('management.members.activate',$data->id) }}"
+                                style="" class="" method="GET">
+                                @csrf
+                                @method('GET')
+                                <a href="javascript:;" class="dropdown-item activateStud">
+                                   <i class="fa-regular fa-trash-can"></i> Activate
+                                </a>
+                            </form>
+                            {{-- <a href="{{ route('management.members.activate',$data->id) }}"
+                                class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
+                        </li>
+                    @elseif($data->status == null)
+                        <li>
+                            <form action="{{route('management.members.activate',$data->id) }}"
+                                style="" class="" method="GET">
+                                @csrf
+                                @method('GET')
+                                <a href="javascript:;" class="dropdown-item activateStud">
+                                   <i class="fa-regular fa-trash-can"></i> Activate
+                                </a>
+                            </form>
+                            {{-- <a href="{{ route('management.members.activate',$data->id) }}"
+                                class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
+                        </li>
+                    @endif
+
+
                     <li>
                         <a class="dropdown-item"
                             href="{{ route('management.invoices.createParentInvoice',$data->id ) }}">
                             <i class="fa-solid fa-dollar-sign "></i> Create Invoice</a>
                     </li>
-                    <li>
+                    {{-- <li>
                         <a class="dropdown-item"
                             href="{{ route('management.families.invoice.combiend',$data->id) }}">
                             <i class="fa-solid fa-dollar-sign "></i> Combined Invoice</a>
-                    </li>
+                    </li> --}}
                 </ul>
             </div>
         </li>
@@ -399,6 +443,54 @@ $(function(){
                 buttonsStyling: false,
                 showCancelButton: true,
                 confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
+        });
+
+
+
+        $('.deactivateStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Deactivate</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Deactivate!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
+        });
+
+
+
+        $('.activateStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Activate</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Activate!",
                 cancelButtonText: 'Nope, cancel it',
                 customClass: {
                     confirmButton: "btn btn-primary mr-2",

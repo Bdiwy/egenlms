@@ -59,7 +59,8 @@ $counter =1;
                         </td>
                         <td>
                             @if ($item->status != '1')
-                            <a href="{{route('student.pay_invoices',$item->id)}}" target="_blank" type="button" class="btn rounded-pill btn-label-primary">Pay Now</a>
+                            
+                            <a href="{{route('student.pay_invoices',base64_encode($item->serial))}}" target="_blank" type="button" class="btn rounded-pill btn-label-primary">Pay Now</a>
                             @endif
                                 
                         </td>
