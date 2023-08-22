@@ -71,8 +71,8 @@
                     </a>
                 </li>
 
-                <li class="menu-item {{active_route('students_category')}}">
-                    <a class="menu-link" href="{{route('management.students_category')}}">
+                <li class="menu-item {{active_route('student-categories')}}">
+                    <a class="menu-link" href="{{route('management.student-categories.index')}}">
                         <div>Families Category</div>
                     </a>
                 </li>
@@ -96,8 +96,8 @@
                         <div> Add new teacher </div>
                     </a>
                 </li>
-                <li class="menu-item {{active_route('teacher-category')}}">
-                    <a class="menu-link" href="{{route('management.teachers.category')}}">
+                <li class="menu-item {{active_route('teacher-categories')}}">
+                    <a class="menu-link" href="{{route('management.teacher-categories.index')}}">
                         <div> Teachers Category </div>
                     </a>
                 </li>

@@ -22,11 +22,11 @@ use App\Models\Country;
         <div class="card-body">
             <div class="mb-3" id="toastTypeGroup">
                 <div class="form-check">
-                    <input type="radio" id="1" name="toastsRadio" class="form-check-input" checked value="success">
+                    <input type="radio" id="1" name="class_type" class="form-check-input" checked value="1">
                     <label class="form-check-label" for="1">Requset For Trial Class</label>
                 </div>
                 <div class="form-check">
-                    <input type="radio" id="2" name="toastsRadio" class="form-check-input" value="success">
+                    <input type="radio" id="2" name="class_type" class="form-check-input" value="2">
                     <label class="form-check-label" for="2">Requset For Regular Class</label>
                 </div>
                 {{-- Search for Trial  --}}
@@ -340,7 +340,7 @@ use App\Models\Country;
 <div class="col-12 mb-4">
     <div class="card">
         <div class="card-header">
-            <h5>Request Schedule 
+            <h5>Request Schedule
                 <p class="text-muted">
                     <small>Send a request for a group of teachers based on a specific time on their timetable
                     </small>
@@ -348,11 +348,11 @@ use App\Models\Country;
             </h5>
 
             <div class="form-check">
-                <input type="radio" id="1" name="toastsRadio" class="form-check-input" checked value="success">
+                <input type="radio" id="1" name="class_type" class="form-check-input" checked value="1">
                 <label class="form-check-label" for="1">Requset For Trial Class</label>
             </div>
             <div class="form-check">
-                <input type="radio" id="2" name="toastsRadio" class="form-check-input" value="success">
+                <input type="radio" id="2" name="class_type" class="form-check-input" value="2">
                 <label class="form-check-label" for="2">Requset For Regular Class/Course</label>
             </div>
         </div>
@@ -370,7 +370,7 @@ use App\Models\Country;
                     <select  class="form-select">
                         <option selected disabled>Course Name</option>
                     </select>
-                </div>                
+                </div>
                 <div class="col-md-6">
                     <label class="fw-bolder mt-3">Duration (Min)</label>
                     <select name="duration" class="form-select">
@@ -379,7 +379,7 @@ use App\Models\Country;
                         <option value="45">45</option>
                         <option value="60">60</option>
                     </select>
-                </div>                
+                </div>
                 <div class="col-md-6">
                     <label class="fw-bolder mt-3">Trial Statement  <small> <span class="badge bg-primary mb-1">(According to the teacher)</span></small> </label>
                     <select name="accounting_statement" class="form-select">
@@ -387,18 +387,18 @@ use App\Models\Country;
                         <option value="2" selected>Paid if continue</option>
                         <option value="3">Free</option>
                     </select>
-                </div>                
+                </div>
                 <div class="col-md-6">
                     <label class="fw-bolder mt-3">Date <small><span class="badge bg-primary mb-1">(Student)</span></small></label>
-                    <input type="date" id="basicFlatpickr" placeholder="MM/DD/YYYY" class="form-control basicFlatpickr">                
-                </div>                  
+                    <input type="date" id="basicFlatpickr" placeholder="MM/DD/YYYY" class="form-control basicFlatpickr">
+                </div>
                 <div class="col-md-6">
                     <label class="fw-bolder mt-3">Time <small><span class="badge bg-primary mb-1">(Student)</span></small></label>
                     <input type="time" class="form-control time-picker" placeholder="HH:MM">
                 </div>
                 <div class="mt-3 d-flex justify-content-end">
                     <button type="submit"  class="ms-2 btn btn-primary">Submit</button>
-                </div>                
+                </div>
             </div>
 
 {{------------------------------------------------}}
@@ -424,11 +424,11 @@ use App\Models\Country;
 
                     <div class="col-md-12 mb-4">
                         <label class="fw-bolder mt-3">Date <small><span class="badge bg-primary mb-1">(Student)</span></small></label>
-                        <input type="date" id="basicFlatpickr" placeholder="MM/DD/YYYY" class="form-control basicFlatpickr">                
+                        <input type="date" id="basicFlatpickr" placeholder="MM/DD/YYYY" class="form-control basicFlatpickr">
                     </div>
                     <div class="justify-content-start">
                         <button type="submit"  class="ms-2 btn btn-primary">Submit</button>
-                    </div>                
+                    </div>
                 </div>
 
                 <div class="row col-md-6">
@@ -440,7 +440,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> SAT </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
@@ -456,7 +456,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> SUN </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
@@ -472,7 +472,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> MON </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
@@ -488,7 +488,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> TUE </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
@@ -504,7 +504,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> WED </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
@@ -520,7 +520,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> THU </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
@@ -536,7 +536,7 @@ use App\Models\Country;
                                 <label for="flexCheckDefault0" class="mt-1 ms-2"> FRI </label>
                             </div>
                             <input type="time" class="form-control time-picker" placeholder="HH:MM">
-            
+
                             <select required="" class="form-control">
                                 <option value="15"> 15 </option>
                                 <option value="30"> 30 </option>
