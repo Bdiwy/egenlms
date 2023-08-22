@@ -134,26 +134,71 @@ class InvoiceController extends Controller
         $resource['action'] = 'Edit payment';
         $item = Invoice::findOrFail($id);
         $students = Student::where('status','Active')->get();
-        // $member_courses = MemberCourse::where([['parent_id',$student_id],['has_invoice','0']])->get();
+        $member_courses = MemberCourse::whereIn('id',$item->member_course_id)->get();
         $todayDate = Carbon::now()->format('Y-m-d');
         $currency = null;
         return view('management.views.'.$this->resource['view'].'.edit',compact('resource','item',
-        'students','todayDate','currency'));
+        'students','todayDate','currency','member_courses'));
     }
 
 
     public function update(Request $request,$id)
     {
+
+
+
         $request->validate([
-            'code' => 'required|numeric|min:100|unique:payment_modes,code,'.$id,
-            'name' => 'required',
+            // 'serial' => 'required',
+            // 'due_date' => 'required',
+            // 'parent_id' => 'required|numeric',
+            'member_course_id' => 'required',
+            'price' => 'required',
+            'note' => 'nullable|string',
+
         ]);
 
-        $payment = Invoice::find($id);
-        $payment->update($request->all());
+
+        $parent = Student::find($request->parent_id);
+        $currency= $parent->currency;
+        $getway= $parent->payment_method;
+        DB::beginTransaction();
+
+        $invoice = new Invoice();
+        // $invoice->serial = $request->serial;
+        $invoice->price = $request->price;
+        // $invoice->currency = $currency ;
+        // $invoice->status = 0;
+        // $invoice->due_date = $request->due_date ;
+        // $invoice->getway = $getway ;
+        // $invoice->parent_id = $request->parent_id ;
+        $invoice->note = $request->note ;
+        $invoice->member_course_id = $request->member_course_id ;
+        $invoice->save();
+
+        foreach ($request->member_course_id as $courr){
+            MemberCourse::where('id', '=',"$courr")->update(['has_invoice'=>$invoice->id]);
+        }
+        DB::commit();
 
         session()->flash('success','Update Payment Successfully');
         return redirect()->route($this->resource['route'].'.index');
+
+        DB::rollBack();
+        session()->flash('danger','Something is wrong try again');
+        return redirect()->back();
+
+
+
+        // $request->validate([
+        //     'code' => 'required|numeric|min:100|unique:payment_modes,code,'.$id,
+        //     'name' => 'required',
+        // ]);
+
+        // $payment = Invoice::find($id);
+        // $payment->update($request->all());
+
+        // session()->flash('success','Update Payment Successfully');
+        // return redirect()->route($this->resource['route'].'.index');
 
     }
 

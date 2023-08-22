@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     <style>
         td {
-            vertical-align: middle; /* You can change this value to 'top', 'bottom', 'middle', etc. */
+            vertical-align: middle;
+            /* You can change this value to 'top', 'bottom', 'middle', etc. */
         }
     </style>
 @endsection
@@ -38,7 +39,7 @@
                                 <th>Class Date</th>
                                 <th>Class Time</th>
                                 <th>Student Name</th>
-                                
+
                                 <th>Course Name</th>
                                 <th>Subscription</th>
                                 <th>Class Status</th>
@@ -52,32 +53,38 @@
                                     <td>{{ date('Y-m-d', strtotime($item->teacher_date)) }}</td>
                                     <td>{{ date('g:i A', strtotime($item->teacher_time)) }}</td>
                                     <td>{{ student_name($item->student_id) }}</td>
-                                    
+
                                     <td>
                                         {{ course_name($item->active_course_id) }}
                                         <div>
-                                            <small>Duration <span class="badge bg-primary">({{ $item->duration }}) m</span></small>
+                                            <small>Duration <span class="badge bg-primary">({{ $item->duration }})
+                                                    m</span></small>
                                         </div>
                                     </td>
 
-                                    <td>{!! hours_left($item->member_course_id, $item->type)!!}</td>
+                                    <td>{!! hours_left($item->member_course_id, $item->type) !!}</td>
 
                                     <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
 
 
                                     <td><a href="{{ route('teacher.history', $item->student_id) }}" title="View Notes"
                                             class="ms-2" target="_blank">View</a></td>
-                                    <td>
+                                    <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
-                                            <a type="button" class="btn btn-label-success" target="_blank"
-                                                data-session_id="{{ $item->id }}"
-                                                href="{{ meating_link($item->teacher_id) }}">Enter</a>
+                                            {{-- @if ($item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i')) --}}
+                                                <a type='button' class='btn btn-label-success enter_class' target='_blank'
+                                                    data-session_id='{{ $item->id }}'
+                                                    href='{{ meating_link($item->teacher_id) }}'><i
+                                                        class='bx bx-door-open me-1'></i> Enter</a>
+                                                {{-- @endif --}}
+
                                             <a type="button" class="btn btn-label-secondary cancel__btn"
                                                 data-bs-toggle="modal" data-bs-target="#modalTop"
                                                 data-class_date="{{ $item->teacher_date }}"
                                                 data-class_time="{{ $item->teacher_time }}"
                                                 data-parent_id="{{ $item->parent_id }}"
-                                                data-class_id="{{ $item->id }}">Cancel</a>
+                                                data-class_id="{{ $item->id }}"><i class='bx bxs-user-x me-1'></i>
+                                                Cancel</a>
                                         @endif
                                     </td>
                                 </tr>
@@ -172,6 +179,51 @@
                 noCalendar: true,
             })
 
+            // Enter class
+            $('.enter_class').on('click', function(e) {
+                var session_class_id = $(this).data('session_id');
+                alert(session_class_id)
+                $.ajax({
+                    url: link + '/teacher/enter-class',
+                    method: 'post',
+                    data: {
+                        "class_id": session_class_id,
+                        "_token": "{{ csrf_token() }}",
+                    },
+                    success: function(respo) {
+                        console.log(respo)
+                        if (respo.status == "2") {
+                            // is wating
+                            var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
+                        elementsWithStatus1.find('span:first').remove();
+                        elementsWithStatus1.prepend('<span class="badge bg-info">Wating</span>')
+
+                        }
+
+                        if (respo.status == "10") {
+                            // is running
+                            var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
+                        elementsWithStatus1.find('span:first').remove();
+                        elementsWithStatus1.prepend('<span class="badge bg-info">Running</span>')
+
+                        }
+
+                    },
+
+
+                })
+            })
+
+
+
+
+
+
+
+
+
+
+            // Request Cancel
             $('.cancel__btn').on('click', function(e) {
                 var session_class_id = $(this).data('class_id');
                 var session_teacher_id = $(this).data('parent_id');
@@ -267,11 +319,7 @@
                 $('.markClassClass__parent').toggle();
             });
 
-
-
-
-
-
         })
     </script>
+    {!! $de !!}
 @endsection

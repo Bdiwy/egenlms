@@ -20,7 +20,8 @@
         var link = "{{ url('/') }}";
     </script>
     @yield('styles')
-
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    
 </head>
 
 <body>
@@ -258,20 +259,27 @@
                                                     </div>
 
                                                 </div>
+                                                @if ($data->status == '0')
+                                                    
                                                 <div class="card">
                                                     <div class="card-header">
                                                         <h5 class="card-title">Payment method</h5>
                                                     </div>
+                                                    
                                                     <div class="card-body mx-auto" style="width:100%">
                                                         <div id="paypal-button-container"></div>
                                                     </div>
                                                 </div>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </section>
+                            <form id="form_to__payment" action="" method="POST">
+                                @csrf
 
+                            </form>
 
 
                         </div>
@@ -299,13 +307,27 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     @include('student.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
     <script src="{{ asset('storage/assets/js/front-main.js') }}"></script>
     <script src="{{ asset('storage/assets/js/front-page-payment.js') }}"></script>
-
+    @if ($data->status == '0')
     @include('student.components.payment_files')
+    <script>
+        $('.template-customizer-core-css').each(function() {
+            var searchTerm = $(this).attr('href');
+            if (searchTerm.indexOf("dark") !== -1) {
+                $('.paypal-button-container.paypal-button-layout-vertical').css({
+                    backgroundColor: '#2b2c40!important'
+                });
+            }
+        })
+    </script>
+    @endif
 
 </body>
 
