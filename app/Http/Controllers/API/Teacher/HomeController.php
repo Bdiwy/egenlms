@@ -61,16 +61,16 @@ class HomeController extends ApiBaseController
                         foreach($arry_of_days->keys() as $index=>$arry_of_day){
                             // return $arry_of_day;
                             if($sched->value == $arry_of_day){
+                                $timeParts = explode(':', $sched->time);
+                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                $formattedTime = $convertedTime->format('h:i A');
                                 $new_data = array(
-                                    'course_id'=>$member_course->course_id,
                                     'course_name'=>$member_course->course->name,
-                                    'student_id'=>$member_course->family_member_id,
                                     'student_name'=>student_name($member_course->family_member_id),
-                                    'teacher_id'=>$member_course->teacher_id,
-                                    'teacher_name'=>teacher_name($member_course->teacher_id),
-                                    'class_date'=>$member_course->class_date,
-                                    'class_time'=>$member_course->class_time,
-                                    'class_duration'=>$member_course->duration,
+                                    'class_time' => $formattedTime,
+                                    'class_duration' => $sched->duration,
                                 );
                                 $arry[$arry_of_day][] = $new_data;
                                 // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
@@ -92,6 +92,9 @@ class HomeController extends ApiBaseController
 
         }
         // return $arry;
+        $member_courses = array_filter($member_courses, function ($value) {
+            return $value !== null;
+        });
 
         $data = array('courses'=>$member_courses);
         return $this->sendResponse($data , 200);
