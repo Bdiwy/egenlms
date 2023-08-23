@@ -9,6 +9,7 @@ use App\Models\Libirary;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\TeacherSalary;
 use App\Models\Cancel_request;
 use App\Models\Whatsapp_sender;
 use Illuminate\Support\Facades\DB;
@@ -221,7 +222,11 @@ class HomeController extends Controller
     }
     public function salary()
     {
-        return view('teacher.views.salary');
+        $teacher_salaries = TeacherSalary::where('teacher_id',$this->id())->orderBy('id', 'DESC')->get();
+        $data = $teacher_salaries;
+        $counter=1;
+        return view('teacher.views.salary', compact('data', 'counter'));
+
     }
     public function library()
     {

@@ -96,7 +96,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_id','first_name','last_name','user_name','email','timezone','password','phone','status','country','city','currency','hour_rate','zoom_email','zoom_password','zoom_meeting_link']);
+        $inputs = $request->only(['group_id','first_name','last_name','user_name','email','timezone','password','phone','status','country','city','currency','hour_rate','zoom_email','zoom_password','zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=".$request->first_name."+".$request->last_name."&background=random&rounded=true&bold=true&uppercase=true";
 
