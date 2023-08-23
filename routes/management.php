@@ -113,6 +113,14 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::resource('student-categories', StudentCategoriesController::class);
 
+    Route::prefix('student-categories')->group(function () {
+        Route::get('{category_id}/create-members', 'StudentCategoriesController@createMember')->name('student-categories.createMember');
+        Route::post('{category_id}/store-members', 'StudentCategoriesController@storeMember')->name('student-categories.storeMember');
+        // Route::get('{category_id}/edit-members/{id}', 'StudentCategoriesController@editMember')->name('student-categories.editMember');
+        // Route::put('{category_id}/update-members/{id}', 'StudentCategoriesController@updateMember')->name('student-categories.updateMember');
+    });
+
+
     // Route::post('create', 'CategoryController@destroy')->name('category.create');
     // Route::post('category/delete{id}', 'CategoryController@destroy')->name('category.delete');
     // Route::get('family-category','CategoryController@create')->name('families_category');
@@ -310,6 +318,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
+
+    Route::prefix('teacher-categories')->group(function () {
+        Route::get('{category_id}/create-members', 'TeacherCategoriesController@createMember')->name('teacher-categories.createMember');
+        Route::post('{category_id}/store-members', 'TeacherCategoriesController@storeMember')->name('teacher-categories.storeMember');
+        // Route::get('{category_id}/edit-members/{id}', 'TeacherCategoriesController@editMember')->name('teacher-categories.editMember');
+        // Route::put('{category_id}/update-members/{id}', 'TeacherCategoriesController@updateMember')->name('teacher-categories.updateMember');
+    });
 
 
     # Settings
