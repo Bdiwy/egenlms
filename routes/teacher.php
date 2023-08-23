@@ -31,9 +31,15 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::get('salary', 'HomeController@salary')->name('salary');
     Route::get('library', 'HomeController@library')->name('library');
     Route::get('class-report', 'HomeController@report')->name('report');
-    Route::get('student-history/{id}', 'HomeController@history')->name('history');
+    Route::get('teacher-history/{id}', 'HomeController@history')->name('history');
+    Route::get('course-history/{id}', 'HomeController@history_lesson')->name('history.lesson');
     Route::post('cancel-request-form', 'HomeController@Cancel_request');
     Route::post('enter-class', 'HomeController@change_class_status');
+    Route::post('classes-end', 'HomeController@classes_end')->name('classes.end');
+    Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
+    Route::post('get-schedual', 'HomeController@get_schedual');
+    Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+
     Route::get('logout', 'LoginController@logout')->name('logout');
 
 

@@ -76,6 +76,14 @@
                                         Edit your privacy
                                     </button>
                                 </div>
+                                <div>
+                                    <label for="defaultFormControlInput" class="fw-bolder mt-3 form-label ">Privacy and
+                                        polices for teacher</label>
+                                    <button type="button" class="d-block btn btn-primary" data-bs-toggle="modal"
+                                        data-bs-target="#teacherModal">
+                                        Edit your privacy
+                                    </button>
+                                </div>
 
                             </div>
                         </div>
@@ -110,6 +118,27 @@
             </form>
         </div>
     </div>
+    <!-- Modal -->
+    <div class="modal fade" id="teacherModal" tabindex="-1" aria-labelledby="teacherModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <form action="{{route('management.privacy.formteacher',$item->id)}}" method="POST">
+                @csrf
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="teacherModalLabel">Write privacy for teachers</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <textarea name="teacherprivacy" id="teacherprivacy" cols="30" rows="10">{{$item->teacherprivacy}}</textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @section('scripts')
@@ -117,6 +146,7 @@
 <script src="{{asset('assets/ckeditor/ckeditor.js')}}"></script>
 <script>
      CKEDITOR.replace( 'privacy' );
+     CKEDITOR.replace( 'teacherprivacy' );
 </script>
 
 @endsection
