@@ -80,9 +80,9 @@ use App\Models\Country;
 
                             <td>
                                 @if($teacher_salary->status==0)
-                                    <span class="badge bg-info">Pendding</span>
+                                    <span class="badge bg-label-info">Pendding</span>
                                 @elseif($teacher_salary->status==1)
-                                    <span class="badge bg-success">Paid</span>
+                                    <span class="badge bg-label-success">Paid</span>
 
                                 @endif
                                 {{-- <span class="badge bg-success">Sent</span> --}}
