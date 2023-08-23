@@ -70,9 +70,9 @@ use App\Models\Country;
                             <td>{{ $teacher_salary->classes_number }}</td>
                             <td>{{ $teacher_salary->fine }}</td>
                             <td>{{ $teacher_salary->gift }}</td>
-                            <td>{{ $teacher_salary->total_amount -( $teacher_salary->fine )
-                                ( $teacher_salary->gift  + $teacher_salary->fixed )
-                            }} {{ $teacher_salary->teacher->currency }} </td>
+                            <td>
+                                {{ $teacher_salary->total_salary_amount }}
+                                {{ $teacher_salary->teacher->currency }} </td>
                             <td>
                                 @if($teacher_salary->status==0)
                                     <span class="badge bg-info">Pendding</span>

@@ -81,6 +81,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Families
     Route::resource('families', 'StudentController');
+    Route::get('families/create-student-from-request/{request_id}', 'StudentController@createStudentFromRequest')->name('families.create_student_from_request');
     Route::get('families/basic-information/{id}', 'StudentController@show')->name('families.show');
     Route::get('families/show-billing/{id}', 'StudentController@show_billing')->name('families.show_billing');
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
