@@ -31,7 +31,9 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
+                            <th>#</th>
                             <th>Month-Year</th>
+                            <th>Cash number</th>
                             <th>Fixed</th>
                             <th>Class</th>
                             <th>Hours</th>
@@ -52,16 +54,31 @@
                             <td>2100</td>
                             <td><span class="badge bg-label-success">Paid</span></td>
                         </tr>
+                        @foreach ($data as $teacher_salary)
                         <tr>
-                            <td>July-2023</td>
-                            <td>1500</td>
-                            <td>50</td>
-                            <td>60</td>
-                            <td>0</td>
-                            <td>0</td>
-                            <td>2100</td>
-                            <td><span class="badge bg-label-danger">Unpaid</span></td>
+                            <td>{{ $counter++ }}</td>
+                            <td>{{ $teacher_salary->cash_number??'--' }}</td>
+                            <td>{{ $teacher_salary->fixed }}</td>
+                            <td>{{ $teacher_salary->total_hours }}</td>
+                            <td>{{ $teacher_salary->classes_number }}</td>
+                            <td>{{ $teacher_salary->fine }}</td>
+                            <td>{{ $teacher_salary->gift }}</td>
+
+                            <td>
+                                {{ $teacher_salary->total_salary_amount }}
+                                {{ $teacher_salary->teacher->currency }} </td>
+
+                            <td>
+                                @if($teacher_salary->status==0)
+                                    <span class="badge bg-label-info">Pendding</span>
+                                @elseif($teacher_salary->status==1)
+                                    <span class="badge bg-label-success">Paid</span>
+
+                                @endif
+                                {{-- <span class="badge bg-success">Sent</span> --}}
+                            </td>
                         </tr>
+                    @endforeach
                     </tbody>
                 </table>
             </div>
