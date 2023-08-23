@@ -1,4 +1,5 @@
 @section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @extends('management.layouts.app')
 
@@ -14,21 +15,32 @@
                 <i class="bx bx-dots-vertical-rounded"></i>
             </button>
             <div class="dropdown-menu">
-                <a class="dropdown-item" href="#">
+                <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}" data-session_id="{{$data->id}}" href="#">
                     <i class='bx bx-revision'></i>
                     Reverse Action
                 </a>
-                <a class="dropdown-item" href="javascript:void(0);">
+                <a class="dropdown-item add-queue" data-bs-toggle="modal" data-bs-target="#addQueueAction" data-session_id="{{$data->id}}" href="javascript:void(0);">
                     <i class='bx bx-plus'></i>
                     Add Queue
                 </a>
-                <a class="dropdown-item" href="javascript:void(0);">
-                    <i class='bx bx-check'></i>
+                <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
                     Attend Class</a>
-                <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
+                <a class="dropdown-item cancelMarkClass" data-class_date="{{$data->student_date}}" data-class_time="{{$data->student_time}}" data-bs-toggle="modal" data-bs-target="#cancelClass" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                     Cancel Class</a>
-                <a class="dropdown-item" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                     Absent Class</a>
+                    {{--
+                        make it in future as feature
+                        <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i
+                            class="bx bx-edit-alt me-1"></i>
+                            Edit Class</a>
+                    --}}
+                <a class="dropdown-item" target="_blank" data-session_id="{{$data->id}}" href="{{meating_link($data->teacher_id)}}"><i class='bx bx-door-open'></i>
+                    Enter Class</a>
+                <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$data->teacher_id}}" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                    Send Teacher Login</a>
+                <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$data->parent_id}}" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
+                    Send Student Login</a>
             </div>
         </div>
 
@@ -102,9 +114,69 @@
         </ul>
     </div>
 </div>
-
+@include('management.components.model_homepage__btn_Actions')
 @endsection
 
 
-@section('script')
+
+@section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js')}}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script src="{{ asset('assets/js/moment.js') }}"></script>
+<script src="{{ asset('assets/js/homepage.js') }}"></script>
+{{-- <script src="{{ asset('storage/assets/js/forms-pickers.js') }}"></script> --}}
+
+
+{{-- <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js') }}"></script> --}}
+
+
+<script>
+$(function() {
+
+    $('.basicFlatpickr').flatpickr({
+        mode: 'range',
+    })
+    $('.time-picker').flatpickr({
+        enableTime: true,
+        noCalendar: true,
+    })
+})
+</script>
+@endsection
+
+
+@section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+
+<script>
+    $('.changeStauts').on('click', function(e) {
+        e.preventDefault();
+        var form = $(this).parents('form');
+        Swal.fire({
+            html: `Are you sure you want to <strong>Change Stauts</strong> ?`,
+            icon: "question",
+            buttonsStyling: false,
+            showCancelButton: true,
+            confirmButtonText: "Yes, Change Stauts!",
+            cancelButtonText: 'Nope, cancel it',
+            customClass: {
+                confirmButton: "btn btn-primary mr-2",
+                cancelButton: "btn btn-danger ml-3"
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+
+    });
+</script>
+
+
 @endsection
