@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
-use App\Models\Country;
 use App\Models\Course;
+use App\Models\Country;
+use App\Models\Student;
 use App\Models\UserCategory;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 
 class StudentCategoriesController extends Controller
@@ -39,6 +40,16 @@ class StudentCategoriesController extends Controller
         return view('management.views.'.$this->resource['view'].'.create',compact('resource'));
     }
 
+    // Member
+    public function createMember($category_id)
+    {
+        $category = UserCategory::findOrFail($category_id);
+        // return  gettype(json_decode($category->members));
+        $members = Student::where('status','Active')->get();
+        $resource = $this->resource;
+        $resource['action'] = 'Add Student Category Members';
+        return view('management.views.'.$this->resource['view'].'.createMember',compact('members','resource','category'));
+    }
 
     public function store(Request $request)
     {
@@ -57,16 +68,57 @@ class StudentCategoriesController extends Controller
     }
 
 
+    public function storeMember(Request $request,$category_id)
+    {
+        $request->validate([
+            'member_id' => 'required',
+        ]);
+        // return $request->all();
+        $category = UserCategory::findOrFail($category_id);
+        $category->update(['members'=>$request->member_id]);
+        session()->flash('success','Update Members for Student Categories Successfully');
+        return redirect()->route($this->resource['route'].'.index');
+    }
+
+
     public function edit($id)
     {
+
         $resource = $this->resource;
         $resource['action'] = 'Edit Student Categories';
         $item = UserCategory::findOrFail($id);
         return view('management.views.'.$this->resource['view'].'.edit',compact('resource','item'));
     }
 
+    public function editMember($category_id,$id)
+    {
+        $category = UserCategory::findOrFail($category_id);
+        $members = Student::where('status','Active')->get();
+        $resource = $this->resource;
+        $resource['action'] = 'Edit Student Categories';
+        $item = UserCategory::findOrFail($id);
+        return view('management.views.'.$this->resource['view'].'.editMember',compact('members','category','resource','item'));
+    }
 
-    public function update(Request $request, $id)
+
+    public function update(Request $request, $category_id)
+    {
+        $request->validate([
+            // 'name' => 'required|string',
+            // 'description' => 'string',
+            'member_id' => 'required',
+
+        ]);
+        // return $request->all();
+        $category = UserCategory::findOrFail($category_id);
+        $category->update(['members'=>$request->member_id]);
+        session()->flash('success','Store Student Categories Successfully');
+        return redirect()->route($this->resource['route'].'.index');
+
+    }
+
+
+    public function updateMember(Request $request, $id)
     {
         $request->validate([
             'name' => 'required|string',

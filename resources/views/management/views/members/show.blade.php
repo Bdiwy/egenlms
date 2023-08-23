@@ -136,7 +136,7 @@ $resource['action'] => '#',
                             <td>{{student_name($item->student_id)}}</td>
                             <td>{{teacher_name($item->teacher_id)}}</td>
                             <td>{{course_name($item->active_course_id)}} ({{$item->duration}})</td>
-                            <td> <a href="">View</a> </td>
+                            <td> <a href="{{ route('management.ClassHistory',$item->id) }}">View</a> </td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -196,7 +196,7 @@ $resource['action'] => '#',
                                 <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
                                 <a href="#" type="button" class="ms-4 badge bg-label-primary"><i class="fa-solid fa-plus fa-xl"></i></a></td>
 
-                                <td><a href="{{route('management.CourseHistory',$data->id)}}" target="_blank">View</a></td>
+                                <td><a href="{{route('management.CourseHistory',$item->id)}}" target="_blank">View</a></td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button"
