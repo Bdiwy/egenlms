@@ -66,6 +66,13 @@ class SettingsController extends Controller
         session()->flash('success', 'Update Successfully');
         return redirect()->route($this->resource['route'] . '.edit', $id);
     }
+    public function save_privacy_teacher(Request $request,$id)
+    {
+        $bank = Setting::findOrfail($id);
+        $bank->update($request->all());
+        session()->flash('success', 'Update Successfully');
+        return redirect()->route($this->resource['route'] . '.edit', $id);
+    }
 
     public function destroy($id)
     {

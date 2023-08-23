@@ -11,7 +11,6 @@
 
 @section('content')
 
-
 <div class="col-12">
     <div class="card">
         <h5 class="card-header">Time table</h5>

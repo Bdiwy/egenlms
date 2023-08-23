@@ -315,6 +315,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Settings
     Route::resource('system-information', SettingsController::class);
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
+    Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');

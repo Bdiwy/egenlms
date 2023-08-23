@@ -26,7 +26,7 @@
                             <input type="date" name="date" value="{{ $today }}" placeholder="MM/DD/YYYY"
                                 class="basicFlatpickr form-control">
                         </div>
-                        <button type="submit" class="btn btn-label-primary ms-2">Search</button>
+                        <button type="submit" class=" btn btn-label-primary ms-2">Search</button>
                     </div>
                 </form>
 
@@ -41,7 +41,6 @@
                                 <th>Student Name</th>
 
                                 <th>Course Name</th>
-                                <th>Subscription</th>
                                 <th>Class Status</th>
                                 <th>History</th>
                                 <th></th>
@@ -62,29 +61,49 @@
                                         </div>
                                     </td>
 
-                                    <td>{!! hours_left($item->member_course_id, $item->type) !!}</td>
 
                                     <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
 
 
-                                    <td><a href="{{ route('teacher.history', $item->student_id) }}" title="View Notes"
+                                    <td><a href="{{ route('teacher.history.lesson', $item->student_id) }}" title="View Notes"
                                             class="ms-2" target="_blank">View</a></td>
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
-                                            {{-- @if ($item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i')) --}}
-                                                <a type='button' class='btn btn-label-success enter_class' target='_blank'
-                                                    data-session_id='{{ $item->id }}'
+                                            @if (($item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i')) and $item->status == '1')
+                                                <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                    data-session_id='{{ $item->id }}' data-check='ture'
                                                     href='{{ meating_link($item->teacher_id) }}'><i
                                                         class='bx bx-door-open me-1'></i> Enter</a>
-                                                {{-- @endif --}}
 
-                                            <a type="button" class="btn btn-label-secondary cancel__btn"
-                                                data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                data-class_date="{{ $item->teacher_date }}"
-                                                data-class_time="{{ $item->teacher_time }}"
-                                                data-parent_id="{{ $item->parent_id }}"
-                                                data-class_id="{{ $item->id }}"><i class='bx bxs-user-x me-1'></i>
-                                                Cancel</a>
+                                                <a type="button" class="btn btn-label-secondary cancel__btn"
+                                                    data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                    data-class_date="{{ $item->teacher_date }}"
+                                                    data-class_time="{{ $item->teacher_time }}"
+                                                    data-parent_id="{{ $item->parent_id }}"
+                                                    data-class_id="{{ $item->id }}"><i class='bx bxs-user-x me-1'></i>
+                                                    Cancel</a>
+                                            @endif
+
+                                            @if ($item->status == '10' or $item->status == '2')
+                                                <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                    data-session_id='{{ $item->id }}' data-check='ture'
+                                                    href='{{ meating_link($item->teacher_id) }}'><i
+                                                        class='bx bx-door-open me-1'></i> Enter again</a>
+
+                                                <button type="button" class="endclass btn btn-label-success" data-bs-toggle="modal"
+                                                    data-bs-target="#endclass" data-session_id='{{ $item->id }}'>
+                                                    <i class='bx bx-check me-1'></i> End class
+                                                </button>
+                                                <a type="button" class="btn btn-label-danger markasAbsent_teacher" data-bs-toggle="modal"
+                                                    data-bs-target="#markasAbsent_teacher"
+                                                    data-class_id="{{ $item->id }}">
+                                                    <i class='bx bxs-user-x me-1'></i> Absent
+                                                </a>
+                                            @endif
+                                            @php $allowedValues = [3, 4, 5, 6, 7, 8, 9, 11]; @endphp
+                                            @if (in_array($item->status, $allowedValues))
+                                                {!! getStatusBadge($item->status) !!}
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>
@@ -99,7 +118,7 @@
 
 
     <!-- Modal -->
-    <div class="modal modal-top fade" id="modalTop" tabindex="-1">
+    <div class="modal fade" id="modalTop" tabindex="-1">
         <div class="modal-dialog">
             <form class="modal-content" id="cancel_form__request" action="" method="POST">
                 @csrf
@@ -121,8 +140,8 @@
                         </div>
                         <div class="input-group">
                             <div class="input-group-text">
-                                <input id="automakup" name="type" class="form-check-input changeOption" value="1"
-                                    type="radio" checked>
+                                <input id="automakup" name="type" class="form-check-input changeOption"
+                                    value="1" type="radio" checked>
 
                                 <label for="automakup" class="h6 ms-2 mb-0 ">
                                     Auto Make-up Class
@@ -151,7 +170,63 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary modalCancel"
                         data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-label-primary">Send</button>
+                    <button type="submit" class="stud_btn btn btn-label-primary">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="endclass" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" action="{{route('teacher.classes.end')}}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="endclassTitle">End class</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <input type="hidden" name="class_id" class="class_id_form_add_queue">
+
+                <div class="modal-body">
+                    <label for="">Summary <small class="text-danger">*</small></label>
+                    <textarea name="summary" class="form-control" cols="30" rows="3" placeholder="Write summary of class"></textarea>
+                    <label for="" class="mt-3">Homework <small class="text-danger">*</small></label>
+                    <textarea name="homework" class="form-control" cols="30" rows="3" placeholder="What is homework?"></textarea>
+                    <label for="" class="mt-3">Notes</label>
+                    <textarea name="notes" class="form-control" cols="30" rows="3" placeholder="Any notes?"></textarea>
+                    <label for="" class="mt-3">Upload files</label>
+                    <input type="file" name="images[]" multiple class="form-control">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="stud_btn btn btn-label-primary">Submit </button>
+                    <button type="button" class="btn btn-label-secondary modalCancel"
+                        data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="markasAbsent_teacher" tabindex="-1">
+        <div class="modal-dialog">
+            <form class="modal-content" action="{{route('teacher.classes.absent')}}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="markasAbsent_teacherTitle">Mark class as absent</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <input type="hidden" name="class_id" class="class_id_form_add_queue">
+
+                <div class="modal-body">
+                    <label for="" class="mt-3">Upload video <small class="text-danger"> *</small></label>
+                    <input type="file" name="video" class="form-control">
+                    <small>The video file size must not exceed 10 MB.</small>
+                    <label for="" class="mt-3 d-block">Notes</label>
+                    <textarea name="notes" class="form-control" cols="30" rows="3" placeholder="Any notes?"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="stud_btn btn btn-label-primary">Submit </button>
+                    <button type="button" class="btn btn-label-secondary modalCancel"
+                        data-bs-dismiss="modal">Close</button>
                 </div>
             </form>
         </div>
@@ -179,10 +254,15 @@
                 noCalendar: true,
             })
 
+            $('form').on('submit',function (e) {
+                $(this).find('button.stud_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
+            })
+
             // Enter class
             $('.enter_class').on('click', function(e) {
                 var session_class_id = $(this).data('session_id');
-                alert(session_class_id)
+                var check = $(this).data('check');
+
                 $.ajax({
                     url: link + '/teacher/enter-class',
                     method: 'post',
@@ -191,22 +271,41 @@
                         "_token": "{{ csrf_token() }}",
                     },
                     success: function(respo) {
-                        console.log(respo)
                         if (respo.status == "2") {
                             // is wating
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
-                        elementsWithStatus1.find('span:first').remove();
-                        elementsWithStatus1.prepend('<span class="badge bg-info">Wating</span>')
+                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                '"]');
+                            elementsWithStatus1.find('span:first').remove();
+                            elementsWithStatus1.prepend(
+                                '<span class="badge bg-info">Wating</span>')
 
                         }
 
                         if (respo.status == "10") {
                             // is running
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
-                        elementsWithStatus1.find('span:first').remove();
-                        elementsWithStatus1.prepend('<span class="badge bg-info">Running</span>')
+                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                '"]');
+                            elementsWithStatus1.find('span:first').remove();
+                            elementsWithStatus1.prepend(
+                                '<span class="badge bg-info">Running</span>')
 
                         }
+                        $('.actions'+session_class_id).html('').append(`
+                        <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                    data-session_id='`+session_class_id+`' data-check='ture'
+                                                    href='`+ respo.link_class +`'><i
+                                                        class='bx bx-door-open me-1'></i> Enter again</a>
+
+                                                <button type="button" class="endclass btn btn-label-success" data-bs-toggle="modal"
+                                                    data-bs-target="#endclass" data-session_id='`+session_class_id+`'>
+                                                    <i class='bx bx-check me-1'></i> End class
+                                                </button>
+                                                <a type="button" class="btn btn-label-danger markasAbsent_teacher" data-bs-toggle="modal"
+                                                    data-bs-target="#markasAbsent_teacher"
+                                                    data-class_id="`+session_class_id+`">
+                                                    <i class='bx bxs-user-x me-1'></i> Absent
+                                                </a>`)
+
 
                     },
 
@@ -215,10 +314,19 @@
             })
 
 
+            // end class
+            $('.endclass').on('click', function(e) {
+                var session_class_id = $(this).data('session_id');
+                $('.class_id_form_add_queue').val(session_class_id);
 
+            });
 
+            // mark as absent
+            $('.markasAbsent_teacher').on('click', function(e) {
+                var session_class_id = $(this).data('class_id');
+                $('.class_id_form_add_queue').val(session_class_id);
 
-
+            });
 
 
 
@@ -264,7 +372,7 @@
                             Swal.fire({
                                 title: 'Done !',
                                 text: data.msg,
-                                icon: 'success',
+                                icon: 'info',
                                 padding: '2em'
                             })
                             $('.' + input).val('');
@@ -273,11 +381,11 @@
 
                             $('.modalCancel').click();
                             var session_class_id = $('.class_id_form_add_queue').val();
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
-                                '"]');
-                            elementsWithStatus1.find('span:first').remove();
-                            elementsWithStatus1.prepend(
-                                '<span class="badge bg-danger">cancel</span>')
+                            // var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                            //     '"]');
+                            // elementsWithStatus1.find('span:first').remove();
+                            // elementsWithStatus1.prepend(
+                            //     '<span class="badge bg-danger">cancel</span>')
 
 
 
