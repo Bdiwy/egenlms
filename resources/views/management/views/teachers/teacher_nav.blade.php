@@ -35,18 +35,52 @@
 
                 @if($data->status == 'Active')
                     <li>
-                        <a href="{{ route('management.teachers.deactivate',$data->id) }}"
+                        {{-- <a href="{{ route('management.teachers.deactivate',$data->id) }}"
                              class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a>
+                              --}}
+                            <form
+                                action="{{ route('management.teachers.deactivate',$data->id) }}"
+                                style="display: inline-block" method="GET">
+                                <a href="#" class="deactivateStud dropdown-item">
+                                    @csrf
+                                    @method('GET')
+                                    <i class="bx bx-user-x"></i>
+                                    Deactivate {{ $data->first_name }}
+                                </a>
+                            </form>
                     </li>
                 @elseif($data->status == 'Deactive')
                     <li>
-                        <a href="{{ route('management.teachers.activate',$data->id) }}"
-                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a>
+                        {{-- <a href="{{ route('management.teachers.activate',$data->id) }}"
+                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
+
+                        <form
+                            action="{{ route('management.teachers.activate',$data->id) }}"
+                            style="display: inline-block" method="GET">
+                            <a href="#" class="activateStud dropdown-item">
+                                @csrf
+                                @method('GET')
+                                <i class="bx bx-user-x"></i>
+                                Activate {{ $data->first_name }}
+                            </a>
+                        </form>
+
                     </li>
                 @elseif($data->status == null)
                     <li>
-                        <a href="{{ route('management.teachers.activate',$data->id) }}"
-                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a>
+                        {{-- <a href="{{ route('management.teachers.activate',$data->id) }}"
+                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
+
+                        <form
+                            action="{{ route('management.teachers.activate',$data->id) }}"
+                            style="display: inline-block" method="GET">
+                            <a href="#" class="activateStud dropdown-item">
+                                @csrf
+                                @method('GET')
+                                <i class="bx bx-user-x"></i>
+                                Activate {{ $data->first_name }}
+                            </a>
+                        </form>
                     </li>
                 @endif
 

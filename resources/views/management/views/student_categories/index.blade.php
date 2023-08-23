@@ -73,8 +73,13 @@
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                                         <li>
+                                                            <a class="dropdown-item" href="{{ route($resource['route'] . '.createMember', $item->id) }}"><i
+                                                                class="fa-solid fa-plus fa-lg"></i>Add</a>
+                                                        </li>
+                                                        <li>
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
+                                                                <i class="bx bx-edit-alt me-1"></i>
                                                                 Edit
                                                             </a>
                                                         </li>
@@ -85,6 +90,7 @@
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                    <i class="bx bx-trash me-1"></i>
                                                                     Delete
                                                                 </a>
                                                             </form>

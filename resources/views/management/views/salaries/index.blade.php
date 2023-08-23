@@ -21,20 +21,23 @@ use App\Models\Country;
 <div class="col-12">
 <div class="card mb-4">
     <div class="row">
-        <div class="card-header d-flex justify-content-between">
-            <div class="">
-                <h5>{{ $titleOfTable }}</h5>
-            </div>
+        
+        <div class="card-body">
             {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'notifications_form')) }}
 
             <div class="d-flex justify-content-between">
-
+<div class="card-header ">
+            <div class="">
+                <h5>{{ $titleOfTable }}</h5>
+            </div>
+            
+        </div>
                 {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
-                <button type="submit" class="btn btn-primary sbmit_btn">Generate</button>
                 <div class="dateRangePicker ms-2">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
-                        <span class="input-group-text">Range</span>
-                        <input type="date" name="date_range" required placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                        <label for="inpp" class="input-group-text">Range</label>
+                        <input id="inpp" type="date" name="date_range" placeholder="MM-DD-YYYY" autocomplete="off" class="basicFlatpickr form-control">
+                        <button type="submit" class=" btn btn-label-primary sbmit_btn">Generate</button>
                     </div>
                 </div>
             </div>
@@ -70,9 +73,11 @@ use App\Models\Country;
                             <td>{{ $teacher_salary->classes_number }}</td>
                             <td>{{ $teacher_salary->fine }}</td>
                             <td>{{ $teacher_salary->gift }}</td>
-                            <td>{{ $teacher_salary->total_amount -( $teacher_salary->fine )
-                                ( $teacher_salary->gift  + $teacher_salary->fixed )
-                            }} {{ $teacher_salary->teacher->currency }} </td>
+
+                            <td>
+                                {{ $teacher_salary->total_salary_amount }}
+                                {{ $teacher_salary->teacher->currency }} </td>
+
                             <td>
                                 @if($teacher_salary->status==0)
                                     <span class="badge bg-info">Pendding</span>
