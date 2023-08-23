@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Models\NewRequest;
 use App\Models\Task;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -79,6 +80,33 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
+    }
+
+
+    // public function createStudentFromRequest($request_id)
+    // {
+    //     $countries = DB::table('countries')->select('id', 'name')->get();
+    //     $resource = $this->resource;
+    //     $resource['action'] = 'Create Family';
+    //     $status = FamilyOwnerStatus::all();
+    //     $payment_mode = Payment_mode::select('code', 'name')->get();
+    //     $currency = Currency::orderBy('id')->get();
+    //     return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
+    // }
+
+
+    public function createStudentFromRequest($id)
+    {
+        $countries = DB::table('countries')->select('id', 'name')->get();
+        $resource = $this->resource;
+        $resource['new_action'] = 'Create Student From Request';
+        $item = NewRequest::findOrFail($id);
+        $status = FamilyOwnerStatus::all();
+        //        $date = Admin::count();
+        //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
+        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $currency = Currency::orderBy('id')->get();
+        return view('management.views.' . $this->resources . '.edit', compact('status', 'item', 'currency', 'payment_mode', 'countries', 'resource'));
     }
 
     public function getCityTimezone(Request $request)

@@ -9,8 +9,7 @@
 @endphp
 @extends('management.layouts.app')
 @section('styles')
-<link rel="stylesheet"
-    href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 
@@ -57,7 +56,9 @@
                                     <td>{{ $salary->total_hours }}</td>
                                     <td>{{ $salary->fine }}</td>
                                     <td>{{ $salary->gift }}</td>
-                                    <td>{{ $salary->total_amount }}</td>
+                                    <td>
+                                        {{ $salary->total_salary_amount }}
+                                        {{ $salary->teacher->currency }} </td>
                                     <td>
                                         @if($salary->status==0)
                                             <span class="badge bg-info">Pending</span>
@@ -83,7 +84,7 @@
                                                     {{-- <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
                                                         Delete</a> --}}
                                                     <form
-                                                        action="{{ route($resource['route'] . '.destroy', $salary->id) }}"
+                                                        action="{{ route('management.salaries.destroy', $salary->id) }}"
                                                         style="display: inline-block" method="POST">
                                                         <a href="#" class="deleteStud dropdown-item">
                                                             @csrf
@@ -111,14 +112,28 @@
 </div>
 
 @endsection
-@section('script')
-
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
-
+@section('scripts')
 <script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 <script>
-    // const button = document.getElementById('kt_docs_sweetalert_html');
+var check = true;
+    $('.showPassword').on('click', function (e) {
+        e.preventDefault();
+        var password = $('.textOfPassword').data('password');
+        var stars = '***********';
+
+        if (check) {
+            $('.textOfPassword').html(password);
+            check = false;
+        } else {
+            $('.textOfPassword').html(stars);
+            check = true;
+        }
+    });
+
+
+
     $('.deleteStud').on('click', function(e) {
         e.preventDefault();
         var form = $(this).parents('form');
@@ -140,7 +155,6 @@
         });
 
     });
-
 
 
     $('.activateStud').on('click', function(e) {
