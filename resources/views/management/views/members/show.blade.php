@@ -95,12 +95,9 @@ $resource['action'] => '#',
                                             <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}"
                                                 class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                         </li>
-
-
                                     </ul>
                                 </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
