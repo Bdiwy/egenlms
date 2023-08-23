@@ -100,6 +100,30 @@
     <div class="drag-target"></div>
 </div>
 <!-- / Layout wrapper -->
+<!-- Modal -->
+<div class="modal fade" id="shortcutsNavModal" tabindex="-1" aria-labelledby="shortcutsNavModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+        <form action="{{route('teacher.shortcuts')}}" method="POST">
+            @csrf
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="shortcutsNavModalLabel">Add custom shortcuts</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label for="">Title</label>
+        <input type="text" name="shortcut_title" placeholder="Title" class=" mb-3 form-control">
+        <label for="">Link</label>
+        <input type="text" name="shortcut_link" placeholder="{{route('teacher.library')}}" class=" mb-3 form-control">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </div>
+    </form>
+    </div>
+  </div>
+</div>
 
 
 <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
