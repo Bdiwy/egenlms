@@ -42,7 +42,7 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
     Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
 
-    Route::get('logout', 'LoginController@logout')->name('logout');
+    Route::post('logout', 'LoginController@logout')->name('logout');
 
 
 
