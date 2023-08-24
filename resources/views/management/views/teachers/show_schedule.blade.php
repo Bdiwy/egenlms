@@ -51,13 +51,22 @@
                                 <tr>
 
                                     <td> {{date('h:i a',strtotime($hour))}}</td>
-                                    <td>{{getTeacherCalender($data->id, $hour,0)}}</td>
+                                    <td>{{ isset($teacher_schedule['0'][$hour])?$teacher_schedule['0'][$hour]:null }}</td>
+                                    <td>{{ isset($teacher_schedule['1'][$hour])?$teacher_schedule['1'][$hour]:null }}</td>
+                                    <td>{{ isset($teacher_schedule['2'][$hour])?$teacher_schedule['2'][$hour]:null }}</td>
+                                    <td>{{ isset($teacher_schedule['3'][$hour])?$teacher_schedule['3'][$hour]:null }}</td>
+                                    <td>{{ isset($teacher_schedule['4'][$hour])?$teacher_schedule['4'][$hour]:null }}</td>
+                                    <td>{{ isset($teacher_schedule['5'][$hour])?$teacher_schedule['5'][$hour]:null }}</td>
+                                    <td>{{ isset($teacher_schedule['6'][$hour])?$teacher_schedule['6'][$hour]:null }}</td>
+
+
+                                    {{-- <td>{{getTeacherCalender($data->id, $hour,0)}}</td>
                                     <td>{{getTeacherCalender($data->id, $hour,1)}}</td>
                                     <td>{{getTeacherCalender($data->id, $hour,2)}}</td>
                                     <td>{{getTeacherCalender($data->id, $hour,3)}}</td>
                                     <td>{{getTeacherCalender($data->id, $hour,4)}}</td>
                                     <td>{{getTeacherCalender($data->id, $hour,5)}}</td>
-                                    <td>{{getTeacherCalender($data->id, $hour,6)}}</td>
+                                    <td>{{getTeacherCalender($data->id, $hour,6)}}</td> --}}
 
 
                                 </tr>
