@@ -362,12 +362,14 @@
                     cache: false,
                     beforeSend: function() {
 
-                        $('.sbmit_btn_form_data').html(
+                        $('.stud_btn').html(
                             `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                         );
 
                     }, // before
                     success: function(data) {
+                            $('.stud_btn').html('').append('Save changes');
+
                         if (data.status == "1") {
                             Swal.fire({
                                 title: 'Done !',
@@ -377,7 +379,6 @@
                             })
                             $('.' + input).val('');
                             $('.' + element).html('');
-                            $('.sbmit_btn_form_data').html(`Save changes`);
 
                             $('.modalCancel').click();
                             var session_class_id = $('.class_id_form_add_queue').val();
@@ -395,8 +396,7 @@
                                 text: data.msg,
                                 icon: 'error',
                                 padding: '2em'
-                            })
-                            $('.sbmit_btn_form_data').html(`Save changes`);
+                            });
 
                         }
 
@@ -411,7 +411,7 @@
                             icon: 'error',
                             padding: '2em'
                         })
-                        $('.sbmit_btn_form_data').html(`Save changes`);
+                        $('.stud_btn').html(`Save changes`);
 
                         $.each(response.errors, function(key, val) {
                             $("#" + key + "Errors").text(val);
