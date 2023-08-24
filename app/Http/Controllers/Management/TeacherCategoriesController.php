@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Course;
+use App\Models\Teacher;
 use App\Models\UserCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -40,6 +41,17 @@ class TeacherCategoriesController extends Controller
     }
 
 
+    public function createMember($category_id)
+    {
+        $category = UserCategory::findOrFail($category_id);
+        // return  gettype(json_decode($category->members));
+        $members = Teacher::where('status','Active')->get();
+        $resource = $this->resource;
+        $resource['action'] = 'Add Teacher Category Members';
+        return view('management.views.'.$this->resource['view'].'.createMember',compact('members','resource','category'));
+    }
+
+
     public function store(Request $request)
     {
         $request->validate([
@@ -54,6 +66,19 @@ class TeacherCategoriesController extends Controller
         session()->flash('success','Store Teacher Categories Successfully');
         return redirect()->route($this->resource['route'].'.index');
 
+    }
+
+
+    public function storeMember(Request $request,$category_id)
+    {
+        $request->validate([
+            'member_id' => 'required',
+        ]);
+        // return $request->all();
+        $category = UserCategory::findOrFail($category_id);
+        $category->update(['members'=>$request->member_id]);
+        session()->flash('success','Update Members for Teacher Categories Successfully');
+        return redirect()->route($this->resource['route'].'.index');
     }
 
 

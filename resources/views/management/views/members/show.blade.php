@@ -59,17 +59,17 @@ $resource['action'] => '#',
                             <div class="group">
                                 <div class="btn-group">
                                     <a href="{{ route('management.trials.create',$data->id) }}" type="button"
-                                        class="btn btn-primary">Add Trial</a>
+                                        class="btn btn-label-primary">Add Trial</a>
                                     <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
-                                        type="button" class="btn btn-primary">Add Course</a>
+                                        type="button" class="btn btn-label-primary">Add Course</a>
                                     <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
-                                        type="button" class="btn btn-primary">Search Teacher</a>
+                                        type="button" class="btn btn-label-primary">Search Teacher</a>
                                     <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
-                                        type="button" class="btn btn-primary">Edit Profile</a>
+                                        type="button" class="btn btn-label-primary">Edit Profile</a>
                                 </div>
                                 <div class="btn-group">
                                     <button type="button"
-                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                        class="btn btn-label-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                         data-bs-toggle="dropdown" aria-expanded="false"><i
                                             class="bx bx-dots-vertical-rounded"></i></button>
                                     <ul class="dropdown-menu dropdown-menu-end" style="">
@@ -95,12 +95,9 @@ $resource['action'] => '#',
                                             <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}"
                                                 class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                         </li>
-
-
                                     </ul>
                                 </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -121,7 +118,7 @@ $resource['action'] => '#',
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Date&Time <span class="badge bg-primary">student time</span> </th>
+                            <th>Date&Time <span class="badge bg-label-primary">student time</span> </th>
                             <th>Student Name</th>
                             <th>Teacher Name</th>
                             <th>Course Name/Dur</th>
@@ -139,7 +136,7 @@ $resource['action'] => '#',
                             <td>{{student_name($item->student_id)}}</td>
                             <td>{{teacher_name($item->teacher_id)}}</td>
                             <td>{{course_name($item->active_course_id)}} ({{$item->duration}})</td>
-                            <td> <a href="">View</a> </td>
+                            <td> <a href="{{ route('management.ClassHistory',$item->id) }}">View</a> </td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -180,30 +177,30 @@ $resource['action'] => '#',
                                 <td>{{$data->name}}</td>
                                 <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a></td>
                                 <td><a type="button" data-bs-toggle="modal" id="modalTop-{{$item->id}}" data-bs-target="#modalTop"> {{course_name($item->course_id)}}</a><p><small>(Serial num)</small></p> </td>
-                                <td><span class="badge bg-primary">{{$item->total_hours}}H</span> </td>
+                                <td><span class="badge bg-label-primary">{{$item->total_hours}}H</span> </td>
                                 <td>
                                     @if($item->status == '0')
-                                        <span class="badge bg-danger">Inactive</span>
+                                        <span class="badge bg-label-danger">Inactive</span>
                                     @elseif($item->status == '1')
-                                        <span class="badge bg-primary">Active</span>
+                                        <span class="badge bg-label-primary">Active</span>
                                     @elseif($item->status == '2')
-                                        <span class="badge bg-warning">Active&Unpaid</span>
+                                        <span class="badge bg-label-warning">Active&Unpaid</span>
                                     @elseif($item->status == '3')
-                                        <span class="badge bg-danger">Suspended</span>
+                                        <span class="badge bg-label-danger">Suspended</span>
                                     @elseif($item->status == '4')
-                                        <span class="badge bg-danger">Indebted</span>
+                                        <span class="badge bg-label-danger">Indebted</span>
                                     @elseif($item->status == '5')
-                                        <span class="badge bg-success">Completed</span>
+                                        <span class="badge bg-label-success">Completed</span>
                                     @endif
                                 </td>
-                                <td><a href="#" type="button" class="badge bg-label-success"><h6 class="mb-0">20</h6></a>
-                                <a href="#" type="button" class="ms-4 badge bg-label-primary"><i class="fa-solid fa-plus fa-xl"></i></a></td>
+                                <td><a href="#" type="button" class="badge bg-label-primary"><p class="mb-0">20</p></a>
+                                <a href="#" type="button" class="ms-4 badge bg-label-primary"><i class="fa-solid fa-plus fa-lg"></i></a></td>
 
-                                <td><a href="{{route('management.CourseHistory',$data->id)}}" target="_blank">View</a></td>
+                                <td><a href="{{route('management.CourseHistory',$item->id)}}" target="_blank">View</a></td>
                                 <td>
                                     <div class="dropdown">
                                         <button type="button"
-                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                            class="btn btn-label-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                             data-bs-toggle="dropdown" aria-expanded="false">
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>

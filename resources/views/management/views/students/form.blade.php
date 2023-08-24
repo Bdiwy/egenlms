@@ -74,7 +74,7 @@
             data-hide-search="true" data-placeholder="Choose status">
 {{--            <option disabled selected>Select status</option>--}}
             @foreach($status as $stat)
-            <option 
+            <option
                 @if(isset($item) && $stat->name == $item->status)
                 selected
                 @endif
@@ -117,7 +117,12 @@
             <select name="city" id="city_select" required class="form-select form-select-solid {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
                 @if(isset($item))
-                    <option selected value="{{$item->city}}">{{App\Models\City::where('id',$item->city)->first()->name}}</option>
+                    <option selected value="{{$item->city}}">
+                        @if($item->city)
+                        {{App\Models\City::where('id',$item->city)->first()->name}}
+                        @endif
+
+                    </option>
                 @endif
             </select>
         </div>

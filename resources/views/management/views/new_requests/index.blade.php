@@ -212,7 +212,9 @@ $counter = 1
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu">
-                                    <a class="dropdown-item" ><i class="fa-solid fa-user-plus fa-sm"></i>
+                                    <a class="dropdown-item"
+                                    href="{{ route('management.families.create_student_from_request',$item->id) }}"
+                                    ><i class="fa-solid fa-user-plus fa-sm"></i>
                                         Create Account</a>
                                     {{-- <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-check fa-sm"></i>
                                          On Trial</a> --}}

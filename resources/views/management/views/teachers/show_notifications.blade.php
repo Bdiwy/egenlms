@@ -163,7 +163,7 @@
 
 
 @endsection
-@section('script')
+@section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/popper/popper.js')}}"></script>
 <script src="{{ asset('storage/assets/js/ui-modals.js')}}"></script>
 <script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>

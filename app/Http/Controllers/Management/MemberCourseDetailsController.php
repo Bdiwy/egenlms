@@ -375,7 +375,7 @@ class MemberCourseDetailsController extends Controller
                 $new_date_of_makup = $firstSundayAfter->toDateString();
 
                 $teacher_tz = teacher_tz($teacherDate->id); # get tz from DB
-                
+
                 $system_tz  = system_tz(); # get system tz from DB
 
                 $student_time = date('Y-m-d H:i:s', strtotime("$new_date_of_makup $next_schedual__time"));
@@ -403,7 +403,7 @@ class MemberCourseDetailsController extends Controller
                     $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
                     $classesinputs['reschedual_from']       = $sourse__id_session->id; # Status of payment (course status)
                     $classesinputs['re_status']             = 11; # Status of payment (course status)
-                    $classesinputs['class_status']          = $sourse__id_session->class_status; 
+                    $classesinputs['class_status']          = $sourse__id_session->class_status;
                     $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id']      = $sourse__id_session->active_course_id;
                     $classesinputs['member_course_id']      = $memebr_course__id;
@@ -469,7 +469,7 @@ class MemberCourseDetailsController extends Controller
                     $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
                     $classesinputs['reschedual_from']       = $sourse__id_session->id; # Status of payment (course status)
                     $classesinputs['re_status']             = 11; # Status of payment (course status)
-                    $classesinputs['class_status']          = $sourse__id_session->class_status; 
+                    $classesinputs['class_status']          = $sourse__id_session->class_status;
                     $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id']      = $sourse__id_session->active_course_id;
                     $classesinputs['member_course_id']      = $memebr_course__id;
@@ -535,7 +535,7 @@ class MemberCourseDetailsController extends Controller
 
             $duration = $classDetails->duration;
             $teacher_id = $teacherDate->id;
-            
+
 
             $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
             if ($checkTeacher[0]) {
@@ -891,6 +891,16 @@ class MemberCourseDetailsController extends Controller
         return view('management.views.'.$this->resources.'.courses',compact('data', 'resource'));
     }
     */
+
+
+    public function changeStatus(Request $request,$id)
+    {
+        $new_request = MemberCourseDetails::findOrfail($id);
+        $new_request->update(['status'=>$request->status]);
+        session()->flash('success','Update Class Status Successfully');
+        return redirect()->back();
+
+    }
 
     public function edit($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
@@ -1364,7 +1374,7 @@ class MemberCourseDetailsController extends Controller
 
     public function member_class_details($id){
 
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note', 'status')->where('id', $id)->first();
+        $data = MemberCourseDetails::select('id','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note', 'status')->where('id', $id)->first();
         // return $data->activity_log ;
         $logs = Activity::Where([['log_name', 'Classes'], ['subject_id', $id]])->get();
 
