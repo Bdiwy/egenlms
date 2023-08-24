@@ -187,5 +187,10 @@ class HomeController extends ApiBaseController
                 ]);
             }
         }
+
+        return response()->json([
+            'msg' => 'No data sent',
+            'status' => 0
+        ]);
     }
 }

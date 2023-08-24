@@ -8,6 +8,8 @@ use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Cancel_request;
+
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -95,6 +97,102 @@ class HomeController extends ApiBaseController
         return $this->sendResponse($data , 200);
     }
 
+
+    public function cancelRequest(Request $request)
+    {
+        $user = Auth::guard('student-api')->user();
+        $id = $user->id;
+        $timezone = $user->timezone;
+        if ($request->type == '1') {
+            // is makup
+            $validation = Validator::make($request->all(), [
+                'type' => 'required|in:1,2',
+                'class_id' => 'required|numeric',
+            ]);
+            if ($validation->fails()) {
+                return response()->json($validation->errors(), 422);
+            }
+            $data = Cancel_request::create([
+                'class_id' => $request->class_id,
+                'user_id' => $id,
+                'status' => '0',
+                "type" => '1', # 2->is reschedual ## 1-> makup
+                // 'date' => $date,
+                // 'time' => $time,
+                'timezone' => $timezone,
+                "user_type" => '1', # 1-> student # 2-> teacher
+
+            ]);
+            if ($data) {
+                return response()->json([
+                    'msg' => 'Sent request successfully, You still have to be in the class on time until you receive a response from Admin',
+                    'status' => 1
+                ]);
+            } else {
+                return response()->json([
+                    'msg' => 'Something is error, try again',
+                    'status' => 0
+                ]);
+            }
+        }
+        if ($request->type == '2') {
+            // is reschedual
+
+            $validation = Validator::make($request->all(), [
+                'type' => 'required|in:1,2',
+                'class_id' => 'required|numeric',
+                'date' => 'required|date|after_or_equal:today',
+                'time' => 'required|date_format:H:i',
+            ]);
+            $date = Carbon::parse($request->date)->format('Y-m-d');
+            $time = Carbon::parse($request->time)->format('H:i');
+            if ($validation->fails()) {
+                return response()->json($validation->errors(), 422);
+            }
+
+
+            $class_duration = MemberCourseDetails::select('parent_id', 'duration')->find($request->class_id);
+
+            $teacher_time = Carbon::parse("$date $time");
+            $duration = $class_duration->duration;
+
+            $checkTeacher = checkAvailablitiyTeacher($id, $teacher_time, $duration);
+
+            if (!$checkTeacher[0]) {
+                return response()->json([
+                    'msg' => 'Teacher has another session in this time',
+                    'status' => 0
+                ], 200);
+            }
+            $data = Cancel_request::create([
+                'class_id' => $request->class_id,
+                'user_id' => $id,
+                'status' => '0',
+                "type" => '2', # 2->is reschedual ## 1-> makup
+                'date' => $date,
+                'time' => $time,
+                'timezone' => $timezone,
+                "user_type" => '1', # 1-> student # 2-> teacher
+
+            ]);
+            if ($data) {
+                return response()->json([
+                    'msg' => 'Sent request successfully, You still have to be in the class on time until you receive a response from Admin',
+                    'status' => 1
+                ]);
+            } else {
+                return response()->json([
+                    'msg' => 'Something is error, try again',
+                    'status' => 0
+                ]);
+            }
+        }
+
+        return response()->json([
+            'msg' => 'No data sent',
+            'status' => 0
+        ]);
+    }
 
 
 }
