@@ -89,7 +89,7 @@ class AuthController extends ApiBaseController
     public function refresh()
     {
         return response()->json([
-            'user' => Auth::user(),
+            'user' => Auth::guard('teacher-api')->user(),
             'authorisation' => [
                 'token' => Auth::refresh(),
                 'type' => 'bearer',
