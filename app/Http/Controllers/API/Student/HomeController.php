@@ -196,5 +196,92 @@ class HomeController extends ApiBaseController
         ]);
     }
 
+    public function get_request_cancel(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'user_id' => 'required',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+
+        
+        $requesty_classes = Cancel_request::where([['user_id',$request->user_id],['user_type','2']]); 
+        
+        $data=[];
+        foreach($requesty_classes->get() as $reqy) {
+            $dde = array([
+                "id"    => $reqy->id,
+                "status" => $reqy->status,
+                "date"  => $reqy->updated_at->diffForHumans(),
+                "student_name" => student_name(MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id)
+
+            ]);
+            array_push($data,$dde);
+        }
+        return response()->json([
+            'msg' => $data,
+            'status' => 1
+        ]);
+    }
+    public function set_request_seen(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'id' => 'required',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+
+        $requesty_classes = Cancel_request::where(['id', $request->id])->update(['seen' => '1']);
+
+        if ($requesty_classes) {
+            return response()->json([
+                'msg' => "Error, try again",
+                'status' => 0
+            ]);
+        } else {
+
+            return response()->json([
+                'msg' => "Error, try again",
+                'status' => 0
+            ]);
+        }
+    }
+    public function set_enter_class(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'class_id' => 'required',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+
+        $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
+        if ($class_duration->status == '1') {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '2'
+            ]);
+            return response()->json([
+                'status' => 1,
+                'msg'  => "successfully"
+            ]);
+        }
+        if ($class_duration->status == '2') {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '10'
+            ]);
+            return response()->json([
+                'status' => 1,
+                'msg'  => "successfully"
+            ]);
+        }
+    }
+
+
+
 
 }

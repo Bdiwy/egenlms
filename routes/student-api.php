@@ -31,6 +31,10 @@ Route::controller(AuthController::class)->group(function () {
         // TimeTablePage
         Route::get('student-time-table-page', 'TimeTablePage');
         Route::post('cancel-request', 'cancelRequest');
+        Route::post('get-requests', 'get_request_cancel');
+        Route::post('set-requests', 'set_request_seen');
+        Route::post('enter-class', 'set_enter_class');
+
 
 
     });

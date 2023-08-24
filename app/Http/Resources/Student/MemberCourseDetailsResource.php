@@ -24,7 +24,8 @@ class MemberCourseDetailsResource extends JsonResource
             'class_date'=>$this->student_date,
             'class_time'=>$this->student_time,
             'class_duration'=>$this->duration,
-            'class_status'=>status($this->status),
+            'class_status' => $this->status,
+            'zoom_link' => meating_link($this->teacher_id)
             // 'image'=>$this->image!=null ? $this->image : 'https://picsum.photos/200/300',
         ];
 
