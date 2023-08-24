@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Libirary;
+use App\Models\Shortcut;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
@@ -132,12 +133,16 @@ class HomeController extends Controller
                         foreach ($arry_of_days->keys() as $index => $arry_of_day) {
                             // return $arry_of_day;
                             if ($sched->value == $arry_of_day) {
+                                $timeParts = explode(':', $sched->time);
+                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                $convertedTime = $currentDate->setTimezone($this->timezone());
+                                $formattedTime = $convertedTime->format('h:i A');
                                 $new_data = array(
                                     'Student name' => student_name($member_course->family_member_id),
                                     'Course name' => $member_course->course->name,
-
-                                    'Class time' => $sched->time,
-                                    'Class duration' => $sched->duration,
+                                    'Class duration' => "<span class='badge bg-label-info'>".$sched->duration." (Min)</span>",
+                                    'Class time' => $formattedTime,
                                 );
                                 $arry[$arry_of_day][] = $new_data;
                                 // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
@@ -163,14 +168,14 @@ class HomeController extends Controller
     }
     public function studentslist()
     {
-        $data = MemberCourse::select('family_member_id','course_id','id')->where('teacher_id',$this->id())->whereIn('status',['0','1','2','3'])->get();
+        $data = MemberCourse::select('family_member_id', 'course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
         return view('teacher.views.studentslist', compact('data'));
     }
-    public function get_schedual (Request $request)
+    public function get_schedual(Request $request)
     {
-        $data = MemberCourse::select('schedule','parent_id')->where('id', $request->id)->first();
+        $data = MemberCourse::select('schedule', 'parent_id')->where('id', $request->id)->first();
         $schedule = json_decode($data->schedule);
-        
+
         $ffe = '<table class="table table-hover">
                         <thead>
                             <tr>
@@ -182,12 +187,11 @@ class HomeController extends Controller
                         <tbody class="table-border-bottom-0" id="schedule-body">
                         ';
 
-                        // for ($i=0;$i<count($schedule);$i++)
-                        foreach ($schedule as $resq)
-                        {
+        // for ($i=0;$i<count($schedule);$i++)
+        foreach ($schedule as $resq) {
             $ffe .= '
                             <tr>
-                                <td>'.day_name(day_code($resq->value)). '</td>  
+                                <td>' . day_name(day_code($resq->value)) . '</td>  
                                 <td>';
             $timeParts = explode(':', $resq->time);
 
@@ -203,13 +207,13 @@ class HomeController extends Controller
 
             // Display or use the formatted time
             $ffe .= $formattedTime;
-            $ffe.= '</td>  
+            $ffe .= '</td>  
                                 <td>' . $resq->duration . ' min</td>  
                             </tr>
             ';
-                        }
+        }
 
-        $ffe.='
+        $ffe .= '
                           
                         </tbody>
                     </table>';
@@ -222,11 +226,10 @@ class HomeController extends Controller
     }
     public function salary()
     {
-        $teacher_salaries = TeacherSalary::where('teacher_id',$this->id())->orderBy('id', 'DESC')->get();
+        $teacher_salaries = TeacherSalary::where('teacher_id', $this->id())->orderBy('id', 'DESC')->get();
         $data = $teacher_salaries;
-        $counter=1;
+        $counter = 1;
         return view('teacher.views.salary', compact('data', 'counter'));
-
     }
     public function library()
     {
@@ -247,17 +250,54 @@ class HomeController extends Controller
     public function history($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id','active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note','files', 'status')->where('member_course_id', $id)->orderBy('id', 'ASC')->get();
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->orderBy('id', 'ASC')->get();
 
         return view('teacher.views.history', compact('data'));
     }
     public function history_lesson($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id','active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note','files', 'status')->where('student_id', $id)->orderBy('student_date', 'ASC')->get();
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('student_id', $id)->orderBy('student_date', 'ASC')->get();
 
         return view('teacher.views.history', compact('data'));
     }
+
+    public function salary_details($id)
+    {
+
+        $teacher_salaries = TeacherSalary::select('from_date', 'to_date')->where('id', base64_decode($id))->first();
+
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')
+            ->where('teacher_date', '>=', $teacher_salaries->from_date)
+            ->where('teacher_date', '<=', $teacher_salaries->to_date)
+            ->orderBy('teacher_date', 'ASC')
+            ->get();
+
+        return view('teacher.views.historysalary', compact('data'));
+    }
+
+    public function shortcuts (Request $request) 
+    {
+        $request->validate([
+            "shortcut_title" => "required|string",
+            "shortcut_link" => "required|string",
+        ]);
+        $short = Shortcut::create([
+            "title" => $request->shortcut_title,
+            "link" => $request->shortcut_link,
+            "type" => "2",
+            "user_id" => $this->id(), # 1-> student # 2-> teacher
+        ]);
+        if ($short) {
+            session()->flash('success', 'successfully');
+            return redirect()->back();
+        } else {
+
+            session()->flash('danger', 'Error, try again');
+            return redirect()->back();
+        }
+    }
+
 
     public function Cancel_request(Request $request)
     {
