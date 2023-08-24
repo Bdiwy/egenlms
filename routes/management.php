@@ -327,6 +327,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         // Route::put('{category_id}/update-members/{id}', 'TeacherCategoriesController@updateMember')->name('teacher-categories.updateMember');
     });
 
+    Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
+
 
     # Settings
     Route::resource('system-information', SettingsController::class);
