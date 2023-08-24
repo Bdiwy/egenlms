@@ -3,7 +3,6 @@
 use App\Http\Controllers\API\Teacher\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\TeacherController;
 use App\Http\Controllers\API\Teacher\AuthController;
 
 /*
@@ -21,21 +20,18 @@ use App\Http\Controllers\API\Teacher\AuthController;
 //     return $request->user();
 // });
 Route::prefix('teacher')->group(function () {
-Route::controller(AuthController::class)->group(function () {
-    Route::post('login', 'login');
-    Route::post('register', 'register');
-    Route::post('logout', 'logout');
-    Route::post('refresh', 'refresh');
-    Route::get('me', [AuthController::class,'me']);
+    Route::controller(AuthController::class)->group(function () {
+        Route::post('login', 'login');
+        Route::post('register', 'register');
+        Route::post('logout', 'logout');
+        Route::post('refresh', 'refresh');
+        Route::get('me', [AuthController::class, 'me']);
+    });
+    
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
         Route::get('home-page', 'homePage');
         // TimeTablePage
         Route::get('time-table-page', 'TimeTablePage');
-
+        Route::post('cancel-request','cancelRequest');
     });
-
 });
-
-});
-
-
