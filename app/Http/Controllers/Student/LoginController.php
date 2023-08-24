@@ -21,7 +21,7 @@ class LoginController extends Controller
             return redirect('student/home');
         }
 
-        return view('Student.login');
+        return view('student.login');
     }
 
     public function login(Request $request)
