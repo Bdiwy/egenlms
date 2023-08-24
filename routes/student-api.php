@@ -3,7 +3,6 @@
 use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\TeacherController;
 use App\Http\Controllers\API\Student\AuthController;
 
 /*
@@ -31,6 +30,12 @@ Route::controller(AuthController::class)->group(function () {
         Route::get('student-home-page', 'homePage');
         // TimeTablePage
         Route::get('student-time-table-page', 'TimeTablePage');
+        Route::post('cancel-request', 'cancelRequest');
+        Route::post('get-requests', 'get_request_cancel');
+        Route::post('set-requests', 'set_request_seen');
+        Route::post('enter-class', 'set_enter_class');
+
+
 
     });
 
