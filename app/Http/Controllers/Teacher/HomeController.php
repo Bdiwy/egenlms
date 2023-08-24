@@ -498,6 +498,35 @@ class HomeController extends Controller
 
     public function renew_course($class_id)
     {
+        $course_memebr_id = MemberCourseDetails::select('member_course_id','parent_id')->where('id',$class_id)->first();
+        MemberCourse::where('id',$course_memebr_id->member_course_id)->update([
+            'status' => '5',
+        ]);
+        MemberCourseDetails::where('member_course_id',$request->class_id)->update([
+            'class_status' => '5',
+        ]);
+        # 1-> Non-Recurring ## 2-> Recurring
+        $get_parent_details = Student::select('invoice_type')->where('id',$course_memebr_id->parent_id)->first();
+        if ($get_parent_details->invoice_type == '2') {
+            // is recurring
+            
+
+            $prfix = substr(system_details()->company_name, 0, 2);
+            $serialNumber__course = $prfix . random_int(10000,99999);
+            while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
+            $serialNumber__course = $prfix . random_int(10000,99999);
+            }
+            $new_course = MemberCourse::find($course_memebr_id->member_course_id)->replicate();
+            $new_course->serial = $serialNumber__course;
+            $new_course->start_date = ;
+            $new_course->status = '2';
+            $new_course->has_invoice = '0';
+        }
+
+
+        
+
+
         // auto make-up will applay
         $sourse__id_session = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('id', $class_id)->first();
         $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
