@@ -3,7 +3,6 @@
 use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\TeacherController;
 use App\Http\Controllers\API\Student\AuthController;
 
 /*

@@ -12,6 +12,12 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-calendar.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <style>
+        td,th{
+            padding: 0!important;
+            vertical-align: middle
+        }
+    </style>
 @endsection
 @section('content')
     <div class="col-12 mb-4">
@@ -29,14 +35,15 @@
         @include('management.views.teachers.teacher_nav')
 
         <div class="card">
-            <div class="card-bady">
-                <table class="table">
+            <div class="card-bady ">
+                <div class="table-responsive">
+                <table class="table table-striped table-bordered">
                     <thead>
                         <tr>
                             <th>#</th>
 
                             @for ($i = 0; $i < 7; $i++)
-                                <th>{{ day_name($i) }}</th>
+                                <th class="py-1 px-1">{{ day_name($i) }}</th>
                             @endfor
                         </tr>
                     </thead>
@@ -50,14 +57,14 @@
                                 @endphp
                                 <tr>
 
-                                    <td> {{date('h:i a',strtotime($hour))}}</td>
-                                    <td>{{ isset($teacher_schedule['0'][$hour])?$teacher_schedule['0'][$hour]:null }}</td>
-                                    <td>{{ isset($teacher_schedule['1'][$hour])?$teacher_schedule['1'][$hour]:null }}</td>
-                                    <td>{{ isset($teacher_schedule['2'][$hour])?$teacher_schedule['2'][$hour]:null }}</td>
-                                    <td>{{ isset($teacher_schedule['3'][$hour])?$teacher_schedule['3'][$hour]:null }}</td>
-                                    <td>{{ isset($teacher_schedule['4'][$hour])?$teacher_schedule['4'][$hour]:null }}</td>
-                                    <td>{{ isset($teacher_schedule['5'][$hour])?$teacher_schedule['5'][$hour]:null }}</td>
-                                    <td>{{ isset($teacher_schedule['6'][$hour])?$teacher_schedule['6'][$hour]:null }}</td>
+                                    <td class="text-nowrap py-1 px-1"> {{date('h:i A',strtotime($hour))}}</td>
+                                    <td>{!! isset($teacher_schedule['0'][$hour])?$teacher_schedule['0'][$hour]:null !!}</td>
+                                    <td>{!! isset($teacher_schedule['1'][$hour])?$teacher_schedule['1'][$hour]:null !!}</td>
+                                    <td>{!! isset($teacher_schedule['2'][$hour])?$teacher_schedule['2'][$hour]:null !!}</td>
+                                    <td>{!! isset($teacher_schedule['3'][$hour])?$teacher_schedule['3'][$hour]:null !!}</td>
+                                    <td>{!! isset($teacher_schedule['4'][$hour])?$teacher_schedule['4'][$hour]:null !!}</td>
+                                    <td>{!! isset($teacher_schedule['5'][$hour])?$teacher_schedule['5'][$hour]:null !!}</td>
+                                    <td>{!! isset($teacher_schedule['6'][$hour])?$teacher_schedule['6'][$hour]:null !!}</td>
 
 
                                     {{-- <td>{{getTeacherCalender($data->id, $hour,0)}}</td>
@@ -73,6 +80,7 @@
                             @endfor
                     </tbody>
                 </table>
+            </div>
             </div>
         </div>
 
