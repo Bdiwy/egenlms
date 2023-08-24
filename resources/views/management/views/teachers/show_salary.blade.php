@@ -61,11 +61,11 @@
                                         {{ $salary->teacher->currency }} </td>
                                     <td>
                                         @if($salary->status==0)
-                                            <span class="badge bg-info">Pending</span>
+                                            <span class="badge bg-label-primary">Pending</span>
                                         @elseif($salary->status==1)
-                                            <span class="badge bg-success">Sent</span>
-                                        @elseif($salary->status==2)
-                                            <span class="badge bg-primary">Mark as Paid</span>
+                                            <span class="badge bg-label-success">Sent</span>
+                                        {{-- @elseif($salary->status==2)
+                                            <span class="badge bg-label-primary">Mark as Paid</span> --}}
                                         @endif
                                     </td>
                                     <td>
