@@ -30,6 +30,8 @@ Route::controller(AuthController::class)->group(function () {
         Route::get('student-home-page', 'homePage');
         // TimeTablePage
         Route::get('student-time-table-page', 'TimeTablePage');
+        Route::post('cancel-request', 'cancelRequest');
+
 
     });
 

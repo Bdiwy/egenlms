@@ -110,7 +110,8 @@ class HomeController extends ApiBaseController
                 'class_id' => 'required|numeric',
             ]);
             if ($validation->fails()) {
-                return response()->json($validation->errors(), 422);
+                $data = array('errors'=> $validation->errors());
+                return response()->json($data, 422);
             }
             $data = Cancel_request::create([
                 'class_id' => $request->class_id,
@@ -187,5 +188,10 @@ class HomeController extends ApiBaseController
                 ]);
             }
         }
+
+        return response()->json([
+            'msg' => 'No data sent',
+            'status' => 0
+        ]);
     }
 }
