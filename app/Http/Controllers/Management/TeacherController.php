@@ -22,6 +22,64 @@ use Illuminate\Support\Facades\Storage;
 class TeacherController extends Controller
 {
 
+    // private $teacher_schedule;
+
+    public function getTeacherSchadule($teacher_id) {
+        $data = Teacher::find($teacher_id);
+        $arr_of_hours=[];
+
+        $startTime = strtotime('23:45');
+        for ($i=0;$i<96;$i++)
+        {
+
+            $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
+            $arr_of_hours []=$hour;
+        }
+        $arry_of_days=collect(['Sat'=>$arr_of_hours,'Sun'=>$arr_of_hours,'Mon'=>$arr_of_hours,
+        'Tue'=>$arr_of_hours,'Wed'=>$arr_of_hours,'Thu'=>$arr_of_hours,'Fri'=>$arr_of_hours]);
+        // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
+        $arry=array('0'=>$arr_of_hours,'1'=>$arr_of_hours,'2'=>$arr_of_hours,
+        '3'=>$arr_of_hours,'4'=>$arr_of_hours,'5'=>$arr_of_hours,'6'=>$arr_of_hours);
+        if($data->member_courses){
+             $member_courses = $data->member_courses;
+            foreach($member_courses as $member_course){
+                 $schedule = $member_course->schedule;
+                 $schedule = json_decode($schedule);
+                 if($schedule){
+                    foreach($schedule as $sched){
+                        foreach($arry_of_days as $index=>$arry_of_day){
+                            // return $index;
+                            // return $arry_of_day;
+                            // $new_sched_value= day_name_fun($sched->value);
+                            if(day_name_fun($sched->value) == day_name_fun($index) ){
+                                // $new_data = array(
+                                //     'course_id'=>$member_course->course_id,
+                                //     'course_name'=>$member_course->course->name,
+                                //     'student_id'=>$member_course->family_member_id,
+                                //     'student_name'=>$member_course->family_member->name,
+                                //     'teacher_id'=>$member_course->teacher_id,
+                                //     'teacher_name'=>$member_course->teacher->name,
+                                // );
+                                $new_data_v1 = $member_course->family_member->name. "(".$sched->duration." MIN)" ;
+                                $arry[day_name_fun($index)][$sched->time] = $new_data_v1;
+                            }else{
+
+                            }
+                        }
+
+                    }
+                 }
+
+            }
+            // return $member_courses =$arry;
+          return   $arry;
+
+        }else{
+            $member_courses = null;
+
+        }
+    }
+
     private $resources = 'teachers';
     private $resource = [
         'route' => 'management.teachers',
@@ -202,6 +260,7 @@ class TeacherController extends Controller
     }
     public function show_schedule ($id)
     {
+        $teacher_schedule = $this->getTeacherSchadule($id);
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
@@ -233,7 +292,7 @@ class TeacherController extends Controller
 
         return view('management.views.'.$this->resources.'.show_schedule',compact('data', 'resource'
         ,'total_teaching_hours','count_of_teacher_students',
-        'list_of_teacher_students'));
+        'list_of_teacher_students','teacher_schedule'));
     }
     public function show_notifications ($id)
     {

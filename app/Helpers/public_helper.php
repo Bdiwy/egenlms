@@ -68,6 +68,26 @@ function full_address ($city,$country,$state=null) {
     $address= State::select('name')->where('id', $city)->first()->name .' , '.Country::select('name')->where('id',$country)->first()->name;
     return $address;
 }
+
+function day_name_fun($shortDayName) {
+    if($shortDayName=='Sat'){
+        return 0;
+    }elseif($shortDayName=='Sun'){
+        return 1;
+    }elseif($shortDayName=='Mon'){
+        return 2;
+    }elseif($shortDayName=='Tue'){
+        return 3;
+    }elseif($shortDayName=='Wed'){
+        return 4;
+    }elseif($shortDayName=='Thu'){
+        return 5;
+    }elseif($shortDayName=='Fri'){
+        return 6;
+    }else{
+        return 7;
+    }
+}
 function day_name($shortDayName,$type=null) {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
     if (!is_null($type)) {
