@@ -237,7 +237,7 @@ class MemberCourseController extends Controller
 
         $prfix = substr(system_details()->company_name, 0, 2);
         $serialNumber__course = $prfix . random_int(10000,99999);
-        while (Invoice::where('serial', $serialNumber__course)->exists()) {
+        while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
         $serialNumber__course = $prfix . random_int(10000,99999);
         }
         // create member course
