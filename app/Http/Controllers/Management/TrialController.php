@@ -30,10 +30,10 @@ class TrialController extends Controller
 
     public function create($id)
     {
-        $parent_id = $id;
+        $parent_id = $id; # this child id not parent
         $resource['action'] = 'Create';
         $resource = $this->resource;
-        $familyMembers = FamilyMembers::where('parent_id', $parent_id)->select('name', 'id','parent_id')->get();
+        $familyMembers = FamilyMembers::where('id', $parent_id)->select('name', 'id','parent_id')->get();
         $teachers = Teacher::select("first_name",'last_name', 'id')->get();
         $courses = Course::select('name', 'id')->get();
         return view('management.views.' . $this->resources . '.create', compact('courses','resource', 'teachers', 'familyMembers', 'parent_id'));
@@ -57,9 +57,10 @@ class TrialController extends Controller
 
         $date =  date("Y-m-d", strtotime($request['date'])); # student date
         $start_time =  date("H:i", strtotime($request['time'])); # student time
+        $parent_details = FamilyMembers::select('parent_id')->where('id', $id)->first();
 
         $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
-        $parent_tz  = parent_tz($id); # get parent tz from DB
+        $parent_tz = parent_tz($parent_details->parent_id); # get parent tz from DB
         $system_tz  = system_tz(); # get system tz from DB
 
         $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
@@ -71,8 +72,8 @@ class TrialController extends Controller
         $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
         if ($checkTeacher[0]) {
             # this is mean no classes found in this date and time according to teacher 
-            $trailinputs['parent_id']             = $id;
-            $trailinputs['student_id']            = $request->student_id;
+            $trailinputs['parent_id']             = $parent_details->parent_id;
+            $trailinputs['student_id']            = $id;
             $trailinputs['teacher_id']            = $teacher_id;
             $trailinputs['admin_id']              = Auth::guard('admin')->user()->id;
             $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
@@ -96,12 +97,14 @@ class TrialController extends Controller
 
         DB::commit();
         session()->flash('success', "Added successfully");
-        return redirect()->route('management.families.show', $id);
+        // return redirect()->route('management.families.show', $$parent_details->parent_id);
+        return redirect()->back();
 
 
         DB::rollBack();
         session()->flash('danger', "Something is wrong try again");
-        return redirect()->route('management.families.show', $id);
+        return redirect()->back();
+        // return redirect()->route('management.families.show', $$parent_details->parent_id);
 
 
     }
