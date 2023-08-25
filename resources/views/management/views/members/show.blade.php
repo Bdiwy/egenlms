@@ -66,10 +66,10 @@ $resource['action'] => '#',
                                         type="button" class="btn btn-label-primary">Search Teacher</a>
                                     <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
                                         type="button" class="btn btn-label-primary">Edit Profile</a>
-                                </div>
-                                <div class="btn-group">
+                                {{-- </div>
+                                <div class="btn-group"> --}}
                                     <button type="button"
-                                        class="btn btn-label-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                        class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
                                         data-bs-toggle="dropdown" aria-expanded="false"><i
                                             class="bx bx-dots-vertical-rounded"></i></button>
                                     <ul class="dropdown-menu dropdown-menu-end" style="">
@@ -122,6 +122,7 @@ $resource['action'] => '#',
                             <th>Student Name</th>
                             <th>Teacher Name</th>
                             <th>Course Name/Dur</th>
+                            <th>Status</th>
                             <th>History</th>
                         </tr>
                     </thead>
@@ -135,7 +136,8 @@ $resource['action'] => '#',
                             </td>
                             <td>{{student_name($item->student_id)}}</td>
                             <td>{{teacher_name($item->teacher_id)}}</td>
-                            <td>{{course_name($item->active_course_id)}} ({{$item->duration}})</td>
+                            <td>{{course_name($item->active_course_id)}} ({{$item->duration}} m)</td>
+                            <td>{!! getStatusBadge($item->status) !!}</td>
                             <td> <a href="{{ route('management.ClassHistory',$item->id) }}">View</a> </td>
                         </tr>
                         @endforeach
@@ -213,6 +215,14 @@ $resource['action'] => '#',
                                                 <a href="#" class="dropdown-item"><i class='bx bx-plus' ></i>
                                                     Add Free Classes</a>
                                             </li>
+                                            @if ($item->status == '0')
+                                                
+                                            <li>
+                                                <a href="{{route('management.members.member_courses.markasactive',$item->id)}}" class="dropdown-item"><i class='bx bx-check' ></i>
+                                                    Mark as active & paid</a>
+                                            </li>
+                                            @endif
+
                                             <li>
                                                 <a href="{{ route('management.members.member_courses.edit',[$item->parent_id , $item->family_member_id,$item->id])  }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                     Edit</a>
@@ -274,26 +284,25 @@ margin-top: 6%;">
         aria-label="Close" onclick="closePopup()"></button>
     </div>
     <div class="modal-body">
-        <div class="card">
-            <div class="card-body">
-                <div class="table-responsive text-nowrap">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Week Days</th>
-                                <th>Time&Duration</th>
-                            </tr>
-                        </thead>
-                        <tbody class="table-border-bottom-0" id="schedule-body">
-                        </div>
-
-                          </div>
-                        </tbody>
-                    </table>
-
+        
+        <div class="table-responsive text-nowrap">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Week Days</th>
+                        <th>Time</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody class="table-border-bottom-0" id="schedule-body">
                 </div>
-            </div>
+
+                    </div>
+                </tbody>
+            </table>
+
         </div>
+            
 
     </div>
     <div class="modal-footer">
@@ -425,8 +434,11 @@ var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + nu
                     </td>
 
                     <td>
-                        ${schedule.time} & ${schedule.duration} Mins
+                        ${schedule.time} 
                     </td>
+                    <td>
+                        <span class='badge bg-label-primary'>${schedule.duration} mins</span>
+                        </td>
 
 
 

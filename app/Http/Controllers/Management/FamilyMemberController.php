@@ -505,7 +505,7 @@ class FamilyMemberController extends Controller
 
         $resource['action'] = 'Show';
 
-        $trials = MemberCourseDetails::Where([['student_id', $data->id], ['status', '2']])->get();
+        $trials = MemberCourseDetails::Where([['student_id', $data->id], ['type', '2']])->get();
 
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource', 'trials' ));
 
