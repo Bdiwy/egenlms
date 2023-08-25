@@ -181,6 +181,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # for family members and trails of one family parent
+    
+        Route::get('members-mark-as-paid/{id}',
+        'MemberCourseController@mark_as_active')->name('members.member_courses.markasactive');
+
     Route::prefix('{user}')->group(function () {
         # Family Members routes
         Route::get('members/create', 'FamilyMemberController@create')->name('members.create');
