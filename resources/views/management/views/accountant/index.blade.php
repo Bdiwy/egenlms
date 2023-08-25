@@ -21,8 +21,13 @@ $counter = 1;
 <div class="col-12">
 
     <div class="card mb-4">
-        @include('management.views.accountant.header')
+    <div class="card-header">
+        <div>
+            <h5 class="card-title mb-0">Income Currencies</h5>
+        </div>
     </div>
+    @include('management.views.accountant.header')
+</div>
 
     <ul class="nav nav-pills flex-column flex-md-row mb-3">
         <li class="nav-item">
@@ -76,6 +81,7 @@ $counter = 1;
                             {{-- <th></th> --}}
                             {{-- <th></th> --}}
                             <th>#</th>
+                            <th>Reference</th>
                             <th>Date</th>
                             <th>Type</th>
                             <th>Description</th>
@@ -93,7 +99,10 @@ $counter = 1;
                         <tr>
                             <td>{{$counter++}}</td>
                             <td>
-                                {{Carbon\Carbon::parse($item->created_at)->format('D, d/m/Y - g:i A')}}
+                                {{-- <a href="{{$item->invoice_id}}"></a> --}}
+                                {{invoice_serial($item->invoice_id)??''}}</td>
+                            <td>
+                                {{Carbon\Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A')}}
                             </td>
                             <td>{{$item->head}}</td>
                             <td>{{$item->description}}</td>
@@ -122,7 +131,7 @@ $counter = 1;
                         </tr>
                         @empty 
                         <tr>
-                            <td colspan="11">
+                            <td colspan="12">
                                 <div class="alert alert-danger">No data found</div>
                             </td>
                         </tr>

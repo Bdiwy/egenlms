@@ -10,6 +10,7 @@ use App\Models\Teacher;
 use App\Models\Libirary;
 use App\Models\MemberCourse;
 use App\Models\FamilyMembers;
+use App\Models\Invoice;
 use App\Models\MemberCourseDetails;
 
 // function to add active class in active route by passing $var
@@ -285,77 +286,11 @@ function meating_link_from_session ($id){
     return $teacher_name->zoom_meeting_link;
 }
 
-function getTeacherCalender($teacher_id,$time,$day) {
-
-    $courses = MemberCourse::select('family_member_id', 'parent_id','schedule')->where('teacher_id',$teacher_id)->whereIn('status',['0','1','2','3'])->get();
-    foreach ($courses as $session) {
-        $parent_tz = parent_tz($session->parent_id);
-        $student_name = student_name($session->family_member_id);
-        foreach (json_decode($session->schedule, true) as $class) {
-            $days_code = day_code($class['value']);
-            $student__time = $class['time']; # student time
-            $teacherTime = convertTimezone($student__time,$parent_tz, teacher_tz($teacher_id));
-            if ($days_code == $day and date('H:i', strtotime($teacherTime)) == $time ) {
-                echo "$student_name"." (".$class['duration']. ") ";
-            }
-        }
-    }
-
-        // $data = Teacher::find($teacher_id);
-        // $arr_of_hours=[];
-        // $startTime = strtotime('23:45');
-        // for ($i=0;$i<96;$i++)
-        // {
-
-        //     $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
-        //     $arr_of_hours []=$hour;
-        // }
-        // $arry_of_days=collect(['Sat'=>$arr_of_hours,'Sun'=>$arr_of_hours,'Mon'=>$arr_of_hours,
-        // 'Tue'=>$arr_of_hours,'Wed'=>$arr_of_hours,'Thu'=>$arr_of_hours,'Fri'=>$arr_of_hours]);
-        // // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
-        // $arry=array('Sat'=>$arr_of_hours,'Sun'=>$arr_of_hours,'Mon'=>$arr_of_hours,
-        // 'Tue'=>$arr_of_hours,'Wed'=>$arr_of_hours,'Thu'=>$arr_of_hours,'Fri'=>$arr_of_hours);
-        // if($data->member_courses){
-        //      $member_courses = $data->member_courses;
-        //     foreach($member_courses as $member_course){
-        //          $schedule = $member_course->schedule;
-        //          $schedule = json_decode($schedule);
-        //          if($schedule){
-        //             foreach($schedule as $sched){
-        //                 foreach($arry_of_days as $index=>$arry_of_day){
-        //                     // return $index;
-        //                     // return $arry_of_day;
-        //                     if($sched->value == $index ){
-        //                         $new_data = array(
-        //                             'course_id'=>$member_course->course_id,
-        //                             'course_name'=>$member_course->course->name,
-        //                             'student_id'=>$member_course->family_member_id,
-        //                             'student_name'=>$member_course->family_member->name,
-        //                             'teacher_id'=>$member_course->teacher_id,
-        //                             'teacher_name'=>$member_course->teacher->name,
-        //                         );
-        //                         $arry[$index][$sched->time] = $new_data;
-        //                     }else{
-
-        //                     }
-        //                 }
-
-        //             }
-        //          }
-
-        //     }
-        //     return $member_courses =$arry;
-
-        // }else{
-        //     $member_courses = null;
-
-        // }
-
-
-
-}
-
 function category_library ($id)
 {
     return Libirary::where('id', $id)->first()->name;
+}
+
+function invoice_serial ($id) {
+    return Invoice::select('serial')->where('id',$id)->first()->serial;
 }
