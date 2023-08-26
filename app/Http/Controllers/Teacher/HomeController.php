@@ -93,7 +93,6 @@ class HomeController extends Controller
         ])->get();
         $de = '';
         foreach ($data as $item) {
-            $teacher_link = meating_link($item->teacher_id);
             $startTime = Carbon::parse(now($this->timezone()))->timestamp;
             $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
