@@ -35,6 +35,11 @@ class AdminSeeder extends Seeder
         ]);
 
         Role::create([
+            'name' => 'developer',
+            'display_name' => 'developer',
+            'description' => 'User is the developer',
+        ]);
+        Role::create([
             'name' => 'owner',
             'display_name' => 'Owner',
             'description' => 'User is the Owner',

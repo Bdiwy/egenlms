@@ -297,7 +297,7 @@ class HomeController extends ApiBaseController
             'homework' => 'required|string',
             'summary' => 'required|string',
             'notes' => 'nullable|string',
-            'images.*' => 'nullable|image|mimes:jpeg,png,pdf|max:2048',
+            'images.*' => 'required|file|mimes:jpeg,png,pdf|max:2048',
         ]);
         if ($validation->fails()) {
             $data = array('errors' => $validation->errors());
