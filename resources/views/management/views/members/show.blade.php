@@ -180,7 +180,7 @@
                                             target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
                                     <td><a type="button" data-bs-toggle="modal" id="modalTop-{{ $item->id }}"
                                             data-bs-target="#modalTop"> {{ course_name($item->course_id) }}</a>
-                                        <p><small>(Serial num)</small></p>
+                                        <p><small>({{$item->serial}})</small></p>
                                     </td>
                                     <td><span class="badge bg-label-primary">{{ $item->total_hours }}H</span> </td>
                                     <td>
