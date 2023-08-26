@@ -68,7 +68,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-    Route::resource('student-categories', StudentCategoriesController::class);
+    Route::resource('family/student-categories', StudentCategoriesController::class);
+    Route::PUT('family/student-categories-updateMember/{id}', [StudentCategoriesController::class, 'updateMember'])->name('studentcategory.updateMember');
 
     Route::prefix('student-categories')->group(function () {
         Route::get('{category_id}/create-members', 'StudentCategoriesController@createMember')->name('student-categories.createMember');
