@@ -72,6 +72,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where('type', '1')->count(),
+                
             'pendingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
