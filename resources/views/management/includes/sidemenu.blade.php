@@ -152,13 +152,13 @@
         <!-- Invoices -->
 
 
-
+        @role('accountant')
         <li class="menu-item {{active_route('reports', true)}}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
                 <div> Reports </div>
             </a>
-
+            @role('owner')
             <ul class="menu-sub">
                 <li  class="menu-item {{active_route('owner', true)}}">
                     <a class="menu-link" href="{{route('management.reports.owner-report')}}">
@@ -166,6 +166,7 @@
                     </a>
                 </li>
             </ul>
+            @endrole
 
             <ul class="menu-sub">
                 <li class="menu-item {{active_route('agenda',true)}}">
@@ -204,6 +205,7 @@
                 </li>
             </ul>
         </li>
+        @endrole
 
     <li class="menu-header small text-uppercase">
         <span class="menu-header-text">Settings</span>
