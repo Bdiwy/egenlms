@@ -32,7 +32,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
     Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
     Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
     Route::post('cancel-request-form', 'HomeController@Cancel_request');
-    Route::get('logout', 'LoginController@logout')->name('logout');
+    Route::post('logout', 'LoginController@logout')->name('logout');
 
 });
 

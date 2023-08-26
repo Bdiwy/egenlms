@@ -148386,6 +148386,7 @@ INSERT INTO `currencies` (`id`, `country_id`, `name`, `code`, `precision`, `symb
 (234, 234, 'United Arab Emirates Dirham', 'AED', 2, 'AED', 'د.إ.', 1, '.', ','),
 (247, 247, 'Moroccan Dirham', 'MAD', 2, 'MAD', 'د.م.', 1, '.', ','),
 (248, 248, 'Yemeni Rial', 'YER', 0, 'YR', 'ر.ي.', 1, '.', ',');
+(249, 40, 'Canadian Dollar', 'CAD', 1, '$', '$', 1, '.', ',');
 
 -- --------------------------------------------------------
 

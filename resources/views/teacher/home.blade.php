@@ -70,7 +70,7 @@
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
                                             @if (($item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i')) and $item->status == '1')
-                                                <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                <a type='button' class='btn btn-label-info enter_class refresh-link' target='_blank'
                                                     data-session_id='{{ $item->id }}' data-check='ture'
                                                     href='{{ meating_link($item->teacher_id) }}'><i
                                                         class='bx bx-door-open me-1'></i> Enter</a>
@@ -304,9 +304,12 @@
                                                     data-bs-target="#markasAbsent_teacher"
                                                     data-class_id="`+session_class_id+`">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
-                                                </a>`)
+                                                </a>
+                                                `);
 
-
+                                                
+                                                    
+                                                    
                     },
 
 
@@ -429,5 +432,23 @@
 
         })
     </script>
+     <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const refreshLinks = document.querySelectorAll('.refresh-link');
+
+        refreshLinks.forEach(link => {
+            link.addEventListener('click', function(event) {
+                // Prevent the link from opening immediately
+                event.preventDefault();
+
+                // Open the link in a new tab/window
+                window.open(link.href, '_blank');
+
+                // Refresh the current page
+                location.reload();
+            });
+        });
+    });
+</script>
     {!! $de !!}
 @endsection

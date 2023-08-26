@@ -237,7 +237,7 @@ class MemberCourseController extends Controller
 
         $prfix = substr(system_details()->company_name, 0, 2);
         $serialNumber__course = $prfix . random_int(10000,99999);
-        while (Invoice::where('serial', $serialNumber__course)->exists()) {
+        while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
         $serialNumber__course = $prfix . random_int(10000,99999);
         }
         // create member course
@@ -412,6 +412,20 @@ class MemberCourseController extends Controller
 
     }
 
+    public function mark_as_active ($id)
+    {
+        
+        $data = MemberCourse::find($id)->update([
+            'status' => '2'
+        ]);
+        if ($data) {
+            session()->flash('success', "Updated successfully");
+            return redirect()->back();
+        }
+        session()->flash('danger', "Error");
+        return redirect()->back();
+
+    }
     // create_new_copy
 
     public function create_new_copy($user_id ,$student_id ,$course_member_id)

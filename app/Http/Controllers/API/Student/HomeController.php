@@ -207,10 +207,10 @@ class HomeController extends ApiBaseController
         }
 
         
-        $requesty_classes = Cancel_request::where([['user_id',$request->user_id],['user_type','2']]); 
+        $requesty_classes = Cancel_request::where([['user_id',$request->user_id],['user_type','1']])->get(); 
         
         $data=[];
-        foreach($requesty_classes->get() as $reqy) {
+        foreach($requesty_classes as $reqy) {
             $dde = array([
                 "id"    => $reqy->id,
                 "status" => $reqy->status,
@@ -260,14 +260,15 @@ class HomeController extends ApiBaseController
             return response()->json($data, 422);
         }
 
-        $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
+        $class_duration = MemberCourseDetails::select('teacher_id','status')->where('id', $request->class_id)->first();
         if ($class_duration->status == '1') {
             MemberCourseDetails::find($request->class_id)->update([
                 "status"    => '2'
             ]);
             return response()->json([
                 'status' => 1,
-                'msg'  => "successfully"
+                'msg'  => meating_link($class_duration->teacher_id)
+                 
             ]);
         }
         if ($class_duration->status == '2') {
@@ -276,7 +277,8 @@ class HomeController extends ApiBaseController
             ]);
             return response()->json([
                 'status' => 1,
-                'msg'  => "successfully"
+                'msg'  => meating_link($class_duration->teacher_id)
+
             ]);
         }
     }

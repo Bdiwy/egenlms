@@ -209,7 +209,7 @@ class HomeController extends ApiBaseController
         }
 
 
-        $requesty_classes = Cancel_request::where([['user_id', $request->user_id], ['user_type', '1']]);
+        $requesty_classes = Cancel_request::where([['user_id', $request->user_id], ['user_type', '2']]);
 
         $data = [];
         foreach ($requesty_classes->get() as $reqy) {

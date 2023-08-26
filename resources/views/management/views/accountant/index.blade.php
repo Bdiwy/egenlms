@@ -21,8 +21,13 @@ $counter = 1;
 <div class="col-12">
 
     <div class="card mb-4">
-        @include('management.views.accountant.header')
+    <div class="card-header">
+        <div>
+            <h5 class="card-title mb-0">Income Currencies</h5>
+        </div>
     </div>
+    @include('management.views.accountant.header')
+</div>
 
     <ul class="nav nav-pills flex-column flex-md-row mb-3">
         <li class="nav-item">
@@ -76,6 +81,7 @@ $counter = 1;
                             {{-- <th></th> --}}
                             {{-- <th></th> --}}
                             <th>#</th>
+                            <th>Reference</th>
                             <th>Date</th>
                             <th>Type</th>
                             <th>Description</th>
@@ -89,17 +95,23 @@ $counter = 1;
                         </tr>
                     </thead>
                     <tbody>
+                        @forelse ($data as $item)
                         <tr>
                             <td>{{$counter++}}</td>
-                            <td>Tue, 01/08/2023 - 2:30 PM</td>
-                            <td>domain purchase</td>
-                            <td>domain purchase for EgenSolve System</td>
-                            <td>$100</td>
-                            <td>0</td>
-                            <td>$20</td>
-                            <td>$120</td>
-                            <td>USD</td>
-                            <td>PayPal</td>
+                            <td>
+                                {{-- <a href="{{$item->invoice_id}}"></a> --}}
+                                {{invoice_serial($item->invoice_id)??''}}</td>
+                            <td>
+                                {{Carbon\Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A')}}
+                            </td>
+                            <td>{{$item->head}}</td>
+                            <td>{{$item->description}}</td>
+                            <td>{{$item->basic}}</td>
+                            <td>{{$item->additional}}</td>
+                            <td>{{$item->taxes}}</td>
+                            <td>{{$item->total}}</td>
+                            <td>{{$item->currancy}}</td>
+                            <td>{{$item->getway}}</td>
                             <td>
                                 <div class="dropdown">
                                     <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
@@ -117,6 +129,13 @@ $counter = 1;
                                 </div>
                             </td>
                         </tr>
+                        @empty 
+                        <tr>
+                            <td colspan="12">
+                                <div class="alert alert-danger">No data found</div>
+                            </td>
+                        </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
