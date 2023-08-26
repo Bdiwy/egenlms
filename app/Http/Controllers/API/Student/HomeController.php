@@ -211,13 +211,13 @@ class HomeController extends ApiBaseController
         
         $data=[];
         foreach($requesty_classes as $reqy) {
-            $dde = array([
+            $dde = [
                 "id"    => $reqy->id,
                 "status" => $reqy->status,
                 "date"  => $reqy->updated_at->diffForHumans(),
                 "student_name" => student_name(MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id)
 
-            ]);
+            ];
             array_push($data,$dde);
         }
         return response()->json([
