@@ -18,13 +18,9 @@ return new class extends Migration
             $table->string('name');
             $table->string('image')->nullable();
             $table->string('email');
+            $table->string('phone');
             $table->string('username');
             $table->string('password');
-            $table->string('country');
-            $table->string('city');
-            $table->string('timeZone');
-            $table->string('role');
-            $table->string('api_token')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

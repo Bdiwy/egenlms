@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
+use Validator;
+use App\Models\Role;
+use App\Models\Admin;
 use App\Models\Trial;
 use Illuminate\Http\Request;
-use App\Models\Admin;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
-use Validator;
 
 class AdminController extends Controller
 {
@@ -31,11 +32,11 @@ class AdminController extends Controller
         if ($category) {
             $data = Admin::whereHas('roles', function ($query) use ($category) {
                 $query->where('name', $category);
-            })->orderBy('id', 'DESC')->paginate(50);
+            })->orderBy('id', 'ASC')->paginate(50);
         } else {
-            $data = Admin::whereHas('roles', function ($query) use ($category) {
+            $data = Admin::with('roles')->whereHas('roles', function ($query) {
                 $query->where('name','!=', 'developer');
-            })->orderBy('id', 'DESC')->paginate(50);
+            })->orderBy('id', 'ASC')->paginate(50);
         }
         $resource = $this->resource;
         return view('management.views.'.$this->resources.'.index',compact('category','data', 'resource'));
@@ -46,39 +47,34 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Create';
-        $date = Admin::count();
-        return view('management.views.'.$this->resources.'.create',compact( 'resource','date'));
+        $roles =  Role::where('name','!=','developer')->get();
+        return view('management.views.'.$this->resources.'.create',compact( 'resource', 'roles'));
     }
 
 
     public function store(Request $request)
     {
-        $rules =  [
+        $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:admins|unique:users',
+            'email' => 'required|email|unique:admins',
+            'username' => 'required|string|unique:admins',
             'password' => 'min:6',
-            'image' => 'required|mimes:jpeg,jpg,png,gif',
-            'role' => 'required',
-            'city' => 'required',
-            'country' => 'required',
-            'timeZone' => 'required',
-        ];
+            'role' => 'required|array|min:1',
+            'phone' => 'required',
+        ]);
 
-        $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
-            return back();
-        }
+        // $validator = Validator::make($request->all(), $rules);
+        // if($validator->fails()) {
+        //     session()->flash('danger',$validator->errors()->all()[0]);
+        //     return back()->withInput();
+        // }
 
-        $inputs = $request->except('image');
-        if ($request->image)
-        {
-            $inputs['image'] =$this->uploadFile($request->image, 'users');
-        }
+        $inputs = $request->all();
+        
+        $user = Admin::create($inputs);
+        $user->attachRoles($request->role);
 
-        Admin::create($inputs);
-
-        session()->flash('success', __('dashboard.created'));
+        session()->flash('success', "Create successfully");
         return redirect()->route($this->resource['route'].'.index');
     }
 
@@ -97,8 +93,7 @@ class AdminController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = Admin::findOrFail($id);
-        $date = Admin::count();
-        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource','date'));
+        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource'));
     }
 
 
@@ -108,12 +103,10 @@ class AdminController extends Controller
         $rules =  [
             'name' => 'required',
             'email' => 'required|email|unique:admins,email,'.$id,
-            'password' => 'nullable|min:6',
-            'role' => 'required',
-            'image' => 'nullable|mimes:jpeg,jpg,png,gif',
-            'city' => 'required',
-            'country' => 'required',
-            'timeZone' => 'required',
+            'username' => 'required|string|unique:admins,username,'.$id,
+            'password' => 'min:6',
+            'role' => 'required|array|min:1',
+            'phone' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -122,19 +115,12 @@ class AdminController extends Controller
             return back();
         }
         $item = Admin::find($id);
-        $inputs = $request->except('image');
+        $inputs = $request->all();
 
-        if ($request->image)
-        {
-            if (strpos($item->image, '/uploads/') !== false) {
-                $image = str_replace( asset('').'storage/', '', $item->image);
-                Storage::disk('public')->delete($image);
-            }
-            $inputs['image'] =$this->uploadFile($request->image, 'users');
-        }
         $item->update($inputs);
+        $item->syncRoles($request->role);
 
-        session()->flash('success', __('dashboard.updated'));
+        session()->flash('success', "Update successfully");
         return redirect()->route($this->resource['route'].'.index');
     }
 
@@ -147,7 +133,7 @@ class AdminController extends Controller
             Storage::disk('public')->delete($image);
         }
         $item->delete();
-        session()->flash('danger', __('dashboard.Admin_deleted'));
+        session()->flash('danger', "Deleted successfully");
         return redirect()->route($this->resource['route'].'.index');
     }
 

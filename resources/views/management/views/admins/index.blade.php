@@ -32,7 +32,7 @@
                     </select>
 
                 </form>
-                <button type="button" class="btn btn-label-primary"><i class="bx bx-plus"></i>Add Member</button>
+                <a  href="{{route('management.admins.create')}}" class="btn btn-label-primary"><i class="bx bx-plus"></i>Add Member</a>
                 </div>
                 
 
@@ -44,9 +44,8 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>Staff Name</th>
+                                <th>Name</th>
                                 <th>User name</th>
-                                <th>E-mail</th>
                                 <th>Phone</th>
                                 <th>Role</th>
                                 <th>Joined Date</th>
@@ -54,12 +53,34 @@
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
+                            @foreach ($data as $item)
                             <tr>
-                                <td>Fareed</td>
-                                <td>Fareed</td>
-                                <td>mohamadfared06@gmail.com</td>
+                                <td class="ps-0">
+                                            <div class="d-flex">
+                                                <div class="avatar me-2">
+                                                    <img alt="avatar" src="{{ $item->image }}" class="rounded-circle" />
+                                                </div>
+                                                <div class="media-body align-self-center">
+                                                        <h6 class="mb-0">{{ $item->name }}
+                                                        </h6>
+                                                        <span>{{ $item->email }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                <td>{{$item->username}}</td>
                                 <td>1140973083</td>
-                                <td>Owner</td>
+                                <td>
+                                    @if (empty($item->category))
+                                        @foreach ($item->roles as $role) 
+                                           <span class="badge bg-label-primary">{{$role->name}}</span>
+                                           @if (!$loop->last())
+                                                ,
+                                           @endif
+                                        @endforeach
+                                    @else 
+                                        <span class="badge bg-label-primary">{{$item->category}}</span>
+                                    @endif
+                                </td>
                                 <td>20/07/2023</td>
                                 <td>
                                     <div class="dropdown">
@@ -79,6 +100,8 @@
                                     </div>
                                 </td>
                             </tr>
+                            @endforeach
+
                         </tbody>
                     </table>
                 </div>

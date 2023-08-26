@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
+use App\Models\Admin;
 use App\Models\Permission;
+use App\Models\passwordsUpdate;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,18 +20,18 @@ class AdminSeeder extends Seeder
      */
     public function run()
     {
-        $developer = DB::table('admins')->insert([
-            'name' => 'Mahmoud Beshbeshy',
-            'email' => 'mbTest@gmail.com',
-            'username' => '12345',
-            //            'api_token' => 'Paid',
-            'role' => 'SuperAdmin',
-            'city' => 'Cairo',
-            'country' => 'Egypt',
-            'timezone' => '+3',
-            'image' => 'test',
+        $developer = Admin::create([
+            'name' => 'Sayed Khaled',
+            'email' => 'sayed@gmail.com',
+            'username' => '987654321',
+            'phone' => '01153198183',
+            'image' => "https://ui-avatars.com/api/?name=Sayed+Khaled&background=random&rounded=true&bold=true&uppercase=true",
             'password' => Hash::make('123456'),
         ]);
+        passwordsUpdate::updateOrCreate([
+                'user_id'       => $developer->id,
+                'user_type'     => '3'
+            ],['password'       => $developer->password]);
         DB::table('settings')->insert([
             'company_name' => 'Egensolve',
         ]);
