@@ -22,15 +22,23 @@ class AdminController extends Controller
     ];
 
 
-    public function index()
+    public function index(Request $request)
     {
-        $data = Admin::orderBy('id', 'DESC')->paginate(10);
-//        $trials = Trial::all();
-//        $Admins = Admin::orderBy('id', 'DESC')->paginate(10);
-//        $data['Admins'] = $Admins;
-//        $data['Trials'] = $trials;
+        // Check if the 'category' parameter is provided in the URL
+        $category = $request->query('role');
+
+        // Fetch posts based on the category if it's provided
+        if ($category) {
+            $data = Admin::whereHas('roles', function ($query) use ($category) {
+                $query->where('name', $category);
+            })->orderBy('id', 'DESC')->paginate(50);
+        } else {
+            $data = Admin::whereHas('roles', function ($query) use ($category) {
+                $query->where('name','!=', 'developer');
+            })->orderBy('id', 'DESC')->paginate(50);
+        }
         $resource = $this->resource;
-        return view('management.views.'.$this->resources.'.index',compact('data', 'resource'));
+        return view('management.views.'.$this->resources.'.index',compact('category','data', 'resource'));
     }
 
 
