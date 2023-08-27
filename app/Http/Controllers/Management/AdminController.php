@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Admin;
 use App\Models\Trial;
 use Illuminate\Http\Request;
+use App\Models\passwordsUpdate;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,7 +36,7 @@ class AdminController extends Controller
             })->orderBy('id', 'ASC')->paginate(50);
         } else {
             $data = Admin::with('roles')->whereHas('roles', function ($query) {
-                $query->where('name','!=', 'developer');
+                $query->where([['name', '!=', 'developer'],['name', '!=', 'owner']]);
             })->orderBy('id', 'ASC')->paginate(50);
         }
         $resource = $this->resource;
@@ -47,7 +48,7 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Create';
-        $roles =  Role::where('name','!=','developer')->get();
+        $roles =  Role::where([['name','!=','developer'],['name','!=','owner']])->get();
         return view('management.views.'.$this->resources.'.create',compact( 'resource', 'roles'));
     }
 
@@ -69,10 +70,25 @@ class AdminController extends Controller
         //     return back()->withInput();
         // }
 
-        $inputs = $request->all();
         
-        $user = Admin::create($inputs);
+        $user = Admin::create([
+            'name'=>$request->name,
+            'email'=>$request->email,
+            'username'=>$request->username,
+            'password'=>$request->password,
+            'phone'=>$request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true"
+             
+
+        ]);
         $user->attachRoles($request->role);
+        passwordsUpdate::updateOrCreate(
+            [
+                'user_id'     => $user->id,
+                'user_type'     => '1'
+            ],
+            ['password'          => $user->password]
+        );
 
         session()->flash('success', "Create successfully");
         return redirect()->route($this->resource['route'].'.index');

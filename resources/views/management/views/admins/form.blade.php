@@ -5,7 +5,7 @@
             '',
             'id' => 'name',
             'placeholder' => 'Full name',
-            'class' => 'form-control form-control-solid {{ $errors->has("name") ? "is-invalid" : null }}',
+            'class' => 'form-control '. ($errors->has('name') ? ' is-invalid' : null)
         ]) !!}
     </div>
     <div class="col-12 mt-3">
@@ -14,7 +14,7 @@
             '',
             'id' => 'email',
             'placeholder' => 'Email',
-            'class' => 'form-control form-control-solid',
+            'class' => 'form-control '. ($errors->has('email') ? ' is-invalid' : null)
         ]) !!}
     </div>
 
@@ -24,7 +24,7 @@
             '',
             'id' => 'name',
             'placeholder' => 'Username',
-            'class' => 'form-control form-control-solid',
+            'class' => 'form-control'. ($errors->has('username') ? ' is-invalid' : null)
         ]) !!}
     </div>
     <div class="col-12 mt-3">
@@ -33,7 +33,7 @@
             '',
             'id' => 'name',
             'placeholder' => 'Phone',
-            'class' => 'form-control form-control-solid',
+            'class' => 'form-control'. ($errors->has('phone') ? ' is-invalid' : null)
         ]) !!}
     </div>
 
@@ -43,7 +43,7 @@
             isset($item->password) ? '' : '',
             'id' => 'password',
             'placeholder' => 'Password',
-            'class' => 'form-control form-control-solid',
+            'class' => 'form-control '. ($errors->has('password') ? ' is-invalid' : null)
         ]) !!}
     </div>
 
@@ -51,7 +51,7 @@
         @foreach ($roles as $key => $item)
             <div class="col-md-3">
                 <div class="form-group form-check">
-                    <input type="checkbox" value="{{ $item->name }}" class="form-check-input" name="role[]"
+                    <input type="checkbox" value="{{ $item->name }}" class="form-check-input {{ $errors->has("role") ? "is-invalid" : null }}" name="role[]"
                         id="exampleCheck{{ $key }}">
                     <label class="form-check-label"
                         for="exampleCheck{{ $key }}">{!! $item->display_name !!}</label>
