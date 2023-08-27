@@ -238,7 +238,7 @@
 
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
 
 
