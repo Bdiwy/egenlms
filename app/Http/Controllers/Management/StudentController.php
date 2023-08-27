@@ -517,6 +517,7 @@ class StudentController extends Controller
         $data = $UserData;
         $timeline = Activity::where('subject_id', $id)->orderBy('id', 'DESC')->paginate(150);
 
+
         return view('management.views.' . $this->resources . '.show', compact('data', 'timeline', 'resource', 'payment_mode'));
     }
 
