@@ -6,6 +6,7 @@ use Validator;
 use App\Models\Role;
 use App\Models\Admin;
 use App\Models\Trial;
+use App\Models\Permission;
 use Illuminate\Http\Request;
 use App\Models\passwordsUpdate;
 use App\Http\Controllers\Controller;
@@ -49,7 +50,9 @@ class AdminController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Create';
         $roles =  Role::where([['name','!=','developer'],['name','!=','owner']])->get();
-        return view('management.views.'.$this->resources.'.create',compact( 'resource', 'roles'));
+        $permisions = Permission::orderBy('id', 'ASC')->get();
+
+        return view('management.views.'.$this->resources.'.create',compact( 'resource', 'permisions', 'roles'));
     }
 
 
@@ -60,7 +63,7 @@ class AdminController extends Controller
             'email' => 'required|email|unique:admins',
             'username' => 'required|string|unique:admins',
             'password' => 'min:6',
-            'role' => 'required|array|min:1',
+            'role' => 'required',
             'phone' => 'required',
         ]);
 
@@ -81,7 +84,8 @@ class AdminController extends Controller
              
 
         ]);
-        $user->attachRoles($request->role);
+        $user->attachRole($request->role);
+        $user->attachPermissions($request->permisions);
         passwordsUpdate::updateOrCreate(
             [
                 'user_id'     => $user->id,
@@ -108,33 +112,39 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Edit';
-        $item = Admin::findOrFail($id);
-        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource'));
+        $item = Admin::with('roles', 'permissions')->findOrFail($id);
+        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
+        $permisions = Permission::orderBy('id', 'ASC')->get();
+
+        return view('management.views.' .$this->resources. '.edit', compact('item', 'roles', 'permisions','resource'));
     }
 
 
     public function update(Request $request, $id)
     {
-
-        $rules =  [
+        $request->validate([
             'name' => 'required',
             'email' => 'required|email|unique:admins,email,'.$id,
             'username' => 'required|string|unique:admins,username,'.$id,
-            'password' => 'min:6',
-            'role' => 'required|array|min:1',
+            'password' => 'nullable|min:6',
+            'role' => 'required',
             'phone' => 'required',
-        ];
+        ]);
 
-        $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
-            return back();
-        }
+
         $item = Admin::find($id);
-        $inputs = $request->all();
 
-        $item->update($inputs);
-        $item->syncRoles($request->role);
+        $item->update([
+            'name'=>$request->name,
+            'email'=>$request->email,
+            'username'=>$request->username,
+            'password'=>$request->password,
+            'phone'=>$request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true"
+             
+        ]);
+        $item->roles()->sync($request->role);
+        $item->syncPermissions($request->permisions);
 
         session()->flash('success', "Update successfully");
         return redirect()->route($this->resource['route'].'.index');

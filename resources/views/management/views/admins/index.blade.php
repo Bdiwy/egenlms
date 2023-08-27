@@ -5,9 +5,7 @@
 @endphp
 @extends('management.layouts.app')
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
-
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @section('title', 'Dashboard')
 
@@ -87,12 +85,19 @@
                                             <div class="dropdown-menu">
                                                 <a class="dropdown-item" href="javascript:void(0);"><i
                                                         class='bx bx-show'></i>
-                                                    Show</a>
-                                                <a class="dropdown-item" href="javascript:void(0);"><i
+                                                    Assign permessions</a>
+                                                <a class="dropdown-item" href="{{ route($resource['route'] . '.edit', $item->id) }}"><i
                                                         class="bx bx-edit-alt me-1"></i>
                                                     Edit</a>
-                                                <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                    Delete</a>
+                                                <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <a href="javascript:;" class="dropdown-item deleteStud">
+                                                        <i class="fa-regular fa-trash-can"></i>
+                                                        Delete 
+                                                    </a>
+                                                </form>
                                             </div>
                                         </div>
                                     </td>
@@ -118,6 +123,35 @@
                 // Submit the form when the select value changes
                 formElement.submit();
             });
+        });
+    </script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+
+
+    <script>
+        // const button = document.getElementById('kt_docs_sweetalert_html');
+        $('.deleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
         });
     </script>
 @endsection

@@ -32,10 +32,13 @@ class HomeController extends ApiBaseController
 
     public function homePage(Request $request)
     {
-
         $teacher = Auth::guard('teacher-api')->user();
+
         if ($teacher->member_course_datails) {
-            $member_courses = $teacher->member_course_datails;
+            $today = Carbon::now($teacher->timezone)->format('Y-m-d');
+            $member_courses = $teacher->member_course_datails()
+                ->whereDate('teacher_date', $today)
+                ->get();
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
         } else {
             $member_courses = null;
@@ -217,6 +220,8 @@ class HomeController extends ApiBaseController
                 "id"    => $reqy->id,
                 "status" => $reqy->status,
                 "date"  => $reqy->updated_at->diffForHumans(),
+                "message"  => $reqy->message,
+                "seen"  => $reqy->seen,
                 "student_name" => student_name(MemberCourseDetails::select('student_id')->where('id', $reqy->class_id)->first()->student_id)
 
             ]);

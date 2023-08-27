@@ -25,24 +25,24 @@ class HomeController extends ApiBaseController
         $this->middleware('auth:student-api');
     }
 
+    public function homePage(Request $request)
+    {
+        $student = Auth::guard('student-api')->user();
 
-
-
-    public function homePage(Request $request){
-
-         $student = Auth::guard('student-api')->user();
-        if($student->member_course_datails){
-            $member_courses = $student->member_course_datails;
+        if ($student->member_course_datails) {
+            $today = Carbon::now($student->timezone)->format('Y-m-d');
+            $member_courses = $student->member_course_datails()
+                ->whereDate('student_date', $today)
+                ->get();
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
-
-        }else{
+        } else {
             $member_courses = null;
-
         }
 
-        $data = array('courses'=>$member_courses);
-        return $this->sendResponse($data , 200);
+        $data = array('courses' => $member_courses);
+        return $this->sendResponse($data, 200);
     }
+
 
 
     // TimeTable Page
