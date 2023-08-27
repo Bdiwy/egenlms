@@ -419,6 +419,9 @@ class MemberCourseController extends Controller
             'status' => '2'
         ]);
         if ($data) {
+            MemberCourseDetails::where('member_course_id',$id)->update([
+                'class_status' => '2'
+            ]);
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
