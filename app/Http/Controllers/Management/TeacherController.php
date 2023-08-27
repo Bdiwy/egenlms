@@ -18,6 +18,7 @@ use App\Models\FamilyOwnerStatus;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 class TeacherController extends Controller
 {
@@ -237,6 +238,8 @@ class TeacherController extends Controller
 
         $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students)->get();
         $count_of_teacher_students = count($list_of_teacher_students);
+        $timeline = Activity::where('subject_id', $id)->orderBy('id', 'DESC')->paginate(150);
+
         // $teacherTrials = Trial::where('teacher_id', $id)->get();
         // $teacherCourses = $data->member_courses;
 
@@ -286,6 +289,7 @@ class TeacherController extends Controller
             'total_teaching_hours',
             'count_of_teacher_students',
             'list_of_teacher_students',
+            'timeline'
         ));
     }
     public function show_schedule($id)

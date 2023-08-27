@@ -14,6 +14,7 @@
                                 <th rowspan="1" colspan="1">Student Status</th>
                                 <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
                                 <th class="text-nowrap" rowspan="1" colspan="1">Course Detials</th>
+                                {{-- <th rowspan="1" colspan="1">Status</th> --}}
                                 <th rowspan="1" colspan="1">Subscription</th>
                                 <th rowspan="1" colspan="1">Options</th>
                             </tr>
@@ -47,12 +48,38 @@
                                             {{teacher_name($course->teacher_id)}}
                                         </a>
                                     </td>
+
+                                    @php
+                                    $student_courses = $student->courses()->where('teacher_id',$course->teacher_id)->get();
+                                    @endphp
                                     <td>
-                                        <a href="{{ route('management.CourseHistory', $course->id) }}" title="View Course Details" target="_blank">
-                                            {{course_name($course->course_id)}}
-                                        </a>
+                                    @foreach ($student_courses as $student_course)
+                                        <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
+                                    @endforeach
                                     </td>
-                                    <td><span class="badge bg-primary"> {{$course->total_hours}} H</span></td>
+
+                                    {{-- <td>
+                                    @foreach ($student_courses as $student_course)
+                                    <div class="col-9">
+                                        @if($student_course->status==0)
+                                            <span class="badge bg-label-danger d-block mb-1">Inactive</span>
+                                        @elseif($student_course->status==1)
+                                            <span class="badge bg-label-success d-block mb-1">Active</span>
+                                        @endif
+    
+                                    </div>
+    
+                                    @endforeach
+                                    </td> --}}
+
+                                    <td>
+                                        @foreach ($student_courses as $student_course)
+                                            <div class="col-5">
+                                                <span class="badge bg-label-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
+                                            </div>
+            
+                                        @endforeach
+                                    </td>
 
                                     <td class="text-center">
                                         <div class="dropdown">
