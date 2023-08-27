@@ -287,7 +287,7 @@ class HomeController extends ApiBaseController
 
     }
 
-
+    /*
     public function classes_end(Request $request)
     {
         DB::beginTransaction();
@@ -297,28 +297,39 @@ class HomeController extends ApiBaseController
             'homework' => 'required|string',
             'summary' => 'required|string',
             'notes' => 'nullable|string',
-            'images.*' => 'required|file|mimes:jpeg,png,pdf|max:2048',
+            'images' => 'required|min:1|file|mimes:jpeg,png,pdf|max:2048',
         ]);
         if ($validation->fails()) {
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
 
-        $filename = null;
+        $filename = '';
+        $files = $request->file('images');
 
-        if ($request->hasFile('images')) {
-            $files = $request->file('images');
+        if ($files) {
             $lastItem = end($files);
 
             foreach ($files as $file) {
-                $filename .= $this->uploadFile($file, 'uploads');
+                try {
+                    $fileName = time() . '_' . $file->getClientOriginalName();
+                    $filePath = $file->storeAs("uploads", $fileName, 'public');
+                    $filename .= "uploads" . '/' . $fileName;
 
-                if ($file !== $lastItem) {
-                    $filename .= ',';
+                    if ($file !== $lastItem) {
+                        $filename .= ',';
+                    }
+                    return response()->json(["msg" => "file is: " . $filename]);
+
+                } catch (\Exception $e) {
+                    // Log or print the error message for debugging
+                    return response()->json(["error" => $e->getMessage()]);
                 }
             }
+            return response()->json(["msg" => "ins " . $filename]);
         }
 
+        return response()->json(["msg" => "no images"]);
         MemberCourseDetails::find($request->class_id)->update([
             'status' => '8',
             'homework' => $request->homework,
@@ -338,6 +349,67 @@ class HomeController extends ApiBaseController
             'msg' => 'Something is error, try again',
             'status' => 0
         ]);
+    }
+*/
+
+    public function classes_end(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $validation = Validator::make($request->all(), [
+                'class_id' => 'required|numeric',
+                'homework' => 'required|string',
+                'summary' => 'required|string',
+                'notes' => 'nullable|string',
+                'images' => 'required|array|min:1',
+                'images.*' => 'required|file|mimes:jpeg,png,pdf|max:2048',
+            ]);
+
+            if ($validation->fails()) {
+                $data = array('errors' => $validation->errors());
+                return response()->json($data, 422);
+            }
+
+            $filename = '';
+            $files = $request->file('images');
+            $lastItem = end($files);
+
+            foreach ($files as $file) {
+                try {
+                    $fileName = time() . '_' . $file->getClientOriginalName();
+                    $filePath = $file->storeAs("uploads", $fileName, 'public');
+                    $filename .= "uploads" . '/' . $fileName;
+
+                    if ($file !== $lastItem) {
+                        $filename .= ',';
+                    }
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    return response()->json(["error" => $e->getMessage()]);
+                }
+            }
+
+            MemberCourseDetails::find($request->class_id)->update([
+                'status' => '8',
+                'homework' => $request->homework,
+                'summary' => $request->summary,
+                'note' => $request->notes,
+                'files' => $filename,
+            ]);
+
+            DB::commit();
+            return response()->json([
+                'msg' => 'Submitted successfully',
+                'status' => 1
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'msg' => 'Something went wrong, please try again',
+                'status' => 0
+            ]);
+        }
     }
 
     public function classes_absent(Request $request)
