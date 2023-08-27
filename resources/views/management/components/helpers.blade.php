@@ -36,7 +36,7 @@
                     </div>
                 </a>
 
-                <a href="{{route('management.home')}}" class="click-to-go">
+                <a href="home?status=2" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -53,7 +53,7 @@
                     </div>
                 </a>
 
-                <a href="{{route('management.home')}}" class="click-to-go">
+                <a href="home?status=10" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
