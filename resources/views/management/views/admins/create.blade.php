@@ -22,3 +22,18 @@
     </div>
 </div>
 @endsection
+@section('scripts')
+<script>
+    $(function() {
+        'use strict';
+        $('.select_all_btn').on('click',function(){
+            // Get the current state of the checkboxes
+            var isChecked = $('.permision_input').prop('checked');
+            
+            // Toggle the checked state for all checkboxes
+            $('.permision_input').prop('checked', !isChecked);
+        });
+    });
+</script>
+
+@endsection

@@ -48,7 +48,6 @@ class AuthController extends ApiBaseController
                 // 	'message' => 'Login credentials are invalid.',
                 // ], 400);
             }
-
             $user = Auth::guard('student-api')->user();
         } catch (JWTException $e) {
     	// return $credentials;
