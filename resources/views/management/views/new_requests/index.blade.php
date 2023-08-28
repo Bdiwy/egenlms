@@ -77,8 +77,7 @@ $counter = 1
                 <div class="col-md-2">
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
-                            <div class="report-list-icon shadow-sm me-2"><i
-                                    class="fa-regular fa-handshake fa-xl text-success"></i>
+                            <div class="report-list-icon shadow-sm me-2"><i class="fa-regular fa-handshake fa-xl text-success"></i>
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
@@ -163,11 +162,12 @@ $counter = 1
     </div>
 
     <div class="card-body">
-        <div class="table-responsive text-nowrap">
+        <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>#</th>
+                        <th>Date</th>
                         <th>Student Name</th>
                         <th>Age</th>
                         <th>Gender</th>
@@ -184,6 +184,7 @@ $counter = 1
                     @foreach ($data as $item)
                     <tr>
                         <td> {{$counter++}} </td>
+                        <td> {{date('Y-m-d',strtotime($item->created_at))}}<p>{{date('h:i A',strtotime($item->created_at))}}</p> </td>
                         <td>{{ $item->first_name }} {{ $item->last_name }}</td>
                         <td>{{ $item->age }}</td>
                         <td>{{ $item->gender }}</td>
@@ -227,7 +228,7 @@ $counter = 1
                                             @method('PUT')
                                                 <input hidden name="status" value="1">
                                                 <span class=" changeStauts">
-                                            <i class="fa-solid fa-user-check fa-sm"></i>
+                                            <i class="fa-regular fa-star text-success"></i>
 
                                             On Trial</span>
 
@@ -244,7 +245,8 @@ $counter = 1
                                                 @method('PUT')
                                                 <input hidden name="status" value="2">
                                                 <span class=" changeStauts">
-                                                <i class="fa-solid fa-user-check fa-sm"></i>
+                                                <i class="fa-regular fa-handshake text-success"></i>
+
 
                                                 Paid</span>
 
@@ -262,7 +264,7 @@ $counter = 1
                                                 <input hidden name="status" value="3">
 
                                                 <span class=" changeStauts">
-                                                <i class="fa-solid fa-user-check fa-sm"></i>
+                                                <i class="fa-regular fa-handshake text-warning"></i>
 
                                                 UnPaid</span>
 
@@ -279,7 +281,7 @@ $counter = 1
                                                 @method('PUT')
                                                 <input hidden name="status" value="4">
                                                 <span class="changeStauts">
-                                                <i class="fa-solid fa-user-check fa-sm"></i>
+                                                <i class="fa-solid fa-box-archive text-dark"></i>
 
                                                 Archive</span>
 

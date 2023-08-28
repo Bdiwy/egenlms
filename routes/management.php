@@ -55,9 +55,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/{id}/invoices/{student_id}/detailed', 'StudentController@detailedInvoice')->name('families.invoice.detailed');
 
     # Search Schedule
-    Route::resource('searchschedule', 'SearchScheduleController');
+    // Route::resource('searchschedule', 'SearchScheduleController');
     Route::get('search-schedule', 'SearchScheduleController@index')->name('search-schedule');
     Route::get('request-schedule', 'SearchScheduleController@request_schedule')->name('request-schedule');
+    Route::post('search-available-teacher', 'SearchScheduleController@search_available_teacher')->name('search.teacher_available');
 
 
     # Search Teacher
