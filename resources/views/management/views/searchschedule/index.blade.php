@@ -1,61 +1,83 @@
 @extends('management.layouts.app')
 
 @php
-$counter = 1;
-use App\Models\Country;
-
+    $counter = 1;
+    use App\Models\Country;
+    
 @endphp
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css')}}" />
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css')}}" />
-
-
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
 @endsection
 
 @section('content')
+    <div class="col-12">
 
-<div class="col-12">
-
-    <div class="card">
-        <div class="card-header">
-            <h6>Search Schedule <p class="text-muted"> <small>Search for an available & specific time among the
-                        teacher's timetable</small> </p>
-            </h6>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-2 col-12 mb-4">
-                    <label for="timepicker-basic" class="form-label">From</label>
-                    <input type="text" id="timepicker-basic" placeholder="HH:MMam"
-                        class="form-control ui-timepicker-input" autocomplete="off">
-                </div>
-                <div class="col-md-2 col-12 mb-4">
-                    <label for="timepicker-basic" class="form-label">To</label>
-                    <input type="text" id="timepicker-basic" placeholder="HH:MMam"
-                        class="form-control ui-timepicker-input" autocomplete="off">
-                </div>
-
-                <div class="btn-group col-md-2 col-12" style="display: inline-block; padding-top:25px">
-                    <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
-                        aria-expanded="false">
-                        Gender
-                    </button>
-                    <ul class="dropdown-menu" style="">
-                        <li><a class="dropdown-item" href="javascript:void(0);">Male</a></li>
-                        <li><a class="dropdown-item" href="javascript:void(0);">Female</a></li>
-                    </ul>
-                </div>
+        <div class="card">
+            <div class="card-header">
+                <h6>Search Schedule <span class="badge bg-label-primary">Teacher timezone</span><p class="text-muted"> <small>Search for an available & specific time among the
+                            teacher's timetable</small> </p>
+                </h6>
             </div>
-            <div class="button">
-                <button type="button" class="btn btn-success">Search</button>
+            <div class="card-body">
+                <form action="{{ route('management.search.teacher_available') }}" method="POST">
+                    @csrf
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="row">
+                                <div class="col-md-12 col-lg-6 mb-4">
+                                    <label for="timepicker-basic" class="form-label">From</label>
+                                    <input type="text" id="timepicker-basic" value="{{old('from')}}" name="from" placeholder="H:M"
+                                        class="form-control time-picker" autocomplete="off">
+                                </div>
+                                <div class="col-md-12 col-lg-6 mb-4">
+                                    <label for="timepicker-basic1" class="form-label">To</label>
+                                    <input type="text" id="timepicker-basic1" name="to" placeholder="H:M" value="{{old('to')}}"
+                                        class="form-control time-picker" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-12">
+                            <label for="" class="form-label d-block">Select category</label>
+                            <select id="select2_course_select" class="select2 form-select form-conntrol"
+                                data-placeholder="Filter Categories" multiple name="category_selected[]">
+                                <option value="">Select Categories</option>
+                                <option value="all">All teachers</option>
+
+                                @foreach ($teachercategory as $cate)
+                                    <option value="{{ $cate->id }}">{{ $cate->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div class="button mt-3">
+                        <button type="submit" class="btn btn-label-primary">Search</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-</div>
 @endsection
 
 @section('scripts')
-<script src="{{ asset('storage/assets/js/sweetalert.js')}}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js')}}"></script>
-<script src="{{ asset('storage/assets/js/forms-pickers.js')}}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+    <script>
+        $('.time-picker').flatpickr({
+            enableTime: true,
+            noCalendar: true,
+        })
+        $(document).ready(function() {
+            $('#select2_course_select').select2();
+        });
+    </script>
+@endsection

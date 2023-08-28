@@ -243,7 +243,7 @@ class HomeController extends ApiBaseController
             return response()->json($data, 422);
         }
 
-        $requesty_classes = Cancel_request::where(['id', $request->id])->update(['seen' => '1']);
+        $requesty_classes = Cancel_request::where('id', $request->id)->update(['seen' => '1']);
 
         if ($requesty_classes) {
             return response()->json([

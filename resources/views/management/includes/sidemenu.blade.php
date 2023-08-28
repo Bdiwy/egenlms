@@ -158,46 +158,36 @@
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
                 <div> Reports </div>
             </a>
-            {{-- @role('owner') --}}
             <ul class="menu-sub">
+            {{-- @role('owner') --}}
                 <li  class="menu-item {{active_route('owner', true)}}">
                     <a class="menu-link" href="{{route('management.reports.owner-report')}}">
                         <div>Owner Report</div>
                     </a>
                 </li>
-            </ul>
             {{-- @endrole --}}
 
-            <ul class="menu-sub">
                 <li class="menu-item {{active_route('agenda',true)}}">
                     <a class="menu-link" href="{{route('management.agenda.income')}}">
                         <div>Agenda</div>
                     </a>
                 </li>
-            </ul>
 
-            <ul class="menu-sub">
                 <li class="menu-item {{active_route('invoices',true)}}">
                     <a class="menu-link" href="{{route('management.invoices.index')}}">
                         <div> List of Invoices </div>
                     </a>
-                </li>
                 {{-- <li class="menu-item">
                     <a class="menu-link" href="{{route('management.payments.create')}}">
                 <div data-i18n="Without menu">Add new payment </div>
                 </a>
             </li> --}}
-            </ul>
-            <ul class="menu-sub">
                 <li class="menu-item {{active_route('salaries',true)}}">
                     <a class="menu-link" href="{{route('management.salaries.index')}}">
                         {{-- <i class="menu-icon fa-solid fa-hand-holding-dollar fa-lg"></i> --}}
                         <div>Salaries</div>
                     </a>
                 </li>
-            </ul>
-
-            <ul class="menu-sub">
                 <li class="menu-item {{active_route('salary-class-report', true)}}">
                     <a class="menu-link" href="{{route('management.salary_class_report')}}">
                         <div>Salary Class Report</div>

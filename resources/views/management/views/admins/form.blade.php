@@ -74,7 +74,7 @@
                     <div class="form-group form-check">
                         <input type="checkbox"
                             @php
-if (isset($item)&&$item->isAbleTo($permision->name)) {echo 'checked';} else {echo "";} @endphp
+                            if (isset($item)&&$item->isAbleTo($permision->name)) {echo 'checked';} else {echo "";} @endphp
                             value="{{ $permision->name }}" class="permision_input form-check-input" name="permisions[]"
                             id="exampleCheck{{ $key }}">
                         <label class="form-check-label"
