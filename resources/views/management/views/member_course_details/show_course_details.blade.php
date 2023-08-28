@@ -6,6 +6,7 @@
 @section('content')
 
 <!-- Hoverable Table rows -->
+<div class="col-12">
 <div class="card">
     <h5 class="card-header">Course History</h5>
     <div class="table-responsive text-nowrap">
@@ -47,8 +48,8 @@
         <div class="d-flex justify-content-end mt-3"> {{$data->links()}}</div>
     </div>
 </div>
+</div>
 <!--/ Hoverable Table rows -->
-
 @endsection
 
 

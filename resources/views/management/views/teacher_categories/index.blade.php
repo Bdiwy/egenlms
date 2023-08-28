@@ -65,7 +65,7 @@
                                             <td class="text-center">{{ $item->status }}</td>
 
                                             <td class="text-center" colspan="2">
-                                                <div class="btn-group">
+                                                <div class="dropdown">
                                                     <button type="button"
                                                         class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                                         data-bs-toggle="dropdown" aria-expanded="false">
@@ -74,7 +74,7 @@
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                                         <li>
                                                             <a class="dropdown-item" href="{{ route($resource['route'] . '.createMember', $item->id) }}"><i
-                                                                class="fa-solid fa-plus fa-lg"></i>Add</a>
+                                                                class="fa-solid fa-plus fa-lg"></i> Assign Teachers</a>
                                                         </li>
                                                         <li>
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
