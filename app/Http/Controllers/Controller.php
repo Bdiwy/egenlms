@@ -19,7 +19,7 @@ class Controller extends BaseController
     public function uploadFile($file, $path)
     {
         $fileName = time() . '_' . $file->getClientOriginalName();
-        $filePath = $file->storeAs($path, $fileName, 'public');
+        $filePath = $file->storeAs('uploads/'. $path, $fileName, 'public');
         return $path.'/'.$fileName;
     }
 
