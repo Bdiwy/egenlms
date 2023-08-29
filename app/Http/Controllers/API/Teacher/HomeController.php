@@ -247,8 +247,8 @@ class HomeController extends ApiBaseController
 
         if ($requesty_classes) {
             return response()->json([
-                'msg' => "Error, try again",
-                'status' => 0
+                'msg' => "Successfully",
+                'status' => 1
             ]);
         } else {
 
@@ -367,8 +367,8 @@ class HomeController extends ApiBaseController
                 'homework' => 'required|string',
                 'summary' => 'required|string',
                 'notes' => 'nullable|string',
-                'images' => 'required|array|min:1',
-                'images.*' => 'required|file|mimes:jpeg,png,pdf|max:2048',
+                'images' => 'nullable|array|min:1',
+                'images.*' => 'nullable|file|mimes:jpeg,png,pdf|max:2048',
             ]);
 
             if ($validation->fails()) {
