@@ -20,28 +20,29 @@ class AdminSeeder extends Seeder
      */
     public function run()
     {
-        $developer = Admin::create([
-            'name' => 'Sayed Khaled',
-            'email' => 'sayed@gmail.com',
-            'username' => '987654321',
-            'phone' => '01153198183',
-            'image' => "https://ui-avatars.com/api/?name=Sayed+Khaled&background=random&rounded=true&bold=true&uppercase=true",
-            'password' => Hash::make('123456'),
-        ]);
-        passwordsUpdate::updateOrCreate([
-                'user_id'       => $developer->id,
-                'user_type'     => '3'
-            ],['password'       => $developer->password]);
-        DB::table('settings')->insert([
-            'company_name' => 'Egensolve',
-        ]);
+        // $developeruser = Admin::create([
+        //     'name' => 'Sayed Khaled',
+        //     'email' => 'sayed@gmail.com',
+        //     'username' => '987654321',
+        //     'phone' => '01153198183',
+        //     'image' => "https://ui-avatars.com/api/?name=Sayed+Khaled&background=random&rounded=true&bold=true&uppercase=true",
+        //     'password' => Hash::make('123456'),
+        // ]);
+        // passwordsUpdate::updateOrCreate([
+        //         'user_id'       => $developeruser->id,
+        //         'user_type'     => '3'
+        //     ],['password'       => $developeruser->password]);
+            
+        // DB::table('settings')->insert([
+        //     'company_name' => 'Egensolve',
+        // ]);
 
         $developer = Role::create([
             'name' => 'developer',
             'display_name' => 'developer',
             'description' => 'User is the developer',
         ]);
-        $developer->attachRole($developer);
+        // $developeruser->attachRole($developer);
         Role::create([
             'name' => 'owner',
             'display_name' => 'Owner',
@@ -201,11 +202,11 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Reports',
             'description' => 'Show Reports',
         ]);
-        Permission::create([ // management/owner-reports
-            'name' => 'owner-report',
-            'display_name' => 'Show Owner Reports',
-            'description' => 'Show Owner Reports',
-        ]);
+        // Permission::create([ // management/owner-reports
+        //     'name' => 'owner-report',
+        //     'display_name' => 'Show Owner Reports',
+        //     'description' => 'Show Owner Reports',
+        // ]);
         //------ Start Agenda  management/accountant/agenda -----       
         Permission::create([
             'name' => 'agenda',
@@ -234,6 +235,12 @@ class AdminSeeder extends Seeder
         ]);
         //------ End Agenda -----
         //------ Start  List of Invoices management/invoices -----
+        Permission::create([
+            'name' => 'view-invoices',
+            'display_name' => 'View Invoice',
+            'description' => 'View Invoice',
+        ]);
+
         Permission::create([
             'name' => 'add-invoice',
             'display_name' => 'Add Invoice',

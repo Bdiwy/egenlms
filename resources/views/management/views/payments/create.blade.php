@@ -1,5 +1,6 @@
+@permission('add-payment-methods')
 @php
-    use App\Models\Country;
+    // use App\Models\Country;
         $headers = [
                 $resource['header'] => $resource['route'].'.index',
                 $resource['action'] => '#',
@@ -46,3 +47,4 @@
         });
     </script>
 @endsection
+@endpermission

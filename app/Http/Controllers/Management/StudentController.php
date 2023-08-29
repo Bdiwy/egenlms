@@ -459,7 +459,7 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
-            'user_name' => 'required|unique:students|unique:admins|unique:teachers',
+            'user_name' => 'required|unique:students|unique:teachers',
             'email' => 'required|email|unique:students|unique:admins|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required|unique:students|unique:admins|unique:teachers',

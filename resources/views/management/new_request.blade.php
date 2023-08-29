@@ -1,3 +1,4 @@
+@permission('new-requests')
 @php
 $counter = 1
 @endphp
@@ -185,16 +186,37 @@ $counter = 1
                                 </button>
                                 <div class="dropdown-menu">
                                     <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-plus fa-sm"></i>
-                                        Create Account</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-check fa-sm"></i> On Trial</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-check fa-sm"></i>
-                                        Paid</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-xmark fa-sm"></i>
-                                        UnPaid</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-box-archive fa-sm"></i>
-                                        Archive</a>
-                                    <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-trash fa-sm"></i>
-                                        Delete</a>
+                                        Create Account
+                                    </a>
+                                    @permission('on-trial')
+                                        <a class="dropdown-item" href="javascript:void(0);"><i class="fa-solid fa-user-check fa-sm">
+                                            </i> On Trial
+                                        </a>
+                                    @endpermission
+                                    @permission('new-requests-paid')
+                                        <a class="dropdown-item" href="javascript:void(0);">
+                                            <i class="fa-solid fa-check fa-sm"></i>
+                                            Paid
+                                        </a>
+                                    @endpermission
+                                    @permission('new-requests-unpaid')
+                                        <a class="dropdown-item" href="javascript:void(0);">
+                                            <i class="fa-solid fa-xmark fa-sm"></i>
+                                            UnPaid
+                                        </a>
+                                    @endpermission
+                                    @permission('new-requests-archive')
+                                        <a class="dropdown-item" href="javascript:void(0);">
+                                            <i class="fa-solid fa-box-archive fa-sm"></i>
+                                            Archive
+                                        </a>
+                                    @endpermission
+                                    @permission('new-requests-delete')
+                                        <a class="dropdown-item" href="javascript:void(0);">
+                                            <i class="fa-solid fa-trash fa-sm"></i>
+                                            Delete
+                                        </a>
+                                    @endpermission
                                 </div>
                             </div>
                         </td>
@@ -233,3 +255,4 @@ $(function() {
 })
 </script>
 @endsection
+@endpermission

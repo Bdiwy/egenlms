@@ -1,3 +1,4 @@
+@permission('staff-members')
 @php
     $headers = [
         $resource['header'] => '#',
@@ -30,8 +31,12 @@
                         </select>
 
                     </form>
-                    <a href="{{ route('management.admins.create') }}" class="btn btn-label-primary"><i
-                            class="bx bx-plus"></i>Add Member</a>
+                    @permission('add-members')
+                        <a href="{{ route('management.admins.create') }}" class="btn btn-label-primary"><i
+                            class="bx bx-plus"></i>
+                            Add Member
+                        </a>
+                    @endpermission
                 </div>
 
 
@@ -83,20 +88,26 @@
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <div class="dropdown-menu">
-                                                <a class="dropdown-item" href="javascript:void(0);"><i
-                                                        class='bx bx-show'></i>
-                                                    Assign permessions</a>
-                                                <a class="dropdown-item" href="{{ route($resource['route'] . '.edit', $item->id) }}"><i
-                                                        class="bx bx-edit-alt me-1"></i>
-                                                    Edit</a>
+                                                @permission('show-member-permission')
+                                                    <a class="dropdown-item" href="javascript:void(0);"><i
+                                                            class='bx bx-show'></i>
+                                                        Assign permissions</a>
+                                                @endpermission
+                                                @permission('edit-member-permission')
+                                                    <a class="dropdown-item" href="{{ route($resource['route'] . '.edit', $item->id) }}"><i
+                                                            class="bx bx-edit-alt me-1"></i>
+                                                        Edit</a>
+                                                @endpermission
                                                 <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                     style="" class="deletForm" method="POST">
                                                     @csrf
                                                     @method('DELETE')
+                                                    @permission('delete-member')
                                                     <a href="javascript:;" class="dropdown-item deleteStud">
                                                         <i class="fa-regular fa-trash-can"></i>
                                                         Delete 
                                                     </a>
+                                                    @endpermission
                                                 </form>
                                             </div>
                                         </div>
@@ -155,3 +166,4 @@
         });
     </script>
 @endsection
+@endpermission

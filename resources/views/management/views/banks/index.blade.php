@@ -1,3 +1,4 @@
+@permission('banks')
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
@@ -130,3 +131,4 @@
 
 
 @endsection
+@endpermission
