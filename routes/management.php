@@ -28,7 +28,7 @@ Route::get('test',function (){
 });
 
 
-Route::prefix('management')->namespace('Management')->name('management.')->middleware(['admin:admin', 'locale'])->group(function () {
+Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');

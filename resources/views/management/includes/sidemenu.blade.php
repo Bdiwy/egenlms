@@ -17,14 +17,15 @@
     <div class="menu-inner-shadow"></div>
     <ul class="menu-inner py-1">
         <!-- Dashboard -->
-        @permission('dashboard')
+        
+        @if (Auth::user()->hasRole('manager'))
             <li class="menu-item {{active_route('home')}}">
                 <a href="{{route('management.home')}}" class="menu-link ">
                     <i class="menu-icon fa-solid fa-house fa-lg"></i>
                     <div>Dashboard</div>
                 </a>
             </li>
-        @endpermission
+        @endif
         @permission('chat')
             <li class="menu-item {{active_route('chat')}}">
                 <a class="menu-link" href="{{route('management.chat')}}">
@@ -90,29 +91,37 @@
         </li>
 
         <!-- Teacher -->
+        {{-- @permision('teachers') --}}
         <li class="menu-item {{active_route('teacher',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon fa-solid fa-person-chalkboard fa-lg"></i>
                 <div>Teachers</div>
             </a>
             <ul class="menu-sub">
+                @permission('teachers-list')
                 <li class="menu-item {{active_route('teachers')}}">
                     <a class="menu-link" href="{{route('management.teachers.index')}}">
                         <div> List of teachers </div>
                     </a>
                 </li>
+                @endpermission
+                @permission('add-teachers')
                 <li class="menu-item {{active_route('create-teacher')}}">
                     <a class="menu-link" href="{{route('management.create.teachers')}}">
                         <div> Add new teacher </div>
                     </a>
                 </li>
+                @endpermission
+                @permission('view-teacher-category')
                 <li class="menu-item {{active_route('teacher-categories')}}">
                     <a class="menu-link" href="{{route('management.teacher-categories.index')}}">
                         <div> Teachers Category </div>
                     </a>
                 </li>
+                @endpermission
             </ul>
         </li>
+        {{-- @endpermission --}}
 
 
         <!--Family  Member Courses -->
@@ -135,24 +144,30 @@
         </li> --}}
 
         <!-- Search Schedule -->
+        @permission('request-schedule')
         <li class="menu-item {{active_route('schedule' , true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon fa-solid fa-magnifying-glass fa-sm"></i>
                 <div>Search Schedule</div>
             </a>
             <ul class="menu-sub">
+                @permission('search-schedule')
                 <li class="menu-item {{active_route('search-schedule',true)}}">
                     <a class="menu-link" href="{{route('management.search-schedule')}}">
                         <div>Search</div>
                     </a>
                 </li>
+                @endpermission
+                @permission('request-schedule')
                 <li class="menu-item {{active_route('request-schedule', true)}}">
                     <a class="menu-link" href="{{route('management.request-schedule')}}">
                         <div>Request</div>
                     </a>
                 </li>
+                @endpermission
             </ul>
         </li>
+        @endpermission
 
         <!-- Invoices -->
 
@@ -185,11 +200,14 @@
                     </a>
                 </li>
                 @endpermission
+                @permission('generate-salaries')
                 <li class="menu-item {{active_route('salaries',true)}}">
                     <a class="menu-link" href="{{route('management.salaries.index')}}">
                         <div>Salaries</div>
                     </a>
                 </li>
+                @endpermission
+
                 <li class="menu-item {{active_route('salary-class-report', true)}}">
                     <a class="menu-link" href="{{route('management.salary_class_report')}}">
                         <div>Salary Class Report</div>
@@ -324,14 +342,14 @@
             </ul>
         </li>
     @endpermission
-    @permission('staff-members')
+    {{-- @permission('staff-members') --}}
         <li class="menu-item">
             <a href="{{route('management.admins.index')}}" class="menu-link">
                 <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
                 <div>Staff Members</div>
             </a>
         </li>
-    @endpermission
+    {{-- @endpermission --}}
 
     @permission('system-settings')
         <li class="menu-item {{active_route('system',false)}}">

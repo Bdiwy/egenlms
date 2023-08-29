@@ -1,6 +1,6 @@
 <?php
 use Carbon\Carbon;
-use App\Models\Admin;
+
 use App\Models\State;
 use App\Models\Course;
 use App\Models\Country;
@@ -12,6 +12,7 @@ use App\Models\MemberCourse;
 use App\Models\FamilyMembers;
 use App\Models\Invoice;
 use App\Models\MemberCourseDetails;
+use App\Models\User;
 
 // function to add active class in active route by passing $var
 function active_route($var,$type=false)
@@ -50,7 +51,7 @@ function system_details(){
     return Setting::first();
 }
 function admin_name ($id) {
-    $admin_name = Admin::select('name')->where('id',$id)->first();
+    $admin_name = User::select('name')->where('id',$id)->first();
     return $admin_name->name;
 
 }

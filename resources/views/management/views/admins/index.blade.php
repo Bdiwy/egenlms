@@ -1,4 +1,4 @@
-@permission('staff-members')
+{{-- @permission('staff-members') --}}
 @php
     $headers = [
         $resource['header'] => '#',
@@ -31,12 +31,12 @@
                         </select>
 
                     </form>
-                    @permission('add-members')
+                    {{-- @permission('add-members') --}}
                         <a href="{{ route('management.admins.create') }}" class="btn btn-label-primary"><i
                             class="bx bx-plus"></i>
                             Add Member
                         </a>
-                    @endpermission
+                    {{-- @endpermission --}}
                 </div>
 
 
@@ -93,11 +93,11 @@
                                                             class='bx bx-show'></i>
                                                         Assign permissions</a>
                                                 @endpermission
-                                                @permission('edit-member-permission')
+                                                {{-- @permission('edit-member-permission') --}}
                                                     <a class="dropdown-item" href="{{ route($resource['route'] . '.edit', $item->id) }}"><i
                                                             class="bx bx-edit-alt me-1"></i>
                                                         Edit</a>
-                                                @endpermission
+                                                {{-- @endpermission --}}
                                                 <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                     style="" class="deletForm" method="POST">
                                                     @csrf
@@ -166,4 +166,4 @@
         });
     </script>
 @endsection
-@endpermission
+{{-- @endpermission --}}

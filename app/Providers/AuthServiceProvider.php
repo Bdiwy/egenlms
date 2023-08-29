@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
+use Laratrust\Laratrust;
+
 class AuthServiceProvider extends ServiceProvider
 {
     /**
@@ -25,6 +27,8 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        Gate::define('dashboard', function ($user, $post) {
+            return $user->hasPermissionTo('dashboard') && $post->user_id === $user->id;
+        });
     }
 }

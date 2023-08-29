@@ -39,7 +39,7 @@ class LibraryController extends Controller
             Libirary::create([
                 'name' => $request->name,
                 'type' => 'category',
-                'user_id' => Auth::guard('admin')->user()->id,
+                'user_id' => Auth::user()->id,
 
                 'kind'  => '0'
 
@@ -66,7 +66,7 @@ class LibraryController extends Controller
                 'name' => $request->name,
                 'type' => 'material',
                 'category_id' => $request->category_id,
-                'user_id' => Auth::guard('admin')->user()->id,
+                'user_id' => Auth::user()->id,
                 'file'  => $filename ,
                 'thumbnail' => $thumbnail,
                 'kind'  => $request->type,

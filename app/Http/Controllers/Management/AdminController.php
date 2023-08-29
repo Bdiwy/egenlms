@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use Validator;
 use App\Models\Role;
+use App\Models\User;
 use App\Models\Admin;
 use App\Models\Trial;
 use App\Models\Permission;
@@ -32,14 +33,15 @@ class AdminController extends Controller
 
         // Fetch posts based on the category if it's provided
         if ($category) {
-            $data = Admin::whereHas('roles', function ($query) use ($category) {
+            $data = User::whereHas('roles', function ($query) use ($category) {
                 $query->where('name', $category);
             })->orderBy('id', 'ASC')->paginate(50);
         } else {
-            $data = Admin::with('roles')->whereHas('roles', function ($query) {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
                 $query->where([['name', '!=', 'developer'],['name', '!=', 'owner']]);
             })->orderBy('id', 'ASC')->paginate(50);
         }
+        
         $resource = $this->resource;
         return view('management.views.'.$this->resources.'.index',compact('category','data', 'resource'));
     }
@@ -60,8 +62,8 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:admins',
-            'username' => 'required|string|unique:admins',
+            'email' => 'required|email|unique:users',
+            'username' => 'required|string|unique:users',
             'password' => 'min:6',
             'role' => 'required',
             'phone' => 'required',
@@ -74,7 +76,7 @@ class AdminController extends Controller
         // }
 
         
-        $user = Admin::create([
+        $user = User::create([
             'name'=>$request->name,
             'email'=>$request->email,
             'username'=>$request->username,
@@ -101,7 +103,7 @@ class AdminController extends Controller
 
     public function show($id)
     {
-        $data = Admin::findOrFail($id);
+        $data = User::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
@@ -112,7 +114,7 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Edit';
-        $item = Admin::with('roles', 'permissions')->findOrFail($id);
+        $item = User::with('roles', 'permissions')->findOrFail($id);
         $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
         $permisions = Permission::orderBy('id', 'ASC')->get();
 
@@ -124,15 +126,15 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:admins,email,'.$id,
-            'username' => 'required|string|unique:admins,username,'.$id,
+            'email' => 'required|email|unique:users,email,'.$id,
+            'username' => 'required|string|unique:users,username,'.$id,
             'password' => 'nullable|min:6',
             'role' => 'required',
             'phone' => 'required',
         ]);
 
 
-        $item = Admin::find($id);
+        $item = User::find($id);
 
         $item->update([
             'name'=>$request->name,
@@ -153,7 +155,7 @@ class AdminController extends Controller
 
     public function destroy($id)
     {
-        $item = Admin::findOrFail($id);
+        $item = User::findOrFail($id);
         if (strpos($item->image, '/uploads/') !== false) {
             $image = str_replace( asset('').'storage/', '', $item->image);
             Storage::disk('public')->delete($image);
@@ -167,7 +169,7 @@ class AdminController extends Controller
     {
         foreach (\request('checked') as $id)
         {
-            $item = Admin::findOrFail($id);
+            $item = User::findOrFail($id);
             if (strpos($item->image, '/uploads/') !== false) {
                 $image = str_replace( asset('').'storage/', '', $item->image);
                 Storage::disk('public')->delete($image);
@@ -182,7 +184,7 @@ class AdminController extends Controller
     public function search(Request $request)
     {
         $resource = $this->resource;
-        $data = Admin::where('name', 'LIKE', '%'.$request->text.'%')
+        $data = User::where('name', 'LIKE', '%'.$request->text.'%')
             ->orWhere('email', 'LIKE', '%'.$request->text.'%')
             ->orWhere('role', 'LIKE', '%'.$request->text.'%')
             ->orWhere('city', 'LIKE', '%'.$request->text.'%')

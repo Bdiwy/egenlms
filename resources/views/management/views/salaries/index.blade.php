@@ -1,9 +1,8 @@
+@permission('generate-salaries')
 @extends('management.layouts.app')
 
 @php
 $counter = 1;
-use App\Models\Country;
-
 @endphp
 
 @section('styles')
@@ -35,9 +34,11 @@ use App\Models\Country;
                 {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
                 <div class="dateRangePicker ms-2">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
+                        @permission('generate-salaries')
                         <label for="inpp" class="input-group-text">Range</label>
                         <input id="inpp" type="date" name="date_range" placeholder="MM-DD-YYYY" autocomplete="off" class="basicFlatpickr form-control">
                         <button type="submit" class=" btn btn-label-primary sbmit_btn">Generate</button>
+                        @endpermission
                     </div>
                 </div>
             </div>
@@ -83,9 +84,7 @@ use App\Models\Country;
                                     <span class="badge bg-label-info">Pendding</span>
                                 @elseif($teacher_salary->status==1)
                                     <span class="badge bg-label-success">Paid</span>
-
                                 @endif
-                                {{-- <span class="badge bg-success">Sent</span> --}}
                             </td>
                             <td>
                                 <div class="dropdown">
@@ -95,30 +94,40 @@ use App\Models\Country;
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
-                                        {{-- <li>
+                                        <li>
+                                            @permission('send-salaries')
                                             <a href="#" class="dropdown-item disabled"><i class="bx bx-send"></i>
-                                                Send</a>
-                                        </li> --}}
+                                                Send
+                                            </a>
+                                            @endpermission
+                                        </li>
                                         <li>
+                                            @permission('salaries-status')
                                             <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
-                                                Mark as Paid</a>
+                                                Mark as Paid
+                                            </a>
+                                            @endpermission
                                         </li>
                                         <li>
+                                            @permission('edit-salaries')
                                             <a href="{{ route($resource['route'] . '.edit', $teacher_salary->id) }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
-                                                Edit</a>
+                                                Edit
+                                            </a>
+                                            @endpermission
                                         </li>
                                         <li>
-                                            {{-- <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                                Delete</a> --}}
+
                                             <form
                                                 action="{{ route($resource['route'] . '.destroy', $teacher_salary->id) }}"
                                                 style="display: inline-block" method="POST">
+                                                @permission('delete-salaries')
                                                 <a href="#" class="deleteStud dropdown-item">
                                                     @csrf
                                                     @method('DELETE')
                                                     <i class="fa-regular fa-trash-can"></i>
                                                     Delete
                                                 </a>
+                                                @endpermission
                                             </form>
                                         </li>
 
@@ -191,3 +200,4 @@ $(function() {
 })
 </script>
 @endsection
+@endpermission

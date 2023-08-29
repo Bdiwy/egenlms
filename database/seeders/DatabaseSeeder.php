@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
 //            FamilyMembersSeeder::class,
 
 //            TrialStatusSeeder::class,
-           FamilyOwnerStatusSeeder::class,
+        //    FamilyOwnerStatusSeeder::class,
         ]);
     }
 }

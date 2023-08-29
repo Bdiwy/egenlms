@@ -56,7 +56,7 @@
                                 </div>
                                 <div class="flex-grow-1">
 
-                                    <span class="fw-semibold d-block">{{ Auth::guard('admin')->user()->name }}</span>
+                                    <span class="fw-semibold d-block">{{ Auth::user()->name }}</span>
                                     <small class="text-muted">Admin</small>
                                 </div>
                             </div>
@@ -100,7 +100,7 @@
                         <form id="logout-form" action="{{ route('management.logout') }}" method="POST"
                             style="display: none;">
                             @csrf
-                            <input type="hidden" name="id" value="{{ Auth::guard('admin')->user()->id }}">
+                            <input type="hidden" name="id" value="{{ Auth::user()->id }}">
                         </form>
                     </li>
                 </ul>

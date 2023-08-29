@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
-use App\Models\Admin;
+use App\Models\User;
 use App\Models\Permission;
 use App\Models\passwordsUpdate;
 use Illuminate\Database\Seeder;
@@ -20,7 +20,7 @@ class AdminSeeder extends Seeder
      */
     public function run()
     {
-        // $developeruser = Admin::create([
+        // $developeruser = User::create([
         //     'name' => 'Sayed Khaled',
         //     'email' => 'sayed@gmail.com',
         //     'username' => '987654321',
@@ -268,6 +268,13 @@ class AdminSeeder extends Seeder
             'display_name' => 'Generate Salaries',
             'description' => 'Generate Salaries',
         ]);
+
+        Permission::create([
+            'name' => 'send-salaries',
+            'display_name' => 'Send Salaries Status',
+            'description' => 'Send Salaries Status',
+        ]);
+
         Permission::create([
             'name' => 'salaries-status',
             'display_name' => 'Edit Salaries Status',
@@ -298,6 +305,12 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Search Schedule',
             'description' => 'Show Search Schedule',
         ]);
+
+        Permission::create([
+            'name' => 'request-schedule',
+            'display_name' => 'Show Request Schedule',
+            'description' => 'Show Request Schedule',
+        ]);
         //------ Start Teachers --------------------------------------- 
 
         Permission::create([
@@ -311,6 +324,13 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Teachers List',
             'description' => 'Show Teachers List',
         ]);
+
+        Permission::create([
+            'name' => 'teachers-filter',
+            'display_name' => 'Show Teachers Filter',
+            'description' => 'Show Teachers Filter',
+        ]);
+
         Permission::create([
             'name' => 'add-teachers',
             'display_name' => 'Add Teachers',
@@ -343,6 +363,13 @@ class AdminSeeder extends Seeder
         ]);
         //------ End Teachers List -----
         //------ Start Teachers Category management/teacher-categories -----
+
+        Permission::create([
+            'name' => 'view-teacher-category',
+            'display_name' => 'View Teacher Category',
+            'description' => 'View Teacher Category',
+        ]);
+
         Permission::create([
             'name' => 'create-teacher-category',
             'display_name' => 'Create Teacher Category',

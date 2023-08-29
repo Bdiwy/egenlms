@@ -870,7 +870,7 @@ class HomeController extends Controller
             "title" => $request->shortcut_title,
             "link" => $request->shortcut_link,
             "type" => "1",
-            "user_id" => Auth::guard('admin')->user()->id, # 1-> student # 2-> teacher
+            "user_id" => Auth::user()->id, # 1-> student # 2-> teacher
         ]);
         if ($short) {
             session()->flash('success', 'successfully');

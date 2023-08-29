@@ -1,9 +1,8 @@
-@extends('management.layouts.app')
+@permission('request-schedule')
+|@extends('management.layouts.app')
 
 @php
-    $counter = 1;
-    use App\Models\Country;
-    
+$counter = 1;
 @endphp
 
 @section('styles')
@@ -358,3 +357,4 @@
 
     </script>
 @endsection
+@endpermission
