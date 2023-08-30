@@ -18,7 +18,7 @@
     <ul class="menu-inner py-1">
         <!-- Dashboard -->
         
-        @if (Auth::user()->hasRole('manager'))
+        @permission('dashboard')
             <li class="menu-item {{active_route('home')}}">
                 <a href="{{route('management.home')}}" class="menu-link ">
                     <i class="menu-icon fa-solid fa-house fa-lg"></i>
