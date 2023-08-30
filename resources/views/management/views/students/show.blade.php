@@ -105,7 +105,7 @@
                                                 </li>
 
                                                 <li>
-                                                    <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
+                                                    <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-solid fa-magnifying-glass"></i> Search Teacher
                                                     </a>
@@ -203,7 +203,7 @@
                                                 </li>
 
                                                 <li>
-                                                    <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
+                                                    <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-solid fa-magnifying-glass"></i> Search Teacher
                                                     </a>
