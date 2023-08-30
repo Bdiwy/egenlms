@@ -247,6 +247,17 @@ class SearchScheduleController extends Controller
 
     public function show_memebrs_request ()
     {
-        return view('management.views.searchschedule.request_response');
+        #1->classes ## 2->trial
+        $data = Schedule_request::select('student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
+        	
+        return view('management.views.searchschedule.request_response_trial',compact('data'));
+    } 
+
+    public function show_memebrs_request_sessions ()
+    {
+        #1->classes ## 2->trial
+        $data = Schedule_request::select('student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
+
+        return view('management.views.searchschedule.request_response_classes',compact('data'));
     } 
 }
