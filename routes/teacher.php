@@ -41,6 +41,9 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::post('get-schedual', 'HomeController@get_schedual');
     Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
     Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+    
+    Route::post('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
+
 
     Route::post('logout', 'LoginController@logout')->name('logout');
 

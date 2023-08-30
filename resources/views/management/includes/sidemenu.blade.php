@@ -142,8 +142,8 @@
                     </a>
                 </li>
                 <li class="menu-item {{active_route('request-schedule', true)}}">
-                    <a class="menu-link" href="{{route('management.request-schedule')}}">
-                        <div>Request</div>
+                    <a class="menu-link" href="{{route('management.request_response')}}">
+                        <div>Request Result </div>
                     </a>
                 </li>
             </ul>
