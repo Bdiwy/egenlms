@@ -112,7 +112,7 @@
                                         </td>
                                         <td class="text-center">{{ $item->zoom_email }}</td>
                                         <td class="text-center">{!! $item->gender ?? '<span class="badge rounded-pill bg-danger">empty</span>' !!}</td>
-                                        <td class="text-center">{{ $item->country }}</td>
+                                        <td class="text-center"> {{ App\Models\Country::where('id', $item->country)->first()->name }}</td>
                                         <td class="text-center">{{ $item->timezone }}</td>
                                         <td class="text-center">
                                             <div class="dropdown">

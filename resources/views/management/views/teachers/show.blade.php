@@ -70,7 +70,6 @@ $resource['action'] => '#',
                             <td>
                             @foreach ($student_courses as $student_course)
                                 <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
-                                {{-- <a href="#" type="button" class="badge bg-primary d-block ">Course 2</a> --}}
                             @endforeach
                             </td>
                             <td>
@@ -90,7 +89,6 @@ $resource['action'] => '#',
                             @foreach ($student_courses as $student_course)
                                 <div class="col-4">
                                     <span class="badge bg-label-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
-                                    {{-- <span class="badge bg-primary d-block">10H</span> --}}
                                 </div>
 
                             @endforeach
@@ -124,16 +122,6 @@ $resource['action'] => '#',
                         <small class="text-muted">{{Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A')}}</small>
                     </div>
                     <p class="mb-2">{{admin_name($timelines->causer_id)}} {{ucwords($timelines->description)}} {{ucwords($timelines->log_name)}} </p>
-                    {{-- if has file like invoice --}}
-                    {{--
-                    <div class="d-flex">
-                        <a href="javascript:void(0)" class="me-3">
-                            <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
-                            <span class="fw-medium text-body">invoices.pdf</span>
-                        </a>
-                    </div>
-                    --}}
-                    {{-- if has file like invoice --}}
                 </div>
             </li>
             @endforeach

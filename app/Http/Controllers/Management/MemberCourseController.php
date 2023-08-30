@@ -288,7 +288,7 @@ class MemberCourseController extends Controller
                 $classesinputs['parent_id']             = $id;
                 $classesinputs['student_id']            = $student_id;
                 $classesinputs['teacher_id']            = $teacher_id;
-                $classesinputs['admin_id']              = Auth::user()->id;
+                $classesinputs['user_id']              = Auth::user()->id;
                 $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                 $classesinputs['student_date']          = $student_time;
                 $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -412,7 +412,7 @@ class MemberCourseController extends Controller
 
     }
 
-    public function mark_as_active ($id)
+    public function mark_as_active_unpaid ($id)
     {
         
         $data = MemberCourse::find($id)->update([
@@ -429,6 +429,46 @@ class MemberCourseController extends Controller
         return redirect()->back();
 
     }
+
+    public function mark_as_active ($id)
+    {
+        
+        $data = MemberCourse::find($id)->update([
+            'status' => '1'
+        ]);
+        if ($data) {
+            MemberCourseDetails::where('member_course_id',$id)->update([
+                'class_status' => '1'
+            ]);
+            session()->flash('success', "Updated successfully");
+            return redirect()->back();
+        }
+        session()->flash('danger', "Error");
+        return redirect()->back();
+
+    }
+
+
+    public function mark_as_completed ($id)
+    {
+        
+        $data = MemberCourse::find($id)->update([
+            'status' => '5'
+        ]);
+        if ($data) {
+            MemberCourseDetails::where('member_course_id',$id)->update([
+                'class_status' => '5'
+            ]);
+            session()->flash('success', "Updated successfully");
+            return redirect()->back();
+        }
+        session()->flash('danger', "Error");
+        return redirect()->back();
+
+    }
+
+
+
     // create_new_copy
 
     public function create_new_copy($user_id ,$student_id ,$course_member_id)

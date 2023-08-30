@@ -39,8 +39,8 @@
                             <div
                                 class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-4 flex-md-row flex-column gap-4">
                                 <div class="user-profile-info">
-                                    <h4 class="mb-0">{{ $data->name }}
-                                    </h4>
+                                    <h4 class="mb-0">{{ $data->name}} <span> <a href="{{route('management.families.show',$data->parent_id)}}" target="_blank">{{ (parent_name($data->parent_id))}}</a> </span></h4>
+                                    
                                     <p>
                                         @if ($data->status == 'Active')
                                             <small class="badge bg-label-success">{{ $data->status }}</small>
@@ -226,9 +226,27 @@
                                                 </li>
                                                 @if ($item->status == '0')
                                                     <li>
-                                                        <a href="{{ route('management.members.member_courses.markasactive', $item->id) }}"
+                                                        <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
                                                             class="dropdown-item"><i class='bx bx-check'></i>
-                                                            Mark as active & paid</a>
+                                                            Mark as Active & Unpaid</a>
+                                                    </li>
+                                                @endif
+
+                                                @if ($item->status == '2')
+                                                <li>
+                                                        <a href="{{ route('management.members.member_courses.active', $item->id) }}"
+                                                            class="dropdown-item"><i class='bx bx-check'></i>
+                                                            Mark as Active & Paid</a>
+                                                    </li>
+                                                @endif
+
+
+                                                
+                                                @if ($item->status == '1')
+                                                <li>
+                                                        <a href="{{ route('management.members.member_courses.completed', $item->id) }}"
+                                                            class="dropdown-item"><i class='bx bx-check'></i>
+                                                            Mark as Completed</a>
                                                     </li>
                                                 @endif
 
@@ -455,13 +473,6 @@
                 }
 
             });
-
-
-
-            // activeOffer
-
-
-
 
         });
 
