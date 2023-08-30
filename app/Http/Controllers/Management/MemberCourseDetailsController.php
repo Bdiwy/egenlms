@@ -92,7 +92,7 @@ class MemberCourseDetailsController extends Controller
             'text' => 'required|string',
 
         ]);
-        $admin = Auth::guard('admin')->user()->id;
+        $admin = Auth::user()->id;
         $session_id = $request->class_id;
         $text = $request->text;
         $data = Class_queue::create([
@@ -390,7 +390,7 @@ class MemberCourseDetailsController extends Controller
                     $classesinputs['parent_id']             = $sourse__id_session->parent_id;
                     $classesinputs['student_id']            = $sourse__id_session->student_id;
                     $classesinputs['teacher_id']            = $sourse__id_session->teacher_id;
-                    $classesinputs['admin_id']              = Auth::guard('admin')->user()->id;
+                    $classesinputs['admin_id']              = Auth::user()->id;
                     $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                     $classesinputs['student_date']          = $student_time;
                     $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -456,7 +456,7 @@ class MemberCourseDetailsController extends Controller
                     $classesinputs['parent_id']             = $sourse__id_session->parent_id;
                     $classesinputs['student_id']            = $sourse__id_session->student_id;
                     $classesinputs['teacher_id']            = $sourse__id_session->teacher_id;
-                    $classesinputs['admin_id']              = Auth::guard('admin')->user()->id;
+                    $classesinputs['admin_id']              = Auth::user()->id;
                     $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                     $classesinputs['student_date']          = $student_time;
                     $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));

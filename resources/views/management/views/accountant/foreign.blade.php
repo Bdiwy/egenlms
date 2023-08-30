@@ -1,3 +1,4 @@
+@permission('agenda')
 @extends('management.layouts.app')
 
 @php
@@ -55,13 +56,18 @@
                         </form>
                     </div>
                     <div class="group">
+                        @permission('export-transaction')
                         <button type="button" class="btn me-1 btn-label-primary">
                             <span><i class="bx bx-export me-1"></i></span>
                             Export
                         </button>
+                        @endpermission
+                        @permission('add-transaction')
                         <button type="button" class="dt-button create-new btn btn-primary" data-bs-toggle="modal"
                             data-bs-target="#editUser">
-                            <i class="bx bx-plus"></i> Add Transaction</button>
+                            <i class="bx bx-plus"></i> Add Transaction
+                        </button>
+                        @endpermission
                     </div>
                 </div>
             </div>
@@ -111,19 +117,24 @@
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <div class="dropdown-menu">
+                                                @permission('edit-transaction')
+
                                                 <a class="dropdown-item"
                                                     href="{{ route('management.edittransaction', $item->id) }}"><i
                                                         class="bx bx-edit-alt me-1"></i>
                                                     Edit</a>
+                                                    @endpermission
 
                                                 <form action="{{ route('management.deletetransaction', $item->id) }}"
                                                     style="" class="deletForm" method="POST">
                                                     @csrf
                                                     @method('DELETE')
+                                                    @permission('delete-transaction')
                                                     <a href="javascript:;" class="dropdown-item deleteStud">
                                                         <i class="fa-regular fa-trash-can me-1"></i>
                                                         Delete
                                                     </a>
+                                                    @endpermission
                                                 </form>
                                             </div>
                                         </div>
@@ -306,3 +317,4 @@
         })
     </script>
 @endsection
+@endpermission

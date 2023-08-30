@@ -1,10 +1,11 @@
+@permission('payment-methods')
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
 
 @php
     $counter = 1;
-    use App\Models\Country;
+    // use App\Models\Country;
 
 @endphp
 @section('content')
@@ -34,10 +35,12 @@
                                 <div class="row">
                                     <div class="col-6 h5">{{ $titleOfTable }}</div>
                                     <div class="col-6 text-end">
+                                        @permission('add-payment-methods')
                                         <a href="{{ url('management/payments/create') }}" type="button"
                                             class="my-2 btn btn-primary">
-                                            <i data-feather="plus"></i> create
+                                            <i data-feather="plus"></i> Add Payment
                                         </a>
+                                        @endpermission
                                     </div>
                                 </div>
                             </div>
@@ -68,10 +71,12 @@
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
 
                                                         <li>
+                                                            @permission('edit-payment-methods')
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
                                                                 Edit
                                                             </a>
+                                                            @endpermission
                                                         </li>
                                                         <li>
 
@@ -80,9 +85,11 @@
                                                                 style="" class="deletForm" method="POST">
                                                                 @csrf
                                                                 @method('DELETE')
+                                                                @permission('delete-payment-methods')
                                                                 <a href="javascript:;" class="dropdown-item deleteStud">
                                                                     Delete
                                                                 </a>
+                                                                @endpermission
                                                             </form>
                                                         </li>
                                                     </ul>
@@ -132,8 +139,5 @@
 
         });
     </script>
-
-
-
-
 @endsection
+@endpermission

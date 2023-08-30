@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Role;
-use App\Models\Admin;
+use App\Models\User;
 use App\Models\Permission;
 use App\Models\passwordsUpdate;
 use Illuminate\Database\Seeder;
@@ -20,28 +20,29 @@ class AdminSeeder extends Seeder
      */
     public function run()
     {
-        $developer = Admin::create([
-            'name' => 'Sayed Khaled',
-            'email' => 'sayed@gmail.com',
-            'username' => '987654321',
-            'phone' => '01153198183',
-            'image' => "https://ui-avatars.com/api/?name=Sayed+Khaled&background=random&rounded=true&bold=true&uppercase=true",
-            'password' => Hash::make('123456'),
-        ]);
-        passwordsUpdate::updateOrCreate([
-                'user_id'       => $developer->id,
-                'user_type'     => '3'
-            ],['password'       => $developer->password]);
-        DB::table('settings')->insert([
-            'company_name' => 'Egensolve',
-        ]);
+        // $developeruser = User::create([
+        //     'name' => 'Sayed Khaled',
+        //     'email' => 'sayed@gmail.com',
+        //     'username' => '987654321',
+        //     'phone' => '01153198183',
+        //     'image' => "https://ui-avatars.com/api/?name=Sayed+Khaled&background=random&rounded=true&bold=true&uppercase=true",
+        //     'password' => Hash::make('123456'),
+        // ]);
+        // passwordsUpdate::updateOrCreate([
+        //         'user_id'       => $developeruser->id,
+        //         'user_type'     => '3'
+        //     ],['password'       => $developeruser->password]);
+            
+        // DB::table('settings')->insert([
+        //     'company_name' => 'Egensolve',
+        // ]);
 
         $developer = Role::create([
             'name' => 'developer',
             'display_name' => 'developer',
             'description' => 'User is the developer',
         ]);
-        $developer->attachRole($developer);
+        // $developeruser->attachRole($developer);
         Role::create([
             'name' => 'owner',
             'display_name' => 'Owner',
@@ -201,11 +202,11 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Reports',
             'description' => 'Show Reports',
         ]);
-        Permission::create([ // management/owner-reports
-            'name' => 'owner-report',
-            'display_name' => 'Show Owner Reports',
-            'description' => 'Show Owner Reports',
-        ]);
+        // Permission::create([ // management/owner-reports
+        //     'name' => 'owner-report',
+        //     'display_name' => 'Show Owner Reports',
+        //     'description' => 'Show Owner Reports',
+        // ]);
         //------ Start Agenda  management/accountant/agenda -----       
         Permission::create([
             'name' => 'agenda',
@@ -235,6 +236,12 @@ class AdminSeeder extends Seeder
         //------ End Agenda -----
         //------ Start  List of Invoices management/invoices -----
         Permission::create([
+            'name' => 'view-invoices',
+            'display_name' => 'View Invoice',
+            'description' => 'View Invoice',
+        ]);
+
+        Permission::create([
             'name' => 'add-invoice',
             'display_name' => 'Add Invoice',
             'description' => 'Add Invoice',
@@ -261,6 +268,13 @@ class AdminSeeder extends Seeder
             'display_name' => 'Generate Salaries',
             'description' => 'Generate Salaries',
         ]);
+
+        Permission::create([
+            'name' => 'send-salaries',
+            'display_name' => 'Send Salaries Status',
+            'description' => 'Send Salaries Status',
+        ]);
+
         Permission::create([
             'name' => 'salaries-status',
             'display_name' => 'Edit Salaries Status',
@@ -291,6 +305,12 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Search Schedule',
             'description' => 'Show Search Schedule',
         ]);
+
+        Permission::create([
+            'name' => 'request-schedule',
+            'display_name' => 'Show Request Schedule',
+            'description' => 'Show Request Schedule',
+        ]);
         //------ Start Teachers --------------------------------------- 
 
         Permission::create([
@@ -304,6 +324,13 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Teachers List',
             'description' => 'Show Teachers List',
         ]);
+
+        Permission::create([
+            'name' => 'teachers-filter',
+            'display_name' => 'Show Teachers Filter',
+            'description' => 'Show Teachers Filter',
+        ]);
+
         Permission::create([
             'name' => 'add-teachers',
             'display_name' => 'Add Teachers',
@@ -336,6 +363,13 @@ class AdminSeeder extends Seeder
         ]);
         //------ End Teachers List -----
         //------ Start Teachers Category management/teacher-categories -----
+
+        Permission::create([
+            'name' => 'view-teacher-category',
+            'display_name' => 'View Teacher Category',
+            'description' => 'View Teacher Category',
+        ]);
+
         Permission::create([
             'name' => 'create-teacher-category',
             'display_name' => 'Create Teacher Category',

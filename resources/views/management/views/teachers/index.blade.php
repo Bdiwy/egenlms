@@ -2,15 +2,13 @@
     $headers = [
         $resource['header'] => '#',
     ];
-@endphp
-@extends('management.layouts.app')
-
-@section('title', __('management.' . $resource['title']))
-
-@php
     $counter = 1;
     use App\Models\Teacher;
 @endphp
+@permission('teachers-list')
+@extends('management.layouts.app')
+
+@section('title', __('management.' . $resource['title']))
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
@@ -38,6 +36,7 @@
                             <div class="row">
                                 <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
+                                    @permission('teachers-filter')
                                     <button
                                         class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
                                         type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -66,10 +65,13 @@
                                             </a>
                                         </li>
                                     </ul>
-                                    <a href="{{ route('management.teachers.create') }}" type="button"
-                                        class="my-2 btn btn-primary">
-                                        <i data-feather="plus"></i> Create
-                                    </a>
+                                    @endpermission
+                                    @permission('add-teachers')
+                                        <a href="{{ route('management.teachers.create') }}" type="button"
+                                            class="my-2 btn btn-primary">
+                                            <i data-feather="plus"></i> Create
+                                        </a>
+                                    @endpermission
                                 </div>
                             </div>
                         </div>
@@ -120,10 +122,12 @@
                                                 </button>
                                                 <div class="dropdown-menu">
                                                     @if ($titleOfTable == 'Deleted Teachers')
+                                                        @permission('restore-teachers')
                                                         <a href="{{ route('management.members.restore', $item->id) }}"
                                                             class="dropdown-item text-success">
                                                             <i class="fa-solid fa-rotate-right"></i> Restore
                                                         </a>
+                                                        @endpermission
                                                         <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                             class="dropdown-item">
                                                             <form
@@ -131,32 +135,40 @@
                                                                 class="d-inline-block" method="POST">
                                                                 @csrf
                                                                 @method('DELETE')
+                                                                @permission('force-delete-teachers')
                                                                 <span class="text-danger deleteStud"><i
                                                                         class="fa-regular fa-trash-can"></i> Force
                                                                     Delete</span>
+                                                                @endpermission
 
                                                             </form>
                                                         </a>
                                                     @else
+                                                    @permission('show-teachers-details')
                                                         <a href="{{ route($resource['route'] . '.show', $item->id) }}"
                                                             target="_blank" class="dropdown-item">
                                                             <i class="fa-regular fa-eye"></i>
                                                             Show Details
                                                         </a>
+                                                        @endpermission
+                                                        @permission('edit-teachers-details')
                                                         <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                             class="dropdown-item">
                                                             <i class="fa-regular fa-pen-to-square"></i>
                                                             Edit {{ $item->first_name }}
                                                         </a>
+                                                        @endpermission
                                                         <form
                                                             action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                             style="display: inline-block" method="POST">
+                                                            @permission('delete-teachers')
                                                             <a href="#" class="deleteStud dropdown-item">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <i class="fa-regular fa-trash-can"></i>
                                                                 Delete {{ $item->first_name }}
                                                             </a>
+                                                            @endpermission
                                                         </form>
                                                     @endif
                                                 </div>
@@ -206,8 +218,5 @@
 
         });
     </script>
-
-
-
-
 @endsection
+@endpermission

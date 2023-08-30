@@ -288,7 +288,7 @@ class MemberCourseController extends Controller
                 $classesinputs['parent_id']             = $id;
                 $classesinputs['student_id']            = $student_id;
                 $classesinputs['teacher_id']            = $teacher_id;
-                $classesinputs['admin_id']              = Auth::guard('admin')->user()->id;
+                $classesinputs['admin_id']              = Auth::user()->id;
                 $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                 $classesinputs['student_date']          = $student_time;
                 $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -713,7 +713,7 @@ class MemberCourseController extends Controller
                 $classesinputs['parent_id']             = $id;
                 $classesinputs['student_id']            = $student_id;
                 $classesinputs['teacher_id']            = $teacher_id;
-                $classesinputs['admin_id']              = Auth::guard('admin')->user()->id;
+                $classesinputs['admin_id']              = Auth::user()->id;
                 $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                 $classesinputs['student_date']          = $student_time;
                 $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));

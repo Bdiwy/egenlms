@@ -22,12 +22,14 @@ class MemberCourseDetails extends Model
     public function getCauser()
     {
         // Detect the guard name based on your conditions (e.g., user roles)
-        if (Auth::guard('admin')->check()) {
-            return Auth::guard('admin')->user();
-        } elseif (Auth::guard('teacher')->check()) {
+        
+        
+        if (Auth::guard('teacher')->check()) {
             return Auth::guard('teacher')->user();
         } elseif (Auth::guard('student')->check()) {
             return Auth::guard('student')->user();
+        } else {
+            Auth::user();
         }
 
         return null; // Return null if no valid guard is detected
@@ -39,9 +41,7 @@ class MemberCourseDetails extends Model
         return LogOptions::defaults()
         ->useLogName('Classes')
         ->logOnly(["student_id","teacher_id","admin_date","student_date","teacher_date","admin_time","student_time","teacher_time","day","duration","status","class_status","accounting_statement","active_course_id","summary","homework","note","files","notify_at","started_at","ended_at","deleted_at"])
-        // Replace with the attributes you want to log
-        // ->performedOn(true)
-        // ->causedBy(Admin::class)
+        
         ->logOnlyDirty(true)
         ->dontSubmitEmptyLogs();
     

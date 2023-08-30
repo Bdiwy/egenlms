@@ -10,7 +10,7 @@ return [
     | are going to be used are the ones inside the 'user_models' array.
     |
     */
-    'use_morph_map' => false,
+    'use_morph_map' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -73,9 +73,15 @@ return [
     |
     */
     'user_models' => [
-        'users' => \App\Models\Admin::class,
+        'users' => \App\Models\User::class,
     ],
-
+    // 'role_guards' => [
+    //     'admin', // For the Admin model
+    // ],
+    
+    // 'permission_guards' => [
+    //     'admin', // For the Admin model
+    // ],
     /*
     |--------------------------------------------------------------------------
     | Laratrust Models
@@ -117,9 +123,9 @@ return [
          */
         'teams' => 'teams',
 
-        'role_user' => 'role_user',
+        'role_user' => 'role_admin',
 
-        'permission_user' => 'permission_user',
+        'permission_user' => 'permission_admin',
 
         'permission_role' => 'permission_role',
     ],
@@ -136,7 +142,7 @@ return [
         /**
          * User foreign key on Laratrust's role_user and permission_user tables.
          */
-        'user' => 'user_id',
+        'user' => 'admin_id',
 
         /**
          * Role foreign key on Laratrust's role_user and permission_role tables.
@@ -248,7 +254,7 @@ return [
     | Determines if you can check if a user has a permission using the "can" method.
     |
     */
-    'permissions_as_gates' => false,
+    'permissions_as_gates' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -299,7 +305,7 @@ return [
         | These middleware will get attached onto each Laratrust panel route.
         |
         */
-        'middleware' => ['web'],
+        'middleware' => ['admin'],
 
         /*
         |--------------------------------------------------------------------------
