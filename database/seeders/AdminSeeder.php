@@ -26,7 +26,7 @@ class AdminSeeder extends Seeder
             'username' => '987654321',
             'phone' => '01153198183',
             'image' => "https://ui-avatars.com/api/?name=System+Bot&background=random&rounded=true&bold=true&uppercase=true",
-            'password' => bcrypt('123456'),
+            'password' => '123456',
         ]);
         $ownerUser = User::create([
             'name' => 'Owner',
@@ -34,7 +34,7 @@ class AdminSeeder extends Seeder
             'username' => '12345',
             'phone' => '011111111111',
             'image' => "https://ui-avatars.com/api/?name=Company+Owner&background=random&rounded=true&bold=true&uppercase=true",
-            'password' => bcrypt('123456'),
+            'password' => '123456',
         ]);
         passwordsUpdate::updateOrCreate([
                 'user_id'       => $developeruser->id,
