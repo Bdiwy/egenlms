@@ -3,11 +3,6 @@ $counter = 1
 @endphp
 @extends('management.layouts.app')
 
-@section('styles')
-
-
-@endsection
-
 @section('content')
 
 <div class="card">

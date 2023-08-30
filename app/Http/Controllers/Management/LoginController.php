@@ -11,7 +11,7 @@ class LoginController extends Controller
 
     public function index()
     {
-        if (Auth::guard('admin')->check()) {
+        if (Auth::check()) {
             return redirect('management/home');
         }else{
             return view('management.login');
@@ -20,7 +20,7 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        if (Auth::guard('admin')->attempt(['username'=>$request->email, 'password'=>$request->password])){
+        if (Auth::attempt(['username'=>$request->email, 'password'=>$request->password])){
 //            return redirect()->intended();
             return redirect(url()->previous());
         }
@@ -30,7 +30,7 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::guard('admin')->logout();
+        Auth::logout();
 
         return redirect()->route('management.login');
     }

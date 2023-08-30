@@ -75,7 +75,7 @@ class TrialController extends Controller
             $trailinputs['parent_id']             = $parent_details->parent_id;
             $trailinputs['student_id']            = $id;
             $trailinputs['teacher_id']            = $teacher_id;
-            $trailinputs['admin_id']              = Auth::guard('admin')->user()->id;
+            $trailinputs['admin_id']              = Auth::user()->id;
             $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
             $trailinputs['student_date']          = $date;
             $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -112,7 +112,7 @@ class TrialController extends Controller
     public function show($id)
     {
 
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::user();
         $tz = $admin['timeZone'];
         $trial = Trial::findOrFail($id);
         $date = Carbon::createFromFormat('Y-m-d H:i:s', $trial['Date_Time'], 'UTC');
@@ -164,7 +164,7 @@ class TrialController extends Controller
 
     public function update(Request $request, $user, $id)
     {
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::user();
         $tz = $admin['timeZone'];
         $rules =  [
             // 'Name' => 'required',
@@ -283,7 +283,7 @@ class TrialController extends Controller
 
     public function showAllTrials()
     {
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::user();
         $tz = $admin['timeZone'];
         $trials = Trial::all();
         if (Count($trials) > 0) {

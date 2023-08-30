@@ -1,3 +1,4 @@
+@permission('edit-transaction')
 @extends('management.layouts.app')
 
 @php
@@ -125,14 +126,8 @@
     <!--/ Edit User Modal -->
 @endsection
 
-
-
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-
-
-    {{-- <script src="{{ asset('storage/assets/js/tables-datatables-basic.js') }}"></script> --}}
-
 
     <script>
         $(function() {
@@ -141,3 +136,4 @@
         })
     </script>
 @endsection
+@endpermission

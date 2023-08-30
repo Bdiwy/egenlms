@@ -1,3 +1,5 @@
+@permission('library')
+
 @extends('management.layouts.app')
 @php
 $counter = 1;
@@ -5,36 +7,6 @@ $counter = 1;
 @endphp
 
 @section('content')
-{{-- <div class="card mb-4">
-    <div class="card-header">
-        <h6>New Book</h6>
-    </div>
-    <div class="crad-body mb-4">
-        <div class="row">
-
-            <div class="col-md-6">
-                <label>Title:</label>
-                <input type="text" class="form-control mb-3" id="defaultFormControlInput">
-                <label>Upload:</label>
-                <div class="input-group">
-                    <input type="file" class="form-control" id="inputGroupFile02">
-                  </div>
-            </div>
-
-            <div class="col-md-6">
-                <label>Category</label>
-                <input type="text" class="form-control mb-3" id="defaultFormControlInput">
-                <label>Description:</label>
-                <textarea class="form-control " id="exampleFormControlTextarea1"></textarea>
-
-            </div>
-        </div>
-        <button type="button" class="btn btn-primary">Submit</button>
-
-    </div>
-</div> --}}
-
-
 <!-- Button trigger modal -->
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="add_book">
     Launch demo modal
@@ -93,3 +65,4 @@ $counter = 1;
 </script>
 
 @endsection
+@endpermission

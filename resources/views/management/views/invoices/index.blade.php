@@ -1,8 +1,8 @@
+@permission('view-invoices')
 @extends('management.layouts.app')
 
 @php
     $counter = 1;
-    use App\Models\Country;
 
 @endphp
 @section('content')
@@ -21,10 +21,6 @@
             </nav>
 
         </div>
-
-
-        <!-- /BREADCRUMB -->
-
         <div class="row layout-top-spacing mt-4">
             <div class="col-xl-12 col-lg-12 col-sm-12  card">
                 <div class="card-body">
@@ -33,6 +29,7 @@
                             <div class="row">
                                 <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
+                                    @permission('export-invoice')
                                     <button type="button" class="btn btn-primary dropdown-toggle"
                                         data-bs-toggle="dropdown" aria-expanded="false">
                                         Export
@@ -42,10 +39,13 @@
                                             </li>
                                         </ul>
                                     </button>
+                                    @endpermission
+                                    @permission('add-invoice')
                                     <a href="{{ url('management/invoices/create') }}"
                                         type="button" class="my-2 btn btn-primary">
                                         <i data-feather="plus"></i> Create
                                     </a>
+                                    @endpermission
                                 </div>
 
                             </div>
@@ -62,62 +62,10 @@
                                     <th class="text-center" scope="col">Type</th>
                                     <th class="text-center" scope="col">Creation Date</th>
                                     <th class="text-center" scope="col">Actions</th>
-
-                                    {{-- <th class="text-center" scope="col">Settings</th> --}}
                                 </tr>
                                 <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                             </thead>
                             <tbody>
-                                {{-- @foreach ($data as $item)
-                                        <tr>
-                                            <td>{{ $counter++ }}</td>
-                                <td class="text-center">{{ $item->price }}</td>
-                                <td class="text-center">{{ $item->currency }} </td>
-                                <td class="text-center">{{ $item->type_value }} </td>
-                                <td class="text-center">{{ $item->status_value }} </td>
-                                <td class="text-center">
-                                    {{ $item->parent?$item->parent->first_name ." ". $item->parent->first_name :" -- " }}
-                                </td>
-                                <td class="text-center">
-                                    {{ $item->family_member?$item->family_member->name  :" -- " }}
-                                </td>
-                                <td class="text-center">
-                                    {{ $item->course?$item->course->name:" -- " }}
-                                </td>
-
-                                {{-- <td class="text-center" colspan="2">
-
-                                                <div class="btn-group">
-                                                    <button type="button"
-                                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                                    </button>
-                                                    <ul class="dropdown-menu dropdown-menu-end" style="">
-
-                                                        <li>
-                                                            <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                class="dropdown-item">
-                                Show
-                                </a>
-                                </li>
-                                <li>
-
-                                    <form
-                                        action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                        style="" class="deletForm" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                            Delete
-                                        </a>
-                                    </form>
-                                </li>
-                                </ul>
-                    </div>
-                    </td> --}}
-                    {{-- </tr> --}}
-                    {{-- @endforeach --}}
                     @foreach($data as $item)
                         <tr>
                             <td>{{ $counter++ }}</td>
@@ -137,6 +85,7 @@
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end" style="">
+                                        @permission('edit-invoice')
 
                                         <li>
                                             <a href="{{ route($resource['route'] . '.show', $item->id) }}"
@@ -150,15 +99,18 @@
                                                 Edit
                                             </a>
                                         </li>
+                                        @endpermission
                                         <li>
                                             <form
                                                 action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                 style="" class="deletForm" method="POST">
                                                 @csrf
                                                 @method('DELETE')
+                                                @permission('delete-invoice')
                                                 <a href="javascript:;" class="dropdown-item deleteStud">
                                                     Delete
                                                 </a>
+                                                @endpermission
                                             </form>
                                         </li>
                                     </ul>
@@ -214,3 +166,4 @@
 
 
 @endsection
+@endpermission

@@ -14,7 +14,7 @@
         </div>
         <div class="dropdown-shortcuts-list scrollable-container">
             @php
-                $shorts = App\Models\Shortcut::where([['type', '1'], ['user_id', \Auth::guard('admin')->user()->id]])->get();
+                $shorts = App\Models\Shortcut::where([['type', '1'], ['user_id', \Auth::user()->id]])->get();
             @endphp
             <div class="row ">
                 <div class="row row-bordered overflow-visible g-0">

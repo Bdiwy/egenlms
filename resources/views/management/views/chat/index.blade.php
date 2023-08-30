@@ -1,3 +1,4 @@
+@permission('chat')
 @extends('management.layouts.app')
 
 @section('styles')
@@ -718,3 +719,4 @@
     <script src="{{ asset('storage/assets/js/app-chat.js') }}"></script>
 
 @endsection
+@endpermission

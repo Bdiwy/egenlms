@@ -37,6 +37,6 @@ class Note extends Model
     // to_admin
     public function by_admin()
     {
-        return $this->belongsTo(Admin::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 }
