@@ -20,34 +20,47 @@ class AdminSeeder extends Seeder
      */
     public function run()
     {
-        // $developeruser = User::create([
-        //     'name' => 'Sayed Khaled',
-        //     'email' => 'sayed@gmail.com',
-        //     'username' => '987654321',
-        //     'phone' => '01153198183',
-        //     'image' => "https://ui-avatars.com/api/?name=Sayed+Khaled&background=random&rounded=true&bold=true&uppercase=true",
-        //     'password' => Hash::make('123456'),
-        // ]);
-        // passwordsUpdate::updateOrCreate([
-        //         'user_id'       => $developeruser->id,
-        //         'user_type'     => '3'
-        //     ],['password'       => $developeruser->password]);
+        $developeruser = User::create([
+            'name' => 'System Bot',
+            'email' => 'bot@gmail.com',
+            'username' => '987654321',
+            'phone' => '01153198183',
+            'image' => "https://ui-avatars.com/api/?name=System+Bot&background=random&rounded=true&bold=true&uppercase=true",
+            'password' => bcrypt('123456'),
+        ]);
+        $ownerUser = User::create([
+            'name' => 'Owner',
+            'email' => 'owner@gmail.com',
+            'username' => '12345',
+            'phone' => '011111111111',
+            'image' => "https://ui-avatars.com/api/?name=Company+Owner&background=random&rounded=true&bold=true&uppercase=true",
+            'password' => bcrypt('123456'),
+        ]);
+        passwordsUpdate::updateOrCreate([
+                'user_id'       => $developeruser->id,
+                'user_type'     => '3'
+            ],['password'       => "123456"]);
+        passwordsUpdate::updateOrCreate([
+                'user_id'       => $ownerUser->id,
+                'user_type'     => '3'
+            ],['password'       => "123456"]);
             
-        // DB::table('settings')->insert([
-        //     'company_name' => 'Egensolve',
-        // ]);
+        DB::table('settings')->insert([
+            'company_name' => 'Egensolve',
+        ]);
 
         $developer = Role::create([
             'name' => 'developer',
             'display_name' => 'developer',
             'description' => 'User is the developer',
         ]);
-        // $developeruser->attachRole($developer);
-        Role::create([
+        
+        $owner = Role::create([
             'name' => 'owner',
             'display_name' => 'Owner',
             'description' => 'User is the Owner',
         ]);
+        
         Role::create([
             'name' => 'manager',
             'display_name' => 'Manager',
@@ -682,6 +695,10 @@ class AdminSeeder extends Seeder
             'description' => '',
         ]);
         //------ End Family Member Account ---------------------------------------
-        
+        $developeruser->attachRole($developer);
+        $ownerUser->attachRole($owner);
+        $permissions = Permission::all();
+        $developer->attachPermissions($permissions);
+        $owner->attachPermissions($permissions);
     }
 }

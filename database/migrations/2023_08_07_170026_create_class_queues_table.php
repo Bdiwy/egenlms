@@ -16,8 +16,8 @@ return new class extends Migration
         Schema::create('class_queues', function (Blueprint $table) {
             $table->increments('id');
 
-            $table->unsignedBigInteger('admin_id')->nullable();
-            $table->foreign('admin_id')->references('id')->on('admins')->onDelete('SET NULL');
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('SET NULL');
 
             $table->unsignedBigInteger('class_id')->nullable();
             $table->foreign('class_id')->references('id')->on('member_course_details')->onDelete('SET NULL');
