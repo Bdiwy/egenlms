@@ -5,10 +5,10 @@
                 $resource['action'] => '#',
             ];
 @endphp
+@permission('edit-families-details')
 @extends('management.layouts.app')
 
 @section('title', __('dashboard.'.$resource['title']))
-
 
 @section('content')
 
@@ -32,9 +32,8 @@
         </div>
     </div>
 </div>
-
-
 @endsection
+@endpermission
 @section('scripts')
     <script>
         $(function () {

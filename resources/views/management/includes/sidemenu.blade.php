@@ -47,6 +47,7 @@
             <span class="menu-header-text">Users</span>
         </li>
         <!-- Families -->
+        @permission('families')
         <li class="menu-item {{active_route('famil',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon fa-solid fa-users fa-lg"></i>
@@ -54,28 +55,33 @@
             </a>
 
             <ul class="menu-sub">
+                @permission('families-list')
                 <li class="menu-item {{active_route('families')}}">
                     <a class="menu-link" href="{{route('management.families.index')}}">
                         <div> List of Families </div>
                     </a>
                 </li>
+                @endpermission
+                @permission('show-students-list')
                 <li class="menu-item {{active_route('family/members')}}">
                     <a class="menu-link" href="{{route('management.members.index')}}">
                         <div> List of Students </div>
                     </a>
                 </li>
+                @endpermission
 
                 <li class="menu-item">
                     <a class="menu-link" href="{{route('management.family_member_courses.index')}}">
                         <div> List of Family Member Courses </div>
                     </a>
                 </li>
-
+                @permission('add-families')
                 <li class="menu-item {{active_route('students-category')}}">
                     <a class="menu-link" href="{{route('management.create.family')}}">
                         <div> Add new Family </div>
                     </a>
                 </li>
+                @endpermission
 
 
                 <li class="menu-item {{active_route('student-categories')}}">
@@ -89,6 +95,7 @@
                 </li>
             </ul>
         </li>
+        @endpermission
 
         <!-- Teacher -->
         {{-- @permision('teachers') --}}
@@ -160,7 +167,7 @@
                 @endpermission
                 @permission('request-schedule')
                 <li class="menu-item {{active_route('request-schedule', true)}}">
-                    <a class="menu-link" href="{{route('management.request_response')}}">
+                    <a class="menu-link" href="{{route('management.trial_response')}}">
                         <div>Request Result </div>
                     </a>
                 </li>
