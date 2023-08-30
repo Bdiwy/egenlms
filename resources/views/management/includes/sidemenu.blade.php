@@ -25,7 +25,7 @@
                     <div>Dashboard</div>
                 </a>
             </li>
-        @endif
+        @endpermission
         @permission('chat')
             <li class="menu-item {{active_route('chat')}}">
                 <a class="menu-link" href="{{route('management.chat')}}">
