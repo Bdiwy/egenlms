@@ -158,7 +158,7 @@ class TeacherController extends Controller
             'last_name' => 'required',
             'user_name' => 'required',
 
-            'email' => 'required|email|unique:admins|unique:teachers',
+            'email' => 'required|email|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required',
 

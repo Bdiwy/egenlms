@@ -29,15 +29,8 @@
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
                 </li>
 
-                {{-- <li>
-                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bx-error-circle' ></i> Suspend</a>
-                </li> --}}
-
                 @if($data->status == 'Active')
                     <li>
-                        {{-- <a href="{{ route('management.teachers.deactivate',$data->id) }}"
-                             class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a>
-                              --}}
                             <form
                                 action="{{ route('management.teachers.deactivate',$data->id) }}"
                                 style="display: inline-block" method="GET">
