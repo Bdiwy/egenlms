@@ -58,15 +58,21 @@ $resource['action'] => '#',
                             <div class="group">
                                 <div class="btn-group">
                                     @permission('add-trial')
-                                    <a href="{{ route('management.trials.create', $data->id) }}" type="button" class="btn btn-label-primary">Add Trial</a>
+                                    <a href="{{ route('management.trials.create', $data->id) }}" type="button"
+                                        class="btn btn-label-primary">Add Trial</a>
                                     @endpermission
                                     @permission('add-course')
-                                    <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-label-primary">Add Course</a>
+                                    <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
+                                        type="button" class="btn btn-label-primary">Add Course</a>
                                     @endpermission
                                     @permission('request-schedule')
-                                    <a href="{{ route('management.request-schedule', [$data->parent_id, $data->id])}}" type="button" class="btn btn-label-primary">Search Teacher</a>
+                                    <a href="{{ route('management.request-schedule', [$data->parent_id, $data->id])}}"
+                                        type="button" class="btn btn-label-primary">Search Teacher</a>
                                     @endpermission
-                                    <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}" type="button" class="btn btn-label-primary">Edit Profile</a>
+                                    @permission('edit-students-details')
+                                    <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
+                                        type="button" class="btn btn-label-primary">Edit Profile</a>
+                                    @endpermission
                                     {{-- </div>
                                 <div class="btn-group"> --}}
                                     <button type="button"
@@ -75,30 +81,37 @@ $resource['action'] => '#',
                                             class="bx bx-dots-vertical-rounded"></i></button>
                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                         @if ($data->status == 'Active')
+                                        @permission('deactivate')
                                         <li>
                                             <a href="{{ route('management.student.deactivate', $data->id) }}"
                                                 class="dropdown-item deactivateStud"><i class="bx bx-user-x"></i>
                                                 Deactivate</a>
                                         </li>
+                                        @endpermission
                                         @elseif($data->status == 'Deactive')
+                                        @permission('activate')
                                         <li>
                                             <a href="{{ route('management.student.activate', $data->id) }}"
                                                 class="dropdown-item activateStud"><i
                                                     class='bx bx-user-check '></i>Activate</a>
                                         </li>
+                                        @endpermission
                                         @else
+                                        @permission('activate')
                                         <li>
                                             <a href="{{ route('management.student.activate', $data->id) }}"
                                                 class="dropdown-item activateStud"><i
                                                     class='bx bx-user-check '></i>Activate</a>
                                         </li>
+                                        @endpermission
                                         @endif
 
-
+                                        @permission('suspend')
                                         <li>
                                             <a href="{{ route('management.members.suspend', [$data->parent_id, $data->id]) }}"
                                                 class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                         </li>
+                                        @endpermission
                                     </ul>
                                 </div>
                             </div>
@@ -219,16 +232,21 @@ $resource['action'] => '#',
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
+                                        @permission('copy-course')
                                         <li>
                                             <a href="{{ route('management.members.member_courses.create_new_copy', [$item->parent_id, $item->family_member_id, $item->id]) }} "
                                                 class="dropdown-item"><i class='bx bx-copy'></i>
                                                 Copy Course Data</a>
                                         </li>
+                                        @endpermission
+                                        @permission('add-free-class')
                                         <li>
                                             <a href="#" class="dropdown-item"><i class='bx bx-plus'></i>
                                                 Add Free Classes</a>
                                         </li>
+                                        @endpermission
                                         @if ($item->status == '0')
+                                        @permission('edit-course')
                                         <li>
                                             <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
                                                 class="dropdown-item"><i class='bx bx-check'></i>
@@ -259,6 +277,8 @@ $resource['action'] => '#',
                                                 class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                 Edit</a>
                                         </li>
+                                        @endpermission
+                                        @permission('delete-course')
                                         <li>
                                             <form
                                                 action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -270,14 +290,10 @@ $resource['action'] => '#',
                                                     Delete
                                                 </a>
                                             </form>
-                                            {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i
-                                                class="bx bx-x"></i>
-                                            Delete</a> --}}
                                         </li>
-
+                                        @endpermission
 
                                     </div>
-
                                 </div>
             </div>
             </td>

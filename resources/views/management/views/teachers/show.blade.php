@@ -1,6 +1,5 @@
 @php
 use Carbon\Carbon;
-
 $headers = [
 $resource['header'] => $resource['route'].'.index',
 $resource['action'] => '#',
@@ -87,7 +86,7 @@ $resource['action'] => '#',
                             </td>
                             <td>
                             @foreach ($student_courses as $student_course)
-                                <div class="col-4">
+                                <div class="col-6">
                                     <span class="badge bg-label-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
                                 </div>
 

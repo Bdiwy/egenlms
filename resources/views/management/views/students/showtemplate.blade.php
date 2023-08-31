@@ -193,8 +193,12 @@
                         <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
                             data-bs-target="#exampleModal">Complete profile</a>
                     @endif
+                    @permission('edit-families-details')
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="btn btn-primary me-3" data-bs-target="#editUser">Edit</a>
+                    @endpermission
+                    @permission('suspend')
                     <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a>
+                    @endpermission
                 </div>
             </div>
         </div>
@@ -219,7 +223,7 @@
         <li class="nav-item">
             <a class="nav-link {{active_route('show-task-notes')}}" href="{{route('management.families.show_task_notes',$data->id)}}"><i class="bx bx-detail me-1"></i>Task & notes</a>
         </li>
-        <li class="nav-item">
+        <li class="nav-item me-3">
             <a class="nav-link {{active_route('show-notifications')}}" href="{{route('management.families.show_notifications',$data->id)}}"><i class="bx bx-bell me-1"></i>Notifications</a>
         </li>
          <li class="nav-item d-flex">
@@ -244,7 +248,7 @@
                     @permission('edit-families-details')
                     <li>
                         <a href="{{ route($resource['route'].'.edit',$data->id) }}"
-                            class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i> Edit profile</a>
+                            class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i> Edit Profile</a>
                     </li>
                     @endpermission
                     @if($data->status == 'Active')

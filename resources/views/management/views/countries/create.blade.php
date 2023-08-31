@@ -5,6 +5,7 @@
                 $resource['action'] => '#',
             ];
 @endphp
+@permission('add-locations')
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
 @section('styles')
@@ -46,3 +47,4 @@
         });
     </script>
 @endsection
+@endpermission

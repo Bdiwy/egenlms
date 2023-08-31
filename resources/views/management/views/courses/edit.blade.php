@@ -1,5 +1,5 @@
+@permission('edit-course-material')
 @php
-    use App\Models\Country;
         $headers = [
                 $resource['header'] => $resource['route'].'.index',
                 $resource['action'] => '#',
@@ -39,3 +39,4 @@
         });
     </script>
 @endsection
+@endpermission

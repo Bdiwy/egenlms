@@ -1,5 +1,4 @@
 @php
-    use App\Models\Bank;
         $headers = [
                 $resource['header'] => $resource['route'].'.index',
                 $resource['action'] => '#',
@@ -7,7 +6,7 @@
 @endphp
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
-
+@permission('create-teacher-category')
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -39,3 +38,4 @@
         });
     </script>
 @endsection
+@endpermission
