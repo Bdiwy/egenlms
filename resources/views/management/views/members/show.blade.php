@@ -76,9 +76,9 @@ $resource['action'] => '#',
                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                         @if ($data->status == 'Active')
                                         <li>
-                                            <a href="{{ route('management.student.deactivate', $data->id) }}"
+                                            <a href="{{ route('management.student.stop', $data->id) }}"
                                                 class="dropdown-item deactivateStud"><i class="bx bx-user-x"></i>
-                                                Deactivate</a>
+                                                Stop</a>
                                         </li>
                                         @elseif($data->status == 'Deactive')
                                         <li>

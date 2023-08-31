@@ -64,10 +64,16 @@ class FamilyMemberController extends Controller
         return redirect()->back();
     }
 
-    public function deactivate($id){
+    public function stop($id){
         $data = FamilyMembers::findOrFail($id);
-        $data->update(['status'=>'Deactive']);
+        DB::beginTransaction();
+        MemberCourse::whereIn('status',['1','2']);
+        $data->update(['status'=>'Stop']);
+        DB::commit();
+        
         return redirect()->back();
+        DB::rollBack();
+
     }
 
     public function store(Request $request, $id)

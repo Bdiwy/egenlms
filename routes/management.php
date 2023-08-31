@@ -141,7 +141,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     Route::get('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
-    Route::get('family/student-deactivate/{id}', 'FamilyMemberController@deactivate')->name('student.deactivate');
+    Route::get('family/student-stop/{id}', 'FamilyMemberController@stop')->name('student.stop');
 
     // member_courses
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
