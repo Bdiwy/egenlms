@@ -5,6 +5,7 @@
                 $resource['action'] => '#',
             ];
 @endphp
+@permission('add-families')
 @extends('management.layouts.app')
 @section('title', $resource['title'].' | '.$resource['action'])
 
@@ -41,3 +42,4 @@
         });
     </script>
 @endsection
+@permission

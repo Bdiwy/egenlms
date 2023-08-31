@@ -61,7 +61,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('search-available-teacher', 'SearchScheduleController@search_available_teacher')->name('search.teacher_available');
     Route::get('search-in-category-teacher', 'SearchScheduleController@search_in_category_teacher')->name('search.search_in_category_teacher');
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
-    Route::get('request-response', 'SearchScheduleController@show_memebrs_request')->name('request_response');
+    Route::get('trial-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
+    Route::get('sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
 
 
     # Search Teacher
