@@ -33,8 +33,9 @@
             <ul class="dropdown-menu dropdown-menu-end" style="">
                 @permission('vacation')
                 <li>
-                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i
-                            class='bx bxs-plane-alt'></i> On Vacation </a>
+
+                    <a href="{{ route('management.teachers.on_vacation',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
+
                 </li>
                 @endpermission
 

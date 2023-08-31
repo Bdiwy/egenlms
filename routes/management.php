@@ -49,6 +49,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
+
     Route::get('family/create-family', 'StudentController@create')->name('create.family'); # just to side menu to add active class
     // invoices
     Route::get('families/{id}/invoices/combiend', 'StudentController@combiendInvoice')->name('families.invoice.combiend');
@@ -141,7 +142,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     Route::get('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
-    Route::get('family/student-deactivate/{id}', 'FamilyMemberController@deactivate')->name('student.deactivate');
+    Route::PUT('family/student-activate-return', 'FamilyMemberController@activate_return')->name('student.activate_return');
+    // Route::get('family/student-stop/{id}', 'FamilyMemberController@stop')->name('student.stop');
+    Route::post('family/student-stop-store/{id}', 'FamilyMemberController@store_stop')->name('student.stop.store');
 
     // member_courses
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
@@ -298,7 +301,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
     Route::post('teacher/teacher-notifications/{id}','TeacherController@store_notifications')->name('teachers.store_notifications');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
-    Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
+    // Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
+    Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
+    Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
 
