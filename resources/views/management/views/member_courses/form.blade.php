@@ -134,7 +134,7 @@
                             <th class="text-center">Time <span class="badge bg-primary">student timezone</span></th>
                             <th class="text-center">Duration</th>
                             <th class="text-center">Status</th>
-                            <th class="text-center">Type</th>
+                            {{-- <th class="text-center">Type</th> --}}
                             {{-- <th class="text-center">Additional course</th> --}}
                             {{-- <th class="text-center">Settings</th> --}}
                         </tr>
@@ -150,9 +150,9 @@
                                 </td>
                                 <td class="text-center">{{ date('h:i A', strtotime($details_item->student_time)) }}
                                 </td>
-                                <td class="text-center">{{ $details_item->duration }}</td>
-                                <td class="text-center">{{ $details_item->status }}</td>
-                                <td class="text-center">{{ $details_item->type }}</td>
+                                <td class="text-center">{{ $details_item->duration }} min</td>
+                                <td class="text-center">{!! getStatusBadge($details_item->status) !!}</td>
+                                {{-- <td class="text-center">{{ $details_item->type }}</td> --}}
                             </tr>
                         @endforeach
                     </tbody>
