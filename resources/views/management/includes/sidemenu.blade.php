@@ -224,6 +224,13 @@
         </li>
         {{-- @endrole --}}
 
+        <li class="menu-item {{active_route('public-holiday')}}">
+            <a href="{{route('management.public_holiday.create')}}" class="menu-link ">
+                <i class="menu-icon fa-solid fa-mug-hot"></i>
+                <div>Public holiday</div>
+            </a>
+        </li>
+
     <li class="menu-header small text-uppercase">
         <span class="menu-header-text">Settings</span>
     </li>
