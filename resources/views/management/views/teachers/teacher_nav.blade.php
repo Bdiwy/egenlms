@@ -26,7 +26,7 @@
                 data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
             <ul class="dropdown-menu dropdown-menu-end" style="">
                 <li>
-                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
+                    <a href="{{ route('management.teachers.on_vacation',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
                 </li>
 
                 @if($data->status == 'Active')

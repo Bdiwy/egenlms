@@ -39,6 +39,13 @@ $counter=1;
         <div class="card-header d-flex justify-content-between">
             <div>
                 <h5 class="card-title mb-0">Regular Classes Report</h5>
+                <div class="fb-share-button" data-href="https://qurantalent.net/blog/why-do-we-sleep/" data-layout="button" data-size="large">
+                <a target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=https://qurantalent.net/blog/why-do-we-sleep/&amp;src=sdkpreparse" class="fb-xfbml-parse-ignore">Share</a>
+                </div>
+                <a class="twitter-share-button"
+  href="https://twitter.com/intent/tweet?text=Why do sleep&url=https://qurantalent.net/blog/why-do-we-sleep/"
+  data-size="large">Tweet</a>
+
             </div>
             <div>
                 {{-- <i class="fa-solid fa-chevron-up"></i>
