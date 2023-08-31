@@ -1383,7 +1383,7 @@ class MemberCourseDetailsController extends Controller
 
     public function member_course_details($id){
 
-     $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note')->where('member_course_id', $id)->orderBy('id','desc')->paginate(15);
+     $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
 
     return view('management.views.member_course_details.show_course_details', compact('data'));
 
