@@ -6,7 +6,7 @@
 @endphp
 @extends('management.layouts.app')
 @section('title', $resource['title'])
-
+@permission('show-students-list')
 @section('content')
 <div class="">
     <div class="middle-content container-xxl p-0">
@@ -35,7 +35,7 @@
                                 <td>{{ $counter++}}</td>
                                 <td class="text-center"> <a href="{{ route('management.members.show',[ $item->id])}}" target="_blank"> {{$item->name}} </a></td>
                                 <td class="text-center">
-                                    <a href="{{route('management.families.show',$item->parent->id)}}"> {{$item->parent->first_name ." ". $item->parent->last_name}} </a>
+                                    <a href="{{route('management.families.show',$item->parent->id)}}" target="_blank"> {{$item->parent->first_name ." ". $item->parent->last_name}} </a>
                                 </td>
                                 <td></td>
                                 <td></td>
@@ -55,28 +55,31 @@
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end" style="">
 
-
+                                            @permission('show-families-details')
                                             <li>
                                                 <a href="{{ route('management.members.show',[ $item->id])}}" class="dropdown-item">
                                                     <i class="fa-regular fa-eye"></i>
                                                     Show Details
                                                 </a>
                                             </li>
-
+                                            @endpermission
+                                            @permission('add-course')
                                             <li>
                                                 <a href="{{ route('management.members.member_courses.create',[$item->parent->id, $item->id  ] )}}" class="dropdown-item">
                                                     <i class="fa-regular fa-plus"></i>
                                                     Add Courses
                                                 </a>
                                             </li>
-
+                                            @endpermission
+                                            @permission('edit-students-details')
                                             <li>
                                                 <a href="{{ route($resource['route'].'.edit',[$item->parent->id,$item->id] )}}" class="dropdown-item">
                                                     <i class="fa-regular fa-pen-to-square"></i>
                                                     Edit
                                                 </a>
                                             </li>
-
+                                            @endpermission
+                                            @permission('suspend')
                                             <li>
                                                 <a href="{{ route('management.members.suspend',[ $item->parent->id,$item->id]) }}"
                                                     class="dropdown-item">
@@ -84,7 +87,8 @@
                                                     Suspend Student 
                                                 </a>
                                             </li>
-
+                                            @endpermission
+                                            @permission('delete-students')
                                             <li>
 
                                                 <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="" class="deletForm" method="POST">
@@ -96,6 +100,7 @@
                                                     </a>
                                                 </form>
                                             </li>
+                                            @endpermission
 
                                         </ul>
                                     </div>
@@ -117,8 +122,5 @@
 @endsection
 
 @section('scripts')
-
-
-
-
 @endsection
+@endpermission

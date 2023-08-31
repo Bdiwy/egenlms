@@ -124,17 +124,17 @@
                                                     Edit</a>
                                                 @endpermission
 
+                                                @permission('delete-transaction')
                                                 <form action="{{ route('management.deletetransaction', $item->id) }}"
                                                     style="" class="deletForm" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                    @permission('delete-transaction')
                                                     <a href="javascript:;" class="dropdown-item deleteStud">
                                                         <i class="fa-regular fa-trash-can me-1"></i>
                                                         Delete 
                                                     </a>
-                                                    @endpermission
                                                 </form>
+                                                @endpermission
                                             </div>
                                         </div>
                                     </td>

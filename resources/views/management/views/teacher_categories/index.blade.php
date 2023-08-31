@@ -1,10 +1,9 @@
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
-
+@permission('view-teacher-category')
 @php
     $counter = 1;
-    use App\Models\Country;
 
 @endphp
 @section('content')
@@ -149,8 +148,5 @@
 
         });
     </script>
-
-
-
-
 @endsection
+@endpermission

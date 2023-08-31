@@ -1,4 +1,4 @@
-@permission('courses')
+@permission('show-courses-material')
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
@@ -71,7 +71,7 @@ $counter = 1;
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                                         <li>
-                                                            @permission('edit-courses')
+                                                            @permission('edit-course-material')
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
                                                                 Edit
@@ -84,7 +84,7 @@ $counter = 1;
                                                                 style="" class="deletForm" method="POST">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                @permission('delete-course')
+                                                                @permission('delete-course-material')
                                                                 <a href="javascript:;" class="dropdown-item deleteStud">
                                                                     Delete
                                                                 </a>

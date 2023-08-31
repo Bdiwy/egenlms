@@ -1,8 +1,7 @@
-@permission('view-invoices')
 @extends('management.layouts.app')
-
+@permission('view-invoices-list')
 @php
-    $counter = 1;
+$counter = 1;
 
 @endphp
 @section('content')
@@ -41,8 +40,8 @@
                                     </button>
                                     @endpermission
                                     @permission('add-invoice')
-                                    <a href="{{ url('management/invoices/create') }}"
-                                        type="button" class="my-2 btn btn-primary">
+                                    <a href="{{ url('management/invoices/create') }}" type="button"
+                                        class="my-2 btn btn-primary">
                                         <i data-feather="plus"></i> Create
                                     </a>
                                     @endpermission
@@ -66,68 +65,71 @@
                                 <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                             </thead>
                             <tbody>
-                    @foreach($data as $item)
-                        <tr>
-                            <td>{{ $counter++ }}</td>
-                            <td><a href="#" title="View Parent Profile">{{ $item->parent?$item->parent->first_name ." ". $item->parent->last_name :" -- " }}</a>
-                            </td>
-                            <td><a href="#" title="View Child Profile">--</a></td>
-                            <td>Arabic Language Course <p><small>(Course Status)</small></p></td>
-                            <td>{{ $item->price ." ".  $item->currency }} </td>
-                            <td>{{ $item->status_value }}</td>
-                            <td>Auto & Gathered</td>
-                            <td>{{ \Carbon\Carbon::parse($item->created_at)->startOfDay() }}</td>
-                            <td>
-                                <div class="btn-group">
-                                    <button type="button"
-                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end" style="">
-                                        @permission('edit-invoice')
-
-                                        <li>
-                                            <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                                class="dropdown-item">
-                                                Show
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                                class="dropdown-item">
-                                                Edit
-                                            </a>
-                                        </li>
-                                        @endpermission
-                                        <li>
-                                            <form
-                                                action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                style="" class="deletForm" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                @permission('delete-invoice')
-                                                <a href="javascript:;" class="dropdown-item deleteStud">
-                                                    Delete
-                                                </a>
+                                @foreach($data as $item)
+                                <tr>
+                                    <td>{{ $counter++ }}</td>
+                                    <td><a href="#"
+                                            title="View Parent Profile">{{ $item->parent?$item->parent->first_name ." ". $item->parent->last_name :" -- " }}</a>
+                                    </td>
+                                    <td><a href="#" title="View Child Profile">--</a></td>
+                                    <td>Arabic Language Course <p><small>(Course Status)</small></p>
+                                    </td>
+                                    <td>{{ $item->price ." ".  $item->currency }} </td>
+                                    <td>{{ $item->status_value }}</td>
+                                    <td>Auto & Gathered</td>
+                                    <td>{{ \Carbon\Carbon::parse($item->created_at)->startOfDay() }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button type="button"
+                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end" style="">
+                                                @permission('show-invoice')
+                                                <li>
+                                                    <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                        class="dropdown-item">
+                                                        Show
+                                                    </a>
+                                                </li>
                                                 @endpermission
-                                            </form>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                    </table>
-                </div>
-                <div class="pagination-no_spacing mt-4">
-                    {!! $data->links() !!}
+                                                @permission('edit-invoice')
+                                                <li>
+                                                    <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                        class="dropdown-item">
+                                                        Edit
+                                                    </a>
+                                                </li>
+                                                @endpermission
+                                                <li>
+                                                    <form
+                                                        action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                        style="" class="deletForm" method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        @permission('delete-invoice')
+                                                        <a href="javascript:;" class="dropdown-item deleteStud">
+                                                            Delete
+                                                        </a>
+                                                        @endpermission
+                                                    </form>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-no_spacing mt-4">
+                        {!! $data->links() !!}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 </div>
 
 @endsection
@@ -137,29 +139,28 @@
 
 
 <script>
-    // const button = document.getElementById('kt_docs_sweetalert_html');
-    $('.deleteStud').on('click', function (e) {
-        e.preventDefault();
-        var form = $(this).parents('form');
-        Swal.fire({
-            html: `Are you sure you want to <strong>Delete</strong> ?`,
-            icon: "question",
-            buttonsStyling: false,
-            showCancelButton: true,
-            confirmButtonText: "Yes, Delete!",
-            cancelButtonText: 'Nope, cancel it',
-            customClass: {
-                confirmButton: "btn btn-primary mr-2",
-                cancelButton: "btn btn-danger ml-3"
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.submit();
-            }
-        });
-
+// const button = document.getElementById('kt_docs_sweetalert_html');
+$('.deleteStud').on('click', function(e) {
+    e.preventDefault();
+    var form = $(this).parents('form');
+    Swal.fire({
+        html: `Are you sure you want to <strong>Delete</strong> ?`,
+        icon: "question",
+        buttonsStyling: false,
+        showCancelButton: true,
+        confirmButtonText: "Yes, Delete!",
+        cancelButtonText: 'Nope, cancel it',
+        customClass: {
+            confirmButton: "btn btn-primary mr-2",
+            cancelButton: "btn btn-danger ml-3"
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
     });
 
+});
 </script>
 
 

@@ -81,95 +81,111 @@ class AdminSeeder extends Seeder
             'display_name' => 'Support',
             'description' => 'User is the Support',
         ]);
-
-        Permission::create([ // management/system-information/edit
+        // management/system-information/edit
+        Permission::create([ 
             'name' => 'system-settings',
             'display_name' => 'Show System Settings',
-            'description' => 'Show System Settings',
+            'description' => '',
         ]);
-
-        Permission::create([ // management/banks
-            'name' => 'banks',
-            'display_name' => 'Show Banks',
-            'description' => 'Show Banks',
-        ]);
-        //------ Start Staff Members management/admins ---------------------------------------         
+        // Start Staff Members management/admins       
         Permission::create([
             'name' => 'staff-members',
             'display_name' => 'Show Staff Members',
-            'description' => 'Show Staff Members',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'add-members',
             'display_name' => 'Show Add Members',
-            'description' => 'Show Add Members',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'show-member-permission',
             'display_name' => 'Show Member Permission',
-            'description' => 'Show Member Permission',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'edit-member-permission',
             'display_name' => 'Edit Member Permission',
-            'description' => 'Edit Member Permission',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'delete-member',
             'display_name' => 'Delete Member',
-            'description' => 'Delete Member',
+            'description' => '',
         ]);
-        //------ End Staff Members ---------------------------------------         
-        //------ Start Library management/library --------------------------------------- 
+        // End Staff Members 
+
+        Permission::create([
+            'name' => 'banks',
+            'display_name' => 'Show Banks',
+            'description' => '',
+        ]);
+        Permission::create([ 
+            'name' => 'add-banks',
+            'display_name' => 'Add Banks',
+            'description' => '',
+        ]);        
+        Permission::create([ 
+            'name' => 'edit-banks',
+            'display_name' => 'Edit Banks',
+            'description' => '',
+        ]);        
+        Permission::create([ 
+            'name' => 'delete-banks',
+            'display_name' => 'Delete Banks',
+            'description' => '',
+        ]);
+       
+        //------ Start Library management/library  
         Permission::create([
             'name' => 'library',
             'display_name' => 'Show Library',
             'description' => 'Show Library',
         ]);
         Permission::create([
-            'name' => 'upload',
-            'display_name' => 'Upload Material',
-            'description' => 'Upload Material',
+            'name' => 'upload-book',
+            'display_name' => 'Upload Books',
+            'description' => '',
         ]);
         Permission::create([
-            'name' => 'add-category',
-            'display_name' => 'Add Category',
-            'description' => 'Add Category',
+            'name' => 'add-book-category',
+            'display_name' => 'Add Book Category',
+            'description' => '',
         ]);
         Permission::create([
-            'name' => 'delete',
-            'display_name' => 'Delete Material',
-            'description' => 'Delete Material',
+            'name' => 'delete-book',
+            'display_name' => 'Delete Books',
+            'description' => '',
         ]);
-        //------ End Library --------------------------------------- 
-        //------ Start Courses management/settings/courses --------------------------------------- 
+        //------ End Library  
+        //------ Start Courses management/settings/courses  
         Permission::create([
             'name' => 'show-courses-material',
             'display_name' => 'Show Courses Material',
-            'description' => 'Show Courses',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'add-course-material',
             'display_name' => 'Add Course Material',
-            'description' => 'Add Courses',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'edit-course-material',
             'display_name' => 'Edit Courses Material',
-            'description' => 'Edit Courses',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'delete-course-material',
             'display_name' => 'Delete Courses Material',
-            'description' => 'Delete Courses',
+            'description' => '',
         ]);
-        //------ End Courses --------------------------------------- 
-        //------ Start Locations management/location --------------------------------------- 
+        //------ End Courses  
+        //------ Start Locations management/location  
 
         Permission::create([
             'name' => 'locations',
             'display_name' => 'Show Locations',
-            'description' => 'Show Locations',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'add-locations',
@@ -179,15 +195,15 @@ class AdminSeeder extends Seeder
         Permission::create([
             'name' => 'edit-locations',
             'display_name' => 'Edit Locations',
-            'description' => 'Edit Locations',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'delete-locations',
             'display_name' => 'Delete Locations',
-            'description' => 'Delete Locations',
+            'description' => '',
         ]);
-        //------ End Locations --------------------------------------- 
-        //------ Start Payment Methods management/payments  --------------------------------------- 
+        //------ End Locations  
+        //------ Start Payment Methods management/payments   
         Permission::create([
             'name' => 'payment-methods',
             'display_name' => 'Show Payment Methods',
@@ -208,8 +224,8 @@ class AdminSeeder extends Seeder
             'display_name' => 'Delete Payment Methods',
             'description' => 'Delete Payment Methods',
         ]);
-        //------ End Payment Methods --------------------------------------- 
-        //------ Start Reports --------------------------------------- 
+        //------ End Payment Methods  
+        //------ Start Reports  
         Permission::create([
             'name' => 'reports',
             'display_name' => 'Show Reports',
@@ -249,15 +265,15 @@ class AdminSeeder extends Seeder
         //------ End Agenda -----
         //------ Start  List of Invoices management/invoices -----
         Permission::create([
-            'name' => 'view-invoices',
-            'display_name' => 'View Invoice',
-            'description' => 'View Invoice',
+            'name' => 'view-invoices-list',
+            'display_name' => 'View List of Invoice',
+            'description' => '',
         ]);
 
         Permission::create([
             'name' => 'add-invoice',
             'display_name' => 'Add Invoice',
-            'description' => 'Add Invoice',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'export-invoice',
@@ -265,9 +281,14 @@ class AdminSeeder extends Seeder
             'description' => 'Export Invoice',
         ]);
         Permission::create([
+            'name' => 'show-invoice',
+            'display_name' => 'Show Invoice',
+            'description' => '',
+        ]);        
+        Permission::create([
             'name' => 'edit-invoice',
             'display_name' => 'Edit Invoice',
-            'description' => 'Edit Invoice',
+            'description' => '',
         ]);
         Permission::create([
             'name' => 'delete-invoice',
@@ -276,6 +297,12 @@ class AdminSeeder extends Seeder
         ]);
         //------ End List of Invoices -----
         //------ Start  Salaries management/salaries -----
+        Permission::create([
+            'name' => 'show-salaries',
+            'display_name' => 'Show Salaries Page',
+            'description' => '',
+        ]);
+
         Permission::create([
             'name' => 'generate-salaries',
             'display_name' => 'Generate Salaries',
@@ -311,7 +338,7 @@ class AdminSeeder extends Seeder
             'description' => 'Show Salary Class Report',
         ]);
         //------ End Salary Class Report -----
-        //------ End Reports --------------------------------------- 
+        //------ End Reports  
         // management/request-schedule   management/search-schedule
         Permission::create([
             'name' => 'search-schedule',
@@ -324,14 +351,14 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Request Schedule',
             'description' => 'Show Request Schedule',
         ]);
-        //------ Start Teachers --------------------------------------- 
+        //------ Start Teachers  
 
         Permission::create([
             'name' => 'teachers',
             'display_name' => 'Show Teachers',
             'description' => 'Show Teachers',
         ]);
-        //------ Start Teachers List management/teachers -----
+        // Start Teachers List management/teachers 
         Permission::create([
             'name' => 'teachers-list',
             'display_name' => 'Show Teachers List',
@@ -404,8 +431,8 @@ class AdminSeeder extends Seeder
             'description' => 'Delete Category',
         ]);
         //------ End Teachers Category -----
-        //------ End Teachers ---------------------------------------
-        //------ Start Account Status ---------------------------------------
+        //------ End Teachers 
+        //------ Start Account Status 
         Permission::create([
             'name' => 'suspend',
             'display_name' => 'User Can Suspend any Account',
@@ -432,7 +459,7 @@ class AdminSeeder extends Seeder
             'description' => '',
         ]);
 
-        //------ End Account Status ---------------------------------------
+        //------ End Account Status 
 
         //------ Start Families -------------------------------------
         Permission::create([
@@ -509,7 +536,7 @@ class AdminSeeder extends Seeder
         ]);
         //------ End Families List -----
 
-        //------ Start Family Account management/families/basic-information ---------------------------------------
+        //------ Start Family Account management/families/basic-information 
         Permission::create([
             'name' => 'parent-phone',
             'display_name' => 'Show Parent Phone Number',
@@ -527,7 +554,7 @@ class AdminSeeder extends Seeder
         ]);        
         Permission::create([
             'name' => 'delete-course',
-            'display_name' => 'Add Child to Parent',
+            'display_name' => 'Delete Student Course',
             'description' => '',
         ]);
         Permission::create([
@@ -545,7 +572,7 @@ class AdminSeeder extends Seeder
             'display_name' => 'Edit on Notifications',
             'description' => 'User will be able to edit notifications settings for both teachers and students',
         ]);
-        //------ End Family Account --------------------------------------- 
+        //------ End Family Account  
 
 
 
@@ -573,7 +600,27 @@ class AdminSeeder extends Seeder
         Permission::create([
             'name' => 'add-course',
             'display_name' => 'Add Course to Students',
-            'description' => 'Add Course to Students',
+            'description' => '',
+        ]);           
+        Permission::create([
+            'name' => 'edit-course',
+            'display_name' => 'Edit Student Course',
+            'description' => '',
+        ]);            
+        Permission::create([
+            'name' => 'delete-course',
+            'display_name' => 'Edit Student Course',
+            'description' => '',
+        ]);        
+        Permission::create([
+            'name' => 'add-free-course',
+            'display_name' => 'Add free Course to Students',
+            'description' => '',
+        ]);        
+        Permission::create([
+            'name' => 'add-free-class',
+            'display_name' => 'Add Course to Students',
+            'description' => '',
         ]);
         //------ End Students List -----
         //------ Start  List of Family Member Courses management/family_member_courses  -----
@@ -626,8 +673,8 @@ class AdminSeeder extends Seeder
         ]);
         //------ End Teachers Category -----
 
-        //------ End Families --------------------------------------- 
-        //------ Start New Requests  management/new-requests --------------------------------------- 
+        //------ End Families  
+        //------ Start New Requests  management/new-requests  
 
         Permission::create([
             'name' => 'new-requests',
@@ -659,13 +706,13 @@ class AdminSeeder extends Seeder
             'display_name' => 'Delete New Requests',
             'description' => '',
         ]);
-        //------ End New Requests --------------------------------------- 
+        //------ End New Requests  
         Permission::create([
             'name' => 'chat',
             'display_name' => 'Show Chat',
             'description' => '',
         ]);
-        //------ Start Dashboard --------------------------------------- 
+        //------ Start Dashboard  
         Permission::create([
             'name' => 'dashboard',
             'display_name' => 'Show Dashboard',
@@ -713,8 +760,8 @@ class AdminSeeder extends Seeder
             'description' => '',
         ]);
         //-------- End Dashboard Actions --------
-        //------ End Dashboard --------------------------------------- 
-        //------ Start Teacher Account management/teacher/teacher-profile ---------------------------------------
+        //------ End Dashboard  
+        //------ Start Teacher Account management/teacher/teacher-profile 
         Permission::create([
             'name' => 'teacher-phone',
             'display_name' => 'Show Parent Phone Number',
@@ -725,8 +772,8 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show Parent Email',
             'description' => '',
         ]);
-        //------ End Teacher Account ---------------------------------------
-        //------ Start Family Member Account management/family/members ---------------------------------------
+        //------ End Teacher Account 
+        //------ Start Family Member Account management/family/members 
         Permission::create([
             'name' => 'copy-course',
             'display_name' => 'Copy Student Course Data',
@@ -742,7 +789,7 @@ class AdminSeeder extends Seeder
             'display_name' => 'View Certificates',
             'description' => '',
         ]);
-        //------ End Family Member Account ---------------------------------------
+        //------ End Family Member Account 
         $developeruser->attachRole($developer);
         $ownerUser->attachRole($owner);
         $permissions = Permission::all();

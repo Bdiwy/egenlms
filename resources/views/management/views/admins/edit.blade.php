@@ -5,6 +5,7 @@
         $resource['action'] => '#',
     ];
 @endphp
+@permission('add-members')
 @extends('management.layouts.app')
 @section('content')
     <div class="col-12">
@@ -37,3 +38,4 @@
 </script>
 
 @endsection
+@endpermission
