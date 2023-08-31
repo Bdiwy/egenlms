@@ -113,6 +113,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::resource('salary-class-report', 'SalaryClassReportController');
     Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
+    Route::get('index', 'SalaryClassReportController@index')->name('index');
+    Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
     // Route::get('salaries', 'SalariesController@index')->name('salaries');
@@ -150,9 +152,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # for family members and trails of one family parent
     
-        Route::get('members-mark-as-paid/{id}','MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
+        Route::get('members-mark-as-active-unpaid/{id}','MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
         Route::get('members-mark-as-paid/{id}','MemberCourseController@mark_as_active')->name('members.member_courses.active');
-        Route::get('members-mark-as-paid/{id}','MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
+        Route::get('members-mark-as-complete/{id}','MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
 
     Route::prefix('{user}')->group(function () {
         # Family Members routes
@@ -203,6 +205,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('send-login-data', 'MemberCourseDetailsController@send_login_data');
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     // sessions actions
+
+    // public holiday
+    Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
+    Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
+
 
 
     # All Family Member Courses Route

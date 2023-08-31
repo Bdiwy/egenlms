@@ -19,23 +19,24 @@ use App\Models\Country;
 
 <!-- Hoverable Table rows -->
 <div class="card mb-4">
+    <form action="{{ route('management.update.result') }}" target="'_blank'">
     <div class="row">
         <div class="card-header d-flex" style="justify-content: space-between;">
             <h5>Salary Class Report</h5>
             <div class="btn-group" style="justify-items: space-between;">
-                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown"
-                    aria-expanded="false" style="margin-right: 10px;">
-                    Filter By
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="javascript:void(0);">Student</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);">Date</a></li>
-                </ul>
+                <div class="group col-3">
+
+                    <select class="form-select col-3" name="filter" aria-label="Default select example">
+                            <option value="1">  Student </option>
+                             <option value="2"> Date   </option>
+                      </select>
+                </div>
+
 
                 <div class="dateRangePicker">
                     <div class="input-group input-daterange" id="bs-datepicker-daterange">
                         <span class="input-group-text">Range</span>
-                        <input type="date" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                        <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     </div>
                 </div>
             </div>
@@ -43,38 +44,34 @@ use App\Models\Country;
     </div>
 
     <div class="card-body">
-        <div>
-            <label for="defaultFormControlInput" class="form-label">Teacher Name</label>
-            <select class="form-select" id="exampleFormControlSelect1" aria-label="Default select example">
-                @foreach ($teachers as $item)
 
+        <div class="group col-3">
+            <select class="form-select col-3" name="teacher_id" aria-label="Default select example">
+                <option value="">Select Teacher</option>
 
-                <option value="1"> {{$item->first_name ." ". $item->last_name}} </option>
+                @foreach ($teachers as $teacher)
+                    <option
+                    @if (request()->has('teacher_id') && request()->teacher_id==$teacher->id)
+                        selected
+                    @endif
+                     value="{{ $teacher->id }}">{{$teacher->first_name.' '.$teacher->last_name}}</option>
                 @endforeach
-            </select>
+              </select>
         </div>
-    </div>
-    <button type="button" class="btn btn-primary col-md-1 mb-2 ms-2">Submit</button>
+
+    <button type="submit" class="btn btn-primary col-md-1 mb-2 ms-2">Submit</button>
 </div>
 
+</form>
 
-
+    </div>
 <div class="card ">
-    <div class="card-header">
-        <h5>By Student</h5>
 
-    </div>
-    @include('management.views.salary_class_report.bystudent')
-</div>
-
-
-<div class="card d-none">
-    <div class="card-header">
+    <div class="card-header" >
         <h5>By Date</h5>
-
     </div>
     @include('management.views.salary_class_report.bydate')
-</div>
+
 </div>
 
 @endsection
