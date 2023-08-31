@@ -1,4 +1,4 @@
-@permission('add-course-materia')
+{{-- @permission('add-course-materia') --}}
 @php
         $headers = [
                 $resource['header'] => $resource['route'].'.index',
@@ -39,4 +39,4 @@
         });
     </script>
 @endsection
-@endpermission
+{{-- @endpermission --}}

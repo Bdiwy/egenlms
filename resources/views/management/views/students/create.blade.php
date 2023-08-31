@@ -42,4 +42,4 @@
         });
     </script>
 @endsection
-@permission
+@endpermission
