@@ -1,5 +1,6 @@
 @extends('management.views.students.showtemplate')
 
+@permission('show-families-invoices')
 @section('show_parent_content')
     <!-- Invoice table -->
     <div class="card">
@@ -37,13 +38,14 @@
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
 
-
+                                            @permission('edit-invoice')
                                             <li>
                                                 <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
                                                     class="dropdown-item">
                                                     Edit
                                                 </a>
                                             </li>
+                                            @endpermission
 
                                             <li >
                                                 <a href="{{ route('management.invoices.resend', $total_fee->id) }}"
@@ -53,6 +55,7 @@
                                             </li>
 
                                             @if($total_fee->status!=1)
+                                            @permission('paid-invoice')
                                                 <li>
                                                     <form action="{{route('management.invoices.changeStatus', $total_fee->id) }}"
                                                         style="" class="" method="POST">
@@ -63,14 +66,10 @@
                                                             Mark as Paid
                                                         </a>
                                                     </form>
-                                                    {{-- <a href="javascript:;" class="dropdown-item">
-                                                        Mark as Paid
-                                                    </a> --}}
                                                 </li>
+                                                @endpermission
                                             @endif
-
-
-
+                                            @permission('delete-invoice')
                                             <li>
                                                 <form action="{{route('management.invoices.destroy', $total_fee->id) }}"
                                                     style="" class="" method="POST">
@@ -82,10 +81,7 @@
                                                     </a>
                                                 </form>
                                             </li>
-
-
-
-
+                                            @endpermission
                                         </ul>
                                     </div>
                                 </td>
@@ -98,3 +94,4 @@
     </div>
     <!-- /Invoice table -->
 @endsection
+@endpermission

@@ -37,7 +37,7 @@ $counter = 1;
                                 <div class="row">
                                     <div class="col-6 h5">{{ $titleOfTable }}</div>
                                     <div class="col-6 text-end">
-                                        @permission('add-courses')
+                                        @permission('add-course-material')
                                         <a href="{{ route($resource['route'].'.create') }}" type="button"
                                             class="my-2 btn btn-primary">
                                             <i data-feather="plus"></i> Add Course

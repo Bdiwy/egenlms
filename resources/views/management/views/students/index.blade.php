@@ -4,8 +4,8 @@
 @php
     $counter = 1;
     use App\Models\Student;
-
 @endphp
+
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
@@ -42,6 +42,7 @@
                                         <i class="fa-solid fa-sort me-2"></i> <span> Filtter</span>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
+                                        @permission('show-active-student')
                                         <li>
                                             <a class="dropdown-item"
                                                 href="{{ route('management.members.status', 'Active') }}">
@@ -49,14 +50,17 @@
                                                 ({{ Student::where('status', 'Active')->count() }})
                                             </a>
                                         </li>
+                                        @endpermission
+                                        @permission('show-suspended-student')
                                         <li>
-
                                             <a href="{{ route('management.members.status', 'Suspended') }}"
                                                 class=" dropdown-item">
                                                 <i class="fa-solid fa-circle-exclamation"></i> Suspended Families
                                                 ({{ Student::where('status', 'Suspended')->count() }})
                                             </a>
                                         </li>
+                                        @endpermission
+                                        @permission('show-deactivated-student')
                                         <li>
                                             <a class="dropdown-item"
                                                 href="{{ route('management.members.status', 'Deactive') }}">
@@ -64,6 +68,8 @@
                                                 ({{ Student::where('status', 'Deactive')->count() }})
                                             </a>
                                         </li>
+                                        @endpermission
+                                        @permission('show-deleted-student')
                                         <li>
                                             <a class="dropdown-item"
                                                 href="{{ route('management.members.status', 'SoftDelete') }}">
@@ -71,11 +77,14 @@
                                                 ({{ Student::onlyTrashed()->count() }})
                                             </a>
                                         </li>
+                                        @endpermission
                                     </ul>
+                                    @permission('add-families')
                                     <a href="{{ route($resource['route'] . '.create') }}" type="button"
                                         class="my-2 btn btn-primary">
                                         <i class="fa-solid fa-plus me-2"></i> Create
                                     </a>
+                                    @endpermission
                                 </div>
                             </div>
                         </div>
@@ -84,7 +93,9 @@
                                 <tr>
                                     <th scope="col" width="5%"> # </th>
                                     <th class="ps-0" scope="col">Family name</th>
+                                    @permission('parent-phone') 
                                     <th scope="col">Phone</th>
+                                    @endpermission
                                     <th class="text-center" scope="col">Username</th>
                                     <th class="text-center" scope="col">Country</th>
                                     <th class="text-center" scope="col">Hour rate</th>
@@ -107,12 +118,18 @@
                                                     <a href="{{ route($resource['route'] . '.show', $item->id) }}">
                                                         <h6 class="mb-0">{{ $item->first_name . ' ' . $item->last_name }}
                                                         </h6>
-                                                        <span>{{ $item->email }}</span>
+                                                        @permission('parent-email')
+                                                            <span>{{ $item->email }}</span>
+                                                        @endpermission
                                                     </a>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td> <span class="table-inner-text">+{{ $item->phone }}</span> </td>
+                                        @permission('parent-phone') 
+                                        <td>
+                                            <span class="table-inner-text">+{{ $item->phone }}</span> 
+                                        </td>
+                                        @endpermission
 
                                         <td class="text-center">{{ $item->user_name }}</td>
                                         <td class="text-center">
@@ -142,12 +159,15 @@
                                                 <ul class="dropdown-menu dropdown-menu-end" style="">
 
                                                     @if ($titleOfTable == 'Deleted Families')
+                                                        @permission('restore-families')
                                                         <li>
                                                             <a href="{{ route('management.members.restore', $item->id) }}"
                                                                 class="text-success dropdown-item">
                                                                 <i class="fa-solid fa-rotate-right"></i> Restore
                                                             </a>
                                                         </li>
+                                                        @endpermission
+                                                        @permission('force-delete-families')
                                                         <li>
                                                             <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                                 class="dropdown-item">
@@ -164,7 +184,9 @@
                                                                 </form>
                                                             </a>
                                                         </li>
+                                                        @endpermission
                                                     @else
+                                                    @permission('show-families-details')
                                                         <li>
                                                             <a href="{{ route($resource['route'] . '.show', $item->id) }}"
                                                                 class="dropdown-item">
@@ -172,6 +194,8 @@
                                                                 Show Details
                                                             </a>
                                                         </li>
+                                                        @endpermission
+                                                        @permission('edit-families-details')
                                                         <li>
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
@@ -179,7 +203,8 @@
                                                                 Edit {{ $item->first_name }}
                                                             </a>
                                                         </li>
-
+                                                        @endpermission
+                                                        @permission('show-families-invoices')
                                                         <li>
                                                             <a href="{{ route('management.invoices.ShowParentInvoice', $item->id) }}"
                                                                 class="dropdown-item">
@@ -187,7 +212,8 @@
                                                                 Show Invoices
                                                             </a>
                                                         </li>
-
+                                                        @endpermission
+                                                        @permission('create-families-invoices')
                                                         <li>
                                                             <a href="{{ route('management.invoices.createParentInvoice', $item->id) }}"
                                                                 class="dropdown-item">
@@ -195,7 +221,8 @@
                                                                 Create Invoice
                                                             </a>
                                                         </li>
-
+                                                        @endpermission
+                                                        @permission('suspend')
                                                         <li>
                                                             <a href="{{ route('management.families.suspend', $item->id) }}"
                                                                 class="dropdown-item">
@@ -203,7 +230,8 @@
                                                                 Suspend {{ $item->first_name }}
                                                             </a>
                                                         </li>
-
+                                                        @endpermission
+                                                        @permission('delete-families')
                                                         <li>
 
                                                             <form
@@ -217,6 +245,7 @@
                                                                 </a>
                                                             </form>
                                                         </li>
+                                                        @endpermission
                                                     @endif
                                                 </ul>
                                             </div>

@@ -1,4 +1,3 @@
-@permission('banks')
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
@@ -8,6 +7,7 @@
     use App\Models\Country;
     
 @endphp
+@permission('banks')
 @section('content')
 
 
@@ -38,7 +38,7 @@
                             <div class="col-6 text-end">
                                 <a href="{{ route($resource['route'] . '.create') }}" type="button"
                                     class="my-2 btn btn-primary">
-                                    <i data-feather="plus"></i> create
+                                    <i data-feather="plus"></i> Add Bank
                                 </a>
                             </div>
                         </div>
