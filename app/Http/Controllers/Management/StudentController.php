@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use Validator;
 use Carbon\Carbon;
-use App\Models\Admin;
+use App\Models\User;
 use App\Models\State;
 use App\Models\Trial;
 use App\Models\Country;
@@ -102,7 +102,7 @@ class StudentController extends Controller
         $resource['new_action'] = 'Create Student From Request';
         $item = NewRequest::findOrFail($id);
         $status = FamilyOwnerStatus::all();
-        //        $date = Admin::count();
+        //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $currency = Currency::orderBy('id')->get();
@@ -459,10 +459,10 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
-            'user_name' => 'required|unique:students|unique:admins|unique:teachers',
-            'email' => 'required|email|unique:students|unique:admins|unique:teachers',
+            'user_name' => 'required|unique:students|unique:teachers',
+            'email' => 'required|email|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
-            'phone' => 'required|unique:students|unique:admins|unique:teachers',
+            'phone' => 'required|unique:students|unique:users|unique:teachers',
             'city' => 'required',
             'country' => 'required',
             'timezone' => 'required',
@@ -517,6 +517,7 @@ class StudentController extends Controller
         $data = $UserData;
         $timeline = Activity::where('subject_id', $id)->orderBy('id', 'DESC')->paginate(150);
 
+
         return view('management.views.' . $this->resources . '.show', compact('data', 'timeline', 'resource', 'payment_mode'));
     }
 
@@ -544,7 +545,7 @@ class StudentController extends Controller
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('code', 'name')->get();
-        $staff_members = Admin::select('id', 'name')->get();
+        $staff_members = User::select('id', 'name')->get();
         $tasks = $UserData->tasks;
         $notes = $UserData->notes;
         $resource['action'] = 'Show';
@@ -617,7 +618,7 @@ class StudentController extends Controller
         $resource['action'] = 'Edit';
         $item = Student::findOrFail($id);
         $status = FamilyOwnerStatus::all();
-        //        $date = Admin::count();
+        //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $currency = Currency::orderBy('id')->get();
@@ -683,13 +684,13 @@ class StudentController extends Controller
         // $request->validate([
         //     "title"   => 'required|string',
         //     "description" => 'required|string',
-        //     "staff_member_id"    => 'required|exist:admins,id',
+        //     "staff_member_id"    => 'required|exist:users,id',
         // ]);
         $student = Student::find($id);
         $student->tasks()->create([
             'title'=>$request->title,
             'description'=>$request->description,
-            'created_by'=> Auth::guard('admin')->user()->id,
+            'created_by'=> Auth::user()->id,
             'created_for'=> $request->staff_member_id,
             ]);
 
@@ -704,14 +705,14 @@ class StudentController extends Controller
         // $request->validate([
         //     "title"   => 'required|string',
         //     "description" => 'required|string',
-        //     "staff_member_id"    => 'required|exist:admins,id',
+        //     "staff_member_id"    => 'required|exist:users,id',
         // ]);
 
         $student = Student::find($id);
         $student->notes()->create([
             'to_whom'=>$request->to_whom,
             'description'=>$request->description,
-            'created_by'=> Auth::guard('admin')->user()->id,
+            'created_by'=> Auth::user()->id,
             ]);
 
         session()->flash('success', "Updated successfully");

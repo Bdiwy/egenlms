@@ -25,24 +25,24 @@ class HomeController extends ApiBaseController
         $this->middleware('auth:student-api');
     }
 
+    public function homePage(Request $request)
+    {
+        $student = Auth::guard('student-api')->user();
 
-
-
-    public function homePage(Request $request){
-
-         $student = Auth::guard('student-api')->user();
-        if($student->member_course_datails){
-            $member_courses = $student->member_course_datails;
+        if ($student->member_course_datails) {
+            $today = Carbon::now($student->timezone)->format('Y-m-d');
+            $member_courses = $student->member_course_datails()
+                ->whereDate('student_date', $today)
+                ->get();
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
-
-        }else{
+        } else {
             $member_courses = null;
-
         }
 
-        $data = array('courses'=>$member_courses);
-        return $this->sendResponse($data , 200);
+        $data = array('courses' => $member_courses);
+        return $this->sendResponse($data, 200);
     }
+
 
 
     // TimeTable Page
@@ -207,17 +207,17 @@ class HomeController extends ApiBaseController
         }
 
         
-        $requesty_classes = Cancel_request::where([['user_id',$request->user_id],['user_type','2']]); 
+        $requesty_classes = Cancel_request::where([['user_id',$request->user_id],['user_type','1']])->get(); 
         
         $data=[];
-        foreach($requesty_classes->get() as $reqy) {
-            $dde = array([
+        foreach($requesty_classes as $reqy) {
+            $dde = [
                 "id"    => $reqy->id,
                 "status" => $reqy->status,
                 "date"  => $reqy->updated_at->diffForHumans(),
                 "student_name" => student_name(MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id)
 
-            ]);
+            ];
             array_push($data,$dde);
         }
         return response()->json([
@@ -260,14 +260,15 @@ class HomeController extends ApiBaseController
             return response()->json($data, 422);
         }
 
-        $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
+        $class_duration = MemberCourseDetails::select('teacher_id','status')->where('id', $request->class_id)->first();
         if ($class_duration->status == '1') {
             MemberCourseDetails::find($request->class_id)->update([
                 "status"    => '2'
             ]);
             return response()->json([
                 'status' => 1,
-                'msg'  => "successfully"
+                'msg'  => meating_link($class_duration->teacher_id)
+                 
             ]);
         }
         if ($class_duration->status == '2') {
@@ -276,7 +277,8 @@ class HomeController extends ApiBaseController
             ]);
             return response()->json([
                 'status' => 1,
-                'msg'  => "successfully"
+                'msg'  => meating_link($class_duration->teacher_id)
+
             ]);
         }
     }

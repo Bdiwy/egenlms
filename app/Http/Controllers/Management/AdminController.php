@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
-use App\Models\Trial;
-use Illuminate\Http\Request;
-use App\Models\Admin;
-use Illuminate\Support\Facades\Storage;
 use Validator;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\Admin;
+use App\Models\Trial;
+use App\Models\Permission;
+use Illuminate\Http\Request;
+use App\Models\passwordsUpdate;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -22,15 +26,24 @@ class AdminController extends Controller
     ];
 
 
-    public function index()
+    public function index(Request $request)
     {
-        $data = Admin::orderBy('id', 'DESC')->paginate(10);
-//        $trials = Trial::all();
-//        $Admins = Admin::orderBy('id', 'DESC')->paginate(10);
-//        $data['Admins'] = $Admins;
-//        $data['Trials'] = $trials;
+        // Check if the 'category' parameter is provided in the URL
+        $category = $request->query('role');
+
+        // Fetch posts based on the category if it's provided
+        if ($category) {
+            $data = User::whereHas('roles', function ($query) use ($category) {
+                $query->where('name', $category);
+            })->orderBy('id', 'ASC')->paginate(50);
+        } else {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
+                $query->where([['name', '!=', 'developer'],['name', '!=', 'owner']]);
+            })->orderBy('id', 'ASC')->paginate(50);
+        }
+        
         $resource = $this->resource;
-        return view('management.views.'.$this->resources.'.index',compact('data', 'resource'));
+        return view('management.views.'.$this->resources.'.index',compact('category','data', 'resource'));
     }
 
 
@@ -38,46 +51,59 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Create';
-        $date = Admin::count();
-        return view('management.views.'.$this->resources.'.create',compact( 'resource','date'));
+        $roles =  Role::where([['name','!=','developer'],['name','!=','owner']])->get();
+        $permisions = Permission::orderBy('id', 'ASC')->get();
+
+        return view('management.views.'.$this->resources.'.create',compact( 'resource', 'permisions', 'roles'));
     }
 
 
     public function store(Request $request)
     {
-        $rules =  [
+        $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:admins|unique:users',
+            'email' => 'required|email|unique:users',
+            'username' => 'required|string|unique:users',
             'password' => 'min:6',
-            'image' => 'required|mimes:jpeg,jpg,png,gif',
             'role' => 'required',
-            'city' => 'required',
-            'country' => 'required',
-            'timeZone' => 'required',
-        ];
+            'phone' => 'required',
+        ]);
 
-        $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
-            return back();
-        }
+        // $validator = Validator::make($request->all(), $rules);
+        // if($validator->fails()) {
+        //     session()->flash('danger',$validator->errors()->all()[0]);
+        //     return back()->withInput();
+        // }
 
-        $inputs = $request->except('image');
-        if ($request->image)
-        {
-            $inputs['image'] =$this->uploadFile($request->image, 'users');
-        }
+        
+        $user = User::create([
+            'name'=>$request->name,
+            'email'=>$request->email,
+            'username'=>$request->username,
+            'password'=>$request->password,
+            'phone'=>$request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true"
+             
 
-        Admin::create($inputs);
+        ]);
+        $user->attachRole($request->role);
+        $user->attachPermissions($request->permisions);
+        passwordsUpdate::updateOrCreate(
+            [
+                'user_id'     => $user->id,
+                'user_type'     => '1'
+            ],
+            ['password'          => $user->password]
+        );
 
-        session()->flash('success', __('dashboard.created'));
+        session()->flash('success', "Create successfully");
         return redirect()->route($this->resource['route'].'.index');
     }
 
 
     public function show($id)
     {
-        $data = Admin::findOrFail($id);
+        $data = User::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
         return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
@@ -88,58 +114,54 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Edit';
-        $item = Admin::findOrFail($id);
-        $date = Admin::count();
-        return view('management.views.' .$this->resources. '.edit', compact('item', 'resource','date'));
+        $item = User::with('roles', 'permissions')->findOrFail($id);
+        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
+        $permisions = Permission::orderBy('id', 'ASC')->get();
+
+        return view('management.views.' .$this->resources. '.edit', compact('item', 'roles', 'permisions','resource'));
     }
 
 
     public function update(Request $request, $id)
     {
-
-        $rules =  [
+        $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:admins,email,'.$id,
+            'email' => 'required|email|unique:users,email,'.$id,
+            'username' => 'required|string|unique:users,username,'.$id,
             'password' => 'nullable|min:6',
             'role' => 'required',
-            'image' => 'nullable|mimes:jpeg,jpg,png,gif',
-            'city' => 'required',
-            'country' => 'required',
-            'timeZone' => 'required',
-        ];
+            'phone' => 'required',
+        ]);
 
-        $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
-            return back();
-        }
-        $item = Admin::find($id);
-        $inputs = $request->except('image');
 
-        if ($request->image)
-        {
-            if (strpos($item->image, '/uploads/') !== false) {
-                $image = str_replace( asset('').'storage/', '', $item->image);
-                Storage::disk('public')->delete($image);
-            }
-            $inputs['image'] =$this->uploadFile($request->image, 'users');
-        }
-        $item->update($inputs);
+        $item = User::find($id);
 
-        session()->flash('success', __('dashboard.updated'));
+        $item->update([
+            'name'=>$request->name,
+            'email'=>$request->email,
+            'username'=>$request->username,
+            'password'=>$request->password,
+            'phone'=>$request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true"
+             
+        ]);
+        $item->roles()->sync($request->role);
+        $item->syncPermissions($request->permisions);
+
+        session()->flash('success', "Update successfully");
         return redirect()->route($this->resource['route'].'.index');
     }
 
 
     public function destroy($id)
     {
-        $item = Admin::findOrFail($id);
+        $item = User::findOrFail($id);
         if (strpos($item->image, '/uploads/') !== false) {
             $image = str_replace( asset('').'storage/', '', $item->image);
             Storage::disk('public')->delete($image);
         }
         $item->delete();
-        session()->flash('danger', __('dashboard.Admin_deleted'));
+        session()->flash('danger', "Deleted successfully");
         return redirect()->route($this->resource['route'].'.index');
     }
 
@@ -147,7 +169,7 @@ class AdminController extends Controller
     {
         foreach (\request('checked') as $id)
         {
-            $item = Admin::findOrFail($id);
+            $item = User::findOrFail($id);
             if (strpos($item->image, '/uploads/') !== false) {
                 $image = str_replace( asset('').'storage/', '', $item->image);
                 Storage::disk('public')->delete($image);
@@ -162,7 +184,7 @@ class AdminController extends Controller
     public function search(Request $request)
     {
         $resource = $this->resource;
-        $data = Admin::where('name', 'LIKE', '%'.$request->text.'%')
+        $data = User::where('name', 'LIKE', '%'.$request->text.'%')
             ->orWhere('email', 'LIKE', '%'.$request->text.'%')
             ->orWhere('role', 'LIKE', '%'.$request->text.'%')
             ->orWhere('city', 'LIKE', '%'.$request->text.'%')

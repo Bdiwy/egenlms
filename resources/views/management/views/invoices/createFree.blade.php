@@ -27,7 +27,7 @@
                                 <div class="col-md-6 mb-md-0 mb-4">
                                     <div class="d-flex svg-illustration mb-4 gap-2">
                                         <span class="app-brand-logo demo">
-                                            <img src="{{ asset('storage/' . system_details()->logo) }}" style=""
+                                            <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:100px"
                                                 alt="">
                                             <span
                                                 class="app-brand-text demo text-body fw-bold">{{ system_details()->company_name }}</span>
@@ -236,7 +236,7 @@
         });
     </script>
 
-    {{--
+    
     <script>
         $(document).ready(function() {
             $('.basic-multiple').select2();
@@ -244,11 +244,11 @@
     </script>
 
     <script>
-        $('#selectParent').on('change', function(e) {
+        $('#parent_id').on('change', function(e) {
             // Do something
 
               var value = event.target.value;
-              var value = event.target.value;
+            //   var value = event.target.value;
               console.log(value);
             const options = e.target.options;
             const selectedOptions = [];
@@ -345,5 +345,5 @@
         });
     </script>
 
-    {{-- <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script> --}}
+     <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script> 
 @endsection

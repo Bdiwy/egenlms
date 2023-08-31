@@ -10,7 +10,10 @@ use App\Models\Teacher;
 use App\Models\Shortcut;
 use App\Models\Class_queue;
 use App\Models\MemberCourse;
+use App\Models\UserCategory;
 use Illuminate\Http\Request;
+use App\Models\Whatsapp_sender;
+use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -72,6 +75,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where('type', '1')->count(),
+
             'pendingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
@@ -326,8 +330,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '1'], ['status', '11']])->count(),
             'unpaidClasses'     => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -351,8 +355,8 @@ class HomeController extends Controller
 
             // trial classes
             'totalTrial'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -373,8 +377,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2']])->count(),
             'pendingTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -395,8 +399,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '1']])->count(),
             'waitingTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -417,8 +421,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '2']])->count(), # also remainning
             'tAbsentTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -439,8 +443,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '3']])->count(),
             'sAbsentTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -461,8 +465,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '4']])->count(),
             'tCancelTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -483,8 +487,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '5']])->count(),
             'sCancelTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -505,8 +509,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '6']])->count(),
             'aCancelTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -527,8 +531,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '7']])->count(),
             'attendTrial'     => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -549,8 +553,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '8']])->count(),
             'reschedualTrial' => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -571,8 +575,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '9']])->count(),
             'runningTrial'    => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -593,8 +597,8 @@ class HomeController extends Controller
                 })
                 ->where([['type', '2'], ['status', '10']])->count(),
             'makupTrial'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -618,8 +622,8 @@ class HomeController extends Controller
 
             // Class_queue
             'classQueue'      => Class_queue::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('created_at', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('created_at', [$from_date, $to_date]);
+            })
 
                 ->when((!$request->has('date_range') || $request->date_range == null), function ($query) use ($today) {
                     return $query->WhereDate('created_at', $today);
@@ -628,8 +632,8 @@ class HomeController extends Controller
 
             // Current hour
             'currentHour'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -648,8 +652,8 @@ class HomeController extends Controller
 
 
             'wattingClasses'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -667,8 +671,8 @@ class HomeController extends Controller
 
 
             'runningClasses'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                    return $query->whereBetween('admin_date', [$from_date, $to_date]);
-                })
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
                 ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
                     return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
                 })
@@ -708,42 +712,7 @@ class HomeController extends Controller
         }
 
         return view('management.home', compact('resource', 'teachers', 'families', 'stat', 'data'));
-
-        /*
-        $events = [];
-
-         $member_courses = MemberCourseDetails::where('status',1)->with(['member_course'])->get();
-
-        foreach ($member_courses as $member_course) {
-
-            // return $member_course->member_course->teacher;
-            $date = $member_course->date;
-            $time = $member_course->time;
-            $start_date_time = date('Y-m-d H:i:s', strtotime("$date $time"));
-             $start_date_time = $this->convertTimeToUTCzone($start_date_time, 'UTC');
-             $start_date_time = Carbon::createFromFormat('Y-m-d H:i', $start_date_time, 'UTC');
-            $end_date_time = Carbon::parse($date.'T'.$time, 'UTC')->addMinutes($member_course->duration);
-            $end_date_time = explode('0000Z', $end_date_time);
-             $end_date_time = str_replace(' ', 'T', $end_date_time[0]);
-            $events[] = [
-                'title' => $member_course->member_course->course->name . ' with mr/'.$member_course->member_course->teacher->first_name.' '. $member_course->member_course->teacher->last_name,
-                // 'start' => $start_date_time->format('Y-m-dTH:i:s'),
-                // 'end' => $end_date_time->format('Y-m-dTH:i:s'),
-                'start' => $date.'T'.$time ,
-                'end' => $end_date_time,
-            ];
-            // return $events;
-        }
-
-*/
-        // return $events;
-
-
-        //        dd($data);
-
     }
-
-
 
     public function filterResult(Request $request)
     {
@@ -801,39 +770,6 @@ class HomeController extends Controller
         }
 
         return view('management.filters_result', compact('resource', 'teachers', 'families', 'stat', 'data'));
-
-        /*
-        $events = [];
-
-         $member_courses = MemberCourseDetails::where('status',1)->with(['member_course'])->get();
-
-        foreach ($member_courses as $member_course) {
-
-            // return $member_course->member_course->teacher;
-            $date = $member_course->date;
-            $time = $member_course->time;
-            $start_date_time = date('Y-m-d H:i:s', strtotime("$date $time"));
-             $start_date_time = $this->convertTimeToUTCzone($start_date_time, 'UTC');
-             $start_date_time = Carbon::createFromFormat('Y-m-d H:i', $start_date_time, 'UTC');
-            $end_date_time = Carbon::parse($date.'T'.$time, 'UTC')->addMinutes($member_course->duration);
-            $end_date_time = explode('0000Z', $end_date_time);
-             $end_date_time = str_replace(' ', 'T', $end_date_time[0]);
-            $events[] = [
-                'title' => $member_course->member_course->course->name . ' with mr/'.$member_course->member_course->teacher->first_name.' '. $member_course->member_course->teacher->last_name,
-                // 'start' => $start_date_time->format('Y-m-dTH:i:s'),
-                // 'end' => $end_date_time->format('Y-m-dTH:i:s'),
-                'start' => $date.'T'.$time ,
-                'end' => $end_date_time,
-            ];
-            // return $events;
-        }
-
-*/
-        // return $events;
-
-
-        //        dd($data);
-
     }
 
     public function trial(Request $request)
@@ -841,8 +777,8 @@ class HomeController extends Controller
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
         $is_status = $request->input('trial');
 
-        $teachers = Teacher::select('first_name','last_name')->where('status', 'Active')->get();
-        $families = Student::select('id','first_name','last_name')->where('status', 'Active')->get();
+        $teachers = Teacher::select('first_name', 'last_name')->where('status', 'Active')->get();
+        $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
 
 
 
@@ -855,8 +791,7 @@ class HomeController extends Controller
         $stat = $this->stathomePage;
 
 
-        return view('management.home',compact('resource', 'teachers','stat', 'data', 'families'));
-
+        return view('management.home', compact('resource', 'teachers', 'stat', 'data', 'families'));
     }
 
     public function shortcuts(Request $request)
@@ -869,7 +804,7 @@ class HomeController extends Controller
             "title" => $request->shortcut_title,
             "link" => $request->shortcut_link,
             "type" => "1",
-            "user_id" => Auth::guard('admin')->user()->id, # 1-> student # 2-> teacher
+            "user_id" => Auth::user()->id, # 1-> student # 2-> teacher
         ]);
         if ($short) {
             session()->flash('success', 'successfully');
@@ -878,6 +813,239 @@ class HomeController extends Controller
 
             session()->flash('danger', 'Error, try again');
             return redirect()->back();
+        }
+    }
+
+    public function public_holiday()
+    {
+        $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+        return view('management.views.publicHoliday.create', compact('teachercategory'));
+    }
+    public function public_holiday_store(Request $request)
+    {
+        // return $request;
+        $request->validate([
+            'date' => 'required',
+            'teachers' => 'required|array|min:1',
+            // 'teachermessage' => 'nullable|string',
+            // 'studentmessage' => 'nullable|string',
+        ]);
+        try {
+            DB::beginTransaction();
+
+            if (str_contains($request->date, 'to')) {
+                $newDate = explode(' to ', $request->input('date'));
+                $date1 = $newDate[0];
+                $date2 = $newDate[1];
+                $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('teacher_date', '>=', $date1)->where('teacher_date', '<=', $date2)->get();
+            } else {
+                $date1 = $request->date;
+                $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('teacher_date', $date1)->get();
+            }
+
+            foreach ($sesions as $session) {
+                MemberCourseDetails::find($session->id)->update(['status'=>'7']);
+                $this->automakup_classes($session);
+            }
+
+            // if (!is_null($request->teachermessage)) {
+            //     // Whatsapp_sender::create([
+            //     //     'is_private' => '0',
+            //     //     'group_id' => $sendToGroupTeacher,
+            //     //     'number' => $sendTonumberTeacher,
+            //     //     'alt_group' => system_details()->group_id,
+            //     //     'message' => $messageTeacher
+            //     // ]);
+            // }
+            // if (!is_null($request->studentmessage)) {
+            //     // Whatsapp_sender::create([
+            //     //     'is_private' => '0',
+            //     //     'group_id' => $sendToGroupParent,
+            //     //     'number' => $sendTonumberParent,
+            //     //     'alt_group' => system_details()->group_id,
+            //     //     'message' => $messageParent
+            //     // ]);
+            // }
+            DB::commit();
+            session()->flash('success', "Sent successfully");
+            return back();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Error');
+            // session()->flash('danger', "Try again later");
+            return back();
+        }
+    }
+
+
+    public function automakup_classes($session)
+    {
+        // auto make-up will applay
+        $sourse__id_session = $session;
+        $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
+        $total_course__sessions = MemberCourseDetails::select('id', 'admin_date', 'student_date', 'teacher_date', 'admin_time', 'student_time', 'teacher_time', 'day', 'active_course_id')->where('member_course_id', $memebr_course__id)->get();
+
+        $parentData = Student::select('id', 'timezone', 'phone', 'group_id')->where('id', $sourse__id_session->parent_id)->first();
+        $sendToGroupParent = $parentData->group_id;
+        $sendTonumberParent = $parentData->phone;
+        $messageParent = "auto makup student";
+
+        $teacherDate = Teacher::select('id', 'timezone', 'phone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
+        $sendToGroupTeacher = $teacherDate->group_id;
+        $sendTonumberTeacher = $teacherDate->phone;
+        $messageTeacher = 'auto makup teacher';
+
+        $last_session = $total_course__sessions->last();
+        $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
+        $last_session__date = $last_session->student_date; # date of last session
+
+        $his__schedual = MemberCourse::select('schedule')->where('id', $memebr_course__id)->first();
+
+        $searchValue = $last_session__day;
+        $collection = json_decode($his__schedual->schedule, true);
+
+        $nextValue = null;
+        $found = false;
+        $nextTime = '';
+        $nextDuration = '';
+        foreach ($collection as $item) {
+            if ($found) {
+                $nextValue = $item['value'];
+                $nextTime = $item['time'];
+                $nextDuration = $item['duration'];
+                break;
+            }
+
+            if ($item['value'] === $searchValue) {
+                $found = true;
+            }
+        }
+
+        if ($nextValue !== null) {
+            // return "Next value after '$searchValue' is: $nextValue";
+            $next_schedual__day = day_code($nextValue);
+            $next_schedual__time = $nextTime;
+            $next_schedual__duration = $nextDuration;
+
+            $parent_tz  = parent_tz($parentData->id); # get parent tz from DB
+
+            $specificDate = Carbon::create($last_session__date)->copy()->addDay(1); // Replace with your desired date
+
+            // Day of the week you want to find (0 for Sunday)
+            $targetDay = $next_schedual__day;
+
+            // Calculate the number of days to the target day
+            $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 6) % 7;
+
+            // Calculate the date of the first Sunday after the specific date
+            $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
+
+            // Output the result
+            $new_date_of_makup = $firstSundayAfter->toDateString();
+
+            $teacher_tz = teacher_tz($teacherDate->id); # get tz from DB
+
+            $system_tz  = system_tz(); # get system tz from DB
+
+            $student_time = date('Y-m-d H:i:s', strtotime("$new_date_of_makup $next_schedual__time"));
+            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
+
+
+            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+
+            if ($checkTeacher[0]) {
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['parent_id']             = $sourse__id_session->parent_id;
+                $classesinputs['student_id']            = $sourse__id_session->student_id;
+                $classesinputs['teacher_id']            = $sourse__id_session->teacher_id;
+                $classesinputs['user_id']              = Auth::user()->id;
+                $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+                $classesinputs['student_date']          = $student_time;
+                $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
+                $classesinputs['student_time']          = $student_time;
+                $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
+                $classesinputs['day']                   = $targetDay;
+                $classesinputs['duration']              = $next_schedual__duration;
+                $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
+                $classesinputs['reschedual_from']       = $sourse__id_session->id; # Status of payment (course status)
+                $classesinputs['re_status']             = 11; # Status of payment (course status)
+                $classesinputs['class_status']          = $sourse__id_session->class_status;
+                $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id']      = $sourse__id_session->active_course_id;
+                $classesinputs['member_course_id']      = $memebr_course__id;
+                MemberCourseDetails::create($classesinputs);
+            } else {
+                return response()->json([
+                    'msg' => "Teacher has session in this time",
+                    'status' => 0
+                ], 200);
+            }
+        } else {
+            // return "No value found after '$searchValue' ". end($collection)['value'];
+            $next_schedual__day = day_code(reset($collection)['value']);
+            $next_schedual__time = reset($collection)['time'];
+            $next_schedual__duration = reset($collection)['duration'];
+
+            $parent_tz  = parent_tz($parentData->id); # get parent tz from DB
+
+
+            $specificDate = Carbon::create($last_session__date)->copy()->addDays(2); // Replace with your desired date
+
+
+            // Day of the week you want to find (0 for Sunday)
+            $targetDay = $next_schedual__day;
+
+            // Calculate the number of days to the target day
+            $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 6) % 7;
+
+            // Calculate the date of the first Sunday after the specific date
+            $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
+
+            // Output the result
+            $new_date_of_makup = $firstSundayAfter->toDateString();
+
+            $teacher_tz = teacher_tz($teacherDate->id); # get tz from DB
+            $system_tz  = system_tz(); # get system tz from DB
+
+            $student_time = date('Y-m-d H:i:s', strtotime("$new_date_of_makup $next_schedual__time"));
+            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
+
+
+            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+
+            if ($checkTeacher[0]) {
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['parent_id']             = $sourse__id_session->parent_id;
+                $classesinputs['student_id']            = $sourse__id_session->student_id;
+                $classesinputs['teacher_id']            = $sourse__id_session->teacher_id;
+                $classesinputs['user_id']              = Auth::user()->id;
+                $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+                $classesinputs['student_date']          = $student_time;
+                $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
+                $classesinputs['student_time']          = $student_time;
+                $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
+                $classesinputs['day']                   = $targetDay;
+                $classesinputs['duration']              = $next_schedual__duration;
+                $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
+                $classesinputs['reschedual_from']       = $sourse__id_session->id; # Status of payment (course status)
+                $classesinputs['re_status']             = 11; # Status of payment (course status)
+                $classesinputs['class_status']          = $sourse__id_session->class_status;
+                $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id']      = $sourse__id_session->active_course_id;
+                $classesinputs['member_course_id']      = $memebr_course__id;
+                MemberCourseDetails::create($classesinputs);
+            } else {
+                return response()->json([
+                    'msg' => "Teacher has session in this time",
+                    'status' => 0
+                ], 200);
+            }
         }
     }
 }

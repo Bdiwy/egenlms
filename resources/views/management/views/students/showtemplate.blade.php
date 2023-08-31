@@ -65,26 +65,30 @@
             <h5 class="pb-2 border-bottom mb-4">Details</h5>
             <div class="info-container">
                 <ul class="list-unstyled">
+                    @permission('parent-phone')
                     <li class="mb-3">
                         <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
                         <span>
                             <a target="_blank" class="btn btn-small bg-label-primary"
-                                href="https://api.whatsapp.com/send?phone={{ $data->phone }}">{{ $data->phone }}</a>
+                                href="https://web.whatsapp.com/send/?phone=+{{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
                             @if(!is_null($data->alt_phone))
-                                <a target="_blank" href="https://api.whatsapp.com/send?phone={{ $data->alt_phone }}">
+                                <a target="_blank" href="https://web.whatsapp.com/send/?phone=+{{ $data->alt_phone }}&type=phone_number&app_absent=0">
                                     / {{ $data->alt_phone }}
                                 </a>
                             @endif
                         </span>
                     </li>
+                    @endpermission
                     <li class="mb-3">
                         <i class="bx bx-user"></i> <span class="fw-bold  "> User Name:</span>
                         <span>{{ $data->user_name }}</span>
                     </li>
+                    @permission('parent-email')
                     <li class="mb-3">
                         <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
                         <span>{{ $data->email }}</span>
                     </li>
+                    @endpermission
                     <li class="mb-3">
                         <i class='bx bx-lock-alt'></i><span class="fw-bold"> Password:</span>
                         <span>
@@ -189,8 +193,12 @@
                         <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
                             data-bs-target="#exampleModal">Complete profile</a>
                     @endif
+                    @permission('edit-families-details')
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="btn btn-primary me-3" data-bs-target="#editUser">Edit</a>
+                    @endpermission
+                    @permission('suspend')
                     <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a>
+                    @endpermission
                 </div>
             </div>
         </div>
@@ -215,7 +223,7 @@
         <li class="nav-item">
             <a class="nav-link {{active_route('show-task-notes')}}" href="{{route('management.families.show_task_notes',$data->id)}}"><i class="bx bx-detail me-1"></i>Task & notes</a>
         </li>
-        <li class="nav-item">
+        <li class="nav-item me-3">
             <a class="nav-link {{active_route('show-notifications')}}" href="{{route('management.families.show_notifications',$data->id)}}"><i class="bx bx-bell me-1"></i>Notifications</a>
         </li>
          <li class="nav-item d-flex">
@@ -225,21 +233,26 @@
                 <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                     data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
                 <ul class="dropdown-menu dropdown-menu-end" style="">
+                    @permission('add-child')
                     <li>
                         <a href="{{ route('management.members.create',$data->id) }}"
                             class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new child</a>
                     </li>
+                    @endpermission
+                    @permission('add-trial')
                     <li>
                         <a href="{{ route('management.trials.create',$data->id) }}"
                             class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new trial</a>
                     </li>
+                    @endpermission
+                    @permission('edit-families-details')
                     <li>
                         <a href="{{ route($resource['route'].'.edit',$data->id) }}"
-                            class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i> Edit profile</a>
+                            class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i> Edit Profile</a>
                     </li>
-
-
+                    @endpermission
                     @if($data->status == 'Active')
+                        @permission('deactivate')
                         <li>
                             <form action="{{route('management.members.deactivate',$data->id) }}"
                                 style="" class="" method="GET">
@@ -252,7 +265,9 @@
                             {{-- <a href="{{ route('management.members.deactivate',$data->id) }}"
                                 class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a> --}}
                         </li>
+                        @endpermission
                     @elseif($data->status == 'Deactive')
+                        @permission('activate')
                         <li>
                             <form action="{{route('management.members.activate',$data->id) }}"
                                 style="" class="" method="GET">
@@ -262,10 +277,10 @@
                                    <i class="fa-regular fa-trash-can"></i> Activate
                                 </a>
                             </form>
-                            {{-- <a href="{{ route('management.members.activate',$data->id) }}"
-                                class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
                         </li>
+                        @endpermission
                     @elseif($data->status == null)
+                        @permission('activate')
                         <li>
                             <form action="{{route('management.members.activate',$data->id) }}"
                                 style="" class="" method="GET">
@@ -275,53 +290,25 @@
                                    <i class="fa-regular fa-trash-can"></i> Activate
                                 </a>
                             </form>
-                            {{-- <a href="{{ route('management.members.activate',$data->id) }}"
-                                class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
                         </li>
+                        @endpermission
                     @endif
-
-
+                    @permission('create-families-invoices')
                     <li>
                         <a class="dropdown-item"
                             href="{{ route('management.invoices.createParentInvoice',$data->id ) }}">
-                            <i class="fa-solid fa-dollar-sign "></i> Create Invoice</a>
+                            <i class="fa-solid fa-dollar-sign "></i> Create Invoice
+                        </a>
                     </li>
-                    {{-- <li>
-                        <a class="dropdown-item"
-                            href="{{ route('management.families.invoice.combiend',$data->id) }}">
-                            <i class="fa-solid fa-dollar-sign "></i> Combined Invoice</a>
-                    </li> --}}
+                    @endpermission
                 </ul>
             </div>
         </li>
     </ul>
-    <!--/ User Pills -->
 
-    {{-- Start controlles
-        <div class="card">
-            <div class="text-end page-meta">
-                <a  type="button" class=" btn btn-dark" style="color: white;"
-                    data-bs-toggle="dropdown" aria-expanded="false" >
-                    Invoice For Every Childern
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end" style="">
-@foreach($data->familyMembers as $familyMember)
-                        <li> <box-icon name='file'></box-icon> <a href="{{ route('management.families.invoice.detailed',[$data->id , $familyMember->id]) }}"
-    target="_blank" class="dropdown-item"> {{ $familyMember->name }}</a></li>
-    @endforeach
-    </ul>
-
-</div>
-</div>
-end controlles --}}
-
-<!-- Project table -->
 @yield('show_parent_content')
 
-<!-- /Activity Timeline -->
-
 </div>
-<!--/ User Content -->
 
 
 {{-- Models --}}

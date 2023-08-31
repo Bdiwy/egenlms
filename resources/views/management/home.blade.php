@@ -1,3 +1,4 @@
+@permission('dashboard')
 @php
 $headers = [
 $resource['header'] => '#'
@@ -176,7 +177,7 @@ $counter=1;
                         <td><a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->teacher_time))}}</small></p>
                         </td>
-                        <td>{{course_name($item->active_course_id)}} <a href="{{route('management.CourseHistory',$item->id)}}" target="_blank">(view)</a>
+                        <td>{{course_name($item->active_course_id)}} <a href="{{ route('management.CourseHistory',$item->member_course_id) }}" target="_blank">(view)</a>
                             <p><small>({{$item->duration}} mins)</small></p>
                         </td>
                         <td>
@@ -195,32 +196,43 @@ $counter=1;
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu">
+                                    @permission('reverse-action')
                                     <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}" data-session_id="{{$item->id}}" href="#">
                                         <i class='bx bx-revision'></i>
                                         Reverse Action
                                     </a>
+                                    @endpermission
+
+                                    @permission('add-queue')
                                     <a class="dropdown-item add-queue" data-bs-toggle="modal" data-bs-target="#addQueueAction" data-session_id="{{$item->id}}" href="javascript:void(0);">
                                         <i class='bx bx-plus'></i>
                                         Add Queue
                                     </a>
+                                    @endpermission
+                                    @permission('attend')
                                     <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                         Attend Class</a>
+                                    @endpermission
+                                    @permission('cancel')
                                     <a class="dropdown-item cancelMarkClass" data-class_date="{{$item->student_date}}" data-class_time="{{$item->student_time}}" data-bs-toggle="modal" data-bs-target="#cancelClass" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
+                                    @endpermission
+                                    @permission('absent')
                                     <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                         Absent Class</a>
-                                        {{--
-                                            make it in future as feature
-                                            <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i
-                                                class="bx bx-edit-alt me-1"></i>
-                                                Edit Class</a>
-                                        --}}
+                                    @endpermission
+                                    @permission('enter')
                                     <a class="dropdown-item" target="_blank" data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
+                                    @endpermission
+                                    @permission('send-teacher-login')
                                     <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->teacher_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Teacher Login</a>
+                                    @endpermission
+                                    @permission('send-student-login')
                                     <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->parent_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Student Login</a>
+                                    @endpermission
                                 </div>
                             </div>
                         </td>
@@ -267,3 +279,4 @@ $(function() {
 })
 </script>
 @endsection
+@endpermission

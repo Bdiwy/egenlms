@@ -49,7 +49,7 @@ rel="stylesheet" type="text/css">
                                     <div class="d-flex svg-illustration mb-4 gap-2">
                                         <span class="app-brand-logo demo">
                                             {{-- <img src="https://eaalim.com/wp-content/uploads/2020/07/logo.jpg" style="width:30px" alt=""> --}}
-                                            <img src="{{ asset('storage/' . system_details()->logo) }}" style=""
+                                            <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:150px"
                                                 alt="">
                                             <span
                                                 class="app-brand-text demo text-body fw-bold">{{ system_details()->company_name }}</span>

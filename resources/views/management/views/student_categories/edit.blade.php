@@ -14,7 +14,7 @@
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                {{ Form::model($item, array('method' => 'PUT', 'route' => [$resource['route'] . '.update', $item->id], 'class' => 'students_form', 'files' => false)) }}
+                {{ Form::model($item, array('method' => 'PUT', 'route' => ["management.studentcategory.updateMember", $item->id], 'class' => 'students_form', 'files' => false)) }}
                 <div class="box-body">
                     @include('management.views.' .$resource['view']. '.form')
                 </div>

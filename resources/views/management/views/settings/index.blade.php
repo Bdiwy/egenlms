@@ -1,3 +1,4 @@
+@permission('chat')
 @php
     $headers = [
         $resource['header'] => '#',
@@ -150,3 +151,4 @@
 </script>
 
 @endsection
+@endpermission

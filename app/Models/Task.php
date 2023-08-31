@@ -19,6 +19,6 @@ class Task extends Model
     // to_admin
     public function to_admin()
     {
-        return $this->belongsTo(Admin::class, 'created_for');
+        return $this->belongsTo(User::class, 'created_for');
     }
 }

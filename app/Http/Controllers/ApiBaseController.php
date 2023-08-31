@@ -20,6 +20,12 @@ class ApiBaseController extends BaseController
     {
         return response()->json(["data" => $result,"status" => $code]);
     }
+    public function uploadFile($file, $path)
+    {
+        $fileName = time() . '_' . $file->getClientOriginalName();
+        $filePath = $file->storeAs($path, $fileName, 'public');
+        return $path . '/' . $fileName;
+    }
 
     public function sendErrorMessage($errors , $errorMessage='The given data was invalid', $code = 422)
     {

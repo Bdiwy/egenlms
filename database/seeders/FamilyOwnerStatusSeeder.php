@@ -8,11 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class FamilyOwnerStatusSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
         DB::table('family_owner_statuses')->insert([
@@ -24,5 +19,7 @@ class FamilyOwnerStatusSeeder extends Seeder
         DB::table('family_owner_statuses')->insert([
             'name' => 'Suspended',
         ]);
+
+
     }
 }

@@ -24,55 +24,11 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('test',function (){
-    $next_schedual__day = day_code('sun');
-    $next_schedual__time = '4:00';
-    $next_schedual__duration = "30";
 
-    $specificDate = Carbon::parse('2023-09-11'); // Replace with your desired date
-
-    // Day of the week you want to find (0 for Sunday)
-    $targetDay = $next_schedual__day;
-
-    // Calculate the number of days to the target day
-    $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 7) % 7;
-
-    // Calculate the date of the first Sunday after the specific date
-    $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
-
-    // Output the result
-    return $new_date_of_makup = $firstSundayAfter->toDateString();
-    // $scheduleData = DB::table('member_course_details')
-    // ->select('student_id','day', 'teacher_time')
-    // ->where([['teacher_id', '=', '3'],['type','=','1'],['reschedual_from',null]]) // Adjust this condition as needed
-    // ->whereIn('class_status',['0','1','2','3'])
-    // ->get();
-
-    // // Assuming $scheduleData is a collection of retrieved records
-
-    // // Create an array to organize the schedule by days
-    // $organizedSchedule = [];
-
-    // foreach ($scheduleData as $schedule) {
-    //     $day = $schedule->day;
-    //     $time = $schedule->teacher_time;
-
-    //     // Assuming you want to format the time to HH:mm format
-    //     $formattedTime = Carbon::parse($time)->format('H:i');
-
-    //     if (!isset($organizedSchedule[$day])) {
-    //         $organizedSchedule[$day] = [];
-    //     }
-
-    //     // Add the formatted time only if it doesn't exist in the array already
-    //     if (!in_array($formattedTime, $organizedSchedule[$day])) {
-    //         $organizedSchedule[$day][] = $formattedTime;
-    //     }
-    // }
-    // return $organizedSchedule;
 });
 
 
-Route::prefix('management')->namespace('Management')->name('management.')->middleware(['admin:admin', 'locale'])->group(function () {
+Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
@@ -93,15 +49,21 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
+
     Route::get('family/create-family', 'StudentController@create')->name('create.family'); # just to side menu to add active class
     // invoices
     Route::get('families/{id}/invoices/combiend', 'StudentController@combiendInvoice')->name('families.invoice.combiend');
     Route::get('families/{id}/invoices/{student_id}/detailed', 'StudentController@detailedInvoice')->name('families.invoice.detailed');
 
     # Search Schedule
-    Route::resource('searchschedule', 'SearchScheduleController');
+    // Route::resource('searchschedule', 'SearchScheduleController');
     Route::get('search-schedule', 'SearchScheduleController@index')->name('search-schedule');
-    Route::get('request-schedule', 'SearchScheduleController@request_schedule')->name('request-schedule');
+    Route::get('request-schedule/{parent_id}/{student_id}', 'SearchScheduleController@request_schedule')->name('request-schedule');
+    Route::post('search-available-teacher', 'SearchScheduleController@search_available_teacher')->name('search.teacher_available');
+    Route::get('search-in-category-teacher', 'SearchScheduleController@search_in_category_teacher')->name('search.search_in_category_teacher');
+    Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
+    Route::get('trial-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
+    Route::get('sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
 
 
     # Search Teacher
@@ -112,7 +74,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
 
-    Route::resource('student-categories', StudentCategoriesController::class);
+    Route::resource('family/student-categories', StudentCategoriesController::class);
+    Route::PUT('family/student-categories-updateMember/{id}', [StudentCategoriesController::class, 'updateMember'])->name('studentcategory.updateMember');
 
     Route::prefix('student-categories')->group(function () {
         Route::get('{category_id}/create-members', 'StudentCategoriesController@createMember')->name('student-categories.createMember');
@@ -142,9 +105,18 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
     Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
+    Route::post('accountant/store-head', 'AgendaController@store_head')->name('head.storehead');
+    Route::post('accountant/store-transaction', 'AgendaController@store_transaction')->name('accounntanttransaction');
+    Route::get('accountant/export-transaction', 'AgendaController@export_transaction')->name('export_transaction');
+
+    Route::get('accountant/edit-transaction/{id}', 'AgendaController@edit_transaction')->name('edittransaction');
+    Route::put('accountant/update-transaction/{id}', 'AgendaController@update_transaction')->name('updatetransaction');
+    Route::delete('accountant/delete-transaction/{id}', 'AgendaController@delete_transaction')->name('deletetransaction');
 
     Route::resource('salary-class-report', 'SalaryClassReportController');
     Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
+    Route::get('index', 'SalaryClassReportController@index')->name('index');
+    Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
     // Route::get('salaries', 'SalariesController@index')->name('salaries');
@@ -170,7 +142,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     Route::get('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
-    Route::get('family/student-deactivate/{id}', 'FamilyMemberController@deactivate')->name('student.deactivate');
+    Route::PUT('family/student-activate-return', 'FamilyMemberController@activate_return')->name('student.activate_return');
+    // Route::get('family/student-stop/{id}', 'FamilyMemberController@stop')->name('student.stop');
+    Route::post('family/student-stop-store/{id}', 'FamilyMemberController@store_stop')->name('student.stop.store');
 
     // member_courses
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
@@ -182,8 +156,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # for family members and trails of one family parent
     
-        Route::get('members-mark-as-paid/{id}',
-        'MemberCourseController@mark_as_active')->name('members.member_courses.markasactive');
+        Route::get('members-mark-as-active-unpaid/{id}','MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
+        Route::get('members-mark-as-paid/{id}','MemberCourseController@mark_as_active')->name('members.member_courses.active');
+        Route::get('members-mark-as-complete/{id}','MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
 
     Route::prefix('{user}')->group(function () {
         # Family Members routes
@@ -234,6 +209,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('send-login-data', 'MemberCourseDetailsController@send_login_data');
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     // sessions actions
+
+    // public holiday
+    Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
+    Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
+
 
 
     # All Family Member Courses Route
@@ -321,7 +301,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
     Route::post('teacher/teacher-notifications/{id}','TeacherController@store_notifications')->name('teachers.store_notifications');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
-    Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
+    // Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
+    Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
+    Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
 

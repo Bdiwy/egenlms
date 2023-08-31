@@ -692,4 +692,9 @@ class HomeController extends Controller
             }
         }
     }
+
+    public function enroll_session_request (Request $request)
+    {
+        return $request;
+    }
 }

@@ -22,7 +22,7 @@
             <ul class="list-group list-group-flush">
                 @foreach ($inactive_unpaid_course_notify->get() as $inactive_course_unpaid_noty)
                 <li class="list-group-item list-group-item-action dropdown-notifications-item">
-                    <a href="{{route('management.members.member_courses.show',[$inactive_course_unpaid_noty->parent_id,$inactive_course_unpaid_noty->family_member_id,$inactive_course_unpaid_noty->id])}}">
+                    <a href="{{route('management.CourseHistory',$inactive_course_unpaid_noty->id)}}">
 
                         <div class="d-flex">
                             <div class="flex-shrink-0 me-3">
@@ -69,7 +69,7 @@
             <ul class="list-group list-group-flush">
                 @foreach ($coursesNoInvoices_notify->get() as $couInvNoty)
                 <li class="list-group-item list-group-item-action dropdown-notifications-item">
-                    <a href="{{route('management.members.member_courses.show',[$couInvNoty->parent_id,$couInvNoty->family_member_id,$couInvNoty->id])}}">
+                    <a href="{{route('management.CourseHistory',$couInvNoty->id)}}">
 
                         <div class="d-flex">
                             <div class="flex-shrink-0 me-3">

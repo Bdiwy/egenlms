@@ -1,18 +1,263 @@
 <?php
 
 namespace App\Http\Controllers\Management;
+
+use Carbon\Carbon;
+use App\Models\Course;
+use App\Models\Teacher;
+use App\Models\UserCategory;
+use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
+use App\Models\Whatsapp_sender;
+use App\Models\Schedule_request;
 use App\Http\Controllers\Controller;
+
+
 class SearchScheduleController extends Controller
 {
 
     public function index()
     {
-        return view('management.views.searchschedule.index');
+        $teachercategory = UserCategory::where('type', '1')->get();
+        return view('management.views.searchschedule.index', compact('teachercategory'));
     }
 
     public function request_schedule()
     {
-        return view('management.views.searchschedule.reqsched');
+        $courses = Course::select('id', 'name')->get();
+        // $teachers = Teacher::select('id','first_name','last_name')->get();
+        $teachercategory = UserCategory::where('type', '1')->get();
+
+        return view('management.views.searchschedule.reqsched', compact('courses', 'teachercategory'));
     }
 
+    public function search_available_teacher(Request $request)
+    {
+        $request->validate([
+            'from' => 'required',
+            'to' => 'required',
+            'category_selected' => 'required|array|min:1',
+        ]);
+
+        $from = $request->from;
+        $to = $request->to;
+        $category_selected = $request->category_selected;
+        $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+        if (collect($category_selected)->contains('all')) {
+            $teachers = Teacher::select('id', 'last_name', 'first_name')->where('status', 'Active')->get();
+        } else {
+            $categories_members = UserCategory::whereIn('id', $category_selected)->get();
+            $uniqueMemberIds  = [];
+            foreach ($categories_members as $oneCat) {
+                $memberIds = json_decode($oneCat->members); // Assuming members are stored as a JSON array
+                $uniqueMemberIds = array_merge($uniqueMemberIds, $memberIds);
+            }
+            $finalUniqueMemberIds = array_values(array_unique($uniqueMemberIds));
+
+            $teachers = Teacher::select('id', 'last_name', 'first_name')->whereIn('id', $finalUniqueMemberIds)->get();
+        }
+
+        return view('management.views.searchschedule.result_search', compact('from', 'to', 'teachers', 'category_selected', 'teachercategory'));
+    }
+
+    public function search_in_category_teacher(Request $request)
+    {
+        $category_selected = $request->category;
+        $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+        if (empty($category_selected)) {
+            $oo = "<tr>
+                        <td colspan='3'>
+                            <div class='alert alert-info'>Select categories to send request</div>
+                        </td>
+                    </tr>";
+            return response()->json([
+                'msg'       => $oo,
+                'status'    => 1
+            ]);
+        }
+        if (collect($category_selected)->contains('all')) {
+            $teachers = Teacher::select('id', 'last_name', 'first_name')->where('status', 'Active')->get();
+        } else {
+            $categories_members = UserCategory::whereIn('id', $category_selected)->get();
+            $uniqueMemberIds  = [];
+            foreach ($categories_members as $oneCat) {
+                $memberIds = json_decode($oneCat->members); // Assuming members are stored as a JSON array
+                $uniqueMemberIds = array_merge($uniqueMemberIds, $memberIds);
+            }
+            $finalUniqueMemberIds = array_values(array_unique($uniqueMemberIds));
+
+            $teachers = Teacher::select('id', 'last_name', 'first_name')->whereIn('id', $finalUniqueMemberIds)->get();
+        }
+        $dd = '';
+
+
+        $counter = 1;
+        foreach ($teachers as $key => $teacher) {
+
+            $dd .= "<tr>
+                        <td>" . $counter++ . " </td>
+                        <td><input class='form-check-input permision_input me-1' id='sdasdasdas" . $key . "'
+                                type='checkbox' name='teachers[]' value='" . $teacher->id . "'><label for='sdasdasdas" . $key . "'> Select</label></td>
+                        <td>" . $teacher['first_name'] . ' ' . $teacher['last_name'] . "</td>
+                    </tr>";
+        }
+        $dd .= "<script>$('.permision_input').on('change', function() {
+                        var totalCheckboxes = $('.permision_input').length;
+                        var checkedCheckboxes = $('.permision_input:checked').length;
+            // console.log(totalCheckboxes)
+            // console.log('checkedCheckboxes')
+            
+            $('.select_all_btn').prop('checked', totalCheckboxes === checkedCheckboxes);
+        });</script>";
+        return response()->json([
+            'msg'       => $dd,
+            'status'    => 1
+        ]);
+    }
+
+    public function store_request_schedule(Request $request)
+    {
+        // return $request;
+        $request->validate([
+            'request_type' => 'required|numeric'
+        ]);
+        if ($request->request_type == '1') {
+            //  is classes request
+            $request->validate([
+                'course_id' => 'required|numeric',
+                'start_date' => 'required|date',
+                'total_hours' => 'required|numeric',
+                'teachers' => 'required|array|min:1',
+                'schedule' => 'required|array|min:1',
+            ]);
+            $schedule = array_filter($request->schedule, function ($item) {
+                return isset($item['value']);
+            });
+            $transformedArray = collect($schedule)->values()->map(function ($item) {
+                return [
+                    "value" => $item["value"],
+                    "time" => $item["time"],
+                    "duration" => $item["duration"]
+                ];
+            })->all();
+
+            // $transformedArray now contains the desired format
+
+            // If you want to convert it to JSON format
+            $transformedJson = json_encode($transformedArray);
+
+            $insert = Schedule_request::create([
+                "student_id" => $request->student_id,
+                "parent_id" => $request->parent_id,
+                "members" => $request->teachers,
+                "course_id" => $request->course_id,
+                "start_date" => $request->start_date,
+                "total_hours" => $request->total_hours,
+                "accountant_statment" => '2',
+                "schedule" => $transformedJson,
+                "type" => $request->request_type
+            ]);
+            $output = '';
+
+            $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone', 'timezone')->whereIn('id', $request->teachers)->get();
+            $student = FamilyMembers::select('name', 'age')->where('id', $request->student_id)->first();
+            $datetime = date('Y-m-d H:i:s', strtotime("$request->date $request->time"));
+            $fromTimezone = parent_tz($request->parent_id);
+            foreach ($teachers as $teacher) {
+                $teachername = $teacher->first_name . ' ' . $teacher->last_name;
+                $toTimezone = $teacher->timezone;
+                foreach ($transformedArray as $item) {
+                    $timeParts = explode(':', $item["time"]);
+                    $currentDate = Carbon::now($fromTimezone); // Current date and time
+                    $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                    $convertedTime = $currentDate->setTimezone($toTimezone);
+                    if ($convertedTime->isSameDay()) {
+                        $day = day_name(day_code($item["value"]));
+                    } else if ($convertedTime->isNextDay()) {
+                        $day = day_name((day_code($item["value"])==6)?0:day_code($item["value"])+1);
+                    } else {
+                        $day = day_name(day_code($item["value"])-1);
+                    }
+                    
+                    $time = $convertedTime->format('h:i A');
+                    $duration = $item["duration"] . " min";
+                    $output .= "*Day* : $day\n*Time* : $time\n*Duration* : $duration\n\n";
+                }
+                $message = "Asslam Alikum T. *$teachername*\n*Regular Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\n" . $output . "*Course* :" . course_name($request->course_id) . "\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
+
+                Whatsapp_sender::create([
+                    'is_private' => '0',
+                    'group_id' => $teacher->group_id,
+                    'number' => $teacher->phone,
+                    'alt_group' => system_details()->group_id,
+                    'message' => $message
+                ]);
+            }
+            session()->flash('success', "Request sent successfully");
+            return redirect()->back();
+        }
+
+        if ($request->request_type == '2') {
+            //  is trial request
+            #1->classes ## 2->trial
+            $request->validate([
+                'course_id' => 'required|numeric',
+                'duration' => 'required',
+                'accounting_statement' => 'required',
+                'date' => 'required|date',
+                'time' => 'required',
+                'teachers' => 'required|array|min:1',
+            ]);
+            $insert = Schedule_request::create([
+                "student_id" => $request->student_id,
+                "parent_id" => $request->parent_id,
+                "members" => $request->teachers,
+                "course_id" => $request->course_id,
+                "duration" => $request->duration,
+                "date" => $request->date,
+                "time" => $request->time,
+                // "start_date" => $request->type,
+                // "total_hours" => $request->type,
+                // "schedule" => $request->type,
+                "accountant_statment" => $request->accounting_statement,
+                "type" => $request->request_type
+            ]);
+            $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone', 'timezone')->whereIn('id', $request->teachers)->get();
+            $student = FamilyMembers::select('name', 'age')->where('id', $request->student_id)->first();
+            $datetime = date('Y-m-d H:i:s', strtotime("$request->date $request->time"));
+            $fromTimezone = parent_tz($request->parent_id);
+            foreach ($teachers as $teacher) {
+                $teachername = $teacher->first_name . ' ' . $teacher->last_name;
+                $toTimezone = $teacher->timezone;
+                $teacherDateTime = convertTimezone($datetime, $fromTimezone, $toTimezone);
+                $message = "Asslam Alikum *$teachername*\n*Trial Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\nDate: *" . date('Y-m-d', strtotime($teacherDateTime)) . "*\nTime: *" . date('h:i A', strtotime($teacherDateTime)) . "*\nCourse:" . course_name($request->course_id) . "\n\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
+
+                Whatsapp_sender::create([
+                    'is_private' => '0',
+                    'group_id' => $teacher->group_id,
+                    'number' => $teacher->phone,
+                    'alt_group' => system_details()->group_id,
+                    'message' => $message
+                ]);
+            }
+            session()->flash('success', "Request sent successfully");
+            return redirect()->back();
+        }
+    }
+
+    public function show_memebrs_request ()
+    {
+        #1->classes ## 2->trial
+        $data = Schedule_request::select('student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
+        	
+        return view('management.views.searchschedule.request_response_trial',compact('data'));
+    } 
+
+    public function show_memebrs_request_sessions ()
+    {
+        #1->classes ## 2->trial
+        $data = Schedule_request::select('student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
+
+        return view('management.views.searchschedule.request_response_classes',compact('data'));
+    } 
 }

@@ -1,11 +1,11 @@
+@permission('show-courses-material')
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
 
 @php
-    $counter = 1;
-    use App\Models\Country;
-
+$counter = 1;
+// use App\Models\Country;
 @endphp
 @section('content')
 
@@ -37,10 +37,12 @@
                                 <div class="row">
                                     <div class="col-6 h5">{{ $titleOfTable }}</div>
                                     <div class="col-6 text-end">
+                                        @permission('add-course-material')
                                         <a href="{{ route($resource['route'].'.create') }}" type="button"
                                             class="my-2 btn btn-primary">
-                                            <i data-feather="plus"></i> create
+                                            <i data-feather="plus"></i> Add Course
                                         </a>
+                                        @endpermission
                                     </div>
                                 </div>
                             </div>
@@ -49,8 +51,6 @@
                                     <tr>
                                         <th class="text-center" scope="col" width="5%"> # </th>
                                         <th class="text-center" scope="col">name</th>
-                                        {{-- <th class="text-center" scope="col">total_hours</th>
-                                        <th class="text-center" scope="col">price</th> --}}
                                         
                                         <th class="text-center" scope="col">settings</th>
                                     </tr>
@@ -61,8 +61,6 @@
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td class="text-center">{{ $item->name }}</td>
-                                            {{-- <td class="text-center">{{ $item->total_hours }}</td>
-                                            <td class="text-center">{{ $item->price }}</td> --}}
                                             
                                             <td class="text-center" colspan="2">
                                                 <div class="btn-group">
@@ -73,10 +71,12 @@
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                                         <li>
+                                                            @permission('edit-course-material')
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
                                                                 Edit
                                                             </a>
+                                                            @endpermission
                                                         </li>
                                                         <li>
                                                             <form
@@ -84,9 +84,11 @@
                                                                 style="" class="deletForm" method="POST">
                                                                 @csrf
                                                                 @method('DELETE')
+                                                                @permission('delete-course-material')
                                                                 <a href="javascript:;" class="dropdown-item deleteStud">
                                                                     Delete
                                                                 </a>
+                                                                @endpermission
                                                             </form>
                                                         </li>
                                                     </ul>
@@ -135,8 +137,5 @@
 
         });
     </script>
-
-
-
-
 @endsection
+@endpermission

@@ -1,10 +1,9 @@
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
 
-
+@permission('view-teacher-category')
 @php
     $counter = 1;
-    use App\Models\Country;
 
 @endphp
 @section('content')
@@ -37,10 +36,12 @@
                                 <div class="row">
                                     <div class="col-6 h5">{{ $titleOfTable }}</div>
                                     <div class="col-6 text-end">
+                                        @permission('create-teacher-category')
                                         <a href="{{ route($resource['route'].'.create') }}" type="button"
                                             class="my-2 btn btn-primary">
-                                            <i data-feather="plus"></i> create
+                                            <i data-feather="plus"></i> Add Category
                                         </a>
+                                        @endpermission
                                     </div>
                                 </div>
                             </div>
@@ -65,17 +66,20 @@
                                             <td class="text-center">{{ $item->status }}</td>
 
                                             <td class="text-center" colspan="2">
-                                                <div class="btn-group">
+                                                <div class="dropdown">
                                                     <button type="button"
                                                         class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                                         data-bs-toggle="dropdown" aria-expanded="false">
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
+                                                        @permission('add-teachers-to-category')
                                                         <li>
                                                             <a class="dropdown-item" href="{{ route($resource['route'] . '.createMember', $item->id) }}"><i
-                                                                class="fa-solid fa-plus fa-lg"></i>Add</a>
+                                                                class="fa-solid fa-plus fa-lg"></i> Assign Teachers</a>
                                                         </li>
+                                                        @endpermission
+                                                        @permission('edit-teacher-category')
                                                         <li>
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
@@ -83,6 +87,8 @@
                                                                 Edit
                                                             </a>
                                                         </li>
+                                                        @endpermission
+                                                        @permission('delete-teachers-category')
                                                         <li>
                                                             <form
                                                                 action="{{ route($resource['route'] . '.destroy', $item->id) }}"
@@ -95,6 +101,7 @@
                                                                 </a>
                                                             </form>
                                                         </li>
+                                                        @endpermission
                                                     </ul>
                                                 </div>
                                             </td>
@@ -141,8 +148,5 @@
 
         });
     </script>
-
-
-
-
 @endsection
+@endpermission
