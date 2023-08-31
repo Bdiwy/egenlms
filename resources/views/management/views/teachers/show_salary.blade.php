@@ -64,8 +64,6 @@
                                             <span class="badge bg-label-primary">Pending</span>
                                         @elseif($salary->status==1)
                                             <span class="badge bg-label-success">Sent</span>
-                                        {{-- @elseif($salary->status==2)
-                                            <span class="badge bg-label-primary">Mark as Paid</span> --}}
                                         @endif
                                     </td>
                                     <td>
@@ -76,16 +74,17 @@
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
+                                                @permission('edit-salaries')
                                                 <li>
                                                     <a href="{{ route('management.salaries' . '.edit', $salary->id) }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                         Edit</a>
                                                 </li>
+                                                @endpermission
+                                                @permission('delete-salaries')
                                                 <li>
-                                                    {{-- <a href="#" class="dropdown-item"><i class="bx bx-x"></i>
-                                                        Delete</a> --}}
                                                     <form
                                                         action="{{ route('management.salaries.destroy', $salary->id) }}"
-                                                        style="display: inline-block" method="POST">
+                                                        method="POST">
                                                         <a href="#" class="deleteStud dropdown-item">
                                                             @csrf
                                                             @method('DELETE')
@@ -94,7 +93,7 @@
                                                         </a>
                                                     </form>
                                                 </li>
-
+                                                @endpermission
                                             </div>
                                         </div>
                                     </td>

@@ -204,7 +204,7 @@ class NewRequestController extends Controller
     {
         $request->validate([
             'first_name' => 'required',
-            'email' => 'required|email|unique:new_requests|unique:students|unique:admins|unique:teachers',
+            'email' => 'required|email|unique:new_requests|unique:students|unique:users|unique:teachers',
             'phone' => 'required|unique:students',
             'country' => 'required',
             'course_name' => 'required',

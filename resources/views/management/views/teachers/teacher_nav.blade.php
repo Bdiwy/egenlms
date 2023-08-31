@@ -4,7 +4,8 @@
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-profile')}}"
             href="{{route('management.teachers.show',$data->id)}}"><i class="bx bx-user me-1"></i>Basic
-            information</a>
+            information
+        </a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-salary')}}"
@@ -13,11 +14,16 @@
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{active_route('teacher/teacher-timetable')}}" href="{{route('management.teachers.schedule', $data->id)}}"><i class='bx bxs-calendar  me-1'></i> Schedule</a>
+        <a class="nav-link {{active_route('teacher/teacher-timetable')}}"
+            href="{{route('management.teachers.schedule', $data->id)}}"><i class='bx bxs-calendar  me-1'></i>
+            Schedule
+        </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{active_route('teacher/teacher-notifications')}}" href="{{route('management.teachers.notifications', $data->id)}}"><i
-                class="bx bx-bell me-1"></i>Notifications</a>
+        <a class="nav-link {{active_route('teacher/teacher-notifications')}}"
+            href="{{route('management.teachers.notifications', $data->id)}}"><i
+                class="bx bx-bell me-1"></i>Notifications
+        </a>
     </li>
     <li class="nav-item d-flex ms-2">
 
@@ -25,64 +31,63 @@
             <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                 data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
             <ul class="dropdown-menu dropdown-menu-end" style="">
+                @permission('vacation')
                 <li>
+
                     <a href="{{ route('management.teachers.on_vacation',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
+
                 </li>
+                @endpermission
 
                 @if($data->status == 'Active')
-                    <li>
-                            <form
-                                action="{{ route('management.teachers.deactivate',$data->id) }}"
-                                style="display: inline-block" method="GET">
-                                <a href="#" class="deactivateStud dropdown-item">
-                                    @csrf
-                                    @method('GET')
-                                    <i class="bx bx-user-x"></i>
-                                    Deactivate {{ $data->first_name }}
-                                </a>
-                            </form>
-                    </li>
+                @permission('deactivate')
+                <li>
+                    <form action="{{ route('management.teachers.deactivate',$data->id) }}" style="display: inline-block"
+                        method="GET">
+                        <a href="#" class="deactivateStud dropdown-item">
+                            @csrf
+                            @method('GET')
+                            <i class="bx bx-user-x"></i>
+                            Deactivate {{ $data->first_name }}
+                        </a>
+                    </form>
+                </li>
+                @endpermission
                 @elseif($data->status == 'Deactive')
-                    <li>
-                        {{-- <a href="{{ route('management.teachers.activate',$data->id) }}"
-                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
-
-                        <form
-                            action="{{ route('management.teachers.activate',$data->id) }}"
-                            style="display: inline-block" method="GET">
-                            <a href="#" class="activateStud dropdown-item">
-                                @csrf
-                                @method('GET')
-                                <i class="bx bx-user-x"></i>
-                                Activate {{ $data->first_name }}
-                            </a>
-                        </form>
-
-                    </li>
+                @permission('activate')
+                <li>
+                    <form action="{{ route('management.teachers.activate',$data->id) }}" style="display: inline-block"
+                        method="GET">
+                        <a href="#" class="activateStud dropdown-item">
+                            @csrf
+                            @method('GET')
+                            <i class="bx bx-user-x"></i>
+                            Activate {{ $data->first_name }}
+                        </a>
+                    </form>
+                </li>
+                @endpermission
                 @elseif($data->status == null)
-                    <li>
-                        {{-- <a href="{{ route('management.teachers.activate',$data->id) }}"
-                             class="dropdown-item activateStud"><i class='bx bx-user-x' ></i> Activate</a> --}}
-
-                        <form
-                            action="{{ route('management.teachers.activate',$data->id) }}"
-                            style="display: inline-block" method="GET">
-                            <a href="#" class="activateStud dropdown-item">
-                                @csrf
-                                @method('GET')
-                                <i class="bx bx-user-x"></i>
-                                Activate {{ $data->first_name }}
-                            </a>
-                        </form>
-                    </li>
+                @permission('activate')
+                <li>
+                    <form action="{{ route('management.teachers.activate',$data->id) }}" style="display: inline-block"
+                        method="GET">
+                        <a href="#" class="activateStud dropdown-item">
+                            @csrf
+                            @method('GET')
+                            <i class="bx bx-user-x"></i>
+                            Activate {{ $data->first_name }}
+                        </a>
+                    </form>
+                </li>
+                @endpermission
                 @endif
-
-
-
+                @permission('edit-teachers-details')
                 <li>
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i
                             class="fa-regular fa-pen-to-square"></i> Edit profile</a>
                 </li>
+                @endpermission
             </ul>
         </div>
     </li>

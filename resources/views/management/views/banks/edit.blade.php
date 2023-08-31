@@ -5,6 +5,7 @@
                 $resource['action'] => '#',
             ];
 @endphp
+@permission('edit-banks')
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
 
@@ -39,3 +40,4 @@
         });
     </script>
 @endsection
+@endpermission

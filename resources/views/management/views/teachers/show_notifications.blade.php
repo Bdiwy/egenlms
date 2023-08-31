@@ -150,7 +150,9 @@
             </table>
         </div>
         <div class="card-body">
+            @permission('save-notificaion-changes')
             <button type="submit" class="btn btn-primary me-2">Save changes</button>
+            @endpermission
             <button type="reset" class="btn btn-label-secondary">Discard</button>
         </div>
         {{ Form::close() }}

@@ -69,12 +69,13 @@
                     </a>
                 </li>
                 @endpermission
-
+                {{-- @permission('show-member-courses-list')
                 <li class="menu-item">
                     <a class="menu-link" href="{{route('management.family_member_courses.index')}}">
                         <div> List of Family Member Courses </div>
                     </a>
                 </li>
+                @endpermission --}}
                 @permission('add-families')
                 <li class="menu-item {{active_route('students-category')}}">
                     <a class="menu-link" href="{{route('management.create.family')}}">
@@ -83,22 +84,19 @@
                 </li>
                 @endpermission
 
-
+                @permission('show-families-category')
                 <li class="menu-item {{active_route('student-categories')}}">
                     <a class="menu-link" href="{{route('management.student-categories.index')}}">
-
-                {{-- <li class="menu-item {{active_route('students-category')}}">
-                    <a class="menu-link" href="{{route('management.students.category')}}"> --}}
-
                         <div>Families Category</div>
                     </a>
                 </li>
+                @endpermission
             </ul>
         </li>
         @endpermission
 
         <!-- Teacher -->
-        {{-- @permision('teachers') --}}
+        @permission('teachers')
         <li class="menu-item {{active_route('teacher',true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon fa-solid fa-person-chalkboard fa-lg"></i>
@@ -128,7 +126,7 @@
                 @endpermission
             </ul>
         </li>
-        {{-- @endpermission --}}
+        @endpermission
 
 
         <!--Family  Member Courses -->
@@ -179,7 +177,6 @@
         <!-- Invoices -->
 
 
-        {{-- @role('accountant') --}}
         <li class="menu-item {{active_route('reports', true)}}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
@@ -222,14 +219,15 @@
                 </li>
             </ul>
         </li>
-        {{-- @endrole --}}
 
+        @permission('holiday')
         <li class="menu-item {{active_route('public-holiday')}}">
             <a href="{{route('management.public_holiday.create')}}" class="menu-link ">
                 <i class="menu-icon fa-solid fa-mug-hot"></i>
                 <div>Public holiday</div>
             </a>
         </li>
+        @endpermission
 
     <li class="menu-header small text-uppercase">
         <span class="menu-header-text">Settings</span>
@@ -246,11 +244,13 @@
                     <div> List of payments </div>
                 </a>
             </li>
+            @permission('add-payment-methods')
             <li class="menu-item">
                 <a class="menu-link" href="{{route('management.payments.create')}}">
                     <div>Add new payment </div>
                 </a>
             </li>
+            @endpermission
         </ul>
     </li>
     @endpermission
@@ -294,7 +294,7 @@
         </ul>
     </li>
     @endpermission
-    @permission('courses')
+    @permission('show-courses-material')
     <li class="menu-item {{active_route('settings',true)}}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
             <i class="menu-icon fa-solid fa-book-open-reader fa-lg"></i>
@@ -306,11 +306,13 @@
                     <div> List of Courses </div>
                 </a>
             </li>
+            @permission('add-course-material')
             <li class="menu-item">
                 <a class="menu-link" href="{{route('management.courses.create')}}">
                     <div> Add new course </div>
                 </a>
             </li>
+            @endpermission
         </ul>
     </li>
     @endpermission
@@ -328,11 +330,13 @@
                     <div>List of Books</div>
                 </a>
             </li>
+            @permission('upload-book')
             <li class="menu-item {{active_route('library.create', true)}}">
                 <a class="menu-link" href="{{route('management.library.create')}}">
                     <div>Add new Book</div>
                 </a>
             </li>
+            @endpermission
         </ul>
     </li>
     @endpermission

@@ -1,6 +1,5 @@
-@permission('courses')
+@permission('add-course-materia')
 @php
-    // use App\Models\Bank;
         $headers = [
                 $resource['header'] => $resource['route'].'.index',
                 $resource['action'] => '#',
