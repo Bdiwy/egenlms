@@ -177,7 +177,7 @@ $counter=1;
                         <td><a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a>
                             <p><small>{{date('h:i a',strtotime($item->teacher_time))}}</small></p>
                         </td>
-                        <td>{{course_name($item->active_course_id)}} <a href="{{ route('management.CourseHistory',$item->member_course_id) }}" target="_blank">(view)</a>
+                        <td>{{course_name($item->active_course_id)}}
                             <p><small>({{$item->duration}} mins)</small></p>
                         </td>
                         <td>
