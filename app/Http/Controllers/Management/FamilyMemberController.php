@@ -61,10 +61,11 @@ class FamilyMemberController extends Controller
 
     public function activate($id)
     {
-        // $data = FamilyMembers::findOrFail($id);
-        // $data->update(['status' => 'Active']);
+        $data = FamilyMembers::findOrFail($id);
+        $data->update(['status' => 'Active']);
         
-        return view('management.views.members.activate');
+        session()->flash('success', "Stop successfully");
+        return redirect()->back();
     }
 
     public function store_stop(Request $request, $id)
@@ -79,20 +80,26 @@ class FamilyMemberController extends Controller
             $data = FamilyMembers::findOrFail($id);
             $data->update(['status' => 'Stop']);
             $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id);
+            $course_status = [];
+            $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
             foreach ($courses->get() as $course) {
+                array_push($course_status,[$course->id=> $course->status]);
+                $courseObject = MemberCourse::find($course->id);
                 if ($course->status == '0') {
-                    MemberCourse::find($course->id)->update(['status' => '3']);
+                    $courseObject->update([['status' => '3'],['stop_at',$today]]);
                 } else if ($course->status == '1') {
-                    MemberCourse::find($course->id)->update(['status' => '3']);
+                    $courseObject->update([['status' => '3'], ['stop_at', $today]]);
                 } else {
-                    MemberCourse::find($course->id)->update(['status' => '4']);
+                    $courseObject->update([['status' => '4'], ['stop_at', $today]]);
                 }
             }
+
             MemberCourseDetails::where('status', '1')->forceDelete();
             Stopstudent::create([
                 'parent_id'     => $data->parent->id,
                 'student_id'        => $id,
                 'user_id'       => Auth::user()->id,
+                'courses_status'       => $course_status,
                 'note'      => $request->note
             ]);
 
