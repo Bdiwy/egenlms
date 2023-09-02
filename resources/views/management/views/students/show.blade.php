@@ -222,7 +222,7 @@
                                                 </li>
                                                 @endpermission
                                                 @permission('delete-course')
-                                                <li>
+                                                {{-- <li>
 
                                                     <form action="{{ route('management.members.member_courses.destroy', [$data->id,$student->id,$course->id]) }}"
                                                         style="" class="" method="POST">
@@ -232,7 +232,7 @@
                                                            <i class="fa-regular fa-trash-can"></i> Delete Course
                                                         </a>
                                                     </form>
-                                                </li>
+                                                </li> --}}
                                                 @endpermission
                                                 @permission('delete-students')
                                                 <li>

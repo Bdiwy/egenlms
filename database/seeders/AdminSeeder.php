@@ -606,12 +606,7 @@ class AdminSeeder extends Seeder
             'name' => 'edit-course',
             'display_name' => 'Edit Student Course',
             'description' => '',
-        ]);            
-        Permission::create([
-            'name' => 'delete-course',
-            'display_name' => 'Edit Student Course',
-            'description' => '',
-        ]);        
+        ]);                  
         Permission::create([
             'name' => 'add-free-course',
             'display_name' => 'Add free Course to Students',
