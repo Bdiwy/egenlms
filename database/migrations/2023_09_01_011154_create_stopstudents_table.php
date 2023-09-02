@@ -25,7 +25,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id')->nullable();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('SET NULL');
 
-            $table->string('note');
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }
