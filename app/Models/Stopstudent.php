@@ -10,4 +10,7 @@ class Stopstudent extends Model
     use HasFactory;
     protected $guarded = [];
 
+    protected $casts = [
+        'courses_status' => 'array',
+    ];
 }

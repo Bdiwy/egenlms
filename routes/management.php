@@ -141,8 +141,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
 
 
-    Route::get('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
-    Route::PUT('family/student-activate-return', 'FamilyMemberController@activate_return')->name('student.activate_return');
+    Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
     // Route::get('family/student-stop/{id}', 'FamilyMemberController@stop')->name('student.stop');
     Route::post('family/student-stop-store/{id}', 'FamilyMemberController@store_stop')->name('student.stop.store');
 
@@ -181,6 +180,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::PATCH('members/{id}/member_courses/update/{member_course_id}', 'MemberCourseController@update')->name('members.member_courses.update');
         Route::DELETE('members/{id}/member_courses/delete/{member_course_id}', 'MemberCourseController@destroy')->name('members.member_courses.destroy');
 
+
+        // activate course when student is stop or suspended
+        Route::get('members/{id}/member_courses/activate/{member_course_id}', 'MemberCourseController@activateCourse')->name('members.member_courses.activateCourse');
+        Route::PATCH('members/{id}/member_courses/activateupdate/{member_course_id}', 'MemberCourseController@updateActivatecourse')->name('members.member_courses.updateActivatecourse');
 
 
 
