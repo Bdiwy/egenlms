@@ -284,7 +284,7 @@
                                     <li>
                                         <form
                                             action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
-                                            style="display: inline-block" method="POST">
+                                          method="POST">
                                             <a href="#" class="DeleteStud dropdown-item">
                                                 @csrf
                                                 @method('DELETE')
