@@ -162,7 +162,7 @@ class FamilyMemberController extends Controller
                 $trailinputs['parent_id']             = $id;
                 $trailinputs['student_id']            = $memebrs->id;
                 $trailinputs['teacher_id']            = $teacher_id;
-                $trailinputs['admin_id']              = Auth::user()->id;
+                $trailinputs['user_id']              = Auth::user()->id;
                 $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                 $trailinputs['student_date']          = $date;
                 $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
