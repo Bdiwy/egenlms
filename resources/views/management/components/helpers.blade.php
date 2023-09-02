@@ -11,8 +11,8 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
-                                    <span>Total Queue</span>
-                                    <h5 class="mb-0">{{ $stat['classQueue'] }}</h5>
+                                    <span>Last Session</span>
+                                    <h5 class="mb-0">0</h5>
                                 </div>
                             </div>
                         </div>

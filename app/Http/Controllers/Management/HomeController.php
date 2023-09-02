@@ -631,25 +631,7 @@ class HomeController extends Controller
                 ->count(),
 
             // Current hour
-            'currentHour'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                return $query->whereBetween('admin_date', [$from_date, $to_date]);
-            })
-                ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
-                    return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
-                })
-                ->when(($request->has('from_time') && $request->from_time != null) && (!$request->has('to_time') && $request->to_time == null), function ($query) use ($request) {
-                    return $query->whereTime('admin_time', '>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
-                })
-
-                ->when((!$request->has('date_range') || $request->date_range == null), function ($query) use ($today) {
-                    return $query->WhereDate('admin_date', $today);
-                })
-                // ->where(function ($query) {
-                //     $query->where([['status','=' ,4]])
-                //         ->orWhere([['status','=' ,8]]);
-                // })
-                ->sum('duration'),
-
+            'currentHour'      => MemberCourseDetails::where('admin_date', Carbon::parse(now(system_tz()))->format('Y-m-d'))->count(),
 
             'wattingClasses'      => MemberCourseDetails::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                 return $query->whereBetween('admin_date', [$from_date, $to_date]);
@@ -687,9 +669,8 @@ class HomeController extends Controller
                     $query->where([['status', '=', 10]]);
                 })
                 ->count(),
-
         ];
-        $this->stathomePage['currentHour'] = $this->stathomePage['currentHour'] / 60;
+        // $this->stathomePage['currentHour'] = $this->stathomePage['currentHour'] / 60;
         // dd($today);
         // dd($this->stathomePage['classQueue']);
     }
@@ -783,7 +764,7 @@ class HomeController extends Controller
 
 
         if (is_null($is_status)) {
-            $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->orderBy('admin_time', 'ASC')->get();
+           $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2']])->orderBy('admin_time', 'ASC')->get();
         } else {
             $data = MemberCourseDetails::where([['admin_date', $today], ['type', '2'], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
         }
@@ -876,6 +857,7 @@ class HomeController extends Controller
             return back();
         }
     }
+
 
 
     public function automakup_classes($session)

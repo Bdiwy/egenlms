@@ -165,12 +165,12 @@
                                     @endif
                                     </td>
                                     <td >
-                                        <span class="badge bg-danger">no added</span>
+                                        <span class="badge bg-label-danger">Not Added</span>
                                     </td>
                                     <td>
-                                        <span class="badge bg-danger">no added</span>
+                                        <span class="badge bg-label-danger">Not Added</span>
                                     </td>
-                                    <td> <span class="badge bg-danger">no added</span></td>
+                                    <td> <span class="badge bg-label-danger">Not Added</span></td>
 
                                     <td class="text-center">
                                         <div class="dropdown">

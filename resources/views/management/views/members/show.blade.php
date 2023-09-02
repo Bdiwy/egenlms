@@ -176,6 +176,7 @@
         <div class="card">
             <div class="card-header">
                 <h5>List of Courses</h5>
+
             </div>
             <div class="card-body">
                 <div class="table-responsive text-nowrap">
@@ -307,6 +308,8 @@
                                                             </a>
                                                         </form>
                                                         {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i
+
+                
                                                 class="bx bx-x"></i>
                                             Delete</a> --}}
                                                     </li>
