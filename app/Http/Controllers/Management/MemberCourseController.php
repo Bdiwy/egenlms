@@ -443,104 +443,104 @@ class MemberCourseController extends Controller
     {
         try {
             DB::beginTransaction();
-
-            $request->validate([
-                'start_date' => 'required',
-                'suggested_total_hours' => 'required|numeric',
-                'teacher_id' => 'required|numeric',
-                'course_id' => 'required|numeric',
-                'schedule' => 'required|array',
-            ]);
-            $member_course = MemberCourse::find($member_course_id);
-            $memberCourseSchedule = json_decode($member_course->schedule, true);
-            $stopCourses = Stopstudent::where('student_id', $student_id);
-            $old__status = '';
-            foreach ($stopCourses as $stopcourse) {
-                foreach ($stopcourse->courses_status as $key=>$value) {
-                    if($member_course_id == $key) {
-                        $old__status = $value;
-                    }
+        $request->validate([
+            'start_date' => 'required',
+            'suggested_total_hours' => 'required|numeric',
+            'teacher_id' => 'required|numeric',
+            'course_id' => 'required|numeric',
+            'schedule' => 'required|array',
+        ]);
+        $member_course = MemberCourse::find($member_course_id);
+        $memberCourseSchedule = json_decode($member_course->schedule, true);
+        $stopCourses = Stopstudent::where('student_id', $student_id)->get();
+        $old__status = '';
+        foreach ($stopCourses as $stopcourse) {
+            $collection =  collect($stopcourse->courses_status);
+            foreach ($collection as $item) {
+                if (array_key_exists($member_course_id, $item)) {
+                    $value = $item[$member_course_id];
+                    $old__status = $value;
                 }
             }
-            //   $request->all();
-            // return $memberCourseSchedule;
-            foreach ($memberCourseSchedule as $member_course_index => $member_course_schedule) {
-                foreach ($request->schedule as $request_index => $request_schedule) {
-                    if ($member_course_index == $request_index) {
-                        // return $request_index;
-                        if (isset($member_course_schedule['value']) && isset($request_schedule['value'])) {
-                            // return 'true 1';
-                            // there is a value in two cases
-                            if (str_contains($member_course_schedule['value'], $request_schedule['value'])) {
-                                if ($member_course_schedule['duration'] == $request_schedule['duration']) {
-                                    if ($member_course_schedule['time'] == $request_schedule['time']) {
-                                    } else {
-                                        $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
-                                        // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                                    }
+        }
+        foreach ($memberCourseSchedule as $member_course_index => $member_course_schedule) {
+            foreach ($request->schedule as $request_index => $request_schedule) {
+                if ($member_course_index == $request_index) {
+                    // return $request_index;
+                    if (isset($member_course_schedule['value']) && isset($request_schedule['value'])) {
+                        // return 'true 1';
+                        // there is a value in two cases
+                        if (str_contains($member_course_schedule['value'], $request_schedule['value'])) {
+                            if ($member_course_schedule['duration'] == $request_schedule['duration']) {
+                                if ($member_course_schedule['time'] == $request_schedule['time']) {
                                 } else {
                                     $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
                                     // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                                 }
                             } else {
-                                $this->updateIfChanges($request, $id, $student_id,$member_course_id, $old__status);
-                                // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                            }
-                        } elseif (!isset($member_course_schedule['value']) && !isset($request_schedule['value'])) {
-                            // return 'true 2';
-                            // there is now value in two cases
-
-                            if ($member_course_schedule['duration'] == $request_schedule['duration']) {
-
-                                if ($member_course_schedule['time'] == $request_schedule['time']) {
-                                } else {
-                                    $this->updateIfChanges($request, $id, $student_id,$member_course_id, $old__status);
-                                    // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                                }
-                            } else {
-                                $this->updateIfChanges($request, $id, $student_id,$member_course_id, $old__status);
+                                $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
                                 // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                             }
                         } else {
-                            // return 'false 1';
-                            $this->updateIfChanges($request, $id, $student_id,$member_course_id, $old__status);
+                            $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
+                            // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                        }
+                    } elseif (!isset($member_course_schedule['value']) && !isset($request_schedule['value'])) {
+                        // return 'true 2';
+                        // there is now value in two cases
+
+                        if ($member_course_schedule['duration'] == $request_schedule['duration']) {
+
+                            if ($member_course_schedule['time'] == $request_schedule['time']) {
+                            } else {
+                                $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
+                                // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                            }
+                        } else {
+                            $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
                             // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                         }
                     } else {
+                        // return 'false 1';
+                        $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
+                        // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                     }
+                } else {
                 }
             }
+        }
 
+        // return 'here 1';
+
+        // chech if there is changes
+
+        if ($member_course->total_hours != $request->suggested_total_hours) {
+            // true
             // return 'here 1';
-
-            // chech if there is changes
-
-            if ($member_course->total_hours != $request->suggested_total_hours) {
-                // true
-                // return 'here 1';
-                $this->updateIfChanges($request, $id, $student_id,$member_course_id, $old__status);
-            } elseif (($member_course->start_date != $request->start_date)) {
-                // true
-                // return 'here 2';
-                $this->updateIfChanges($request, $id, $student_id,$member_course_id, $old__status);
-            } else {
-                $inputs['family_member_id'] = $student_id;
-                $inputs['teacher_id'] = $request['teacher_id'];
-                $inputs['course_id'] = $request['course_id'];
-                $inputs['parent_id'] = $id;
-                $inputs['status'] = $old__status;
-                $member_course->update($inputs);
-            }
-            // return redirect()->route('management.members.member_courses.index', [$id, $student_id]);
-
-            DB::commit();
-            session()->flash('success', "Edit Successfully");
-            return back();
+            $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
+        } elseif (($member_course->start_date != $request->start_date)) {
+            // true
+            // return 'here 2';
+            $this->updateIfChanges($request, $id, $student_id, $member_course_id, $old__status);
+        } else {
+            $inputs['family_member_id'] = $student_id;
+            $inputs['teacher_id'] = $request['teacher_id'];
+            $inputs['course_id'] = $request['course_id'];
+            $inputs['parent_id'] = $id;
+            $inputs['status'] = $old__status;
+            
+        }
+        // return redirect()->route('management.members.member_courses.index', [$id, $student_id]);
+        $inputs['stop_at'] = null;
+            $member_course->update($inputs);
+        DB::commit();
+        session()->flash('success', "Edit Successfully");
+        return route('management.members.show', $student_id);
         } catch (\Exception $e) {
-            DB::rollBack();
-            session()->flash('danger', $e);
-            // session()->flash('danger', 'Error, try again');
-            return back();
+        DB::rollBack();
+        // session()->flash('danger', $e);
+        session()->flash('danger', 'Error, try again');
+        return route( 'management.members.show', $student_id);
         }
     }
 
@@ -642,27 +642,46 @@ class MemberCourseController extends Controller
     {
         try {
 
-        
-        $request->validate([
-            'start_date' => 'required',
-            'suggested_total_hours' => 'required|numeric',
-            'teacher_id' => 'required|numeric',
-            'course_id' => 'required|numeric',
-            'schedule' => 'required|array',
-        ]);
-        $member_course = MemberCourse::find($member_course_id);
-        $memberCourseSchedule = json_decode($member_course->schedule, true);
-        //   $request->all();
-        // return $memberCourseSchedule;
-        foreach ($memberCourseSchedule as $member_course_index => $member_course_schedule) {
-            foreach ($request->schedule as $request_index => $request_schedule) {
-                if ($member_course_index == $request_index) {
-                    // return $request_index;
-                    if (isset($member_course_schedule['value']) && isset($request_schedule['value'])) {
-                        // return 'true 1';
-                        // there is a value in two cases
-                        if (str_contains($member_course_schedule['value'], $request_schedule['value'])) {
+
+            $request->validate([
+                'start_date' => 'required',
+                'suggested_total_hours' => 'required|numeric',
+                'teacher_id' => 'required|numeric',
+                'course_id' => 'required|numeric',
+                'schedule' => 'required|array',
+            ]);
+            $member_course = MemberCourse::find($member_course_id);
+            $memberCourseSchedule = json_decode($member_course->schedule, true);
+            //   $request->all();
+            // return $memberCourseSchedule;
+            foreach ($memberCourseSchedule as $member_course_index => $member_course_schedule) {
+                foreach ($request->schedule as $request_index => $request_schedule) {
+                    if ($member_course_index == $request_index) {
+                        // return $request_index;
+                        if (isset($member_course_schedule['value']) && isset($request_schedule['value'])) {
+                            // return 'true 1';
+                            // there is a value in two cases
+                            if (str_contains($member_course_schedule['value'], $request_schedule['value'])) {
+                                if ($member_course_schedule['duration'] == $request_schedule['duration']) {
+                                    if ($member_course_schedule['time'] == $request_schedule['time']) {
+                                    } else {
+                                        $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                                        // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                                    }
+                                } else {
+                                    $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                                    // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                                }
+                            } else {
+                                $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                                // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+                            }
+                        } elseif (!isset($member_course_schedule['value']) && !isset($request_schedule['value'])) {
+                            // return 'true 2';
+                            // there is now value in two cases
+
                             if ($member_course_schedule['duration'] == $request_schedule['duration']) {
+
                                 if ($member_course_schedule['time'] == $request_schedule['time']) {
                                 } else {
                                     $this->updateIfChanges($request, $id, $student_id, $member_course_id);
@@ -673,54 +692,34 @@ class MemberCourseController extends Controller
                                 // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                             }
                         } else {
-                            $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                            // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                        }
-                    } elseif (!isset($member_course_schedule['value']) && !isset($request_schedule['value'])) {
-                        // return 'true 2';
-                        // there is now value in two cases
-
-                        if ($member_course_schedule['duration'] == $request_schedule['duration']) {
-
-                            if ($member_course_schedule['time'] == $request_schedule['time']) {
-                            } else {
-                                $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                                // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                            }
-                        } else {
+                            // return 'false 1';
                             $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                             // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                         }
                     } else {
-                        // return 'false 1';
-                        $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                        // return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                     }
-                } else {
                 }
             }
-        }
 
-        // return 'here 1';
-
-        // chech if there is changes
-
-        if ($member_course->total_hours != $request->suggested_total_hours) {
-            // true
             // return 'here 1';
-            $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-        } elseif (($member_course->start_date != $request->start_date)) {
-            // true
-            // return 'here 2';
-            $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-        } else {
-            $inputs['family_member_id'] = $student_id;
-            $inputs['teacher_id'] = $request['teacher_id'];
-            $inputs['course_id'] = $request['course_id'];
-            $inputs['parent_id'] = $id;
-            $inputs['status'] = 1;
-            $member_course->update($inputs);
-        }
+
+            // chech if there is changes
+
+            if ($member_course->total_hours != $request->suggested_total_hours) {
+                // true
+                // return 'here 1';
+                $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+            } elseif (($member_course->start_date != $request->start_date)) {
+                // true
+                // return 'here 2';
+                $this->updateIfChanges($request, $id, $student_id, $member_course_id);
+            } else {
+                $inputs['family_member_id'] = $student_id;
+                $inputs['teacher_id'] = $request['teacher_id'];
+                $inputs['course_id'] = $request['course_id'];
+                $inputs['parent_id'] = $id;
+                $member_course->update($inputs);
+            }
             // return redirect()->route('management.members.member_courses.index', [$id, $student_id]);
 
             DB::commit();
@@ -734,7 +733,7 @@ class MemberCourseController extends Controller
     }
 
 
-    public function updateIfChanges($request, $id, $student_id, $member_course_id, $old__status=null)
+    public function updateIfChanges($request, $id, $student_id, $member_course_id, $old__status = null)
     {
         $student = FamilyMembers::find($student_id);
         $parent = Student::find($id);
@@ -919,8 +918,6 @@ class MemberCourseController extends Controller
             $member_course->schedule = $filteredArray;
 
             $member_course->save();
-
-            
         }
     }
 

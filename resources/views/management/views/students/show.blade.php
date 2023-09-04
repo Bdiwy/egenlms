@@ -21,7 +21,7 @@
                         </thead>
                         <tbody>
                             @foreach ($data->familyMembers as $student)
-                                @forelse (getCourseDefailsOfStudent($student->id) as $course)
+                                
                                 <tr>
                                     <td>
                                         <a href="{{ route('management.members.show', $student->id) }}" title="View Child Profile" target="_blank">
@@ -42,29 +42,36 @@
                                         @endif
 
                                     </td>
-
+@php
+ $courses = getCourseDefailsOfStudent($student->id);
+ $lastcourse = end($courses);
+@endphp
                                     <td >
-                                        <a href="{{ route('management.teachers.show', $course->teacher_id) }}" title="View Teacher Profile" target="_blank">
-                                            {{teacher_name($course->teacher_id)}}
+                                        @forelse ($courses as $student_course)
+                                        <a href="{{ route('management.teachers.show', $student_course->teacher_id) }}" class="badge bg-label-primary mb-1" title="View Teacher Profile" target="_blank">
+                                            {{teacher_name($student_course->teacher_id)}}
                                         </a>
-                                    </td>
+                                        @empty
+                                        <span class="badge bg-label-danger">Not Added</span>
+                                        @endforelse
 
-                                    @php
-                                    $student_courses = $student->courses()->where('teacher_id',$course->teacher_id)->get();
-                                    @endphp
+                                    </td>
                                     <td>
-                                    @foreach ($student_courses as $student_course)
+                                        @forelse ($courses as $student_course)
                                         <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
-                                    @endforeach
+                                        @empty
+                                        <span class="badge bg-label-danger">Not Added</span>
+                                        @endforelse
                                     </td>
 
                                     <td>
-                                        @foreach ($student_courses as $student_course)
+                                        @forelse ($courses as $student_course)
                                             <div class="col-6">
                                                 <span class="badge bg-label-primary d-block mb-1">{{ $student_course->total_hours }} H</span>
                                             </div>
-            
-                                        @endforeach
+                                        @empty
+                                        <span class="badge bg-label-danger">Not Added</span>
+                                        @endforelse
                                     </td>
 
                                     <td class="text-center">
@@ -116,112 +123,7 @@
                                                     </a>
                                                 </li>
                                                 @endpermission
-                                                @permission('delete-course')
-                                                <li>
-
-                                                    <form action="{{ route('management.members.member_courses.destroy', [$data->id,$student->id,$course->id]) }}"
-                                                        style="" class="" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                                           <i class="fa-regular fa-trash-can"></i> Delete Course
-                                                        </a>
-                                                    </form>
-                                                </li>
-                                                @endpermission
-                                                @permission('delete-students')
-                                                <li>
-                                                    <form action="{{ route('management.members.destroy', $student->id) }}"
-                                                        style="" class="" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                                           <i class="fa-regular fa-trash-can"></i> Delete {{ $student->name }}
-                                                        </a>
-                                                    </form>
-                                                </li>
-                                                @endpermission
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td>
-                                        <a href="{{ route('management.members.show', $student->id) }}" title="View Child Profile" target="_blank">
-                                            {{ $student->name }}
-                                        </a>
-                                    </td>
-
-                                    <td >
-                                        @if($student->status == 'Active')
-                                        <span class="badge bg-label-success">{{ $student->status }}</span>
-                                    @elseif($student->status == 'Suspended')
-                                        <span class="badge bg-label-dark">{{ $student->status }}</span>
-                                    @elseif($student->status != null)
-                                    <span class="badge bg-label-dark">{{ $student->status }}</span>
-                                    @else
-                                        <span class="badge bg-label-warning">Not Defined</span>
-                                    @endif
-                                    </td>
-                                    <td >
-                                        <span class="badge bg-label-danger">Not Added</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-label-danger">Not Added</span>
-                                    </td>
-                                    <td> <span class="badge bg-label-danger">Not Added</span></td>
-
-                                    <td class="text-center">
-                                        <div class="dropdown">
-                                            <button type="button"
-                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                                data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-end" style="">
-                                                @permission('edit-families-details')
-                                                <li>
-                                                    <a href="{{ route('management.members.show', $student->id) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-regular fa-eye"></i> Show Details
-                                                    </a>
-                                                </li>
-                                                @endpermission
-                                                @permission('add-course')
-                                                <li>
-                                                    <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-solid fa-plus"></i> Add Courses
-
-                                                    </a>
-                                                </li>
-                                                @endpermission
-                                                @permission('request-schedule')
-                                                <li>
-                                                    <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-solid fa-magnifying-glass"></i> Search Teacher
-                                                    </a>
-                                                </li>
-                                                @endpermission
-                                                @permission('edit-families-details')
-                                                <li>
-                                                    <a href="{{ route('management.members.edit', [$data->id, $student->id]) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-regular fa-pen-to-square"></i> Edit {{ $student->name }}
-                                                    </a>
-                                                </li>
-                                                @endpermission
-                                                @permission('suspend')
-                                                <li>
-                                                    <a href="{{ route('management.members.suspend', [$data->id, $student->id]) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-solid fa-circle-exclamation"></i> Suspend {{ $student->name }}
-                                                    </a>
-                                                </li>
-                                                @endpermission
-                                                @permission('delete-course')
+                                                {{-- @permission('delete-course') --}}
                                                 {{-- <li>
 
                                                     <form action="{{ route('management.members.member_courses.destroy', [$data->id,$student->id,$course->id]) }}"
@@ -233,7 +135,7 @@
                                                         </a>
                                                     </form>
                                                 </li> --}}
-                                                @endpermission
+                                                {{-- @endpermission --}}
                                                 @permission('delete-students')
                                                 <li>
                                                     <form action="{{ route('management.members.destroy', $student->id) }}"
@@ -250,8 +152,6 @@
                                         </div>
                                     </td>
                                 </tr>
-
-                            @endforelse
 
                             @endforeach
 
