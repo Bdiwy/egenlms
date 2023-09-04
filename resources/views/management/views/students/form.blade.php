@@ -68,6 +68,8 @@
         </select>
     </div>
 
+    @if (!isset($item))
+        
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
         <select name="status" id="status" class="form-select form-select-solid {{($errors->has('status') ? ' is-invalid' : null)}}" data-control="select2"
@@ -83,6 +85,8 @@
             @endforeach
         </select>
     </div>
+    @endif
+
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger">*</b></label>
         {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Group id',

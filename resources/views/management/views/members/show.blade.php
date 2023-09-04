@@ -81,42 +81,48 @@
                                         <ul class="dropdown-menu dropdown-menu-end" style="">
 
                                             @if ($data->status == 'Active')
-                                                {{-- @permission('suspend') --}}
-                                                <li>
-                                                    {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }} --}}
+                                                @permission('suspend')
+                                                    <li>
+                                                        {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }} --}}
 
-                                                    <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#suspend"
-                                                        class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
-                                                </li>
-                                                {{-- @endpermission --}}
+                                                        <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#suspend"
+                                                            class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
+                                                    </li>
+                                                @endpermission
 
-                                                {{-- @permission('deactivate') --}}
-                                                <li>
-                                                    <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#stop"
-                                                        class="dropdown-item">
-                                                        <i class="bx bx-user-x"></i> Stop
-                                                    </a>
-                                                </li>
-                                                {{-- @endpermission --}}
+                                                @permission('deactivate')
+                                                    <li>
+                                                        <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#stop"
+                                                            class="dropdown-item">
+                                                            <i class="bx bx-user-x"></i> Stop
+                                                        </a>
+                                                    </li>
+                                                @endpermission
                                             @elseif($data->status == 'Deactive')
-                                                {{-- @permission('activate') --}}
-                                                <li>
-                                                    <a href="{{ route('management.student.activate', $data->id) }}"
-                                                        class="dropdown-item"><i class='bx bx-user-check '></i>Activate</a>
-                                                </li>
-                                                {{-- @endpermission --}}
+                                                @permission('activate')
+                                                    <li>
+                                                        <form action="{{ route('management.student.activate', $data->id) }}"
+                                                            method="post">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                                    class='bx bx-user-check'></i>Activate</a>
+                                                        </form>
+                                                    </li>
+                                                @endpermission
                                             @else
-                                                {{-- @permission('activate') --}}
-                                                <li>
-                                                    <form action="{{ route('management.student.activate', $data->id) }}"
-                                                        method="POST">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <button type="submit" class="dropdown-item"><i
-                                                                class='bx bx-user-check '></i>Activate</button>
-                                                    </form>
-                                                </li>
-                                                {{-- @endpermission --}}
+                                                @permission('activate')
+                                                    <li>
+                                                        <form action="{{ route('management.student.activate', $data->id) }}"
+                                                            method="POST">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                                    class='bx bx-user-check'></i>Activate</a>
+
+                                                        </form>
+                                                    </li>
+                                                @endpermission
                                             @endif
 
 
@@ -245,53 +251,53 @@
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
                                                 @if (is_null($item->stop_at))
-                                                    {{-- @permission('copy-course') --}}
-                                                    <li>
-                                                        <a href="{{ route('management.members.member_courses.create_new_copy', [$item->parent_id, $item->family_member_id, $item->id]) }} "
-                                                            class="dropdown-item"><i class='bx bx-copy'></i>
-                                                            Copy Course Data</a>
-                                                    </li>
-                                                    {{-- @endpermission
-                                                    @permission('add-free-class') --}}
-                                                    <li>
-                                                        <a href="#" class="dropdown-item"><i
-                                                                class='bx bx-plus'></i>
-                                                            Add Free Classes</a>
-                                                    </li>
-                                                    {{-- @endpermission
-                                                    @permission('edit-course') --}}
-                                                    @if ($item->status == '0')
+                                                    @permission('copy-course')
                                                         <li>
-                                                            <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
-                                                                class="dropdown-item"><i class='bx bx-check'></i>
-                                                                Mark as Active & Unpaid</a>
+                                                            <a href="{{ route('management.members.member_courses.create_new_copy', [$item->parent_id, $item->family_member_id, $item->id]) }} "
+                                                                class="dropdown-item"><i class='bx bx-copy'></i>
+                                                                Copy Course Data</a>
                                                         </li>
-                                                    @endif
-
-                                                    @if ($item->status == '2')
+                                                    @endpermission
+                                                    @permission('add-free-class')
                                                         <li>
-                                                            <a href="{{ route('management.members.member_courses.active', $item->id) }}"
-                                                                class="dropdown-item"><i class='bx bx-check'></i>
-                                                                Mark as Active & Paid</a>
+                                                            <a href="#" class="dropdown-item"><i
+                                                                    class='bx bx-plus'></i>
+                                                                Add Free Classes</a>
                                                         </li>
-                                                    @endif
+                                                    @endpermission
+                                                    @permission('edit-course')
+                                                        @if ($item->status == '0')
+                                                            <li>
+                                                                <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
+                                                                    class="dropdown-item"><i class='bx bx-check'></i>
+                                                                    Mark as Active & Unpaid</a>
+                                                            </li>
+                                                        @endif
+
+                                                        @if ($item->status == '2')
+                                                            <li>
+                                                                <a href="{{ route('management.members.member_courses.active', $item->id) }}"
+                                                                    class="dropdown-item"><i class='bx bx-check'></i>
+                                                                    Mark as Active & Paid</a>
+                                                            </li>
+                                                        @endif
 
 
 
-                                                    @if ($item->status == '1')
+                                                        @if ($item->status == '1')
+                                                            <li>
+                                                                <a href="{{ route('management.members.member_courses.completed', $item->id) }}"
+                                                                    class="dropdown-item"><i class='bx bx-check'></i>
+                                                                    Mark as Completed</a>
+                                                            </li>
+                                                        @endif
+
                                                         <li>
-                                                            <a href="{{ route('management.members.member_courses.completed', $item->id) }}"
-                                                                class="dropdown-item"><i class='bx bx-check'></i>
-                                                                Mark as Completed</a>
+                                                            <a href="{{ route('management.members.member_courses.edit', [$item->parent_id, $item->family_member_id, $item->id]) }}"
+                                                                class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                                                Edit</a>
                                                         </li>
-                                                    @endif
-
-                                                    <li>
-                                                        <a href="{{ route('management.members.member_courses.edit', [$item->parent_id, $item->family_member_id, $item->id]) }}"
-                                                            class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
-                                                            Edit</a>
-                                                    </li>
-                                                    {{-- @endpermission --}}
+                                                    @endpermission
                                                 @else
                                                     <li>
                                                         <a href="{{ route('management.members.member_courses.activateCourse', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -299,25 +305,25 @@
                                                             Activate course</a>
                                                     </li>
                                                 @endif
-                                                {{-- @permission('delete-course') --}}
-                                                <li>
-                                                    <form
-                                                        action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
-                                                        style="display: block" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="#" class="DeleteStud dropdown-item">
-                                                            <i class="me-2 fa-regular fa-trash-can"></i>
-                                                            Delete
-                                                        </a>
-                                                    </form>
-                                                    {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i
+                                                @permission('delete-course')
+                                                    <li>
+                                                        <form
+                                                            action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
+                                                            style="display: block" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="#" class="DeleteStud dropdown-item">
+                                                                <i class="me-2 fa-regular fa-trash-can"></i>
+                                                                Delete
+                                                            </a>
+                                                        </form>
+                                                        {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i
 
                 
                                                 class="bx bx-x"></i>
                                             Delete</a> --}}
-                                                </li>
-                                                {{-- @endpermission --}}
+                                                    </li>
+                                                @endpermission
 
 
                                             </div>
@@ -533,7 +539,7 @@
         })
 
         $('.basicFlatpickr').flatpickr({
-                minDate: 'today',
-            });
+            minDate: 'today',
+        });
     </script>
 @endsection

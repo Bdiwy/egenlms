@@ -144,6 +144,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
     // Route::get('family/student-stop/{id}', 'FamilyMemberController@stop')->name('student.stop');
     Route::post('family/student-stop-store/{id}', 'FamilyMemberController@store_stop')->name('student.stop.store');
+    Route::post('family/parent-stop-store/{id}', 'StudentController@store_stop')->name('family.stop.store');
+    Route::PUT('family/parent-activate-store/{id}', 'StudentController@activate')->name('family.student.activate');
 
     // member_courses
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');

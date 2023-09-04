@@ -70,7 +70,7 @@ class FamilyMemberController extends Controller
 
     public function store_stop(Request $request, $id)
     {
-        // return $id;
+        // return $request;
         try {
             DB::beginTransaction();
             $request->validate([
@@ -101,7 +101,7 @@ class FamilyMemberController extends Controller
                 'student_id'        => $id,
                 'user_id'           => Auth::user()->id,
                 'courses_status'    => $course_status,
-                'returned_at'       => $$request->date,
+                'returned_at'       => $request->date,
                 'note'              => $request->note
             ]);
 

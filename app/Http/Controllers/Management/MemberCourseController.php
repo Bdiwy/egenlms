@@ -532,15 +532,15 @@ class MemberCourseController extends Controller
         }
         // return redirect()->route('management.members.member_courses.index', [$id, $student_id]);
         $inputs['stop_at'] = null;
-            $member_course->update($inputs);
+        $member_course->update($inputs);
         DB::commit();
         session()->flash('success', "Edit Successfully");
-        return route('management.members.show', $student_id);
+        return redirect()->route('management.members.show', $student_id);
         } catch (\Exception $e) {
         DB::rollBack();
         // session()->flash('danger', $e);
         session()->flash('danger', 'Error, try again');
-        return route( 'management.members.show', $student_id);
+        return redirect()->route( 'management.members.show', $student_id);
         }
     }
 
