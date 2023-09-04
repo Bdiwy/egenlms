@@ -75,7 +75,7 @@ class TrialController extends Controller
             $trailinputs['parent_id']             = $parent_details->parent_id;
             $trailinputs['student_id']            = $id;
             $trailinputs['teacher_id']            = $teacher_id;
-            $trailinputs['admin_id']              = Auth::user()->id;
+            $trailinputs['user_id']              = Auth::user()->id;
             $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
             $trailinputs['student_date']          = $date;
             $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));

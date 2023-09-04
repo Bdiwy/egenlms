@@ -175,8 +175,6 @@
         @endpermission
 
         <!-- Invoices -->
-
-
         <li class="menu-item {{active_route('reports', true)}}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
@@ -197,7 +195,7 @@
                     </a>
                 </li>
                 @endpermission
-                @permission('view-invoices')
+                @permission('view-invoices-list')
                 <li class="menu-item {{active_route('invoices',true)}}">
                     <a class="menu-link" href="{{route('management.invoices.index')}}">
                         <div> List of Invoices </div>
@@ -211,12 +209,13 @@
                     </a>
                 </li>
                 @endpermission
-
+                @permission('salary-class-report')
                 <li class="menu-item {{active_route('salary-class-report', true)}}">
                     <a class="menu-link" href="{{route('management.salary_class_report')}}">
                         <div>Salary Class Report</div>
                     </a>
                 </li>
+                @endpermission
             </ul>
         </li>
 

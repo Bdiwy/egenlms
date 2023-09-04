@@ -56,12 +56,12 @@
                         </form>
                     </div>
                     <div class="group">
-                        @permission('export-transaction')
+                        @role('owner')
                         <a href="{{route('management.export_transaction')}}" class="btn me-1 btn-label-primary">
                             <span><i class="bx bx-export me-1"></i></span>
                             Export
                         </a>
-                        @endpermission
+                        @endrole
                         @permission('add-transaction')
                         <button type="button" class="dt-button create-new btn btn-primary" data-bs-toggle="modal"
                             data-bs-target="#editUser">
