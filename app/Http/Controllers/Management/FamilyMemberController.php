@@ -61,39 +61,48 @@ class FamilyMemberController extends Controller
 
     public function activate($id)
     {
-        // $data = FamilyMembers::findOrFail($id);
-        // $data->update(['status' => 'Active']);
-        
-        return view('management.views.members.activate');
+        $data = FamilyMembers::findOrFail($id);
+        $data->update(['status' => 'Active']);
+
+        session()->flash('success', "Stop successfully");
+        return redirect()->back();
     }
 
     public function store_stop(Request $request, $id)
     {
-        // return $id;
+        // return $request;
         try {
             DB::beginTransaction();
             $request->validate([
                 'note' => 'required|string',
+                'date' => 'nullable',
             ]);
 
             $data = FamilyMembers::findOrFail($id);
             $data->update(['status' => 'Stop']);
-            $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id);
-            foreach ($courses->get() as $course) {
+            $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id)->get();
+            $course_status = [];
+            $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+            foreach ($courses as $course) {
+                array_push($course_status, [$course->id => $course->status]);
+                $courseObject = MemberCourse::find($course->id);
                 if ($course->status == '0') {
-                    MemberCourse::find($course->id)->update(['status' => '3']);
+                    $courseObject->update(['status' => '3','stop_at' => $today]);
                 } else if ($course->status == '1') {
-                    MemberCourse::find($course->id)->update(['status' => '3']);
+                    $courseObject->update(['status' => '3', 'stop_at' => $today]);
                 } else {
-                    MemberCourse::find($course->id)->update(['status' => '4']);
+                    $courseObject->update(['status' => '4', 'stop_at' => $today]);
                 }
             }
+
             MemberCourseDetails::where('status', '1')->forceDelete();
             Stopstudent::create([
-                'parent_id'     => $data->parent->id,
+                'parent_id'         => $data->parent->id,
                 'student_id'        => $id,
-                'user_id'       => Auth::user()->id,
-                'note'      => $request->note
+                'user_id'           => Auth::user()->id,
+                'courses_status'    => $course_status,
+                'returned_at'       => $request->date,
+                'note'              => $request->note
             ]);
 
             DB::commit();
@@ -101,7 +110,7 @@ class FamilyMemberController extends Controller
             return redirect()->back();
         } catch (\Exception $e) {
             DB::rollBack();
-            // session()->flash('danger', "Error, try againn");
+            // session()->flash('danger', "Error, try again");
             session()->flash('danger', "$e");
             return redirect()->back();
         }
@@ -162,7 +171,7 @@ class FamilyMemberController extends Controller
                 $trailinputs['parent_id']             = $id;
                 $trailinputs['student_id']            = $memebrs->id;
                 $trailinputs['teacher_id']            = $teacher_id;
-                $trailinputs['admin_id']              = Auth::user()->id;
+                $trailinputs['user_id']              = Auth::user()->id;
                 $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                 $trailinputs['student_date']          = $date;
                 $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -587,10 +596,14 @@ class FamilyMemberController extends Controller
 
         if (is_null($student->deleted_at)) {
             $student->delete();
-
+            $student->courses()->delete();
+            MemberCourseDetails::where('student_id',$id)->delete();
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
+            $student->courses()->forceDelete();
+            MemberCourseDetails::where('student_id', $id)->forceDelete();
+
             session()->flash('success', "Force delete successfully");
         }
         return back();

@@ -21,8 +21,8 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         if (Auth::attempt(['username'=>$request->email, 'password'=>$request->password])){
-//            return redirect()->intended();
-            return redirect(url()->previous());
+           return redirect()->intended();
+            // return redirect(url()->previous());
         }
         session()->flash('danger',"Incorrect username or password");
         return back();

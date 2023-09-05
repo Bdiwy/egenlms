@@ -1,5 +1,4 @@
 @php
-    use App\Models\Bank;
         $headers = [
                 $resource['header'] => $resource['route'].'.index',
                 $resource['action'] => '#',

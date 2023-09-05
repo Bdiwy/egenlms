@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\Course;
+use App\Models\MemberCourseDetails;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -80,9 +81,16 @@ class CourseController extends Controller
     public function destroy($id)
     {
         $Course = Course::findOrfail($id);
-        $Course->delete();
-        session()->flash('success','Delete Courses Successfully');
-        return redirect()->route($this->resource['route'].'.index');
+        $class = MemberCourseDetails::where('active_course_id',$id)->count();
+        if ($class > 0) {
+            session()->flash('danger', "Can't delete, there are active classes ");
+            return redirect()->route($this->resource['route'] . '.index');
+        } else {
+
+            $Course->delete();
+            session()->flash('success','Delete Courses Successfully');
+            return redirect()->route($this->resource['route'].'.index');
+        }
 
     }
 }

@@ -65,11 +65,11 @@
                             <span class="app-brand-logo demo">
 
                             </span>
-                            <span class="app-brand-text demo text-body fw-bolder text-uppercase">LMS</span>
+                            <span class="app-brand-text demo text-body fw-bolder text-uppercase">{{system_details()->company_name??'LMS'}}</span>
                         </a>
                     </div>
                     <!-- /Logo -->
-                    <h4 class="mb-2">Welcome to LMS! 👋</h4>
+                    <h4 class="mb-2">Welcome to {{system_details()->company_name??'LMS'}}! 👋</h4>
                     <p class="mb-4">Please sign-in to your account and start the adventure</p>
 
                     <form method="POST" class="mb-3"  action="{{ route('management.login') }}">
