@@ -4,28 +4,29 @@ namespace App\Http\Controllers\Management;
 
 use Validator;
 use Carbon\Carbon;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\State;
 use App\Models\Trial;
 use App\Models\Country;
+use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Currency;
 use App\Models\Timezone;
 use Carbon\CarbonPeriod;
+use App\Models\NewRequest;
 use Carbon\CarbonTimeZone;
+use App\Models\Stopstudent;
 use App\Models\MemberCourse;
 use App\Models\Payment_mode;
 use Illuminate\Http\Request;
+
 use App\Models\FamilyMembers;
 use App\Models\passwordsUpdate;
 use App\Models\FamilyOwnerStatus;
 use Illuminate\Support\Facades\DB;
-
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
-use App\Models\Invoice;
-use App\Models\NewRequest;
-use App\Models\Task;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
@@ -52,7 +53,8 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
-    public function search_teacher(){
+    public function search_teacher()
+    {
 
         return view('management.views.students.search_teacher');
     }
@@ -204,7 +206,60 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.suspend', compact('data', 'resource'));
     }
 
+    public function store_stop(Request $request, $parent_id)
+    {
+        // return $request;
+        try {
+            DB::beginTransaction();
+            $request->validate([
+                'note' => 'required|string',
+                'date' => 'nullable|date',
+            ]);
+
+            $user = Student::find($parent_id);
+            $user->update(['status' => 'Suspended']);
+            foreach ($user->familyMembers as $student) {
+                $data = FamilyMembers::findOrFail($student->id);
+                $data->update(['status' => 'Stop']);
+                $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $student->id)->get();
+                $course_status = [];
+                $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+                foreach ($courses as $course) {
+                    array_push($course_status, [$course->id => $course->status]);
+                    MemberCourseDetails::where([['status', '1'], ['member_course_id', $course->id]])->forceDelete();
+
+                    $courseObject = MemberCourse::find($course->id);
+                    if ($course->status == '0') {
+                        $courseObject->update(['status' => '3', 'stop_at' => $today]);
+                    } else if ($course->status == '1') {
+                        $courseObject->update(['status' => '3', 'stop_at' => $today]);
+                    } else {
+                        $courseObject->update(['status' => '4', 'stop_at' => $today]);
+                    }
+                }
+
+                Stopstudent::create([
+                    'parent_id'         => $parent_id,
+                    'student_id'        => $student->id,
+                    'user_id'           => Auth::user()->id,
+                    'courses_status'    => $course_status,
+                    'returned_at'       => $request->date,
+                    'note'              => $request->note
+                ]);
+            }
+            DB::commit();
+            session()->flash('success', "Stop successfully");
+            return redirect()->back();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            // session()->flash('danger', "Error, try again");
+            session()->flash('danger', "$e");
+            return redirect()->back();
+        }
+    }
+
     // applySuspend
+    /*
     public function applySuspend(Request $request, $user_id)
     {
 
@@ -451,7 +506,7 @@ class StudentController extends Controller
             return $e->getMessage();
         }
     }
-
+*/
 
 
     public function store(Request $request)
@@ -484,7 +539,8 @@ class StudentController extends Controller
 
 
         passwordsUpdate::updateOrCreate(
-            ['user_id'     => $newUser->id,
+            [
+                'user_id'     => $newUser->id,
                 'user_type'     => '1'
             ],
             ['password'          => $inputs['password']]
@@ -494,15 +550,17 @@ class StudentController extends Controller
         return redirect()->route($this->resource['route'] . '.index');
     }
 
-    public function activate($id){
+    public function activate($id)
+    {
         $data = Student::findOrFail($id);
-        $data->update(['status'=>'Active']);
+        $data->update(['status' => 'Active']);
         return redirect()->back();
     }
 
-    public function deactivate($id){
+    public function deactivate($id)
+    {
         $data = Student::findOrFail($id);
-        $data->update(['status'=>'Deactive']);
+        $data->update(['status' => 'Deactive']);
         return redirect()->back();
     }
 
@@ -529,7 +587,7 @@ class StudentController extends Controller
         $resource['action'] = 'Show';
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
-        $total_invoice =Invoice::where('parent_id', $id)->get();
+        $total_invoice = Invoice::where('parent_id', $id)->get();
 
         $data = $UserData;
 
@@ -581,13 +639,14 @@ class StudentController extends Controller
         ));
     }
 
-    public function store_notifications(Request $request , $parent_id){
+    public function store_notifications(Request $request, $parent_id)
+    {
         $student = Student::find($parent_id);
-        foreach( $request->except('_token') as $key =>$item){
-            if($student->user_notification_settings->where('key',$key)->first() ){
-                $student->user_notification_settings()->where('key',$key)->first()->update(['value'=>$item]);
-            }else{
-                $student->user_notification_settings()->updateOrCreate(['key'=>$key,'value'=>$item]);
+        foreach ($request->except('_token') as $key => $item) {
+            if ($student->user_notification_settings->where('key', $key)->first()) {
+                $student->user_notification_settings()->where('key', $key)->first()->update(['value' => $item]);
+            } else {
+                $student->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
             }
         }
         return redirect()->back();
@@ -637,7 +696,6 @@ class StudentController extends Controller
             'city' => 'required',
             'country' => 'required',
             'timezone' => 'required',
-            'status' => 'required',
             'group_id' => 'required',
 
         ]);
@@ -688,11 +746,11 @@ class StudentController extends Controller
         // ]);
         $student = Student::find($id);
         $student->tasks()->create([
-            'title'=>$request->title,
-            'description'=>$request->description,
-            'created_by'=> Auth::user()->id,
-            'created_for'=> $request->staff_member_id,
-            ]);
+            'title' => $request->title,
+            'description' => $request->description,
+            'created_by' => Auth::user()->id,
+            'created_for' => $request->staff_member_id,
+        ]);
 
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
@@ -710,10 +768,10 @@ class StudentController extends Controller
 
         $student = Student::find($id);
         $student->notes()->create([
-            'to_whom'=>$request->to_whom,
-            'description'=>$request->description,
-            'created_by'=> Auth::user()->id,
-            ]);
+            'to_whom' => $request->to_whom,
+            'description' => $request->description,
+            'created_by' => Auth::user()->id,
+        ]);
 
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
@@ -733,15 +791,15 @@ class StudentController extends Controller
         if (is_null($student->deleted_at)) {
             $student->delete();
             FamilyMembers::where('parent_id', $id)->delete();
-            $courses = MemberCourse::where('parent_id',$id)->delete();
-            $classes = MemberCourseDetails::where('parent_id',$id)->delete();
+            $courses = MemberCourse::where('parent_id', $id)->delete();
+            $classes = MemberCourseDetails::where('parent_id', $id)->delete();
 
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
             FamilyMembers::where('parent_id', $id)->forceDelete();
-            $courses = MemberCourse::where('parent_id',$id)->forceDelete();
-            $classes = MemberCourseDetails::where('parent_id',$id)->forceDelete();
+            $courses = MemberCourse::where('parent_id', $id)->forceDelete();
+            $classes = MemberCourseDetails::where('parent_id', $id)->forceDelete();
 
             session()->flash('success', "Force delete successfully");
         }

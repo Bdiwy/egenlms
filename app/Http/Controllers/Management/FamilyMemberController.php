@@ -63,44 +63,46 @@ class FamilyMemberController extends Controller
     {
         $data = FamilyMembers::findOrFail($id);
         $data->update(['status' => 'Active']);
-        
+
         session()->flash('success', "Stop successfully");
         return redirect()->back();
     }
 
     public function store_stop(Request $request, $id)
     {
-        // return $id;
+        // return $request;
         try {
             DB::beginTransaction();
             $request->validate([
                 'note' => 'required|string',
+                'date' => 'nullable',
             ]);
 
             $data = FamilyMembers::findOrFail($id);
             $data->update(['status' => 'Stop']);
-            $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id);
+            $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id)->get();
             $course_status = [];
             $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
-            foreach ($courses->get() as $course) {
-                array_push($course_status,[$course->id=> $course->status]);
+            foreach ($courses as $course) {
+                array_push($course_status, [$course->id => $course->status]);
                 $courseObject = MemberCourse::find($course->id);
                 if ($course->status == '0') {
-                    $courseObject->update([['status' => '3'],['stop_at',$today]]);
+                    $courseObject->update(['status' => '3','stop_at' => $today]);
                 } else if ($course->status == '1') {
-                    $courseObject->update([['status' => '3'], ['stop_at', $today]]);
+                    $courseObject->update(['status' => '3', 'stop_at' => $today]);
                 } else {
-                    $courseObject->update([['status' => '4'], ['stop_at', $today]]);
+                    $courseObject->update(['status' => '4', 'stop_at' => $today]);
                 }
             }
 
             MemberCourseDetails::where('status', '1')->forceDelete();
             Stopstudent::create([
-                'parent_id'     => $data->parent->id,
+                'parent_id'         => $data->parent->id,
                 'student_id'        => $id,
-                'user_id'       => Auth::user()->id,
-                'courses_status'       => $course_status,
-                'note'      => $request->note
+                'user_id'           => Auth::user()->id,
+                'courses_status'    => $course_status,
+                'returned_at'       => $request->date,
+                'note'              => $request->note
             ]);
 
             DB::commit();
@@ -108,7 +110,7 @@ class FamilyMemberController extends Controller
             return redirect()->back();
         } catch (\Exception $e) {
             DB::rollBack();
-            // session()->flash('danger', "Error, try againn");
+            // session()->flash('danger', "Error, try again");
             session()->flash('danger', "$e");
             return redirect()->back();
         }

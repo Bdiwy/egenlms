@@ -34,7 +34,7 @@
                                     }
                                 @endphp
                                 <label class="fw-bolder">Total Hours</label>
-                                {!! Form::number('suggested_total_hours', $available_hours_count, [
+                                {!! Form::number('suggested_total_hours', $hours_average, [
                                     'id' => 'age',
                                     'step' => '0.01',
                                     'required',
