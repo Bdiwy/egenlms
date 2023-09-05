@@ -34,16 +34,35 @@
                     <td>{{$counter++}}</td>
                     <td>{{$keys}}</td>
 
-                    @for ($i=0; $i < $teach_sum[0]['teacher_da'] ; $i++) {{-- {{$values[$i]['status']}} --}} @if
-                        ($values[$i]['status']==8) @php $x=$values[$i]['duration']/60; $a +=$x ; $a1++; @endphp
-                        {{-- @else --}} @endif @if ($values[$i]['status']==4) @php $y=$values[$i]['duration']/60; $b
-                        +=$y ; $b1++; @endphp @endif @if ($values[$i]['status']==3) @php $z=$values[$i]['duration']/60;
-                        $c +=$z ; $c1++; @endphp @endif @if ($values[$i]['status']==6) @php
-                        $q=$values[$i]['duration']/60; $d +=$q ; $d1++; @endphp @endif @if ($values[$i]['status']==5)
-                        @php $r=$values[$i]['duration']/60; $e +=$r ; $e1++; @endphp @endif @if
-                        ($values[$i]['status']==1) @php $h=$values[$i]['duration']/60; $f +=$h ; $f1++; @endphp @endif
-                        @endfor <td>{{$a}}H({{$a1}})
-                        </td>
+                    @for ($i=0; $i < $teach_sum[0]['teacher_da'] ; $i++) {{-- {{$values[$i]['status']}} --}} 
+                        @if($values[$i]['status']==8) 
+                            @php $x=$values[$i]['duration']/60; $a +=$x ; $a1++; 
+                            @endphp
+                            {{-- @else --}} 
+                        @endif 
+                        @if ($values[$i]['status']==4) 
+                            @php $y=$values[$i]['duration']/60; $b+=$y ; $b1++; 
+                            @endphp 
+                        @endif 
+                        @if ($values[$i]['status']==3) 
+                            @php $z=$values[$i]['duration']/60; $c +=$z ; $c1++; 
+                            @endphp 
+                        @endif 
+                        @if ($values[$i]['status']==6) 
+                            @php
+                                $q=$values[$i]['duration']/60; $d +=$q ; $d1++; 
+                            @endphp 
+                        @endif 
+                        @if ($values[$i]['status']==5)
+                            @php $r=$values[$i]['duration']/60; $e +=$r ; $e1++; 
+                            @endphp 
+                        @endif 
+                        @if($values[$i]['status']==1) 
+                            @php $h=$values[$i]['duration']/60; $f +=$h ; $f1++; 
+                            @endphp 
+                        @endif
+                    @endfor 
+                        <td>{{$a}}H({{$a1}})</td>
                         <td>{{$b}}H({{$b1}}) </td>
                         <td>{{$c}}H({{$c1}}) </td>
                         <td>{{$d}}H({{$d1}}) </td>
@@ -62,8 +81,8 @@
                 @endif
                 @empty
                 <tr>
-                    <td colspan="8">
-                        <div class="alert alert-danger">No session today</div>
+                    <td colspan="10">
+                        <div class="alert alert-danger">No reports yet</div>
                     </td>
                 </tr>
                 @endforelse

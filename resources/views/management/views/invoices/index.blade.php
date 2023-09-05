@@ -28,7 +28,7 @@ $counter = 1;
                             <div class="row">
                                 <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
-                                    @permission('export-invoice')
+                                    @role('owner')
                                     <button type="button" class="btn btn-primary dropdown-toggle"
                                         data-bs-toggle="dropdown" aria-expanded="false">
                                         Export
@@ -38,7 +38,7 @@ $counter = 1;
                                             </li>
                                         </ul>
                                     </button>
-                                    @endpermission
+                                    @endrole
                                     @permission('add-invoice')
                                     <a href="{{ url('management/invoices/create') }}" type="button"
                                         class="my-2 btn btn-primary">
