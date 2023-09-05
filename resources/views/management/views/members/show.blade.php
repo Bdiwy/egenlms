@@ -9,6 +9,10 @@
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
 @section('content')
     <div class="col-12">
@@ -77,42 +81,48 @@
                                         <ul class="dropdown-menu dropdown-menu-end" style="">
 
                                             @if ($data->status == 'Active')
-                                                {{-- @permission('suspend') --}}
+                                                @permission('suspend')
                                                     <li>
                                                         {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }} --}}
 
                                                         <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#suspend"
                                                             class="dropdown-item"><i class="bx bx-error-circle"></i> Suspend</a>
                                                     </li>
-                                                {{-- @endpermission --}}
+                                                @endpermission
 
-                                                {{-- @permission('deactivate') --}}
+                                                @permission('deactivate')
                                                     <li>
                                                         <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#stop"
                                                             class="dropdown-item">
                                                             <i class="bx bx-user-x"></i> Stop
                                                         </a>
                                                     </li>
-                                                {{-- @endpermission --}}
+                                                @endpermission
                                             @elseif($data->status == 'Deactive')
-                                                {{-- @permission('activate') --}}
+                                                @permission('activate')
                                                     <li>
-                                                        <a href="{{ route('management.student.activate', $data->id) }}"
-                                                            class="dropdown-item"><i class='bx bx-user-check '></i>Activate</a>
+                                                        <form action="{{ route('management.student.activate', $data->id) }}"
+                                                            method="post">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                                    class='bx bx-user-check'></i>Activate</a>
+                                                        </form>
                                                     </li>
-                                                {{-- @endpermission --}}
+                                                @endpermission
                                             @else
-                                                {{-- @permission('activate') --}}
+                                                @permission('activate')
                                                     <li>
                                                         <form action="{{ route('management.student.activate', $data->id) }}"
                                                             method="POST">
                                                             @csrf
                                                             @method('PUT')
-                                                            <button type="submit" class="dropdown-item"><i
-                                                                    class='bx bx-user-check '></i>Activate</button>
+                                                            <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                                    class='bx bx-user-check'></i>Activate</a>
+
                                                         </form>
                                                     </li>
-                                                {{-- @endpermission --}}
+                                                @endpermission
                                             @endif
 
 
@@ -240,22 +250,22 @@
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                @if (!is_null($item->stop_at))
-                                                    {{-- @permission('copy-course') --}}
+                                                @if (is_null($item->stop_at))
+                                                    @permission('copy-course')
                                                         <li>
                                                             <a href="{{ route('management.members.member_courses.create_new_copy', [$item->parent_id, $item->family_member_id, $item->id]) }} "
                                                                 class="dropdown-item"><i class='bx bx-copy'></i>
                                                                 Copy Course Data</a>
                                                         </li>
-                                                    {{-- @endpermission
-                                                    @permission('add-free-class') --}}
+                                                    @endpermission
+                                                    @permission('add-free-class')
                                                         <li>
                                                             <a href="#" class="dropdown-item"><i
                                                                     class='bx bx-plus'></i>
                                                                 Add Free Classes</a>
                                                         </li>
-                                                    {{-- @endpermission
-                                                    @permission('edit-course') --}}
+                                                    @endpermission
+                                                    @permission('edit-course')
                                                         @if ($item->status == '0')
                                                             <li>
                                                                 <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
@@ -287,7 +297,7 @@
                                                                 class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                                 Edit</a>
                                                         </li>
-                                                    {{-- @endpermission --}}
+                                                    @endpermission
                                                 @else
                                                     <li>
                                                         <a href="{{ route('management.members.member_courses.activateCourse', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -295,7 +305,7 @@
                                                             Activate course</a>
                                                     </li>
                                                 @endif
-                                                {{-- @permission('delete-course') --}}
+                                                @permission('delete-course')
                                                     <li>
                                                         <form
                                                             action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -313,7 +323,7 @@
                                                 class="bx bx-x"></i>
                                             Delete</a> --}}
                                                     </li>
-                                                {{-- @endpermission --}}
+                                                @endpermission
 
 
                                             </div>
@@ -367,7 +377,7 @@
     </div>
     <div class="modal" id="suspend" tabindex="-1">
         <div class="modal-dialog">
-            <form action="" method="POST">
+            <form action="{{ route('management.student.stop.store', $data->id) }}" method="POST">
                 @csrf
                 <div class="modal-content">
                     <div class="modal-header">
@@ -376,8 +386,12 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
+                        <p class="text-danger">*Please note when you suspend student all courses will <b>Suspended</b> if
+                            invoices paid and will <b>indept</b> if invoices due </p>
                         <label for=""> Returned date</label>
-                        <input type="text" class="form-control" name="date">
+                        <input type="date" class="form-control basicFlatpickr" required name="date">
+                        <label for=""> Note<b class="text-danger">*</b></label>
+                        <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
                     </div>
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-label-success">
@@ -405,7 +419,7 @@
                         <p class="text-danger">*Please note when you stop student all courses will <b>Suspended</b> if
                             invoices paid and will <b>indept</b> if invoices due </p>
                         <label for=""> Note<b class="text-danger">*</b></label>
-                        <textarea name="note" rows="3" class="form-control" placeholder="Write notes: date,notes and etc"></textarea>
+                        <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
                     </div>
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-label-primary">
@@ -425,6 +439,10 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 
     <script>
         $('.activateStud').on('click', function(e) {
@@ -519,5 +537,9 @@
                 }
             });
         })
+
+        $('.basicFlatpickr').flatpickr({
+            minDate: 'today',
+        });
     </script>
 @endsection
