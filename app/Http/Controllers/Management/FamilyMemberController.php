@@ -596,10 +596,14 @@ class FamilyMemberController extends Controller
 
         if (is_null($student->deleted_at)) {
             $student->delete();
-
+            $student->courses()->delete();
+            MemberCourseDetails::where('student_id',$id)->delete();
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
+            $student->courses()->forceDelete();
+            MemberCourseDetails::where('student_id', $id)->forceDelete();
+
             session()->flash('success', "Force delete successfully");
         }
         return back();

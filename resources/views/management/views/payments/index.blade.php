@@ -8,6 +8,9 @@ $counter = 1;
 // use App\Models\Country;
 
 @endphp
+@section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @section('content')
 
 
@@ -28,7 +31,8 @@ $counter = 1;
         <!-- /BREADCRUMB -->
 
         <div class="row layout-top-spacing mt-4">
-            <div class="col-xl-12 col-lg-12 col-sm-12  card">
+            <div class="col-xl-12 col-lg-12 col-sm-12  ">
+                <div class="card">
                 <div class="card-body">
                     <div class="table-responsive">
                         <div class="container">
@@ -38,7 +42,7 @@ $counter = 1;
                                     @permission('add-payment-methods')
                                     <a href="{{ url('management/payments/create') }}" type="button"
                                         class="my-2 btn btn-primary">
-                                        <i data-feather="plus"></i> Add Payment
+                                        <i class="bx bx-plus"></i> Add Payment
                                     </a>
                                     @endpermission
                                 </div>
@@ -104,14 +108,18 @@ $counter = 1;
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
 </div>
 
 @endsection
 
+
 @section('scripts')
-<script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
 
 
 <script>

@@ -573,7 +573,7 @@ class StudentController extends Controller
         //    $children = FamilyMembers::where('parent_id', $id)->get();
 
         $data = $UserData;
-        $timeline = Activity::where('subject_id', $id)->orderBy('id', 'DESC')->paginate(150);
+        $timeline = Activity::where([['subject_id', $id], ['log_name', 'Parent']])->orderBy('id', 'DESC')->paginate(150);
 
 
         return view('management.views.' . $this->resources . '.show', compact('data', 'timeline', 'resource', 'payment_mode'));
@@ -809,5 +809,43 @@ class StudentController extends Controller
     public function category()
     {
         return view('management.views.students.category');
+    }
+
+    public function history_getdetails(Request $request)
+    {
+        // return $request;
+        $sliderDelete = Activity::where('id', $request->id)->get()->first();
+
+         
+            $val = $sliderDelete->changes();
+
+            $de = '<table class="table table-striped table-bordered table-hover table-responsive ">
+                    <thead>
+                        <tr>
+                        <th scope="col">#</th>
+                        <th scope="col" class="bg-primary text-white">Target </th>
+                        <th scope="col" class="bg-danger text-white">Old Value </th>
+                        <th scope="col" class="bg-success text-white">New value</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+            $counter = 1;
+            foreach ($val['old'] as $attribute => $old) {
+                    $bb = $val['attributes'][$attribute];
+                    $de .= "<tr>
+                        <th scope='row'>" . $counter++ . "</th>
+                        <td><b>$attribute</b></td>
+                        <td>$old</td>
+                        <td>" . $bb . "</td>
+                        </tr>";
+            }
+
+            $de .= "</tbody>
+                    </table>
+                    ";
+            return response()->json([
+                "status"    => '1',
+                "msg"       => $de
+            ]);
     }
 }
