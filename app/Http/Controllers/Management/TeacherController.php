@@ -181,7 +181,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_id', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
+        $inputs = $request->only(['group_id', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age','zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
 
@@ -241,7 +241,7 @@ class TeacherController extends Controller
 
         $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students)->get();
         $count_of_teacher_students = count($list_of_teacher_students);
-        $timeline = Activity::where('subject_id', $id)->orderBy('id', 'DESC')->paginate(150);
+        $timeline = Activity::where([['subject_id', $id],['log_name','Teacher']])->orderBy('id', 'DESC')->paginate(150);
 
         // $teacherTrials = Trial::where('teacher_id', $id)->get();
         // $teacherCourses = $data->member_courses;

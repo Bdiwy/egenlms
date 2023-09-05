@@ -125,15 +125,6 @@
                                                     </a>
                                                 </li>
                                             @endpermission
-                                            @permission('suspend')
-                                                <li>
-                                                    <a href="{{ route('management.members.suspend', [$data->id, $student->id]) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-solid fa-circle-exclamation"></i> Suspend
-                                                        {{ $student->name }}
-                                                    </a>
-                                                </li>
-                                            @endpermission
                                             {{-- @permission('delete-course') --}}
                                             {{-- <li>
 
@@ -199,10 +190,16 @@
                                     <p class="mb-2">{{ admin_name($timelines->causer_id) }}
                                         {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }} </p>
                                 </div>
-                                <div>
-                                    <button class="btn btn-primary">faaf</button>
-                                </div>
-
+                                @if (ucwords($timelines->description) == 'Updated')
+                                    <div>
+                                        <button type="button" class="btn btn-label-primary getDetaislData"
+                                            data-type="updated" data-id="{{ $timelines->id }}"
+                                            data-token="{{ csrf_token() }}" data-bs-toggle="modal"
+                                            data-bs-target="#logdetailsModal">
+                                            Show details
+                                        </button>
+                                    </div>
+                                @endif
                             </div>
                             {{-- if has file like invoice --}}
                             {{--                             
@@ -224,6 +221,25 @@
             </ul>
             <div class="text-end">
                 {{ $timeline->links() }}
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="logdetailsModalLabel">Details</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="backData">
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
             </div>
         </div>
     </div>
@@ -326,6 +342,30 @@
                 }
             });
 
+        });
+
+        $('.getDetaislData').on('click', function(e) {
+            var token = $(this).data('token');
+            var id = $(this).data('id');
+            $.ajax({
+                url: "{{ route('management.family.history.getdetails') }}",
+                method: 'post',
+                data: {
+                    "_token": token,
+                    "id": id,
+                },
+
+                beforeSend: function() {
+                    $('#backData').html('<div class="loader"></div>');
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        console.log(data.msg);
+                        $('#backData').html(data.msg);
+                    }
+                },
+
+            })
         });
     </script>
 @endsection
