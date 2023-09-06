@@ -36,14 +36,14 @@ $resource['action'] => '#',
 <div class="card mb-4">
     <div class="card-body">
         <h5 class="mb-4">List of students</h5>
-        <div class="table-responsive text-nowrap">
-            <table class="table card-table">
+        <div class="table-responsive">
+            <table class="table card-table border-top">
                 <thead>
                     <tr>
                         <th>Student Name</th>
                         <th>Status</th>
                         <th>Course Name</th>
-                        <th>COURSES STATUS</th>
+                        <th>Course Status</th>
                         <th>Subscription</th>
                     </tr>
                 </thead>
@@ -66,18 +66,20 @@ $resource['action'] => '#',
                             @php
                                 $student_courses = $student->courses()->where('teacher_id',$data->id)->get();
                             @endphp
-                            <td>
+                            <td class="text-nowrap">
                             @foreach ($student_courses as $student_course)
                                 <a href="{{ route('management.CourseHistory',$student_course->id) }}" target="_blank" type="button" class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
                             @endforeach
                             </td>
                             <td>
                             @foreach ($student_courses as $student_course)
-                                <div class="col-9">
+                                <div class="col-12">
                                     @if($student_course->status==0)
                                         <span class="badge bg-label-danger d-block mb-1">Inactive</span>
                                     @elseif($student_course->status==1)
-                                        <span class="badge bg-label-success d-block mb-1">Active</span>
+                                        <span class="badge bg-label-success d-block mb-1">Active</span>                                    
+                                    @elseif($student_course->status==2)
+                                        <span class="badge bg-label-warning d-block mb-1">Active&Unpaid</span>
                                     @endif
 
                                 </div>

@@ -312,9 +312,9 @@ class MemberCourseDetailsController extends Controller
 
         if ($request->makupclass == '0') {
             // auto make-up will applay
-            $sourse__id_session = MemberCourseDetails::select('active_course_id','id','student_id','teacher_id','parent_id','member_course_id')->where('id', $request->class_id)->first();
+            $sourse__id_session = MemberCourseDetails::select('active_course_id','id','class_status', 'student_id','teacher_id','parent_id','member_course_id')->where('id', $request->class_id)->first();
             $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
-            $total_course__sessions = MemberCourseDetails::select('id','admin_date','student_date','teacher_date','admin_time','student_time','teacher_time','day', 'active_course_id')->where('member_course_id', $memebr_course__id)->get();
+            $total_course__sessions = MemberCourseDetails::select('id','admin_date','student_date','teacher_date','admin_time','student_time','teacher_time','day', 'active_course_id')->where('member_course_id', $memebr_course__id)->orderBy('student_date','ASC')->get();
 
             $parentData = Student::select('id', 'timezone', 'phone', 'group_id')->where('id', $sourse__id_session->parent_id)->first();
             $sendToGroupParent = $parentData->group_id;
