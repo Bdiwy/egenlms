@@ -28,6 +28,16 @@ class TeacherController extends Controller
 
     // private $teacher_schedule;
 
+    private $resources = 'teachers';
+    private $resource = [
+        'route' => 'management.teachers',
+        'view' => "teachers",
+        'icon' => "book",
+        'title' => "TEACHERS",
+        'action' => "",
+        'header' => "Teachers"
+    ];
+
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -107,19 +117,9 @@ class TeacherController extends Controller
         }
     }
 
-    private $resources = 'teachers';
-    private $resource = [
-        'route' => 'management.teachers',
-        'view' => "teachers",
-        'icon' => "book",
-        'title' => "TEACHERS",
-        'action' => "",
-        'header' => "Teachers"
-    ];
-
     public function index()
     {
-        $data['Active'] = Teacher::orderBy('id', 'DESC')->paginate(150);
+        $data['Active'] = Teacher::orderBy('id')->paginate(150);
         $resource = $this->resource;
         $titleOfTable =  "Active Teachers";
 
@@ -201,7 +201,13 @@ class TeacherController extends Controller
         ]);
 
         session()->flash('success', "Create new teacher successfully");
-        return redirect()->route($this->resource['route'] . '.index');
+        return redirect()->route($this->resource['route'] . '.show', $teacher->id);
+    }
+    public function restore($id)
+    {
+        $student = Teacher::withTrashed()->find($id)->restore();
+        session()->flash('success', "Restore successfully");
+        return redirect()->back();
     }
 
     public function activate($id)
@@ -451,7 +457,7 @@ class TeacherController extends Controller
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             session()->flash('danger', $validator->errors()->all()[0]);
-            return back();
+            return redirect()->back();
         }
 
         $item = Teacher::find($id);
@@ -477,8 +483,8 @@ class TeacherController extends Controller
         }
         $item->update($inputs);
 
-        session()->flash('success', __('dashboard.updated'));
-        return redirect()->route($this->resource['route'] . '.index');
+        session()->flash('success', "Update successfully");
+        return redirect()->route($this->resource['route'] . '.show',$id);
     }
 
     public function on_vacation()
@@ -529,12 +535,12 @@ class TeacherController extends Controller
             // }
             DB::commit();
             session()->flash('success', "Successfully");
-            return back();
+            return redirect()->back();
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('danger', 'Error');
             // session()->flash('danger', "Try again later");
-            return back();
+            return redirect()->back();
         }
     }
 
@@ -712,7 +718,11 @@ class TeacherController extends Controller
 
     public function destroy($id)
     {
-
+        $classes = MemberCourseDetails::where('teacher_id',$id)->count();
+        if ($classes > 0) {
+            session()->flash('danger', "Can't delete this teacher. Instead <b>Deactivate</b>");
+            return redirect()->back();
+        }
         $student = Teacher::withTrashed()->find($id);
 
         if (is_null($student->deleted_at)) {
@@ -726,7 +736,7 @@ class TeacherController extends Controller
             $student->forceDelete();
             session()->flash('success', "Force delete successfully");
         }
-        return back();
+        return redirect()->back();
     }
 
     public function search(Request $request)
