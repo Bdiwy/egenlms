@@ -520,6 +520,8 @@
                 type: 'get',
                 success: function(data) {
                     allCourseSchedule = data;
+                    $("#schedule-body").html('');
+
                     if (allCourseSchedule.length) {
                         allCourseSchedule.forEach((schedule) => {
                             let element = `<tr>

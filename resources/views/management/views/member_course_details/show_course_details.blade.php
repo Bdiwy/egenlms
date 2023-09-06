@@ -226,6 +226,7 @@
                 url: getCoursesUrl,
                 type: 'get',
                 success: function(data) {
+                    $("#schedule-body").html('');
                     allCourseSchedule = data;
                     if (allCourseSchedule.length) {
                         allCourseSchedule.forEach((schedule) => {
@@ -234,7 +235,7 @@
                             <td> ${schedule.time}</td>
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
                             </tr>`
-                            $("#schedule-body").html('').append(element);
+                            $("#schedule-body").append(element);
                         });
                     } else {
                         $("#schedule-body").append(
