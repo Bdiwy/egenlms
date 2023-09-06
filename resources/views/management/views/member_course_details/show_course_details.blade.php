@@ -7,76 +7,208 @@
     <!-- Hoverable Table rows -->
     <div class="col-12">
         <div class="card">
-            <h5 class="card-header">Course History</h5>
-            <div class="table-responsive text-nowrap">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Class Date & Time <small class="badge bg-primary">Student</small></th>
-                            <th>Student Name</th>
-                            <th>Teacher Name</th>
-                            <th>Course Name</th>
-                            <th>Class Summary</th>
-                            <th>Homework</th>
-                            <th>Note</th>
-                            <th>Files</th>
+            <h5 class="card-header">Course Details</h5>
 
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-border-bottom-0">
-                        @foreach ($data as $item)
+            <div class="card-body">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-hover table-bordered">
+                        <tbody class="table-border-bottom-0">
                             <tr>
-                                <td>{{ date('M, d o ', strtotime($item->student_date)) }}
-                                    <p>
-                                        {{ date('g:i A', strtotime($item->student_time)) }}
-                                    </p>
-                                </td>
-                                <td><a href="{{ route('management.members.show', $item->student_id) }}">{{ student_name($item->student_id) }}</a></td>
+                                <th>Serial number</th>
+                                <td>{{ $data->serial }}</td>
+
+                                <th>Start Date</th>
+                                <td>{{ $data->start_date }}</td>
+                            </tr>
+                            <tr>
+                                <th>Student name</th>
                                 <td>
-                                    <a href="{{ route('management.teachers.show', $item->teacher_id) }}">
-                                    {{ teacher_name($item->teacher_id) }}
+                                    <a href="{{ route('management.members.show', $data->family_member_id) }}">
+                                        {{ student_name($data->family_member_id) }}
                                     </a>
                                 </td>
-                                <td>{{ course_name($item->active_course_id) }}<p><small>Duration
-                                            ({{ $item->duration }})m</small> </p>
-                                </td>
-                                <td> {{ $item->summary??'--' }} </td>
-                                <td> {{ $item->homework??'--' }} </td>
-                                <td>{{ $item->note??'--' }}</td>
-                                <td>
-                                    @if (!is_null($item->files))
-                                        @if ($newfiles = explode(',', $item->files))
-                                            @php $lastitem = end($newfiles); @endphp
-                                            @foreach ($newfiles as $key => $file)
-                                                <a class="badge mb-1 bg-primary text-white"
-                                                    href="{{ asset('storage/' . $file) }}" target="_blank">File
-                                                    ({{ ++$key }})</a>
-                                                @if ($lastitem != $file)
-                                                    <span class="">,</span>
-                                                @endif
-                                            @endforeach
-                                        @else
-                                            <a class="" href="{{ asset('storage/' . $file) }}" target="_blank">File
-                                                (1)</a>
-                                        @endif
-                                    @else
-                                        --
-                                    @endif
-                                </td>
-                                <td><span data-status="{{ $item->id }}">
-                                        {!! getStatusBadge($item->status) !!}</span></td>
+
+                                <th>Total hours</th>
+                                <td>{{ $data->total_hours }}</td>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-                <div class="d-flex justify-content-end mt-3"> {{ $data->links() }}</div>
+                            <tr>
+                                <th>Parent name</th>
+                                <td>
+                                    <a href="{{ route('management.families.show', $data->parent_id) }}">
+                                        {{ parent_name($data->parent_id) }}
+                                    </a>
+                                </td>
+
+                                <th>Course name</th>
+                                <td>{{ course_name($data->course_id) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Teacher name</th>
+                                <td>
+                                    <a href="{{ route('management.teachers.show', $data->teacher_id) }}">
+                                        {{ teacher_name($data->teacher_id) }}
+                                    </a>
+                                </td>
+
+                                <th>Invoice</th>
+                                <td>0000</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>{{ $data->status }}</td>
+
+                                <th>Schedual</th>
+                                <td><button type="button" class="btn btn-label-primary course_details" data-bs-toggle="modal"
+                                        data-id="{{ $data->id }}" data-bs-target="#modalTop">Show timetable</button></td>
+                            </tr>
+                            <tr>
+                                <th>Price</th>
+                                <td colspan="3">{{ $data->price }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-4">
+            <h5 class="card-header">Course History</h5>
+            <div class="card-body">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Class Date & Time <small class="badge bg-primary">Student</small></th>
+                                <th>Student Name</th>
+                                <th>Teacher Name</th>
+                                <th>Course Name</th>
+                                <th>Class Summary</th>
+                                <th>Homework</th>
+                                <th>Note</th>
+                                <th>Files</th>
+
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-border-bottom-0">
+                            @foreach ($data->member_course_details as $item)
+                                <tr>
+                                    <td>{{ date('M, d o ', strtotime($item->student_date)) }}
+                                        <p>
+                                            {{ date('g:i A', strtotime($item->student_time)) }}
+                                        </p>
+                                    </td>
+                                    <td><a
+                                            href="{{ route('management.members.show', $item->student_id) }}">{{ student_name($item->student_id) }}</a>
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('management.teachers.show', $item->teacher_id) }}">
+                                            {{ teacher_name($item->teacher_id) }}
+                                        </a>
+                                    </td>
+                                    <td>{{ course_name($item->active_course_id) }}<p><small>Duration
+                                                ({{ $item->duration }})
+                                                m</small> </p>
+                                    </td>
+                                    <td> {{ $item->summary ?? '--' }} </td>
+                                    <td> {{ $item->homework ?? '--' }} </td>
+                                    <td>{{ $item->note ?? '--' }}</td>
+                                    <td>
+                                        @if (!is_null($item->files))
+                                            @if ($newfiles = explode(',', $item->files))
+                                                @php $lastitem = end($newfiles); @endphp
+                                                @foreach ($newfiles as $key => $file)
+                                                    <a class="badge mb-1 bg-primary text-white"
+                                                        href="{{ asset('storage/' . $file) }}" target="_blank">File
+                                                        ({{ ++$key }})
+                                                    </a>
+                                                    @if ($lastitem != $file)
+                                                        <span class="">,</span>
+                                                    @endif
+                                                @endforeach
+                                            @else
+                                                <a class="" href="{{ asset('storage/' . $file) }}"
+                                                    target="_blank">File
+                                                    (1)</a>
+                                            @endif
+                                        @else
+                                            --
+                                        @endif
+                                    </td>
+                                    <td><span data-status="{{ $item->id }}">
+                                            {!! getStatusBadge($item->status) !!}</span></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
     <!--/ Hoverable Table rows -->
+
+    <div class="modal" id="modalTop" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id=""><span class="badge bg-label-primary">Student Timetable</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive text-nowrap">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Week Days</th>
+                                    <th>Time</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0" id="schedule-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
 @endsection
 
 
-@section('script')
+@section('scripts')
+    <script>
+        $('.course_details').on('click', function(e) {
+            e.preventDefault();
+            var num = $(this).data('id');
+            var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+            $.ajax({
+                url: getCoursesUrl,
+                type: 'get',
+                success: function(data) {
+                    allCourseSchedule = data;
+                    if (allCourseSchedule.length) {
+                        allCourseSchedule.forEach((schedule) => {
+                            let element = `<tr>
+                            <td> ${schedule.value}</td>
+                            <td> ${schedule.time}</td>
+                            <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
+                            </tr>`
+                            $("#schedule-body").html('').append(element);
+                        });
+                    } else {
+                        $("#schedule-body").append(
+                            '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>'
+                        );
+                    }
+                }
+            });
+        })
+    </script>
 @endsection
