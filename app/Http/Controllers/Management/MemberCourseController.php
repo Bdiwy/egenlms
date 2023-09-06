@@ -531,7 +531,7 @@ class MemberCourseController extends Controller
                 return back()->withInput();
             }
 
-            $total_member_course_price = $parent_hour_rate * (($courseHourse + $total_member_course_duration) / 60); # price of course
+            $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
             $stopCourses = Stopstudent::where('student_id', $student_id)->get();
             $old__status = '';
             foreach ($stopCourses as $stopcourse) {
@@ -913,7 +913,7 @@ class MemberCourseController extends Controller
                 return back()->withInput();
             }
 
-            $total_member_course_price = $parent_hour_rate * (($courseHourse + $total_member_course_duration) / 60); # price of course
+            $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
 
             // create member course
             $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
