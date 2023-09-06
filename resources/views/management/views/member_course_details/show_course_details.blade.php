@@ -50,16 +50,47 @@
                                     </a>
                                 </td>
 
-                                <th>Invoice</th>
-                                <td>0000</td>
+                                @permission('show-invoice')
+                                    <th>Invoice</th>
+                                    <td>
+                                        @if ($data->has_invoice == '0')
+                                            @permission('create-families-invoices')
+                                                <a href="{{ route('management.invoices.createParentInvoice', $data->parent_id) }}">
+                                                    Create Invoice
+                                                </a>
+                                            @endpermission
+                                        @elseif ($data->has_invoice == '-1')
+                                            <span class="badge bg-label-primary">Free course</span>
+                                        @else
+                                            <a href="{{ route('management.invoices.show', $data->has_invoice) }}">
+                                                Show
+                                            </a>
+                                        @endif
+
+                                    </td>
+                                @endpermission
                             </tr>
                             <tr>
                                 <th>Status</th>
-                                <td>{{ $data->status }}</td>
+                                <td>
+                                    @if ($data->status == '0')
+                                        <span class="badge bg-label-danger">Inactive</span>
+                                    @elseif($data->status == '1')
+                                        <span class="badge bg-label-success">Active</span>
+                                    @elseif($data->status == '2')
+                                        <span class="badge bg-label-warning">Active&Unpaid</span>
+                                    @elseif($data->status == '3')
+                                        <span class="badge bg-label-danger">Suspended</span>
+                                    @elseif($data->status == '4')
+                                        <span class="badge bg-label-danger">Indebted</span>
+                                    @elseif($data->status == '5')
+                                        <span class="badge bg-label-success">Completed</span>
+                                    @endif
+                                </td>
 
                                 <th>Schedual</th>
-                                <td><button type="button" class="btn btn-label-primary course_details" data-bs-toggle="modal"
-                                        data-id="{{ $data->id }}" data-bs-target="#modalTop">Show timetable</button></td>
+                                <td><a href="#" class="course_details" data-bs-toggle="modal"
+                                        data-id="{{ $data->id }}" data-bs-target="#modalTop">Show timetable</a></td>
                             </tr>
                             <tr>
                                 <th>Price</th>
@@ -134,8 +165,11 @@
                                             --
                                         @endif
                                     </td>
-                                    <td><span data-status="{{ $item->id }}">
-                                            {!! getStatusBadge($item->status) !!}</span></td>
+                                    <td><a href="{{ route('management.ClassHistory', $item->id) }}"
+                                            data-status="{{ $item->id }}">
+                                            {!! getStatusBadge($item->status) !!}
+                                            <p><small> Show Details </small></p>
+                                        </a></td>
                                 </tr>
                             @endforeach
                         </tbody>
