@@ -122,10 +122,17 @@ use App\Models\Teacher;
                                         <div class="dropdown-menu">
                                             @if ($titleOfTable == 'Deleted Teachers')
                                             @permission('restore-teachers')
-                                            <a href="{{ route('management.members.restore', $item->id) }}"
-                                                class="dropdown-item text-success">
-                                                <i class="fa-solid fa-rotate-right"></i> Restore
-                                            </a>
+                                            <a href="javascript:;" class="dropdown-item">
+                                                    <form
+                                                        action="{{ route('management.teachers.restore', $item->id) }}"
+                                                        class="d-inline-block" method="POST">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <span class="text-success deleteStud">
+                                                            <i class="fa-solid fa-rotate-right"></i> Restore</span>
+
+                                                    </form>
+                                                </a>
                                             @endpermission
                                             <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                 class="dropdown-item">
@@ -189,7 +196,7 @@ use App\Models\Teacher;
 
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
 <script>
 // const button = document.getElementById('kt_docs_sweetalert_html');
@@ -197,11 +204,11 @@ $('.deleteStud').on('click', function(e) {
     e.preventDefault();
     var form = $(this).parents('form');
     Swal.fire({
-        html: `Are you sure you want to <strong>Delete</strong> ?`,
+        html: `Are you sure ?`,
         icon: "question",
         buttonsStyling: false,
         showCancelButton: true,
-        confirmButtonText: "Yes, Delete!",
+        confirmButtonText: "Yes !",
         cancelButtonText: 'Nope, cancel it',
         customClass: {
             confirmButton: "btn btn-primary",

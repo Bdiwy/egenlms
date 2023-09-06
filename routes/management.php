@@ -124,7 +124,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
-    Route::get('families/restore/{id}', 'StudentController@restore')->name('members.restore');
+    Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
     Route::put('families/updateData/{id}', 'StudentController@add_missing_data')->name('students.addMissingData');
@@ -310,6 +310,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
     Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
+    Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
 

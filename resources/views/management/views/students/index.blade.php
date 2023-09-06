@@ -161,9 +161,16 @@ use App\Models\Student;
                                             @if ($titleOfTable == 'Deleted Families')
                                             @permission('restore-families')
                                             <li>
-                                                <a href="{{ route('management.members.restore', $item->id) }}"
-                                                    class="text-success dropdown-item">
-                                                    <i class="fa-solid fa-rotate-right"></i> Restore
+                                                <a href="javascript:;" class="dropdown-item">
+                                                    <form
+                                                        action="{{ route('management.members.restore', $item->id) }}"
+                                                        class="d-inline-block" method="POST">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <span class="text-success deleteStud">
+                                                            <i class="fa-solid fa-rotate-right"></i> Restore</span>
+
+                                                    </form>
                                                 </a>
                                             </li>
                                             @endpermission
@@ -204,6 +211,7 @@ use App\Models\Student;
                                                 </a>
                                             </li>
                                             @endpermission
+                                            {{-- 
                                             @permission('show-families-invoices')
                                             <li>
                                                 <a href="{{ route('management.invoices.ShowParentInvoice', $item->id) }}"
@@ -231,6 +239,7 @@ use App\Models\Student;
                                                 </a>
                                             </li>
                                             @endpermission
+                                             --}}
                                             @permission('delete-families')
                                             <li>
 
@@ -280,7 +289,7 @@ $('.deleteStud').on('click', function(e) {
         icon: "question",
         buttonsStyling: false,
         showCancelButton: true,
-        confirmButtonText: "Yes, Delete!",
+        confirmButtonText: "Ok!",
         cancelButtonText: 'Nope, cancel it',
         customClass: {
             confirmButton: "btn btn-primary mr-2",
