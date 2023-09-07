@@ -29,7 +29,7 @@ class MemberCourseDetails extends Model
         } elseif (Auth::guard('student')->check()) {
             return Auth::guard('student')->user();
         } else {
-            Auth::user();
+            return Auth::user();
         }
 
         return null; // Return null if no valid guard is detected

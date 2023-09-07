@@ -277,12 +277,7 @@
                                         class="fa-solid fa-plus"></i> Add new child</a>
                             </li>
                         @endpermission
-                        @permission('add-trial')
-                            <li>
-                                <a href="{{ route('management.trials.create', $data->id) }}" class="dropdown-item"> <i
-                                        class="fa-solid fa-plus"></i> Add new trial</a>
-                            </li>
-                        @endpermission
+                        
                         @permission('edit-families-details')
                             <li>
                                 <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i

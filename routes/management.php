@@ -308,6 +308,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
     Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
+    Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
 

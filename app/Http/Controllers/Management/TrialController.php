@@ -15,6 +15,7 @@ use App\Models\FamilyMembers;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use PhpParser\Node\Stmt\TryCatch;
 
 class TrialController extends Controller
 {
@@ -34,13 +35,16 @@ class TrialController extends Controller
         $resource['action'] = 'Create';
         $resource = $this->resource;
         $familyMembers = FamilyMembers::where('id', $parent_id)->select('name', 'id','parent_id')->get();
-        $teachers = Teacher::select("first_name",'last_name', 'id')->get();
+        $teachers = Teacher::select("first_name",'last_name', 'id')->where('status', 'Active')->get();
         $courses = Course::select('name', 'id')->get();
-        return view('management.views.' . $this->resources . '.create', compact('courses','resource', 'teachers', 'familyMembers', 'parent_id'));
+        $previousTrial = MemberCourseDetails::where([['student_id',$id],['type','2']])->count();
+        return view('management.views.' . $this->resources . '.create', compact('courses','resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial'));
     }
 
     public function store(Request $request, $id)
     {
+        try {
+
         
         DB::beginTransaction();
 
@@ -99,12 +103,14 @@ class TrialController extends Controller
         session()->flash('success', "Added successfully");
         // return redirect()->route('management.families.show', $$parent_details->parent_id);
         return redirect()->back();
-
-
-        DB::rollBack();
-        session()->flash('danger', "Something is wrong try again");
-        return redirect()->back();
-        // return redirect()->route('management.families.show', $$parent_details->parent_id);
+        } catch (\Exception $e) {
+            
+            DB::rollBack();
+            session()->flash('danger', "$e");
+            // session()->flash('danger', "Something is wrong try again");
+            return redirect()->back();
+            // return redirect()->route('management.families.show', $$parent_details->parent_id);
+        }
 
 
     }

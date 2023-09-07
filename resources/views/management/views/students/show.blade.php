@@ -27,7 +27,7 @@
                             <tr>
                                 <td>
                                     <a href="{{ route('management.members.show', $student->id) }}"
-                                        title="View Child Profile" target="_blank">
+                                        title="View Child Profile">
                                         {{ $student->name }}
                                     </a>
                                 </td>
@@ -52,8 +52,7 @@
                                 <td>
                                     @forelse ($courses as $student_course)
                                         <a href="{{ route('management.teachers.show', $student_course->teacher_id) }}"
-                                            class="badge bg-label-primary mb-1" title="View Teacher Profile"
-                                            target="_blank">
+                                            class="badge bg-label-primary mb-1" title="View Teacher Profile">
                                             {{ teacher_name($student_course->teacher_id) }}
                                         </a>
                                     @empty
@@ -64,7 +63,7 @@
                                 <td>
                                     @forelse ($courses as $student_course)
                                         <a href="{{ route('management.CourseHistory', $student_course->id) }}"
-                                            target="_blank" type="button"
+                                            type="button"
                                             class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
                                     @empty
                                         <span class="badge bg-label-danger">Not Added</span>
@@ -106,6 +105,12 @@
                                                         <i class="fa-solid fa-plus"></i> Add Courses
 
                                                     </a>
+                                                </li>
+                                            @endpermission
+                                            @permission('add-trial')
+                                                <li>
+                                                    <a href="{{ route('management.trials.create', $student->id) }}" class="dropdown-item"> <i
+                                                            class="fa-solid fa-plus"></i> Add new trial</a>
                                                 </li>
                                             @endpermission
                                             @permission('request-schedule')
@@ -224,8 +229,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel"
-        aria-hidden="true">
+    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
