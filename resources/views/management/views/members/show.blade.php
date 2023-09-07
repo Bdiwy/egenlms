@@ -435,92 +435,95 @@ $resource['action'] => '#',
 @endsection
 
 @section('scripts')
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 
-<script>
-$('.activateStud').on('click', function(e) {
-    e.preventDefault();
-    var form = $(this).parents('form');
-    Swal.fire({
-        html: `Are you sure you want to <strong>Activate</strong> ?`,
-        icon: "question",
-        buttonsStyling: false,
-        showCancelButton: true,
-        confirmButtonText: "Yes, Activate!",
-        cancelButtonText: 'Nope, cancel it',
-        customClass: {
-            confirmButton: "btn btn-primary",
-            cancelButton: "btn btn-danger"
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            form.submit();
-        }
-    });
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 
-});
+    <script>
+        $('.activateStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Activate</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Activate!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
 
-$('.deactivateStud').on('click', function(e) {
-    e.preventDefault();
-    var form = $(this).parents('form');
-    Swal.fire({
-        html: `Are you sure you want to <strong>Deactive</strong> ?`,
-        icon: "question",
-        buttonsStyling: false,
-        showCancelButton: true,
-        confirmButtonText: "Yes, Deactive!",
-        cancelButtonText: 'Nope, cancel it',
-        customClass: {
-            confirmButton: "btn btn-primary",
-            cancelButton: "btn btn-danger"
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            form.submit();
-        }
-    });
+        });
 
-});
+        $('.deactivateStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Deactive</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Deactive!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
 
-$('.DeleteStud').on('click', function(e) {
-    e.preventDefault();
-    var form = $(this).parents('form');
-    Swal.fire({
-        html: `Are you sure you want to <strong>Delete</strong> ?`,
-        icon: "question",
-        buttonsStyling: false,
-        showCancelButton: true,
-        confirmButtonText: "Yes, Delete!",
-        cancelButtonText: 'Nope, cancel it',
-        customClass: {
-            confirmButton: "btn btn-primary",
-            cancelButton: "btn btn-danger"
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            form.submit();
-        }
-    });
+        });
 
-});
+        $('.DeleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary",
+                    cancelButton: "btn btn-danger"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
 
-$('.course_details').on('click', function(e) {
-    e.preventDefault();
-    var num = $(this).data('id');
-    var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
-    $.ajax({
-        url: getCoursesUrl,
-        type: 'get',
-        success: function(data) {
-            allCourseSchedule = data;
-            if (allCourseSchedule.length) {
-                allCourseSchedule.forEach((schedule) => {
-                    let element = `<tr>
+        });
+
+        $('.course_details').on('click', function(e) {
+            e.preventDefault();
+            var num = $(this).data('id');
+            var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+            $.ajax({
+                url: getCoursesUrl,
+                type: 'get',
+                success: function(data) {
+                    allCourseSchedule = data;
+                    $("#schedule-body").html('');
+
+                    if (allCourseSchedule.length) {
+                        allCourseSchedule.forEach((schedule) => {
+                            let element = `<tr>
                             <td> ${schedule.value}</td>
                             <td> ${schedule.time}</td>
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
