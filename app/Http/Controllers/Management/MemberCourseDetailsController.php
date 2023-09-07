@@ -312,6 +312,7 @@ class MemberCourseDetailsController extends Controller
 
         if ($request->makupclass == '0') {
             // auto make-up will applay
+
             $sourse__id_session = MemberCourseDetails::select('active_course_id','id','class_status', 'student_id','teacher_id','parent_id','member_course_id')->where('id', $request->class_id)->first();
             $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
             $total_course__sessions = MemberCourseDetails::select('id','admin_date','student_date','teacher_date','admin_time','student_time','teacher_time','day', 'active_course_id')->where('member_course_id', $memebr_course__id)->orderBy('student_date','ASC')->get();
@@ -327,7 +328,7 @@ class MemberCourseDetailsController extends Controller
             $messageTeacher = 'auto makup teacher';
 
             $last_session = $total_course__sessions->last();
-            $last_session__day = day_name($last_session->day,'short'); # short day name of last session
+            $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
             $last_session__date = $last_session->student_date; # date of last session
 
             $his__schedual = MemberCourse::select('schedule')->where('id', $memebr_course__id)->first();
@@ -337,8 +338,8 @@ class MemberCourseDetailsController extends Controller
 
             $nextValue = null;
             $found = false;
-            $nextTime='';
-            $nextDuration='';
+            $nextTime = '';
+            $nextDuration = '';
             foreach ($collection as $item) {
                 if ($found) {
                     $nextValue = $item['value'];
@@ -414,9 +415,6 @@ class MemberCourseDetailsController extends Controller
                         'status' => 0
                     ], 200);
                 }
-
-
-
             } else {
                 // return "No value found after '$searchValue' ". end($collection)['value'];
                 $next_schedual__day = day_code(reset($collection)['value']);
@@ -480,8 +478,6 @@ class MemberCourseDetailsController extends Controller
                         'status' => 0
                     ], 200);
                 }
-
-
             }
 
             // send message two times for parent and teacher
@@ -499,9 +495,6 @@ class MemberCourseDetailsController extends Controller
                 'alt_group' => system_details()->group_id,
                 'message' => $messageTeacher
             ]);
-
-
-
         }
 
         if ($request->makupclass == '1') {
@@ -596,13 +589,12 @@ class MemberCourseDetailsController extends Controller
 
 
 
-    public function changeStatus(Request $request,$id)
+    public function changeStatus(Request $request, $id)
     {
         $new_request = MemberCourseDetails::findOrfail($id);
-        $new_request->update(['status'=>$request->status]);
-        session()->flash('success','Update Class Status Successfully');
+        $new_request->update(['status' => $request->status]);
+        session()->flash('success', 'Update Class Status Successfully');
         return redirect()->back();
-
     }
 
     public function edit($user_id, $student_id, $course_member_id, $member_course_details_id)
@@ -1075,21 +1067,116 @@ class MemberCourseDetailsController extends Controller
     }
 
 
-    public function member_class_details($id){
+    public function member_class_details($id)
+    {
 
-        $data = MemberCourseDetails::select('id','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note', 'status')->where('id', $id)->first();
+        $data = MemberCourseDetails::select('id', 'student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'status')->where('id', $id)->first();
         // return $data->activity_log ;
-        $logs = Activity::Where([['log_name', 'Classes'], ['subject_id', $id]])->get();
+        $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
 
-        return view('management.views.member_course_details.show_class_details', compact('data'));
+        return view('management.views.member_course_details.show_class_details', compact('data', 'timeline'));
     }
 
     public function member_course_details($id)
     {
-        $data = MemberCourse::with('member_course_details')->where('id',$id)->first();
-    //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
+        $data = MemberCourse::with('member_course_details')->where('id', $id)->first();
+        //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
+        return view('management.views.member_course_details.show_course_details', compact('data'));
+    }
+    public function history_getdetails(Request $request)
+    {
+        // return $request;
+        $sliderDelete = Activity::where('id', $request->id)->get()->first();
 
-    return view('management.views.member_course_details.show_course_details', compact('data'));
 
+        $val = $sliderDelete->changes();
+
+        $de = '<table class="table table-striped table-bordered table-hover table-responsive ">
+                    <thead>
+                        <tr>
+                        <th scope="col">#</th>
+                        <th scope="col" class="bg-primary text-white">Target </th>
+                        <th scope="col" class="bg-danger text-white">Old Value </th>
+                        <th scope="col" class="bg-success text-white">New value</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+        $counter = 1;
+        foreach ($val['old'] as $attribute => $old) {
+            $bb = $val['attributes'][$attribute];
+            if ($attribute == "status") {
+                $status = $old;
+                if ($status == 1) {
+                    $status = '<span class="badge bg-primary">Pending</span>';
+                } elseif ($status == 2) {
+                    $status = '<span class="badge bg-info">Wating</span>';
+                } elseif ($status == 3) {
+                    $status = '<span class="badge bg-danger">Teacher Absent</span>';
+                } elseif ($status == 4) {
+                    $status = '<span class="badge bg-danger">Student Absent</span>';
+                } elseif ($status == 5) {
+                    $status = '<span class="badge bg-warning">Teacher Cancel</span>';
+                } elseif ($status == 6) {
+                    $status = '<span class="badge bg-warning">Student Cancel</span>';
+                } elseif ($status == 7) {
+                    $status = '<span class="badge bg-warning">Admin Cancel</span>';
+                } elseif ($status == 8) {
+                    $status = '<span class="badge bg-success">Attended</span>';
+                } elseif ($status == 9) {
+                    $status = '<span class="badge bg-dark">Reschduled</span>';
+                } elseif ($status == 10) {
+                    $status = '<span class="badge bg-info">Running</span>';
+                } elseif ($status == 11) {
+                    $status = '<span class="badge bg-warning">Makeup</span>';
+                } else {
+                    $status = 'Un Known Status';
+                }
+                
+                $old = $status;
+
+                $status = $bb;
+                if ($status == 1) {
+                    $status = '<span class="badge bg-primary">Pending</span>';
+                } elseif ($status == 2) {
+                    $status = '<span class="badge bg-info">Wating</span>';
+                } elseif ($status == 3) {
+                    $status = '<span class="badge bg-danger">Teacher Absent</span>';
+                } elseif ($status == 4) {
+                    $status = '<span class="badge bg-danger">Student Absent</span>';
+                } elseif ($status == 5) {
+                    $status = '<span class="badge bg-warning">Teacher Cancel</span>';
+                } elseif ($status == 6) {
+                    $status = '<span class="badge bg-warning">Student Cancel</span>';
+                } elseif ($status == 7) {
+                    $status = '<span class="badge bg-warning">Admin Cancel</span>';
+                } elseif ($status == 8) {
+                    $status = '<span class="badge bg-success">Attended</span>';
+                } elseif ($status == 9) {
+                    $status = '<span class="badge bg-dark">Reschduled</span>';
+                } elseif ($status == 10) {
+                    $status = '<span class="badge bg-info">Running</span>';
+                } elseif ($status == 11) {
+                    $status = '<span class="badge bg-warning">Makeup</span>';
+                } else {
+                    $status = 'Un Known Status';
+                }
+
+                $bb = $status;
+            }
+            $de .= "<tr>
+                        <th scope='row'>" . $counter++ . "</th>
+                        <td><b>$attribute</b></td>
+                        <td>$old</td>
+                        <td>" . $bb . "</td>
+                        </tr>";
+        }
+
+        $de .= "</tbody>
+                    </table>
+                    ";
+        return response()->json([
+            "status"    => '1',
+            "msg"       => $de
+        ]);
     }
 }

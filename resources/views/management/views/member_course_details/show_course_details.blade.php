@@ -299,32 +299,37 @@
 
 
 @section('scripts')
-<script>
-$('.course_details').on('click', function(e) {
-    e.preventDefault();
-    var num = $(this).data('id');
-    var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
-    $.ajax({
-        url: getCoursesUrl,
-        type: 'get',
-        success: function(data) {
-            allCourseSchedule = data;
-            if (allCourseSchedule.length) {
-                allCourseSchedule.forEach((schedule) => {
-                    let element = `<tr>
+
+    <script>
+        $('.course_details').on('click', function(e) {
+            e.preventDefault();
+            var num = $(this).data('id');
+            var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+            $.ajax({
+                url: getCoursesUrl,
+                type: 'get',
+                success: function(data) {
+                    $("#schedule-body").html('');
+                    allCourseSchedule = data;
+                    if (allCourseSchedule.length) {
+                        allCourseSchedule.forEach((schedule) => {
+                            let element = `<tr>
+
                             <td> ${schedule.value}</td>
                             <td> ${schedule.time}</td>
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
                             </tr>`
-                    $("#schedule-body").html('').append(element);
-                });
-            } else {
-                $("#schedule-body").append(
-                    '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>'
-                );
-            }
-        }
-    });
-})
-</script>
+
+                            $("#schedule-body").append(element);
+                        });
+                    } else {
+                        $("#schedule-body").append(
+                            '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>'
+                        );
+                    }
+                }
+            });
+        })
+    </script>
 @endsection
+
