@@ -220,6 +220,14 @@
                             <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
                         </form>
                         {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
+                        @endif                        
+                        @if ($data->status == 'Deactive')
+                        <form action="{{route('management.family.student.activate',$data->id)}}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
+                        </form>
+                        {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif
                     </div>
                 </div>

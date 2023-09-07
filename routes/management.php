@@ -69,11 +69,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Search Teacher
     Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
 
-
-
-
-
-
+    
     Route::resource('family/student-categories', StudentCategoriesController::class);
     Route::PUT('family/student-categories-updateMember/{id}', [StudentCategoriesController::class, 'updateMember'])->name('studentcategory.updateMember');
 

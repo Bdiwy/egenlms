@@ -14,11 +14,10 @@
                 <table class="table border-top">
                     <thead>
                         <tr>
-                            <th rowspan="1" colspan="1">Student Name</th>
-                            <th rowspan="1" colspan="1">Student Status</th>
+                            <th rowspan="1" colspan="1">Student</th>
+                            <th rowspan="1" colspan="1">Status</th>
                             <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
                             <th class="text-nowrap" rowspan="1" colspan="1">Course Detials</th>
-                            {{-- <th rowspan="1" colspan="1">Status</th> --}}
                             <th rowspan="1" colspan="1">Subscription</th>
                             <th rowspan="1" colspan="1">Options</th>
                         </tr>

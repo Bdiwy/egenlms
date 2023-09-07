@@ -172,7 +172,7 @@
                         </div>
                     </div>
                 </a>
-                <a href="home?status=9" class="click-to-go">
+                <a href="home?status=11" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3 ">
                         <div class="d-flex align-items-start">
