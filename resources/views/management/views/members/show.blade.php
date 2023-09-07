@@ -76,15 +76,16 @@ $resource['action'] => '#',
 
                                         <li>
                                             @permission('add-free-course')
-                                            <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
-                                                class="dropdown-item"><i
-                                                class="fa-solid fa-plus"></i> Add Free Course</a>
+                                            <a href="{{ route('management.members.member_courses.free_course', [$data->parent_id, $data->id]) }}"
+                                                class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
+                                                Course</a>
                                             @endpermission
                                         </li>
 
                                         <li>
                                             @permission('edit-students-details')
-                                            <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}" class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
+                                            <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
+                                                class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
                                                 Edit Profile</a>
                                             @endpermission
                                         </li>
@@ -95,7 +96,8 @@ $resource['action'] => '#',
                                             {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }}
                                             --}}
                                             <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#suspend"
-                                                class="dropdown-item"><i class="fa-regular fa-circle-pause"></i> Suspend</a>
+                                                class="dropdown-item"><i class="fa-regular fa-circle-pause"></i>
+                                                Suspend</a>
                                         </li>
                                         @endpermission
 
@@ -114,7 +116,8 @@ $resource['action'] => '#',
                                                 method="post">
                                                 @csrf
                                                 @method('PUT')
-                                                <a href="javascript:;" class="dropdown-item activateStud"><i class="fa-regular fa-circle-check"></i> Activate</a>
+                                                <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                        class="fa-regular fa-circle-check"></i> Activate</a>
                                             </form>
                                         </li>
                                         @endpermission
@@ -125,7 +128,8 @@ $resource['action'] => '#',
                                                 method="POST">
                                                 @csrf
                                                 @method('PUT')
-                                                <a href="javascript:;" class="dropdown-item activateStud"><i class="fa-regular fa-circle-check"></i> Activate</a>
+                                                <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                        class="fa-regular fa-circle-check"></i> Activate</a>
 
                                             </form>
                                         </li>
@@ -235,7 +239,8 @@ $resource['action'] => '#',
                             <td><a href="#" type="button" class="badge bg-label-primary">
                                     <p class="mb-0">20</p>
                                 </a>
-                                <a href="#" type="button" class="ms-4 badge bg-label-primary"><i
+                                <a href="#" type="button" class="ms-4 badge bg-label-primary" data-bs-toggle="modal"
+                                    data-bs-target="#onboardHorizontalImageModal"><i
                                         class="fa-solid fa-plus fa-lg"></i></a>
                             </td>
 
@@ -259,8 +264,9 @@ $resource['action'] => '#',
                                         @endpermission
                                         @permission('add-free-class')
                                         <li>
-                                            <a href="#" class="dropdown-item"><i class='bx bx-plus'></i>
-                                                Add Free Classes</a>
+                                            <a href="#"
+                                                class="dropdown-item" data-bs-toggle="modal" data-bs-target="#basicModal"><i class='bx bx-plus'></i>
+                                                Add Free Lessons</a>
                                         </li>
                                         @endpermission
                                         @permission('edit-course')
@@ -432,98 +438,216 @@ $resource['action'] => '#',
     </div>
 </div>
 </div>
+
+
+
+
+
+<div class="modal fade" id="basicModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel1">Free Lesson</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col mb-3">
+                        <label for="teacher" class="form-label">Teacher Name</label>
+                        <select name="teacher" class="form-select mb-3" id="teacher">
+                            <option value="1"> {{-- {{ teacher_name($data['teacher_id']) }} --}} T.Name</option>
+                        </select>
+
+                        <label for="statement" class="form-label">Statement <small>(According to the teacher)</small> </label>
+                        <select name="accounting_statement" class="form-select" id="statement">
+                            <option value="1">Paid</option>
+                            <option value="3">Free</option>
+                        </select>
+
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="mb-3">
+                        <label for="roleEx7" class="form-label">Date</label>
+                        <input type="date" class="form-control flatpickr-date active"
+                            placeholder="YYYY-MM-DD" id="flatpickr-date">
+                    </div>
+                    <div class="col mb-0">
+                        <label for="duration" class="form-label">Duration</label>
+                        <select name="duration" class="form-select" id="duration">
+                            <option value="1">15</option>
+                            <option value="3">30</option>
+                            <option value="3">45</option>
+                            <option value="3">60</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+                <button type="button" class="btn btn-primary">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Form with Image horizontal Modal -->
+<div class="modal-onboarding modal fade animate__animated" id="onboardHorizontalImageModal" tabindex="-1"
+    aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content text-center">
+            <div class="modal-header border-0">
+            </div>
+            <div class="modal-body onboarding-horizontal p-0">
+                <div class="onboarding-media">
+                    <img src="../../assets/img/illustrations/boy-verify-email-light.png" alt="boy-verify-email-light"
+                        width="273" class="img-fluid" data-app-dark-img="illustrations/boy-verify-email-dark.png"
+                        data-app-light-img="illustrations/boy-verify-email-light.png" />
+                </div>
+                <div class="onboarding-content mb-0">
+                    <h4 class="onboarding-title text-body">Certificate information</h4>
+                    <div class="onboarding-info">
+                        In this example you can see a form where you can request some additional information
+                        from the customer when they land on the app page.
+                    </div>
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="nameEx7" class="form-label">Student Name</label>
+                                    <input class="form-control" type="text" value="" tabindex="0" id="nameEx7" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="nameEx7" class="form-label">Teacher Name</label>
+                                    <input class="form-control" type="text" value="" tabindex="0" id="nameEx7" />
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="nameEx7" class="form-label">Description</label>
+                                    <textarea class="form-control" id="exampleFormControlTextarea1" rows="1"></textarea>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="mb-3">
+                                    <label for="roleEx7" class="form-label">Date</label>
+                                    <input type="date" class="form-control flatpickr-date active"
+                                        placeholder="YYYY-MM-DD" id="flatpickr-date">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+                <button type="button" class="btn btn-primary">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--/ Form with Image horizontal Modal -->
+
 @endsection
 
 @section('scripts')
 
-    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 
-    <script>
-        $('.activateStud').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Activate</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Activate!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: "btn btn-danger"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
+<script>
+$('.activateStud').on('click', function(e) {
+    e.preventDefault();
+    var form = $(this).parents('form');
+    Swal.fire({
+        html: `Are you sure you want to <strong>Activate</strong> ?`,
+        icon: "question",
+        buttonsStyling: false,
+        showCancelButton: true,
+        confirmButtonText: "Yes, Activate!",
+        cancelButtonText: 'Nope, cancel it',
+        customClass: {
+            confirmButton: "btn btn-primary",
+            cancelButton: "btn btn-danger"
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
 
-        });
+});
 
-        $('.deactivateStud').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Deactive</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Deactive!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: "btn btn-danger"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
+$('.deactivateStud').on('click', function(e) {
+    e.preventDefault();
+    var form = $(this).parents('form');
+    Swal.fire({
+        html: `Are you sure you want to <strong>Deactive</strong> ?`,
+        icon: "question",
+        buttonsStyling: false,
+        showCancelButton: true,
+        confirmButtonText: "Yes, Deactive!",
+        cancelButtonText: 'Nope, cancel it',
+        customClass: {
+            confirmButton: "btn btn-primary",
+            cancelButton: "btn btn-danger"
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
 
-        });
+});
 
-        $('.DeleteStud').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Delete</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Delete!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: "btn btn-danger"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
-            });
+$('.DeleteStud').on('click', function(e) {
+    e.preventDefault();
+    var form = $(this).parents('form');
+    Swal.fire({
+        html: `Are you sure you want to <strong>Delete</strong> ?`,
+        icon: "question",
+        buttonsStyling: false,
+        showCancelButton: true,
+        confirmButtonText: "Yes, Delete!",
+        cancelButtonText: 'Nope, cancel it',
+        customClass: {
+            confirmButton: "btn btn-primary",
+            cancelButton: "btn btn-danger"
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
 
-        });
+});
 
-        $('.course_details').on('click', function(e) {
-            e.preventDefault();
-            var num = $(this).data('id');
-            var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
-            $.ajax({
-                url: getCoursesUrl,
-                type: 'get',
-                success: function(data) {
-                    allCourseSchedule = data;
-                    $("#schedule-body").html('');
+$('.course_details').on('click', function(e) {
+    e.preventDefault();
+    var num = $(this).data('id');
+    var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+    $.ajax({
+        url: getCoursesUrl,
+        type: 'get',
+        success: function(data) {
+            allCourseSchedule = data;
+            $("#schedule-body").html('');
 
-                    if (allCourseSchedule.length) {
-                        allCourseSchedule.forEach((schedule) => {
-                            let element = `<tr>
+            if (allCourseSchedule.length) {
+                allCourseSchedule.forEach((schedule) => {
+                    let element = `<tr>
                             <td> ${schedule.value}</td>
                             <td> ${schedule.time}</td>
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
@@ -539,8 +663,12 @@ $resource['action'] => '#',
     });
 })
 
-$('.basicFlatpickr').flatpickr({
-    minDate: 'today',
-});
+$(function() {
+
+    $('.flatpickr-date').flatpickr({
+        mode: 'date',
+        minDate: 'today',
+    })
+})
 </script>
 @endsection
