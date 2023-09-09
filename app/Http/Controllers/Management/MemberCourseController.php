@@ -1300,4 +1300,17 @@ class MemberCourseController extends Controller
         session()->flash('success', "Deleted successfully");
         return back();
     }
+
+    public function free_course($id){
+            $member_course = MemberCourse::find($id);
+            $item = FamilyMembers::find($id);
+            $courses = Course::all();
+            $teachers = Teacher::where('status', 'Active')->get();
+            $resource = $this->resource;
+
+
+
+
+        return view('management.views.' . $this->resource['view'] . '.free_course', compact('member_course','item','courses','teachers','resource'));
+    }
 }
