@@ -340,7 +340,7 @@ Route::get('/whatsapp-sender',function () {
     ], 200);
 });
 
-Route::delete('/whatsapp-sender-delete/{id}',function (Request $request) {
+Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
     App\Models\Whatsapp_sender::where('id', $request->id)->delete();
 
     return  response()->json([
