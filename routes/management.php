@@ -175,6 +175,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/show/{member_course_id}', 'MemberCourseController@show')->name('members.member_courses.show');
         Route::get('members/{id}/member_courses/create', 'MemberCourseController@create')->name('members.member_courses.create');
         Route::get('members/{id}/member_courses/create_new_copy/{member_course_id}', 'MemberCourseController@create_new_copy')->name('members.member_courses.create_new_copy');
+        Route::get('members/{id}/member_courses/create_free','MemberCourseController@free_course')->name('members.member_courses.free_course');
         Route::post('members/{id}/member_courses/store', 'MemberCourseController@store')->name('members.member_courses.store');
         Route::get('members/{id}/member_courses/edit/{member_course_id}', 'MemberCourseController@edit')->name('members.member_courses.edit');
         Route::PATCH('members/{id}/member_courses/update/{member_course_id}', 'MemberCourseController@update')->name('members.member_courses.update');
