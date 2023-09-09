@@ -269,20 +269,23 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
 
         $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
-        if ($class_duration->status == '1') {
+        if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '2'
+                "status"    => '2',
+                "t_start_at"    => $today,
             ]);
             return response()->json([
                 'status' => 1,
                 'msg'  => "successfully"
             ]);
         }
-        if ($class_duration->status == '2') {
+        if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '10'
+                "status"    => '10',
+                "t_start_at"    => $today,
             ]);
             return response()->json([
                 'status' => 1,

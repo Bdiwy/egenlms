@@ -1,10 +1,13 @@
+<div class="">
+    The number of previous trial sessions
+    <span class="badge bg-label-primary fw-bolder">{{$previousTrial}}</span>
+</div>
 <div class="row mt-3">
     <div class="col-12">
         <div class="row">
             <div class="col-md-6">
                 <label class="fw-bolder mt-3">Child name</label>
                 <select name="student_id" required class="form-select {{ $errors->has('student_id') ? ' is-invalid' : null }}">
-                    <option selected disabled>Choose Child name</option>
                     @foreach ($familyMembers as $familyMember)
                     <option value="{{ $familyMember->id }}" @if (isset($item) && $item->student_id == $familyMember->id || old('student_id')) selected @endif>
                         {{ $familyMember->name }} {{ $familyMember->parent->first_name }} {{ $familyMember->parent->last_name }}

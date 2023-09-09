@@ -97,6 +97,8 @@
     <div class="col-12 my-2">
         <hr class="">
     </div>
+    @if (!isset($item))
+        
     <div class="col-12">
         <div class="">
             <h4 class="fw-bolder">Location information</h4>
@@ -154,6 +156,8 @@
     <div class="col-12 my-2">
         <hr class="">
     </div>
+    @endif
+
     <div class="col-12">
         <div class="">
             <h4 class="fw-bolder">Payment information</h4>
