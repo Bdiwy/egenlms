@@ -228,6 +228,7 @@ class HomeController extends Controller
             'status' => '1',
         ]);
     }
+
     public function salary()
     {
         $teacher_salaries = TeacherSalary::where('teacher_id', $this->id())->orderBy('id', 'DESC')->get();
@@ -301,7 +302,6 @@ class HomeController extends Controller
             return redirect()->back();
         }
     }
-
 
     public function Cancel_request(Request $request)
     {
@@ -377,10 +377,13 @@ class HomeController extends Controller
 
     public function change_class_status(Request $request)
     {
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
+
         $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
-        if ($class_duration->status == '1') {
+        if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '2'
+                "status"    => '2',
+                "t_start_at"    => $today,
             ]);
             return response()->json([
                 'status' => '2',
@@ -388,9 +391,12 @@ class HomeController extends Controller
 
             ]);
         }
-        if ($class_duration->status == '2') {
+
+        if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '10'
+                "status"    => '10',
+                "t_start_at"    => $today,
+
             ]);
             return response()->json([
                 'status' => '10'
@@ -417,7 +423,8 @@ class HomeController extends Controller
             $lastItem = end($files);
 
             foreach ($files as $file) {
-                $filename .= $this->uploadFile($file, 'uploads');
+                $filename .= $this->uploadFile($file, 'homework');
+                
 
                 if ($file !== $lastItem) {
                     $filename .= ',';
@@ -433,9 +440,9 @@ class HomeController extends Controller
             'files' => $filename,
         ]);
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
-        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->get();
+        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session) {
+        if ($last_session->id == $request->class_id) {
             $this->renew_course($request->class_id);
         }
 
@@ -498,9 +505,9 @@ class HomeController extends Controller
         ]);
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
-        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->get();
+        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session) {
+        if ($last_session->id == $request->class_id) {
             $this->renew_course($request->class_id);
         }
 
@@ -519,7 +526,7 @@ class HomeController extends Controller
     public function renew_course($class_id)
     {
         $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'parent_id')->where('id', $class_id)->first();
-        MemberCourse::where('id', $course_memebr_id->member_course_id)->update([
+        MemberCourse::find($course_memebr_id->member_course_id)->update([
             'status' => '5',
         ]);
         MemberCourseDetails::where('member_course_id', $course_memebr_id->member_course_id)->update([
@@ -693,8 +700,9 @@ class HomeController extends Controller
         }
     }
 
-    public function enroll_session_request (Request $request)
+    public function enroll_session_request ($id)
     {
-        return $request;
+        $id = base64_decode($id);
+        return view('teacher.views.enroll_session_request', compact('id'));
     }
 }
