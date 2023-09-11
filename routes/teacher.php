@@ -43,7 +43,7 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
     
     Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
-    Route::post('enroll-session-request-store/{id}', 'HomeController@enroll_session_request_store');
+    Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
 
 
     Route::post('logout', 'LoginController@logout')->name('logout');

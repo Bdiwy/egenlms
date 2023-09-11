@@ -18,6 +18,7 @@ use App\Models\Whatsapp_sender;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Schedule_request;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -424,7 +425,7 @@ class HomeController extends Controller
 
             foreach ($files as $file) {
                 $filename .= $this->uploadFile($file, 'homework');
-                
+
 
                 if ($file !== $lastItem) {
                     $filename .= ',';
@@ -700,9 +701,81 @@ class HomeController extends Controller
         }
     }
 
-    public function enroll_session_request ($id)
+    public function enroll_session_request($id)
     {
         $id = base64_decode($id);
-        return view('teacher.views.enroll_session_request', compact('id'));
+        // return $id;
+        $data = Schedule_request::where('id', $id)->first();
+        $teacher = $this->id();
+        $student = FamilyMembers::select('name', 'age')->where('id', $data->student_id)->first();
+        $fromTimezone = parent_tz($data->parent_id);
+        $toTimezone = $this->timezone();
+        if (!in_array($teacher, $data->members)) {
+            return view('404');
+        }
+        if ($data->type == '2') {
+            // is trial
+            $datetime = date('Y-m-d H:i:s', strtotime("$data->date $data->time"));
+
+            $teacherDateTime = convertTimezone($datetime, $fromTimezone, $toTimezone);
+
+            return view('teacher.views.enroll_session_request', compact('data', 'student', 'teacherDateTime'));
+        } else {
+            // is classes
+            return view('teacher.views.enroll_session_request', compact('data', 'student', 'fromTimezone', 'toTimezone'));
+        }
+    }
+
+    public function enroll_session_request_store(Request $request)
+    {
+        // return $request;
+        $request->validate([
+            "item_id" => "required|numeric",
+            "note" => "nullable|string",
+        ]);
+        $record = Schedule_request::where('id', $request->item_id);
+        $members_accept = $record->first()->members_accepted;
+        $accept = [];
+        $teacherID = $this->id();
+        if (is_null($members_accept)) {
+            // echo "Key '2' does not exist in the array.";
+            $accept = array([$teacherID => $request->note]);
+            // array_push($members_accept, $accept);
+            $data = $record->update([
+                'members_accepted' => $accept
+            ]);
+            if ($data) {
+                session()->flash('success', 'Your acceptance is submitted');
+                return redirect()->back();
+            } else {
+                session()->flash('danger', 'Your acceptance is submitted');
+                return redirect()->back();
+            }
+        } else {
+            $dataobject = $members_accept;
+
+            // Loop through the array and check if "2" exists as a key in each object
+            foreach ($dataobject as $item) {
+                if (array_key_exists($teacherID, $item)) {
+                    // echo "Key '2' does not exist in the array.";
+                    $accept = [$teacherID => $request->note];
+                    array_push($members_accept, $accept);
+                    $data = $record->update([
+                        'members_accepted' => $members_accept
+                    ]);
+                    if ($data) {
+                        session()->flash('success', 'Your acceptance is submitted');
+                        return redirect()->back();
+                    } else {
+                        session()->flash('danger', 'Error, try again later');
+                        return redirect()->back();
+                    }
+                } else {
+                    session()->flash('danger', 'Your acceptance is submitted before');
+                    return redirect()->back();
+                }
+            }
+            
+        }
     }
 }
