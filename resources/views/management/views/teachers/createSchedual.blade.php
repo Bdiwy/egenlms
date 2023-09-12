@@ -5,6 +5,16 @@
     <div class="col-md-6">
         
         <label class="fw-bolder">Total Hours</label>
+        <select name="parent_id" class="form-control">
+            <option disabled selected> Select Parent </option>
+            @php
+                $parents = App\Models\Student::select('id','first_name','last_name')->get();   
+            @endphp
+            @foreach ($parents as $parent)
+                <option value="{{ $parent->id }}">{{ $parent->first_name }}</option>
+            @endforeach
+        </select>
+        <label class="fw-bolder">Total Hours</label>
         {!! Form::number('suggested_total_hours', '1', [
             'step' => '0.01',
             'required',
