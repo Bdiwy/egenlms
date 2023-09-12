@@ -693,9 +693,9 @@ class StudentController extends Controller
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
             'phone' => 'required',
-            'city' => 'required',
-            'country' => 'required',
-            'timezone' => 'required',
+            // 'city' => 'required',
+            // 'country' => 'required',
+            // 'timezone' => 'required',
             'group_id' => 'required',
 
         ]);
