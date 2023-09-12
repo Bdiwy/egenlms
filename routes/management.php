@@ -1,18 +1,19 @@
 <?php
 
-use App\Http\Controllers\Management\StudentCategoriesController;
-use App\Http\Controllers\Management\TeacherCategoriesController;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
 use Carbon\Factory;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Management\AutoreminderController;
+use App\Http\Controllers\Management\StudentCategoriesController;
+use App\Http\Controllers\Management\TeacherCategoriesController;
 
 
 Route::get('/admin', function () {
@@ -64,6 +65,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
     Route::get('trial-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
     Route::get('sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
+    Route::get('get-request-teacher', 'SearchScheduleController@get_request_members')->name('request.members');
 
 
     # Search Teacher
@@ -341,7 +343,7 @@ Route::get('/whatsapp-sender',function () {
     ], 200);
 });
 
-Route::delete('/whatsapp-sender-delete/{id}',function (Request $request) {
+Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
     App\Models\Whatsapp_sender::where('id', $request->id)->delete();
 
     return  response()->json([
@@ -349,3 +351,8 @@ Route::delete('/whatsapp-sender-delete/{id}',function (Request $request) {
         'status' => 1
     ], 200);
 });
+
+Route::get('/class-reminder', [AutoreminderController::class,'classReminder']);
+Route::get('/teacher-schedual', [AutoreminderController::class, 'teacherSchedual']);
+Route::get('/teacher-late', [AutoreminderController::class, 'teacherLate']);
+Route::get('/invoice-reminder', [AutoreminderController::class, 'invoiceReminder']);

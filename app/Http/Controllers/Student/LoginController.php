@@ -36,6 +36,8 @@ class LoginController extends Controller
             }
 
         }
+        Auth::guard('teacher')->logout();
+        Auth::logout();
         session()->flash('danger',"Username or password incorrect");
         return back();
     }

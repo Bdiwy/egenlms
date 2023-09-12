@@ -141,8 +141,6 @@ class SearchScheduleController extends Controller
                 ];
             })->all();
 
-            // $transformedArray now contains the desired format
-
             // If you want to convert it to JSON format
             $transformedJson = json_encode($transformedArray);
 
@@ -157,7 +155,7 @@ class SearchScheduleController extends Controller
                 "schedule" => $transformedJson,
                 "type" => $request->request_type
             ]);
-            $output = '';
+            
 
             $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone', 'timezone')->whereIn('id', $request->teachers)->get();
             $student = FamilyMembers::select('name', 'age')->where('id', $request->student_id)->first();
@@ -166,6 +164,7 @@ class SearchScheduleController extends Controller
             foreach ($teachers as $teacher) {
                 $teachername = $teacher->first_name . ' ' . $teacher->last_name;
                 $toTimezone = $teacher->timezone;
+                $output = '';
                 foreach ($transformedArray as $item) {
                     $timeParts = explode(':', $item["time"]);
                     $currentDate = Carbon::now($fromTimezone); // Current date and time
@@ -183,6 +182,7 @@ class SearchScheduleController extends Controller
                     $duration = $item["duration"] . " min";
                     $output .= "*Day* : $day\n*Time* : $time\n*Duration* : $duration\n\n";
                 }
+
                 $message = "Asslam Alikum T. *$teachername*\n*Regular Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\n" . $output . "*Course* :" . course_name($request->course_id) . "\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
                 Whatsapp_sender::create([
@@ -260,4 +260,9 @@ class SearchScheduleController extends Controller
 
         return view('management.views.searchschedule.request_response_classes',compact('data'));
     } 
+
+    public function get_request_members ()
+    {
+        
+    }
 }
