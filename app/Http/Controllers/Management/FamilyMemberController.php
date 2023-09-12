@@ -523,6 +523,7 @@ class FamilyMemberController extends Controller
 
         $data = $UserInfo;
 
+
         $resource = $this->resource;
 
         $resource['action'] = 'Show';

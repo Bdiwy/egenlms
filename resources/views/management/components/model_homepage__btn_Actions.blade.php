@@ -10,7 +10,13 @@
         </div>
         <div class="modal-body">
           <input type="hidden" name="class_id" class="class_id_form_add_queue">
-          <label for="" class="fw-bold">Write quick queue</label>
+          <label for="" class="fw-bold">Select level</label>
+          <select name="level" id="" class="form-control">
+            <option value="1">Urgent</option>
+            <option value="2">Medium</option>
+            <option value="3">Normal</option>
+          </select>
+          <label for="" class="fw-bold mt-3">Write quick queue</label>
           <textarea name="text" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
           <small id="textErrors" class="textqueue text-danger"></small>
         </div>

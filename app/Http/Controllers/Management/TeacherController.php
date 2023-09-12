@@ -28,6 +28,16 @@ class TeacherController extends Controller
 
     // private $teacher_schedule;
 
+    private $resources = 'teachers';
+    private $resource = [
+        'route' => 'management.teachers',
+        'view' => "teachers",
+        'icon' => "book",
+        'title' => "TEACHERS",
+        'action' => "",
+        'header' => "Teachers"
+    ];
+
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -68,7 +78,7 @@ class TeacherController extends Controller
                                 //     'teacher_id'=>$member_course->teacher_id,
                                 //     'teacher_name'=>$member_course->teacher->name,
                                 // );
-                                $new_data_v1 = "<a target='_blank' class='btn btn-label-primary' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . " <span class='badge ms-1 bg-label-info'> (" . $sched->duration . " min)</span></a>";
+                                $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . " <span class='badge ms-1 bg-label-info'> (" . $sched->duration . " min)</span></a>";
 
                                 $timeParts = explode(':', $sched->time);
 
@@ -107,19 +117,9 @@ class TeacherController extends Controller
         }
     }
 
-    private $resources = 'teachers';
-    private $resource = [
-        'route' => 'management.teachers',
-        'view' => "teachers",
-        'icon' => "book",
-        'title' => "TEACHERS",
-        'action' => "",
-        'header' => "Teachers"
-    ];
-
     public function index()
     {
-        $data['Active'] = Teacher::orderBy('id', 'DESC')->paginate(150);
+        $data['Active'] = Teacher::orderBy('id')->paginate(150);
         $resource = $this->resource;
         $titleOfTable =  "Active Teachers";
 
@@ -201,7 +201,13 @@ class TeacherController extends Controller
         ]);
 
         session()->flash('success', "Create new teacher successfully");
-        return redirect()->route($this->resource['route'] . '.index');
+        return redirect()->route($this->resource['route'] . '.show', $teacher->id);
+    }
+    public function restore($id)
+    {
+        $student = Teacher::withTrashed()->find($id)->restore();
+        session()->flash('success', "Restore successfully");
+        return redirect()->back();
     }
 
     public function activate($id)
@@ -243,48 +249,6 @@ class TeacherController extends Controller
         $count_of_teacher_students = count($list_of_teacher_students);
         $timeline = Activity::where([['subject_id', $id],['log_name','Teacher']])->orderBy('id', 'DESC')->paginate(150);
 
-        // $teacherTrials = Trial::where('teacher_id', $id)->get();
-        // $teacherCourses = $data->member_courses;
-
-        //  $tz = $data['timezone_diff'];
-        /*
-        if(count($teacherTrials) > 0){
-            foreach ($teacherTrials as $trial){
-                // return $trial;
-
-                $trial_date =  date("Y-m-d", strtotime($trial['date']));
-                $trial_time =  date("H:i", strtotime($trial['time']));
-                $trial['Date_Time'] = date('Y-m-d H:i:s', strtotime("$trial_date $trial_time"));
-
-                $date = Carbon::createFromFormat('Y-m-d H:i:s', $trial['Date_Time'], 'UTC');
-                if(str_contains($tz,"+")){
-                    $trial['StudentTime'] = $date->addHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
-                }else{
-                    $trial['StudentTime'] = $date->subHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
-
-                }
-            }
-            $data['Trials'] = $teacherTrials;
-        }
-
-        if(count($teacherCourses) > 0){
-            foreach ($teacherCourses as $course){
-                // return $trial;
-
-                $course_date =  date("Y-m-d", strtotime($course['date']));
-                $course_time =  date("H:i", strtotime($course['time']));
-                $course['Date_Time'] = date('Y-m-d H:i:s', strtotime("$course_date $course_time"));
-
-                $date = Carbon::createFromFormat('Y-m-d H:i:s', $course['Date_Time'], 'UTC');
-                if(str_contains($tz,"+")){
-                    $course['StudentTime'] = $date->addHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
-                }else{
-                    $course['StudentTime'] = $date->subHours(ltrim($tz,$tz[0]))->format('Y-m-d H:i');
-
-                }
-            }
-            $data['Courses'] = $teacherCourses;
-        }*/
 
         return view('management.views.' . $this->resources . '.show', compact(
             'data',
@@ -451,7 +415,7 @@ class TeacherController extends Controller
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             session()->flash('danger', $validator->errors()->all()[0]);
-            return back();
+            return redirect()->back();
         }
 
         $item = Teacher::find($id);
@@ -477,8 +441,8 @@ class TeacherController extends Controller
         }
         $item->update($inputs);
 
-        session()->flash('success', __('dashboard.updated'));
-        return redirect()->route($this->resource['route'] . '.index');
+        session()->flash('success', "Update successfully");
+        return redirect()->route($this->resource['route'] . '.show',$id);
     }
 
     public function on_vacation()
@@ -529,12 +493,12 @@ class TeacherController extends Controller
             // }
             DB::commit();
             session()->flash('success', "Successfully");
-            return back();
+            return redirect()->back();
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('danger', 'Error');
             // session()->flash('danger', "Try again later");
-            return back();
+            return redirect()->back();
         }
     }
 
@@ -709,10 +673,52 @@ class TeacherController extends Controller
         }
     }
 
+    public function history_getdetails(Request $request)
+    {
+        // return $request;
+        $sliderDelete = Activity::where('id', $request->id)->get()->first();
+
+
+        $val = $sliderDelete->changes();
+
+        $de = '<table class="table table-striped table-bordered table-hover table-responsive ">
+                    <thead>
+                        <tr>
+                        <th scope="col">#</th>
+                        <th scope="col" class="bg-primary text-white">Target </th>
+                        <th scope="col" class="bg-danger text-white">Old Value </th>
+                        <th scope="col" class="bg-success text-white">New value</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+        $counter = 1;
+        foreach ($val['old'] as $attribute => $old) {
+            $bb = $val['attributes'][$attribute];
+            $de .= "<tr>
+                        <th scope='row'>" . $counter++ . "</th>
+                        <td><b>$attribute</b></td>
+                        <td>$old</td>
+                        <td>" . $bb . "</td>
+                        </tr>";
+        }
+
+        $de .= "</tbody>
+                    </table>
+                    ";
+        return response()->json([
+            "status"    => '1',
+            "msg"       => $de
+        ]);
+    }
+
 
     public function destroy($id)
     {
-
+        $classes = MemberCourseDetails::where('teacher_id',$id)->count();
+        if ($classes > 0) {
+            session()->flash('danger', "Can't delete this teacher. Instead <b>Deactivate</b>");
+            return redirect()->back();
+        }
         $student = Teacher::withTrashed()->find($id);
 
         if (is_null($student->deleted_at)) {
@@ -726,7 +732,7 @@ class TeacherController extends Controller
             $student->forceDelete();
             session()->flash('success', "Force delete successfully");
         }
-        return back();
+        return redirect()->back();
     }
 
     public function search(Request $request)

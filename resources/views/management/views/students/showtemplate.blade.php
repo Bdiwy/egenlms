@@ -220,6 +220,14 @@
                             <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
                         </form>
                         {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
+                        @endif                        
+                        @if ($data->status == 'Deactive')
+                        <form action="{{route('management.family.student.activate',$data->id)}}" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
+                        </form>
+                        {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif
                     </div>
                 </div>
@@ -269,12 +277,7 @@
                                         class="fa-solid fa-plus"></i> Add new child</a>
                             </li>
                         @endpermission
-                        @permission('add-trial')
-                            <li>
-                                <a href="{{ route('management.trials.create', $data->id) }}" class="dropdown-item"> <i
-                                        class="fa-solid fa-plus"></i> Add new trial</a>
-                            </li>
-                        @endpermission
+                        
                         @permission('edit-families-details')
                             <li>
                                 <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i

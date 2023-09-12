@@ -547,7 +547,7 @@ class StudentController extends Controller
         );
 
         session()->flash('success', 'New Family added');
-        return redirect()->route($this->resource['route'] . '.index');
+        return redirect()->route($this->resource['route'] . '.show', $newUser->id);
     }
 
     public function activate($id)
@@ -693,9 +693,9 @@ class StudentController extends Controller
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
             'phone' => 'required',
-            'city' => 'required',
-            'country' => 'required',
-            'timezone' => 'required',
+            // 'city' => 'required',
+            // 'country' => 'required',
+            // 'timezone' => 'required',
             'group_id' => 'required',
 
         ]);
@@ -780,8 +780,8 @@ class StudentController extends Controller
     public function restore($id)
     {
         $student = Student::withTrashed()->find($id)->restore();
-        session()->flash('success', __('dashboard.restore'));
-        return back();
+        session()->flash('success', "Restore successfully");
+        return redirect()->back();
     }
 
     public function destroy($id)
@@ -803,7 +803,7 @@ class StudentController extends Controller
 
             session()->flash('success', "Force delete successfully");
         }
-        return back();
+        return redirect()->back();
     }
 
     public function category()

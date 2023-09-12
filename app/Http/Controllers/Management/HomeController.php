@@ -687,9 +687,9 @@ class HomeController extends Controller
 
 
         if (is_null($is_status)) {
-            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->orderBy('admin_time', 'ASC')->get();
+            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->orderBy('admin_time', 'ASC')->get();
         } else {
-            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
+            $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
         }
 
         return view('management.home', compact('resource', 'teachers', 'families', 'stat', 'data'));

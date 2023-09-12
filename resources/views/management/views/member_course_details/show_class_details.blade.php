@@ -1,182 +1,349 @@
-@section('styles')
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-@endsection
 @extends('management.layouts.app')
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+@endsection
 
 @section('content')
-
-<div class="card mb-4">
-    <div class="d-flex" style="justify-content: space-between">
-
-        <h5 class="card-header">Class History</h5>
-        <div class="card-header dropdown">
-            <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bx bx-dots-vertical-rounded"></i>
-            </button>
-            <div class="dropdown-menu">
-                <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}" data-session_id="{{$data->id}}" href="#">
-                    <i class='bx bx-revision'></i>
-                    Reverse Action
-                </a>
-                <a class="dropdown-item add-queue" data-bs-toggle="modal" data-bs-target="#addQueueAction" data-session_id="{{$data->id}}" href="javascript:void(0);">
-                    <i class='bx bx-plus'></i>
-                    Add Queue
-                </a>
-                <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
-                    Attend Class</a>
-                <a class="dropdown-item cancelMarkClass" data-class_date="{{$data->student_date}}" data-class_time="{{$data->student_time}}" data-bs-toggle="modal" data-bs-target="#cancelClass" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
-                    Cancel Class</a>
-                <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                    Absent Class</a>
-                    {{--
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="d-flex justify-content-between">
+                <h5 class="card-header">Class History</h5>
+                <div class="card-header dropdown">
+                    <button type="button" class="btn btn-label-primary rounded-pill dropdown-toggle"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        Actions
+                    </button>
+                    <div class="dropdown-menu">
+                        <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}"
+                            data-session_id="{{ $data->id }}" href="#">
+                            <i class='bx bx-revision'></i>
+                            Reverse Action
+                        </a>
+                        <a class="dropdown-item add-queue" data-bs-toggle="modal" data-bs-target="#addQueueAction"
+                            data-session_id="{{ $data->id }}" href="javascript:void(0);">
+                            <i class='bx bx-plus'></i>
+                            Add Queue
+                        </a>
+                        @if (in_array($data->status, ['1', '2', '10']))
+                            <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended"
+                                data-session_id="{{ $data->id }}" href="javascript:void(0);"><i class='bx bx-check'></i>
+                                Attend Class</a>
+                            <a class="dropdown-item cancelMarkClass" data-class_date="{{ $data->student_date }}"
+                                data-class_time="{{ $data->student_time }}" data-bs-toggle="modal"
+                                data-bs-target="#cancelClass" data-session_id="{{ $data->id }}"
+                                href="javascript:void(0);"><i class='bx bx-x'></i>
+                                Cancel Class</a>
+                            <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent"
+                                data-session_id="{{ $data->id }}" href="javascript:void(0);"><i
+                                    class='bx bxs-user-x'></i>
+                                Absent Class</a>
+                        @endif
+                        {{--
                         make it in future as feature
                         <a class="dropdown-item" data-session_id="{{$item->id}}" href="javascript:void(0);"><i
                             class="bx bx-edit-alt me-1"></i>
                             Edit Class</a>
                     --}}
-                <a class="dropdown-item" target="_blank" data-session_id="{{$data->id}}" href="{{meating_link($data->teacher_id)}}"><i class='bx bx-door-open'></i>
-                    Enter Class</a>
-                <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$data->teacher_id}}" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                    Send Teacher Login</a>
-                <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$data->parent_id}}" data-session_id="{{$data->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
-                    Send Student Login</a>
+                        @if (date('Y-m-d', time()) == $data->admin_date and
+                                $data->admin_time <= Carbon\Carbon::parse(now())->format('H:i') and
+                                in_array($data->status, ['1', '2', '10']))
+                            <a class="dropdown-item" target="_blank" data-session_id="{{ $data->id }}"
+                                href="{{ meating_link($data->teacher_id) }}"><i class='bx bx-door-open'></i>
+                                Enter Class</a>
+                            <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}"
+                                data-user_id="{{ $data->teacher_id }}" data-session_id="{{ $data->id }}"
+                                href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                Send Teacher Login</a>
+                            <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}"
+                                data-user_id="{{ $data->parent_id }}" data-session_id="{{ $data->id }}"
+                                href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                Send Student Login</a>
+                        @endif
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody class="table-border-bottom-0">
+                            <tr>
+                                <th>Student Name:</th>
+                                <td> <a href="{{route('management.members.show',$data->student_id)}}">{{ student_name($data->student_id) }}</a></td>
+
+                                <th>Class Duration: </th>
+                                <td><span class="badge bg-primary">{{ $data->duration }} m</span></td>
+                            </tr>
+                            <tr>
+                                <th>Teacher Name:</th>
+                                <td> <a href="{{route('management.teachers.show',$data->teacher_id)}}">{{ teacher_name($data->teacher_id) }}</a></td>
+
+                                <th>Class Sumary: </th>
+                                <td>{{ $data->summary ?? '--' }}</td>
+                            </tr>
+                            <tr>
+                                <td>Course Name:</td>
+                                <td>{{ course_name($data->active_course_id) }}</td>
+
+                                <th>Homework: </th>
+                                <td>{{ $data->homework ?? '--' }}</td>
+                            </tr>
+                            <tr>
+                                <td>Status:</td>
+                                <td><span data-status="{{ $data->id }}">
+                                        {!! getStatusBadge($data->status) !!}
+                                        {!! !is_null($data->re_status)
+                                            ?getStatusBadge($data->re_status).'<a href="'.route('management.ClassHistory', $data->reschedual_from).'">(from)</a>'
+                                            :'' !!}
+                                    </span></td>
+
+                                <th>Note: </th>
+                                <td>{{ $data->note ?? '--' }}</td>
+                            </tr>
+                            <tr>
+                                <td>Files</td>
+                                <td colspan="3">
+                                    @if (!is_null($data->files))
+                                        @if ($newfiles = explode(',', $data->files))
+                                            @php $lastitem = end($newfiles); @endphp
+                                            @foreach ($newfiles as $key => $file)
+                                                <a class="badge mb-1 bg-primary text-white"
+                                                    href="{{ asset('storage/' . $file) }}" target="_blank">File
+                                                    ({{ ++$key }})
+                                                </a>
+                                                @if ($lastitem != $file)
+                                                    <span class="">,</span>
+                                                @endif
+                                            @endforeach
+                                        @else
+                                            <a class="" href="{{ asset('storage/' . $file) }}" target="_blank">File
+                                                (1)</a>
+                                        @endif
+                                    @else
+                                        --
+                                    @endif
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn btn-label-primary mt-3" type="button" data-bs-toggle="modal"
+                    data-bs-target="#showQueuesModal">
+                    Show Queues ({{ Count($queues) }})
+                </button>
+
+                <div class="modal fade" id="showQueuesModal" tabindex="-1" aria-labelledby="showQueuesModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="showQueuesModalLabel">Total Queues</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Added by</th>
+                                            <th>Level</th>
+                                            <th>Text</th>
+                                            <th>Status</th>
+                                            <th>Created at</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($queues as $queue)
+                                            <tr>
+                                                <td>{{ $counter++ }}</td>
+                                                <td>{{ admin_name($queue->user_id) }}</td>
+                                                <td>
+                                                    @if ($queue->level == '1')
+                                                        <span class="badge bg-label-danger">Urgent</span>
+                                                    @elseif ($queue->level == '2')
+                                                        <span class="badge bg-label-warning">Medium</span>
+                                                    @else
+                                                        <span class="badge bg-label-primary">Normal</span>
+                                                    @endif
+                                                </td>
+                                                <td>{{$queue->text}}</td>
+                                                <td>{!! $queue->status? admin_name($queue->status).' Close it':'<span class="badge bg-label-danger">Still open</span>' !!}</td>
+                                                <td>{{date('Y-m-d h:i A',strtotime($queue->created_at))}}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-    </div>
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title m-0">Class Activity</h5>
+            </div>
+            <div class="card-body">
+                <ul class="timeline">
+                    @php
+                        $style_of_dots = ['primary', 'success', 'warning', 'info'];
+                    @endphp
 
-    <div class="card-body">
-        <div class="table-responsive text-nowrap">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody class="table-border-bottom-0">
-                    <tr>
-                        <td>Student Name:</td>
-                        <td> <a href="#">{{student_name($data->student_id)}}</a></td>
-                        <td>Class Duration: ({{$data->duration}})m</td>
-                    </tr>
-                    <tr>
-                        <td>Teacher Name:</td>
-                        <td> <a href="#">{{teacher_name($data->teacher_id)}}</a></td>
-                        <td>Class Sumary: {{$data->summary}}</td>
-                    </tr>
-                    <tr>
-                        <td>Course Name:</td>
-                        <td>{{course_name($data->active_course_id)}}</td>
-                        <td>Homework: {{$data->homework}}</td>
-                    </tr>
-                    <tr>
-                        <td>Status:</td>
-                        <td><span data-status="{{$data->id}}">
-                                {!! getStatusBadge($data->status) !!}</span></td>
+                    @foreach ($timeline as $index => $timelines)
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point-wrapper"><span
+                                    class="timeline-point timeline-point-{{ $style_of_dots[array_rand($style_of_dots)] }}"></span></span>
+                            <div class="timeline-event">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="timeline-header mb-1">
+                                            <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
+                                            <small
+                                                class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
+                                        </div>
+                                        <p class="mb-2">
+                                            @if ($timelines->causer_type == 'App\Models\Teacher')
+                                            <a href="{{route('management.teachers.show',$data->teacher_id)}}">{{ teacher_name($timelines->causer_id) }}</a>
 
-                        <td>Note: {{$data->note}}</td>
-                    </tr>
-                </tbody>
-            </table>
+                                            @elseif ($timelines->causer_type == 'users')
+                                            {{ admin_name($timelines->causer_id) }}
+                                            
+                                            @endif
+                                            {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }}
+                                        </p>
+                                    </div>
+                                    @if (ucwords($timelines->description) == 'Updated')
+                                        <div>
+                                            <button type="button" class="btn btn-label-primary getDetaislData"
+                                                data-type="updated" data-id="{{ $timelines->id }}"
+                                                data-token="{{ csrf_token() }}" data-bs-toggle="modal"
+                                                data-bs-target="#logdetailsModal">
+                                                Show details
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+                                {{-- if has file like invoice --}}
+                                {{--                             
+                        <div class="d-flex">
+                            <a href="javascript:void(0)" class="me-3">
+                                <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
+                                <span class="fw-medium text-body">invoices.pdf</span>
+                            </a>
+                        </div>
+                        --}}
+                                {{-- if has file like invoice --}}
+                            </div>
+                        </li>
+                    @endforeach
+
+                    <li class="timeline-end-indicator">
+                        <i class="bx bx-check-circle"></i>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        @include('management.components.model_homepage__btn_Actions')
+        <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="logdetailsModalLabel">Details</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="backData">
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        {{-- <button type="submit" class="btn btn-primary">Save changes</button> --}}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">
-        <h5 class="card-title m-0">Shipping activity</h5>
-    </div>
-    <div class="card-body">
-        <ul class="timeline pb-0 mb-0">
-            <li class="timeline-item timeline-item-transparent border-primary">
-                <span class="timeline-point-wrapper"><span class="timeline-point timeline-point-primary"></span></span>
-                <div class="timeline-event">
-                    <div class="timeline-header">
-                        <h6 class="mb-0">Order was placed (Order ID: #32543)</h6>
-                        <span class="text-muted">Tuesday 11:29 AM</span>
-                    </div>
-                    <p class="mt-2">Your order has been placed successfully</p>
-                </div>
-            </li>
-            <li class="timeline-item timeline-item-transparent border-transparent pb-0">
-                <span class="timeline-point-wrapper"><span
-                        class="timeline-point timeline-point-secondary"></span></span>
-                <div class="timeline-event pb-0">
-                    <div class="timeline-header">
-                        <h6 class="mb-0">Delivery</h6>
-                    </div>
-                    <p class="mt-2 mb-0">Package will be delivered by tomorrow</p>
-                </div>
-            </li>
-        </ul>
-    </div>
-</div>
-@include('management.components.model_homepage__btn_Actions')
-@endsection
-
-
-
-@section('scripts')
-<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js')}}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/js/moment.js') }}"></script>
-<script src="{{ asset('assets/js/homepage.js') }}"></script>
-{{-- <script src="{{ asset('storage/assets/js/forms-pickers.js') }}"></script> --}}
-
-
-{{-- <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js') }}"></script> --}}
-
-
-<script>
-$(function() {
-
-    $('.basicFlatpickr').flatpickr({
-        mode: 'range',
-    })
-    $('.time-picker').flatpickr({
-        enableTime: true,
-        noCalendar: true,
-    })
-})
-</script>
 @endsection
 
 
 @section('scripts')
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('assets/js/moment.js') }}"></script>
+    <script src="{{ asset('assets/js/homepage.js') }}"></script>
 
-<script>
-    $('.changeStauts').on('click', function(e) {
-        e.preventDefault();
-        var form = $(this).parents('form');
-        Swal.fire({
-            html: `Are you sure you want to <strong>Change Stauts</strong> ?`,
-            icon: "question",
-            buttonsStyling: false,
-            showCancelButton: true,
-            confirmButtonText: "Yes, Change Stauts!",
-            cancelButtonText: 'Nope, cancel it',
-            customClass: {
-                confirmButton: "btn btn-primary mr-2",
-                cancelButton: "btn btn-danger ml-3"
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                form.submit();
-            }
+    <script>
+        $(function() {
+
+            $('.basicFlatpickr').flatpickr({
+                mode: 'range',
+            })
+            $('.time-picker').flatpickr({
+                enableTime: true,
+                noCalendar: true,
+            })
+        })
+    </script>
+
+    <script>
+        $('.changeStauts').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Change Stauts</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Change Stauts!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+
         });
+        $('.getDetaislData').on('click', function(e) {
+            var token = $(this).data('token');
+            var id = $(this).data('id');
+            $.ajax({
+                url: "{{ route('management.classdetails.history.getdetails') }}",
+                method: 'post',
+                data: {
+                    "_token": token,
+                    "id": id,
+                },
 
-    });
-</script>
+                beforeSend: function() {
+                    $('#backData').html('<div class="loader"></div>');
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        console.log(data.msg);
+                        $('#backData').html(data.msg);
+                    }
+                },
 
-
+            })
+        });
+    </script>
 @endsection

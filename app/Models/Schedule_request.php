@@ -14,5 +14,6 @@ class Schedule_request extends Model
     protected $casts = [
         'members' => 'array',
         'schedule' => 'array',
+        'members_accepted' => 'array',
     ];
 }
