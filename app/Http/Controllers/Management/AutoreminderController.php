@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
-use Illuminate\Http\Request;
-use App\Models\MemberCourseDetails;
-use App\Models\Whatsapp_sender;
-use App\Http\Controllers\Controller;
+use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
+use Illuminate\Http\Request;
+use App\Models\Whatsapp_sender;
+use Illuminate\Support\Facades\DB;
+use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
 
 class AutoreminderController extends Controller
 {
@@ -84,9 +86,12 @@ class AutoreminderController extends Controller
     public function teacherLate()
     {
         $now = Carbon::now(system_tz());
+        $newTime = $now->copy()->subMinutes(3);
+        $time = $newTime->format('H:i:00');
         $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')
             ->whereDate('admin_date', $now->toDateString())
             ->whereIn('class_status', ['1', '2'])
+            ->whereTime('admin_time', $time)
             ->where([['teacher_reminder_at', null], ['status', '1']]);
         foreach ($sessions->get() as $session) {
             $teacher = Teacher::select('first_name', 'last_name', 'phone', 'group_id')->where('id', $session->teacher_id)->first();
@@ -105,5 +110,33 @@ class AutoreminderController extends Controller
             ]);
             MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $now->format('Y-m-d H:i')]);
         }
+    }
+
+    public function invoiceReminder ()
+    {
+        $dateAfterDays = Carbon::now(system_tz());
+        $invoices = Invoice::select('id','created_at', 'reminder_at')->where('status','0')->get();
+
+        foreach ($invoices as $invoice) {
+            Carbon::parse($invoice->created_at)->addDays(3);
+            if (is_null($invoice->reminder_at)) {
+                if (Carbon::parse($invoice->created_at)->addDays(3) <= $dateAfterDays) {
+
+                    DB::table('invoices')
+                        ->where('id', $invoice->id)
+                        ->update(['reminder_at' => Carbon::now(system_tz())]);
+                }
+            } else {
+                if (Carbon::parse($invoice->reminder_at)->addDays(3) <= $dateAfterDays) {
+
+                    DB::table('invoices')
+                        ->where('id', $invoice->id)
+                        ->update(['reminder_at' => Carbon::now(system_tz())]);
+                }
+            }
+        }
+
+
+
     }
 }

@@ -355,3 +355,4 @@ Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
 Route::get('/class-reminder', [AutoreminderController::class,'classReminder']);
 Route::get('/teacher-schedual', [AutoreminderController::class, 'teacherSchedual']);
 Route::get('/teacher-late', [AutoreminderController::class, 'teacherLate']);
+Route::get('/invoice-reminder', [AutoreminderController::class, 'invoiceReminder']);
