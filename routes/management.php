@@ -1,18 +1,19 @@
 <?php
 
-use App\Http\Controllers\Management\StudentCategoriesController;
-use App\Http\Controllers\Management\TeacherCategoriesController;
 use Carbon\Carbon;
-use Illuminate\Support\Collection;
 use Carbon\Factory;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Management\AutoreminderController;
+use App\Http\Controllers\Management\StudentCategoriesController;
+use App\Http\Controllers\Management\TeacherCategoriesController;
 
 
 Route::get('/admin', function () {
@@ -64,16 +65,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
     Route::get('trial-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
     Route::get('sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
+    Route::get('get-request-teacher', 'SearchScheduleController@get_request_members')->name('request.members');
 
 
     # Search Teacher
     Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
 
-
-
-
-
-
+    
     Route::resource('family/student-categories', StudentCategoriesController::class);
     Route::PUT('family/student-categories-updateMember/{id}', [StudentCategoriesController::class, 'updateMember'])->name('studentcategory.updateMember');
 
@@ -124,7 +122,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
-    Route::get('families/restore/{id}', 'StudentController@restore')->name('members.restore');
+    Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
     Route::put('families/updateData/{id}', 'StudentController@add_missing_data')->name('students.addMissingData');
@@ -147,6 +145,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('family/parent-stop-store/{id}', 'StudentController@store_stop')->name('family.stop.store');
     Route::PUT('family/parent-activate-store/{id}', 'StudentController@activate')->name('family.student.activate');
     Route::post('family/get-changes/', 'StudentController@history_getdetails')->name('family.history.getdetails');
+    Route::post('classdetails/get-changes/', 'MemberCourseDetailsController@history_getdetails')->name('classdetails.history.getdetails');
 
     // member_courses
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
@@ -178,6 +177,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/show/{member_course_id}', 'MemberCourseController@show')->name('members.member_courses.show');
         Route::get('members/{id}/member_courses/create', 'MemberCourseController@create')->name('members.member_courses.create');
         Route::get('members/{id}/member_courses/create_new_copy/{member_course_id}', 'MemberCourseController@create_new_copy')->name('members.member_courses.create_new_copy');
+        Route::get('members/{id}/member_courses/create_free','MemberCourseController@free_course')->name('members.member_courses.free_course');
         Route::post('members/{id}/member_courses/store', 'MemberCourseController@store')->name('members.member_courses.store');
         Route::get('members/{id}/member_courses/edit/{member_course_id}', 'MemberCourseController@edit')->name('members.member_courses.edit');
         Route::PATCH('members/{id}/member_courses/update/{member_course_id}', 'MemberCourseController@update')->name('members.member_courses.update');
@@ -310,6 +310,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // Route::get('teacher-category', 'TeacherController@category')->name('teachers.category');
     Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
+    Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
+    Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
 
@@ -341,7 +343,7 @@ Route::get('/whatsapp-sender',function () {
     ], 200);
 });
 
-Route::delete('/whatsapp-sender-delete/{id}',function (Request $request) {
+Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
     App\Models\Whatsapp_sender::where('id', $request->id)->delete();
 
     return  response()->json([
@@ -349,3 +351,8 @@ Route::delete('/whatsapp-sender-delete/{id}',function (Request $request) {
         'status' => 1
     ], 200);
 });
+
+Route::get('/class-reminder', [AutoreminderController::class,'classReminder']);
+Route::get('/teacher-schedual', [AutoreminderController::class, 'teacherSchedual']);
+Route::get('/teacher-late', [AutoreminderController::class, 'teacherLate']);
+Route::get('/invoice-reminder', [AutoreminderController::class, 'invoiceReminder']);

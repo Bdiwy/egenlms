@@ -29,7 +29,8 @@
             <!-- /BREADCRUMB -->
 
             <div class="row layout-top-spacing mt-4">
-                <div class="col-xl-12 col-lg-12 col-sm-12  card">
+                <div class="col-xl-12 col-lg-12 col-sm-12 ">
+                    <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
                             <div class="container">
@@ -39,7 +40,7 @@
                                         @permission('create-teacher-category')
                                         <a href="{{ route($resource['route'].'.create') }}" type="button"
                                             class="my-2 btn btn-primary">
-                                            <i data-feather="plus"></i> Add Category
+                                            <i class="bx bx-plus"></i> Add Category
                                         </a>
                                         @endpermission
                                     </div>
@@ -113,6 +114,7 @@
                         <div class="pagination-no_spacing mt-4">
                             {!! $data->links() !!}
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>

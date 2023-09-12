@@ -18,6 +18,7 @@ use App\Models\Whatsapp_sender;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Schedule_request;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -228,6 +229,7 @@ class HomeController extends Controller
             'status' => '1',
         ]);
     }
+
     public function salary()
     {
         $teacher_salaries = TeacherSalary::where('teacher_id', $this->id())->orderBy('id', 'DESC')->get();
@@ -301,7 +303,6 @@ class HomeController extends Controller
             return redirect()->back();
         }
     }
-
 
     public function Cancel_request(Request $request)
     {
@@ -377,10 +378,13 @@ class HomeController extends Controller
 
     public function change_class_status(Request $request)
     {
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
+
         $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
-        if ($class_duration->status == '1') {
+        if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '2'
+                "status"    => '2',
+                "t_start_at"    => $today,
             ]);
             return response()->json([
                 'status' => '2',
@@ -388,9 +392,12 @@ class HomeController extends Controller
 
             ]);
         }
-        if ($class_duration->status == '2') {
+
+        if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '10'
+                "status"    => '10',
+                "t_start_at"    => $today,
+
             ]);
             return response()->json([
                 'status' => '10'
@@ -417,7 +424,8 @@ class HomeController extends Controller
             $lastItem = end($files);
 
             foreach ($files as $file) {
-                $filename .= $this->uploadFile($file, 'uploads');
+                $filename .= $this->uploadFile($file, 'homework');
+
 
                 if ($file !== $lastItem) {
                     $filename .= ',';
@@ -433,9 +441,9 @@ class HomeController extends Controller
             'files' => $filename,
         ]);
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
-        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->get();
+        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session) {
+        if ($last_session->id == $request->class_id) {
             $this->renew_course($request->class_id);
         }
 
@@ -498,9 +506,9 @@ class HomeController extends Controller
         ]);
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
-        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->get();
+        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session) {
+        if ($last_session->id == $request->class_id) {
             $this->renew_course($request->class_id);
         }
 
@@ -519,7 +527,7 @@ class HomeController extends Controller
     public function renew_course($class_id)
     {
         $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'parent_id')->where('id', $class_id)->first();
-        MemberCourse::where('id', $course_memebr_id->member_course_id)->update([
+        MemberCourse::find($course_memebr_id->member_course_id)->update([
             'status' => '5',
         ]);
         MemberCourseDetails::where('member_course_id', $course_memebr_id->member_course_id)->update([
@@ -693,8 +701,81 @@ class HomeController extends Controller
         }
     }
 
-    public function enroll_session_request (Request $request)
+    public function enroll_session_request($id)
     {
-        return $request;
+        $id = base64_decode($id);
+        // return $id;
+        $data = Schedule_request::where('id', $id)->first();
+        $teacher = $this->id();
+        $student = FamilyMembers::select('name', 'age')->where('id', $data->student_id)->first();
+        $fromTimezone = parent_tz($data->parent_id);
+        $toTimezone = $this->timezone();
+        if (!in_array($teacher, $data->members)) {
+            return view('404');
+        }
+        if ($data->type == '2') {
+            // is trial
+            $datetime = date('Y-m-d H:i:s', strtotime("$data->date $data->time"));
+
+            $teacherDateTime = convertTimezone($datetime, $fromTimezone, $toTimezone);
+
+            return view('teacher.views.enroll_session_request', compact('data', 'student', 'teacherDateTime'));
+        } else {
+            // is classes
+            return view('teacher.views.enroll_session_request', compact('data', 'student', 'fromTimezone', 'toTimezone'));
+        }
+    }
+
+    public function enroll_session_request_store(Request $request)
+    {
+        // return $request;
+        $request->validate([
+            "item_id" => "required|numeric",
+            "note" => "nullable|string",
+        ]);
+        $record = Schedule_request::where('id', $request->item_id);
+        $members_accept = $record->first()->members_accepted;
+        $accept = [];
+        $teacherID = $this->id();
+        if (is_null($members_accept)) {
+            // echo "Key '2' does not exist in the array.";
+            $accept = array([$teacherID => $request->note]);
+            // array_push($members_accept, $accept);
+            $data = $record->update([
+                'members_accepted' => $accept
+            ]);
+            if ($data) {
+                session()->flash('success', 'Your acceptance is submitted');
+                return redirect()->back();
+            } else {
+                session()->flash('danger', 'Your acceptance is submitted');
+                return redirect()->back();
+            }
+        } else {
+            $dataobject = $members_accept;
+
+            // Loop through the array and check if "2" exists as a key in each object
+            foreach ($dataobject as $item) {
+                if (array_key_exists($teacherID, $item)) {
+                    // echo "Key '2' does not exist in the array.";
+                    $accept = [$teacherID => $request->note];
+                    array_push($members_accept, $accept);
+                    $data = $record->update([
+                        'members_accepted' => $members_accept
+                    ]);
+                    if ($data) {
+                        session()->flash('success', 'Your acceptance is submitted');
+                        return redirect()->back();
+                    } else {
+                        session()->flash('danger', 'Error, try again later');
+                        return redirect()->back();
+                    }
+                } else {
+                    session()->flash('danger', 'Your acceptance is submitted before');
+                    return redirect()->back();
+                }
+            }
+            
+        }
     }
 }
