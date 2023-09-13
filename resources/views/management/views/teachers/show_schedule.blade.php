@@ -107,19 +107,11 @@
     </div>
 @endsection
 @section('scripts')
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/fullcalendar/fullcalendar.js') }}"></script> --}}
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script> --}}
     
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
-
-
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-calendar.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-calendar-events.js') }}"></script> --}}
-
 
     <script>
         $('.students_form').on('submit', function(e) {
@@ -136,6 +128,12 @@
                 noCalendar: true,
 
             });
+
+            $('#parent_id').on('change',function (e) {
+                e.preventDefault();
+                var parentID = $(this).val();
+                alert(parentID)
+            })
         // const button = document.getElementById('kt_docs_sweetalert_html');
         $('.deleteStud').on('click', function(e) {
             e.preventDefault();
