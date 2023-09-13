@@ -4,7 +4,23 @@
     <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> </span></h5>
     <div class="col-md-6">
         
-        <label class="fw-bolder">Total Hours</label>
+        <label class="fw-bolder">Select Parent</label>
+        <select name="parent_id" id="parent_id" class="form-control">
+            <option disabled selected> Select Parent </option>
+            @php
+                $parents = App\Models\Student::select('id','first_name','last_name')->get();   
+            @endphp
+            @foreach ($parents as $parent)
+                <option value="{{ $parent->id }}">{{ $parent->first_name.' '.$parent->last_name }}</option>
+            @endforeach
+        </select>
+
+        <label class="fw-bolder mt-3">Select Child</label>
+        <select name="student_id" id="student_id" class="form-control">
+            <option disabled selected> Select child </option>
+            
+        </select>
+        <label class="fw-bolder mt-3">Total Hours</label>
         {!! Form::number('suggested_total_hours', '1', [
             'step' => '0.01',
             'required',
