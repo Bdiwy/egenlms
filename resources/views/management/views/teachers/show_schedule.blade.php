@@ -11,11 +11,6 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
-
-    {{-- <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/fullcalendar/fullcalendar.css') }}" />
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-calendar.css') }}" />
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}"> --}}
     <style>
         td,
         th {
@@ -97,7 +92,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <button type="submit" class="btn btn-primary sbmit_btn">Save changes</button>
                     </div>
                 </div>
                 {!! Form::close() !!}
@@ -107,36 +102,55 @@
     </div>
 @endsection
 @section('scripts')
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/fullcalendar/fullcalendar.js') }}"></script> --}}
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script> --}}
-    
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 
-
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-calendar.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-calendar-events.js') }}"></script> --}}
-
-
     <script>
         $('.students_form').on('submit', function(e) {
-                $('.sbmit_btn').html(
-                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                );
+            $('.sbmit_btn').html(
+                `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+        })
+        $('.basicFlatpickr').flatpickr({
+            minDate: 'today',
+        });
+
+        $('.timeFlatpickr').flatpickr({
+            enableTime: true,
+            noCalendar: true,
+
+        });
+
+        $('#parent_id').on('change', function(e) {
+            e.preventDefault();
+            var parentID = $(this).val();
+            var token = $(this).data('token');
+            $.ajax({
+                url: "{{ route('management.teacher.getFamilyDetails') }}",
+                method: 'post',
+                data: {
+                    "_token": token,
+                    "id": parentID,
+                },
+
+                beforeSend: function() {
+                    $('#backData').html('<div class="loader"></div>');
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        console.log(data.msg);
+                        $('#backData').html(data.msg);
+                    }
+                },
+
             })
-            $('.basicFlatpickr').flatpickr({
-                minDate: 'today',
-            });
-
-            $('.timeFlatpickr').flatpickr({
-                enableTime: true,
-                noCalendar: true,
-
-            });
+        });
         // const button = document.getElementById('kt_docs_sweetalert_html');
+
+
+        /*
         $('.deleteStud').on('click', function(e) {
             e.preventDefault();
             var form = $(this).parents('form');
@@ -158,9 +172,6 @@
             });
 
         });
-
-
-
         $('.activateStud').on('click', function(e) {
             e.preventDefault();
             var form = $(this).parents('form');
@@ -182,8 +193,6 @@
             });
 
         });
-
-
         $('.deactivateStud').on('click', function(e) {
             e.preventDefault();
             var form = $(this).parents('form');
@@ -204,6 +213,6 @@
                 }
             });
 
-        });
+        });*/
     </script>
 @endsection

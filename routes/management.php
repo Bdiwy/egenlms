@@ -314,15 +314,22 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
     Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
     Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
-
+    
     Route::resource('teacher-categories', TeacherCategoriesController::class);
-
+    
     Route::prefix('teacher-categories')->group(function () {
         Route::get('{category_id}/create-members', 'TeacherCategoriesController@createMember')->name('teacher-categories.createMember');
         Route::post('{category_id}/store-members', 'TeacherCategoriesController@storeMember')->name('teacher-categories.storeMember');
         // Route::get('{category_id}/edit-members/{id}', 'TeacherCategoriesController@editMember')->name('teacher-categories.editMember');
         // Route::put('{category_id}/update-members/{id}', 'TeacherCategoriesController@updateMember')->name('teacher-categories.updateMember');
     });
+    
+    // add schedual from teacher profile
+    Route::post('teacher/get-details-family/', 'TeacherController@getFamilyDetails')->name('teacher.getFamilyDetails');
+
+
+
+
 
     Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
 
