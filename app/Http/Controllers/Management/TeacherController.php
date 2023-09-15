@@ -711,6 +711,13 @@ class TeacherController extends Controller
         ]);
     }
 
+    // add schedual from his profile
+    public function getFamilyDetails (Request $request)
+    {
+        return $request;
+    }
+    // End schedual from his profile
+
 
     public function destroy($id)
     {
@@ -734,6 +741,8 @@ class TeacherController extends Controller
         }
         return redirect()->back();
     }
+
+
 
     public function search(Request $request)
     {
