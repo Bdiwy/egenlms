@@ -79,7 +79,7 @@ use App\Models\Teacher;
                                 <th class="text-center" scope="col">Teacher name</th>
                                 <th class="text-center" scope="col">Phone</th>
                                 <th class="text-center" scope="col">Zoom Email</th>
-                                <th class="text-center" scope="col">Gender</th>
+                                <th class="text-center" scope="col">Schedual</th>
                                 <th class="text-center" scope="col">Country</th>
                                 <th class="text-center" scope="col">Timezone</th>
                                 <th class="text-center" scope="col">Settings</th>
@@ -108,8 +108,7 @@ use App\Models\Teacher;
                                 <td class="text-center"> <span class="table-inner-text">{{ $item->phone }}</span>
                                 </td>
                                 <td class="text-center">{{ $item->zoom_email }}</td>
-                                <td class="text-center">{!! $item->gender ?? '<span
-                                        class="badge rounded-pill bg-danger">empty</span>' !!}</td>
+                                <td class="text-center"><a href="{{route('management.teachers.schedule', $item->id)}}">Show Schedual</a></td>
                                 <td class="text-center">
                                     {{ App\Models\Country::where('id', $item->country)->first()->name }}</td>
                                 <td class="text-center">{{ $item->timezone }}</td>
