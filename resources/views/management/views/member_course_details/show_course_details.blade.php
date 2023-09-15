@@ -191,6 +191,7 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th>#</th>
                                 <th>Class Date & Time <small class="badge bg-primary">Student</small></th>
                                 <th>Teacher Name</th>
                                 <th>Duration</th>
@@ -203,8 +204,9 @@
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
-                            @foreach ($data->member_course_details as $item)
+                            @foreach ($data->member_course_details as $key=>$item)
                                 <tr>
+                                    <td>{{++$key}}</td>
                                     <td>{{ date('M, d o ', strtotime($item->student_date)) }}
                                         <p>
                                             {{ date('g:i A', strtotime($item->student_time)) }}
