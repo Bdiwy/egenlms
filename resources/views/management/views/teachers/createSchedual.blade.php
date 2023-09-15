@@ -5,7 +5,7 @@
     <div class="col-md-6">
         
         <label class="fw-bolder">Select Parent</label>
-        <select name="parent_id" id="parent_id" class="form-control">
+        <select name="parent_id" data-token="{{csrf_token()}}" id="parent_id" class="form-control">
             <option disabled selected> Select Parent </option>
             @php
                 $parents = App\Models\Student::select('id','first_name','last_name')->get();   
