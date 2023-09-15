@@ -43,6 +43,14 @@
             </li>
         @endpermission
 
+        <li class="menu-item {{active_route('time-convertor')}}">
+            <a href="{{route('management.time-convertor')}}" class="menu-link ">
+                <i class="menu-icon fa-solid fa-hourglass-half"></i>
+                <div>Time Convertor</div>
+            </a>
+        </li>
+
+
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Users</span>
         </li>
