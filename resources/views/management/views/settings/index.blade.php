@@ -1,12 +1,9 @@
-@permission('chat')
+@permission('system-settings')
 @php
 $headers = [
 $resource['header'] => '#',
 ];
 @endphp
-@section('styles')
-{{-- <link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/quill/typography.css')}}"> --}}
-@endsection
 @extends('management.layouts.app')
 
 @section('content')

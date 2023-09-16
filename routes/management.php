@@ -337,6 +337,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Settings
     Route::resource('system-information', SettingsController::class);
+    Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
+    Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');
+    Route::get('system/backup', 'SettingsController@backup')->name('backup-settings');
+    Route::get('system/socila-media', 'SettingsController@SocilaMedia')->name('socila-media');
+    Route::get('system/notification', 'SettingsController@notification')->name('notification-settings');
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
