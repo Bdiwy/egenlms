@@ -78,13 +78,13 @@
         <div class="modal fade" id="addcouresModal" tabindex="-1" aria-labelledby="addcouresModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl">
                 {{ Form::open([
-                    // 'route' => '',
+                    'route' => ['management.teacher.store_schedual',$data->id],
                     'files' => false,
                     'class' => 'students_form',
                 ]) }}
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="addcouresModalLabel">Add new course</h1>
+                        {{-- <h1 class="modal-title fs-5" id="addcouresModalLabel">Add new course</h1> --}}
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -140,8 +140,11 @@
                 },
                 success: function(data) {
                     if (data.status == '1') {
-                        console.log(data.msg);
-                        $('#backData').html(data.msg);
+                        $('#available_hours_count').val(data.msg.available_hours_count);
+                        $('#available_hours_count').attr('max',data.msg.available_hours_count);
+                        $('.available_hours_count').html(data.msg.available_hours_count);
+                        $('#student_id').html(data.msg.children);
+                        
                     }
                 },
 

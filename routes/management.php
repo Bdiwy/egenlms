@@ -100,6 +100,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::put('new-requests/change-status/{id}', 'NewRequestController@changeStatus')->name('new-requests.change-status');
     Route::put('member-class/change-status/{id}', 'MemberCourseDetailsController@changeStatus')->name('member-class.change-status');
 
+    Route::get('time-convertor' ,'TimeConvertorController@index')->name('time-convertor');
+
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
     Route::get('accountant/agenda/foreign', 'AgendaController@show_foreign')->name('agenda.foreign');
@@ -324,6 +326,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     
     // add schedual from teacher profile
     Route::post('teacher/get-details-family/', 'TeacherController@getFamilyDetails')->name('teacher.getFamilyDetails');
+    Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
 
 
@@ -334,6 +337,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Settings
     Route::resource('system-information', SettingsController::class);
+    Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
+    Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');
+    Route::get('system/backup', 'SettingsController@backup')->name('backup-settings');
+    Route::get('system/socila-media', 'SettingsController@SocilaMedia')->name('socila-media');
+    Route::get('system/notification', 'SettingsController@notification')->name('notification-settings');
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 

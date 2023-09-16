@@ -43,6 +43,14 @@
             </li>
         @endpermission
 
+        <li class="menu-item {{active_route('time-convertor')}}">
+            <a href="{{route('management.time-convertor')}}" class="menu-link ">
+                <i class="menu-icon fa-solid fa-hourglass-half"></i>
+                <div>Time Convertor</div>
+            </a>
+        </li>
+
+
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Users</span>
         </li>
@@ -369,11 +377,44 @@
     {{-- @endpermission --}}
 
     @permission('system-settings')
-        <li class="menu-item {{active_route('system',false)}}">
-            <a href="{{route('management.system-information.edit',1)}}" class="menu-link">
+        <li class="menu-item {{active_route('system',true)}}">
+            <a href="javascript:void(0);"  class="menu-link menu-toggle">
                 <i class="menu-icon fa-solid fa-gear"></i>
-                <div>System settings</div>
+                <div>System infomation</div>
             </a>
+
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('system-information')}}">
+                    <a href="{{route('management.system-information.edit',1)}}" class="menu-link">Basic Settings</a>
+                </li>
+            </ul>
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('system/backup')}}">
+                    <a href="{{route('management.backup-settings')}}" class="menu-link">Backup Settings</a>
+                </li>
+            </ul>
+            
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('system/socila-media')}}">
+                    <a href="{{route('management.socila-media')}}" class="menu-link">Social Media Settings</a>
+                </li>
+            </ul>
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('system/whatsapp')}}">
+                    <a href="{{route('management.whatsapp-settings')}}" class="menu-link">Whatsapp Settings</a>
+                </li>
+            </ul>
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('system/emails')}}">
+                    <a href="{{route('management.emails-settings')}}" class="menu-link">Emails Settings</a>
+                </li>
+            </ul>
+
+            <ul class="menu-sub">
+                <li  class="menu-item {{active_route('system/notification')}}">
+                    <a href="{{route('management.notification-settings')}}" class="menu-link">Notification Settings</a>
+                </li>
+            </ul>
         </li>
     @endpermission
 
