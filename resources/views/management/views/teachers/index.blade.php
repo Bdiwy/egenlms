@@ -66,7 +66,7 @@ use App\Models\Teacher;
                                 @permission('add-teachers')
                                 <a href="{{ route('management.teachers.create') }}" type="button"
                                     class="my-2 btn btn-primary">
-                                    <i data-feather="plus"></i> Create
+                                    <i class="bx bx-plus"></i> Create
                                 </a>
                                 @endpermission
                             </div>
@@ -108,7 +108,7 @@ use App\Models\Teacher;
                                 <td class="text-center"> <span class="table-inner-text">{{ $item->phone }}</span>
                                 </td>
                                 <td class="text-center">{{ $item->zoom_email }}</td>
-                                <td class="text-center"><a href="{{route('management.teachers.schedule', $item->id)}}">Show Schedual</a></td>
+                                <td class="text-center"><a href="{{route('management.teachers.schedule', $item->id)}}" class="btn btn-label-primary"><i class="fa-regular fa-eye me-1"></i> Schedual</a></td>
                                 <td class="text-center">
                                     {{ App\Models\Country::where('id', $item->country)->first()->name }}</td>
                                 <td class="text-center">{{ $item->timezone }}</td>
