@@ -83,7 +83,7 @@ class HomeController extends Controller
                                     'Course name' => $member_course->course->name,
                                     'Student name' => student_name($member_course->family_member_id),
                                     'Teacher name' => teacher_name($member_course->teacher_id),
-                                    'Class time' => $sched->time,
+                                    'Class time' => date('h:i A',strtotime($sched->time)),
                                     'Class duration' => $sched->duration,
                                 );
                                 $arry[$arry_of_day][] = $new_data;

@@ -10,7 +10,13 @@
         </div>
         <div class="modal-body">
           <input type="hidden" name="class_id" class="class_id_form_add_queue">
-          <label for="" class="fw-bold">Write quick queue</label>
+          <label for="" class="fw-bold">Select level</label>
+          <select name="level" id="" class="form-control">
+            <option value="1">Urgent</option>
+            <option value="2">Medium</option>
+            <option value="3">Normal</option>
+          </select>
+          <label for="" class="fw-bold mt-3">Write quick queue</label>
           <textarea name="text" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
           <small id="textErrors" class="textqueue text-danger"></small>
         </div>
@@ -204,8 +210,9 @@
           <input type="hidden" name="class_id" class="class_id_form_add_queue">
           <label for="">Who is wnat cancel ?</label>
           <select class="form-control" name="cancel_by">
-            <option value="6">Student cancel</option>
             <option value="5">Teacher cancel</option>
+            <option value="6">Student cancel</option>
+            <option value="7">Admin cancel</option>
           </select>
           <div class="">
                   <label class="fw-bolder mt-3">Note</label>

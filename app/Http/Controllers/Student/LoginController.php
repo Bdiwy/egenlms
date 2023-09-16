@@ -21,7 +21,7 @@ class LoginController extends Controller
             return redirect('student/home');
         }
 
-        return view('Student.login');
+        return view('student.login');
     }
 
     public function login(Request $request)
@@ -36,6 +36,8 @@ class LoginController extends Controller
             }
 
         }
+        Auth::guard('teacher')->logout();
+        Auth::logout();
         session()->flash('danger',"Username or password incorrect");
         return back();
     }

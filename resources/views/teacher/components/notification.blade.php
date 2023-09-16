@@ -30,6 +30,10 @@
                         </div>
                         <div class="flex-grow-1">
                             <h6 class="mb-1">Cancel request</h6>
+                            @php
+                             $ssy = App\Models\MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id;
+                            @endphp
+                            <p class="mb-0">Session with ({{student_name($ssy)}})</p>
                             <p class="mb-0">
                                 @if($reqy->status =='0')
                                 <span class="badge bg-primary">PENDING</span>

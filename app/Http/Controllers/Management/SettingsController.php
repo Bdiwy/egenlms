@@ -19,6 +19,21 @@ class SettingsController extends Controller
     {
         
     }
+    public function whatsapp(){
+        return view('management.views.'.$this->resource['view'].'.whatsapp');
+    }
+    public function emails(){
+        return view('management.views.'.$this->resource['view'].'.emails');
+    }
+    public function backup(){
+        return view('management.views.'.$this->resource['view'].'.backup');
+    }
+    public function SocilaMedia(){
+        return view('management.views.'.$this->resource['view'].'.socialmedia');
+    }
+    public function notification(){
+        return view('management.views.'.$this->resource['view'].'.notification');
+    }
 
     public function create()
     {

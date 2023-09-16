@@ -8,6 +8,8 @@ use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Cancel_request;
+
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -23,24 +25,24 @@ class HomeController extends ApiBaseController
         $this->middleware('auth:student-api');
     }
 
+    public function homePage(Request $request)
+    {
+        $student = Auth::guard('student-api')->user();
 
-
-
-    public function homePage(Request $request){
-
-         $student = Auth::guard('student-api')->user();
-        if($student->member_course_datails){
-            $member_courses = $student->member_course_datails;
+        if ($student->member_course_datails) {
+            $today = Carbon::now($student->timezone)->format('Y-m-d');
+            $member_courses = $student->member_course_datails()
+                ->whereDate('student_date', $today)
+                ->get();
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
-
-        }else{
+        } else {
             $member_courses = null;
-
         }
 
-        $data = array('courses'=>$member_courses);
-        return $this->sendResponse($data , 200);
+        $data = array('courses' => $member_courses);
+        return $this->sendResponse($data, 200);
     }
+
 
 
     // TimeTable Page
@@ -94,6 +96,196 @@ class HomeController extends ApiBaseController
         $data = array('courses'=>$member_courses);
         return $this->sendResponse($data , 200);
     }
+
+
+    public function cancelRequest(Request $request)
+    {
+        $user = Auth::guard('student-api')->user();
+        $id = $user->id;
+        $timezone = $user->timezone;
+        if ($request->type == '1') {
+            // is makup
+            $validation = Validator::make($request->all(), [
+                'type' => 'required|in:1,2',
+                'class_id' => 'required|numeric',
+            ]);
+            if ($validation->fails()) {
+                $data = array('errors' => $validation->errors());
+                return response()->json($data, 422);
+            }
+            $data = Cancel_request::create([
+                'class_id' => $request->class_id,
+                'user_id' => $id,
+                'status' => '0',
+                "type" => '1', # 2->is reschedual ## 1-> makup
+                // 'date' => $date,
+                // 'time' => $time,
+                'timezone' => $timezone,
+                "user_type" => '1', # 1-> student # 2-> teacher
+
+            ]);
+            if ($data) {
+                return response()->json([
+                    'msg' => 'Sent request successfully, You still have to be in the class on time until you receive a response from Admin',
+                    'status' => 1
+                ]);
+            } else {
+                return response()->json([
+                    'msg' => 'Something is error, try again',
+                    'status' => 0
+                ]);
+            }
+        }
+        if ($request->type == '2') {
+            // is reschedual
+
+            $validation = Validator::make($request->all(), [
+                'type' => 'required|in:1,2',
+                'class_id' => 'required|numeric',
+                'date' => 'required|date|after_or_equal:today',
+                'time' => 'required|date_format:H:i',
+            ]);
+            $date = Carbon::parse($request->date)->format('Y-m-d');
+            $time = Carbon::parse($request->time)->format('H:i');
+            if ($validation->fails()) {
+                $data = array('errors' => $validation->errors());
+                return response()->json($data, 422);
+            }
+
+
+            $class_duration = MemberCourseDetails::select('parent_id', 'duration')->find($request->class_id);
+
+            $teacher_time = Carbon::parse("$date $time");
+            $duration = $class_duration->duration;
+
+            $checkTeacher = checkAvailablitiyTeacher($id, $teacher_time, $duration);
+
+            if (!$checkTeacher[0]) {
+                return response()->json([
+                    'msg' => 'Teacher has another session in this time',
+                    'status' => 0
+                ], 200);
+            }
+            $data = Cancel_request::create([
+                'class_id' => $request->class_id,
+                'user_id' => $id,
+                'status' => '0',
+                "type" => '2', # 2->is reschedual ## 1-> makup
+                'date' => $date,
+                'time' => $time,
+                'timezone' => $timezone,
+                "user_type" => '1', # 1-> student # 2-> teacher
+
+            ]);
+            if ($data) {
+                return response()->json([
+                    'msg' => 'Sent request successfully, You still have to be in the class on time until you receive a response from Admin',
+                    'status' => 1
+                ]);
+            } else {
+                return response()->json([
+                    'msg' => 'Something is error, try again',
+                    'status' => 0
+                ]);
+            }
+        }
+
+        return response()->json([
+            'msg' => 'No data sent',
+            'status' => 0
+        ]);
+    }
+
+    public function get_request_cancel(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'user_id' => 'required',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+
+        
+        $requesty_classes = Cancel_request::where([['user_id',$request->user_id],['user_type','1']])->get(); 
+        
+        $data=[];
+        foreach($requesty_classes as $reqy) {
+            $dde = [
+                "id"    => $reqy->id,
+                "status" => $reqy->status,
+                "date"  => $reqy->updated_at->diffForHumans(),
+                "student_name" => student_name(MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id)
+
+            ];
+            array_push($data,$dde);
+        }
+        return response()->json([
+            'msg' => $data,
+            'status' => 1
+        ]);
+    }
+    public function set_request_seen(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'id' => 'required',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+
+        $requesty_classes = Cancel_request::where(['id', $request->id])->update(['seen' => '1']);
+
+        if ($requesty_classes) {
+            return response()->json([
+                'msg' => "Error, try again",
+                'status' => 0
+            ]);
+        } else {
+
+            return response()->json([
+                'msg' => "Error, try again",
+                'status' => 0
+            ]);
+        }
+    }
+    public function set_enter_class(Request $request)
+    {
+        $validation = Validator::make($request->all(), [
+            'class_id' => 'required',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+        $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
+
+        $class_duration = MemberCourseDetails::select('teacher_id','status')->where('id', $request->class_id)->first();
+        if ($class_duration->status == '1' and is_null($class_duration->s_start_at)) {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '2',
+                "s_start_at"    => $today,
+            ]);
+            return response()->json([
+                'status' => 1,
+                'msg'  => meating_link($class_duration->teacher_id)
+                 
+            ]);
+        }
+        if ($class_duration->status == '2' and is_null($class_duration->s_start_at)) {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '10',
+                "s_start_at"    => $today,
+            ]);
+            return response()->json([
+                'status' => 1,
+                'msg'  => meating_link($class_duration->teacher_id)
+
+            ]);
+        }
+    }
+
 
 
 

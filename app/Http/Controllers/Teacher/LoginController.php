@@ -15,28 +15,27 @@ class LoginController extends Controller
      */
     public function index()
     {
-        if (Auth::guard('teacher')->check())
-        {
+        if (Auth::guard('teacher')->check()) {
             return redirect('teacher/home');
-        }else{
+        } else {
             return view('teacher.login');
         }
-
     }
 
     public function login(Request $request)
     {
-        if (Auth::guard('teacher')->attempt(['user_name'=>$request->email, 'password'=>$request->password])){
-        if(Auth::guard('teacher')->user()->status == 'Active'){
+        if (Auth::guard('teacher')->attempt(['user_name' => $request->email, 'password' => $request->password])) {
+            if (Auth::guard('teacher')->user()->status == 'Active') {
 
-        return redirect(url()->previous());
-        }else{
-        Session::flash('danger', 'You account is <b>'.Auth::guard('teacher')->user()->status."</b> Please contact us");
-        return redirect()->back();
+                return redirect(url()->previous());
+            } else {
+                session()->flash('danger', 'You account is <b>' . Auth::guard('teacher')->user()->status . "</b> Please contact us");
+                return redirect()->back();
+            }
         }
-
-        }
-        session()->flash('danger',"Username or password incorrect");
+        Auth::logout();
+        Auth::guard('student')->logout();
+        session()->flash('danger', "Username or password incorrect");
         return back();
     }
 
@@ -46,5 +45,4 @@ class LoginController extends Controller
 
         return redirect(route('teacher.login'));
     }
-
 }

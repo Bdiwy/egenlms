@@ -70,7 +70,7 @@
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
                                             @if (($item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i')) and $item->status == '1')
-                                                <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                <a type='button' class='btn btn-label-info enter_class refresh-link' target='_blank'
                                                     data-session_id='{{ $item->id }}' data-check='ture'
                                                     href='{{ meating_link($item->teacher_id) }}'><i
                                                         class='bx bx-door-open me-1'></i> Enter</a>
@@ -304,9 +304,12 @@
                                                     data-bs-target="#markasAbsent_teacher"
                                                     data-class_id="`+session_class_id+`">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
-                                                </a>`)
+                                                </a>
+                                                `);
 
-
+                                                
+                                                    
+                                                    
                     },
 
 
@@ -362,12 +365,14 @@
                     cache: false,
                     beforeSend: function() {
 
-                        $('.sbmit_btn_form_data').html(
+                        $('.stud_btn').html(
                             `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                         );
 
                     }, // before
                     success: function(data) {
+                            $('.stud_btn').html('').append('Save changes');
+
                         if (data.status == "1") {
                             Swal.fire({
                                 title: 'Done !',
@@ -377,7 +382,6 @@
                             })
                             $('.' + input).val('');
                             $('.' + element).html('');
-                            $('.sbmit_btn_form_data').html(`Save changes`);
 
                             $('.modalCancel').click();
                             var session_class_id = $('.class_id_form_add_queue').val();
@@ -395,8 +399,7 @@
                                 text: data.msg,
                                 icon: 'error',
                                 padding: '2em'
-                            })
-                            $('.sbmit_btn_form_data').html(`Save changes`);
+                            });
 
                         }
 
@@ -411,7 +414,7 @@
                             icon: 'error',
                             padding: '2em'
                         })
-                        $('.sbmit_btn_form_data').html(`Save changes`);
+                        $('.stud_btn').html(`Save changes`);
 
                         $.each(response.errors, function(key, val) {
                             $("#" + key + "Errors").text(val);
@@ -429,5 +432,23 @@
 
         })
     </script>
+     <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const refreshLinks = document.querySelectorAll('.refresh-link');
+
+        refreshLinks.forEach(link => {
+            link.addEventListener('click', function(event) {
+                // Prevent the link from opening immediately
+                event.preventDefault();
+
+                // Open the link in a new tab/window
+                window.open(link.href, '_blank');
+
+                // Refresh the current page
+                location.reload();
+            });
+        });
+    });
+</script>
     {!! $de !!}
 @endsection

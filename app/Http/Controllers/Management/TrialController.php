@@ -15,6 +15,7 @@ use App\Models\FamilyMembers;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use PhpParser\Node\Stmt\TryCatch;
 
 class TrialController extends Controller
 {
@@ -30,17 +31,20 @@ class TrialController extends Controller
 
     public function create($id)
     {
-        $parent_id = $id;
+        $parent_id = $id; # this child id not parent
         $resource['action'] = 'Create';
         $resource = $this->resource;
-        $familyMembers = FamilyMembers::where('parent_id', $parent_id)->select('name', 'id','parent_id')->get();
-        $teachers = Teacher::select("first_name",'last_name', 'id')->get();
+        $familyMembers = FamilyMembers::where('id', $parent_id)->select('name', 'id','parent_id')->get();
+        $teachers = Teacher::select("first_name",'last_name', 'id')->where('status', 'Active')->get();
         $courses = Course::select('name', 'id')->get();
-        return view('management.views.' . $this->resources . '.create', compact('courses','resource', 'teachers', 'familyMembers', 'parent_id'));
+        $previousTrial = MemberCourseDetails::where([['student_id',$id],['type','2']])->count();
+        return view('management.views.' . $this->resources . '.create', compact('courses','resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial'));
     }
 
     public function store(Request $request, $id)
     {
+        try {
+
         
         DB::beginTransaction();
 
@@ -57,9 +61,10 @@ class TrialController extends Controller
 
         $date =  date("Y-m-d", strtotime($request['date'])); # student date
         $start_time =  date("H:i", strtotime($request['time'])); # student time
+        $parent_details = FamilyMembers::select('parent_id')->where('id', $id)->first();
 
         $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
-        $parent_tz  = parent_tz($id); # get parent tz from DB
+        $parent_tz = parent_tz($parent_details->parent_id); # get parent tz from DB
         $system_tz  = system_tz(); # get system tz from DB
 
         $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
@@ -71,10 +76,10 @@ class TrialController extends Controller
         $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
         if ($checkTeacher[0]) {
             # this is mean no classes found in this date and time according to teacher 
-            $trailinputs['parent_id']             = $id;
-            $trailinputs['student_id']            = $request->student_id;
+            $trailinputs['parent_id']             = $parent_details->parent_id;
+            $trailinputs['student_id']            = $id;
             $trailinputs['teacher_id']            = $teacher_id;
-            $trailinputs['admin_id']              = Auth::guard('admin')->user()->id;
+            $trailinputs['user_id']              = Auth::user()->id;
             $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
             $trailinputs['student_date']          = $date;
             $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -96,12 +101,16 @@ class TrialController extends Controller
 
         DB::commit();
         session()->flash('success', "Added successfully");
-        return redirect()->route('management.families.show', $id);
-
-
-        DB::rollBack();
-        session()->flash('danger', "Something is wrong try again");
-        return redirect()->route('management.families.show', $id);
+        // return redirect()->route('management.families.show', $$parent_details->parent_id);
+        return redirect()->back();
+        } catch (\Exception $e) {
+            
+            DB::rollBack();
+            session()->flash('danger', "$e");
+            // session()->flash('danger', "Something is wrong try again");
+            return redirect()->back();
+            // return redirect()->route('management.families.show', $$parent_details->parent_id);
+        }
 
 
     }
@@ -109,7 +118,7 @@ class TrialController extends Controller
     public function show($id)
     {
 
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::user();
         $tz = $admin['timeZone'];
         $trial = Trial::findOrFail($id);
         $date = Carbon::createFromFormat('Y-m-d H:i:s', $trial['Date_Time'], 'UTC');
@@ -161,7 +170,7 @@ class TrialController extends Controller
 
     public function update(Request $request, $user, $id)
     {
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::user();
         $tz = $admin['timeZone'];
         $rules =  [
             // 'Name' => 'required',
@@ -280,7 +289,7 @@ class TrialController extends Controller
 
     public function showAllTrials()
     {
-        $admin = Auth::guard('admin')->user();
+        $admin = Auth::user();
         $tz = $admin['timeZone'];
         $trials = Trial::all();
         if (Count($trials) > 0) {

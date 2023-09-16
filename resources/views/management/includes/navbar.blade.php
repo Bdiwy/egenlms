@@ -40,7 +40,7 @@
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                        <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt
+                        <img src="{{ Auth::user()->image }}" alt
                             class="w-px-40 h-auto rounded-circle" />
                     </div>
                 </a>
@@ -50,14 +50,14 @@
                             <div class="d-flex">
                                 <div class="flex-shrink-0 me-3">
                                     <div class="avatar avatar-online">
-                                        <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt
+                                        <img src="{{ Auth::user()->image }}" alt
                                             class="w-px-40 h-auto rounded-circle" />
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
 
-                                    <span class="fw-semibold d-block">{{ Auth::guard('admin')->user()->name }}</span>
-                                    <small class="text-muted">Admin</small>
+                                    <span class="fw-semibold d-block">{{ Auth::user()->name }}</span>
+                                    <small class="text-muted">{{ Auth::user()->roles()->first()->name }}</small>
                                 </div>
                             </div>
                         </a>
@@ -100,7 +100,7 @@
                         <form id="logout-form" action="{{ route('management.logout') }}" method="POST"
                             style="display: none;">
                             @csrf
-                            <input type="hidden" name="id" value="{{ Auth::guard('admin')->user()->id }}">
+                            <input type="hidden" name="id" value="{{ Auth::user()->id }}">
                         </form>
                     </li>
                 </ul>

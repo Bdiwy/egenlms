@@ -18,7 +18,7 @@ return new class extends Migration
             $table->longText('description');
 
             $table->unsignedBigInteger('created_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('admins')->onDelete('SET NULL');
+            $table->foreign('created_by')->references('id')->on('users')->onDelete('SET NULL');
 
             $table->string('to_whom')->default('0');
 

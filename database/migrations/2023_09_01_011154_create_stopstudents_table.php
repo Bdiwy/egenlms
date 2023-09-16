@@ -13,23 +13,19 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('trials', function (Blueprint $table) {
-            $table->bigIncrements('id');
+        Schema::create('stopstudents', function (Blueprint $table) {
+            $table->increments('id');
 
-            $table->date('date');
-            $table->time('time');
-            $table->integer('duration');
+            $table->unsignedBigInteger('parent_id')->nullable();
+            $table->foreign('parent_id')->references('id')->on('students')->onDelete('SET NULL');
 
             $table->unsignedBigInteger('student_id')->nullable();
             $table->foreign('student_id')->references('id')->on('family_members')->onDelete('SET NULL');
 
-            $table->unsignedBigInteger('teacher_id')->nullable();
-            $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('SET NULL');
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('SET NULL');
 
-            $table->unsignedBigInteger('accounting_statement');
-
-            $table->string('status');
-
+            $table->string('note')->nullable();
             $table->timestamps();
         });
     }
@@ -41,6 +37,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('trials');
+        Schema::dropIfExists('stopstudents');
     }
 };

@@ -4,6 +4,7 @@
         $resource['action'] => '#',
     ];
 @endphp
+@permission('edit-teachers-details')
 @extends('management.layouts.app')
 @section('content')
 <div class="layout-px-spacing">
@@ -34,3 +35,4 @@
         });
     </script>
 @endsection
+@endpermission

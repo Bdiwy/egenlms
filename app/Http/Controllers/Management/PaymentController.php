@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use App\Http\Controllers\Controller;
+use App\Models\Invoice;
 use App\Models\passwordsUpdate;
 use App\Models\Payment_mode;
 use App\Models\Student;
@@ -77,18 +78,18 @@ class PaymentController extends Controller
         return redirect()->route($this->resource['route'].'.index');
 
     }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $payment = Payment_mode::findOrfail($id);
-        $payment->delete();
-        session()->flash('danger','Delete Payment Successfule');
-        return redirect()->route('management.payments.index');
+        $invoices = Invoice::where('getway', $payment->name)->count();
+        if ($invoices > 0) {
+            session()->flash('danger', 'There are invoices in this method');
+            return redirect()->route('management.payments.index');
+        } else {
+
+            $payment->delete();
+            session()->flash('success','Delete Payment Successfully');
+            return redirect()->route('management.payments.index');
+        }
     }
 }

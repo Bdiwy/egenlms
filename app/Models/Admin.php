@@ -9,23 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
+use Laratrust\Traits\LaratrustUserTrait;
 
 class Admin extends Authenticatable
 {
+    use LaratrustUserTrait;
     use HasFactory, HasApiTokens;
 
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-//        'api_token',
-        'role',
-        'image',
-        'country',
-        'city',
-        'username',
-        'timeZone',
-    ];
+    protected $guarded = [];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -47,13 +38,6 @@ class Admin extends Authenticatable
 
 
 
-    public function getImageAttribute($value)
-    {
-        if ($value)
-        {
-            return asset(Storage::url($value));
-        }
-    }
 
 
 }

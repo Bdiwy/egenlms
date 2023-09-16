@@ -1,46 +1,51 @@
-@extends('management.layouts.app')
-@section('title', __('dashboard.' . $resource['title']))
+@permission('show-courses-material')
+    @extends('management.layouts.app')
+    @section('title', __('dashboard.' . $resource['title']))
 
 
-@php
-    $counter = 1;
-    use App\Models\Country;
-
-@endphp
+    @php
+        $counter = 1;
+        // use App\Models\Country;
+    @endphp
+    @section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @section('content')
 
 
-    <div class="layout-px-spacing">
-        <div class="middle-content container-xxl p-0">
-            <div class="row">
-                <div class="col-4">
-                    <div class="page-meta">
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb breadcrumb-style2 mb-0">
-                                <li class="breadcrumb-item"><a href="{{ route('management.home') }}">Dashboard</a></li>
-                                <li class="breadcrumb-item active" aria-current="page">Courses list</li>
-                            </ol>
-                        </nav>
+    <div class="col-12">
+        <div class="row">
+            <div class="col-4">
+                <div class="page-meta">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb breadcrumb-style2 mb-0">
+                            <li class="breadcrumb-item"><a href="{{ route('management.home') }}">Dashboard</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Courses list</li>
+                        </ol>
+                    </nav>
 
-                    </div>
                 </div>
-
             </div>
 
-            <!-- /BREADCRUMB -->
+        </div>
 
-            <div class="row layout-top-spacing mt-4">
-                <div class="col-xl-12 col-lg-12 col-sm-12  card">
+        <!-- /BREADCRUMB -->
+
+        <div class="row mt-4">
+            <div class="col-xl-12 col-lg-12 col-sm-12  ">
+                <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
                             <div class="container">
                                 <div class="row">
                                     <div class="col-6 h5">{{ $titleOfTable }}</div>
                                     <div class="col-6 text-end">
-                                        <a href="{{ route($resource['route'].'.create') }}" type="button"
-                                            class="my-2 btn btn-primary">
-                                            <i data-feather="plus"></i> create
-                                        </a>
+                                        @permission('add-course-material')
+                                            <a href="{{ route($resource['route'] . '.create') }}" type="button"
+                                                class="my-2 btn btn-primary">
+                                                <i class="bx bx-plus"></i> Add Course
+                                            </a>
+                                        @endpermission
                                     </div>
                                 </div>
                             </div>
@@ -49,9 +54,7 @@
                                     <tr>
                                         <th class="text-center" scope="col" width="5%"> # </th>
                                         <th class="text-center" scope="col">name</th>
-                                        {{-- <th class="text-center" scope="col">total_hours</th>
-                                        <th class="text-center" scope="col">price</th> --}}
-                                        
+
                                         <th class="text-center" scope="col">settings</th>
                                     </tr>
                                     <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
@@ -61,9 +64,7 @@
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td class="text-center">{{ $item->name }}</td>
-                                            {{-- <td class="text-center">{{ $item->total_hours }}</td>
-                                            <td class="text-center">{{ $item->price }}</td> --}}
-                                            
+
                                             <td class="text-center" colspan="2">
                                                 <div class="btn-group">
                                                     <button type="button"
@@ -73,21 +74,25 @@
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
                                                         <li>
-                                                            <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
-                                                                class="dropdown-item">
-                                                                Edit
-                                                            </a>
+                                                            @permission('edit-course-material')
+                                                                <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
+                                                                    class="dropdown-item">
+                                                                    Edit
+                                                                </a>
+                                                            @endpermission
                                                         </li>
                                                         <li>
+                                                            @permission('delete-course-material')
                                                             <form
                                                                 action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                                 style="" class="deletForm" method="POST">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <a href="javascript:;" class="dropdown-item deleteStud">
-                                                                    Delete
-                                                                </a>
-                                                            </form>
+                                                                    <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                        Delete
+                                                                    </a>
+                                                                </form>
+                                                            @endpermission
                                                         </li>
                                                     </ul>
                                                 </div>
@@ -108,7 +113,8 @@
 @endsection
 
 @section('scripts')
-    <script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
 
     <script>
@@ -135,8 +141,5 @@
 
         });
     </script>
-
-
-
-
 @endsection
+@endpermission

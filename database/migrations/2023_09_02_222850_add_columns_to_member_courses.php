@@ -13,12 +13,9 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('trials', function (Blueprint $table) {
-            $table->after('teacher_id',function($table) {
-                
-                $table->unsignedBigInteger('active_course_id')->nullable();
-                $table->foreign('active_course_id')->references('id')->on('courses')->onDelete('SET NULL');
-
+        Schema::table('member_courses', function (Blueprint $table) {
+            $table->after('status',function($table){
+                $table->date('stop_at')->nullable();
             });
         });
     }
@@ -30,7 +27,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('trials', function (Blueprint $table) {
+        Schema::table('member_courses', function (Blueprint $table) {
             //
         });
     }

@@ -68,6 +68,8 @@
         </select>
     </div>
 
+    @if (!isset($item))
+        
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
         <select name="status" id="status" class="form-select form-select-solid {{($errors->has('status') ? ' is-invalid' : null)}}" data-control="select2"
@@ -83,6 +85,8 @@
             @endforeach
         </select>
     </div>
+    @endif
+
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger">*</b></label>
         {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Group id',
@@ -93,6 +97,8 @@
     <div class="col-12 my-2">
         <hr class="">
     </div>
+    @if (!isset($item))
+        
     <div class="col-12">
         <div class="">
             <h4 class="fw-bolder">Location information</h4>
@@ -150,6 +156,8 @@
     <div class="col-12 my-2">
         <hr class="">
     </div>
+    @endif
+
     <div class="col-12">
         <div class="">
             <h4 class="fw-bolder">Payment information</h4>
@@ -170,7 +178,7 @@
     <div class="col-md-6">
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="country_select">Invoice Payment Type<b class="text-danger"></b></label>
-            <select name="invoice_type"  class="form-select form-select-solid" data-control="select2">
+            <select name="invoice_payment_type"  class="form-select form-select-solid" data-control="select2">
                 <option @if(isset($item) && $item->invoice_payment_type=='1') selected @endif value="1">For Every Student </option>
                 <option @if(isset($item) && $item->invoice_payment_type=='2') selected @endif value="2">Combined</option>
             </select>

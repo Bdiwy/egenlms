@@ -11,9 +11,18 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
+use Spatie\Activitylog\LogOptions;
+// import sanctum api
+use Illuminate\Support\Facades\Auth;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Facades\CauserResolver;
+
+
+
+
 class Teacher extends Authenticatable implements JWTSubject
 {
-    use HasFactory, HasApiTokens;
+    use HasFactory,LogsActivity, HasApiTokens;
     use SoftDeletes;
     protected $guarded = [];
 
@@ -23,6 +32,23 @@ class Teacher extends Authenticatable implements JWTSubject
         'remember_token',
     ];
 
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        CauserResolver::setCauser(Auth::user());
+        return LogOptions::defaults()
+            ->useLogName('Teacher')
+            ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','hour_rate']) // Replace with the attributes you want to log
+            // ->performedOn(true)
+            // ->causedBy(User::class)
+            ->logOnlyDirty(true)
+            ->dontSubmitEmptyLogs();
+        /*return [
+            'log_name' => 'Parents', // A custom log name (optional)
+            // 'log_description' => 'YourModel activity', // A description for the log (optional)
+            'log_attributes' => ['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour'], // Only these attributes will be logged (optional)
+        ];*/
+    }
 
     public function setPasswordAttribute($password){
 

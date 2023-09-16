@@ -33,14 +33,20 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::get('class-report', 'HomeController@report')->name('report');
     Route::get('teacher-history/{id}', 'HomeController@history')->name('history');
     Route::get('course-history/{id}', 'HomeController@history_lesson')->name('history.lesson');
+    Route::get('salary-history/{id}', 'HomeController@salary_details')->name('salary.details');
     Route::post('cancel-request-form', 'HomeController@Cancel_request');
     Route::post('enter-class', 'HomeController@change_class_status');
     Route::post('classes-end', 'HomeController@classes_end')->name('classes.end');
     Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
     Route::post('get-schedual', 'HomeController@get_schedual');
+    Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
     Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+    
+    Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
+    Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
 
-    Route::get('logout', 'LoginController@logout')->name('logout');
+
+    Route::post('logout', 'LoginController@logout')->name('logout');
 
 
 

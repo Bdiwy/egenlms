@@ -118,6 +118,9 @@
                     </li>
                 </ul>
                 <div class="d-flex justify-content-start pt-3">
+
+
+                    <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="btn btn-primary">Edit Profile</a>
                     @if(
                     is_null($data->hour_rate) or
                     is_null($data->age) or
@@ -126,8 +129,8 @@
                     is_null($data->total_hour) or
                     is_null($data->payment_method)
                     )
-                    <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
-                        data-bs-target="#exampleModal">Complete profile</a>
+                    {{-- <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
+                        data-bs-target="#exampleModal">Complete profile</a> --}}
                     @endif
                 </div>
             </div>
