@@ -337,7 +337,7 @@ class MemberCourseController extends Controller
             DB::commit();
             session()->flash('success', __('dashboard.created'));
             return redirect()->route('management.members.show', $student_id);
-        } catch (\Exeption $e) {
+        } catch (\Exception $e) {
 
             DB::rollBack();
             session()->flash('danger', "Something is error try again later");
