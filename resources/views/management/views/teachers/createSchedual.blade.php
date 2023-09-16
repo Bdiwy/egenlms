@@ -1,7 +1,7 @@
 
 <div class="row">
-    <h4 class="fw-bolder text-center"> Schedule for Student : </h4>
-    <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> </span></h5>
+    <h4 class="fw-bolder text-center"> Add new Course </h4>
+    <h5 class="text-center">Available Hours Count <span class="badge bg-primary available_hours_count"> 0</span></h5>
     <div class="col-md-6">
         
         <label class="fw-bolder">Select Parent</label>
@@ -23,6 +23,7 @@
         <label class="fw-bolder mt-3">Total Hours</label>
         {!! Form::number('suggested_total_hours', '1', [
             'step' => '0.01',
+            'id' =>'available_hours_count',
             'required',
             'min' => '0',
             'max' => '1',

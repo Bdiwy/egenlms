@@ -326,6 +326,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     
     // add schedual from teacher profile
     Route::post('teacher/get-details-family/', 'TeacherController@getFamilyDetails')->name('teacher.getFamilyDetails');
+    Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
 
 
