@@ -52,7 +52,7 @@
                                 <td>
                                     @forelse ($courses as $student_course)
                                         <a href="{{ route('management.teachers.show', $student_course->teacher_id) }}"
-                                            class="badge bg-label-primary mb-1" title="View Teacher Profile">
+                                            class="badge bg-label-primary d-block mb-1" title="View Teacher Profile">
                                             {{ teacher_name($student_course->teacher_id) }}
                                         </a>
                                     @empty
