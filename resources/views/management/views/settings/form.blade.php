@@ -8,9 +8,10 @@
     <div class="col-12">
         <label class="fw-bolder mt-3">Company Logo</label>
         <div class="mb-10 fv-row col-12">
+            {{-- <input type="file" name="logo" class="form-control">  --}}
             
             {!!Form::file('logo', null, array( 'id' => 'name',
-            'class'=>'form-control'. ($errors->has('logo') ? ' is-invalid' : null)))!!}
+            'class'=>"form-control ". ($errors->has('logo') ? ' is-invalid' : null)))!!}
         </div>
     </div>
     <div class="col-12">

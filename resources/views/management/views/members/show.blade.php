@@ -239,9 +239,19 @@ $resource['action'] => '#',
                             <td><a href="#" type="button" class="badge bg-label-primary">
                                     <p class="mb-0">20</p>
                                 </a>
-                                <a href="#" type="button" class="ms-4 badge bg-label-primary" data-bs-toggle="modal"
-                                    data-bs-target="#onboardHorizontalImageModal"><i
-                                        class="fa-solid fa-plus fa-lg"></i></a>
+                                
+                                <div class="dropdown d-inline-block">
+                                    <a class="badge bg-label-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa-solid fa-plus fa-lg"></i>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                    data-bs-target="#onboardHorizontalImageModal"><i class="bx bx-plus me-2"></i> Create Certificate</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i> Upload Certificate</a></li>
+
+                                    </ul>
+                                </div>
+                                
                             </td>
 
                             <td><a href="{{ route('management.CourseHistory', $item->id) }}" target="_blank">View</a>
