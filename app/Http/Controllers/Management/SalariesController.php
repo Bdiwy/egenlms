@@ -12,9 +12,10 @@ use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\TeacherSalary;
 use App\Models\passwordsUpdate;
+use App\Models\TeacherSalaryClass;
 use App\Models\MemberCourseDetails;
-use App\Http\Controllers\Controller;
 // use Illuminate\Support\Facades\Date;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 
 class SalariesController extends Controller
@@ -127,24 +128,58 @@ class SalariesController extends Controller
             })
             ->where(function ($query) {
                 $query->where([['status','=' ,4]])
+                    ->orWhere([['status','=' ,3]])
                     ->orWhere([['status','=' ,8]]);
             })->get();
             $total_amount = 0;
             $classes_number = 0;
+            $trials_number = 0;
             $total_hours_number = 0;
             $student_absent_hours = 0;
+            $teacher_absent_hours = 0;
             $attended_hours = 0;
             foreach($all_teacher_classes as $all_classes  ){
 
-                $classes_number +=1;
-                if($all_classes->status == 4){
-                    $student_absent_hours +=1;
-                }elseif($all_classes->status == 8){
-                    $attended_hours +=1;
+                if($all_classes->type==1){
+
+                    // for courses classes
+                    $classes_number +=1;
+                    if($all_classes->status == 4 && $all_classes->accounting_statement!=3 ){
+
+                        $student_absent_hours +=$all_classes->duration;
+                    }elseif($all_classes->status == 8 && $all_classes->accounting_statement!=3 ){
+
+                        $attended_hours +=$all_classes->duration;
+                    }elseif($all_classes->status == 3 && $all_classes->accounting_statement!=3 ){
+                        // $classes_number -=1;
+                        $teacher_absent_hours +=$all_classes->duration;
+                    }
+
+                }elseif($all_classes->type==2){
+                    // for trials
+                    $trials_number +=1;
+                    if($all_classes->status == 4 && $all_classes->accounting_statement!=3 ){
+
+                        $student_absent_hours +=$all_classes->duration;
+                    }elseif($all_classes->status == 8 && $all_classes->accounting_statement!=3 ){
+                        // $trials_number +=1;
+                        $attended_hours +=$all_classes->duration;
+                    }elseif($all_classes->status == 3 && $all_classes->accounting_statement!=3 ){
+                        // $trials_number -=1;
+                        $teacher_absent_hours +=$all_classes->duration;
+                    }
+
+                }else{
+
                 }
+
+
             }
 
-            $total_hours_number = $student_absent_hours +  $attended_hours;
+            $student_absent_hours = $student_absent_hours/60;
+            $teacher_absent_hours = $teacher_absent_hours/60;
+            $attended_hours = $attended_hours/60;
+            $total_hours_number = ($student_absent_hours +  $attended_hours)-$teacher_absent_hours;
             $total_amount = $total_hours_number * $teacher->hour_rate;
             if($teacher->fixed_salay){
                 $fixed_salay = $teacher->fixed_salay;
@@ -158,16 +193,21 @@ class SalariesController extends Controller
                 'gift'=>0,
                 'total_hours'=>$total_hours_number,
                 'student_absent_hours'=>$student_absent_hours,
+                'teacher_absent_hours'=>$teacher_absent_hours,
                 'attended_hours'=>$attended_hours,
                 'cash_number'=>$teacher->alt_phone,
                 'classes_number'=>$classes_number,
+                'trials_number'=>$trials_number,
                 'teacher_id'=>$teacher->id,
                 'status'=>0,
                 'from_date'=>$from_date,
                 'to_date'=>$to_date,
             );
 
+
+
             $teacher_salary = TeacherSalary::create($data);
+            // $teacher_salary_classes =TeacherSalaryClass::create($classes_data);
 
 
         }
