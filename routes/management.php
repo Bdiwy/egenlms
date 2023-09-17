@@ -35,6 +35,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
 
+    Route::get('total-queues', 'QueuesController@index')->name('total-queues');
+
 
     # Families
     Route::resource('families', 'StudentController');
