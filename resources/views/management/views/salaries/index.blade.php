@@ -56,6 +56,7 @@ $counter = 1;
                             <th>Cash Number</th>
                             <th>Fixed</th>
                             <th>Classes</th>
+                            <th>Trials</th>
                             <th>Hours</th>
                             <th>Fine</th>
                             <th>Gift</th>
@@ -74,6 +75,7 @@ $counter = 1;
                             <td>{{ $teacher_salary->fixed }}</td>
                             <td>{{ $teacher_salary->total_hours }}</td>
                             <td>{{ $teacher_salary->classes_number }}</td>
+                            <td>{{ $teacher_salary->trials_number }}</td>
                             <td>{{ $teacher_salary->fine }}</td>
                             <td>{{ $teacher_salary->gift }}</td>
 
