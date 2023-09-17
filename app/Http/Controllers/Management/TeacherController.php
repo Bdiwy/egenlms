@@ -757,7 +757,9 @@ class TeacherController extends Controller
         ]);
         try {
             DB::beginTransaction();
-            $parent = Student::find($id);
+            $parent = Student::find($request->parent_id);
+            $student_id = $request['student_id'];
+            $parent_id = $request['parent_id'];
             $parent_total_hours = $parent->total_hour; # total parent hours
             $parent_hour_rate = $parent->hour_rate; # total parent hours
 
@@ -837,13 +839,13 @@ class TeacherController extends Controller
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
             // create member course
-            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs = $request->only(['duration','course_id']);
             $inputs['serial'] = $serialNumber__course;
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['price'] = $total_member_course_price;
             $inputs['start_date'] = $request['start_date'];
-            $inputs['family_member_id'] = $student_id;
-            $inputs['teacher_id'] = $request['teacher_id'];
+            $inputs['family_member_id'] = $request['student_id'];
+            $inputs['teacher_id'] = $teacher_id;
             $inputs['course_id'] = $request['course_id'];
             $inputs['parent_id'] = $parent->id;
             $inputs['status'] = 0;
@@ -870,9 +872,22 @@ class TeacherController extends Controller
                 $parent_tz  = $parent->timezone; # get parent tz from DB
                 $system_tz  = system_tz(); # get system tz from DB
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                // $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                // $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+
+
+
+
+                $teacher_time = convertTimezone($time, $system_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($time, $teacher_tz, $system_tz);
+                $student_time = convertTimezone($time, $teacher_tz, $parent_tz);
+
+
+
+
+
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
@@ -881,7 +896,7 @@ class TeacherController extends Controller
 
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['parent_id']             = $id;
+                    $classesinputs['parent_id']             = $parent_id;
                     $classesinputs['student_id']            = $student_id;
                     $classesinputs['teacher_id']            = $teacher_id;
                     $classesinputs['user_id']              = Auth::user()->id;
@@ -903,8 +918,8 @@ class TeacherController extends Controller
                 } else {
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                    return back()->withInput();
+                    // return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
                 }
             }
 
@@ -933,13 +948,14 @@ class TeacherController extends Controller
 
             DB::commit();
             session()->flash('success', __('dashboard.created'));
-            return redirect()->route('management.members.show', $student_id);
+            return back();
+            // return redirect()->route('management.members.show', $student_id);
         } catch (\Exception $e) {
 
             DB::rollBack();
             session()->flash('danger', "Something is error try again later");
-            // return redirect()->route('management.members.show', $student_id)->withInput();
-            return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+            return back()->withInput();
+            // return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
     }
     // End schedual from his profile
