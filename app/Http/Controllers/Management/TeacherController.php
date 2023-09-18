@@ -301,6 +301,29 @@ class TeacherController extends Controller
             'teacher_schedule'
         ));
     }
+
+
+    public function monthly_classes($id){
+        $data = Teacher::findOrFail($id);
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+            ->where(function ($query) {
+                $query->where([['status', '=', 4]])
+                    ->orWhere([['status', '=', 8]]);
+            })
+            ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()
+        ->where(function ($query) {
+            $query->whereIn('status', ['0', '1', '2', '3']);
+        });
+        $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
+
+        $resource = $this->resource;
+
+
+        return view('management.views.' . $this->resources . '.monthly_class', compact('resource','data','total_teaching_hours','count_of_teacher_students'));
+    }
+
     public function show_notifications($id)
     {
         $data = Teacher::findOrFail($id);
