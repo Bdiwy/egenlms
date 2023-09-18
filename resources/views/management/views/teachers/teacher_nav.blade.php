@@ -13,12 +13,18 @@
             Salaries
         </a>
     </li>
+    <li >
+        <a class="nav-link {{active_route('teacher/monthly-classes')}}" 
+        href="{{route('management.teachers.monthly-class', $data->id)}}"><i class='bx bx-calendar me-1' ></i>
+        Monthly Classes</a>
+    </li>
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-timetable')}}"
-            href="{{route('management.teachers.schedule', $data->id)}}"><i class='bx bxs-calendar  me-1'></i>
+            href="{{route('management.teachers.schedule', $data->id)}}"><i class='bx bxs-calendar-alt me-1'></i>
             Schedule
         </a>
     </li>
+
     <li class="nav-item">
         <a class="nav-link {{active_route('teacher/teacher-notifications')}}"
             href="{{route('management.teachers.notifications', $data->id)}}"><i

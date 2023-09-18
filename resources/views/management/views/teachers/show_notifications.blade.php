@@ -27,11 +27,6 @@
 <div class="col-xl-8 col-lg-7 col-md-12 order-0 order-md-1">
 
     @include('management.views.teachers.teacher_nav')
-
-    <div class="col-md-12 order-0 order-md-1">
-
-    </div>
-
     <div class="card mb-4">
         <!-- Notifications -->
         <div class="card-header">
