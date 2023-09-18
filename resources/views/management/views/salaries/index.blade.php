@@ -73,9 +73,9 @@ $counter = 1;
                             </td>
                             <td>{{ $teacher_salary->cash_number }}</td>
                             <td>{{ $teacher_salary->fixed }}</td>
-                            <td>{{ $teacher_salary->total_hours }}</td>
                             <td>{{ $teacher_salary->classes_number }}</td>
                             <td>{{ $teacher_salary->trials_number }}</td>
+                            <td>{{ $teacher_salary->total_hours }}</td>
                             <td>{{ $teacher_salary->fine }}</td>
                             <td>{{ $teacher_salary->gift }}</td>
 
@@ -124,7 +124,7 @@ $counter = 1;
                                         <li>
                                             <form
                                                 action="{{ route($resource['route'] . '.destroy', $teacher_salary->id) }}"
-                                                style="display: inline-block" method="POST">
+                                                 method="POST">
                                                 <a href="#" class="deleteStud dropdown-item">
                                                     @csrf
                                                     @method('DELETE')
