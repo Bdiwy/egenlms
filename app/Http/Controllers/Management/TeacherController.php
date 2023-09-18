@@ -88,7 +88,8 @@ class TeacherController extends Controller
                                 $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
                                 // Convert the time to the desired timezone
-                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                // $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                $convertedTime = $currentDate;
 
                                 // Format the converted time as 'h:i a'
                                 $formattedTime = $convertedTime->format('H:i');
@@ -863,6 +864,7 @@ class TeacherController extends Controller
             $member_course->schedule = $filteredArray;
             $member_course->save();
             // create sessions in member course details
+            // return $final_schedual;
             foreach ($final_schedual as $schedual_item) {
 
                 $date =  date("Y-m-d", strtotime($schedual_item['date']));
@@ -872,7 +874,7 @@ class TeacherController extends Controller
                 $parent_tz  = $parent->timezone; # get parent tz from DB
                 $system_tz  = system_tz(); # get system tz from DB
 
-                // $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                //  $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
                 // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 // $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
@@ -880,9 +882,9 @@ class TeacherController extends Controller
 
 
 
-                $teacher_time = convertTimezone($time, $system_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($time, $teacher_tz, $system_tz);
-                $student_time = convertTimezone($time, $teacher_tz, $parent_tz);
+                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz);
+                $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
 
 
 
@@ -892,7 +894,13 @@ class TeacherController extends Controller
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
                 $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-
+                // if($checkTeacher[0]==false){
+                //     return $checkTeacher;
+                // }else{
+                    // return 'here';
+                    // return $checkTeacher[0];
+                // }
+                // return $checkTeacher[0];
 
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher
@@ -916,6 +924,7 @@ class TeacherController extends Controller
                     $classesinputs['member_course_id']      = $member_course->id;
                     MemberCourseDetails::create($classesinputs);
                 } else {
+                    // return $checkTeacher[0];
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
                     return back()->withInput();
