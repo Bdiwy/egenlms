@@ -4,7 +4,15 @@ $headers = [
 $resource['header'] => '#',
 ];
 @endphp
+
+
 @extends('management.layouts.app')
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/tagify/tagify.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-select/bootstrap-select.css') }}" />
+@endsection
 
 @section('content')
 <div class="col-12">
@@ -159,6 +167,7 @@ $resource['header'] => '#',
 CKEDITOR.replace('privacy');
 CKEDITOR.replace('teacherprivacy');
 </script>
-
+<script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/forms-selects.js') }}"></script>
 @endsection
 @endpermission

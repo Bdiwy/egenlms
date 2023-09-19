@@ -318,11 +318,13 @@ class TeacherController extends Controller
             $query->whereIn('status', ['0', '1', '2', '3']);
         });
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
+        $currentMonth = Carbon::now()->month;
+        $monthly_classes = MemberCourseDetails::whereMonth('teacher_date', $currentMonth)->where('teacher_id', $id)->paginate(15);
 
         $resource = $this->resource;
 
 
-        return view('management.views.' . $this->resources . '.monthly_class', compact('resource','data','total_teaching_hours','count_of_teacher_students'));
+        return view('management.views.' . $this->resources . '.monthly_class', compact('resource','data','total_teaching_hours','count_of_teacher_students','monthly_classes'));
     }
 
     public function show_notifications($id)
@@ -805,7 +807,15 @@ class TeacherController extends Controller
             // return $request->schedule;
             foreach ($arry_of_dates as $index1 => $arry_of_date) {
                 foreach ($request->schedule as $index2 => $sched) {
+                //    return  $sched['time'];
+                    $teacher_tz = teacher_tz($teacher_id); # get tz from DB
+                    $system_tz  = system_tz();
+                    $new_sched_time = convertTimeByTimezone($sched['time'], $teacher_tz, $system_tz);
                     // return $sched['value'];
+                    $sched['time']= $new_sched_time;
+
+                //    return  $sched['time'];
+
                     if (isset($sched['value'])) {
                         if (!$sched['time']) {
                             session()->flash('danger', 'someting went wrong times field on schedual is missing');
@@ -882,9 +892,20 @@ class TeacherController extends Controller
             });
 
             // If you need the filtered array to be re-indexed with consecutive numeric keys
-            $filteredArray = array_values($filteredArray);
+             $filteredArray = array_values($filteredArray);
+             $filteredArray_new = [];
+             foreach($filteredArray as $filteredArr){
+
+                $teacher_tz = teacher_tz($teacher_id); # get tz from DB
+                $system_tz  = system_tz();
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $teacher_tz, $system_tz);
+                // return $sched['value'];
+                 $filteredArr['time']= $new_filter_arr_time;
+                 $filteredArray_new [] = $filteredArr;
+             }
+            $filteredArray_new;
             // Now, $filteredArray will only contain the items with the "value" key
-            $member_course->schedule = $filteredArray;
+            $member_course->schedule = $filteredArray_new;
             $member_course->save();
             // create sessions in member course details
             // return $final_schedual;
@@ -897,17 +918,17 @@ class TeacherController extends Controller
                 $parent_tz  = $parent->timezone; # get parent tz from DB
                 $system_tz  = system_tz(); # get system tz from DB
 
-                //  $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                // $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
 
 
 
 
-                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz);
-                $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+            //   return   $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # get teacher time from student time (helper function in  public_helper.php)
+            //     $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz);
+            //     $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
 
 
 
