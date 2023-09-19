@@ -21,6 +21,19 @@ function convertTimezone($datetime, $fromTimezone, $toTimezone)
     return $carbonDatetime->toDateTimeString();
 }
 
+
+function convertTimeByTimezone($datetime, $fromTimezone, $toTimezone)
+{
+    // Convert the datetime to a Carbon instance in the "from" timezone
+    $carbonDatetime = Carbon::parse($datetime, $fromTimezone);
+    // $carbonDatetime = Carbon::createFromFormat('Y-m-d H:i', $datetime, $fromTimezone);
+
+    // Convert the datetime to the "to" timezone
+    $carbonDatetime->setTimezone($toTimezone);
+
+    return $carbonDatetime->toTimeString();
+}
+
 // function checkAvailablitiyTeacher($teacher_id, $newClassStartTime, $duration) {
 //     if (overlappingClasses($teacher_id, $newClassStartTime, $duration) ) {
 //         return true; # this is mean no classes found in this date and time according to teacher
