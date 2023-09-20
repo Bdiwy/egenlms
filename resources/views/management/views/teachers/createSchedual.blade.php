@@ -5,7 +5,7 @@
     <div class="col-md-6">
         
         <label class="fw-bolder">Select Parent</label>
-        <select name="parent_id" data-token="{{csrf_token()}}" id="parent_id" class="form-control">
+        <select name="parent_id" data-token="{{csrf_token()}}" id="parent_id" class="form-control {{ $errors->has('parent_id') ? 'is-invalid' : null }}">
             <option disabled selected> Select Parent </option>
             @php
                 $parents = App\Models\Student::select('id','first_name','last_name')->get();   
@@ -16,17 +16,17 @@
         </select>
 
         <label class="fw-bolder mt-3">Select Child</label>
-        <select name="student_id" id="student_id" class="form-control">
+        <select name="student_id" id="student_id" class="form-control {{ $errors->has('student_id') ? 'is-invalid' : null }}">
             <option disabled selected> Select child </option>
             
         </select>
         <label class="fw-bolder mt-3">Total Hours</label>
-        {!! Form::number('suggested_total_hours', '1', [
+        {!! Form::number('suggested_total_hours', '0', [
             'step' => '0.01',
             'id' =>'available_hours_count',
             'required',
             'min' => '0',
-            'max' => '1',
+            // 'max' => '1',
             'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
         ]) !!}
 
@@ -79,7 +79,7 @@
 
                     <label for="flexCheckDefault{{ $i }}" class="mt-1 ms-2"> {{ day_name($i) }} </label>
                 </div>
-                <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]" value="{{ date('h:i', time()) }}">
+                <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]" value="{{ date('h:i', strtotime('12:00')) }}">
 
                 <select name="schedule[{{ $i }}][duration]" required class="form-control">
                     <option value="15"> 15 </option>
