@@ -14,7 +14,6 @@
     </div>
 
     <div class="mt-3">
-        <div class="middle-content container-xxl p-0">
             <div class="card">
                 <div class="card-body">
                     {{ Form::open(['route' => [$resource['route'] . '.store', [$parent_id, $item->id]], 'files' => false, 'class' => 'students_form']) }}
@@ -23,7 +22,6 @@
                     {!! Form::close() !!}
                 </div>
             </div>
-        </div>
     </div>
 @endsection
 
