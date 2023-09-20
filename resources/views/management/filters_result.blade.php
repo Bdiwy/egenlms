@@ -190,7 +190,7 @@ $counter=1;
                             {!! hours_left($item->member_course_id,$item->type) !!}
                         </td>
                         <td>
-                            <a href="{{route('management.ClassHistory',$item->id)}}" data-status="{{$item->id}}">
+                            <a href="{{route('management.ClassHistory',$item->id)}}" target="_blank" data-status="{{$item->id}}">
                             {!! getStatusBadge($item->status) !!}
                             <p><small> Show Details </small></p>
                             </a>

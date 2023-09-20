@@ -65,8 +65,15 @@
     <div class="col-12">
         <label class="fw-bolder mt-3">System Timezone (php timezone)</label>
         <div class="mb-10 fv-row col-12">
-             {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo',
-                'class'=>'form-control'. ($errors->has('timezone') ? ' is-invalid' : null)))!!}
+            <select id="select2_fromtimezone" class="select2 form-select form-conntrol"
+            data-placeholder="Pick Timezone">
+            <option value=""></option>
+            @foreach ($timezones as $item)
+            <option value="{{ $item->name }}">{{ $item->name }}</option>
+            @endforeach
+            </select>
+             {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo',
+                'class'=>'form-control'. ($errors->has('timezone') ? ' is-invalid' : null)))!!} --}}
 
         </div>
     </div>

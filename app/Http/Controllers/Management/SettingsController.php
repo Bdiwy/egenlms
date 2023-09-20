@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\Country;
 use App\Models\Setting;
+use App\Models\Timezone;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Country;
 
 class SettingsController extends Controller
 {
@@ -56,9 +57,10 @@ class SettingsController extends Controller
         
         $item = Setting::first();
         $countries = Country::select('name','id')->get();
+        $timezones = Timezone::all();
 
         return view('management.views.settings.index',compact(
-            'resource','item', 'countries'
+            'resource','item', 'countries', 'timezones'
         ));
     }
 
