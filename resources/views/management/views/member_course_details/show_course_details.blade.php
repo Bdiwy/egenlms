@@ -207,7 +207,7 @@
                             @foreach ($data->member_course_details as $key=>$item)
                                 <tr>
                                     <td>{{++$key}}</td>
-                                    <td>{{ date('M, d o ', strtotime($item->student_date)) }}
+                                    <td>{{day_name($item->day)}}, {{ date('d M o ', strtotime($item->student_date)) }}
                                         <p>
                                             {{ date('g:i A', strtotime($item->student_time)) }}
                                         </p>
