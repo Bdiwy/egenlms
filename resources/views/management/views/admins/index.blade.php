@@ -23,7 +23,7 @@
                         <select name="role" id="filter_select" class="form-control">
 
                             <option value="">All</option>
-                            <option {{ $category == 'owner' ? 'selected' : '' }} value="owner">Owner</option>
+                            {{-- <option {{ $category == 'owner' ? 'selected' : '' }} value="owner">Owner</option> --}}
                             <option {{ $category == 'manager' ? 'selected' : '' }} value="manager">Manager</option>
                             <option {{ $category == 'accountant' ? 'selected' : '' }} value="accountant">Accountant</option>
                             <option {{ $category == 'supervisor' ? 'selected' : '' }} value="supervisor">Supervisor</option>
