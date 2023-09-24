@@ -80,7 +80,7 @@
     </div>
 
     <div class="col-md-6">
-        <label class="fw-bolder">Select Schedule</label>
+        <label class="fw-bolder">Select Schedule </label><span class="badge bg-primary ms-1 mb-1">Student Timezone</span>
 
         {{-- {{ getDayNameChecked("$i",json_decode($memberCourse->schedule, true)) }} --}}
         {{-- @php var_dump(getDayNameChecked("$i",json_decode($memberCourse->schedule, true))) @endphp --}}
