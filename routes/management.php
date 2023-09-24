@@ -316,7 +316,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
     Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
     Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
-    
+
     Route::resource('teacher-categories', TeacherCategoriesController::class);
     
     Route::prefix('teacher-categories')->group(function () {
@@ -330,6 +330,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/get-details-family/', 'TeacherController@getFamilyDetails')->name('teacher.getFamilyDetails');
     Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
+    Route::get('teacher/edit-course/{id}', 'TeacherController@edit_schedual')->name('teacher.edit.schedual');
+    Route::post('teacher/update-edit-course/{id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
+    
 
 
 

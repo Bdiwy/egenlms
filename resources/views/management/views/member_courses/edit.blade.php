@@ -11,8 +11,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
 @section('content')
-<div class="layout-px-spacing">
-    <div class="middle-content container-xxl p-0">
+<div class="col-12">
     @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
@@ -32,7 +31,6 @@
                 {!!Form::close()!!}
             </div>
         </div>
-    </div>
 </div>
 @endsection
 

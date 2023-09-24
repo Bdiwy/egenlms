@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use Validator;
 use Carbon\Carbon;
 use App\Models\Trial;
+use App\Models\Course;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -68,7 +69,20 @@ class TeacherController extends Controller
                     foreach ($schedule as $sched) {
                         foreach ($arry_of_days as $index => $arry_of_day) {
                             if (day_name_fun($sched->value) == day_name_fun($index)) {
-                                $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . " <span class='badge ms-1 bg-label-info'> (" . $sched->duration . " min)</span></a>";
+                                $new_data_v1 = '
+                                <div class="dropdown d-inline-block">
+                                    <a class="btn btn-label-warning" href="javascript:;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        '. $member_course->family_member->name.' <span class="badge ms-1 bg-label-info"> (' . $sched->duration . ' min)</span>
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="'. route('management.members.show', $member_course->family_member_id).'"><i class="bx bx-show me-2"></i> Show '. $member_course->family_member->name.' Details </a></li>
+                                        <li><a class="dropdown-item" href="'.route('management.teacher.edit.schedual', $member_course->id).'"><i class="bx bxs-edit me-2"></i> Edit course</a></li>
+                                    </ul>
+                                </div>';
+
+
+
+                                // $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" .  . "'>" . $member_course->family_member->name . " </a>";
 
                                 $timeParts = explode(':', $sched->time);
 
@@ -91,7 +105,6 @@ class TeacherController extends Controller
                                     $newindex = day_name_fun($index) - 1;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
-
                             } else {
                             }
                         }
@@ -139,8 +152,6 @@ class TeacherController extends Controller
 
         return view('management.views.' . $this->resources . '.create', compact('resource', 'currency', 'countries'));
     }
-
-
 
     public function store(Request $request)
     {
@@ -279,7 +290,8 @@ class TeacherController extends Controller
     }
 
 
-    public function monthly_classes($id){
+    public function monthly_classes($id)
+    {
         $data = Teacher::findOrFail($id);
         $total_teaching_hours_in_minutes = $data->member_course_datails()
             ->where(function ($query) {
@@ -289,9 +301,9 @@ class TeacherController extends Controller
             ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
         $array_of_teacher_students = $data->member_courses()
-        ->where(function ($query) {
-            $query->whereIn('status', ['0', '1', '2', '3']);
-        });
+            ->where(function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            });
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $currentMonth = Carbon::now()->month;
         $monthly_classes = MemberCourseDetails::whereMonth('teacher_date', $currentMonth)->where('teacher_id', $id)->paginate(15);
@@ -299,7 +311,7 @@ class TeacherController extends Controller
         $resource = $this->resource;
 
 
-        return view('management.views.' . $this->resources . '.monthly_class', compact('resource','data','total_teaching_hours','count_of_teacher_students','monthly_classes'));
+        return view('management.views.' . $this->resources . '.monthly_class', compact('resource', 'data', 'total_teaching_hours', 'count_of_teacher_students', 'monthly_classes'));
     }
 
     public function show_notifications($id)
@@ -780,8 +792,8 @@ class TeacherController extends Controller
                     $system_tz  = system_tz();
                     $new_sched_time = convertTimeByTimezone($sched['time'], $teacher_tz, $parent->timezone);
                     // return $sched['value'];
-                    $sched['time']= $new_sched_time;
-                    $newindex='';
+                    $sched['time'] = $new_sched_time;
+                    $newindex = '';
                     if (isset($sched['value'])) {
                         $timeParts = explode(':', $oldTime);
                         $currentDate = Carbon::now($teacher_tz); // Current date and time
@@ -798,7 +810,7 @@ class TeacherController extends Controller
                             $sched['value'] = day_name($newindex, 'short');
                         }
 
-                        
+
                         if (!$sched['time']) {
                             session()->flash('danger', 'someting went wrong times field on schedual is missing');
                             return back()->withInput();
@@ -853,7 +865,7 @@ class TeacherController extends Controller
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
             // create member course
-            $inputs = $request->only(['duration','course_id']);
+            $inputs = $request->only(['duration', 'course_id']);
             $inputs['serial'] = $serialNumber__course;
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['price'] = $total_member_course_price;
@@ -874,7 +886,7 @@ class TeacherController extends Controller
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
             $filteredArray_new = [];
-            foreach($filteredArray as $filteredArr){
+            foreach ($filteredArray as $filteredArr) {
 
                 $teacher_tz = teacher_tz($teacher_id); # get tz from DB
                 $system_tz  = system_tz();
@@ -895,11 +907,11 @@ class TeacherController extends Controller
                     $new_filter_arr_value = day_name($newindex, 'short');
                 }
 
-                $filteredArr['time']= $new_filter_arr_time;
-                $filteredArr['value']= $new_filter_arr_value;
-                $filteredArray_new [] = $filteredArr;
-             }
-             $filteredArray_new;
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+            $filteredArray_new;
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray_new;
             $member_course->save();
@@ -988,6 +1000,48 @@ class TeacherController extends Controller
             // return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
     }
+
+    public function edit_schedual ($id) 
+    {
+        $resource = $this->resource;
+        $memberCourse = MemberCourse::findOrFail($id);
+        $parent_id = $memberCourse->parent_id;
+        $resource['action'] = 'Create Member Course';
+        $item = FamilyMembers::find($memberCourse->family_member_id);
+        // $languages = Language::select('id','code','name','name_native')->get();
+        $courses = Course::all();
+        $teachers = Teacher::where('status', 'Active')->get();
+        $parent = Student::find($parent_id);
+        $parent_total_hours = $parent->total_hour;
+        $parent_family_member_count = $parent->familyMembers;
+        $parent_family_member_count = count($parent_family_member_count);
+        $hours_average = $parent_total_hours / $parent_family_member_count;
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->get();
+        $total_used_hours_of_parent_member_courses = 0;
+        foreach ($parent_member_courses as $parent_member_course) {
+            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
+        }
+        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
+        $resource['action'] = 'Edit';
+        $array_of_days = [];
+        foreach ($memberCourse->member_course_details as $member_course_details_item) {
+            if (!in_array($member_course_details_item->day, $array_of_days)) {
+                $array_of_days[] = $member_course_details_item->day;
+            }
+        }
+        $memberCourse->member_course_details;
+        //  return $array_of_days;
+        // return $memberCourse;
+        return view('management.views.teachers.editSchedual', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days'));
+    }
+
+    public function update_schedual (Request $request,$id)
+    {
+
+    }
+
+
+
     // End schedual from his profile
 
 
