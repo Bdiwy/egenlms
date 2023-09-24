@@ -1,5 +1,5 @@
-@permission('show-salaries')
 @extends('management.layouts.app')
+@permission('show-salaries')
 
 @php
 $counter = 1;
