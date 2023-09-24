@@ -25,16 +25,17 @@
 
 @section('scripts')
 <script>
-    $(function() {
-        'use strict';
+    // $(function() {
+        // 'use strict';
         $('.select_all_btn').on('click',function(){
             // Get the current state of the checkboxes
-            var isChecked = $('.permision_input').prop('checked');
+            var keyrole = $(this).data('role_key');
+            var isChecked = $('[data-permission_role_key="' + keyrole + '"]').prop('checked');
             
             // Toggle the checked state for all checkboxes
-            $('.permision_input').prop('checked', !isChecked);
+            $('[data-permission_role_key="' + keyrole + '"]').prop('checked', !isChecked);
         });
-    });
+    // });
 </script>
 
 @endsection

@@ -30,20 +30,26 @@ class AdminController extends Controller
     {
         // Check if the 'category' parameter is provided in the URL
         $category = $request->query('role');
-
+        if ($category == 'developer' || $category == 'owner') {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
+                $query->where([['name', '!=', 'developer'], ['name', '!=', 'owner']]);
+            })->orderBy('id', 'ASC')->paginate(50);
+            $resource = $this->resource;
+            return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
+        }
         // Fetch posts based on the category if it's provided
-        if ($category) {
+        if (!empty($category)) {
             $data = User::whereHas('roles', function ($query) use ($category) {
                 $query->where('name', $category);
             })->orderBy('id', 'ASC')->paginate(50);
         } else {
             $data = User::with('roles')->whereHas('roles', function ($query) {
-                $query->where([['name', '!=', 'developer'],['name', '!=', 'owner']]);
+                $query->where([['name', '!=', 'developer'], ['name', '!=', 'owner']]);
             })->orderBy('id', 'ASC')->paginate(50);
         }
-        
+
         $resource = $this->resource;
-        return view('management.views.'.$this->resources.'.index',compact('category','data', 'resource'));
+        return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
     }
 
 
@@ -51,10 +57,10 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Create';
-        $roles =  Role::where([['name','!=','developer'],['name','!=','owner']])->get();
-        $permisions = Permission::orderBy('id', 'ASC')->get();
+        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
+        // $permisions = Permission::orderBy('id', 'ASC')->get();
 
-        return view('management.views.'.$this->resources.'.create',compact( 'resource', 'permisions', 'roles'));
+        return view('management.views.' . $this->resources . '.create', compact('resource', 'roles'));
     }
 
 
@@ -67,6 +73,7 @@ class AdminController extends Controller
             'password' => 'min:6',
             'role' => 'required',
             'phone' => 'required',
+            'salary' => 'required',
         ]);
 
         // $validator = Validator::make($request->all(), $rules);
@@ -75,15 +82,15 @@ class AdminController extends Controller
         //     return back()->withInput();
         // }
 
-        
+
         $user = User::create([
-            'name'=>$request->name,
-            'email'=>$request->email,
-            'username'=>$request->username,
-            'password'=>$request->password,
-            'phone'=>$request->phone,
-            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true"
-             
+            'name' => $request->name,
+            'email' => $request->email,
+            'username' => $request->username,
+            'password' => $request->password,
+            'phone' => $request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
+            'salary' => $request->salary
 
         ]);
         $user->attachRole($request->role);
@@ -97,7 +104,7 @@ class AdminController extends Controller
         );
 
         session()->flash('success', "Create successfully");
-        return redirect()->route($this->resource['route'].'.index');
+        return redirect()->route($this->resource['route'] . '.index');
     }
 
 
@@ -106,7 +113,7 @@ class AdminController extends Controller
         $data = User::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
-        return view('management.views.'.$this->resources.'.show',compact('data', 'resource'));
+        return view('management.views.' . $this->resources . '.show', compact('data', 'resource'));
     }
 
 
@@ -118,7 +125,7 @@ class AdminController extends Controller
         $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
         $permisions = Permission::orderBy('id', 'ASC')->get();
 
-        return view('management.views.' .$this->resources. '.edit', compact('item', 'roles', 'permisions','resource'));
+        return view('management.views.' . $this->resources . '.edit', compact('item', 'roles', 'permisions', 'resource'));
     }
 
 
@@ -126,30 +133,34 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'email' => 'required|email|unique:users,email,'.$id,
-            'username' => 'required|string|unique:users,username,'.$id,
+            'email' => 'required|email|unique:users,email,' . $id,
+            'username' => 'required|string|unique:users,username,' . $id,
             'password' => 'nullable|min:6',
             'role' => 'required',
             'phone' => 'required',
+            'salary' => 'required',
+
         ]);
 
 
         $item = User::find($id);
 
         $item->update([
-            'name'=>$request->name,
-            'email'=>$request->email,
-            'username'=>$request->username,
-            'password'=>$request->password,
-            'phone'=>$request->phone,
-            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true"
-             
+            'name' => $request->name,
+            'email' => $request->email,
+            'username' => $request->username,
+            'password' => $request->password,
+            'phone' => $request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
+            'salary' => $request->salary
+
+
         ]);
         $item->roles()->sync($request->role);
         $item->syncPermissions($request->permisions);
 
         session()->flash('success', "Update successfully");
-        return redirect()->route($this->resource['route'].'.index');
+        return redirect()->route($this->resource['route'] . '.index');
     }
 
 
@@ -157,40 +168,39 @@ class AdminController extends Controller
     {
         $item = User::findOrFail($id);
         if (strpos($item->image, '/uploads/') !== false) {
-            $image = str_replace( asset('').'storage/', '', $item->image);
+            $image = str_replace(asset('') . 'storage/', '', $item->image);
             Storage::disk('public')->delete($image);
         }
         $item->delete();
         session()->flash('danger', "Deleted successfully");
-        return redirect()->route($this->resource['route'].'.index');
+        return redirect()->route($this->resource['route'] . '.index');
     }
 
     public function multiDelete()
     {
-        foreach (\request('checked') as $id)
-        {
+        foreach (\request('checked') as $id) {
             $item = User::findOrFail($id);
             if (strpos($item->image, '/uploads/') !== false) {
-                $image = str_replace( asset('').'storage/', '', $item->image);
+                $image = str_replace(asset('') . 'storage/', '', $item->image);
                 Storage::disk('public')->delete($image);
             }
             $item->delete();
         }
 
         session()->flash('success', __('dashboard.deleted'));
-        return redirect()->route($this->resource['route'].'.index');
+        return redirect()->route($this->resource['route'] . '.index');
     }
 
     public function search(Request $request)
     {
         $resource = $this->resource;
-        $data = User::where('name', 'LIKE', '%'.$request->text.'%')
-            ->orWhere('email', 'LIKE', '%'.$request->text.'%')
-            ->orWhere('role', 'LIKE', '%'.$request->text.'%')
-            ->orWhere('city', 'LIKE', '%'.$request->text.'%')
-            ->orWhere('country', 'LIKE', '%'.$request->text.'%')
-            ->orWhere('timezone', 'LIKE', '%'.$request->text.'%')
+        $data = User::where('name', 'LIKE', '%' . $request->text . '%')
+            ->orWhere('email', 'LIKE', '%' . $request->text . '%')
+            ->orWhere('role', 'LIKE', '%' . $request->text . '%')
+            ->orWhere('city', 'LIKE', '%' . $request->text . '%')
+            ->orWhere('country', 'LIKE', '%' . $request->text . '%')
+            ->orWhere('timezone', 'LIKE', '%' . $request->text . '%')
             ->paginate(10);
-        return view('management.views.' .$this->resources. '.index', compact('data', 'resource'));
+        return view('management.views.' . $this->resources . '.index', compact('data', 'resource'));
     }
 }

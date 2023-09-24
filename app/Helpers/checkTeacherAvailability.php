@@ -97,10 +97,8 @@ function overlappingClasses($teacher_id, $newClassStartTime, $duration)
         $newTime = date('Y-m-d H:i:s', strtotime($newClassStartTime));
         $endTime = date('Y-m-d H:i:s', strtotime($newClassStartTime) + ($duration * 60));
 
-        return   $existStartTime = date('Y-m-d H:i:s', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time"));
+        $existStartTime = date('Y-m-d H:i:s', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time"));
         $endExistTime = date('Y-m-d H:i:s', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time") + ($tecTrials->duration * 60));
-
-
 
         // تحويل الأوقات إلى الطابع الزمني Unix لسهولة المقارنة
         $newTimeUnix = strtotime($newTime);
