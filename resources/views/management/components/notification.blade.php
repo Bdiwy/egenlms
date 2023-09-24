@@ -23,7 +23,7 @@
         </li>
         <li class="dropdown-notifications-list scrollable-container">
             <ul class="list-group list-group-flush">
-                @foreach ($request___notify->get() as $inactive_course_unpaid_noty)
+                @foreach ($request___notify->limit(3)->get() as $inactive_course_unpaid_noty)
                 <li class="list-group-item list-group-item-action dropdown-notifications-item">
                     <a href="{{route('management.trial_response')}}">
 
@@ -73,7 +73,7 @@
         </li>
         <li class="dropdown-notifications-list scrollable-container">
             <ul class="list-group list-group-flush">
-                @foreach ($inactive_unpaid_course_notify->get() as $inactive_course_unpaid_noty)
+                @foreach ($inactive_unpaid_course_notify->limit(3)->get() as $inactive_course_unpaid_noty)
                 <li class="list-group-item list-group-item-action dropdown-notifications-item">
                     <a href="{{route('management.CourseHistory',$inactive_course_unpaid_noty->id)}}">
 
@@ -120,7 +120,7 @@
         </li>
         <li class="dropdown-notifications-list scrollable-container">
             <ul class="list-group list-group-flush">
-                @foreach ($coursesNoInvoices_notify->get() as $couInvNoty)
+                @foreach ($coursesNoInvoices_notify->limit(3)->get() as $couInvNoty)
                 <li class="list-group-item list-group-item-action dropdown-notifications-item">
                     <a href="{{route('management.CourseHistory',$couInvNoty->id)}}">
 
