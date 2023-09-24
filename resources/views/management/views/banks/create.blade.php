@@ -5,10 +5,10 @@ $resource['header'] => $resource['route'].'.index',
 $resource['action'] => '#',
 ];
 @endphp
-@permission('add-banks')
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
 
+@permission('add-banks')
 @section('content')
 <div class="col-12">
     @include('management.components.header')
@@ -34,7 +34,7 @@ $(function() {
     $('.students_form').on('submit', function(e) {
         $('.sbmit_btn').html(
             `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-            );
+        );
     })
 
 });

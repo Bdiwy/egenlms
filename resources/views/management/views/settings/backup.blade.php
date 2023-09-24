@@ -1,13 +1,9 @@
-{{-- @permission('system-settings') --}}
-
 @extends('management.layouts.app')
+@permission('backup-settings')
 @section('styles')
-
 @endsection
 
-
 @section('content')
-
 <div class="col-12">
     <div class="card">
         <div class="card-header">
@@ -24,9 +20,8 @@
             </div>
         </div>
     </div>
-
     @endsection
 
     @section('scripts')
     @endsection
-    {{-- @endpermission --}}
+    @endpermission

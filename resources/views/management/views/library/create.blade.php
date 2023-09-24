@@ -1,6 +1,5 @@
-@permission('upload-book')
-
 @extends('management.layouts.app')
+@permission('upload-book')
 @php
 $counter = 1;
 @endphp

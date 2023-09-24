@@ -1,12 +1,10 @@
-@permission('system-settings')
 @php
 $headers = [
-$resource['header'] => '#',
+    $resource['header'] => '#',
 ];
 @endphp
-
-
 @extends('management.layouts.app')
+@permission('basic-settings')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />

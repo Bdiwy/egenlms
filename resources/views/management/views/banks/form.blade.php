@@ -1,3 +1,4 @@
+@permission('add-banks')
 <div class="box-body">
     <div class="col-12">
         <div class="">
@@ -14,3 +15,4 @@
         </div>
     </div>
 </div>
+@endpermission

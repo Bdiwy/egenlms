@@ -52,7 +52,9 @@
                                 <th>User name</th>
                                 <th>Phone</th>
                                 <th>Role</th>
+                                @permission('staff-actions')
                                 <th>Actions</th>
+                                @endpermission
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
@@ -81,6 +83,7 @@
                                             <span class="badge bg-label-primary">{{ $item->category }}</span>
                                         @endif
                                     </td>
+                                    @permission('staff-actions')
                                     <td>
                                         <div class="dropdown">
                                             <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
@@ -112,9 +115,9 @@
                                             </div>
                                         </div>
                                     </td>
+                                    @endpermission
                                 </tr>
                             @endforeach
-
                         </tbody>
                     </table>
                 </div>

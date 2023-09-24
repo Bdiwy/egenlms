@@ -87,30 +87,67 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show System Settings',
             'description' => '',
         ]);
+        $show_basic_settings = Permission::create([ 
+            'name' => 'basic-settings',
+            'display_name' => 'Show Basic Settings',
+            'description' => '',
+        ]);
+        $show_backup_settings = Permission::create([ 
+            'name' => 'backup-settings',
+            'display_name' => 'Show Backup Settings',
+            'description' => '',
+        ]);
+        $show_media_settings = Permission::create([ 
+            'name' => 'media-settings',
+            'display_name' => 'Show social media Settings',
+            'description' => '',
+        ]);
+        $show_whatsapp_settings = Permission::create([ 
+            'name' => 'whatsapp-settings',
+            'display_name' => 'Show WhatsApp Settings',
+            'description' => '',
+        ]);
+        $show_email_settings = Permission::create([ 
+            'name' => 'email-settings',
+            'display_name' => 'Show Emails Settings',
+            'description' => '',
+        ]);
+        $show_notification_settings = Permission::create([ 
+            'name' => 'notification-settings',
+            'display_name' => 'Show Notifications Settings',
+            'description' => '',
+        ]);
+
         // Start Staff Members management/admins       
         $show_staff_members =Permission::create([
             'name' => 'staff-members',
             'display_name' => 'Show Staff Members',
             'description' => '',
         ]);
+         
         $add_staff = Permission::create([
             'name' => 'add-members',
-            'display_name' => 'Show Add Members',
+            'display_name' => 'Show Add Staff Members',
+            'description' => '',
+        ]);
+        $staff_action_button = Permission::create([
+            'name' => 'staff-actions',
+            'display_name' => 'Show Staff Actions Button',
             'description' => '',
         ]);
         $show_staff_perm = Permission::create([
             'name' => 'show-member-permission',
-            'display_name' => 'Show Member Permission',
+            'display_name' => 'Show Staff Member Permissions',
             'description' => '',
         ]);
         $edit_staff = Permission::create([
             'name' => 'edit-member-permission',
-            'display_name' => 'Edit Member Permission',
+            'display_name' => 'Edit Staff Member Permissions',
             'description' => '',
         ]);
         $delete_staff = Permission::create([
             'name' => 'delete-member',
-            'display_name' => 'Delete Member',
+            'display_name' => 'Delete Staff Member',
             'description' => '',
         ]);
         // End Staff Members 
