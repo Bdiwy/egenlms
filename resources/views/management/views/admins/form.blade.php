@@ -3,7 +3,6 @@
         <label for="">Full name</label>
         {!! Form::text('name', null, [
             '',
-            'id' => 'name',
             'placeholder' => 'Full name',
             'class' => 'form-control ' . ($errors->has('name') ? ' is-invalid' : null),
         ]) !!}
@@ -22,7 +21,6 @@
         <label for="">Username</label>
         {!! Form::text('username', null, [
             '',
-            'id' => 'name',
             'placeholder' => 'Username',
             'class' => 'form-control' . ($errors->has('username') ? ' is-invalid' : null),
         ]) !!}
@@ -31,7 +29,6 @@
         <label for="">Phone</label>
         {!! Form::text('phone', null, [
             '',
-            'id' => 'name',
             'placeholder' => 'Phone',
             'class' => 'form-control' . ($errors->has('phone') ? ' is-invalid' : null),
         ]) !!}
@@ -46,6 +43,15 @@
             'class' => 'form-control ' . ($errors->has('password') ? ' is-invalid' : null),
         ]) !!}
     </div>
+    <div class="col-12 mt-3">
+        <label for="">Salary</label>
+        {!! Form::text('salary', null, [
+            '',
+            'id' => 'name',
+            'placeholder' => 'salary',
+            'class' => 'form-control' . ($errors->has('salary') ? ' is-invalid' : null),
+        ]) !!}
+    </div>
 
     <div class="col-12 mt-3">
         <label for="">Select role</label>
@@ -57,31 +63,37 @@
         </select>
     </div>
     <div class="col-12">
-        <label for="" class="mt-3">Set Permisions for staff member</label>
+        <label for="" class="mt-3">Set Permissions for staff member</label>
         <div class="row mt-2">
+            @foreach ($roles as $keyRole => $role)
             <div class="col-12 mb-3">
                 <div class="input-group ">
                     <div class="input-group-text">
-                        <input type="checkbox" id="selelelellld" class="select_all_btn form-check-input">
-                        <label for="selelelellld" class="form-check-label mt-1 ms-1">Select all</label>
+                        <input type="checkbox" id="selelelellld{{$keyRole}}" data-role_key="{{$keyRole}}" class="select_all_btn form-check-input">
+                        <label for="selelelellld{{$keyRole}}" class="form-check-label mt-1 ms-1">Select all Permissions of <b>{{$role->name}}</b></label>
                     </div>
                 </div>
             </div>
-
-
-            @foreach ($permisions as $key => $permision)
+            <div class="row">
+            @foreach ($role->permissions as $key => $permision)
                 <div class="col-md-3">
                     <div class="form-group form-check">
                         <input type="checkbox"
                             @php
                             if (isset($item)&&$item->isAbleTo($permision->name)) {echo 'checked';} else {echo "";} @endphp
-                            value="{{ $permision->name }}" class="permision_input form-check-input" name="permisions[]"
-                            id="exampleCheck{{ $key }}">
+                            value="{{ $permision->name }}" data-permission_role_key="{{$keyRole}}" class="form-check-input" name="permisions[]"
+                            id="exampleCheck{{$keyRole}}{{ $key }}">
                         <label class="form-check-label"
-                            for="exampleCheck{{ $key }}">{!! $permision->display_name !!}</label>
+                            for="exampleCheck{{$keyRole}}{{ $key }}">{!! $permision->display_name !!}</label>
                     </div>
                 </div>
             @endforeach
+</div>
+            @endforeach
+
+
+
+            
         </div>
     </div>
 
