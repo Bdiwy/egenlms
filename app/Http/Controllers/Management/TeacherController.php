@@ -894,7 +894,6 @@ class TeacherController extends Controller
             foreach ($filteredArray as $filteredArr) {
 
                 $teacher_tz = teacher_tz($teacher_id); # get tz from DB
-                $system_tz  = system_tz();
                 $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $teacher_tz, $parent->timezone);
 
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
@@ -911,7 +910,6 @@ class TeacherController extends Controller
                     $newindex = day_name_fun($filteredArr['value']) - 1;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 }
-
                 $filteredArr['time'] = $new_filter_arr_time;
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
@@ -1037,7 +1035,42 @@ class TeacherController extends Controller
         $memberCourse->member_course_details;
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.teachers.editSchedual', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days'));
+        $memberCourse->schedule;
+        $scheduals = json_decode($memberCourse->schedule, true);
+        $filteredArray_new=[];
+        $filteredArr=[];
+        foreach ($scheduals as $schedual) {
+            $timeParts = explode(':', $schedual['time']);
+
+            // Create a Carbon instance for the current date and set the time
+            $currentDate = Carbon::now($parent->timezone); // Current date and time
+            $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+
+            // Convert the time to the desired timezone
+            $convertedTime = $currentDate->setTimezone(teacher_tz($memberCourse->teacher_id));
+
+            // Format the converted time as 'h:i a'
+            $formattedTime = $convertedTime->format('H:i:00');
+
+            if ($convertedTime->isSameDay()) {
+                $new_filter_arr_value = $schedual['value'];
+            } else if ($convertedTime->isNextDay()) {
+                $newindex = day_name_fun($schedual['value']) + 1;
+                $new_filter_arr_value = day_name($newindex, 'short');
+            } else {
+                $newindex = day_name_fun($schedual['value']) - 1;
+                $new_filter_arr_value = day_name($newindex, 'short');
+            }
+
+
+            $filteredArr['value'] = $new_filter_arr_value;
+            $filteredArr['time'] = $formattedTime;
+            $filteredArr['duration'] = $schedual['duration'];
+            $filteredArray_new[] = $filteredArr;
+        }
+
+
+        return view('management.views.teachers.editSchedual', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'filteredArray_new'));
     }
 
     public function update_schedual (Request $request,$id)
