@@ -89,19 +89,17 @@
                         <div class="col-md-6">
                             <label class="fw-bolder">Select Schedule </label><span
                                 class="badge bg-warning ms-1 mb-1">Teacher Timezone</span>
-
-                            {{-- {{ getDayNameChecked("$i",json_decode($memberCourse->schedule, true)) }} --}}
-                            {{-- @php var_dump(getDayNameChecked("$i",json_decode($memberCourse->schedule, true))) @endphp --}}
                             @php
                                 if (isset($resource['action']) && $resource['action'] == 'Edit') {
-                                    $data_schedule = json_decode($memberCourse->schedule, true);
+                                    $data_schedule = $filteredArray_new;
+
                                     $edit = true;
                                 } else {
                                     $edit = false;
                                     $data_schedule = [];
                                 }
-                            @endphp
 
+                            @endphp
                             @for ($i = 0; $i < 7; $i++)
                                 <div class="input-group mb-4">
                                     <div class="input-group-text">
@@ -116,8 +114,8 @@
                                     <input type="time" class="timeFlatpickr form-control"
                                         name="schedule[{{ $i }}][time]"
                                         @if ($edit) value="{{ getTimeChecked($i, $data_schedule) }}"
-                    @else 
-                    value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
+                                @else 
+                                value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
 
                                     <select name="schedule[{{ $i }}][duration]" required class="form-control">
                                         <option @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected @endif value="15"> 15
