@@ -785,6 +785,7 @@ class TeacherController extends Controller
             }
 
             // return $request->schedule;
+            
             foreach ($arry_of_dates as $index1 => $arry_of_date) {
                 foreach ($request->schedule as $index2 => $sched) {
                     $oldTime = $sched['time'];
@@ -820,6 +821,7 @@ class TeacherController extends Controller
                             session()->flash('danger', 'someting went wrong duration field on schedual is missing');
                             return back()->withInput();
                         }
+                        
 
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
                         if ($contains == true) {
@@ -830,6 +832,9 @@ class TeacherController extends Controller
                                 $final_schedual[$index1]['time'] = $sched['time'];
                                 $final_schedual[$index1]['duration'] = $sched['duration'];
                                 $total_member_course_duration += $sched['duration'];
+
+                                
+                                // $filteredArr=[];
                             }
                         }
                     }
