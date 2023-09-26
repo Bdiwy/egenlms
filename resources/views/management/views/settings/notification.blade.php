@@ -1,6 +1,5 @@
-{{-- @permission('system-settings') --}}
-
 @extends('management.layouts.app')
+@permission('notification-settings')
 @section('styles')
 
 @endsection
@@ -240,4 +239,4 @@
 
 @section('scripts')
 @endsection
-{{-- @endpermission --}}
+@endpermission

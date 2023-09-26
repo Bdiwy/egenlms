@@ -1,9 +1,9 @@
 @php
-    use App\Models\Country;
-        $headers = [
-                $resource['header'] => $resource['route'].'.index',
-                $resource['action'] => '#',
-            ];
+use App\Models\Country;
+$headers = [
+$resource['header'] => $resource['route'].'.index',
+$resource['action'] => '#',
+];
 @endphp
 @permission('edit-locations')
 @extends('management.layouts.app')
@@ -20,7 +20,7 @@
                     @include('management.views.' .$resource['view']. '.form')
                 </div>
                 <button type="submit" class="btn btn-primary mt-4 sbmit_btn">Submit</button>
-            {!!Form::close()!!}
+                {!!Form::close()!!}
             </div>
         </div>
     </div>
@@ -29,15 +29,17 @@
 @endsection
 
 @section('scripts')
-    <script>
-        $(function () {
-            'use strict';
+<script>
+$(function() {
+    'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
 
-        });
-    </script>
+});
+</script>
 @endsection
 @endpermission

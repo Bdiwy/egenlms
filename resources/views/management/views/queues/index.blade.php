@@ -1,9 +1,10 @@
 @extends('management.layouts.app')
+
 @php
 use Carbon\Carbon;
 $counter = 1;
 @endphp
-
+@permission('total-queues')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/tagify/tagify.css') }}" />
@@ -80,9 +81,20 @@ $counter = 1;
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu">
+                                        @permission('reverse-queues')
                                         <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-revision'></i> Reverse Status</a>
+                                        @endpermission
+                                        @permission('inprogress-queues')
                                         <a class="dropdown-item" href="javascript:void(0);"><i class="bx bx-cog"></i> In Progress</a>
-                                        <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-badge-check' ></i> Close</a>
+                                        @endpermission
+                                        @permission('close-queues')
+                                        <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-badge-check'></i> Close
+                                        </a>
+                                        @endpermission
+                                        @permission('delete-queues')
+                                        <a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-trash'></i> Delete
+                                        </a>
+                                        @endpermission
                                     </div>
                                 </div>
                             </td>
@@ -103,3 +115,4 @@ $counter = 1;
 <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/forms-selects.js') }}"></script>
 @endsection
+@endpermission

@@ -1,9 +1,9 @@
-@permission('salary-class-report')
 @php
 $counter = 1;
 @endphp
 
 @extends('management.layouts.app')
+@permission('salary-class-report')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">

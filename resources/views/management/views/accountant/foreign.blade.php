@@ -1,5 +1,5 @@
-@permission('agenda')
 @extends('management.layouts.app')
+@permission('agenda')
 
 @php
     $counter = 1;

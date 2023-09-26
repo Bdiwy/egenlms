@@ -1,15 +1,17 @@
 @php
-    use App\Models\Country;
-        $headers = [
-                $resource['header'] => $resource['route'].'.create',
-                $resource['action'] => '#',
-            ];
+use App\Models\Country;
+$headers = [
+$resource['header'] => $resource['route'].'.create',
+$resource['action'] => '#',
+];
 @endphp
 @extends('management.layouts.app')
+@permission('locations')
 @section('title', __('dashboard.'.$resource['title']))
 @section('styles')
 
-<link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
+<link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css')}}" rel="stylesheet"
+    type="text/css">
 <link href="{{asset('storage/admin/src/plugins/css/dark/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
 
 @endsection
@@ -23,17 +25,17 @@
                     <div class="table-responsive">
                         <div class="container">
 
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th class="text-center" scope="col">countrie</th>
-                                    <th class="text-center" scope="col">state</th>
-                                    <th class="text-center" scope="col">name</th>
-                                    <th class="text-center" scope="col">country_code</th>
-                                </tr>
-                                <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
-                            </thead>
-                            <tbody>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" scope="col">countrie</th>
+                                        <th class="text-center" scope="col">state</th>
+                                        <th class="text-center" scope="col">name</th>
+                                        <th class="text-center" scope="col">country_code</th>
+                                    </tr>
+                                    <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
+                                </thead>
+                                <tbody>
                                     <tr>
                                         <td class="text-center">{{ $data[0]->country->name }}</td>
                                         <td class="text-center">{{ $data[0]->state->name }}</td>
@@ -56,14 +58,17 @@
 @endsection
 
 @section('scripts')
-    <script>
-        $(function () {
-            'use strict';
+<script>
+$(function() {
+    'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
 
-        });
-    </script>
+});
+</script>
 @endsection
+@endpermission

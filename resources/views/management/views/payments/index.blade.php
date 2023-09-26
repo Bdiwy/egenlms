@@ -1,12 +1,10 @@
-@permission('payment-methods')
 @extends('management.layouts.app')
+@permission('payment-methods')
 @section('title', __('dashboard.' . $resource['title']))
 
 
 @php
 $counter = 1;
-// use App\Models\Country;
-
 @endphp
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
@@ -33,81 +31,81 @@ $counter = 1;
         <div class="row layout-top-spacing mt-4">
             <div class="col-xl-12 col-lg-12 col-sm-12  ">
                 <div class="card">
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-6 h5">{{ $titleOfTable }}</div>
-                                <div class="col-6 text-end">
-                                    @permission('add-payment-methods')
-                                    <a href="{{ url('management/payments/create') }}" type="button"
-                                        class="my-2 btn btn-primary">
-                                        <i class="bx bx-plus"></i> Add Payment
-                                    </a>
-                                    @endpermission
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-6 h5">{{ $titleOfTable }}</div>
+                                    <div class="col-6 text-end">
+                                        @permission('add-payment-methods')
+                                        <a href="{{ url('management/payments/create') }}" type="button"
+                                            class="my-2 btn btn-primary">
+                                            <i class="bx bx-plus"></i> Add Payment
+                                        </a>
+                                        @endpermission
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th scope="col" width="5%"> # </th>
-                                    <th class="text-center" scope="col">code</th>
-                                    <th class="text-center" scope="col">name</th>
-                                    <th class="text-center" scope="col">Settings</th>
-                                </tr>
-                                <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($data as $item)
-                                <tr>
-                                    <td>{{ $counter++ }}</td>
-                                    <td class="text-center">{{ $item->code }}</td>
-                                    <td class="text-center">{{ $item->name }} </td>
-                                    <td class="text-center" colspan="2">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" width="5%"> # </th>
+                                        <th class="text-center" scope="col">code</th>
+                                        <th class="text-center" scope="col">name</th>
+                                        <th class="text-center" scope="col">Settings</th>
+                                    </tr>
+                                    <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($data as $item)
+                                    <tr>
+                                        <td>{{ $counter++ }}</td>
+                                        <td class="text-center">{{ $item->code }}</td>
+                                        <td class="text-center">{{ $item->name }} </td>
+                                        <td class="text-center" colspan="2">
 
-                                        <div class="btn-group">
-                                            <button type="button"
-                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                                data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <ul class="dropdown-menu dropdown-menu-end" style="">
+                                            <div class="btn-group">
+                                                <button type="button"
+                                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end" style="">
 
-                                                @permission('edit-payment-methods')
-                                                <li>
-                                                    <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
-                                                        class="dropdown-item">
-                                                        Edit
-                                                    </a>
-                                                </li>
-                                                @endpermission
-                                                @permission('delete-payment-methods')
-                                                <li>
-                                                    <form
-                                                        action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                        style="" class="deletForm" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                                            Delete
+                                                    @permission('edit-payment-methods')
+                                                    <li>
+                                                        <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
+                                                            class="dropdown-item">
+                                                            Edit
                                                         </a>
-                                                    </form>
-                                                </li>
-                                                @endpermission
-                                            </ul>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="pagination-no_spacing mt-4">
-                        {!! $data->links() !!}
+                                                    </li>
+                                                    @endpermission
+                                                    @permission('delete-payment-methods')
+                                                    <li>
+                                                        <form
+                                                            action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                            style="" class="deletForm" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                Delete
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                    @endpermission
+                                                </ul>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-no_spacing mt-4">
+                            {!! $data->links() !!}
+                        </div>
                     </div>
                 </div>
-            </div>
             </div>
         </div>
     </div>

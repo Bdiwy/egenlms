@@ -1,11 +1,8 @@
-{{-- @permission('system-settings') --}}
-
 @extends('management.layouts.app')
+@permission('media-settings')
 @section('styles')
 
 @endsection
-
-
 @section('content')
 
 <div class="col-12">
@@ -49,4 +46,4 @@
 
 @section('scripts')
 @endsection
-{{-- @endpermission --}}
+@endpermission

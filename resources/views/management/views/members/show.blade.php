@@ -74,21 +74,21 @@ $resource['action'] => '#',
                                             class="bx bx-dots-vertical-rounded"></i></button>
                                     <ul class="dropdown-menu dropdown-menu-end">
 
+                                        @permission('add-free-course')
                                         <li>
-                                            @permission('add-free-course')
                                             <a href="{{ route('management.members.member_courses.free_course', [$data->parent_id, $data->id]) }}"
                                                 class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
                                                 Course</a>
-                                            @endpermission
                                         </li>
+                                        @endpermission
 
+                                        @permission('edit-students-details')
                                         <li>
-                                            @permission('edit-students-details')
                                             <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
                                                 class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
                                                 Edit Profile</a>
-                                            @endpermission
                                         </li>
+                                        @endpermission
 
                                         @if ($data->status == 'Active')
                                         @permission('suspend')
@@ -239,19 +239,22 @@ $resource['action'] => '#',
                             <td><a href="#" type="button" class="badge bg-label-primary">
                                     <p class="mb-0">20</p>
                                 </a>
-                                
+
                                 <div class="dropdown d-inline-block">
-                                    <a class="badge bg-label-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <a class="badge bg-label-primary" type="button" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
                                         <i class="fa-solid fa-plus fa-lg"></i>
                                     </a>
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
-                                    data-bs-target="#onboardHorizontalImageModal"><i class="bx bx-plus me-2"></i> Create Certificate</a></li>
-                                        <li><a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i> Upload Certificate</a></li>
+                                                data-bs-target="#onboardHorizontalImageModal"><i
+                                                    class="bx bx-plus me-2"></i> Create Certificate</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i>
+                                                Upload Certificate</a></li>
 
                                     </ul>
                                 </div>
-                                
+
                             </td>
 
                             <td><a href="{{ route('management.CourseHistory', $item->id) }}" target="_blank">View</a>
@@ -274,12 +277,12 @@ $resource['action'] => '#',
                                         @endpermission
                                         @permission('add-free-class')
                                         <li>
-                                            <a href="#"
-                                                class="dropdown-item" data-bs-toggle="modal" data-bs-target="#basicModal"><i class='bx bx-plus'></i>
-                                                Add Free Lessons</a>
+                                            <a href="#" class="dropdown-item" data-bs-toggle="modal"
+                                                data-bs-target="#basicModal"><i class='bx bx-plus'></i>
+                                                Add Classes</a>
                                         </li>
                                         @endpermission
-                                        @permission('edit-course')
+                                        @permission('edit-course-status')
                                         @if ($item->status == '0')
                                         <li>
                                             <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
@@ -296,8 +299,6 @@ $resource['action'] => '#',
                                         </li>
                                         @endif
 
-
-
                                         @if ($item->status == '1')
                                         <li>
                                             <a href="{{ route('management.members.member_courses.completed', $item->id) }}"
@@ -311,7 +312,6 @@ $resource['action'] => '#',
                                                 class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                 Edit</a>
                                         </li>
-                                        @endpermission
                                         @else
                                         <li>
                                             <a href="{{ route('management.members.member_courses.activateCourse', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -319,6 +319,8 @@ $resource['action'] => '#',
                                                 Activate course</a>
                                         </li>
                                         @endif
+                                        @endpermission
+
                                         @permission('delete-course')
                                         <li>
                                             <form
@@ -468,7 +470,8 @@ $resource['action'] => '#',
                             <option value="1"> {{-- {{ teacher_name($data['teacher_id']) }} --}} T.Name</option>
                         </select>
 
-                        <label for="statement" class="form-label">Statement <small>(According to the teacher)</small> </label>
+                        <label for="statement" class="form-label">Statement <small>(According to the teacher)</small>
+                        </label>
                         <select name="accounting_statement" class="form-select" id="statement">
                             <option value="1">Paid</option>
                             <option value="3">Free</option>
@@ -480,8 +483,8 @@ $resource['action'] => '#',
                 <div class="row">
                     <div class="mb-3">
                         <label for="roleEx7" class="form-label">Date</label>
-                        <input type="date" class="form-control flatpickr-date active"
-                            placeholder="YYYY-MM-DD" id="flatpickr-date">
+                        <input type="date" class="form-control flatpickr-date active" placeholder="YYYY-MM-DD"
+                            id="flatpickr-date">
                     </div>
                     <div class="col mb-0">
                         <label for="duration" class="form-label">Duration</label>
