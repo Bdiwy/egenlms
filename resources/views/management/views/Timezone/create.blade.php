@@ -1,17 +1,18 @@
 @php
-    use App\Models\States;
-        $headers = [
-                $resource['header'] => $resource['route'].'.index',
-                $resource['action'] => '#',
-            ];
+use App\Models\States;
+$headers = [
+$resource['header'] => $resource['route'].'.index',
+$resource['action'] => '#',
+];
 @endphp
 @extends('management.layouts.app')
+@permission('add-locations')
 @section('title', __('dashboard.'.$resource['title']))
 
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
-    @include('management.components.header')
+        @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
                 {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'students_form')) }}
@@ -28,14 +29,17 @@
 @endsection
 
 @section('scripts')
-    <script>
-        $(function () {
-            'use strict';
+<script>
+$(function() {
+    'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
 
-        });
-    </script>
+});
+</script>
 @endsection
+@endpermission

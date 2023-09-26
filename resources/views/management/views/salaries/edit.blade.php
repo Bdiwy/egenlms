@@ -1,11 +1,11 @@
 @php
-    $headers = [
-        $resource['header'] => $resource['route'].'.index',
-        $resource['action'] => '#',
-    ];
+$headers = [
+$resource['header'] => $resource['route'].'.index',
+$resource['action'] => '#',
+];
 @endphp
-@permission('edit-salaries')
 @extends('management.layouts.app')
+@permission('edit-salaries')
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -24,15 +24,17 @@
 @endsection
 
 @section('scripts')
-    <script>
-        $(function () {
-            'use strict';
+<script>
+$(function() {
+    'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
 
-        });
-    </script>
+});
+</script>
 @endsection
 @endpermission

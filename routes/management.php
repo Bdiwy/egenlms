@@ -183,6 +183,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/create_new_copy/{member_course_id}', 'MemberCourseController@create_new_copy')->name('members.member_courses.create_new_copy');
         Route::get('members/{id}/member_courses/create_free','MemberCourseController@free_course')->name('members.member_courses.free_course');
         Route::post('members/{id}/member_courses/store', 'MemberCourseController@store')->name('members.member_courses.store');
+        Route::post('members/{id}/member_courses/store_freeCourse', 'MemberCourseController@store_free_course')->name('members.member_courses.store_free_course');
         Route::get('members/{id}/member_courses/edit/{member_course_id}', 'MemberCourseController@edit')->name('members.member_courses.edit');
         Route::PATCH('members/{id}/member_courses/update/{member_course_id}', 'MemberCourseController@update')->name('members.member_courses.update');
         Route::DELETE('members/{id}/member_courses/delete/{member_course_id}', 'MemberCourseController@destroy')->name('members.member_courses.destroy');

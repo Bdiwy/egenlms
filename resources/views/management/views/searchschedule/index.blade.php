@@ -1,5 +1,5 @@
-@permission('search-schedule')
 @extends('management.layouts.app')
+@permission('search-schedule')
 
 @php
 $counter = 1;    

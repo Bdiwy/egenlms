@@ -87,30 +87,67 @@ class AdminSeeder extends Seeder
             'display_name' => 'Show System Settings',
             'description' => '',
         ]);
+        $show_basic_settings = Permission::create([ 
+            'name' => 'basic-settings',
+            'display_name' => 'Show Basic Settings',
+            'description' => '',
+        ]);
+        $show_backup_settings = Permission::create([ 
+            'name' => 'backup-settings',
+            'display_name' => 'Show Backup Settings',
+            'description' => '',
+        ]);
+        $show_media_settings = Permission::create([ 
+            'name' => 'media-settings',
+            'display_name' => 'Show social media Settings',
+            'description' => '',
+        ]);
+        $show_whatsapp_settings = Permission::create([ 
+            'name' => 'whatsapp-settings',
+            'display_name' => 'Show WhatsApp Settings',
+            'description' => '',
+        ]);
+        $show_email_settings = Permission::create([ 
+            'name' => 'email-settings',
+            'display_name' => 'Show Emails Settings',
+            'description' => '',
+        ]);
+        $show_notification_settings = Permission::create([ 
+            'name' => 'notification-settings',
+            'display_name' => 'Show Notifications Settings',
+            'description' => '',
+        ]);
+
         // Start Staff Members management/admins       
         $show_staff_members =Permission::create([
             'name' => 'staff-members',
             'display_name' => 'Show Staff Members',
             'description' => '',
         ]);
+         
         $add_staff = Permission::create([
             'name' => 'add-members',
-            'display_name' => 'Show Add Members',
+            'display_name' => 'Show Add Staff Members',
+            'description' => '',
+        ]);
+        $staff_action_button = Permission::create([
+            'name' => 'staff-actions',
+            'display_name' => 'Show Staff Actions Button',
             'description' => '',
         ]);
         $show_staff_perm = Permission::create([
             'name' => 'show-member-permission',
-            'display_name' => 'Show Member Permission',
+            'display_name' => 'Show Staff Member Permissions',
             'description' => '',
         ]);
         $edit_staff = Permission::create([
             'name' => 'edit-member-permission',
-            'display_name' => 'Edit Member Permission',
+            'display_name' => 'Edit Staff Member Permissions',
             'description' => '',
         ]);
         $delete_staff = Permission::create([
             'name' => 'delete-member',
-            'display_name' => 'Delete Member',
+            'display_name' => 'Delete Staff Member',
             'description' => '',
         ]);
         // End Staff Members 
@@ -567,9 +604,12 @@ class AdminSeeder extends Seeder
             'display_name' => 'Edit on Notifications',
             'description' => 'User will be able to edit notifications settings for both teachers and students',
         ]);
-        //------ End Family Account  
-
-
+        //------ End Family Account  time-convertor
+        $time_convertor = Permission::create([
+            'name' => 'time-convertor',
+                'display_name' => 'Show Time Convertor',
+                'description' => '',
+            ]);
 
         //------ Start Students List management/family/members -----
         $show_students_lst = Permission::create([
@@ -633,6 +673,11 @@ class AdminSeeder extends Seeder
             'name' => 'delete-member-courses',
             'display_name' => 'Delete Family Member Courses',
             'description' => 'Delete Family Member Courses',
+        ]);
+        $edit_course_status = Permission::create([
+            'name' => 'edit-course-status',
+            'display_name' => 'Change Course Status',
+            'description' => '',
         ]);
         //------ End  List of Family Member Courses  -----
         //------ Start Families Category management/student-categories -----
@@ -719,6 +764,31 @@ class AdminSeeder extends Seeder
             'display_name' => 'Add Queue to Class',
             'description' => '',
         ]);
+        $total_queues = Permission::create([
+            'name' => 'total-queues',
+                'display_name' => 'Show Total Queues',
+                'description' => '',
+            ]);
+        $inprogress_queues = Permission::create([
+            'name' => 'inprogress-queues',
+                'display_name' => 'Mark Queues as In progress',
+                'description' => '',
+            ]);
+        $reverse_queues = Permission::create([
+            'name' => 'reverse-queues',
+                'display_name' => 'Reverse Queues Status',
+                'description' => '',
+            ]);
+        $close_queues = Permission::create([
+            'name' => 'close-queues',
+                'display_name' => 'Close Queues',
+                'description' => '',
+            ]);
+        $delete_ques = Permission::create([
+        'name' => 'delete-queues',
+            'display_name' => 'Delete Queues',
+            'description' => '',
+        ]);
         $attend = Permission::create([
             'name' => 'attend',
             'display_name' => 'Attend Classes',
@@ -773,9 +843,47 @@ class AdminSeeder extends Seeder
         $permissions = Permission::all();
         $developer->attachPermissions($permissions);
         $owner->attachPermissions($permissions);
-        // $manager->attachPermissions($permissions);
-        $accountant->attachPermissions([$show_banks, $add_banks, $edit_banks, $delete_banks, $show_payments, $add_payment, $edit_payment,$delete_payment, $show_salaryReport,  $show_reports,$show_agenda,$add_transaction,$export_transaction,$edit_transaction,$delete_transaction,$edit_teacher_details,$delete_teacher,$restore_teacher, $show_invoices_lst,$add_invoice,$show_invoice,$export_invoice,$edit_invoice,$delete_invoice,$show_salaries,$generate_salaries,$send_salaries,$salaries_status,$edit_salaries,$delete_salaries,$show_teachers,$show_teachers_lst, $show_teacher_category,$create_teacher_category,$add_teacher_category,$edit_teacher_category,$show_teacher_details, $delete_teacher_category,$show_families,$show_families_lst,$show_families_datails,$show_families_bills,$add_families_bills,$paid_invoce,$show_families_category,$save_notification,$add_families_category,$add_families_to_category,$edit_families_category,$delete_families_category,$show_dashboard]);
-        $supervisor->attachPermissions([$show_library,$upload_book,$add_library_category,$delete_lib_book,$show_materials,$add_materials,$edit_materials,$delete_materials,$search_schedule,$request_schedule,$show_teachers,$show_teachers_lst,$show_teachers_filter,$add_teacher,$show_teacher_details,$delete_teacher,$restore_teacher,$show_teacher_category,$create_teacher_category,$add_teacher_category,$edit_teacher_category,$delete_teacher_category,$suspend,$activate,$deactivate,$vacation,$holiday,$show_families,$show_families_lst,$add_families,$show_families_datails,$edite_families_details, $delete_families,$restore_families,$show_families_bills,$add_families_bills,$show_suspended_families,$show_active_families,$show_stopped_families,$show_deleted_families,$parent_phone,$parent_email,$add_child,$delete_course, $add_trial,$save_notification,$show_students_lst,$show_student_details,$edit_student_details, $delete_student_details,$add_course,$edit_course,$add_free_course,$add_free_class,$show_member_course_lst,$show_member_course,$edit_member_course,$delete_member_course,$show_families_category,$add_families_category,$add_families_to_category,$edit_families_category,$delete_families_category,$show_new_request,$on_trial,$new_requests_paid,$new_requests_unpaid,$new_requests_archive,$new_requests_delete,$show_chat,$show_dashboard,$reverse_action,$add_queue,$attend,$cancel,$absent,$enter,$send_t_login,$send_s_login,$copy_course,$add_certificate,$view_certificate]);
-        $support->attachPermissions([$show_library,$show_materials,$add_materials,$edit_materials,$delete_materials,$search_schedule,$request_schedule,$show_teachers,$show_teachers_lst,$show_teachers_filter,$add_teacher,$show_teacher_details,$delete_teacher,$restore_teacher,$show_teacher_category,$create_teacher_category,$add_teacher_category,$edit_teacher_category,$delete_teacher_category,$suspend,$activate,$deactivate,$vacation,$holiday,$show_families,$show_families_lst,$add_families,$show_families_datails,$edite_families_details, $delete_families,$restore_families,$show_families_bills,$add_families_bills,$show_suspended_families,$show_active_families,$show_stopped_families,$show_deleted_families,$parent_phone,$parent_email,$add_child,$delete_course, $add_trial,$save_notification,$show_students_lst,$show_student_details,$edit_student_details, $delete_student_details,$add_course,$edit_course,$add_free_course,$add_free_class,$show_member_course_lst,$show_member_course,$edit_member_course,$delete_member_course,$show_families_category,$add_families_category,$add_families_to_category,$edit_families_category,$delete_families_category,$show_new_request,$on_trial,$new_requests_paid,$new_requests_unpaid,$new_requests_archive,$new_requests_delete,$show_chat,$show_dashboard,$reverse_action,$add_queue,$attend,$cancel,$absent,$enter,$send_t_login,$send_s_login,$copy_course,$add_certificate,$view_certificate]);
+        $manager->attachPermissions($permissions);
+
+        // $manager->attachPermissions(
+        //     [   $show_library,$upload_book,$add_library_category,$delete_lib_book,
+        //         $show_materials,$add_materials,$edit_materials,$delete_materials,$search_schedule,$request_schedule,
+        //         $show_teachers,$show_teachers_lst,$show_teachers_filter,$add_teacher,$show_teacher_details,$delete_teacher,
+        //         $restore_teacher,$show_teacher_category,$create_teacher_category,$add_teacher_category,$edit_teacher_category,
+        //         $delete_teacher_category,$suspend,$activate,$deactivate,$vacation,$holiday,$show_families,$show_families_lst,$add_families,
+        //         $show_families_datails,$edite_families_details, $delete_families,$restore_families,$show_families_bills,$add_families_bills,
+        //         $show_suspended_families,$show_active_families,$show_stopped_families,$show_deleted_families,$parent_phone,$parent_email,$add_child,
+        //         $delete_course, $add_trial,$save_notification,$show_students_lst,$show_student_details,$edit_student_details, $delete_student_details,
+        //         $add_course,$edit_course,$add_free_course,$add_free_class,$show_member_course_lst,$show_member_course,$edit_member_course,$delete_member_course,
+        //         $show_families_category,$add_families_category,$add_families_to_category,$edit_families_category,$delete_families_category,$show_new_request,$on_trial,
+        //         $new_requests_paid,$new_requests_unpaid,$new_requests_archive,$new_requests_delete,$show_chat,$show_dashboard,$reverse_action,$add_queue,$attend,$cancel,$absent,
+        //         $enter,$send_t_login,$send_s_login,$copy_course,$add_certificate,$view_certificate,$time_convertor,$edit_course_status, $total_queues,$inprogress_queues,
+        //         $reverse_queues,$close_queues,$delete_ques,$paid_invoce
+        //     ]);
+
+        $accountant->attachPermissions(
+            [   $show_banks, $add_banks, $edit_banks, $delete_banks, 
+                $show_payments, $add_payment, $edit_payment,$delete_payment,
+                $show_salaryReport, $show_reports,$show_agenda,$add_transaction,
+                $export_transaction,$edit_transaction,$delete_transaction, $show_invoices_lst,
+                $add_invoice,$show_invoice,$export_invoice,$edit_invoice,$delete_invoice,$show_salaries,
+                $generate_salaries,$send_salaries,$salaries_status,$edit_salaries,$delete_salaries,$paid_invoce
+            ]);
+
+        $supervisor->attachPermissions(
+            [   $show_dashboard, $reverse_action,$add_queue,$total_queues,$inprogress_queues,$reverse_queues,$close_queues,$delete_ques,$attend,$cancel,$absent,$enter,$send_t_login,$send_s_login,
+                $show_families, $show_families_lst, $add_families, $show_families_datails, $edite_families_details, $show_active_families, $show_families_category, $add_families_category, $add_families_to_category,
+                $edit_families_category, $delete_families_category, $show_teachers, $show_teachers_lst, $show_teachers_filter, $add_teacher, $show_teacher_details, $edit_teacher_details, $delete_teacher, $force_delete_teacher,
+                $restore_teacher, $show_teacher_category, $create_teacher_category, $add_teacher_category, $edit_teacher_category, $delete_teacher_category
+                ,$suspend, $activate, $deactivate, $vacation, $holiday, $request_schedule, $search_schedule, $show_library, $upload_book, $add_library_category, $delete_lib_book, $show_materials, $add_materials, $edit_materials, 
+                $delete_materials, $copy_course, $add_certificate, $view_certificate, $show_chat, $show_new_request, $on_trial, $new_requests_paid, $new_requests_unpaid, $new_requests_archive, $new_requests_delete,
+                $show_member_course_lst, $show_member_course, $edit_member_course, $delete_member_course, $edit_course_status, $show_families_bills, $add_families_bills, $parent_phone, $parent_email, $add_child,
+                $delete_course, $add_trial, $save_notification, $time_convertor, $show_students_lst, $show_student_details, $edit_student_details, $delete_student_details, $add_course, $edit_course, $add_free_course, $add_free_class
+            ]);
+
+        $support->attachPermissions(
+            [   $show_dashboard, $reverse_action,$add_queue,$total_queues,$inprogress_queues,$reverse_queues,$close_queues,$delete_ques,$attend,$cancel,$absent,$enter,$send_t_login,$send_s_login,
+                $show_families, $show_families_lst, $add_families, $show_families_datails, $edite_families_details, $show_active_families, $show_families_category,
+            ]);
     }
 }

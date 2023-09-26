@@ -1,5 +1,5 @@
-@permission('edit-transaction')
 @extends('management.layouts.app')
+@permission('edit-transaction')
 
 @php
     $counter = 1;

@@ -1,3 +1,4 @@
+@permission('add-members')
 <div class="row">
     <div class="col-12">
         <label for="">Full name</label>
@@ -98,3 +99,4 @@
     </div>
 
 </div>
+@endpermission

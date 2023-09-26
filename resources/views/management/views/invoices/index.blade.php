@@ -34,8 +34,7 @@ $counter = 1;
                                         Export
                                         <ul class="dropdown-menu" style="">
                                             <li><a class="dropdown-item" href="javascript:void(0);">PDF</a></li>
-                                            <li><a class="dropdown-item" href="javascript:void(0);">XLSX</a>
-                                            </li>
+                                            <li><a class="dropdown-item" href="javascript:void(0);">XLSX</a></li>
                                         </ul>
                                     </button>
                                     @endrole

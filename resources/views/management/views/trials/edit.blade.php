@@ -1,36 +1,38 @@
 @php
-    use App\Models\Admin;
-        $headers = [
-                $resource['action'] => '#',
-            ];
+use App\Models\Admin;
+$headers = [
+$resource['action'] => '#',
+];
 @endphp
 @extends('management.layouts.app')
 @section('content')
 
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
-    @include('management.components.header')
+        @include('management.components.header')
         <div class=" layout-top-spacing">
             <div class="widget-content widget-content-area br-8">
                 {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', $parent_id,$item->id], 'class' => 'form-horizontal', 'files' => true)) }}
 
                 @include('management.views.' .$resource['view']. '.form')
                 <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
-            {!!Form::close()!!}
+                {!!Form::close()!!}
             </div>
         </div>
     </div>
 </div>
 @endsection
 @section('scripts')
-    <script>
-        $(function () {
-            'use strict';
+<script>
+$(function() {
+    'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
 
-        });
-    </script>
+});
+</script>
 @endsection

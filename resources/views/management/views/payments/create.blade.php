@@ -1,4 +1,3 @@
-@permission('add-payment-methods')
 @php
 $headers = [
 $resource['header'] => $resource['route'].'.index',
@@ -6,6 +5,7 @@ $resource['action'] => '#',
 ];
 @endphp
 @extends('management.layouts.app')
+@permission('add-payment-methods')
 @section('title', __('dashboard.'.$resource['title']))
 @section('styles')
 

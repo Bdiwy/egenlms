@@ -359,59 +359,17 @@
                             <div> List of Bank </div>
                         </a>
                     </li>
+                    @permission('add-banks')
                     <li class="menu-item">
                         <a class="menu-link" href="{{ route('management.banks.create') }}">
                             <div> Add new Bank </div>
                         </a>
                     </li>
+                    @endpermission
                 </ul>
             </li>
         @endpermission
-        @permission('system-settings')
-            <li class="menu-item {{ active_route('system', true) }}">
-                <a href="javascript:void(0);" class="menu-link menu-toggle">
-                    <i class="menu-icon fa-solid fa-gear"></i>
-                    <div>System infomation</div>
-                </a>
 
-                <ul class="menu-sub">
-
-                    <li class="menu-item {{ active_route('system-information') }}">
-                        <a href="{{ route('management.system-information.edit', 1) }}" class="menu-link">Basic
-                            Settings</a>
-                    </li>
-
-
-                    <li class="menu-item {{ active_route('system/backup') }}">
-                        <a href="{{ route('management.backup-settings') }}" class="menu-link">Backup Settings</a>
-                    </li>
-
-
-
-                    <li class="menu-item {{ active_route('system/socila-media') }}">
-                        <a href="{{ route('management.socila-media') }}" class="menu-link">Social Media Settings</a>
-                    </li>
-
-
-                    <li class="menu-item {{ active_route('system/whatsapp') }}">
-                        <a href="{{ route('management.whatsapp-settings') }}" class="menu-link">Whatsapp Settings</a>
-                    </li>
-
-
-                    <li class="menu-item {{ active_route('system/emails') }}">
-                        <a href="{{ route('management.emails-settings') }}" class="menu-link">Emails Settings</a>
-                    </li>
-
-
-
-                    <li class="menu-item {{ active_route('system/notification') }}">
-                        <a href="{{ route('management.notification-settings') }}" class="menu-link">Notification
-                            Settings</a>
-                    </li>
-
-            </li>
-        </ul>
-        @endpermission
         @permission('staff-members')
         <li class="menu-item">
             <a href="{{ route('management.admins.index') }}" class="menu-link">
@@ -421,7 +379,55 @@
         </li>
         @endpermission
 
-        
+        @permission('system-settings')
+            <li class="menu-item {{ active_route('system', true) }}">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon fa-solid fa-gear"></i>
+                    <div>System infomation</div>
+                </a>
+
+                <ul class="menu-sub">
+                    @permission('basic-settings')
+                    <li class="menu-item {{ active_route('system-information') }}">
+                        <a href="{{ route('management.system-information.edit', 1) }}" class="menu-link">Basic
+                            Settings</a>
+                    </li>
+                    @endpermission
+
+                    @permission('backup-settings')
+                    <li class="menu-item {{ active_route('system/backup') }}">
+                        <a href="{{ route('management.backup-settings') }}" class="menu-link">Backup Settings</a>
+                    </li>
+                    @endpermission
+
+                    @permission('media-settings')
+                    <li class="menu-item {{ active_route('system/socila-media') }}">
+                        <a href="{{ route('management.socila-media') }}" class="menu-link">Social Media Settings</a>
+                    </li>
+                    @endpermission
+
+                    @permission('whatsapp-settings')
+                    <li class="menu-item {{ active_route('system/whatsapp') }}">
+                        <a href="{{ route('management.whatsapp-settings') }}" class="menu-link">Whatsapp Settings</a>
+                    </li>
+                    @endpermission
+
+                    @permission('email-settings')
+                    <li class="menu-item {{ active_route('system/emails') }}">
+                        <a href="{{ route('management.emails-settings') }}" class="menu-link">Emails Settings</a>
+                    </li>
+                    @endpermission
+
+                    @permission('notification-settings')
+                    <li class="menu-item {{ active_route('system/notification') }}">
+                        <a href="{{ route('management.notification-settings') }}" class="menu-link">Notification
+                            Settings</a>
+                    </li>
+                    @endpermission
+            </li>
+        </ul>
+        @endpermission
+
 
     </ul>
 

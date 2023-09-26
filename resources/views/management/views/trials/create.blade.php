@@ -3,6 +3,7 @@
             ];
 @endphp
 @extends('management.layouts.app')
+@permission('add-trial')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
@@ -51,3 +52,4 @@
         });
     </script>
 @endsection
+@endpermission
