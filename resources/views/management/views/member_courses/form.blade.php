@@ -16,7 +16,7 @@
             }
         @endphp
         <label class="fw-bolder">Total Hours</label>
-        {!! Form::number('suggested_total_hours', $available_hours_count, [
+        {!! Form::number('suggested_total_hours', $hours_average, [
             'id' => 'age',
             'step' => '0.01',
             'required',
@@ -80,7 +80,7 @@
     </div>
 
     <div class="col-md-6">
-        <label class="fw-bolder">Select Schedule</label>
+        <label class="fw-bolder">Select Schedule </label><span class="badge bg-primary ms-1 mb-1">Student Timezone</span>
 
         {{-- {{ getDayNameChecked("$i",json_decode($memberCourse->schedule, true)) }} --}}
         {{-- @php var_dump(getDayNameChecked("$i",json_decode($memberCourse->schedule, true))) @endphp --}}

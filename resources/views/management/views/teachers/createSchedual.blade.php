@@ -66,7 +66,7 @@
     </div>
 
     <div class="col-md-6">
-        <label class="fw-bolder">Select Schedule</label>
+        <label class="fw-bolder">Select Schedule</label> <span class="badge bg-warning ms-1 mb-1">Teacher Timezone</span>
         @for ($i = 0; $i < 7; $i++)
             <div class="input-group mb-4">
                 <div class="input-group-text">

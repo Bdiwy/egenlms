@@ -183,6 +183,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/create_new_copy/{member_course_id}', 'MemberCourseController@create_new_copy')->name('members.member_courses.create_new_copy');
         Route::get('members/{id}/member_courses/create_free','MemberCourseController@free_course')->name('members.member_courses.free_course');
         Route::post('members/{id}/member_courses/store', 'MemberCourseController@store')->name('members.member_courses.store');
+        Route::post('members/{id}/member_courses/store_freeCourse', 'MemberCourseController@store_free_course')->name('members.member_courses.store_free_course');
         Route::get('members/{id}/member_courses/edit/{member_course_id}', 'MemberCourseController@edit')->name('members.member_courses.edit');
         Route::PATCH('members/{id}/member_courses/update/{member_course_id}', 'MemberCourseController@update')->name('members.member_courses.update');
         Route::DELETE('members/{id}/member_courses/delete/{member_course_id}', 'MemberCourseController@destroy')->name('members.member_courses.destroy');
@@ -316,7 +317,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
     Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
     Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
-    
+
     Route::resource('teacher-categories', TeacherCategoriesController::class);
     
     Route::prefix('teacher-categories')->group(function () {
@@ -330,6 +331,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/get-details-family/', 'TeacherController@getFamilyDetails')->name('teacher.getFamilyDetails');
     Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
+    Route::get('teacher/edit-course/{id}', 'TeacherController@edit_schedual')->name('teacher.edit.schedual');
+    Route::patch('teacher/update-edit-course/{parent_id}/{student_id}/{course_id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
+    
 
 
 
