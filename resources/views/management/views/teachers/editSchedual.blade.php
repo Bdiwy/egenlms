@@ -16,7 +16,7 @@
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                {{ Form::model($item, ['method' => 'PATCH', 'route' => ['management.teacher.update.schedual', $parent_id, $item->id], 'class' => 'students_form', 'files' => false]) }}
+                {{ Form::model($item, ['method' => 'PATCH', 'route' => ['management.teacher.update.schedual', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false]) }}
 
                 <div class="box-body">
                     <div class="row">
