@@ -5,6 +5,7 @@
         $counter =1;
 @endphp
 @extends('management.layouts.app')
+@permission('show-member-courses-details')
 @section('title', $resource['title'])
 
 
@@ -105,3 +106,4 @@
 
 
 @endsection
+@endpermission
