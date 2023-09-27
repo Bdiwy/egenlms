@@ -218,7 +218,7 @@ $resource['action'] => '#',
                             <td><a type="button" class="course_details" data-bs-toggle="modal" data-id="{{ $item->id }}"
                                     data-bs-target="#modalTop">
                                     {{ course_name($item->course_id) }}</a>
-                                <p><small>({{ $item->serial }})</small></p>
+                                <p><small>({{ $item->serial }}) </small></p>
                             </td>
                             <td><span class="badge bg-label-primary">{{ $item->total_hours }}H</span> </td>
                             <td>
@@ -234,6 +234,10 @@ $resource['action'] => '#',
                                 <span class="badge bg-label-danger">Indebted</span>
                                 @elseif($item->status == '5')
                                 <span class="badge bg-label-success">Completed</span>
+                                @endif
+                                @if ($item->has_invoice == '-1')
+                                <span class="badge bg-label-success">Free</span>
+
                                 @endif
                             </td>
                             <td><a href="#" type="button" class="badge bg-label-primary">
@@ -312,7 +316,8 @@ $resource['action'] => '#',
                                                 class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                 Edit</a>
                                         </li>
-                                        @else
+                                        @endif
+                                        @if (is_null($item->stop_at))
                                         <li>
                                             <a href="{{ route('management.members.member_courses.activateCourse', [$item->parent_id, $item->family_member_id, $item->id]) }}"
                                                 class="dropdown-item"><i class="bx bx-check me-1"></i>
