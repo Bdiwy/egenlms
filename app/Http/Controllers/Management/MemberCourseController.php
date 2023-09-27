@@ -1467,10 +1467,6 @@ class MemberCourseController extends Controller
         $courses = Course::select('id', 'name')->get();
         $teachers = Teacher::where('status', 'Active')->get();
         $resource = $this->resource;
-
-
-
-
         return view('management.views.' . $this->resource['view'] . '.free_course', compact('item', 'courses', 'teachers', 'resource'));
     }
 }
