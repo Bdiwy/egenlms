@@ -28,7 +28,7 @@
             $('.clickConnect').on('click',function(){
 
                 $.ajax({
-                    url: "http://104.248.128.90/is-authenticated",
+                    url: "https://104.248.128.90/is-authenticated",
                     method: 'get',
                     dataType: 'json',
                     beforeSend: function() {
