@@ -135,7 +135,7 @@ class MemberCourseController extends Controller
         $parent_family_member_count = $parent->familyMembers;
         $parent_family_member_count = count($parent_family_member_count);
         $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->get();
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
 
@@ -220,7 +220,7 @@ class MemberCourseController extends Controller
 
             // validation for total_member_course_hours
 
-            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->get(); # get another courses in members_course table
+            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->get(); # get another courses in members_course table
             $total_used_hours_of_parent_member_courses = 0;
             foreach ($parent_member_courses as $parent_member_course) {
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
@@ -548,7 +548,7 @@ class MemberCourseController extends Controller
         $parent_family_member_count = $parent->familyMembers;
         $parent_family_member_count = count($parent_family_member_count);
         $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->get();
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice','!=','-1')->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
@@ -582,7 +582,7 @@ class MemberCourseController extends Controller
         $parent_family_member_count = $parent->familyMembers;
         $parent_family_member_count = count($parent_family_member_count);
         $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->get();
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice','!=','-1')->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
@@ -680,7 +680,7 @@ class MemberCourseController extends Controller
 
             // validation for total_member_course_hours
 
-            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
+            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
             $total_used_hours_of_parent_member_courses = 0;
             foreach ($parent_member_courses as $parent_member_course) {
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
@@ -1060,7 +1060,7 @@ class MemberCourseController extends Controller
 
             // validation for total_member_course_hours
 
-            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
+            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
             $total_used_hours_of_parent_member_courses = 0;
             foreach ($parent_member_courses as $parent_member_course) {
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
