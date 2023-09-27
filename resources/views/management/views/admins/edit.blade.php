@@ -5,8 +5,8 @@
         $resource['action'] => '#',
     ];
 @endphp
-@permission('add-members')
 @extends('management.layouts.app')
+@permission('edit-member-permission')
 @section('content')
     <div class="col-12">
         @include('management.components.header')

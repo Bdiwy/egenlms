@@ -2,6 +2,7 @@
 use Carbon\Carbon;
 @endphp
 @extends('management.layouts.app')
+@permission('time-convertor')
 @section('styles')
 
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
@@ -234,3 +235,4 @@ $(function() {
 </script>
 
 @endsection
+@endpermission

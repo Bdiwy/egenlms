@@ -1,13 +1,10 @@
+@php
+$counter = 1;
+use App\Models\Country;
+@endphp
 @permission('locations')
 @extends('management.layouts.app')
 @section('title', __('dashboard.' . $resource['title']))
-
-
-@php
-$counter = 1;
-// use App\Models\Country;
-
-@endphp
 @section('content')
 
 

@@ -1,5 +1,5 @@
-@permission('library')
 @extends('management.layouts.app')
+@permission('library')
 @php
 $counter = 1;
 @endphp

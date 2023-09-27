@@ -1,5 +1,5 @@
-@permission('show-salaries')
 @extends('management.layouts.app')
+@permission('show-salaries')
 
 @php
 $counter = 1;
@@ -124,7 +124,7 @@ $counter = 1;
                                         <li>
                                             <form
                                                 action="{{ route($resource['route'] . '.destroy', $teacher_salary->id) }}"
-                                                 method="POST">
+                                                method="POST">
                                                 <a href="#" class="deleteStud dropdown-item">
                                                     @csrf
                                                     @method('DELETE')

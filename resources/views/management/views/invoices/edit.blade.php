@@ -1,15 +1,16 @@
 @php
-    use App\Models\Country;
-        $headers = [
-                $resource['header'] => $resource['route'].'.index',
-                $resource['action'] => '#',
-            ];
+$headers = [
+$resource['header'] => $resource['route'].'.index',
+$resource['action'] => '#',
+];
 @endphp
 @extends('management.layouts.app')
+@permission('edit-invoice')
 @section('title', __('dashboard.'.$resource['title']))
 @section('styles')
 
-<link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
+<link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css')}}" rel="stylesheet"
+    type="text/css">
 <link href="{{asset('storage/admin/src/plugins/css/dark/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
 
 @endsection
@@ -27,9 +28,7 @@
                             <div class="col-md-6 mb-md-0 mb-4">
                                 <div class="d-flex svg-illustration mb-4 gap-2">
                                     <span class="app-brand-logo demo">
-                                        {{-- <img src="https://eaalim.com/wp-content/uploads/2020/07/logo.jpg" style="width:30px" alt=""> --}}
-                                        <img src="{{ asset('storage/' . system_details()->logo) }}" style=""
-                                            alt="">
+                                        <img src="{{ asset('storage/' . system_details()->logo) }}" style="" alt="">
                                         <span
                                             class="app-brand-text demo text-body fw-bold">{{ system_details()->company_name }}</span>
                                     </span>
@@ -51,9 +50,8 @@
                                     <dd class="col-sm-6 d-flex justify-content-md-end">
                                         <div class="w-px-150">
 
-                                            <input type="text" readonly name="serial" class="form-control" placeholder="3905"
-                                                value="{{ $item->serial }}"
-                                                id="invoiceId" />
+                                            <input type="text" readonly name="serial" class="form-control"
+                                                placeholder="3905" value="{{ $item->serial }}" id="invoiceId" />
                                         </div>
                                     </dd>
                                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -72,13 +70,12 @@
                                         <div class="w-px-150">
                                             <td>
                                                 {!! $item->status == '1'
-                                                    ? '<span
-                                                                        class="badge bg-success">Paid</span>'
-                                                    : '<span
-                                                                        class="badge bg-danger">UnPaid</span>' !!}</td>
+                                                ? '<span class="badge bg-success">Paid</span>'
+                                                : '<span class="badge bg-danger">UnPaid</span>' !!}</td>
                                             <td>
-                                            {{-- <input type="text" value="{{ $data->due_date }}"
-                                                class="form-control date-picker" disabled placeholder="YYYY-MM-DD" /> --}}
+                                                {{-- <input type="text" value="{{ $data->due_date }}"
+                                                class="form-control date-picker" disabled placeholder="YYYY-MM-DD" />
+                                                --}}
                                         </div>
                                     </dd>
                                 </dl>
@@ -91,19 +88,19 @@
                             <div class="col-md-6 col-sm-5 col-12 mb-sm-0 mb-4">
                                 <h6 class="pb-2">Invoice To:</h6>
                                 @if (is_null($students))
-                                    <p class="mb-1">{{ $student->first_name }} {{ $student->last_name }}</p>
-                                    <p class="mb-1">{{ full_address($student->city, $student->country) }}</p>
-                                    <p class="mb-1">{{ $student->phone }}</p>
-                                    <p class="mb-0">{{ $student->email }}</p>
-                                    <input type="hidden" name="parent_id" value="{{$student->id}}">
+                                <p class="mb-1">{{ $student->first_name }} {{ $student->last_name }}</p>
+                                <p class="mb-1">{{ full_address($student->city, $student->country) }}</p>
+                                <p class="mb-1">{{ $student->phone }}</p>
+                                <p class="mb-0">{{ $student->email }}</p>
+                                <input type="hidden" name="parent_id" value="{{$student->id}}">
                                 @else
-                                    <select id="parent_id" name="parent_id" class="form-control">
-                                        <option value="" disabled selected>Select parent</option>
-                                        @foreach ($students as $onestudent)
-                                            <option value="{{ $onestudent->id }}">{{ $onestudent->first_name }}
-                                                {{ $onestudent->last_name }}</option>
-                                        @endforeach
-                                    </select>
+                                <select id="parent_id" name="parent_id" class="form-control">
+                                    <option value="" disabled selected>Select parent</option>
+                                    @foreach ($students as $onestudent)
+                                    <option value="{{ $onestudent->id }}">{{ $onestudent->first_name }}
+                                        {{ $onestudent->last_name }}</option>
+                                    @endforeach
+                                </select>
                                 @endif
                             </div>
                         </div>
@@ -118,7 +115,8 @@
                                         <div class="row w-100 m-0 p-3">
                                             <div class="col-md-6 col-12 mb-md-0 mb-3 ps-md-0">
                                                 <p class="mb-2 repeater-title">Course</p>
-                                                <select class="form-select course_id_details mb-2" name="member_course_id[]">
+                                                <select class="form-select course_id_details mb-2"
+                                                    name="member_course_id[]">
                                                     <option value="{{ $member_courses[$i]->id }}" selected
                                                         data-price='{{ $member_courses[$i]->price }}'>
                                                         {{ course_name($member_courses[$i]->course_id) }}
@@ -151,8 +149,8 @@
                                 </div>
 
 
-                            @endfor
-                            <input type="hidden" name="price" value="{{ $item->price }}">
+                                @endfor
+                                <input type="hidden" name="price" value="{{ $item->price }}">
                         </div>
                         {{--
                     <div class="row">
@@ -169,7 +167,8 @@
                             <div class="col-md-9">
                                 <div class="mb-3">
                                     <label for="note" class="form-label fw-medium">Note:</label>
-                                    <textarea class="form-control" name="note" rows="2" id="note" placeholder="Invoice note">{{ $item->note }}</textarea>
+                                    <textarea class="form-control" name="note" rows="2" id="note"
+                                        placeholder="Invoice note">{{ $item->note }}</textarea>
                                 </div>
                             </div>
                             <div class="col-md-3 d-flex justify-content-end">
@@ -218,14 +217,17 @@
 @endsection
 
 @section('scripts')
-    <script>
-        $(function () {
-            'use strict';
+<script>
+$(function() {
+    'use strict';
 
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
 
-        });
-    </script>
+});
+</script>
 @endsection
+@endpermission
