@@ -28,7 +28,7 @@
             $('.clickConnect').on('click',function(){
 
                 $.ajax({
-                    url: "https://104.248.128.90/is-authenticated",
+                    url: "http://104.248.128.90/is-authenticated",
                     method: 'get',
                     dataType: 'json',
                     beforeSend: function() {
@@ -38,7 +38,7 @@
                         console.log(data)
                     },
                     error: function(xhr, status, error) {
-                    console.error('Error:', error);
+                    // console.error('Error:', error);
                     alert('error');
                 }
             })
