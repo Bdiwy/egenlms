@@ -31,23 +31,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use App\Http\Controllers\Teacher\HomeController;
-/*
-class MemberCourseDetailsController extends Controller
-{
-    public function index () {
-
-    }
-
-
-}
-*/
 
 
 class MemberCourseDetailsController extends Controller
 {
-
     use CheckInvoice;
-
 
     private $resources = 'member_course_details';
     private $resource = [
@@ -473,7 +461,6 @@ class MemberCourseDetailsController extends Controller
             ], 200);
         }
     }
-
 
     public function edit_one_class(Request $request)
     {
@@ -1223,6 +1210,74 @@ class MemberCourseDetailsController extends Controller
         return redirect()->route('management.members.show', $id);
     }
 
+    public function add_classes (Request $request)
+    {
+        $request->validate([
+            'member_course_id' => 'required|numeric',
+            'date' => 'required|after:yesterday',
+            'time' => 'required',
+            'duration' => 'required|numeric',
+            'teacher' => 'required|numeric',
+            'accounting_statement' => 'required|numeric',
+            // 'value.*' => 'required',
+        ]);
+        $date =  date("Y-m-d", strtotime($request->date));
+        $time =  date("H:i", strtotime($request->time));
+        $memberCourse = MemberCourse::find($request->member_course_id);
+        if ($request->teacher == "0"){
+            $teacherID = $memberCourse->teacher_id;
+        } else {
+            $teacherID = $request->teacher;
+        }  
+        $parentID = $memberCourse->parent_id;
+        $childID = $memberCourse->family_member_id;
+
+        $teacher_tz = teacher_tz($teacherID); # get tz from DB
+        $parent_tz  = parent_tz($parentID); # get parent tz from DB
+        $system_tz  = system_tz(); # get system tz from DB
+
+        $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+        $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+        $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+        $duration = $request['duration'];
+        $teacher_id = $teacherID;
+        $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+
+
+        if ($checkTeacher[0]) {
+            $datefor = Carbon::parse($date); // Replace with your date
+            $shortDayName = $datefor->format('D');
+            # this is mean no classes found in this date and time according to teacher
+            $classesinputs['parent_id']             = $parentID;
+            $classesinputs['student_id']            = $childID;
+            $classesinputs['teacher_id']            = $teacherID;
+            $classesinputs['user_id']               = Auth::user()->id;
+            $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+            $classesinputs['student_date']          = $student_time;
+            $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
+            $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
+            $classesinputs['student_time']          = $student_time;
+            $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
+            $classesinputs['day']                   = day_code($shortDayName);
+            $classesinputs['duration']              = $duration;
+            $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
+            $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
+            $classesinputs['class_status']          = $memberCourse->status; # Status of payment (course status)
+            $classesinputs['accounting_statement']  = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+            $classesinputs['active_course_id']      = $memberCourse->course_id;
+            $classesinputs['member_course_id']      = $request->member_course_id;
+            MemberCourseDetails::create($classesinputs);
+            session()->flash('success', "Added successfully");
+            return redirect()->back()   ;
+
+        } else {
+            # this is mean classes found in this date and time according to teacher
+            session()->flash('danger', "$checkTeacher[1]");
+            // return redirect()->route('management.members.show', $student_id)->withInput();
+            return redirect()->back()->withInput();
+        }
+    }
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
@@ -1247,7 +1302,6 @@ class MemberCourseDetailsController extends Controller
         return back();
     }
 
-
     public function member_class_details($id)
     {
 
@@ -1268,6 +1322,7 @@ class MemberCourseDetailsController extends Controller
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
         return view('management.views.member_course_details.show_course_details', compact('data'));
     }
+
     public function history_getdetails(Request $request)
     {
         // return $request;
