@@ -219,6 +219,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('mark-as-absent', 'MemberCourseDetailsController@mark_as_absent');
     Route::post('send-login-data', 'MemberCourseDetailsController@send_login_data');
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
+    Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
     // sessions actions
 
     // public holiday
