@@ -3,17 +3,45 @@
 namespace App\Http\Controllers;
 
 use DateTimeZone;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Foundation\Bus\DispatchesJobs;
-use Illuminate\Foundation\Validation\ValidatesRequests;
-use Illuminate\Routing\Controller as BaseController;
-use Illuminate\Support\Facades\Storage;
+use GuzzleHttp\Client;
 use Nette\Utils\DateTime;
+use GuzzleHttp\Psr7\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Bus\DispatchesJobs;
+use Illuminate\Routing\Controller as BaseController;
+use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 
 class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
+
+    public function whatsappSender ($endpoint,$method,$groupID,$message)
+    {
+        $URL_LINK = env('WHATSAPP_SERVER_URL');
+
+        $client = new Client();
+        $headers = [
+            'Content-Type' => 'application/json'
+        ];
+        $body = [
+                "groupName" => $groupID,
+                "message" => $message
+            ];
+
+        $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
+
+        try {
+            $response = $client->send($request);
+            $responseBody = $response->getBody()->getContents();
+            return $responseBody;
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // Handle request exception, e.g., log the error or return an error response
+            return 'Request Exception: ' . $e->getMessage();
+        }
+
+    }
 
     # --------------------uploadFiles------------------
     public function uploadFile($file, $path)

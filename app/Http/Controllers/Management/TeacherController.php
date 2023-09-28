@@ -426,12 +426,8 @@ class TeacherController extends Controller
         }
 
         $item = Teacher::find($id);
-        $inputs = $request->except('image', 'status_date');
+        $inputs = $request->except('image');
 
-        if ($item->status != $inputs['status']) {
-            $now = Carbon::now(system_tz());
-            $inputs['status_date'] = $now;
-        }
 
         if ($request->image) {
             if (strpos($item->image, '/uploads/') !== false) {
