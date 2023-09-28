@@ -340,6 +340,7 @@
                                                             </a>
                                                         </form>
                                                         {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i
+
                                                 class="bx bx-x"></i>
                                             Delete</a> --}}
                                                     </li>
