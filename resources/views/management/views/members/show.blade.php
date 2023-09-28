@@ -326,7 +326,7 @@ $resource['action'] => '#',
                                         @endif
                                         @endpermission
 
-                                        @permission('delete-course')
+                                        @permission('delete-member-courses')
                                         <li>
                                             <form
                                                 action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
