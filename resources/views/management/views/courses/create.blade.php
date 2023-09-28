@@ -5,7 +5,7 @@ $resource['action'] => '#',
 ];
 @endphp
 @extends('management.layouts.app')
-@permission('add-course-materia')
+@permission('add-course-material')
 @section('title', __('dashboard.'.$resource['title']))
 
 @section('content')
