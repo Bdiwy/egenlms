@@ -38,7 +38,7 @@
                         console.log(data)
                     },
                     error: function(xhr, status, error) {
-                    console.error('Error:', error);
+                    // console.error('Error:', error);
                     alert('error');
                 }
             })
