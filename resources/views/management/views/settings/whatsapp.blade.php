@@ -73,7 +73,7 @@
 
                     },
                     error: function(xhr, status, error) {
-                        $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer2    </span>`);
+                        $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer20    </span>`);
 
                         // alert('error');
                     }
