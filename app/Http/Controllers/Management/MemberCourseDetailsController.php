@@ -392,7 +392,7 @@ class MemberCourseDetailsController extends Controller
 
 
         // edit this function to check parent notification channal and send the report via it
-        $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroup", "$message");
+        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
 
         DB::commit();
@@ -443,7 +443,7 @@ class MemberCourseDetailsController extends Controller
         //     'message' => $message
         // ]);
 
-        $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroup", "$message");
+        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
 
         // return redirect()->back();
@@ -650,8 +650,8 @@ class MemberCourseDetailsController extends Controller
             }
 
             // send message two times for parent and teacher
-            $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroupParent", "$messageParent");
-            $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+            $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+            $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
 
         }
 
@@ -716,8 +716,8 @@ class MemberCourseDetailsController extends Controller
 
 
             // send message two times for parent and teacher
-            $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroupParent", "$messageParent");
-            $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+            $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+            $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
         }
         DB::commit();
         return response()->json([

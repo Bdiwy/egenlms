@@ -462,7 +462,7 @@ class HomeController extends ApiBaseController
         ]);
 
         // edit this function to check parent notification channel and send the report via it
-        $data = $this->whatsappSender("grop-send-message", "POST", "$sendToGroup", "$message");
+        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
         DB::commit();
         return response()->json([

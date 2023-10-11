@@ -185,7 +185,7 @@ class SearchScheduleController extends Controller
 
                 $message = "Asslam Alikum T. *$teachername*\n*Regular Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\n" . $output . "*Course* :" . course_name($request->course_id) . "\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
-                $data = $this->whatsappSender("grop-send-message", "POST", "$teacher->group_id", "$message");
+                $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$message");
 
             }
             session()->flash('success', "Request sent successfully");
@@ -227,7 +227,7 @@ class SearchScheduleController extends Controller
                 $teacherDateTime = convertTimezone($datetime, $fromTimezone, $toTimezone);
                 $message = "Asslam Alikum *$teachername*\n*Trial Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\nDate: *" . date('Y-m-d', strtotime($teacherDateTime)) . "*\nTime: *" . date('h:i A', strtotime($teacherDateTime)) . "*\nCourse:" . course_name($request->course_id) . "\n\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
-                $data = $this->whatsappSender("grop-send-message", "POST", "$teacher->group_id", "$message");
+                $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$message");
 
             }
             session()->flash('success', "Request sent successfully");
