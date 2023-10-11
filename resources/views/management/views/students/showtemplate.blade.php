@@ -71,10 +71,10 @@
                                 <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
                                 <span>
                                     <a target="_blank" class="btn btn-small bg-label-primary"
-                                        href="https://web.whatsapp.com/send/?phone=+{{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
+                                        href="https://web.whatsapp.com/send/?phone={{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
                                     @if (!is_null($data->alt_phone))
                                         <a target="_blank"
-                                            href="https://web.whatsapp.com/send/?phone=+{{ $data->alt_phone }}&type=phone_number&app_absent=0">
+                                            href="https://web.whatsapp.com/send/?phone={{ $data->alt_phone }}&type=phone_number&app_absent=0">
                                             / {{ $data->alt_phone }}
                                         </a>
                                     @endif
