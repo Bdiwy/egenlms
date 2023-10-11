@@ -19,8 +19,9 @@
                     <h5>Whatsapp Settings</h5>
                 </div>
                 <div class="card-body">
-                    <div id="QrContainer"></div>
-
+                    <div id="QrContainer">
+                    </div>
+                
                     <p class="card-text fw-bolder mt-4" id="alarm-status">
                         <div id="trueStatus" style="display:none">
                             Status: <span class="badge bg-label-success fw-bolder">Connected</span>
@@ -32,7 +33,7 @@
                     <div id="whatsapp-controllers">
                         <a href="javascript:void(0)" id="falseController" style="display: none" class="btn btn-label-success alertDone">Connect</a>
                         <a href="javascript:void(0)" id="trueController" style="display: none" class="btn btn-label-danger disconnect">Disconnect</a>
-                        <a href="javascript:void(0)" class="btn btn-label-primary sendMessage">sendMessage</a>
+                        {{-- <a href="javascript:void(0)" class="btn btn-label-primary sendMessage">sendMessage</a> --}}
                     </div>
 
 
@@ -42,8 +43,8 @@
     @endsection
 
     @section('scripts')
-    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
-
+     <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    
         <script>
             $(function () {
                 'use strict';
@@ -60,10 +61,16 @@
                         "Content-Type": "application/json"
                     },
                     beforeSend: function() {
-                        $('#QrContainer').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> <span>Loading ...</span>`);
+                        $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                        <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                        Loading...
+                    </button>`);
                     },
-                    success: function(data) {
-                        console.log(data)
+                    success: function(xhr,status,obj) {
+                        console.log(xhr.status)
+                        
+                        var data = obj.data;
+                        // console.log(data.data)
                         $('#QrContainer').html('');
                         $('#'+data+'Status').toggle();
                         $('#'+data+'Controller').toggle();
@@ -72,8 +79,11 @@
                         // }
 
                     },
+                    complete: function (status){
+                        console.log('complate '+ status )
+                    },
                     error: function(xhr, status, error) {
-                        $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer2    </span>`);
+                        $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer20    </span>`);
 
                         // alert('error');
                     }
@@ -89,10 +99,15 @@
                             "Content-Type": "application/json"
                         },
                         beforeSend: function() {
-                            $('#QrContainer').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> <span>Loading ...</span>`);
+                            $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                            <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                            Loading...
+                        </button>`);
                         },
                         success: function(data) {
                             console.log(data)
+                            $('#QrContainer').html('');
+                            
                             var qrcodeDiv = $('#QrContainer')[0];
                             var qrcode = new QRCode(qrcodeDiv, {
                                 text: data, // Replace with your QR code data (URL, text, etc.)
@@ -145,7 +160,10 @@
 
                         }),
                         beforeSend: function() {
-                            $('#QrContainer').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> <span>Loading ...</span>`);
+                            $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                                <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                                Loading...
+                            </button>`);                       
                         },
                         success: function(data) {
                             console.log(data)
@@ -161,7 +179,30 @@
                 })
 
                 $('.disconnect').on('click',function () {
-                    alert('DISconnect ');
+                    $.ajax({
+                        url: serverUrl + "/logout",
+                        method: 'GET',
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        beforeSend: function() {
+                            $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                            <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                            Loading...
+                        </button>`);
+                        },
+                        success: function(data) {
+                            console.log(data)
+                            // responce => logout done successfully
+                            $('#QrContainer').html(data)
+
+                        },
+                        error: function(xhr, status, error) {
+                            $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer2    </span>`);
+
+                            // alert('error');
+                        }
+                    })
                 })
                 
             })
