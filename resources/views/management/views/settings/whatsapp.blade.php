@@ -49,7 +49,7 @@
             $(function () {
                 'use strict';
             
-                var serverUrl = "http://server.qurantalent.com";
+                var serverUrl = "https://server.qurantalent.com";
                 // $('.clickConnect').on('click', function() {
 
 

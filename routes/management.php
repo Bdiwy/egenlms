@@ -103,6 +103,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::put('member-class/change-status/{id}', 'MemberCourseDetailsController@changeStatus')->name('member-class.change-status');
 
     Route::get('time-convertor' ,'TimeConvertorController@index')->name('time-convertor');
+    Route::get('get-timeConvertor' ,'TimeConvertorController@convert');
+
 
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
@@ -358,21 +360,21 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 });
 
-Route::get('/whatsapp-sender',function () {
-    return  response()->json([
-        'data' => App\Models\Whatsapp_sender::all(),
-        'status' => 1
-    ], 200);
-});
+// Route::get('/whatsapp-sender',function () {
+//     return  response()->json([
+//         'data' => App\Models\Whatsapp_sender::all(),
+//         'status' => 1
+//     ], 200);
+// });
 
-Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
-    App\Models\Whatsapp_sender::where('id', $request->id)->delete();
+// Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
+//     App\Models\Whatsapp_sender::where('id', $request->id)->delete();
 
-    return  response()->json([
-        'data' =>"succfly",
-        'status' => 1
-    ], 200);
-});
+//     return  response()->json([
+//         'data' =>"succfly",
+//         'status' => 1
+//     ], 200);
+// });
 
 Route::get('/class-reminder', [AutoreminderController::class,'classReminder']);
 Route::get('/teacher-schedual', [AutoreminderController::class, 'teacherSchedual']);
