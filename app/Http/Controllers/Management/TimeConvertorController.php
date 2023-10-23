@@ -13,7 +13,7 @@ class TimeConvertorController extends Controller
 {
     public function index(){
         $data = Timezone::select('name')->get();
-        $TimeConvertor = TimeConvertor::select('timezone')->get();
+        $TimeConvertor = TimeConvertor::select('id','timezone')->get();
         return view('management.views.time-convertor.index', compact('data', 'TimeConvertor'));
     }
 
@@ -30,9 +30,9 @@ class TimeConvertorController extends Controller
     
         return response()->json(['result' => $result]);
     }
+
     public function convert (Request $request) {
-        // return $request;
-        // str_replace('')
+
         if ($request->type == '1') {
 
             $fromTime = $request->time;
@@ -59,8 +59,13 @@ class TimeConvertorController extends Controller
 
             return response()->json(['result' => $result]);
         }
+    }
 
+    public function destroy (Request $request,$id) {
 
-
+        $Timezone = TimeConvertor::findOrfail($id);
+        $Timezone->delete();
+        session()->flash('success', 'Delete Time Successfully');
+        return redirect()->back();
     }
 }

@@ -104,6 +104,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('time-convertor' ,'TimeConvertorController@index')->name('time-convertor');
     Route::get('get-timeConvertor' ,'TimeConvertorController@convert');
+    Route::DELETE('delete-timeConvertor/{id}' , 'TimeConvertorController@destroy')->name('delete_timeConvertor');
 
 
 
@@ -289,6 +290,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # all routs of admins
     Route::delete('admins/multiDelete', 'AdminController@multiDelete')->name('admins.multiDelete');
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
+    Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');    
+    Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');    
     Route::resource('admins', 'AdminController');
 
 

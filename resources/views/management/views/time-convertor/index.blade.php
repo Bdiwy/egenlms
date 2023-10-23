@@ -8,8 +8,9 @@
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/tagify/tagify.css') }}" />
+        {{-- <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/tagify/tagify.css') }}" /> --}}
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-select/bootstrap-select.css') }}" />
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     @endsection
 
 
@@ -23,7 +24,8 @@
                     <div class="row">
                         <div class="col-md-12 mb-4">
                             <label for="select2_fromtimezone">Time</label>
-                            <input type="time" name="from_time" id="time" class="form-control time-picker" placeholder="H:M">
+                            <input type="time" name="from_time" id="time" class="form-control time-picker"
+                                placeholder="H:M">
                         </div>
                         <div class="col-6">
                             <label for="select2_fromtimezone">From timezone</label>
@@ -73,15 +75,30 @@
                         <div class="card-body">
                             <ul class="list-group list-group-flush" id="pending-tasks">
                                 @foreach ($TimeConvertor as $Time)
-                                <li
-                                    class="list-group-item drag-item cursor-move d-flex justify-content-between align-items-center">
-                                    <span>{{$Time->timezone}}</span>
-                                    <span id="{{$Time->timezone}}" class="time badge bg-label-primary"></span>
-                                    <button type="button" class="btn rounded-pill btn-icon btn-label-danger">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
+                                    <li
+                                        class="list-group-item drag-item cursor-move d-flex justify-content-between align-items-center">
+                                        <span>{{ $Time->timezone }}</span>
+                                        <span id="{{ $Time->timezone }}" class="time badge bg-label-primary">
+                                            @php
+                                                $currentDate = Carbon::now($Time->timezone); // Current date and time
+                                                // Convert the time to the desired timezone
+                                                // $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
 
-                                </li>
+                                                // Format the converted time as 'h:i a'
+                                                echo $formattedTime = $currentDate->format('H:i:s');
+                                            @endphp
+                                        </span>
+                                        <form action="{{ route('management.delete_timeConvertor', $Time->id) }}"
+                                            style="display: inline-block" method="POST">
+                                            <a href="#"
+                                                class="deleteStud dropdown-item btn rounded-pill btn-icon btn-label-danger">
+                                                @csrf
+                                                @method('DELETE')
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </a>
+                                        </form>
+
+                                    </li>
                                 @endforeach
                             </ul>
                         </div>
@@ -93,50 +110,81 @@
 
 
     @section('scripts')
+        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
         <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
         <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
         <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
         <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
         <script src="{{ asset('storage/assets/js/forms-selects.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/libs/sortablejs/sortable.js') }}"></script>
-        <script src="{{ asset('storage/assets/js/extended-ui-drag-and-drop.js') }}"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.34/moment-timezone-with-data.min.js"></script>
-
-
-        <script>
-            function LondonTime() {
-                var timezone = 'Europe/London';
-                var currentTime = moment().tz(timezone);
-                var h = currentTime.hours();
-                var m = currentTime.minutes();
-                var s = currentTime.seconds();
-                m = checkTime(m);
-                s = checkTime(s);
-                var ampm = h >= 12 ? 'PM' : 'AM';
-                h = h % 12;
-                h = h ? h : 12;
-                document.getElementById('london_time').innerHTML = h + ":" + m + ":" + s + " " + ampm;
-                setTimeout(LondonTime, 1000);
-            }
-
-            function checkTime(i) {
-                if (i < 10) {
-                    i = "0" + i;
-                }
-                return i;
-            }
-            LondonTime();
-        </script>
-
+        {{-- <script src="{{ asset('storage/assets/vendor/libs/sortablejs/sortable.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/extended-ui-drag-and-drop.js') }}"></script> --}}
 
         <script>
             $(function() {
+                function updateTime() {
+                    $('.time').each(function() {
+                        var currentTime = $(this).text();
+                        var timeArray = currentTime.split(':');
+                        var hours = parseInt(timeArray[0]);
+                        var minutes = parseInt(timeArray[1]);
+                        var seconds = parseInt(timeArray[2].split(' ')[0]);
+
+                        // Add one second
+                        seconds++;
+
+                        // Determine if it's AM or PM
+                        var period = (hours >= 12) ? 'PM' : 'AM';
+
+                        // Handle cases where seconds go over 59, and update minutes and hours accordingly
+                        if (seconds >= 60) {
+                            seconds = 0;
+                            minutes++;
+                            if (minutes >= 60) {
+                                minutes = 0;
+                                hours++;
+                                if (hours >= 12) {
+                                    hours = 1;
+                                }
+                            }
+                        }
+
+                        // Format the time and update the element text
+                        var updatedTime = (hours < 10 ? '0' : '') + hours + ':' + (minutes < 10 ? '0' : '') +
+                            minutes + ':' + (seconds < 10 ? '0' : '') + seconds + ' ' + period;
+                        $(this).text(updatedTime);
+                    });
+                }
+
+                // Call updateTime function every second
+                setInterval(updateTime, 1000);
 
                 $('.time-picker').flatpickr({
                     enableTime: true,
                     noCalendar: true,
                 })
+
+                $('.deleteStud').on('click', function(e) {
+                    e.preventDefault();
+                    var form = $(this).parents('form');
+                    Swal.fire({
+                        html: `Are you sure ?`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes !",
+                        cancelButtonText: 'Nope, cancel it',
+                        customClass: {
+                            confirmButton: "btn btn-primary",
+                            cancelButton: "btn btn-danger"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+
+                });
 
                 $('#convertButton').on('click', function() {
                     var time = $('#time').val();
@@ -149,14 +197,21 @@
                             "time": time,
                             "from": from,
                             "to": to,
-                            "type":'1'
+                            "type": '1'
                         },
 
                         beforeSend: function() {
                             // $('#backData').html('<div class="loader"></div>');
+                            $('#convertButton').html(
+                                `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                            );
+
                         },
                         success: function(data) {
                             $('#result').html(data.result);
+                            $('#convertButton').html(
+                                `<i class="fa-solid fa-bolt me-1"></i> Convert`);
+
                         },
 
                     })
@@ -172,14 +227,19 @@
                             "time": time,
                             "from": from,
                             "to": to,
-                            "type":'2'
+                            "type": '2'
                         },
 
                         beforeSend: function() {
+                            $('#convertButtonSave').html(
+                                `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                            );
                             // $('#backData').html('<div class="loader"></div>');
                         },
                         success: function(data) {
                             $('#result').html(data.result);
+                            $('#convertButtonSave').html(
+                                `<i class="fa-regular fa-bookmark me-1"></i> Convert and save`);
                         },
 
                     })
