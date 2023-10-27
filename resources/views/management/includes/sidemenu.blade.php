@@ -174,7 +174,7 @@
                         </li>
                     @endpermission
                     @permission('request-schedule')
-                        <li class="menu-item {{ active_route('request-schedule', true) }}">
+                        <li class="menu-item {{ active_route('s-response', true) }}">
                             <a class="menu-link" href="{{ route('management.trial_response') }}">
                                 <div>Request Result </div>
                             </a>

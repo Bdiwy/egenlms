@@ -50,9 +50,19 @@
         <script>
             $(function() {
                 'use strict';
+                var serverUrl = "http://localhost:3000";
+                
+                const socket = new WebSocket('ws://localhost:4000');
+
+                socket.onmessage = (event) => {
+                    // Handle incoming notifications
+                    // $('#notification').text(event.data);
+                    alert('com');
+                    console.log(event)
+                };
 
                 // var serverUrl = "https://server.qurantalent.com";
-                var serverUrl = "http://165.22.88.158";
+                // var serverUrl = "http://165.22.88.158";
                 // $('.clickConnect').on('click', function() {
 
 
@@ -73,10 +83,39 @@
                         // console.log(xhr.status)
 
                         var data = obj.data;
-                        // console.log(data.data)
-                        $('#QrContainer').html('');
-                        $('#' + data + 'Status').toggle();
-                        $('#' + data + 'Controller').toggle();
+                        // var status = obj.data;
+                        if (data == false) {
+
+                            console.log(obj)
+                            $('#QrContainer').html('');
+                            $('#' + data + 'Status').toggle();
+                            $('#' + data + 'Controller').toggle();
+                        } else {
+                            data = true;
+                            var auther = obj.data
+                            // Original string
+                            var originalString = auther;
+
+                            // Letters to be removed
+                            var lettersToRemove = "@c.us";
+
+                            // Regular expression to match letters to be removed
+                            var regex = new RegExp("[" + lettersToRemove + "]", "g");
+
+                            // Remove specified letters from the string
+                            var modifiedString = originalString.replace(regex, '');
+
+                            $('#trueStatus').prepend(
+                                `Number: <span class="badge bg-label-info fw-bolder">` +
+                                modifiedString + `</span><br>`);
+                            console.log(obj)
+                            $('#QrContainer').html('');
+                            $('#' + data + 'Status').toggle();
+                            $('#' + data + 'Controller').toggle();
+                        }
+
+
+
                         // if (data != true || data != false) {
                         //     $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer1</span>`);
                         // }
@@ -85,7 +124,7 @@
                     error: function(xhr, status, error) {
                         $('#QrContainer').html(
                             `<span class="alert alert-danger">Error try again, or contact with developer20    </span>`
-                            );
+                        );
 
                         // alert('error');
                     }
@@ -116,6 +155,11 @@
                                 width: 512, // Set the width of the QR code
                                 height: 512 // Set the height of the QR code
                             });
+                            $('#QrContainer').css({
+                                'padding': '20px',
+                                'background': '#fff',
+                                'display': 'inline-block'
+                            });
                             // $('#QrContainer').html('');
                             // $('#'+data+'Status').toggle();
                             // $('#'+data+'Controller').toggle();
@@ -127,7 +171,7 @@
                         error: function(xhr, status, error) {
                             $('#QrContainer').html(
                                 `<span class="alert alert-danger">Error try again, or contact with developer2    </span>`
-                                );
+                            );
 
                             // alert('error');
                         }
@@ -177,7 +221,7 @@
                         error: function(xhr, status, error) {
                             $('#QrContainer').html(
                                 `<span class="alert alert-danger">Error try again, or contact with developer2    </span>`
-                                );
+                            );
 
                             // alert('error');
                         }
@@ -206,7 +250,7 @@
                         error: function(xhr, status, error) {
                             $('#QrContainer').html(
                                 `<span class="alert alert-danger">Error try again, or contact with developer2    </span>`
-                                );
+                            );
 
                             // alert('error');
                         }

@@ -35,7 +35,7 @@
                                         </tr>
                                         <tr>
 
-                                            <th>Aga</th>
+                                            <th>Age</th>
                                             <td>{{ $student->age }}</td>
                                         </tr>
                                         <tr>
