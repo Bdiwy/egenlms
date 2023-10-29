@@ -162,17 +162,17 @@ use App\Models\Teacher;
                                                 Edit {{ $item->first_name }}
                                             </a>
                                             @endpermission
+                                            @permission('delete-teachers')
                                             <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                 style="display: inline-block" method="POST">
-                                                @permission('delete-teachers')
                                                 <a href="#" class="deleteStud dropdown-item">
                                                     @csrf
                                                     @method('DELETE')
                                                     <i class="fa-regular fa-trash-can"></i>
                                                     Delete {{ $item->first_name }}
                                                 </a>
-                                                @endpermission
                                             </form>
+                                            @endpermission
                                             @endif
                                         </div>
                                     </div>

@@ -26,6 +26,7 @@
                 </a>
             </li>
         @endpermission
+        {{-- 
         @permission('chat')
             <li class="menu-item {{ active_route('chat') }}">
                 <a class="menu-link" href="{{ route('management.chat') }}">
@@ -34,6 +35,7 @@
                 </a>
             </li>
         @endpermission
+         --}}
         @permission('new-requests')
             <li class="menu-item {{ active_route('new-requests') }}">
                 <a href="{{ route('management.new-requests.index') }}" class="menu-link ">
@@ -172,7 +174,7 @@
                         </li>
                     @endpermission
                     @permission('request-schedule')
-                        <li class="menu-item {{ active_route('request-schedule', true) }}">
+                        <li class="menu-item {{ active_route('s-response', true) }}">
                             <a class="menu-link" href="{{ route('management.trial_response') }}">
                                 <div>Request Result </div>
                             </a>
@@ -370,14 +372,7 @@
             </li>
         @endpermission
 
-        @permission('staff-members')
-        <li class="menu-item">
-            <a href="{{ route('management.admins.index') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
-                <div>Staff Members</div>
-            </a>
-        </li>
-        @endpermission
+        
 
         @permission('system-settings')
             <li class="menu-item {{ active_route('system', true) }}">
@@ -426,6 +421,14 @@
                     @endpermission
             </li>
         </ul>
+        @endpermission
+        @permission('staff-members')
+        <li class="menu-item">
+            <a href="{{ route('management.admins.index') }}" class="menu-link">
+                <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
+                <div>Staff Members</div>
+            </a>
+        </li>
         @endpermission
 
 
