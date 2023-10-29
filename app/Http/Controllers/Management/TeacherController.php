@@ -69,6 +69,7 @@ class TeacherController extends Controller
                     foreach ($schedule as $sched) {
                         foreach ($arry_of_days as $index => $arry_of_day) {
                             if (day_name_fun($sched->value) == day_name_fun($index)) {
+
                                 $new_data_v1 = '
                                 <div class="dropdown d-inline-block">
                                     <a class="btn btn-label-warning" href="javascript:;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -79,8 +80,9 @@ class TeacherController extends Controller
                                         <li><a class="dropdown-item" href="'.route('management.teacher.edit.schedual', $member_course->id).'"><i class="bx bxs-edit me-2"></i> Edit course</a></li>
                                     </ul>
                                 </div>';
+                                
 
-
+                                // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
 
                                 // $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" .  . "'>" . $member_course->family_member->name . " </a>";
 
@@ -105,6 +107,7 @@ class TeacherController extends Controller
                                     $newindex = day_name_fun($index) - 1;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
+                                
                             } else {
                             }
                         }
@@ -925,9 +928,10 @@ class TeacherController extends Controller
                 $parent_tz  = $parent->timezone; # get parent tz from DB
                 $system_tz  = system_tz(); # get system tz from DB
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $student_time = convertTimezone($teacher_time, $teacher_tz,$parent_tz); # get teacher time from student time (helper function in  public_helper.php)
+                // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($teacher_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
 
                 $duration = $schedual_item['duration'];

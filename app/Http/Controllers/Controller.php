@@ -31,7 +31,7 @@ class Controller extends BaseController
             ];
 
         $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
-
+        
         try {
             $response = $client->send($request);
             $responseBody = $response->getBody()->getContents();

@@ -238,7 +238,7 @@ class SearchScheduleController extends Controller
     public function show_memebrs_request ()
     {
         #1->classes ## 2->trial
-        $data = Schedule_request::select('student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
+        $data = Schedule_request::select('id','student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
         	
         return view('management.views.searchschedule.request_response_trial',compact('data'));
     } 
@@ -246,13 +246,50 @@ class SearchScheduleController extends Controller
     public function show_memebrs_request_sessions ()
     {
         #1->classes ## 2->trial
-        $data = Schedule_request::select('student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
+        $data = Schedule_request::select('id','student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
 
         return view('management.views.searchschedule.request_response_classes',compact('data'));
     } 
 
-    public function get_request_members ()
+    public function get_request_members (Request $request)
     {
-        
+        // return $request;
+        $request_ID = $request->id;
+        if ($request->type == "1") {
+            // is want to show members
+            $memebrs = Schedule_request::select('members')->find($request_ID);
+            $arr='';
+                // return $memebr;
+
+            $teachers = Teacher::select('id','first_name','last_name')->whereIn('id', $memebrs->members)->get(); 
+            $counter =1;
+            foreach ($teachers as $teacher) {
+                $arr .= "<tr><td>" . $counter++ ."</td><td>". $teacher->first_name .' '. $teacher->last_name ."</td></tr>";
+            }
+
+            return response()->json([
+                "status" => '1',
+                "msg" => $arr
+            ]);
+        } else if ($request->type == "2") {
+            $memebrs = Schedule_request::select('members_accepted')->find($request_ID);
+            $counter = 1;
+            $arr='';
+            
+            // return $memebrs->members_accepted;
+            foreach ($memebrs->members_accepted as $member) {
+                foreach ($member as $id => $message){
+                    $teacher = Teacher::select('id', 'first_name', 'last_name')->where('id', $id)->first();
+                    $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td><td>". $message ."</td><td>option</td></tr>";
+                }
+            }
+            return response()->json([
+                "status" => '1',
+                "msg" => $arr
+            ]);
+
+        }
+ 
+
     }
 }
