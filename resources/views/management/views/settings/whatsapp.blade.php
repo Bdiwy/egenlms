@@ -50,6 +50,7 @@
         <script>
             $(function() {
                 'use strict';
+
                 var serverUrl = "http://localhost:3000";
                 
                 const socket = new WebSocket('ws://localhost:4000');
@@ -63,6 +64,7 @@
 
                 // var serverUrl = "https://server.qurantalent.com";
                 // var serverUrl = "http://165.22.88.158";
+
                 // $('.clickConnect').on('click', function() {
 
 
