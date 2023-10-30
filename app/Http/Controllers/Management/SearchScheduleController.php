@@ -259,7 +259,8 @@ class SearchScheduleController extends Controller
             // is want to show members
             $memebrs = Schedule_request::select('members')->find($request_ID);
             $arr='';
-                // return $memebr;
+
+            // return $memebr;
 
             $teachers = Teacher::select('id','first_name','last_name')->whereIn('id', $memebrs->members)->get(); 
             $counter =1;
@@ -272,15 +273,27 @@ class SearchScheduleController extends Controller
                 "msg" => $arr
             ]);
         } else if ($request->type == "2") {
-            $memebrs = Schedule_request::select('members_accepted')->find($request_ID);
+            $memebrs = Schedule_request::select('status','members_accepted')->find($request_ID);
             $counter = 1;
             $arr='';
-            
+            if ($memebrs->status == '1') {
+                $status = true;
+            } else {   
+                $status = false;
+            }
             // return $memebrs->members_accepted;
             foreach ($memebrs->members_accepted as $member) {
                 foreach ($member as $id => $message){
                     $teacher = Teacher::select('id', 'first_name', 'last_name')->where('id', $id)->first();
-                    $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td><td>". $message ."</td><td>option</td></tr>";
+                    $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td><td>". $message ."</td><td>";
+                    if($status) {
+                        $arr .= "<a href class='btn btn-label-primary'><i class='me-1 fa-regular fa-user'></i> Approve</a>";
+                    } else {
+                        $arr .= "<span class='badge bg-label-danger'>Closed</span>";
+                    }
+                    
+                    
+                    $arr .= "</td></tr>";
                 }
             }
             return response()->json([

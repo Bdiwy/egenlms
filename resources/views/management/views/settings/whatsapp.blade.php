@@ -51,16 +51,17 @@
             $(function() {
                 'use strict';
 
+                // var serverUrl = "http://165.22.88.158";
                 var serverUrl = "http://localhost:3000";
                 
-                const socket = new WebSocket('ws://localhost:4000');
+                // const socket = new WebSocket('ws://localhost:4000');
 
-                socket.onmessage = (event) => {
-                    // Handle incoming notifications
-                    // $('#notification').text(event.data);
-                    alert('com');
-                    console.log(event)
-                };
+                // socket.onmessage = (event) => {
+                //     // Handle incoming notifications
+                //     // $('#notification').text(event.data);
+                //     alert('com');
+                //     console.log(event)
+                // };
 
                 // var serverUrl = "https://server.qurantalent.com";
                 // var serverUrl = "http://165.22.88.158";
