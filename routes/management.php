@@ -36,6 +36,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
 
     Route::get('total-queues', 'QueuesController@index')->name('total-queues');
+    Route::post('inprogress-queues', 'QueuesController@inprogress');
+    Route::post('reverse-queues', 'QueuesController@reversequeues');
+    Route::post('close-queues', 'QueuesController@closequeues');
+    Route::post('delete-queues', 'QueuesController@deletequeues');
 
 
     # Families
