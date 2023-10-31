@@ -24,8 +24,8 @@ Route::get('management/signin', 'Management\LoginController@index')->name('manag
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
 
 
-Route::get('test',function (){
-
+Route::get('run',function (){
+    Artisan::call('serve');
 });
 
 
