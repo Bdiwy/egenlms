@@ -25,7 +25,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    Artisan::call('serve');
+    return App\Models\Student::select('group_id')->find(1)->group_id;
 });
 
 

@@ -132,7 +132,7 @@ $counter=1;
 
                     </div>
                     <div class="group d-flex justify-content-end" style="margin-top: 10px">
-                        <button type="submit"  class="ms-2 btn btn-primary">Search</button>
+                        <button type="submit"  class="btn btn-primary"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
                     </div>
 
                 </div>

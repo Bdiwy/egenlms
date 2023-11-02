@@ -186,7 +186,7 @@
         </li>
         <li class="dropdown-notifications-list scrollable-container">
             <ul class="list-group list-group-flush">
-                @foreach ($queues___notify->limit(3)->get() as $queue___notify)
+                @foreach ($queues___notify->orderBy('level')->limit(3)->get() as $queue___notify)
                     <li class="list-group-item list-group-item-action dropdown-notifications-item">
                         <a href="{{ route('management.total-queues') }}">
                             <div class="d-flex">
