@@ -90,6 +90,7 @@ use App\Models\Student;
                                     class="my-2 btn btn-label-primary">
                                     <i class="fa-solid fa-plus me-2"></i> Create
                                 </a>
+                                
                                 @endpermission
                             </div>
                         </div>
