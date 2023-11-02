@@ -1,82 +1,87 @@
 {{-- Model of add queue --}}
 <div class="modal fade" id="addQueueAction" tabindex="-1" aria-labelledby="addQueueActionLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <form action="#" method="POST" id="add_queue_form">
-      @csrf
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="addQueueActionLabel">Add Quick Queue</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" name="class_id" class="class_id_form_add_queue">
-          <label for="" class="fw-bold">Select level</label>
-          <select name="level" id="" class="form-control">
-            <option value="1">Urgent</option>
-            <option value="2">Medium</option>
-            <option value="3">Normal</option>
-          </select>
-          <label for="" class="fw-bold mt-3">Write quick queue</label>
-          <textarea name="text" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
-          <small id="textErrors" class="textqueue text-danger"></small>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
-        </div>
-      </div>
-    </form>
-  </div>
+    <div class="modal-dialog">
+        <form action="#" method="POST" id="add_queue_form">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="addQueueActionLabel">Add Quick Queue</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="class_id" class="class_id_form_add_queue">
+                    <label for="" class="fw-bold">Select level</label>
+                    <select name="level" id="" class="form-control">
+                        <option value="1">Urgent</option>
+                        <option value="2">Medium</option>
+                        <option value="3">Normal</option>
+                    </select>
+                    <label for="" class="fw-bold mt-3">Write quick queue</label>
+                    <textarea name="text" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
+                    <small id="textErrors" class="textqueue text-danger"></small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 {{-- End Model of add queue --}}
 
 
 {{-- Model of mark as attended --}}
 <div class="modal fade" id="markAsAttended" tabindex="-1" aria-labelledby="markAsAttendedLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <form action="#" method="POST" id="markAsAttended_form">
-      @csrf
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="markAsAttendedLabel">Mark as attend</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" name="class_id" class="class_id_form_add_queue">
-          <div class="input-group mb-3">
-                <div class="input-group-text">
-                    <input class="form-check-input chkBestSellercolo" checked type="radio" name="markAsAttend" value="0" id="flexCheckDefault">
-                    <label for="flexCheckDefault" class="mt-1 ms-2"> Mark Attend <small>(No class details will send)</small> </label>
+    <div class="modal-dialog">
+        <form action="#" method="POST" id="markAsAttended_form">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="markAsAttendedLabel">Mark as attend</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-          </div>
-          <div class="input-group mb-2">
-            <div class="input-group-text">
-                <input class="form-check-input chkBestSeller" type="radio" name="markAsAttend" value="1" id="flexCheckDefault1">
-                <label for="flexCheckDefault1" class="mt-1 ms-2"> Mark Attend <small>(with class details)</small> </label>
-            </div>
-          </div>
-          <div class="markatt_e" style="display: none;">
-              <div class="">
-                  <label class="fw-bolder mt-3">Summary</label>
-                  <textarea name="summary" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
-                  <small id="summaryErrors" class="textqueue text-danger"></small>
-              </div>
-              <div class="">
-                  <label class="fw-bolder mt-3">Homework</label>
-                  <textarea name="homework" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
-                  <small id="homeworkErrors" class="textqueue text-danger"></small>
-              </div>
+                <div class="modal-body">
+                    <input type="hidden" name="class_id" class="class_id_form_add_queue">
+                    <div class="input-group mb-3">
+                        <div class="input-group-text">
+                            <input class="form-check-input chkBestSellercolo" checked type="radio" name="markAsAttend"
+                                value="0" id="flexCheckDefault">
+                            <label for="flexCheckDefault" class="mt-1 ms-2"> Mark Attend <small>(No class details will
+                                    send)</small> </label>
+                        </div>
+                    </div>
+                    <div class="input-group mb-2">
+                        <div class="input-group-text">
+                            <input class="form-check-input chkBestSeller" type="radio" name="markAsAttend"
+                                value="1" id="flexCheckDefault1">
+                            <label for="flexCheckDefault1" class="mt-1 ms-2"> Mark Attend <small>(with class
+                                    details)</small> </label>
+                        </div>
+                    </div>
+                    <div class="markatt_e" style="display: none;">
+                        <div class="">
+                            <label class="fw-bolder mt-3">Summary</label>
+                            <textarea name="summary" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
+                            <small id="summaryErrors" class="textqueue text-danger"></small>
+                        </div>
+                        <div class="">
+                            <label class="fw-bolder mt-3">Homework</label>
+                            <textarea name="homework" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
+                            <small id="homeworkErrors" class="textqueue text-danger"></small>
+                        </div>
 
-          </div>
-          
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary sbmit_btn_form_data" >Save changes</button>
-        </div>
-      </div>
-    </form>
-  </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modalCancel"
+                        data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 {{-- End Model of mark as attended --}}
 
@@ -84,57 +89,67 @@
 
 {{-- Model of mark as absent --}}
 <div class="modal fade" id="markAsabsent" tabindex="-1" aria-labelledby="markAsabsentLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <form action="#" method="POST" id="markAsabsent_form">
-      @csrf
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="markAsabsentLabel">Mark as <b>Absent</b></h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" name="class_id" class="class_id_form_add_queue">
-          <label for="">Who is absent ?</label>
-          <select class="form-control" name="absent_by">
-            <option value="4">Student Absent</option>
-            <option value="3">Teacher Absent</option>
-          </select>
-          <div class="">
-                  <label class="fw-bolder mt-3">Note</label>
-                  <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom message" rows="3"></textarea>
-                  <small id="noteErrors" class="textqueue text-danger"></small>
-              </div>
-          <div class="mb-3 mt-3 d-flex justify-content-between">
-                <div class="input-group-text">
-                    <input class="form-check-input chkBestSellercolomessage" checked type="radio" name="sendMessage" value="0" id="flexCheckDefault3">
-                    <label for="flexCheckDefault3" class="mt-1 ms-2"> Send <b>Default</b> Message </label>
+    <div class="modal-dialog modal-lg">
+        <form action="#" method="POST" id="markAsabsent_form">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="markAsabsentLabel">Mark as <b>Absent</b></h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-          {{-- </div>
+                <div class="modal-body">
+                    <input type="hidden" name="class_id" class="class_id_form_add_queue">
+                    <label for="">Who is absent ?</label>
+                    <select class="form-control" name="absent_by">
+                        <option value="4">Student Absent</option>
+                        <option value="3">Teacher Absent</option>
+                    </select>
+                    <div class="">
+                        <label class="fw-bolder mt-3">Note</label>
+                        <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom message"
+                            rows="3"></textarea>
+                        <small id="noteErrors" class="textqueue text-danger"></small>
+                    </div>
+                    <div class="mb-3 mt-3 d-flex justify-content-between">
+                        <div class="input-group-text">
+                            <input class="form-check-input chkBestSellercolomessage" checked type="radio"
+                                name="sendMessage" value="2" id="flexCheckDefault650">
+                            <label for="flexCheckDefault650" class="mt-1 ms-2"> Don't send </label>
+                        </div>
+                        <div class="input-group-text">
+                            <input class="form-check-input chkBestSellercolomessage" checked type="radio"
+                                name="sendMessage" value="0" id="flexCheckDefault3">
+                            <label for="flexCheckDefault3" class="mt-1 ms-2"> Send <b>Default</b> Message </label>
+                        </div>
+                        {{-- </div>
           <div class="input-group mb-2"> --}}
-                <div class="input-group-text">
-                    <input class="form-check-input chkBestSellercolomessage" type="radio" name="sendMessage" value="1" id="flexCheckDefault4">
-                    <label for="flexCheckDefault4" class="mt-1 ms-2"> Send <b>Custom</b> Message </label>
-                </div>
-          </div>
-          
-          <div class="markabsent_e" style="display: none;">
-              <div class="">
-                  <label class="fw-bolder mt-3">Custom Message</label>
-                  <textarea name="message" class="form-control textqueue" id="" placeholder="Write custom message" rows="3"></textarea>
-                  <small id="messageErrors" class="textqueue text-danger"></small>
-              </div>
-              
+                        <div class="input-group-text">
+                            <input class="form-check-input chkBestSellercolomessage" type="radio"
+                                name="sendMessage" value="1" id="flexCheckDefault4">
+                            <label for="flexCheckDefault4" class="mt-1 ms-2"> Send <b>Custom</b> Message </label>
+                        </div>
+                    </div>
 
-          </div>
-          
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
-        </div>
-      </div>
-    </form>
-  </div>
+                    <div class="markabsent_e" style="display: none;">
+                        <div class="">
+                            <label class="fw-bolder mt-3">Custom Message</label>
+                            <textarea name="message" class="form-control textqueue" id="" placeholder="Write custom message"
+                                rows="3"></textarea>
+                            <small id="messageErrors" class="textqueue text-danger"></small>
+                        </div>
+
+
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modalCancel"
+                        data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 {{-- End Model of mark as absent --}}
 
@@ -196,60 +211,72 @@
 {{-- End Model of Edit sessions --}}
 
 
-{{-- Model of cancel class --}} 
+{{-- Model of cancel class --}}
 <div class="modal fade" id="cancelClass" tabindex="-1" aria-labelledby="cancelClassLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <form action="#" method="POST" id="cancelClass_form">
-      @csrf
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="cancelClassLabel">Cancel class</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <input type="hidden" name="class_id" class="class_id_form_add_queue">
-          <label for="">Who is wnat cancel ?</label>
-          <select class="form-control" name="cancel_by">
-            <option value="5">Teacher cancel</option>
-            <option value="6">Student cancel</option>
-            <option value="7">Admin cancel</option>
-          </select>
-          <div class="">
-                  <label class="fw-bolder mt-3">Note</label>
-                  <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom note" rows="3"></textarea>
-                  <small id="messageErrors" class="textqueue text-danger"></small>
-              </div>
-          <div class="mb-3 mt-3 d-flex justify-content-between">
-            <div class="input-group-text">
-                    <input class="form-check-input markClassAbsentBtnRadio__class" checked type="radio" name="makupclass" value="0" id="flexCheckDefault5">
-                    <label for="flexCheckDefault5" class="mt-1 ms-2"> Auto makeup class </label>
+    <div class="modal-dialog">
+        <form action="#" method="POST" id="cancelClass_form">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="cancelClassLabel">Cancel class</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="input-group-text">
-                    <input class="form-check-input markClassAbsentBtnRadio__class" type="radio" name="makupclass" value="1" id="flexCheckDefault6">
-                    <label for="flexCheckDefault6" class="mt-1 ms-2"> Reschedual class to anther time </label>
-                </div>
-          
-          </div>
-          
-          <div class="markClassAbsent__class" style="display: none;">
-              <div class="">
-                  <label class="fw-bolder mt-3">Select new date and time </label><span class="ms-2 badge bg-primary"> (student timezone) </span>
-                  <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date" id="reschadualData"> 
-                  <input type="time" name="time" class="form-control flatbicker__reschedual" id="reschadualTime"> 
-                  <small id="dateErrors" class="textqueue text-danger"></small><br>
-                  <small id="timeErrors" class="textqueue text-danger"></small>
-              </div>
-              
+                <div class="modal-body">
+                    <input type="hidden" name="class_id" class="class_id_form_add_queue">
+                    <label for="">Who is want cancel ?</label>
+                    <select class="form-control" name="cancel_by">
+                        <option value="5">Teacher cancel</option>
+                        <option value="6">Student cancel</option>
+                        <option value="7">Admin cancel</option>
+                    </select>
+                    <div class="">
+                        <label class="fw-bolder mt-3">Note</label>
+                        <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom note"
+                            rows="3"></textarea>
+                        <small id="messageErrors" class="textqueue text-danger"></small>
+                    </div>
+                    <div class="input-group-text mt-3">
+                        <input class="form-check-input" checked type="checkbox"
+                            name="sendMessage" value="1" id="flexCheckDefault450">
+                        <label for="flexCheckDefault450" class="mt-1 ms-2">Send Notification</label>
+                    </div>
+                    <div class="mb-3 mt-3 d-flex justify-content-between">
+                        <div class="input-group-text">
+                            <input class="form-check-input markClassAbsentBtnRadio__class" checked type="radio"
+                                name="makupclass" value="0" id="flexCheckDefault5">
+                            <label for="flexCheckDefault5" class="mt-1 ms-2"> Auto makeup class </label>
+                        </div>
+                        <div class="input-group-text">
+                            <input class="form-check-input markClassAbsentBtnRadio__class" type="radio"
+                                name="makupclass" value="1" id="flexCheckDefault6">
+                            <label for="flexCheckDefault6" class="mt-1 ms-2"> Reschedual class to anther time </label>
+                        </div>
 
-          </div>
-          
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary modalCancel" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
-        </div>
-      </div>
-    </form>
-  </div>
+                    </div>
+
+                    <div class="markClassAbsent__class" style="display: none;">
+                        <div class="">
+                            <label class="fw-bolder mt-3">Select new date and time </label><span
+                                class="ms-2 badge bg-primary"> (student timezone) </span>
+                            <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date"
+                                id="reschadualData">
+                            <input type="time" name="time" class="form-control flatbicker__reschedual"
+                                id="reschadualTime">
+                            <small id="dateErrors" class="textqueue text-danger"></small><br>
+                            <small id="timeErrors" class="textqueue text-danger"></small>
+                        </div>
+
+
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modalCancel"
+                        data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 {{-- End Model of Edit sessions --}}
