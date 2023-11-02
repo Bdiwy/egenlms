@@ -1,11 +1,3 @@
-@php
-    //     headers.append('Access-Control-Allow-Origin', 'http://localhost:3000');
-    // headers.append('Access-Control-Allow-Credentials', 'true');
-
-    header('Access-Control-Allow-Origin:  http://server.qurantalent.com');
-    header('Access-Control-Allow-Headers:  Content-Type, X-Auth-Token, Authorization, Origin');
-    header('Access-Control-Allow-Methods:  GET,POST, PUT');
-@endphp
 @extends('management.layouts.app')
 @permission('whatsapp-settings')
     @section('styles')
