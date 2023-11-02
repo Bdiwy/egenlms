@@ -43,9 +43,9 @@
             $(function() {
                 'use strict';
 
-                // var serverUrl = "http://165.22.88.158";
-                var serverUrl = "http://localhost:3000";
-                
+                var serverUrl = "http://165.22.88.158";
+                // var serverUrl = "http://localhost:3000";
+
                 // const socket = new WebSocket('ws://localhost:4000');
 
                 // socket.onmessage = (event) => {
