@@ -221,35 +221,35 @@ $counter=1;
                                         <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$item->id}}" href="javascript:void(0);">
                                             <i class='bx bx-check'></i>Attend Class
                                         </a>
-                                    @endpermission
+                                    {{-- @endpermission
 
-                                    @permission('cancel')
+                                    @permission('cancel') --}}
                                         <a class="dropdown-item cancelMarkClass" data-class_date="{{$item->student_date}}" data-class_time="{{$item->student_time}}" data-bs-toggle="modal" data-bs-target="#cancelClass" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                                             Cancel Class
                                         </a>
-                                    @endpermission
-                                    @permission('absent')
+                                    {{-- @endpermission
+                                    @permission('absent') --}}
                                         <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                             Absent Class
                                         </a>
-                                    @endpermission
+                                    {{-- @endpermission
 
-                                    @permission('enter')
+                                    @permission('enter') --}}
                                         <a class="dropdown-item" target="_blank" data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}"><i class='bx bx-door-open'></i>
                                             Enter Class
                                         </a>
                                     @endpermission
 
-                                    @permission('send-teacher-login')
+                                    {{-- @permission('send-teacher-login') --}}
                                         <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->teacher_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                             Send Teacher Login
                                         </a>
-                                    @endpermission
-                                    @permission('send-student-login')
+                                    {{-- @endpermission
+                                    @permission('send-student-login') --}}
                                         <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->parent_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                             Send Student Login
                                         </a>
-                                    @endpermission
+                                    {{-- @endpermission --}}
                                     
                                 </div>
                             </div>
