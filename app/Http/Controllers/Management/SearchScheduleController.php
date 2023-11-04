@@ -185,13 +185,8 @@ class SearchScheduleController extends Controller
 
                 $message = "Asslam Alikum T. *$teachername*\n*Regular Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\n" . $output . "*Course* :" . course_name($request->course_id) . "\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
-                Whatsapp_sender::create([
-                    'is_private' => '0',
-                    'group_id' => $teacher->group_id,
-                    'number' => $teacher->phone,
-                    'alt_group' => system_details()->group_id,
-                    'message' => $message
-                ]);
+                $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$message");
+
             }
             session()->flash('success', "Request sent successfully");
             return redirect()->back();
@@ -232,13 +227,8 @@ class SearchScheduleController extends Controller
                 $teacherDateTime = convertTimezone($datetime, $fromTimezone, $toTimezone);
                 $message = "Asslam Alikum *$teachername*\n*Trial Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\nDate: *" . date('Y-m-d', strtotime($teacherDateTime)) . "*\nTime: *" . date('h:i A', strtotime($teacherDateTime)) . "*\nCourse:" . course_name($request->course_id) . "\n\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
-                Whatsapp_sender::create([
-                    'is_private' => '0',
-                    'group_id' => $teacher->group_id,
-                    'number' => $teacher->phone,
-                    'alt_group' => system_details()->group_id,
-                    'message' => $message
-                ]);
+                $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$message");
+
             }
             session()->flash('success', "Request sent successfully");
             return redirect()->back();
@@ -248,7 +238,7 @@ class SearchScheduleController extends Controller
     public function show_memebrs_request ()
     {
         #1->classes ## 2->trial
-        $data = Schedule_request::select('student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
+        $data = Schedule_request::select('id','student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
         	
         return view('management.views.searchschedule.request_response_trial',compact('data'));
     } 
@@ -256,13 +246,63 @@ class SearchScheduleController extends Controller
     public function show_memebrs_request_sessions ()
     {
         #1->classes ## 2->trial
-        $data = Schedule_request::select('student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
+        $data = Schedule_request::select('id','student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
 
         return view('management.views.searchschedule.request_response_classes',compact('data'));
     } 
 
-    public function get_request_members ()
+    public function get_request_members (Request $request)
     {
-        
+        // return $request;
+        $request_ID = $request->id;
+        if ($request->type == "1") {
+            // is want to show members
+            $memebrs = Schedule_request::select('members')->find($request_ID);
+            $arr='';
+
+            // return $memebr;
+
+            $teachers = Teacher::select('id','first_name','last_name')->whereIn('id', $memebrs->members)->get(); 
+            $counter =1;
+            foreach ($teachers as $teacher) {
+                $arr .= "<tr><td>" . $counter++ ."</td><td>". $teacher->first_name .' '. $teacher->last_name ."</td></tr>";
+            }
+
+            return response()->json([
+                "status" => '1',
+                "msg" => $arr
+            ]);
+        } else if ($request->type == "2") {
+            $memebrs = Schedule_request::select('status','members_accepted')->find($request_ID);
+            $counter = 1;
+            $arr='';
+            if ($memebrs->status == '1') {
+                $status = true;
+            } else {   
+                $status = false;
+            }
+            // return $memebrs->members_accepted;
+            foreach ($memebrs->members_accepted as $member) {
+                foreach ($member as $id => $message){
+                    $teacher = Teacher::select('id', 'first_name', 'last_name')->where('id', $id)->first();
+                    $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td><td>". $message ."</td><td>";
+                    if($status) {
+                        $arr .= "<a href class='btn btn-label-primary'><i class='me-1 fa-regular fa-user'></i> Approve</a>";
+                    } else {
+                        $arr .= "<span class='badge bg-label-danger'>Closed</span>";
+                    }
+                    
+                    
+                    $arr .= "</td></tr>";
+                }
+            }
+            return response()->json([
+                "status" => '1',
+                "msg" => $arr
+            ]);
+
+        }
+ 
+
     }
 }

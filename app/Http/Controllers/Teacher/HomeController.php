@@ -497,13 +497,8 @@ class HomeController extends Controller
         ]);
 
         // edit this function to check parent notification channel and send the report via it
-        Whatsapp_sender::create([
-            'is_private' => '0',
-            'group_id' => $sendToGroup,
-            'number' => $sendTonumber,
-            'alt_group' => system_details()->group_id,
-            'message' => $message,
-        ]);
+        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
@@ -754,10 +749,15 @@ class HomeController extends Controller
         } else {
             $dataobject = $members_accept;
 
-            // Loop through the array and check if "2" exists as a key in each object
+            
+/*
             foreach ($dataobject as $item) {
-                if (array_key_exists($teacherID, $item)) {
-                    // echo "Key '2' does not exist in the array.";
+                $result = collect($item)->contains(function ($value, $key) use ($teacherID) {
+                    return $key === $teacherID;
+                });
+            if ($result) {
+                // Key '2' exists in the collection
+                // return 'teacher '.$teacherID.' exists in the collection.';
                     $accept = [$teacherID => $request->note];
                     array_push($members_accept, $accept);
                     $data = $record->update([
@@ -774,6 +774,30 @@ class HomeController extends Controller
                     session()->flash('danger', 'Your acceptance is submitted before');
                     return redirect()->back();
                 }
+        }
+            */
+
+            // Loop through the array and check if "2" exists as a key in each object
+            foreach ($dataobject as $item) {
+                if (array_key_exists($teacherID, $item)) {
+                    // echo "Key '2' exist in the array.";
+                    session()->flash('danger', 'Your acceptance is submitted before');
+                    return redirect()->back(); 
+
+                } 
+            }
+
+            $accept = [$teacherID => $request->note];
+            array_push($members_accept, $accept);
+            $data = $record->update([
+                'members_accepted' => $members_accept
+            ]);
+            if ($data) {
+                session()->flash('success', 'Your acceptance is submitted');
+                return redirect()->back();
+            } else {
+                session()->flash('danger', 'Error, try again later');
+                return redirect()->back();
             }
             
         }

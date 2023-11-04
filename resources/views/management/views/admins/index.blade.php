@@ -92,9 +92,9 @@
                                             </button>
                                             <div class="dropdown-menu">
                                                 @permission('show-member-permission')
-                                                    <a class="dropdown-item" href="javascript:void(0);"><i
-                                                            class='bx bx-show'></i>
-                                                        Assign permissions</a>
+                                                    <a class="dropdown-item" href="{{route('management.admins.permission',$item->id)}}">
+                                                        <i class='bx bx-show'></i>
+                                                        Edit permissions</a>
                                                 @endpermission
                                                 @permission('edit-member-permission')
                                                     <a class="dropdown-item" href="{{ route($resource['route'] . '.edit', $item->id) }}"><i

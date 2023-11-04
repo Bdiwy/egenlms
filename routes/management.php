@@ -24,8 +24,8 @@ Route::get('management/signin', 'Management\LoginController@index')->name('manag
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
 
 
-Route::get('test',function (){
-
+Route::get('run',function (){
+    return App\Models\Student::select('group_id')->find(1)->group_id;
 });
 
 
@@ -36,6 +36,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
 
     Route::get('total-queues', 'QueuesController@index')->name('total-queues');
+    Route::post('inprogress-queues', 'QueuesController@inprogress');
+    Route::post('reverse-queues', 'QueuesController@reversequeues');
+    Route::post('close-queues', 'QueuesController@closequeues');
+    Route::post('delete-queues', 'QueuesController@deletequeues');
 
 
     # Families
@@ -65,8 +69,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('search-available-teacher', 'SearchScheduleController@search_available_teacher')->name('search.teacher_available');
     Route::get('search-in-category-teacher', 'SearchScheduleController@search_in_category_teacher')->name('search.search_in_category_teacher');
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
-    Route::get('trial-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
-    Route::get('sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
+    Route::get('schedule-trials-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
+    Route::get('schedule-sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
     Route::get('get-request-teacher', 'SearchScheduleController@get_request_members')->name('request.members');
 
 
@@ -103,6 +107,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::put('member-class/change-status/{id}', 'MemberCourseDetailsController@changeStatus')->name('member-class.change-status');
 
     Route::get('time-convertor' ,'TimeConvertorController@index')->name('time-convertor');
+    Route::get('get-timeConvertor' ,'TimeConvertorController@convert');
+    Route::DELETE('delete-timeConvertor/{id}' , 'TimeConvertorController@destroy')->name('delete_timeConvertor');
+
 
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
@@ -287,6 +294,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # all routs of admins
     Route::delete('admins/multiDelete', 'AdminController@multiDelete')->name('admins.multiDelete');
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
+    Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');    
+    Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');    
     Route::resource('admins', 'AdminController');
 
 
@@ -358,21 +367,21 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 });
 
-Route::get('/whatsapp-sender',function () {
-    return  response()->json([
-        'data' => App\Models\Whatsapp_sender::all(),
-        'status' => 1
-    ], 200);
-});
+// Route::get('/whatsapp-sender',function () {
+//     return  response()->json([
+//         'data' => App\Models\Whatsapp_sender::all(),
+//         'status' => 1
+//     ], 200);
+// });
 
-Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
-    App\Models\Whatsapp_sender::where('id', $request->id)->delete();
+// Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
+//     App\Models\Whatsapp_sender::where('id', $request->id)->delete();
 
-    return  response()->json([
-        'data' =>"succfly",
-        'status' => 1
-    ], 200);
-});
+//     return  response()->json([
+//         'data' =>"succfly",
+//         'status' => 1
+//     ], 200);
+// });
 
 Route::get('/class-reminder', [AutoreminderController::class,'classReminder']);
 Route::get('/teacher-schedual', [AutoreminderController::class, 'teacherSchedual']);

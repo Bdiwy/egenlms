@@ -181,7 +181,11 @@ $(function () {
 
     // mark session as absent
     $('.chkBestSellercolomessage').on('change', function () {
-        $('.markabsent_e').toggle();
+        if ($(this).val() === '1') {
+            $('.markabsent_e').show();
+        } else {
+            $('.markabsent_e').hide();
+        }
     });
     $('.markAsAbsent').on('click', function (e) {
         e.preventDefault();

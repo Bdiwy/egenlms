@@ -858,12 +858,12 @@ class AdminSeeder extends Seeder
         $supervisor->attachPermissions(
             [
                 $show_library, $upload_book, $add_library_category, $delete_lib_book, $show_materials, $edit_materials, $delete_materials, $search_schedule, $request_schedule,
-                $show_teachers, $show_teachers_lst, $show_teachers_filter, $add_teacher, $show_teacher_details, $edit_teacher_details, $edit_teacher_details,$show_teacher_category,
+                $show_teachers, $show_teachers_lst, $show_teachers_filter, $add_teacher, $show_teacher_details, $edit_teacher_details,$show_teacher_category,
                 $create_teacher_category, $add_teacher_category, $edit_teacher_category, $suspend, $activate, $deactivate, $vacation, $holiday, $show_families, $show_families_lst,
                 $add_families, $show_families_datails, $edite_families_details, $show_families_bills, $add_families_bills, $show_active_families, $add_child, $add_trial,
                 $save_notification, $time_convertor, $show_students_lst, $show_student_details, $edit_student_details, $add_course, $edit_course, $add_free_course, $add_free_class,
                 $show_member_course_lst, $show_member_course, $edit_member_course, $show_families_category, $add_families_category, $add_families_to_category,
-                $edit_families_category, $show_new_request, $on_trial, $new_requests_paid, $new_requests_unpaid, $new_requests_archive, $show_chat, ,
+                $edit_families_category, $show_new_request, $on_trial, $new_requests_paid, $new_requests_unpaid, $new_requests_archive, $show_chat,
                 $copy_course, $add_certificate,
                 $view_certificate
 

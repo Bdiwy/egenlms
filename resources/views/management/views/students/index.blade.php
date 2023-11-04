@@ -79,11 +79,18 @@ use App\Models\Student;
                                     </li>
                                     @endpermission
                                 </ul>
+                                @role('owner')
+                                <a href="{{ route($resource['route'] . '.create') }}" type="button"
+                                    class="my-2 btn btn-label-success">
+                                    <i class="fa-solid fa-plus me-2"></i> Export data
+                                </a>
+                                @endrole
                                 @permission('add-families')
                                 <a href="{{ route($resource['route'] . '.create') }}" type="button"
-                                    class="my-2 btn btn-primary">
+                                    class="my-2 btn btn-label-primary">
                                     <i class="fa-solid fa-plus me-2"></i> Create
                                 </a>
+                                
                                 @endpermission
                             </div>
                         </div>

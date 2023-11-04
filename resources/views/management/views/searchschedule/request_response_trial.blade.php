@@ -5,7 +5,7 @@
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
                 <a class="nav-link active" href="{{ route('management.trial_response') }}">
-                    <i class="menu-icon fa-brands fa-resolving"></i> 
+                    <i class="menu-icon fa-brands fa-resolving"></i>
                     Trial Responses
                 </a>
             </li>
@@ -49,7 +49,7 @@
                                     </td>
                                     <td>{{ course_name($item->course_id) }}</td>
                                     <td>{{ $item->date }}</td>
-                                    <td>{{ $item->time }}</td>
+                                    <td>{{ date('h:i A', strtotime($item->time)) }}</td>
                                     <td>{{ $item->duration }}</td>
                                     <td>
                                         @if ($item->status == '1')
@@ -60,11 +60,11 @@
                                     </td>
                                     <td>
                                         <a href="#" class="btn btn-label-primary members" data-bs-toggle="modal"
-                                            data-bs-target="#basicModal" data-id="{{$item->id}}">Requests
+                                            data-bs-target="#basicModal" data-id="{{ $item->id }}">Requests
                                             ({{ is_null($item->members) ? '0' : count($item->members) }})
                                         </a>
                                         <a href="#" class="btn btn-label-success accepted" data-bs-toggle="modal"
-                                            data-bs-target="#basicModal" data-id="{{$item->id}}">Accepted
+                                            data-bs-target="#acceptedModal" data-id="{{ $item->id }}">Accepted
                                             ({{ is_null($item->members_accepted) ? '0' : count($item->members_accepted) }})
                                         </a>
                                     </td>
@@ -111,20 +111,60 @@
 
 
     <div class="modal fade" id="basicModal" tabindex="-1" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog" role="document">
+        <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel1">Result</h5>
+                    <h5 class="modal-title" id="exampleModalLabel1">Teachers you sent</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body" >
+                <div class="modal-body">
+                    <table class="table-bordered table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Teacher name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trData">
 
+                        </tbody>
+                    </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
-                    <button type="button" class="btn btn-primary">Save changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="acceptedModal" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel1">Accepted Teachers</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table-bordered table">
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>Teacher name</th>
+                                <th>Message from teacher</th>
+                                <th>Options</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trDataAccept">
+
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>
@@ -132,44 +172,75 @@
 @endsection
 
 @section('scripts')
-<script>
-    
-    $(function () {
-        'use strict';
+    <script>
+        $(function() {
+            'use strict';
 
 
-        $('.members').on('click',function (){
-                var items = $(this).val();
+            $('.members').on('click', function() {
+                var items = $(this).data('id');
                 $.ajax({
                     url: "{{ route('management.request.members') }}",
                     type: 'get',
                     data: {
-                        "category": items,
+                        "id": items,
+                        "type": "1"
                     },
                     beforeSend: function() {
-                        $('#get_teacher_in_categories').html(
-                            `<div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div>`
-                        );
+                        $('#trData').html(
+                            `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                            );
                     },
                     success: function(data) {
                         if (data.status == '1') {
-                            $('#get_teacher_in_categories').html('').append(data.msg);
+                            $('#trData').html('').append(data.msg);
                         } else {
-                            $('#get_teacher_in_categories').html('').append(
-                                '<div>Something wrong please try again</div>');
+                            $('#trData').html('').append(`
+                            <tr>
+                                <td colspan='2'>
+                                    <div>Something wrong please try again</div>
+                                </td>
+                            </tr>
+                            `);
                         }
                     }
 
                 });
 
+            });
+
+
+            $('.accepted').on('click', function() {
+                var items = $(this).data('id');
+                $.ajax({
+                    url: "{{ route('management.request.members') }}",
+                    type: 'get',
+                    data: {
+                        "id": items,
+                        "type": "2"
+                    },
+                    beforeSend: function() {
+                        $('#trDataAccept').html(
+                            `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                            );
+                    },
+                    success: function(data) {
+                        if (data.status == '1') {
+                            $('#trDataAccept').html('').append(data.msg);
+                        } else {
+                            $('#trDataAccept').html('').append(`
+                            <tr>
+                                <td colspan='2'>
+                                    <div>Something wrong please try again</div>
+                                </td>
+                            </tr>
+                            `);
+                        }
+                    }
+
+                });
+            });
+
         });
-
-
-        $('.accepted').on('click',function (){
-
-        });
-
-    });
-    
-</script>
+    </script>
 @endsection

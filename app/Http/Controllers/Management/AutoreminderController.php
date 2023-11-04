@@ -32,13 +32,7 @@ class AutoreminderController extends Controller
             $parentData = Student::select('group_id', 'phone')->where('id', $session->parent_id)->first();
             $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has session after *2 Hours* at: *" . date('h:i A', strtotime($session->student_time)) . "* with teacher: *" . teacher_name($session->teacher_id) . "*\n\n*Please be on time*\n\n*" . system_details()->company_name . " Support team*";
 
-            Whatsapp_sender::create([
-                'is_private' => '0',
-                'group_id' => $parentData->group_id,
-                'number' => $parentData->phone,
-                'alt_group' => system_details()->group_id,
-                'message' => $message
-            ]);
+            $data = $this->whatsappSender("send-group-message", "POST", "$parentData->group_id", "$message");
         }
     }
 
@@ -71,13 +65,8 @@ class AutoreminderController extends Controller
 
                     $msg .= "\r\nJazaka Allah khyran\r\n\r\n" . system_details()->company_name . " Support team";
 
-                    Whatsapp_sender::create([
-                        'is_private' => '0',
-                        'group_id' => $teacher->group_id,
-                        'number' => $teacher->phone,
-                        'alt_group' => system_details()->group_id,
-                        'message' => $msg
-                    ]);
+                    $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$msg");
+
                 }
             }
         }
@@ -101,13 +90,9 @@ class AutoreminderController extends Controller
             $studentName = student_name($session->student_id);
 
             $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to login your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
-            Whatsapp_sender::create([
-                'is_private' => '0',
-                'group_id' => $teacherGroup,
-                'number' => $teacherPhone,
-                'alt_group' => system_details()->group_id,
-                'message' => $msg
-            ]);
+            
+            $data = $this->whatsappSender("send-group-message", "POST", "$teacherGroup", "$msg");
+
             MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $now->format('Y-m-d H:i')]);
         }
     }

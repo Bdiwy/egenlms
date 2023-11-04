@@ -10,6 +10,7 @@ use App\Models\Trial;
 use App\Models\Permission;
 use Illuminate\Http\Request;
 use App\Models\passwordsUpdate;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,6 +29,7 @@ class AdminController extends Controller
 
     public function index(Request $request)
     {
+        // return User::with('roles')->get();
         // Check if the 'category' parameter is provided in the URL
         $category = $request->query('role');
         if ($category == 'developer' || $category == 'owner') {
@@ -48,6 +50,8 @@ class AdminController extends Controller
             })->orderBy('id', 'ASC')->paginate(50);
         }
 
+        
+
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
     }
@@ -57,7 +61,8 @@ class AdminController extends Controller
     {
         $resource = $this->resource;
         $resource['action'] = 'Create';
-        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
+        // $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
+        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
         // $permisions = Permission::orderBy('id', 'ASC')->get();
 
         return view('management.views.' . $this->resources . '.create', compact('resource', 'roles'));
@@ -82,6 +87,7 @@ class AdminController extends Controller
         //     return back()->withInput();
         // }
 
+        DB::beginTransaction();
 
         $user = User::create([
             'name' => $request->name,
@@ -90,11 +96,13 @@ class AdminController extends Controller
             'password' => $request->password,
             'phone' => $request->phone,
             'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
-            'salary' => $request->salary
+            'salary' => $request->salary,
 
         ]);
         $user->attachRole($request->role);
-        $user->attachPermissions($request->permisions);
+        // if ($request->has('permisions') && is_array($request->input('permisions')) && count($request->input('permisions')) > 0) {
+        //     $user->attachPermissions($request->permisions);
+        // } 
         passwordsUpdate::updateOrCreate(
             [
                 'user_id'     => $user->id,
@@ -102,9 +110,43 @@ class AdminController extends Controller
             ],
             ['password'          => $user->password]
         );
+        DB::commit();
 
         session()->flash('success', "Create successfully");
         return redirect()->route($this->resource['route'] . '.index');
+        
+        DB::rollBack();
+        session()->flash('danger', "Error try again");
+        return redirect()->route($this->resource['route'] . '.index');
+
+    }
+
+    public function addpermission ($id)
+    {
+        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
+        $resource = $this->resource;
+        $item = User::with('roles', 'permissions')->findOrFail($id);
+
+        return view('management.views.'. $this->resources .'.permissions',compact('roles', 'resource', 'item'));
+    }
+
+    public function addpermissionstore (Request $request)
+    {
+        // return $request;
+        $request->validate([
+            'userID' => 'required',
+            'permisions' => 'required|array|min:1'
+        ]);
+
+        $id = $request->userID;
+
+        $item = User::find($id);
+        $item->syncPermissions($request->permisions);
+
+        session()->flash('success', "Edit permissions successfully");
+        return redirect()->route($this->resource['route'] . '.index');
+        
+
     }
 
 
@@ -157,7 +199,7 @@ class AdminController extends Controller
 
         ]);
         $item->roles()->sync($request->role);
-        $item->syncPermissions($request->permisions);
+        // $item->syncPermissions($request->permisions);
 
         session()->flash('success', "Update successfully");
         return redirect()->route($this->resource['route'] . '.index');
@@ -172,7 +214,7 @@ class AdminController extends Controller
             Storage::disk('public')->delete($image);
         }
         $item->delete();
-        session()->flash('danger', "Deleted successfully");
+        session()->flash('success', "Deleted successfully");
         return redirect()->route($this->resource['route'] . '.index');
     }
 
