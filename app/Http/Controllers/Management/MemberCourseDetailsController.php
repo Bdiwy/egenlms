@@ -359,9 +359,9 @@ class MemberCourseDetailsController extends Controller
             // default message
             if ($request->absent_by == "4") {
 
-                $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :https://" . strtolower(str_replace(' ', '', system_details()->company_name)) . ".com/privacy-policy/\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
+                $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :".route('student.privacy')."\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
             } else {
-                $message = "We inform you that the class was registered as absent\n\n" . system_details()->company_name . " Support team";
+                $message = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$student_name* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" .system_details()->company_name . " Support team";
             }
         }
 
@@ -400,10 +400,10 @@ class MemberCourseDetailsController extends Controller
             'note'  => $request->note,
         ]);
 
-
-        // edit this function to check parent notification channal and send the report via it
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
+        if ($request->sendMessage != '2') {
+            // edit this function to check parent notification channal and send the report via it
+            $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+        }
 
         DB::commit();
         return response()->json([
@@ -506,7 +506,7 @@ class MemberCourseDetailsController extends Controller
                 $studentName = student_name($sourse__id_session->student_id);
                 $studentTime = date('h:i A', strtotime($sourse__id_session->student_time));
                 // ***
-                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at the end-of-course*\n\njazakallah khayrn";
+                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
 
 
                 $teacherDate = Teacher::select('id', 'timezone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
@@ -737,12 +737,12 @@ class MemberCourseDetailsController extends Controller
                 $studentTime = date('h:i A', strtotime($classDetails->student_time));
                 $oldTeacherTime = date('h:i A', strtotime($classDetails->teacher_time));
 
-                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Be in the time\n\njazakallah khayrn";
+                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Please be in time\n\njazakallah khayrn";
 
                 $teacherNewDate = date('Y-m-d', strtotime($teacher_time));
                 $teacherNewtime = date('h:i A', strtotime($teacher_time));
 
-                $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Be in the time\n\njazakallah khayrn";
+                $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
                 if ($request->has('sendMessage') and $request->sendMessage == '1') {
                     $request->validate([
