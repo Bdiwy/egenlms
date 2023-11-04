@@ -140,6 +140,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::put('families/createTask/{id}', 'StudentController@add_task_data')->name('students.addTaskData');
     Route::put('families/createNote/{id}', 'StudentController@add_note_data')->name('students.addNoteData');
 
+    Route::get('familiesexportData', 'StudentController@export_transaction')->name('export_families');
+
 
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data','StudentController@getCityTimezone');
