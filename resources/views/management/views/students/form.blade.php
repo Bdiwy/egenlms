@@ -168,8 +168,8 @@
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="country_select">Invoice Type<b class="text-danger"></b></label>
             <select name="invoice_type"  class="form-select form-select-solid" data-control="select2">
-                <option @if(isset($item) && $item->invoice_type=='1') selected @endif value="1">Non-Recurring</option>
                 <option @if(isset($item) && $item->invoice_type=='2') selected @endif value="2">Recurring</option>
+                <option @if(isset($item) && $item->invoice_type=='1') selected @endif value="1">Non-Recurring</option>
             </select>
         </div>
     </div>

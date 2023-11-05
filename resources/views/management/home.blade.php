@@ -1,4 +1,4 @@
-a@permission('dashboard')
+@permission('dashboard')
     @php
         $headers = [
             $resource['header'] => '#',
