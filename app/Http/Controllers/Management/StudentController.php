@@ -564,7 +564,7 @@ class StudentController extends Controller
 
     public function export_transaction()
     {
-        return Excel::download(new FamiliesExport(), 'transaction.xlsx');
+        return Excel::download(new FamiliesExport(), 'Families.xlsx');
     }
 
 

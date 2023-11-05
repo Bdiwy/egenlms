@@ -33,7 +33,7 @@ class FamiliesExport implements FromCollection, WithHeadings
                 'status' => $item->status,
                 'country' => full_address($item->city,$item->country),
                 'timezone' => $item->timezone,
-                'payment_method' => Payment_mode::select('name')->where('code', $item->payment_method)->first()->name,
+                'payment_method' => is_null($item->payment_method)?'--':Payment_mode::select('name')->where('code', $item->payment_method)->first()->name,
                 'currency' => $item->currency,
                 'hour_rate' => $item->hour_rate,
                 'total_hour' => $item->total_hour,
