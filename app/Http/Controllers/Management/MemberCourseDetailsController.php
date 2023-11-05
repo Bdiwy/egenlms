@@ -147,12 +147,11 @@ class MemberCourseDetailsController extends Controller
                 $sendToGroup = Student::select('group_id')->find($member_course_id->parent_id)->group_id;
                 $message = "*DETAILS OF TODAY'S LESSON*\n\n*Student Name:* $Student_Name\n*Course:* $coursename\n*Lesson Summary:* $request->summary\n---------------\n*Homework Details:* $request->homework";
 
-                $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
-
                 if ($last_session->id == $request->class_id) {
                     $this->renew_course($request->class_id);
                 }
+                $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
             }
             DB::commit();
             return response()->json([
@@ -746,6 +745,9 @@ class MemberCourseDetailsController extends Controller
                 $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
                 if ($request->has('sendMessage') and $request->sendMessage == '1') {
+                    $request->validate([
+                        "sendMessage"    => "required|numeric",
+                    ]);
                     // send message two times for parent and teacher
                     $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
                     $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
