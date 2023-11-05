@@ -218,14 +218,13 @@ $counter = 1
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu">
-                                        @permission('add-families')
+                                        @permission('new-request-actions')
                                         <a class="dropdown-item"
                                             href="{{ route('management.families.create_student_from_request',$item->id) }}"><i
                                                 class="fa-solid fa-user-plus fa-sm"></i>
                                             Create Account
                                         </a>
-                                        @endpermission
-                                        @permission('on-trial')
+
                                         <a class="dropdown-item">
                                             <form action="{{ route($resource['route'] . '.change-status', $item->id) }}"
                                                 class="d-inline-block" method="POST">
@@ -237,8 +236,7 @@ $counter = 1
                                                     On Trial</span>
                                             </form>
                                         </a>
-                                        @endpermission
-                                        @permission('new-requests-paid')
+
                                         <a class="dropdown-item">
                                             <form action="{{ route($resource['route'] . '.change-status', $item->id) }}"
                                                 class="d-inline-block" method="POST">
@@ -250,9 +248,6 @@ $counter = 1
                                                     Paid</span>
                                             </form>
                                         </a>
-                                        @endpermission
-                                        
-                                        @permission('new-requests-unpaid')
                                         <a class="dropdown-item">
                                             <form action="{{ route($resource['route'] . '.change-status', $item->id) }}"
                                                 class="d-inline-block" method="POST">
@@ -267,8 +262,7 @@ $counter = 1
 
                                             </form>
                                         </a>
-                                        @endpermission
-                                        @permission('new-requests-archive')
+
                                         <a class="dropdown-item">
                                             <form action="{{ route($resource['route'] . '.change-status', $item->id) }}"
                                                 class="d-inline-block" method="POST">

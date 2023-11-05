@@ -1,4 +1,3 @@
-@permission('dashboard')
 @php
 $headers = [
 $resource['header'] => '#'
@@ -6,6 +5,7 @@ $resource['header'] => '#'
 $counter=1;
 @endphp
 @extends('management.layouts.app')
+@permission('dashboard')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
@@ -196,43 +196,34 @@ $counter=1;
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <div class="dropdown-menu">
-                                    @permission('reverse-action')
+                                    @permission('class-action')
                                     <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}" data-session_id="{{$item->id}}" href="#">
                                         <i class='bx bx-revision'></i>
                                         Reverse Action
                                     </a>
-                                    @endpermission
 
-                                    @permission('add-queue')
                                     <a class="dropdown-item add-queue" data-bs-toggle="modal" data-bs-target="#addQueueAction" data-session_id="{{$item->id}}" href="javascript:void(0);">
                                         <i class='bx bx-plus'></i>
                                         Add Queue
                                     </a>
-                                    @endpermission
-                                    @permission('attend')
                                     <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                         Attend Class</a>
-                                    @endpermission
-                                    @permission('cancel')
+            
                                     <a class="dropdown-item cancelMarkClass" data-class_date="{{$item->student_date}}" data-class_time="{{$item->student_time}}" data-bs-toggle="modal" data-bs-target="#cancelClass" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bx-x'></i>
                                         Cancel Class</a>
-                                    @endpermission
-                                    @permission('absent')
+                            
                                     <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                         Absent Class</a>
                                     @endpermission
-                                    @permission('enter')
+                                    
                                     <a class="dropdown-item" target="_blank" data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}"><i class='bx bx-door-open'></i>
                                         Enter Class</a>
-                                    @endpermission
-                                    @permission('send-teacher-login')
+       
                                     <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->teacher_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Teacher Login</a>
-                                    @endpermission
-                                    @permission('send-student-login')
+                          
                                     <a class="dropdown-item sendParentLogin" data-csrf_token="{{ csrf_token() }}" data-user_id="{{$item->parent_id}}" data-session_id="{{$item->id}}" href="javascript:void(0);"><i class='bx bxs-send'></i>
                                         Send Student Login</a>
-                                    @endpermission
                                 </div>
                             </div>
                         </td>
@@ -250,6 +241,7 @@ $counter=1;
     @include('management.components.model_homepage__btn_Actions')
 </div>
 @endsection
+@endpermission
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
@@ -259,13 +251,6 @@ $counter=1;
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 <script src="{{ asset('assets/js/moment.js') }}"></script>
 <script src="{{ asset('assets/js/homepage.js') }}"></script>
-{{-- <script src="{{ asset('storage/assets/js/forms-pickers.js') }}"></script> --}}
-
-
-{{-- <script src="{{ asset('storage/assets/vendor/libs/moment/moment.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js') }}"></script> --}}
-
-
 <script>
 $(function() {
 
@@ -279,4 +264,3 @@ $(function() {
 })
 </script>
 @endsection
-@endpermission

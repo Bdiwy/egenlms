@@ -5,10 +5,10 @@
 $counter = 1;
 use App\Models\Student;
 @endphp
-@permission('families-list')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+@permission('families-list')
 @section('content')
 
 
@@ -85,13 +85,11 @@ use App\Models\Student;
                                     <i class="fa-solid fa-plus me-2"></i> Export data
                                 </a>
                                 @endrole
-                                @permission('add-families')
                                 <a href="{{ route($resource['route'] . '.create') }}" type="button"
                                     class="my-2 btn btn-label-primary">
                                     <i class="fa-solid fa-plus me-2"></i> Create
                                 </a>
                                 
-                                @endpermission
                             </div>
                         </div>
                     </div>
@@ -200,7 +198,6 @@ use App\Models\Student;
                                             </li>
                                             @endpermission
                                             @else
-                                            @permission('show-families-details')
                                             <li>
                                                 <a href="{{ route($resource['route'] . '.show', $item->id) }}"
                                                     class="dropdown-item">
@@ -208,8 +205,6 @@ use App\Models\Student;
                                                     Show Details
                                                 </a>
                                             </li>
-                                            @endpermission
-                                            @permission('edit-families-details')
                                             <li>
                                                 <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                     class="dropdown-item">
@@ -217,7 +212,6 @@ use App\Models\Student;
                                                     Edit {{ $item->first_name }}
                                                 </a>
                                             </li>
-                                            @endpermission
                                             {{-- 
                                             @permission('show-families-invoices')
                                             <li>
@@ -280,11 +274,10 @@ use App\Models\Student;
 
 @endsection
 
+@endpermission
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-
-
 
 <script>
 // const button = document.getElementById('kt_docs_sweetalert_html');
@@ -312,4 +305,3 @@ $('.deleteStud').on('click', function(e) {
 </script>
 
 @endsection
-@endpermission

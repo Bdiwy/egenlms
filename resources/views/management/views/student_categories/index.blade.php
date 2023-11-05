@@ -4,15 +4,13 @@
 
 @php
     $counter = 1;
-    use App\Models\Country;
 
 @endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+@permission('show-families-category')
 @section('content')
-
-
     <div class="col-12">
             <div class="row">
                 <div class="col-4">
@@ -38,12 +36,10 @@
                                 <div class="d-flex justify-content-between">
                                     <div class="h5 mt-2">{{ $titleOfTable }}</div>
                                     <div class="">
-                                        @permission('add-families-to-category')
                                         <a href="{{ route($resource['route'].'.create') }}" type="button"
                                             class=" btn btn-label-primary">
                                             <i class="bx bx-plus"></i> Create category
                                         </a>
-                                        @endpermission
                                     </div>
                                 </div>
                             <table class="table table-striped">
@@ -74,13 +70,10 @@
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end" style="">
-                                                        @permission('add-families-to-category')
                                                         <li>
                                                             <a class="dropdown-item" href="{{ route($resource['route'] . '.createMember', $item->id) }}"><i
                                                                 class="fa-solid fa-plus fa-lg me-1"></i> Assign students</a>
                                                         </li>
-                                                        @endpermission
-                                                        @permission('edit-families-category')
                                                         <li>
                                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                                 class="dropdown-item">
@@ -88,7 +81,6 @@
                                                                 Edit
                                                             </a>
                                                         </li>
-                                                        @endpermission
                                                         @permission('delete-families-category')
                                                         <li>
                                                             <form
@@ -119,7 +111,7 @@
             </div>
     </div>
 @endsection
-
+@endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>

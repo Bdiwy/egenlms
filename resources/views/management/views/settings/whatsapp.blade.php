@@ -1,9 +1,9 @@
 @extends('management.layouts.app')
+@section('styles')
+@endsection
+
+
 @permission('whatsapp-settings')
-    @section('styles')
-    @endsection
-
-
     @section('content')
         <div class="col-12">
             <div class="card">

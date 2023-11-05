@@ -5,11 +5,11 @@
                 $resource['action'] => '#',
             ];
 @endphp
-@permission('edit-families-details')
 @extends('management.layouts.app')
 
 @section('title', __('dashboard.'.$resource['title']))
 
+@permission('edit-families-details')
 @section('content')
 
 <div class="layout-px-spacing">

@@ -74,12 +74,10 @@
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                @permission('edit-salaries')
                                                 <li>
                                                     <a href="{{ route('management.salaries' . '.edit', $salary->id) }}" class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                         Edit</a>
                                                 </li>
-                                                @endpermission
                                                 @permission('delete-salaries')
                                                 <li>
                                                     <form

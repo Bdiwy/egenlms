@@ -1,10 +1,10 @@
 @extends('management.layouts.app')
-@permission('notification-settings')
 @section('styles')
 
 @endsection
 
 
+@permission('notification-settings')
 @section('content')
 
 <div class="col-12">

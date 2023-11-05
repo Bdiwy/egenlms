@@ -5,15 +5,15 @@ $resource['action'] => '#',
 ];
 @endphp
 @extends('management.layouts.app')
-@permission('add-payment-methods')
 @section('title', __('dashboard.'.$resource['title']))
 @section('styles')
 
 <link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css')}}" rel="stylesheet"
-    type="text/css">
+type="text/css">
 <link href="{{asset('storage/admin/src/plugins/css/dark/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
 
 @endsection
+@permission('add-payment-methods')
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -35,6 +35,7 @@ $resource['action'] => '#',
 
 @endsection
 
+@endpermission
 @section('scripts')
 <script>
 $(function() {
@@ -49,4 +50,3 @@ $(function() {
 });
 </script>
 @endsection
-@endpermission

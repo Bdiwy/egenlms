@@ -1,5 +1,4 @@
 
-
 <div class="row"  >
     <h4 style="    text-align: center;font-weight: bold;">One Session from Schedule for Student : {{ $item->name }} {{ $parent->first_name }}</h4>
     <h5 style="    text-align: center;">Available Hours Count  <span style="background-color: #f0ad4e;border-radius: 10px;padding: 3px 7px;"> {{ $available_hours_count }} </span></h5>
@@ -90,9 +89,6 @@
 
 
 </div>
-
-
-
 <script type="text/javascript">
     $(function () {
         $('#datetimepicker6').datetimepicker();

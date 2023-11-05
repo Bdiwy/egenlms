@@ -7,8 +7,6 @@
 @extends('management.layouts.app')
 @section('title', $resource['title'])
 
-
-
 @section('content')
 <div class="">
     <div class="middle-content container-xxl p-0">

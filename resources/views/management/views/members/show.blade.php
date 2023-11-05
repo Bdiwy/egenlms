@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
+@permission('show-students-details')
 @section('content')
     <div class="col-12">
         <div class="mb-4">
@@ -37,10 +38,13 @@
                             <div
                                 class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start mx-4 flex-md-row flex-column gap-4">
                                 <div class="user-profile-info">
-                                    <h4 class="mb-0">{{ $data->name }} <span> <a
-                                                href="{{ route('management.families.show', $data->parent_id) }}"
-                                                target="_blank">{{ parent_name($data->parent_id) }}</a> </span></h4>
-
+                                    <h4 class="mb-0">{{ $data->name }} 
+                                        <span> 
+                                            <a href="{{ route('management.families.show', $data->parent_id) }}">
+                                                    {{ parent_name($data->parent_id) }}
+                                            </a> 
+                                        </span>
+                                    </h4>
                                     <p>
                                         @if ($data->status == 'Active')
                                             <small class="badge bg-label-success">{{ $data->status }}</small>
@@ -55,18 +59,14 @@
                                 </div>
                                 <div class="group">
                                     <div class="btn-group">
-                                        @permission('add-trial')
                                             <a href="{{ route('management.trials.create', $data->id) }}" type="button"
                                                 class="btn btn-label-primary">Add Trial</a>
-                                        @endpermission
-                                        @permission('add-course')
+
                                             <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
                                                 type="button" class="btn btn-label-primary">Add Course</a>
-                                        @endpermission
-                                        @permission('request-schedule')
+                                                
                                             <a href="{{ route('management.request-schedule', [$data->parent_id, $data->id]) }}"
                                                 type="button" class="btn btn-label-primary">Search Teacher</a>
-                                        @endpermission
 
                                         <button type="button"
                                             class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
@@ -74,24 +74,19 @@
                                                 class="bx bx-dots-vertical-rounded"></i></button>
                                         <ul class="dropdown-menu dropdown-menu-end">
 
-                                            @permission('add-free-course')
                                                 <li>
                                                     <a href="{{ route('management.members.member_courses.free_course', [$data->parent_id, $data->id]) }}"
                                                         class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
                                                         Course</a>
                                                 </li>
-                                            @endpermission
-
-                                            @permission('edit-students-details')
                                                 <li>
                                                     <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
                                                         class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
                                                         Edit Profile</a>
                                                 </li>
-                                            @endpermission
 
                                             @if ($data->status == 'Active')
-                                                @permission('suspend')
+                                                @permission('family-status')
                                                     <li>
                                                         {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }}
                                             --}}
@@ -99,9 +94,7 @@
                                                             class="dropdown-item"><i class="fa-regular fa-circle-pause"></i>
                                                             Suspend</a>
                                                     </li>
-                                                @endpermission
 
-                                                @permission('deactivate')
                                                     <li>
                                                         <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#stop"
                                                             class="dropdown-item">
@@ -110,7 +103,7 @@
                                                     </li>
                                                 @endpermission
                                             @elseif($data->status == 'Deactive')
-                                                @permission('activate')
+                                                @permission('family-status')
                                                     <li>
                                                         <form action="{{ route('management.student.activate', $data->id) }}"
                                                             method="post">
@@ -122,7 +115,7 @@
                                                     </li>
                                                 @endpermission
                                             @else
-                                                @permission('activate')
+                                                @permission('family-status')
                                                     <li>
                                                         <form action="{{ route('management.student.activate', $data->id) }}"
                                                             method="POST">
@@ -173,7 +166,7 @@
                                         {{ date('h:i A', strtotime($item->student_time)) }}
                                     </td>
                                     <td>{{ student_name($item->student_id) }}</td>
-                                    <td>{{ teacher_name($item->teacher_id) }}</td>
+                                    <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
                                     <td>{{ course_name($item->active_course_id) }} ({{ $item->duration }} m)</td>
                                     <td>{!! getStatusBadge($item->status) !!}</td>
                                     <td> <a href="{{ route('management.ClassHistory', $item->id) }}">View</a> </td>
@@ -240,7 +233,7 @@
                                         @endif
                                     </td>
                                     <td><a href="#" type="button" class="badge bg-label-primary">
-                                            <p class="mb-0">20</p>
+                                            <p class="mb-0">0</p>
                                         </a>
 
                                         <div class="dropdown d-inline-block">
@@ -592,7 +585,7 @@
     </div>
     <!--/ Form with Image horizontal Modal -->
 @endsection
-
+@endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>

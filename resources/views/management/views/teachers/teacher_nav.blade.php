@@ -37,16 +37,14 @@
             <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                 data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-dots-vertical-rounded"></i></button>
             <ul class="dropdown-menu dropdown-menu-end" style="">
-                @permission('vacation')
                 <li>
 
                     <a href="{{ route('management.teachers.on_vacation',$data->id) }}" class="dropdown-item"><i class='bx bxs-plane-alt'></i> On Vacation </a>
 
                 </li>
-                @endpermission
 
                 @if($data->status == 'Active')
-                @permission('deactivate')
+                @permission('family-status')
                 <li>
                     <form action="{{ route('management.teachers.deactivate',$data->id) }}" style="display: inline-block"
                         method="GET">
@@ -60,7 +58,7 @@
                 </li>
                 @endpermission
                 @elseif($data->status == 'Deactive')
-                @permission('activate')
+                @permission('family-status')
                 <li>
                     <form action="{{ route('management.teachers.activate',$data->id) }}" style="display: inline-block"
                         method="GET">
@@ -74,7 +72,7 @@
                 </li>
                 @endpermission
                 @elseif($data->status == null)
-                @permission('activate')
+                @permission('family-status')
                 <li>
                     <form action="{{ route('management.teachers.activate',$data->id) }}" style="display: inline-block"
                         method="GET">
@@ -88,12 +86,10 @@
                 </li>
                 @endpermission
                 @endif
-                @permission('edit-teachers-details')
                 <li>
                     <a href="{{ route($resource['route'].'.edit',$data->id) }}" class="dropdown-item"><i
                             class="fa-regular fa-pen-to-square"></i> Edit profile</a>
                 </li>
-                @endpermission
             </ul>
         </div>
     </li>

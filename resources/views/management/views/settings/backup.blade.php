@@ -1,8 +1,8 @@
 @extends('management.layouts.app')
-@permission('backup-settings')
 @section('styles')
 @endsection
 
+@permission('backup-settings')
 @section('content')
 <div class="col-12">
     <div class="card">

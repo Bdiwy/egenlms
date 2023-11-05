@@ -86,15 +86,13 @@
                     </a>
                 </li>
                 @endpermission --}}
-                    {{-- @permission('add-families') --}}
                         <li class="menu-item {{ active_route('students-category') }}">
                             <a class="menu-link" href="{{ route('management.create.family') }}">
                                 <div> Add new Family </div>
                             </a>
                         </li>
-                    {{-- @endpermission
 
-                    @permission('show-families-category') --}}
+                    {{-- @permission('show-families-category') --}} 
                         <li class="menu-item {{ active_route('student-categories') }}">
                             <a class="menu-link" href="{{ route('management.student-categories.index') }}">
                                 <div>Families Category</div>
@@ -229,19 +227,16 @@
             </ul>
         </li>
 
-        @permission('holiday')
             <li class="menu-item {{ active_route('public-holiday') }}">
                 <a href="{{ route('management.public_holiday.create') }}" class="menu-link ">
                     <i class="menu-icon fa-solid fa-mug-hot"></i>
                     <div>Public holiday</div>
                 </a>
             </li>
-        @endpermission
 
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Settings</span>
         </li>
-        @permission('payment-methods')
             <li class="menu-item {{ active_route('payments', true) }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon fa-regular fa-credit-card fa-lg"></i>
@@ -262,7 +257,6 @@
                     {{-- @endpermission --}}
                 </ul>
             </li>
-        @endpermission
         @permission('locations')
             <li class="menu-item {{ active_route('location', true) }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -371,8 +365,6 @@
                 </ul>
             </li>
         @endpermission
-
-        
 
         @permission('system-settings')
             <li class="menu-item {{ active_route('system', true) }}">

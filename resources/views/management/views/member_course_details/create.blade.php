@@ -10,6 +10,8 @@
 <link href="{{asset('storage/admin/src/plugins/css/dark/loaders/custom-loader.css')}}" rel="stylesheet" type="text/css">
 
 @endsection 
+@permission('add-course')
+
 @section('content')
 
 <div class="layout-px-spacing">
@@ -26,6 +28,7 @@
     </div>
 </div>
 @endsection
+@endpermission
 @section('scripts')
     <script>
         $(function () {
