@@ -32,12 +32,10 @@ $counter = 1;
                     <div class="row">
                         <div class="col-6 h5">{{ $titleOfTable }}</div>
                         <div class="col-6 text-end">
-                            @permission('add-banks')
                             <a href="{{ route($resource['route'] . '.create') }}" type="button"
                                 class="my-2 btn btn-primary">
                                 <i data-feather="plus"></i> Add Bank
                             </a>
-                            @endpermission
                         </div>
                     </div>
                 </div>
@@ -64,14 +62,12 @@ $counter = 1;
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end" style="">
-                                        @permission('edit-banks')
                                         <li>
                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                 class="dropdown-item">
                                                 Edit
                                             </a>
                                         </li>
-                                        @endpermission
                                         @permission('delete-banks')
                                         <li>
                                             <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
@@ -99,7 +95,7 @@ $counter = 1;
     </div>
 </div>
 @endsection
-
+@endpermission
 @section('scripts')
 <script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
 
@@ -129,4 +125,3 @@ $('.deleteStud').on('click', function(e) {
 });
 </script>
 @endsection
-@endpermission

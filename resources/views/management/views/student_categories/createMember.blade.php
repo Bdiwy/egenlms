@@ -10,6 +10,7 @@
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
 @endsection
+@permission('add-families-to-category')
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -28,7 +29,7 @@
 </div>
 
 @endsection
-
+@endpermission
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>

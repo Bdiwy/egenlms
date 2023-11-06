@@ -27,7 +27,7 @@ class LoginController extends Controller
             // return redirect(url()->previous());
         }
         session()->flash('danger',"Incorrect username or password");
-        return back();
+        return back()->withInput();
     }
 
     public function logout(Request $request)

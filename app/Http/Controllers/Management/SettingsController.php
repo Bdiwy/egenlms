@@ -7,6 +7,8 @@ use App\Models\Setting;
 use App\Models\Timezone;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\City;
+use App\Models\State;
 
 class SettingsController extends Controller
 {
@@ -66,12 +68,16 @@ class SettingsController extends Controller
 
     public function update(Request $request, $id)
     {
+        // return $request;
         $bank = Setting::findOrfail($id);
-        $innputs = $request->all();
+        $innputs = $request->only('logo','company_name','phone','whatsapp','email_info','group_id','address','country','city','timezone');
+        $innputs['city'] = State::select('name')->find($request->city)->name;
+        $innputs['country'] = Country::select('name')->find($request->country)->name;
         if($request->has('logo')) {
             $filename = $this->uploadFile($request->logo, 'uploads');
             $innputs['logo'] = $filename; 
         }
+
         $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
         return redirect()->route($this->resource['route'] . '.edit',$id);

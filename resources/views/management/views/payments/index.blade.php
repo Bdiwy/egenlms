@@ -1,5 +1,4 @@
 @extends('management.layouts.app')
-@permission('payment-methods')
 @section('title', __('dashboard.' . $resource['title']))
 
 
@@ -9,6 +8,7 @@ $counter = 1;
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+@permission('payment-methods')
 @section('content')
 
 
@@ -37,12 +37,10 @@ $counter = 1;
                                 <div class="row">
                                     <div class="col-6 h5">{{ $titleOfTable }}</div>
                                     <div class="col-6 text-end">
-                                        @permission('add-payment-methods')
                                         <a href="{{ url('management/payments/create') }}" type="button"
                                             class="my-2 btn btn-primary">
                                             <i class="bx bx-plus"></i> Add Payment
                                         </a>
-                                        @endpermission
                                     </div>
                                 </div>
                             </div>
@@ -72,14 +70,12 @@ $counter = 1;
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end" style="">
 
-                                                    @permission('edit-payment-methods')
                                                     <li>
                                                         <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                             class="dropdown-item">
                                                             Edit
                                                         </a>
                                                     </li>
-                                                    @endpermission
                                                     @permission('delete-payment-methods')
                                                     <li>
                                                         <form
@@ -112,6 +108,7 @@ $counter = 1;
 </div>
 
 @endsection
+@endpermission
 
 
 @section('scripts')
@@ -145,4 +142,3 @@ $('.deleteStud').on('click', function(e) {
 });
 </script>
 @endsection
-@endpermission

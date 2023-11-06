@@ -4,9 +4,9 @@
         $resource['action'] => '#',
     ];
 @endphp
-@permission('edit-teachers-details')
 @extends('management.layouts.app')
 @section('content')
+@permission('edit-teachers-details')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
         @include('management.components.header')
@@ -23,6 +23,7 @@
 
 @endsection
 
+@endpermission
 @section('scripts')
     <script>
         $(function () {
@@ -35,4 +36,3 @@
         });
     </script>
 @endsection
-@endpermission

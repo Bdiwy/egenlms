@@ -202,10 +202,8 @@
                             <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
                                 data-bs-target="#exampleModal">Complete profile</a>
                         @endif
-                        @permission('edit-families-details')
                             <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
                                 data-bs-target="#editUser">Edit</a>
-                        @endpermission
                         @if ($data->status == 'Active')
                         {{-- @permission('suspend') --}}
                         <a href="javascript:;" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
@@ -285,7 +283,7 @@
                             </li>
                         @endpermission
                         @if ($data->status == 'Active')
-                            @permission('deactivate')
+                            @permission('family-status')
                                 <li>
                                     <form action="{{ route('management.members.deactivate', $data->id) }}" style=""
                                         class="" method="GET">
@@ -298,9 +296,7 @@
                                     {{-- <a href="{{ route('management.members.deactivate',$data->id) }}"
                                 class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a> --}}
                                 </li>
-                            @endpermission
                         @elseif($data->status == 'Deactive')
-                            @permission('activate')
                                 <li>
                                     <form action="{{ route('management.members.activate', $data->id) }}" style=""
                                         class="" method="GET">
@@ -311,9 +307,7 @@
                                         </a>
                                     </form>
                                 </li>
-                            @endpermission
                         @elseif($data->status == null)
-                            @permission('activate')
                                 <li>
                                     <form action="{{ route('management.members.activate', $data->id) }}" style=""
                                         class="" method="GET">
@@ -324,8 +318,8 @@
                                         </a>
                                     </form>
                                 </li>
-                            @endpermission
-                        @endif
+                                @endpermission
+                            @endif
                         @permission('create-families-invoices')
                             <li>
                                 <a class="dropdown-item"
@@ -435,9 +429,9 @@
                                 aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <p class="text-danger">*Please note when you suspend student all courses will <b>Suspended</b>
-                                if
-                                invoices paid and will <b>indept</b> if invoices due </p>
+                            <p class="text-danger">*Please note that upon suspending any account, all associated courses will be <b>Suspended</b>
+                                in cases where there are no outstanding invoices.
+                                If there are outstanding invoices, the account will be <b>suspended with accrued debt</b>.</p>
                             <label for=""> Returned date</label>
                             <input type="date" class="form-control basicFlatpickr" required name="date">
                             <label for="" class="mt-2"> Note<b class="text-danger">*</b></label>

@@ -5,11 +5,8 @@
         $counter =1;
 @endphp
 @extends('management.layouts.app')
-@permission('show-member-courses-details')
 @section('title', $resource['title'])
-
-
-
+@permission('show-member-courses-details')
 @section('content')
 <div class="">
     <div class="middle-content container-xxl p-0">
