@@ -39,11 +39,9 @@ $counter = 1;
                         Categories
                     </button>
                     @endpermission
-                    @permission('upload-book')
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal"
                         data-bs-target="#materialexample"><i class="fa-solid fa-plus me-2"></i> Add
                         Material</button>
-                    @endpermission
                 </div>
             </div>
         </div>

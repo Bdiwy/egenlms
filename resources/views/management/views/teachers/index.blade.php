@@ -5,16 +5,14 @@ $resource['header'] => '#',
 $counter = 1;
 use App\Models\Teacher;
 @endphp
-@permission('teachers-list')
 @extends('management.layouts.app')
 
 @section('title', __('management.' . $resource['title']))
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+@permission('teachers-list')
 @section('content')
-
-
 <div class="container">
     <!-- BREADCRUMB -->
 
@@ -63,12 +61,10 @@ use App\Models\Teacher;
                                     </li>
                                 </ul>
                                 @endpermission
-                                @permission('add-teachers')
                                 <a href="{{ route('management.teachers.create') }}" type="button"
                                     class="my-2 btn btn-primary">
                                     <i class="bx bx-plus"></i> Create
                                 </a>
-                                @endpermission
                             </div>
                         </div>
                     </div>
@@ -148,20 +144,16 @@ use App\Models\Teacher;
                                                 </form>
                                             </a>
                                             @else
-                                            @permission('show-teachers-details')
                                             <a href="{{ route($resource['route'] . '.show', $item->id) }}"
                                                 target="_blank" class="dropdown-item">
                                                 <i class="fa-regular fa-eye"></i>
                                                 Show Details
                                             </a>
-                                            @endpermission
-                                            @permission('edit-teachers-details')
                                             <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                 class="dropdown-item">
                                                 <i class="fa-regular fa-pen-to-square"></i>
                                                 Edit {{ $item->first_name }}
                                             </a>
-                                            @endpermission
                                             @permission('delete-teachers')
                                             <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                 style="display: inline-block" method="POST">
@@ -192,7 +184,7 @@ use App\Models\Teacher;
 </div>
 
 @endsection
-
+@endpermission
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
@@ -222,4 +214,3 @@ $('.deleteStud').on('click', function(e) {
 });
 </script>
 @endsection
-@endpermission

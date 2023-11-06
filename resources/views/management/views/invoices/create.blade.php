@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}" />
 @endsection
+@permission('add-invoice')
+
 @section('content')
     {{--
     <div class="layout-px-spacing">
@@ -498,7 +500,7 @@
 
     <!-- /Offcanvas -->
 @endsection
-
+@endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
     {{-- <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js')}}"></script> --}}

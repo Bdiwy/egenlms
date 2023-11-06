@@ -7,7 +7,7 @@
 @endphp
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
-
+@permission('edit-families-category')
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -26,7 +26,7 @@
 </div>
 
 @endsection
-
+@endpermission
 @section('scripts')
     <script>
         $(function () {

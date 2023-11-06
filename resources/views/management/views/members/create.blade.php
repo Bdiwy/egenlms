@@ -18,7 +18,7 @@
         }
     </style>
 @endsection
-
+@permission('add-child')
 @section('content')
     <div class="layout-px-spacing">
         <div class="middle-content container-xxl p-0">
@@ -114,7 +114,7 @@
         </div>
     </div>
 @endsection
-
+@endpermission
 @section('scripts')
     {{-- <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script> --}}
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>

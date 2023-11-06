@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
+@permission('show-families-details')
 @section('show_parent_content')
     <div class="card mb-4">
         <div class="card-body">
@@ -90,15 +91,12 @@
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <div class="dropdown-menu dropdown-menu-end" style="">
-                                            @permission('edit-families-details')
                                                 <li>
                                                     <a href="{{ route('management.members.show', $student->id) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-regular fa-eye"></i> Show Details
                                                     </a>
                                                 </li>
-                                            @endpermission
-                                            @permission('add-course')
                                                 <li>
                                                     <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
@@ -106,13 +104,10 @@
 
                                                     </a>
                                                 </li>
-                                            @endpermission
-                                            @permission('add-trial')
                                                 <li>
                                                     <a href="{{ route('management.trials.create', $student->id) }}" class="dropdown-item"> <i
                                                             class="fa-solid fa-plus"></i> Add new trial</a>
                                                 </li>
-                                            @endpermission
                                             @permission('request-schedule')
                                                 <li>
                                                     <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
@@ -121,14 +116,12 @@
                                                     </a>
                                                 </li>
                                             @endpermission
-                                            @permission('edit-families-details')
                                                 <li>
                                                     <a href="{{ route('management.members.edit', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-regular fa-pen-to-square"></i> Edit {{ $student->name }}
                                                     </a>
                                                 </li>
-                                            @endpermission
                                             {{-- @permission('delete-course') --}}
                                             {{-- <li>
 
@@ -247,7 +240,7 @@
         </div>
     </div>
 @endsection
-
+@endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>

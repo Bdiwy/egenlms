@@ -4,7 +4,6 @@ $headers = [
 ];
 @endphp
 @extends('management.layouts.app')
-@permission('basic-settings')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
@@ -12,6 +11,7 @@ $headers = [
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-select/bootstrap-select.css') }}" />
 @endsection
 
+@permission('basic-settings')
 @section('content')
 <div class="col-12">
     <div class="d-flex justify-content-between  ">

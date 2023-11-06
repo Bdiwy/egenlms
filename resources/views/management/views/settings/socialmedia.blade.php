@@ -1,8 +1,8 @@
 @extends('management.layouts.app')
-@permission('media-settings')
 @section('styles')
 
 @endsection
+@permission('media-settings')
 @section('content')
 
 <div class="col-12">

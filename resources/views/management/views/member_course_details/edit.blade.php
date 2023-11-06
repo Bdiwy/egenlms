@@ -5,7 +5,7 @@
 @endphp
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
-
+@permission('edit-member-courses-details')
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -24,7 +24,7 @@
     </div>
 </div>
 @endsection
-
+@endpermission
 @section('scripts')
     <script>
         $(function () {
