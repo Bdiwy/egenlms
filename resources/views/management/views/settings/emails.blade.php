@@ -1,8 +1,8 @@
 @extends('management.layouts.app')
-@permission('email-settings')
 @section('styles')
 @endsection
 
+@permission('email-settings')
 @section('content')
 <div class="col-12">
     <div class="card">

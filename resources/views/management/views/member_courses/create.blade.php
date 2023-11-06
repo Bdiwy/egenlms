@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
+@permission('add-course')
 @section('content')
     <div class="col-12">
         @include('management.components.header')
@@ -21,7 +22,7 @@
         </div>
     </div>
 @endsection
-
+@endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>

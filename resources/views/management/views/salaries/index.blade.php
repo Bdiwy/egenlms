@@ -32,7 +32,6 @@ $counter = 1;
 
                     </div>
                     {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
-                    @permission('generate-salaries')
                     <div class="dateRangePicker ms-2">
                         <div class="input-group input-daterange" id="bs-datepicker-daterange">
                             <label for="inpp" class="input-group-text">Range</label>
@@ -41,7 +40,6 @@ $counter = 1;
                             <button type="submit" class=" btn btn-label-primary sbmit_btn">Generate</button>
                         </div>
                     </div>
-                    @endpermission
                 </div>
                 {{ Form::close() }}
             </div>
@@ -98,28 +96,26 @@ $counter = 1;
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
-                                        @permission('send-salaries')
+                                        {{-- @permission('send-salaries') --}}
                                         <li>
                                             <a href="#" class="dropdown-item disabled"><i class="bx bx-send"></i>
                                                 Send
                                             </a>
                                         </li>
-                                        @endpermission
-                                        @permission('salaries-status')
+                                        {{-- @endpermission --}}
+                                        {{-- @permission('salaries-status')
                                         <li>
                                             <a href="#" class="dropdown-item"><i class="bx bx-check"></i>
                                                 Mark as Paid
                                             </a>
                                         </li>
-                                        @endpermission
-                                        @permission('edit-salaries')
+                                        @endpermission --}}
                                         <li>
                                             <a href="{{ route($resource['route'] . '.edit', $teacher_salary->id) }}"
                                                 class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                 Edit
                                             </a>
                                         </li>
-                                        @endpermission
                                         @permission('delete-salaries')
                                         <li>
                                             <form
@@ -147,7 +143,7 @@ $counter = 1;
     </div>
 </div>
 @endsection
-
+@endpermission
 @section('scripts')
 
 <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
@@ -201,4 +197,3 @@ $(function() {
 })
 </script>
 @endsection
-@endpermission

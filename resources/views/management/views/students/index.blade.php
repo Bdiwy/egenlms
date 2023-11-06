@@ -5,11 +5,13 @@
     $counter = 1;
     use App\Models\Student;
 @endphp
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @permission('families-list')
-    @section('styles')
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-    @endsection
-    @section('content')
+@section('content')
+
         <div class="col-12">
             <div class="row">
                 <div class="col-12">
@@ -76,12 +78,13 @@
                                         <i class="fa-solid fa-plus me-2"></i> Export data
                                     </a>
                                 @endrole
-                                @permission('add-families')
-                                    <a href="{{ route($resource['route'] . '.create') }}" type="button"
-                                        class="my-2 btn btn-label-primary">
-                                        <i class="fa-solid fa-plus me-2"></i> Create
-                                    </a>
-                                @endpermission
+
+                                <a href="{{ route($resource['route'] . '.create') }}" type="button"
+                                    class="my-2 btn btn-label-primary">
+                                    <i class="fa-solid fa-plus me-2"></i> Create
+                                </a>
+                                
+
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -212,6 +215,7 @@
                                                                 </li>
                                                             @endpermission
                                                             {{-- 
+
                                             @permission('show-families-invoices')
                                             <li>
                                                 <a href="{{ route('management.invoices.ShowParentInvoice', $item->id) }}"
@@ -271,37 +275,39 @@
                 </div>
             </div>
         </div>
-    @endsection
 
-    @section('scripts')
-        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    </div>
+</div>
 
+@endsection
 
-
-        <script>
-            // const button = document.getElementById('kt_docs_sweetalert_html');
-            $('.deleteStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Delete</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Ok!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary mr-2",
-                        cancelButton: "btn btn-danger ml-3"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
-
-            });
-        </script>
-    @endsection
 @endpermission
+@section('scripts')
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+<script>
+// const button = document.getElementById('kt_docs_sweetalert_html');
+$('.deleteStud').on('click', function(e) {
+    e.preventDefault();
+    var form = $(this).parents('form');
+    Swal.fire({
+        html: `Are you sure you want to <strong>Delete</strong> ?`,
+        icon: "question",
+        buttonsStyling: false,
+        showCancelButton: true,
+        confirmButtonText: "Ok!",
+        cancelButtonText: 'Nope, cancel it',
+        customClass: {
+            confirmButton: "btn btn-primary mr-2",
+            cancelButton: "btn btn-danger ml-3"
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
+
+
+  
+@endsection

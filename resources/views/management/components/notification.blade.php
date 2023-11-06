@@ -4,7 +4,6 @@
     $request___notify = App\Models\Schedule_request::where('status', '1');
     $queues___notify = App\Models\Class_queue::where('status', '0');
 @endphp
-@permission('request-schedule')
     <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
         <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
             data-bs-auto-close="outside" aria-expanded="false">
@@ -57,7 +56,6 @@
             </li>
         </ul>
     </li>
-@endpermission
 
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
@@ -197,7 +195,7 @@
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <h6 class="mb-1">{{ \Str::limit($queue___notify->text, 20); }}</h6>
+                                    <h6 class="mb-1">{{ \Str::limit($queue___notify->text, 20) }}</h6>
                                     <p class="mb-0">
                                         @if ($queue___notify->level == '1')
                                             <span class="badge bg-label-danger">Urgent</span>

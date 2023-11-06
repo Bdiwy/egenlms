@@ -25,7 +25,7 @@ $resource['action'] => '#',
 </div>
 
 @endsection
-
+@endpermission
 @section('scripts')
 <script>
 $(function() {
@@ -40,4 +40,3 @@ $(function() {
 });
 </script>
 @endsection
-@endpermission

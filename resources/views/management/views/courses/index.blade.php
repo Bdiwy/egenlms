@@ -1,5 +1,4 @@
 @extends('management.layouts.app')
-@permission('show-courses-material')
 @section('title', __('dashboard.' . $resource['title']))
 
 
@@ -9,6 +8,7 @@ $counter = 1;
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+@permission('show-courses-material')
 @section('content')
 
 
@@ -39,12 +39,10 @@ $counter = 1;
                             <div class="row">
                                 <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
-                                    @permission('add-course-material')
                                     <a href="{{ route($resource['route'] . '.create') }}" type="button"
                                         class="my-2 btn btn-primary">
                                         <i class="bx bx-plus"></i> Add Course
                                     </a>
-                                    @endpermission
                                 </div>
                             </div>
                         </div>
@@ -72,14 +70,12 @@ $counter = 1;
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end" style="">
-                                                @permission('edit-course-material')
                                                 <li>
                                                     <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                         class="dropdown-item">
                                                         Edit
                                                     </a>
                                                 </li>
-                                                @endpermission
                                                 @permission('delete-course-material')
                                                 <li>
                                                     <form
@@ -110,7 +106,7 @@ $counter = 1;
     </div>
 </div>
 @endsection
-
+@endpermission
 @section('scripts')
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
@@ -141,4 +137,3 @@ $('.deleteStud').on('click', function(e) {
 });
 </script>
 @endsection
-@endpermission

@@ -372,16 +372,10 @@ class AdminSeeder extends Seeder
         //------ End Salary Class Report -----
         //------ End Reports  
         // management/request-schedule   management/search-schedule
-        $search_schedule = Permission::create([
-            'name' => 'search-schedule',
-            'display_name' => 'Show Search Schedule',
-            'description' => 'Show Search Schedule',
-        ]);
-
-        $request_schedule = Permission::create([
-            'name' => 'request-schedule',
-            'display_name' => 'Show Request Schedule',
-            'description' => 'Show Request Schedule',
+        $search_teacher = Permission::create([
+            'name' => 'search-teacher',
+            'display_name' => 'Search teacher for both trial/schedule',
+            'description' => '',
         ]);
         //------ Start Teachers  
 
@@ -465,21 +459,26 @@ class AdminSeeder extends Seeder
         //------ End Teachers Category -----
         //------ End Teachers 
         //------ Start Account Status 
-        $suspend = Permission::create([
-            'name' => 'suspend',
-            'display_name' => 'User Can Suspend any Account',
+        $family_status = Permission::create([
+            'name' => 'family-status',
+            'display_name' => 'User can change account status.',
             'description' => '',
-        ]);        
-        $activate = Permission::create([
-            'name' => 'activate',
-            'display_name' => 'User Can Activate any Account',
-            'description' => '',
-        ]);          
-        $deactivate = Permission::create([
-            'name' => 'deactivate',
-            'display_name' => 'User Can Deactivate any Account',
-            'description' => '',
-        ]);        
+        ]);
+        // $suspend = Permission::create([
+        //     'name' => 'suspend',
+        //     'display_name' => 'User Can Suspend any Account',
+        //     'description' => '',
+        // ]);        
+        // $activate = Permission::create([
+        //     'name' => 'activate',
+        //     'display_name' => 'User Can Activate any Account',
+        //     'description' => '',
+        // ]);          
+        // $deactivate = Permission::create([
+        //     'name' => 'deactivate',
+        //     'display_name' => 'User Can Deactivate any Account',
+        //     'description' => '',
+        // ]);        
         $vacation = Permission::create([
             'name' => 'vacation',
             'display_name' => 'User Can set teachers On Vacation',
@@ -599,11 +598,6 @@ class AdminSeeder extends Seeder
             'description' => 'User will be able to edit notifications settings for both teachers and students',
         ]);
         //------ End Family Account  time-convertor
-        $time_convertor = Permission::create([
-            'name' => 'time-convertor',
-                'display_name' => 'Show Time Convertor',
-                'description' => '',
-            ]);
 
         //------ Start Students List management/family/members -----
         $show_students_lst = Permission::create([
@@ -707,34 +701,34 @@ class AdminSeeder extends Seeder
 
         $show_new_request = Permission::create([
             'name' => 'new-requests',
-            'display_name' => 'Show New Requests',
+            'display_name' => 'Show new requests page',
             'description' => '',
         ]);
-        $on_trial = Permission::create([
-            'name' => 'on-trial',
-            'display_name' => 'Mark New Requests as on Trial',
+        $new_request_actions = Permission::create([
+            'name' => 'new-request-actions',
+            'display_name' => 'User can modify New request status',
             'description' => '',
         ]);
-        $new_requests_paid = Permission::create([
-            'name' => 'new-requests-paid',
-            'display_name' => 'Mark New Requests as on Paid',
-            'description' => '',
-        ]);
-        $new_requests_unpaid = Permission::create([
-            'name' => 'new-requests-unpaid',
-            'display_name' => 'Mark New Requests as on Unpaid',
-            'description' => '',
-        ]);
-        $new_requests_archive = Permission::create([
-            'name' => 'new-requests-archive',
-            'display_name' => 'Mark New Requests as on Archive',
-            'description' => '',
-        ]);
-        $new_requests_delete = Permission::create([
-            'name' => 'new-requests-delete',
-            'display_name' => 'Delete New Requests',
-            'description' => '',
-        ]);
+        // $new_requests_paid = Permission::create([
+        //     'name' => 'new-requests-paid',
+        //     'display_name' => 'Mark New Requests as on Paid',
+        //     'description' => '',
+        // ]);
+        // $new_requests_unpaid = Permission::create([
+        //     'name' => 'new-requests-unpaid',
+        //     'display_name' => 'Mark New Requests as on Unpaid',
+        //     'description' => '',
+        // ]);
+        // $new_requests_archive = Permission::create([
+        //     'name' => 'new-requests-archive',
+        //     'display_name' => 'Mark New Requests as on Archive',
+        //     'description' => '',
+        // ]);
+        // $new_requests_delete = Permission::create([
+        //     'name' => 'new-requests-delete',
+        //     'display_name' => 'Delete New Requests',
+        //     'description' => '',
+        // ]);
         //------ End New Requests  
         $show_chat = Permission::create([
             'name' => 'chat',
@@ -783,36 +777,36 @@ class AdminSeeder extends Seeder
             'display_name' => 'Delete Queues',
             'description' => '',
         ]);
-        $attend = Permission::create([
-            'name' => 'attend',
-            'display_name' => 'Attend Classes',
+        $class_action = Permission::create([
+            'name' => 'class-action',
+            'display_name' => 'User can modify class status',
             'description' => '',
         ]);
-        $cancel = Permission::create([
-            'name' => 'cancel',
-            'display_name' => 'Cancel Classes',
-            'description' => '',
-        ]);
-        $absent = Permission::create([
-            'name' => 'absent',
-            'display_name' => 'Absent Classes',
-            'description' => '',
-        ]);
-        $enter = Permission::create([
-            'name' => 'enter',
-            'display_name' => 'Enter Classes',
-            'description' => '',
-        ]);
-        $send_t_login = Permission::create([
-            'name' => 'send-teacher-login',
-            'display_name' => 'Send Teacher Login Data',
-            'description' => '',
-        ]);
-        $send_s_login = Permission::create([
-            'name' => 'send-student-login',
-            'display_name' => 'Send Student Login Data',
-            'description' => '',
-        ]);
+        // $cancel = Permission::create([
+        //     'name' => 'cancel',
+        //     'display_name' => 'Cancel Classes',
+        //     'description' => '',
+        // ]);
+        // $absent = Permission::create([
+        //     'name' => 'absent',
+        //     'display_name' => 'Absent Classes',
+        //     'description' => '',
+        // ]);
+        // $enter = Permission::create([
+        //     'name' => 'enter',
+        //     'display_name' => 'Enter Classes',
+        //     'description' => '',
+        // ]);
+        // $send_t_login = Permission::create([
+        //     'name' => 'send-teacher-login',
+        //     'display_name' => 'Send Teacher Login Data',
+        //     'description' => '',
+        // ]);
+        // $send_s_login = Permission::create([
+        //     'name' => 'send-student-login',
+        //     'display_name' => 'Send Student Login Data',
+        //     'description' => '',
+        // ]);
         //-------- End Dashboard Actions --------
         //------ End Dashboard  
         //------ Start Family Member Account management/family/members 
@@ -842,7 +836,7 @@ class AdminSeeder extends Seeder
             [   $show_system_settings, $show_basic_settings, $show_backup_settings, $show_media_settings, $show_whatsapp_settings, $show_email_settings,
                 $show_notification_settings, $show_staff_members, $add_staff, $staff_action_button, $show_staff_perm, $edit_staff, $delete_staff,
                 $delete_teacher, $restore_teacher, $force_delete_teacher, $delete_families, $restore_families, $force_delete_families, $show_deleted_families,
-                $show_stopped_families, $show_suspended_families, $parent_email, $parent_phone, $delete_families_category, $new_requests_delete, $delete_ques,
+                $show_stopped_families, $show_suspended_families, $parent_email, $parent_phone, $delete_families_category, $new_request_actions, $delete_ques,
                 $delete_member_course, $delete_student_details, $delete_teacher_category, $show_locations, $add_locations, $edit_locations, $delete_locations
             ]);
 
@@ -857,13 +851,13 @@ class AdminSeeder extends Seeder
 
         $supervisor->attachPermissions(
             [
-                $show_library, $upload_book, $add_library_category, $delete_lib_book, $show_materials, $edit_materials, $delete_materials, $search_schedule, $request_schedule,
+                $show_library, $upload_book, $add_library_category, $delete_lib_book, $show_materials, $edit_materials, $delete_materials, $search_teacher,
                 $show_teachers, $show_teachers_lst, $show_teachers_filter, $add_teacher, $show_teacher_details, $edit_teacher_details,$show_teacher_category,
-                $create_teacher_category, $add_teacher_category, $edit_teacher_category, $suspend, $activate, $deactivate, $vacation, $holiday, $show_families, $show_families_lst,
+                $create_teacher_category, $add_teacher_category, $edit_teacher_category, $family_status, $vacation, $holiday, $show_families, $show_families_lst,
                 $add_families, $show_families_datails, $edite_families_details, $show_families_bills, $add_families_bills, $show_active_families, $add_child, $add_trial,
-                $save_notification, $time_convertor, $show_students_lst, $show_student_details, $edit_student_details, $add_course, $edit_course, $add_free_course, $add_free_class,
+                $save_notification, $show_students_lst, $show_student_details, $edit_student_details, $add_course, $edit_course, $add_free_course, $add_free_class,
                 $show_member_course_lst, $show_member_course, $edit_member_course, $show_families_category, $add_families_category, $add_families_to_category,
-                $edit_families_category, $show_new_request, $on_trial, $new_requests_paid, $new_requests_unpaid, $new_requests_archive, $show_chat,
+                $edit_families_category, $show_new_request, $show_chat,
                 $copy_course, $add_certificate,
                 $view_certificate
 
@@ -872,8 +866,7 @@ class AdminSeeder extends Seeder
 
         $support->attachPermissions(
             [   
-                $show_dashboard, $reverse_action, $add_queue, $total_queues, $inprogress_queues, $reverse_queues, $close_queues, $attend, $cancel, $absent, $enter, 
-                $send_t_login, $send_s_login
+                $show_dashboard, $reverse_action, $add_queue, $total_queues, $inprogress_queues, $reverse_queues, $close_queues, $class_action
             ]);
     }
 }

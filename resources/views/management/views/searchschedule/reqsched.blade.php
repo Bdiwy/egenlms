@@ -1,9 +1,8 @@
-@permission('request-schedule')
-    |@extends('management.layouts.app')
+|@extends('management.layouts.app')
 
-    @php
+@php
         $counter = 1;
-    @endphp
+        @endphp
 
     @section('styles')
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
@@ -11,8 +10,9 @@
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
-    @endsection
-
+        @endsection
+        
+    @permission('search-teacher')
     @section('content')
         {{-- ----------------------------------------- --}}
         <form action="{{ route('management.store_request_schedule') }}" method="POST">
@@ -207,6 +207,7 @@
             </div>
         </form>
     @endsection
+    @endpermission
 
     @section('scripts')
         <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
@@ -274,4 +275,3 @@
             });
         </script>
     @endsection
-@endpermission

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
+@permission('show-teachers-details')
 
 @section('content')
     <div class="col-12 mb-4">
@@ -180,7 +181,7 @@
         </div>
     </div>
 @endsection
-
+@endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/js/pages-profile.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>

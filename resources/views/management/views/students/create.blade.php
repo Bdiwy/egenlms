@@ -1,45 +1,46 @@
 @php
 
-        $headers = [
-                $resource['header'] => $resource['route'].'.index',
-                $resource['action'] => '#',
-            ];
+$headers = [
+$resource['header'] => $resource['route'].'.index',
+$resource['action'] => '#',
+];
 @endphp
-@permission('add-families')
 @extends('management.layouts.app')
 @section('title', $resource['title'].' | '.$resource['action'])
 
-
+@permission('add-families')
 @section('content')
 
 <div class="col-12">
-   
+
     @include('management.components.header')
-        <div class=" card mt-4  ">
-            <div class="card-body">
+    <div class=" card mt-4  ">
+        <div class="card-body">
 
             {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'students_form')) }}
-                <div class="box-body">
-                    @include('management.views.' .$resource['view']. '.form')
-                </div>
-                <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
-            {!!Form::close()!!}
+            <div class="box-body">
+                @include('management.views.' .$resource['view']. '.form')
             </div>
+            <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+            {!!Form::close()!!}
         </div>
-   
+    </div>
+
 </div>
 
 @endsection
-@section('scripts')
-    <script>
-        $(function () {
-            'use strict';
-
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            })
-
-        });
-    </script>
-@endsection
 @endpermission
+@section('scripts')
+<script>
+$(function() {
+    'use strict';
+
+    $('.students_form').on('submit', function(e) {
+        $('.sbmit_btn').html(
+            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+    })
+
+});
+</script>
+@endsection
