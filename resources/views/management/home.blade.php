@@ -1,3 +1,4 @@
+
 @php
 $headers = [
 $resource['header'] => '#'
@@ -29,165 +30,193 @@ $counter=1;
 }
 </style>
 
-@endsection
-@section('title', "Dashboard")
+
+        <style>
+            .report-list-item span {
+                font-size: 14px
+            }
+
+            .report-list-item h5 {
+                font-size: 14px;
+                font-weight: bold
+            }
+
+            .click-to-go {
+                color: var(--bs-card-color);
+            }
+        </style>
+
+    @endsection
+    @section('title', 'Dashboard')
 
 @section('content')
 
-<div class="col-md-6">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <div>
-                <h5 class="card-title mb-0">Regular Classes Report</h5>
-            </div>
-            <div>
-                {{-- <i class="fa-solid fa-chevron-up"></i>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <div>
+                    <h5 class="card-title mb-0">Regular Classes Report</h5>
+                </div>
+                <div>
+                    {{-- <i class="fa-solid fa-chevron-up"></i>
                 <i class="fa-regular fa-circle-xmark"></i> --}}
+                </div>
             </div>
+            @include('management.components.regularClasses')
         </div>
-        @include('management.components.regularClasses')
     </div>
-</div>
 
 
-<div class="col-md-4">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <div>
-                <h5 class="card-title mb-0">Trial Classes Report</h5>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <div>
+                    <h5 class="card-title mb-0">Trial Classes Report</h5>
+                </div>
             </div>
+            @include('management.components.trialClasses')
         </div>
-        @include('management.components.trialClasses')
     </div>
-</div>
 
-<div class="col-md-2">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <div>
-                <h5 class="card-title mb-0">Helpers</h5>
+    <div class="col-md-2">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <div>
+                    <h5 class="card-title mb-0">Helpers</h5>
+                </div>
             </div>
+            @include('management.components.helpers')
         </div>
-        @include('management.components.helpers')
     </div>
-</div>
 
 
-<!-- Tools -->
-<div class="mt-4">
-    <div class="card">
-        {{-- <div class="card-header"> </div> --}}
-        <div class="card-body">
-            <form action="{{ route('management.filters.result') }}" target="'_blank'">
-                <div class="row">
-                    <div class="col-12">
-                        <h5>Filtter classes</h5>
-                    </div>
-                    <div class="col-3">
+    <!-- Tools -->
+    <div class="mt-4">
+        <div class="card">
+            {{-- <div class="card-header"> </div> --}}
+            <div class="card-body">
+                <form action="{{ route('management.filters.result') }}" target="'_blank'">
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Filtter classes</h5>
+                        </div>
+                        <div class="col-3">
 
-                        <div class="dateRangePicker">
-                            <div class="input-group input-daterange">
-                                <span class="input-group-text">Range</span>
+                            <div class="dateRangePicker">
+                                <div class="input-group input-daterange">
+                                    <span class="input-group-text">Range</span>
 
-                                <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                                    <input type="date" name="date_range" placeholder="MM/DD/YYYY"
+                                        class="basicFlatpickr form-control">
 
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-3 d-flex">
-                        <div class="input-group">
-                            <input type="time" name="from_time" value="{{ request()->from_time }}" class="form-control time-picker" placeholder="HH:MM">
-                            <input type="time" name="to_time" value="{{ request()->to_time }}" class="form-control time-picker" placeholder="HH:MM">
+                        <div class="col-3 d-flex">
+                            <div class="input-group">
+                                <input type="time" name="from_time" value="{{ request()->from_time }}"
+                                    class="form-control time-picker" placeholder="HH:MM">
+                                <input type="time" name="to_time" value="{{ request()->to_time }}"
+                                    class="form-control time-picker" placeholder="HH:MM">
+                            </div>
                         </div>
+                        <div class="group col-3">
+
+                            <select class="form-select col-3" name="teacher_id" aria-label="Default select example">
+                                <option value="">Select Teacher</option>
+
+                                @foreach ($teachers as $teacher)
+                                    <option @if (request()->has('teacher_id') && request()->teacher_id == $teacher->id) selected @endif value="{{ $teacher->id }}">
+                                        {{ $teacher->first_name . ' ' . $teacher->last_name }}</option>
+                                @endforeach
+                            </select>
+
+                        </div>
+                        <div class="group col-3">
+                            <select class="form-select col-3" name="student_id" aria-label="Default select example">
+                                <option value="">Select Family</option>
+
+                                @foreach ($families as $family)
+                                    <option @if (request()->has('student_id') && request()->student_id == $family->id) selected @endif value="{{ $family->id }}">
+                                        {{ $family->first_name . ' ' . $family->last_name }}</option>
+                                @endforeach
+                            </select>
+
+
+
+                        </div>
+                        <div class="group d-flex justify-content-end" style="margin-top: 10px">
+                            <button type="submit" class="btn btn-primary"><i
+                                    class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+                        </div>
+
                     </div>
-                    <div class="group col-3">
+                </form>
 
-                        <select class="form-select col-3" name="teacher_id" aria-label="Default select example">
-                            <option value="">Select Teacher</option>
-
-                            @foreach ($teachers as $teacher)
-                                <option
-                                @if (request()->has('teacher_id') && request()->teacher_id==$teacher->id)
-                                    selected
-                                @endif
-                                 value="{{ $teacher->id }}">{{$teacher->first_name.' '.$teacher->last_name}}</option>
-                            @endforeach
-                          </select>
-
-                    </div>
-                    <div class="group col-3">
-                        <select class="form-select col-3" name="student_id" aria-label="Default select example">
-                            <option value="" >Select Family</option>
-
-                            @foreach ($families as $family)
-                                <option
-                                @if (request()->has('student_id') && request()->student_id==$family->id)
-                                    selected
-                                @endif
-                                 value="{{$family->id}}">{{$family->first_name.' '.$family->last_name}}</option>
-                            @endforeach
-                          </select>
-
-
-
-                    </div>
-                    <div class="group d-flex justify-content-end" style="margin-top: 10px">
-                        <button type="submit"  class="btn btn-primary"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
-                    </div>
-
-                </div>
-            </form>
-
+            </div>
         </div>
     </div>
-</div>
-<!-- /Tools -->
+    <!-- /Tools -->
 
-<div class="col-12 mt-4">
-    <!-- Hoverable Table rows -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <div>
-                <h5 class="card-title mb-0">Classes Today</h5>
+    <div class="col-12 mt-4">
+        <!-- Hoverable Table rows -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <div>
+                    <h5 class="card-title mb-0">Classes Today</h5>
+                </div>
+
             </div>
-
-        </div>
-        <div class="table-responsive text-nowrap">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Class Time</th>
-                        <th>Student Name</th>
-                        <th>Teacher Name</th>
-                        <th>Course Details</th>
-                        <th>Left hours</th>
-                        <th>Class Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="table-border-bottom-0">
-                    @forelse ($data as $item)
-                    <tr>
-                        <td>{{$counter++}}</td>
-                        <td>{{date('h:i a',strtotime($item->admin_time))}}</td>
-                        <td><a href="{{route('management.members.show', $item->student_id)}}" target="_blank">{{student_name($item->student_id)}}</a>
-                            <p><small>{{date('h:i a',strtotime($item->student_time))}}</small></p>
-                        </td>
-                        <td><a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{teacher_name($item->teacher_id)}}</a>
-                            <p><small>{{date('h:i a',strtotime($item->teacher_time))}}</small></p>
-                        </td>
-                        <td>{{course_name($item->active_course_id)}}
-                            <p><small>({{$item->duration}} mins)</small></p>
-                        </td>
-                        <td>
-                            {!! hours_left($item->member_course_id,$item->type) !!}
-                        </td>
-                        <td>
-                            <a href="{{route('management.ClassHistory',$item->id)}}" target="_blank" data-status="{{$item->id}}">
-                            {!! getStatusBadge($item->status) !!}
-                            <p><small> Show Details </small></p>
-                            </a>
+            <div class="table-responsive text-nowrap">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Class Time</th>
+                            <th>Student Name</th>
+                            <th>Teacher Name</th>
+                            <th>Course Details</th>
+                            <th>Left hours</th>
+                            <th>Class Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        @forelse ($data as $item)
+                            <tr>
+                                <td>{{ $counter++ }}</td>
+                                <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
+                                <td><a href="{{ route('management.members.show', $item->student_id) }}"
+                                        target="_blank">{{ student_name($item->student_id) }}</a>
+                                    <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                </td>
+                                <td><a href="{{ route('management.teachers.show', $item->teacher_id) }}"
+                                        target="_blank">{{ teacher_name($item->teacher_id) }}</a>
+                                    <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                </td>
+                                <td>{{ course_name($item->active_course_id) }}
+                                    <p><small>({{ $item->duration }} mins)</small></p>
+                                </td>
+                                <td>
+                                    {!! hours_left($item->member_course_id, $item->type) !!}
+                                </td>
+                                <td>
+                                    {{-- <a href="{{ route('management.ClassHistory', $item->id) }}" target="_blank"
+                                        data-status="{{ $item->id }}">
+                                        {!! getStatusBadge($item->status) !!}
+                                        <p><small> Show Details </small></p>
+                                    </a> --}}
+                                    <a href="{{ route('management.ClassHistory', $item->id) }}"
+                                        data-status="{{ $item->id }}" target="_blank">
+                                        {!! getStatusBadge($item->status) !!}<br>
+                                        {!! !is_null($item->re_status)
+                                            ? getStatusBadge($item->re_status) .
+                                                '<a href="' .
+                                                route('management.ClassHistory', $item->reschedual_from) .
+                                                '">(from)</a>'
+                                            : '' !!}
+                                        <p><small> Show Details </small></p>
+                                    </a>
                         </td>
                         <td>
                             <div class="dropdown">
@@ -236,13 +265,13 @@ $counter=1;
                 </tbody>
             </table>
         </div>
+        <!--/ Hoverable Table rows -->
+        @include('management.components.model_homepage__btn_Actions')
     </div>
-    <!--/ Hoverable Table rows -->
-    @include('management.components.model_homepage__btn_Actions')
-</div>
 @endsection
 @endpermission
 @section('scripts')
+
 <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
 <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js')}}"></script>
@@ -264,3 +293,4 @@ $(function() {
 })
 </script>
 @endsection
+@endpermission
