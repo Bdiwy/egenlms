@@ -276,8 +276,6 @@
             </div>
         </div>
 
-    </div>
-</div>
 
 @endsection
 
@@ -307,7 +305,9 @@ $('.deleteStud').on('click', function(e) {
             form.submit();
         }
     });
+});
 
+</script>
 
   
 @endsection
