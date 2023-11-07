@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::table('settings', function (Blueprint $table) {
             $table->after('address',function ($table) {
-                $table->string('city');
-                $table->string('country');
+                $table->string('city')->nullable();
+                $table->string('country')->nullable();
             });
         });
     }
