@@ -6,6 +6,7 @@
         $resource['action'] => '#',
     ];
     $total_price = 0;
+    $system_details = system_details();
 @endphp
 @extends('management.layouts.app')
 @section('styles')
@@ -230,13 +231,13 @@
                         <div class="col-md-6 mb-md-0 mb-4">
                             <div class="d-flex svg-illustration mb-4 gap-2">
                                 <span class="app-brand-logo demo">
-                                    <img src="{{system_details()->logo}}" width="25px" alt="">
+                                    <img src="{{asset('storage/'.$system_details->logo)}}" width="30px" alt="">
                                 </span>
-                                <span class="app-brand-text demo text-body fw-bold">Sneat</span>
+                                <span class="app-brand-text demo text-body text-capitalize fw-bold">{{$system_details->company_name}}</span>
                             </div>
-                            <p class="mb-1">Office 149, 450 South Brand Brooklyn</p>
-                            <p class="mb-1">San Diego County, CA 91905, USA</p>
-                            <p class="mb-0">+1 (123) 456 7891, +44 (876) 543 2198</p>
+                            <p class="mb-1">{{$system_details->address}},</p>
+                            <p class="mb-1">{{$system_details->city}} , {{$system_details->country}}</p>
+                            <p class="mb-0">{{$system_details->phone}} , {{$system_details->whatsapp}} </p>
                         </div>
                         <div class="col-md-6">
                             <dl class="row mb-2">

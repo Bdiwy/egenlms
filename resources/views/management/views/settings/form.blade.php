@@ -124,12 +124,10 @@
             <select name="city" id="city_select" required class="form-select form-select-solid {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
                 @if(isset($item))
-                    <option selected value="{{$item->city}}">
-                        @if($item->city)
-                        {{App\Models\State::where('name',$item->city)->first()->name}}
-                        @endif
-
-                    </option>
+                    @if($item->city)
+                        @php $CurrentCity = App\Models\State::where('name',$item->city)->first() @endphp
+                    @endif
+                    <option selected value="{{$CurrentCity->id}}">{{$CurrentCity->name}}</option>
                 @endif
             </select>
             </div>
