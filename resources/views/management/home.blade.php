@@ -76,7 +76,7 @@
 
 
     <!-- Tools -->
-    <div class="mt-4">
+    <div class="mt-4 col-12">
         <div class="card">
             {{-- <div class="card-header"> </div> --}}
             <div class="card-body">
@@ -276,6 +276,7 @@
             </div>
             <!--/ Hoverable Table rows -->
             @include('management.components.model_homepage__btn_Actions')
+        </div>
         </div>
     @endsection
 @section('scripts')
