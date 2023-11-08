@@ -293,30 +293,27 @@
 
             $('#addFees').on('change',function(){
                 // Additional Fees
-                var valueFess = $(this).val();
-                var oldValueTotal = $('.totalPrice').html();
+                var valueaddi = parseFloat($(this).val());
+                var percentage = parseFloat($('#paymentFees').val());
+
+                var oldValueTotal = parseFloat($('.invoice-item-price').val());
+
+                var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
 
                 $('.totalPrice').html();
-                $('.totalPrice').html(parseFloat(oldValueTotal)+parseFloat(valueFess));
+                $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
 
             });
             $('#paymentFees').on('change',function(){
-                // Parsentage Fees
-                var valueFess = $(this).val();
-                var oldValueTotal = $('.totalPrice').html();
+                var percentage = parseFloat($(this).val());
+                var valueaddi = parseFloat($('#addFees').val());
 
-                // Get the percentage value from the input field
-                var percentage = parseFloat(valueFess);
+                var oldValueTotal = parseFloat($('.invoice-item-price').val());
 
-                // Get the total price value from the input field
-                var totalPrice = parseFloat(oldValueTotal);
-
-                // Calculate the price after applying the percentage
-                var calculatedPrice = totalPrice + (totalPrice * (percentage / 100));
-
+                var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
 
                 $('.totalPrice').html();
-                $('.totalPrice').html(calculatedPrice);
+                $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
 
             });
 
