@@ -12,6 +12,8 @@
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+
 @endsection
 @permission('add-invoice')
 
@@ -324,13 +326,12 @@
                                             <div class="row w-100 m-0 p-3">
                                                 <div class="col-md-6 col-12 mb-md-0 mb-3 ps-md-0">
                                                     <p class="mb-2 repeater-title">Item</p>
-                                                    <select class="form-select item-details mb-2">
+                                                    <select class="form-select item-details mb-2" multiple name="member_course_id[]" id="select2_course_select">
                                                         @foreach($member_courses as $member_course)
-                                                        <option selected disabled>Select Item</option>
-                                                        <option value="{{$member_course->id}}" data-price='{{ $member_course->price }}'>{{course_name($member_course->course_id)}} ({{ student_name($member_course->family_member_id) }})</option>
+                                                        <option selected value="{{$member_course->id}}" data-price='{{ $member_course->price }}'>{{course_name($member_course->course_id)}} ({{ student_name($member_course->family_member_id) }})</option>
                                                         @endforeach
                                                     </select>
-                                                    <textarea class="form-control" rows="2" placeholder="Item Information"></textarea>
+                                                    <textarea class="form-control mt-2" readonly rows="2" placeholder="Item Information"></textarea>
                                                 </div>
                                                 <div class="col-md-3 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Cost</p>
@@ -444,12 +445,14 @@
     @endsection
 @endpermission
 @section('scripts')
-    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
+    {{-- <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script> --}}
     {{-- <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js')}}"></script> --}}
     <script src="{{ asset('storage/assets/vendor/libs/jquery-repeater/jquery-repeater.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script>
+    {{-- <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script> --}}
     <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+
 
     <script>
         $('.course_id_details').on('change', function(e) {
@@ -460,9 +463,7 @@
             $('#cost' + $id).val(dataValue);
             $('#price' + $id).html(dataValue);
         });
-    </script>
-
-    <script>
+    
         $(function() {
             'use strict';
 
@@ -477,6 +478,14 @@
             })
 
         });
+        
+        var select2_course_select = $('#select2_course_select');
+        select2_course_select.select2();
+
+        select2_course_select.on('change',function (){
+            alert();
+        });
+        
     </script>
 
     {{--
