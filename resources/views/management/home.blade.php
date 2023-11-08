@@ -6,33 +6,33 @@
 @endphp
 @extends('management.layouts.app')
 @permission('dashboard')
-@section('styles')
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    @section('styles')
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
-    <style>
-        .report-list-item span {
-            font-size: 14px
-        }
+        <style>
+            .report-list-item span {
+                font-size: 14px
+            }
 
-        .report-list-item h5 {
-            font-size: 14px;
-            font-weight: bold
-        }
+            .report-list-item h5 {
+                font-size: 14px;
+                font-weight: bold
+            }
 
-        .click-to-go {
-            color: var(--bs-card-color);
-        }
-    </style>
+            .click-to-go {
+                color: var(--bs-card-color);
+            }
+        </style>
 
 
 
-@endsection
-@section('title', 'Dashboard')
+    @endsection
+    @section('title', 'Dashboard')
 
 @section('content')
 
@@ -277,8 +277,8 @@
             <!--/ Hoverable Table rows -->
             @include('management.components.model_homepage__btn_Actions')
         </div>
-        </div>
-    @endsection
+    </div>
+@endsection
 @section('scripts')
 
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>

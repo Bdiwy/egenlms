@@ -49,10 +49,10 @@ class HomeController extends Controller
             $to_date = null;
         }
 
-        $memberCourseDetailsStatus = MemberCourseDetails::whereIn('class_status', ['1', '2']);
+        // MemberCourseDetails::whereIn('class_status', ['1', '2']) = MemberCourseDetails::whereIn('class_status', ['1', '2']);
         $this->stathomePage = [
             // regular classes
-            'totalClasses'      => $memberCourseDetailsStatus
+            'totalClasses'      => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -76,7 +76,7 @@ class HomeController extends Controller
                 })
                 ->where('type', '1')->count(),
 
-            'pendingClasses'    => $memberCourseDetailsStatus
+            'pendingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -99,7 +99,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '1']])->count(),
-            'waitingClasses'    => $memberCourseDetailsStatus
+            'waitingClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -122,7 +122,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '2']])->count(), # also remainning
-            'tAbsentClasses'    => $memberCourseDetailsStatus
+            'tAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -145,7 +145,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '3']])->count(),
-            'sAbsentClasses'    => $memberCourseDetailsStatus
+            'sAbsentClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -168,7 +168,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '4']])->count(),
-            'tCancelClasses'    => $memberCourseDetailsStatus
+            'tCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -191,7 +191,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '5']])->count(),
-            'sCancelClasses'    => $memberCourseDetailsStatus
+            'sCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -214,7 +214,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '6']])->count(),
-            'aCancelClasses'    => $memberCourseDetailsStatus
+            'aCancelClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -237,7 +237,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '7']])->count(),
-            'attendClasses'     => $memberCourseDetailsStatus
+            'attendClasses'     => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -260,7 +260,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '8']])->count(),
-            'reschedualClasses' => $memberCourseDetailsStatus
+            'reschedualClasses' => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -283,7 +283,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '9']])->count(),
-            'runningClasses'    => $memberCourseDetailsStatus
+            'runningClasses'    => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
@@ -306,7 +306,7 @@ class HomeController extends Controller
                     return $query->WhereDate('admin_date', $today);
                 })
                 ->where([['type', '1'], ['status', '10']])->count(),
-            'makupClasses'      => $memberCourseDetailsStatus
+            'makupClasses'      => MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
                 })
