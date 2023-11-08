@@ -41,8 +41,10 @@
                             <a href="javascript:;" class="app-brand-link gap-2">
                                 <span class="app-brand-logo demo">
                                     @php
-                                        $companyName = system_details()->company_name;   
+                                        $system_details = system_details();
+                                        $companyName = $system_details->company_name;   
                                     @endphp
+                                    <img src="{{asset('storage/'.$system_details->logo)}}" width="30px" alt="">
                                 </span>
                                 <span
                                     class="app-brand-text demo text-body fw-bolder text-uppercase">{{ $companyName ?? 'LMS' }}</span>
