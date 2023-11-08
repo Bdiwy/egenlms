@@ -146,15 +146,14 @@
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Fees</p>
-                                                    <select name="" id="" class="form-control">
-                                                        @for ($i=0;$i<11;$i++)
-                                                        <option value="{{$i}}">{{$i}}%</option>
-                                                        @endfor
-                                                    </select>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" id="paymentFees" class="form-control" placeholder="00" aria-label="Username" aria-describedby="basic-addon1">
+                                                        <span class="input-group-text" id="basic-addon1">%</span>
+                                                    </div>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
-                                                    <input type="number" name="additional" class="form-control invoice-item-qty" value="0" />
+                                                    <input type="number" id="addFees" name="additional" class="form-control invoice-item-qty" value="0" />
                                                 </div>
                                                 <div class="col-md-1 col-12 pe-0">
                                                     <p class="mb-2 repeater-title">Price</p>
@@ -291,6 +290,36 @@
                 $('.totalPrice').html(totalPrice);
 
             });
+
+            $('#addFees').on('change',function(){
+                // Additional Fees
+                var valueFess = $(this).val();
+                var oldValueTotal = $('.totalPrice').html();
+
+                $('.totalPrice').html();
+                $('.totalPrice').html(parseFloat(oldValueTotal)+parseFloat(valueFess));
+
+            });
+            $('#paymentFees').on('change',function(){
+                // Parsentage Fees
+                var valueFess = $(this).val();
+                var oldValueTotal = $('.totalPrice').html();
+
+                // Get the percentage value from the input field
+                var percentage = parseFloat(valueFess);
+
+                // Get the total price value from the input field
+                var totalPrice = parseFloat(oldValueTotal);
+
+                // Calculate the price after applying the percentage
+                var calculatedPrice = totalPrice + (totalPrice * (percentage / 100));
+
+
+                $('.totalPrice').html();
+                $('.totalPrice').html(calculatedPrice);
+
+            });
+
 
         });
     </script>
