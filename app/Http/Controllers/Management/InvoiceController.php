@@ -57,16 +57,16 @@ class InvoiceController extends Controller
          'titleOfTable', 'resource','member_courses'));
     }
 
-    public function create()
-    {
-        $resource = $this->resource;
-        $resource['action'] = 'Create Invoice';
-        $students = Student::where('status','Active')->get();
-        // $member_courses = MemberCourse::all();
-        $todayDate = Carbon::now()->format('Y-m-d');
-        $currency = null;
-        return view('management.views.'.$this->resource['view'].'.createFree',compact('resource','students','todayDate','currency'));
-    }
+    // public function create()
+    // {
+    //     $resource = $this->resource;
+    //     $resource['action'] = 'Create Invoice';
+    //     $students = Student::where('status','Active')->get();
+    //     // $member_courses = MemberCourse::all();
+    //     $todayDate = Carbon::now()->format('Y-m-d');
+    //     $currency = null;
+    //     return view('management.views.'.$this->resource['view'].'.createFree',compact('resource','students','todayDate','currency'));
+    // }
 
 
     public function createParentInvoice($student_id)
@@ -82,6 +82,7 @@ class InvoiceController extends Controller
 
     public function store(Request $request)
     {
+        // return $request;
         $request->validate([
             'serial' => 'required',
             'due_date' => 'required',
@@ -89,13 +90,16 @@ class InvoiceController extends Controller
             'member_course_id' => 'required',
             'price' => 'required',
             'note' => 'nullable|string',
+            'fees'      => 'required|numeric|min:0',
+            'additional'        => 'required|numeric|min:0',
+            'paymentMethod'        => 'required|numeric',
 
         ]);
-
+        
 
         $parent = Student::find($request->parent_id);
         $currency= $parent->currency;
-        $getway= $parent->payment_method;
+        
         DB::beginTransaction();
 
         $invoice = new Invoice();
@@ -103,16 +107,32 @@ class InvoiceController extends Controller
         $invoice->price = $request->price;
         $invoice->currency = $currency ;
         $invoice->status = 0;
+
+        $invoice->fees = $request->fees;
+        $invoice->additional = $request->additional;
+
         $invoice->due_date = $request->due_date ;
-        $invoice->getway = $getway ;
+        $invoice->getway = $request->paymentMethod ;
         $invoice->parent_id = $request->parent_id ;
         $invoice->note = $request->note ;
         $invoice->member_course_id = $request->member_course_id ;
         $invoice->save();
 
-        foreach ($request->member_course_id as $courr){
-            MemberCourse::where('id', '=',"$courr")->update(['has_invoice'=>$invoice->id]);
+        // foreach ($request->member_course_id as $courr){
+        MemberCourse::whereIn('id',$request->member_course_id)->update(['has_invoice'=>$invoice->id]);
+        // }
+
+        if ($request->has('sendMessage') and $request->sendMessage =='1') 
+        {
+            $sendToGroup = $parent->group_id;
+            $parentName = $parent->first_name.' '.$parent->last_name;
+            $persinta =  $request->price * ($request->fees / 100);
+            $feesR = !is_null($request->fees) ? "*Fees:* ($request->fees %) $persinta $currency\n" : "";
+            $additional = !is_null($request->additional)? "*Additional Fees:* $request->additional $currency\n":"";
+            $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $request->price $currency\n$feesR"."$additional"."*Total:* ".$request->price+$request->fees+$request->additional. " $currency\n*Due Date:* ".date('jS F, Y',strtotime($request->due_date))."\n\nKindly pay your invoice by clicking on the link below.\n".route('student.pay_invoices',base64_encode($invoice->serial))."\n\n".system_details()->company_name." Support team";
+            $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
         }
+
         DB::commit();
 
         session()->flash('success','Store Payment Successfully');
@@ -199,9 +219,33 @@ class InvoiceController extends Controller
 
     }
 
-    public function resend ($id)
+    public function resend (Request $request)
     {
-        return "it will be resend";
+        $invoice = Invoice::with('parent')->find($request->id);
+
+        $sendToGroup = $invoice->parent->group_id;
+        $currency = $invoice->parent->currency;
+        $parentName = $invoice->parent->first_name . ' ' . $invoice->parent->last_name;
+        $persinta =  $invoice->price * ($invoice->fees / 100);
+
+        $feesR = !is_null($invoice->fees) ? "*Fees:* ($invoice->fees %) $persinta $currency\n" : "";
+        $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
+        $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
+
+        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+        if ($data) {
+            return response()->json([
+                'msg' => 'Send Successfully',
+                'status' => 1
+            ]);
+        } else {
+            return response()->json([
+                'msg' => 'Something wrong, please try again',
+                'status' => 0
+            ]);
+        }
+        
     }
 
 
