@@ -1,6 +1,6 @@
 @php
     use Carbon\Carbon;
-    
+
     $headers = [
         $resource['header'] => $resource['route'] . '.index',
         $resource['action'] => '#',
@@ -11,7 +11,6 @@
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-    
 @endsection
 
 
@@ -137,17 +136,17 @@
                                 @php
                                     $datetime1 = Carbon::now($data->timezone);
                                     $datetime2 = Carbon::now(system_tz());
-                                    
+
                                     // Calculate timezone offsets
                                     $offset1 = $datetime1->offset / 3600; // Convert seconds to hours
                                     $offset2 = $datetime2->offset / 3600; // Convert seconds to hours
-                                    
+
                                     // Calculate the difference in hours, considering the timezone offsets
                                     $diff = ($datetime1->timestamp - $datetime2->timestamp) / 3600;
-                                    
+
                                     // Add the timezone offsets to the difference
                                     $diff += $offset1 - $offset2;
-                                    
+
                                     // Output the difference
                                     echo $diff;
                                 @endphp
@@ -163,32 +162,32 @@
                             <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Invoice Type: </span>
                             <span>{!! $data->invoice_type == '1'
                                 ? '<span
-                                                                                        class="badge bg-warning">Non-Recurring</span>'
+                                                                                                                    class="badge bg-warning">Non-Recurring</span>'
                                 : '<span
-                                                                                        class="badge bg-success">Recurring</span>' !!}</span>
+                                                                                                                    class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                        
-                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                    '
+                                                                                    
+                                                                                                                <span class="badge bg-danger">Not added</span>
+                                                                                                                '
                                 : $data->hour_rate * $data->total_hour . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                    '
+                                                                                                                <span class="badge bg-danger">Not added</span>
+                                                                                                                '
                                 : $data->hour_rate . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-hourglass'></i><span class="fw-bold  "> Total Hours: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '<span class="badge bg-danger">Not
-                                                                                        added</span>'
+                                                                                                                    added</span>'
                                 : $data->total_hour . ' Hours/month' !!}</span>
                         </li>
                     </ul>
@@ -202,30 +201,30 @@
                             <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
                                 data-bs-target="#exampleModal">Complete profile</a>
                         @endif
-                            <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
-                                data-bs-target="#editUser">Edit</a>
+                        <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
+                            data-bs-target="#editUser">Edit</a>
                         @if ($data->status == 'Active')
-                        {{-- @permission('suspend') --}}
-                        <a href="javascript:;" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
-                            data-bs-target="#SuspendedModal">Suspended</a>
-                        {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
-                        {{-- @endpermission --}}
+                            {{-- @permission('suspend') --}}
+                            <a href="javascript:;" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
+                                data-bs-target="#SuspendedModal">Suspended</a>
+                            {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
+                            {{-- @endpermission --}}
                         @endif
                         @if ($data->status == 'Suspended')
-                        <form action="{{route('management.family.student.activate',$data->id)}}" method="POST">
-                            @csrf
-                            @method('PUT')
-                            <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
-                        </form>
-                        {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
-                        @endif                        
+                            <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
+                            </form>
+                            {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
+                        @endif
                         @if ($data->status == 'Deactive')
-                        <form action="{{route('management.family.student.activate',$data->id)}}" method="POST">
-                            @csrf
-                            @method('PUT')
-                            <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
-                        </form>
-                        {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
+                            <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
+                            </form>
+                            {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif
                     </div>
                 </div>
@@ -275,7 +274,7 @@
                                         class="fa-solid fa-plus"></i> Add new child</a>
                             </li>
                         @endpermission
-                        
+
                         @permission('edit-families-details')
                             <li>
                                 <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i
@@ -296,7 +295,7 @@
                                     {{-- <a href="{{ route('management.members.deactivate',$data->id) }}"
                                 class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a> --}}
                                 </li>
-                        @elseif($data->status == 'Deactive')
+                            @elseif($data->status == 'Deactive')
                                 <li>
                                     <form action="{{ route('management.members.activate', $data->id) }}" style=""
                                         class="" method="GET">
@@ -307,7 +306,7 @@
                                         </a>
                                     </form>
                                 </li>
-                        @elseif($data->status == null)
+                            @elseif($data->status == null)
                                 <li>
                                     <form action="{{ route('management.members.activate', $data->id) }}" style=""
                                         class="" method="GET">
@@ -318,8 +317,8 @@
                                         </a>
                                     </form>
                                 </li>
-                                @endpermission
-                            @endif
+                            @endpermission
+                        @endif
                         @permission('create-families-invoices')
                             <li>
                                 <a class="dropdown-item"
@@ -419,34 +418,34 @@
     <div class="modal fade" id="SuspendedModal" tabindex="-1" aria-labelledby="SuspendedModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
-                <form action="{{ route('management.family.stop.store', $data->id) }}" method="POST">
-                    @csrf
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id=""><span class="badge bg-primary">Suspended Family</span>
-                            </h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <p class="text-danger">*Please note that upon suspending any account, all associated courses will be <b>Suspended</b>
-                                in cases where there are no outstanding invoices.
-                                If there are outstanding invoices, the account will be <b>suspended with accrued debt</b>.</p>
-                            <label for=""> Returned date</label>
-                            <input type="date" class="form-control basicFlatpickr" required name="date">
-                            <label for="" class="mt-2"> Note<b class="text-danger">*</b></label>
-                            <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" class="btn btn-label-success">
-                                Submit
-                            </button>
-                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                                Close
-                            </button>
-                        </div>
+            <form action="{{ route('management.family.stop.store', $data->id) }}" method="POST">
+                @csrf
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id=""><span class="badge bg-primary">Suspended Family</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                </form>
+                    <div class="modal-body">
+                        <p class="text-danger">*Please note that upon suspending any account, all associated courses will
+                            be <b>Suspended</b>
+                            in cases where there are no outstanding invoices.
+                            If there are outstanding invoices, the account will be <b>suspended with accrued debt</b>.</p>
+                        <label for=""> Returned date</label>
+                        <input type="date" class="form-control basicFlatpickr" required name="date">
+                        <label for="" class="mt-2"> Note<b class="text-danger">*</b></label>
+                        <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-label-success">
+                            Submit
+                        </button>
+                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
     {{-- suspended Form --}}
@@ -458,12 +457,12 @@
 
 
 @section('scripts')
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
-<script>
-    $(function() {
-            
+    <script>
+        $(function() {
+
 
             var check = true;
             $('.showPassword').on('click', function(e) {
@@ -573,6 +572,46 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     form.submit();
+                }
+            });
+
+        });
+
+        $('.reSendInvoiceNotifi').on('click', function(e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var token = $(this).data('token');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Resend notification</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes !",
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: link + "/invoices-resend",
+                        type: 'post',
+                        data: {
+                            id: id,
+                            _token: token
+                        },  
+                        beforeSend: function() {
+                            
+                        },
+                        success: function(data) {
+                            if (data.status == '1') {
+                                
+                            } else {
+                                
+                            }
+                        }
+                    })
                 }
             });
 

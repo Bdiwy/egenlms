@@ -57,16 +57,16 @@ class InvoiceController extends Controller
          'titleOfTable', 'resource','member_courses'));
     }
 
-    public function create()
-    {
-        $resource = $this->resource;
-        $resource['action'] = 'Create Invoice';
-        $students = Student::where('status','Active')->get();
-        // $member_courses = MemberCourse::all();
-        $todayDate = Carbon::now()->format('Y-m-d');
-        $currency = null;
-        return view('management.views.'.$this->resource['view'].'.createFree',compact('resource','students','todayDate','currency'));
-    }
+    // public function create()
+    // {
+    //     $resource = $this->resource;
+    //     $resource['action'] = 'Create Invoice';
+    //     $students = Student::where('status','Active')->get();
+    //     // $member_courses = MemberCourse::all();
+    //     $todayDate = Carbon::now()->format('Y-m-d');
+    //     $currency = null;
+    //     return view('management.views.'.$this->resource['view'].'.createFree',compact('resource','students','todayDate','currency'));
+    // }
 
 
     public function createParentInvoice($student_id)

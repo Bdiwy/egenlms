@@ -35,7 +35,7 @@
                                     <i class="bx bx-dots-vertical-rounded"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-
+{{-- 
                                     @permission('edit-invoice')
                                     <li>
                                         <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
@@ -44,11 +44,11 @@
                                             Edit
                                         </a>
                                     </li>
-                                    @endpermission
+                                    @endpermission --}}
                                     @permission('add-invoice')
                                     <li>
-                                        <a href="{{ route('management.invoices.resend', $total_fee->id) }}"
-                                            class="dropdown-item disabled">
+                                        <a href="javascript:;" data-id="{{$total_fee->id}}" data-token="{{csrf_token()}}"
+                                            class="dropdown-item reSendInvoiceNotifi">
                                             <i class="fa-regular fa-paper-plane"></i>
                                             Re-Send
                                         </a>

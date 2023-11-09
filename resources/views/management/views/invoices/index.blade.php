@@ -34,10 +34,6 @@ $counter = 1;
                                 </ul>
                             </button>
                             @endrole
-                            <a href="{{ url('management/invoices/create') }}" type="button"
-                                class="my-2 btn btn-primary">
-                                <i data-feather="plus"></i> Create
-                            </a>
                         </div>
 
                     </div>
