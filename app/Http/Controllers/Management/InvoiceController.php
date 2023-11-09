@@ -219,9 +219,33 @@ class InvoiceController extends Controller
 
     }
 
-    public function resend ($id)
+    public function resend (Request $request)
     {
-        return "it will be resend";
+        $invoice = Invoice::with('parent')->find($request->id);
+
+        $sendToGroup = $invoice->parent->group_id;
+        $currency = $invoice->parent->currency;
+        $parentName = $invoice->parent->first_name . ' ' . $invoice->parent->last_name;
+        $persinta =  $invoice->price * ($invoice->fees / 100);
+
+        $feesR = !is_null($invoice->fees) ? "*Fees:* ($invoice->fees %) $persinta $currency\n" : "";
+        $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
+        $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
+
+        return $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+        if ($data) {
+            return response()->json([
+                'msg' => 'Send Successfully',
+                'status' => 1
+            ]);
+        } else {
+            return response()->json([
+                'msg' => 'Something wrong, please try again',
+                'status' => 0
+            ]);
+        }
+        
     }
 
 

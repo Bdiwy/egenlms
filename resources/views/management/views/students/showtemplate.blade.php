@@ -595,7 +595,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: link + "/invoices-resend",
+                        url: link + "/management/invoices-resend",
                         type: 'post',
                         data: {
                             id: id,
