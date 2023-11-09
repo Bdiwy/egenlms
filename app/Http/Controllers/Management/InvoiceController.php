@@ -232,7 +232,7 @@ class InvoiceController extends Controller
         $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
         $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
 
-        return $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
         if ($data) {
             return response()->json([

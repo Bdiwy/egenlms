@@ -162,32 +162,32 @@
                             <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Invoice Type: </span>
                             <span>{!! $data->invoice_type == '1'
                                 ? '<span
-                                                                                                                    class="badge bg-warning">Non-Recurring</span>'
+                                                                                                                                                class="badge bg-warning">Non-Recurring</span>'
                                 : '<span
-                                                                                                                    class="badge bg-success">Recurring</span>' !!}</span>
+                                                                                                                                                class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                    
-                                                                                                                <span class="badge bg-danger">Not added</span>
-                                                                                                                '
+                                                                                                                
+                                                                                                                                            <span class="badge bg-danger">Not added</span>
+                                                                                                                                            '
                                 : $data->hour_rate * $data->total_hour . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                                                <span class="badge bg-danger">Not added</span>
-                                                                                                                '
+                                                                                                                                            <span class="badge bg-danger">Not added</span>
+                                                                                                                                            '
                                 : $data->hour_rate . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-hourglass'></i><span class="fw-bold  "> Total Hours: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '<span class="badge bg-danger">Not
-                                                                                                                    added</span>'
+                                                                                                                                                added</span>'
                                 : $data->total_hour . ' Hours/month' !!}</span>
                         </li>
                     </ul>
@@ -600,15 +600,23 @@
                         data: {
                             id: id,
                             _token: token
-                        },  
+                        },
                         beforeSend: function() {
-                            
+
                         },
                         success: function(data) {
                             if (data.status == '1') {
-                                
+                                Swal.fire(
+                                    'Successfully',
+                                    data.msg,
+                                    'success'
+                                );
                             } else {
-                                
+                                Swal.fire(
+                                    'Error',
+                                    data.msg,
+                                    'error'
+                                )
                             }
                         }
                     })
