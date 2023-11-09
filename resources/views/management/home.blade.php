@@ -35,7 +35,10 @@
     @section('title', 'Dashboard')
 
 @section('content')
+<div class="col-12">
+    <div class="row">
 
+    
     <div class="col-md-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between">
@@ -278,6 +281,8 @@
             @include('management.components.model_homepage__btn_Actions')
         </div>
     </div>
+    </div>
+</div>
 @endsection
 @section('scripts')
 
