@@ -35,10 +35,12 @@ class Controller extends BaseController
         try {
             $response = $client->send($request);
             $responseBody = $response->getBody()->getContents();
-            return $responseBody;
+            // return $responseBody;
+            return true;
         } catch (\GuzzleHttp\Exception\RequestException $e) {
             // Handle request exception, e.g., log the error or return an error response
-            return 'Request Exception: ' . $e->getMessage();
+            return false;
+            // return 'Request Exception: ' . $e->getMessage();
         }
 
     }

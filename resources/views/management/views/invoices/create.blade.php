@@ -70,7 +70,7 @@
                                         </dt>
                                         <dd class="col-sm-6 d-flex justify-content-md-end">
                                             <div class="w-px-150">
-                                                <input type="text" value="{{ $todayDate }}"
+                                                <input type="text" name="due_date" value="{{ $todayDate }}"
                                                     class="form-control date-picker" placeholder="YYYY-MM-DD" />
                                             </div>
                                         </dd>
@@ -134,7 +134,7 @@
                                                 </div>
                                                 <div class="col-md-3 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Cost</p>
-                                                    <input type="number" name="cost" class="form-control invoice-item-price mb-2" disabled />
+                                                    <input type="number" name="price" class="form-control invoice-item-price mb-2" readonly />
                                                     <div>
                                                         <span>Discount:</span>
                                                         <span class="discount me-2">0%</span>
@@ -147,13 +147,13 @@
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Fees</p>
                                                     <div class="input-group mb-3">
-                                                        <input type="number" id="paymentFees" class="form-control" placeholder="00" aria-label="Username" aria-describedby="basic-addon1">
+                                                        <input type="number" id="paymentFees" name="fees" step="0.01" class="form-control" placeholder="00" aria-label="Username" value="0" min="0" aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
-                                                    <input type="number" id="addFees" name="additional" class="form-control invoice-item-qty" value="0" />
+                                                    <input type="number" id="addFees" name="additional" step="0.01" class="form-control invoice-item-qty" value="0" />
                                                 </div>
                                                 <div class="col-md-1 col-12 pe-0">
                                                     <p class="mb-2 repeater-title">Price</p>
@@ -178,20 +178,20 @@
                                     <div class="invoice-calculations">
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Subtotal:</span>
-                                            <span class="fw-medium">$00.00</span>
+                                            <span class="fw-medium">{{$student->currency}} <span class="subTotal"></span> </span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
-                                            <span class="w-px-100">Discount:</span>
-                                            <span class="fw-medium">$00.00</span>
+                                            <span class="w-px-100">Additional:</span>
+                                            <span class="fw-medium">{{$student->currency}} <span class="Addes">0.0</span></span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
-                                            <span class="w-px-100">Tax:</span>
-                                            <span class="fw-medium">$00.00</span>
+                                            <span class="w-px-100">Fees:</span>
+                                            <span class="fw-medium"> <span class="feess">00.00</span></span>
                                         </div>
                                         <hr />
                                         <div class="d-flex justify-content-between">
                                             <span class="w-px-100">Total:</span>
-                                            <span class="fw-medium">$00.00</span>
+                                            <span class="fw-medium">{{$student->currency}} <span class="totalPrice"></span> </span>
                                         </div>
                                     </div>
                                 </div>
@@ -209,10 +209,10 @@
 
                             <div>
                                 <p class="mb-2">Accept payments via</p>
-                                <select class="form-select mb-4">
-                                    <option value="Paypal" selected>Paypal</option>
-                                    <option value="Stripe" disabled>Stripe</option>
-                                    <option value="Card" disabled>Credit/Debit Card</option>
+                                <select class="form-select mb-4" name="paymentMethod">
+                                    <option value="1" selected>Paypal</option>
+                                    <option value="2" disabled>Stripe</option>
+                                    <option value="3" disabled>Credit/Debit Card</option>
                                 </select>
 
                             </div>
@@ -223,7 +223,7 @@
                             <div class="d-flex justify-content-between mb-2">
                                 <label for="payment-terms" class="mb-0">Send Notification</label>
                                 <label class="switch switch-primary me-0">
-                                    <input type="checkbox" class="switch-input" id="payment-terms" checked="" />
+                                    <input type="checkbox" class="switch-input" value="1" name="sendMessage" id="payment-terms" checked="" />
                                     <span class="switch-toggle-slider">
                                         <span class="switch-on">
                                             <i class="bx bx-check"></i>
@@ -275,7 +275,7 @@
             });
 
             $('.invoice-item-price').val(totalPrice);
-            $('.totalPrice').html(totalPrice);
+            $('.totalPrice,.subTotal').html(totalPrice);
 
             select2_course_select.on('change', function() {
                 totalPrice = 0;
@@ -289,11 +289,8 @@
                 $('.totalPrice').html('');
                 $('.totalPrice').html(totalPrice);
 
-            });
+                var valueaddi = parseFloat($('#addFees').val());
 
-            $('#addFees').on('change',function(){
-                // Additional Fees
-                var valueaddi = parseFloat($(this).val());
                 var percentage = parseFloat($('#paymentFees').val());
 
                 var oldValueTotal = parseFloat($('.invoice-item-price').val());
@@ -303,8 +300,45 @@
                 $('.totalPrice').html();
                 $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
 
+                $('.feess').html('('+percentage+'%)'+ parseFloat((oldValueTotal * (percentage / 100))));
+                $('.Addes').html(valueaddi);
+                $('.subTotal').html(oldValueTotal)
+
+
+
+
+            });
+
+            $('#addFees').on('change',function(){
+                // Additional Fees
+                var inputValue = $(this).val();
+
+                if (inputValue === "") {
+                    // Set the input value to "0"
+                    $(this).val("0");
+                }
+                var valueaddi = parseFloat($(this).val());
+
+                var percentage = parseFloat($('#paymentFees').val());
+
+                var oldValueTotal = parseFloat($('.invoice-item-price').val());
+
+                var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
+
+                $('.totalPrice').html();
+                $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
+
+                $('.feess').html('('+percentage+'%)'+ parseFloat((oldValueTotal * (percentage / 100))));
+                $('.Addes').html(valueaddi);
+
             });
             $('#paymentFees').on('change',function(){
+                var inputValue = $(this).val();
+
+                if (inputValue === "") {
+                    // Set the input value to "0"
+                    $(this).val("0");
+                }
                 var percentage = parseFloat($(this).val());
                 var valueaddi = parseFloat($('#addFees').val());
 
@@ -315,6 +349,8 @@
                 $('.totalPrice').html();
                 $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
 
+                $('.feess').html('('+percentage+'%)'+ parseFloat((oldValueTotal * (percentage / 100))));
+                $('.Addes').html(valueaddi);
             });
 
 
