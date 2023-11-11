@@ -24,8 +24,8 @@
                     <td class="text-nowrap">Invoices</td>
                     <td>
                         <div class="form-check d-flex justify-content-center">
-                            <input name="invoice_by_chat" value="0" type="hidden" />
-                            <input class="form-check-input" name="invoice_by_chat" value="1" type="checkbox"
+                            <input name="invoice_by_chat" disabled value="0" type="hidden" />
+                            <input class="form-check-input" disabled name="invoice_by_chat" value="1" type="checkbox"
                                 id="defaultCheck1"
                                 @if($data->user_notification_settings->where('key','invoice_by_chat')->first() &&
                             $data->user_notification_settings->where('key','invoice_by_chat')->first()->value==1)
