@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
 use App\Models\Head;
+use App\Models\Invoice;
 use App\Models\Currency;
 use App\Models\Transaction;
+use App\Models\MemberCourse;
 use App\Models\Payment_mode;
 use Illuminate\Http\Request;
 use App\Exports\TransactionExport;
+use Illuminate\Support\Facades\DB;
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -180,9 +184,56 @@ class AgendaController extends Controller
 
         ]);
 
+        if ($request->has('invoiceID')) {
+            $request->validate([
+                'invoiceID' => 'required|numeric',
+            ]);
+            DB::beginTransaction();
+            $invoice = Invoice::find($request->invoiceID);
+            $invoice->update([
+            'status' => '1'
+            ]);
+            MemberCourse::where('has_invoice', $invoice->id)->update([
+            'status' => '1'
+            ]);
+            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+            'class_status' => '1'
+            ]);
+
+            $depart = Transaction::create([
+            "head" => $request->head,
+            "description" => "Mark as paied "."'$request->description'",
+            "basic" => $request->basic,
+            "additional" => $request->additional,
+            "taxes" => $request->taxes,
+            "total" => $request->total,
+            "currancy" => $request->currancy,
+            "getway" => $request->getway,
+            "transaction_id" => $request->transaction_id,
+            "type" => '1',
+            "invoice_id" => $invoice->id
+            ]);
+
+            if ($depart) {
+
+            DB::commit();
+            session()->flash('success', 'Mark as paied Successfully');
+            return redirect()->back();
+
+            } else {
+            DB::rollBack();
+            session()->flash('danger', 'Error, please try again later');
+            return redirect()->back();
+
+            }
+        } else {
+
+        
+
         $bank = Transaction::create($request->all());
         session()->flash('success', 'Store Head Successfully');
         return redirect()->back();
+        }
     }
 
     public function edit_transaction($id)
