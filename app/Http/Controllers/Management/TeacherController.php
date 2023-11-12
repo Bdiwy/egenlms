@@ -928,10 +928,10 @@ class TeacherController extends Controller
                 $parent_tz  = $parent->timezone; # get parent tz from DB
                 $system_tz  = system_tz(); # get system tz from DB
 
-                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $student_time = convertTimezone($teacher_time, $teacher_tz,$parent_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $teacher_time = convertTimezone($student_time, $parent_tz,$teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($teacher_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
 
                 $duration = $schedual_item['duration'];
