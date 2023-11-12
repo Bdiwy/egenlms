@@ -20,11 +20,11 @@
                             <th scope="col" width="5%"> # </th>
                             <th class="text-center">Student name</th>
                             <th class="text-center">Parent name</th>
-                            <th class="text-center">Teacher Name</th>
-                            <th class="text-center">Course Name</th>
-                            <th class="text-center">Subscription</th>
-                            <th class="text-center">Student Status</th>
-                            <th class="text-center">Settings (here)</th>
+                            <th class="text-center">Country</th>
+                            <th class="text-center">Language</th>
+                            <th class="text-center">Gender</th>
+                            <th class="text-center">Age</th>
+                            <th class="text-center">History</th>
                         </tr>
                         <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                         </thead>

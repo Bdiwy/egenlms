@@ -320,7 +320,7 @@
                                                     @endif
                                                 @endpermission
 
-                                                @permission('delete-course')
+                                                {{-- @permission('delete-course') --}}
                                                     <li>
                                                         <form
                                                             action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -337,7 +337,7 @@
                                                 class="bx bx-x"></i>
                                             Delete</a> --}}
                                                     </li>
-                                                @endpermission
+                                                {{-- @endpermission --}}
 
 
                                             </div>
