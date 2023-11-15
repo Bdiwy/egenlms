@@ -38,19 +38,19 @@ $resource['action'] => '#',
                       <th>Date & Time</th>
                       <th>Student</th>
                       <th>Course & Duration</th>
-                      <th>Left Hours</th>
+                      {{-- <th>Left Hours</th> --}}
                       <th>Status</th>
                     </tr>
                   </thead>
                   <tbody class="table-border-bottom-0">
                     @foreach ($monthly_classes as $class)
                         <tr>
-                            <td> {{day_name($class->day) .', '. date('d-m-Y',strtotime($class->teacher_date))}} <p> {{date('h:i A',strtotime($class->teacher_time))}} </p></td>
+                            <td> {{day_name($class->day) .', '. date('d-m-y',strtotime($class->teacher_date))}} <p> {{date('h:i A',strtotime($class->teacher_time))}} </p></td>
                             <td><a href="{{ route('management.members.show',$class->student_id) }}" target="_blank"> {{student_name($class->student_id) ." ". parent_name($class->parent_id)}}</a>  </td>
                             <td>{{course_name($class->active_course_id)}} <p>Duration ({{$class->duration}}) </p></td>
-                            <td>
+                            {{-- <td>
                                 {!! hours_left($class->member_course_id,$class->type) !!}
-                            </td>
+                            </td> --}}
                             <td><a href="{{route('management.ClassHistory',$class->id)}}" target="_blank" data-status="{{$class->id}}">
                                 {!! getStatusBadge($class->status) !!}
                                 <p><small> Show Details </small></p>
