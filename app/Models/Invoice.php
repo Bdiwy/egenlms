@@ -21,9 +21,9 @@ class Invoice extends Model
 
     public function getStatusValueAttribute(){
         if($this->status==0){
-            return 'Not Paid';
+            return '<span class="badge bg-label-danger">Not Paid</span>';
         }elseif($this->status==1){
-            return 'Paid';
+            return '<span class="badge bg-label-success">Paid</span>';
         }
 
     }
@@ -51,9 +51,6 @@ class Invoice extends Model
 
 
 
-    public function member_course()
-    {
-        return $this->belongsTo(MemberCourse::class, 'member_course_id');
-    }
+
 
 }

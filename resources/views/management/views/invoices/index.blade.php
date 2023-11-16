@@ -42,14 +42,15 @@ $counter = 1;
                     <thead>
                         <tr>
                             <th scope="col" width="5%"> # </th>
-                            <th class="text-center" scope="col">Parent</th>
-                            <th class="text-center" scope="col">Child</th>
-                            <th class="text-center" scope="col">Course</th>
-                            <th class="text-center" scope="col">Fee</th>
-                            <th class="text-center" scope="col">Status</th>
-                            <th class="text-center" scope="col">Type</th>
-                            <th class="text-center" scope="col">Creation Date</th>
-                            <th class="text-center" scope="col">Actions</th>
+                            <th class="" scope="col">Serial No.</th>
+                            <th class="" scope="col">Due Date</th>
+                            <th class="" scope="col">Parent</th>
+                            <th class="" scope="col">Courses</th>
+                            
+                            <th class="" scope="col">Total price</th>
+                            <th class="" scope="col">Status</th>
+                            
+                            <th class="" scope="col">Actions</th>
                         </tr>
                         <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                     </thead>
@@ -57,17 +58,30 @@ $counter = 1;
                         @foreach ($data as $item)
                         <tr>
                             <td>{{ $counter++ }}</td>
-                            <td><a href="#"
+                            <td>{{ $item->serial }}</td>
+                            <td>{{ \Carbon\Carbon::parse($item->due_date)->format('d-m-Y') }}</td>
+                            <td><a href="{{route('management.families.show',$item->parent_id)}}"
                                     title="View Parent Profile">{{ $item->parent ? $item->parent->first_name . ' ' . $item->parent->last_name : ' -- ' }}</a>
                             </td>
-                            <td><a href="#" title="View Child Profile">--</a></td>
-                            <td>Arabic Language Course <p><small>(Course Status)</small></p>
-                            </td>
-                            <td>{{ $item->price . ' ' . $item->currency }} </td>
-                            <td>{{ $item->status_value }}</td>
-                            <td>Auto & Gathered</td>
-                            <td>{{ \Carbon\Carbon::parse($item->created_at)->startOfDay() }}</td>
                             <td>
+                                @php
+                               $courses = App\Models\MemberCourse::select('id','serial')->whereIn('id',$item->member_course_id)->get(); 
+                                @endphp
+                                @foreach ($courses as $course)
+                                <a class="badge bg-label-info d-block mb-2" href="{{ route('management.CourseHistory', $course->id) }}">{{$course->serial}}</a>
+                                @endforeach
+                            </td>
+                            <td>
+                                @php
+                                    $persinta =  $item->price * ($item->fees / 100);
+                                    echo $item->price+$persinta+$item->additional.' '.$item->currency;
+                                @endphp
+                            </td>
+                            
+                            <td>{!! $item->status_value !!}</td>
+                            
+                            <td>
+                                {{-- 
                                 <div class="btn-group">
                                     <button type="button"
                                         class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
@@ -101,6 +115,7 @@ $counter = 1;
                                         </li>
                                     </ul>
                                 </div>
+                                 --}}
                             </td>
                         </tr>
                         @endforeach

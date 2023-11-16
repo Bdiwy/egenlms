@@ -4,13 +4,21 @@
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/apex-charts/apex-charts.css') }}">
-<link rel="stylesheet"
-    href="{{ asset('storage/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css') }}">
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
-
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
+<style>
+    .report-list-item span {
+        font-size: 14px
+    }
 
+    .report-list-item h5 {
+        font-size: 14px;
+        font-weight: bold
+    }
+
+    .click-to-go {
+        color: var(--bs-card-color);
+    }
+</style>
 @endsection
 
 @section('title', "Reports")
@@ -24,8 +32,7 @@
             <div class="card-body card-widget-separator">
                 <div class="row gy-4 gy-sm-1">
                     <div class="col-sm-6 col-lg-3">
-                        <div
-                            class="d-flex justify-content-between align-items-start card-widget-1 border-end pb-3 pb-sm-0">
+                        <div class="d-flex justify-content-between align-items-start card-widget-1 border-end pb-3 pb-sm-0">
                             <div>
                                 <h3 class="mb-1">{{$stat['totalActiveFamilies']}}</h3>
                                 <p class="mb-0">Total Active Families</p>
@@ -78,27 +85,30 @@
     </div>
 
     <div class="row">
-        <h5>Date Range</h5>
-        <div class="dateRangePicker col-md-4 mb-4">
+        <div class="col-12">
+            <div class="row">
+                <div class="col-6">
+<div class="dateRangePicker  mb-4">
             <form action="{{ route('management.reports.owner-report') }}">
                 <div class="input-group input-daterange" id="bs-datepicker-daterange">
-                    <span class="input-group-text">Range</span>
+                    <span class="input-group-text">Select Range Date</span>
                     <input type="date" name="date_range" placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                     <button type="submit" class="btn btn-primary">Submit</button>
                 </div>
             </form>
         </div>
-    </div>
-
-    <div class="col-md-12 d-flex mb-4">
-        <div class="card col-md-12">
+                </div>
+            </div>
+        
+        </div>
+    <div class="col-12">
+        <div class="card">
             <div class="card-header">
                 <div>
                     <h5 class="card-title mb-0">New Requests</h5>
                 </div>
             </div>
             <div class="card-body">
-
                 <div class="report-list">
                     <div class="row">
                         <div class="col-md-2">
@@ -200,14 +210,15 @@
 
                     </div>
                 </div>
-
             </div>
+        </div>
         </div>
 
     </div>
 
-    <div class="col-md-12 d-flex mb-4">
-        <div class="card col-md-6">
+    <div class="row my-4">
+        <div class="col-md-6">
+        <div class="card">
             <div class="card-header">
                 <div>
                     <h5 class="card-title mb-0">Regular Classes</h5>
@@ -215,8 +226,9 @@
             </div>
             @include('management.components.regularClasses')
         </div>
-
-        <div class="card col-md-4 ms-1">
+        </div>
+<div class="col-md-4">
+        <div class="card ">
             <div class="card-header">
                 <div>
                     <h5 class="card-title mb-0">Trial Classes</h5>
@@ -224,7 +236,9 @@
             </div>
             @include('management.components.trialClasses')
         </div>
-        <div class="card col-md-2 ms-1">
+        </div>
+        <div class="col-md-2">
+        <div class="card ">
             <div class="card-header">
                 <div>
                     <h5 class="card-title mb-0">Stopped</h5>
@@ -277,6 +291,7 @@
                     </div>
                 </div>
             </div>
+        </div>
         </div>
 
     </div>
@@ -495,13 +510,6 @@
 <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}">
 </script>
 <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
-
-<!-- Vendors JS -->
-<script src="{{ asset('storage/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
-
-<!-- Main JS -->
-<script src="{{ asset('storage/assets/js/main.js') }}"></script>
-<!-- Page JS -->
 <script src="{{ asset('storage/assets/js/ui-cards-analytics.js') }}"></script>
 
 
