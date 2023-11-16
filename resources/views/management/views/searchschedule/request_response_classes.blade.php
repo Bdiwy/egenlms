@@ -42,7 +42,7 @@
                                             target="_blank">{{ student_name($item->student_id) }}</a>
                                     </td>
                                     <td>
-                                        <a href="{{ route('management.families.show', $item->parent_id) }}"
+                                        <a href="{{ route('management.families.showy', $item->parent_id) }}"
                                             target="_blank">{{ parent_name($item->parent_id) }}</a>
                                     </td>
 

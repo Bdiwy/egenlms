@@ -81,7 +81,7 @@
                             </tr>
                             <tr>
                                 <th>Teacher Name:</th>
-                                <td> <a href="{{route('management.teachers.show',$data->teacher_id)}}">{{ teacher_name($data->teacher_id) }}</a></td>
+                                <td> <a href="{{route('management.teachers.showy',$data->teacher_id)}}">{{ teacher_name($data->teacher_id) }}</a></td>
 
                                 <th>Class Sumary: </th>
                                 <td>{{ $data->summary ?? '--' }}</td>
@@ -213,7 +213,7 @@
                                         </div>
                                         <p class="mb-2">
                                             @if ($timelines->causer_type == 'App\Models\Teacher')
-                                            <a href="{{route('management.teachers.show',$data->teacher_id)}}">{{ teacher_name($timelines->causer_id) }}</a>
+                                            <a href="{{route('management.teachers.showy',$data->teacher_id)}}">{{ teacher_name($timelines->causer_id) }}</a>
 
                                             @elseif ($timelines->causer_type == 'users')
                                             {{ admin_name($timelines->causer_id) }}

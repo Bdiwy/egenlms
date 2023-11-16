@@ -45,7 +45,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Families
     Route::resource('families', 'StudentController');
     Route::get('families/create-student-from-request/{request_id}', 'StudentController@createStudentFromRequest')->name('families.create_student_from_request');
-    Route::get('families/basic-information/{id}', 'StudentController@show')->name('families.show');
+    Route::get('families/basic-information/{id}', 'StudentController@show')->name('families.showy');
     Route::get('families/show-billing/{id}', 'StudentController@show_billing')->name('families.show_billing');
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
@@ -178,7 +178,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         # Family Members routes
         Route::get('members/create', 'FamilyMemberController@create')->name('members.create');
         Route::post('members/store', 'FamilyMemberController@store')->name('members.store');
-        Route::get('members/edit/{id}', 'FamilyMemberController@edit')->name('members.edit');
+        Route::get('members/edit/{id}', 'FamilyMemberController@edit')->name('members.edity');
         Route::PATCH('members/update/{id}', 'FamilyMemberController@update')->name('members.update');
         // suspend
         Route::get('members/suspend/{id}', 'FamilyMemberController@suspend')->name('members.suspend');
@@ -316,7 +316,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::any('teachers/search', 'TeacherController@search')->name('teachers.search');
     Route::get('teachers/scope/{id}', 'TeacherController@teacherScope')->name('teachers.status');
     Route::resource('teachers', 'TeacherController');
-    Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.show');
+    Route::get('teacher/teacher-profile/{id}', 'TeacherController@show')->name('teachers.showy');
     Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
     Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
     Route::get('teacher/teacher-timetable/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');

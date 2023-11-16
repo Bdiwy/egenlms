@@ -195,12 +195,12 @@ class FamilyMemberController extends Controller
 
         DB::commit();
         session()->flash('success', "Added successfully");
-        return redirect()->route('management.families.show', $id);
+        return redirect()->route('management.families.showy', $id);
 
 
         DB::rollBack();
         session()->flash('danger', "Something is wrong try");
-        return redirect()->route('management.families.show', $id);
+        return redirect()->route('management.families.showy', $id);
     }
 
     // suspend
@@ -584,7 +584,7 @@ class FamilyMemberController extends Controller
 
             session()->flash('success', "Edit successfully");
 
-            return redirect()->route('management.families.show', $user);
+            return redirect()->route('management.families.showy', $user);
         } else {
             echo "noe";
         }

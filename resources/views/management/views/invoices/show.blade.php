@@ -5,383 +5,189 @@
         $resource['header'] => $resource['route'] . '.index',
         $resource['action'] => '#',
     ];
-    $total_price = 0;
+    $system_details = system_details();
+
 @endphp
 @extends('management.layouts.app')
 @section('styles')
-    {{-- <link href="{{asset('storage/admin/src/plugins/css/light/loaders/custom-loader.css') }}"
-rel="stylesheet" type="text/css">
-<link href="{{ asset('storage/admin/src/plugins/css/dark/loaders/custom-loader.css') }}"
-    rel="stylesheet" type="text/css"> --}}
-
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}" />
 @endsection
 @permission('show-invoice')
 
-@section('content')
-    {{--
-    <div class="layout-px-spacing">
-        <div class="middle-content container-xxl p-0">
-            <div class="card mt-4">
-                <div class="card-body">
-                    {{ Form::open(['route' => [$resource['route'] . '.store'], 'files' => false, 'class' => 'students_form']) }}
-                    {{-- @include('management.views.invoices.form')
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+    @section('content')
+        <div class="col-12">
+            <div class="invoice-preview">
+                <div class="row">
+                    <!-- Invoice -->
+                    <div class="col-xl-9 col-md-8 col-12 mb-md-0 mb-4">
+                        <div class="card invoice-preview-card">
+                            <div class="card-body">
+                                <div
+                                    class="d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column p-sm-3 p-0">
+                                    <div class="mb-xl-0 mb-4">
+                                        <div class="d-flex svg-illustration mb-3 gap-2">
+                                            <span class="app-brand-logo demo">
+                                                <img src="{{ asset('storage/' . $system_details->logo) }}" width="40px"
+                                                    alt="">
+                                            </span>
+                                            <span
+                                                class="app-brand-text demo text-body fw-bold">{{ $system_details->company_name }}</span>
+                                        </div>
+                                        <p class="mb-1">{{ $system_details->address }}</p>
+                                        <p class="mb-1">{{ $system_details->city }} , {{ $system_details->country }}</p>
+                                        <p class="mb-0">{{ $system_details->phone }} , {{ $system_details->whatsapp }} </p>
+                                    </div>
+                                    <div>
+                                        <h4>Invoice #{{ $data->serial }}</h4>
+                                        <div class="mb-2">
+                                            <span class="me-1">Date :</span>
+                                            <span class="fw-medium">{{ $data->due_date }}</span>
+                                        </div>
+                                        <div>
+                                            <span class="me-1">Date Due:</span>
+                                            <span class="fw-medium">{{ $data->due_date }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="my-0" />
+                            <div class="card-body">
+                                <div class="row p-sm-3 p-0">
+                                    <div class="col-xl-6 col-md-12 col-sm-5 col-12 mb-xl-0 mb-md-4 mb-sm-0 mb-4">
+                                        <h6 class="pb-2">Invoice To:</h6>
+
+                                        <p class="mb-1">{{ $data->parent->first_name }} {{ $data->parent->last_name }}</p>
+                                        <p class="mb-1">{{ full_address($data->parent->city, $data->parent->country) }}</p>
+                                        <p class="mb-1">{{ $data->parent->phone }}</p>
+                                        <p class="mb-0">{{ $data->parent->email }}</p>
+                                    </div>
+                                    <div class="col-xl-6 col-md-12 col-sm-7 col-12">
+                                        <h6 class="pb-2">Bill To:</h6>
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="pe-3">Total Due:</td>
+                                                    <td>{{ $data->currency }} 
+                                                        @php
+                                                            $persinta = $data->price * ($data->fees / 100);
+                                                            echo $totalPrice = $data->price + $persinta + $data->additional . ' ' . $data->currency;   
+                                                        @endphp
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="pe-3">Company name:</td>
+                                                    <td>{{ $system_details->company_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="pe-3">Country:</td>
+                                                    <td>{{ $system_details->country }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table border-top m-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Course</th>
+                                            <th>Qty</th>
+                                            <th>Cost</th>
+                                            <th>Fees</th>
+                                            <th>Additional</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-nowrap">
+                                                @php
+                                                $courses = App\Models\MemberCourse::select('id', 'serial')
+                                                    ->whereIn('id', $data->member_course_id)
+                                                    ->get();
+                                                @endphp
+                                                @foreach ($courses as $course)
+                                                    <a class="badge bg-label-info d-block mb-2"
+                                                        href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                @endforeach
+                                            </td>
+                                            <td class="text-nowrap">1</td>
+                                            <td>{{$data->price}}</td>
+                                            <td>{{$persinta = $data->price * ($data->fees / 100).' ('.$data->fees.' %)'}}</td>
+                                            <td>{{$data->additional}}</td>
+                                            <td>{{$totalPrice}}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="align-top px-4 py-5">
+                                                <p class="mb-2">
+                                                    <span class="me-1 fw-medium">Note:</span>
+                                                    <span>{{$data->note??'--'}}</span>
+                                                </p>
+                                            </td>
+                                            <td class="text-end px-4 py-5">
+                                                <p class="mb-2">Subtotal:</p>
+                                                <p class="mb-2">Additional:</p>
+                                                <p class="mb-2">Tax:</p>
+                                                <p class="mb-0">Total:</p>
+                                            </td>
+                                            <td class="px-4 py-5">
+                                                <p class="fw-medium mb-2">$154.25</p>
+                                                <p class="fw-medium mb-2">$00.00</p>
+                                                <p class="fw-medium mb-2">$50.00</p>
+                                                <p class="fw-medium mb-0">$204.25</p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <span class="fw-medium">Note:</span>
+                                        <span>It was a pleasure working with you and your team. We hope you will keep us in mind
+                                            for
+                                            future freelance projects. Thank You!</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    {!! Form::close() !!}
+                    <!-- /Invoice -->
+
+                    <!-- Invoice Actions -->
+                    <div class="col-xl-3 col-md-4 col-12 invoice-actions">
+                        <div class="card">
+                            <div class="card-body">
+                                <button class="btn btn-primary d-grid w-100 mb-3" data-bs-toggle="offcanvas"
+                                    data-bs-target="#sendInvoiceOffcanvas">
+                                    <span class="d-flex align-items-center justify-content-center text-nowrap"><i
+                                            class="bx bx-paper-plane bx-xs me-1"></i>Send Invoice</span>
+                                </button>
+                                <button class="btn btn-label-secondary d-grid w-100 mb-3">Download</button>
+                                <a class="btn btn-label-secondary d-grid w-100 mb-3" target="_blank"
+                                    href="./app-invoice-print.html">
+                                    Print
+                                </a>
+                                <a href="./app-invoice-edit.html" class="btn btn-label-secondary d-grid w-100 mb-3">
+                                    Edit Invoice
+                                </a>
+                                <button class="btn btn-primary d-grid w-100" data-bs-toggle="offcanvas"
+                                    data-bs-target="#addPaymentOffcanvas">
+                                    <span class="d-flex align-items-center justify-content-center text-nowrap"><i
+                                            class="bx bx-dollar bx-xs me-1"></i>Add Payment</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /Invoice Actions -->
                 </div>
             </div>
         </div>
-    </div>
-     --}}
-    {{-- --}}
-    <div class="col-12">
-        <form class=" py-sm-3" action="{{ route('management.invoices.store') }}" method="POST">
-            @csrf
-            <div class="row">
-                <div class="col-lg-9 col-12 mb-lg-0 mb-4">
-                    @include('management.components.header')
-
-                    <div class="card invoice-preview-card mt-4">
-                        <div class="card-body">
-                            <div class="row p-sm-3 p-0">
-                                <div class="col-md-6 mb-md-0 mb-4">
-                                    <div class="d-flex svg-illustration mb-4 gap-2">
-                                        <span class="app-brand-logo demo">
-                                            {{-- <img src="https://eaalim.com/wp-content/uploads/2020/07/logo.jpg" style="width:30px" alt=""> --}}
-                                            <img src="{{ asset('storage/' . system_details()->logo) }}" style=""
-                                                alt="">
-                                            <span
-                                                class="app-brand-text demo text-body fw-bold">{{ system_details()->company_name }}</span>
-                                        </span>
-                                    </div>
-                                    <p class="mb-1"><i class="fa-solid fa-location-dot"></i>
-                                        {{ system_details()->address }}</p>
-                                    <p class="mb-1"><i class="fa-solid fa-phone"></i> {{ system_details()->phone }} </p>
-                                    <p class="mb-1"><i class="fa-brands fa-whatsapp"></i> {{ system_details()->whatsapp }}
-                                    </p>
-                                    <p class="mb-1"><i class="fa-regular fa-envelope"></i>
-                                        {{ system_details()->email_info }}</p>
-
-                                </div>
-                                <div class="col-md-6">
-                                    <dl class="row mb-2">
-                                        <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                                            <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #</span>
-                                        </dt>
-                                        <dd class="col-sm-6 d-flex justify-content-md-end">
-                                            <div class="w-px-150">
-
-                                                <input type="text" name="serial" disabled class="form-control" placeholder="3905"
-                                                    value="{{ $data->serial }}"
-                                                    id="invoiceId" />
-                                            </div>
-                                        </dd>
-
-                                        <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                                            <span class="fw-normal">Due Date:</span>
-                                        </dt>
-                                        <dd class="col-sm-6 d-flex justify-content-md-end">
-                                            <div class="w-px-150">
-                                                <input type="text" name="due_date" disabled value="{{ $data->due_date }}"
-                                                    class="form-control date-picker" placeholder="YYYY-MM-DD" />
-                                            </div>
-                                        </dd>
-
-
-                                        <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                                            <span class="fw-normal">Invoice Status:</span>
-                                        </dt>
-                                        <dd class="col-sm-6 d-flex justify-content-md-end">
-                                            <div class="w-px-150">
-                                                <td>
-                                                    {!! $data->status == '1'
-                                                        ? '<span
-                                                                            class="badge bg-success">Paid</span>'
-                                                        : '<span
-                                                                            class="badge bg-danger">UnPaid</span>' !!}</td>
-                                                <td>
-                                                {{-- <input type="text" value="{{ $data->due_date }}"
-                                                    class="form-control date-picker" disabled placeholder="YYYY-MM-DD" /> --}}
-                                            </div>
-                                        </dd>
-
-
-                                    </dl>
-                                </div>
-                            </div>
-
-                            <hr class="my-4 mx-n4" />
-
-                            <div class="row p-sm-3 p-0">
-                                <div class="col-md-6 col-sm-5 col-12 mb-sm-0 mb-4">
-                                    <h6 class="pb-2">Invoice To:</h6>
-
-                                        <p class="mb-1">{{ $student->first_name }} {{ $student->last_name }}</p>
-                                        <p class="mb-1">{{ full_address($student->city, $student->country) }}</p>
-                                        <p class="mb-1">{{ $student->phone }}</p>
-                                        <p class="mb-0">{{ $student->email }}</p>
-                                        <input type="hidden" name="parent_id" value="{{$student->id}}">
-                                </div>
-                            </div>
-
-                            <hr class="mx-n4" />
-
-
-                            <div class="mb-3" data-repeater-list="group-a">
-                                @for ($i = 0; $i < $member_courses->count(); $i++)
-                                    <div class="repeater-wrapper pt-0 pt-md-4" data-repeater-item>
-                                        <div class="d-flex border rounded position-relative pe-0">
-                                            <div class="row w-100 m-0 p-3">
-                                                <div class="col-md-6 col-12 mb-md-0 mb-3 ps-md-0">
-                                                    <p class="mb-2 repeater-title">Course</p>
-                                                    <select disabled class="form-select course_id_details mb-2" name="member_course_id[]">
-                                                        <option value="{{ $member_courses[$i]->id }}" selected
-                                                            data-price='{{ $member_courses[$i]->price }}'>
-                                                            {{ course_name($member_courses[$i]->course_id) }}
-                                                            ({{ student_name($member_courses[$i]->family_member_id) }})
-                                                        </option>
-
-                                                    </select>
-                                                </div>
-                                                <div class="col-md-3 col-12 mb-md-0 mb-3">
-                                                    <p class="mb-2 repeater-title">Cost</p>
-                                                    <input disabled type="number" id="cost{{ $i }}"
-                                                        class="form-control invoice-item-price mb-2" placeholder="00"
-                                                        readonly min="" value="{{ $member_courses[$i]->price }}" />
-                                                </div>
-                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                    <p class="mb-2 repeater-title">Qty</p>
-                                                    <input disabled type="number" class="form-control invoice-item-qty"
-                                                        placeholder="1" min="1" value="1" readonly />
-                                                </div>
-                                                <div class="col-md-1 col-12 pe-0">
-                                                    <p class="mb-2 repeater-title">Price</p>
-                                                    <p class="mb-0 prices">{{ $member_courses[$i]->price }}</p>
-                                                </div>
-                                            </div>
-                                            {{-- <div
-                                                class="d-flex flex-column align-items-center repeater-wrapper-delete justify-content-between border-start p-2">
-                                                <i class="bx bx-x fs-4 text-muted cursor-pointer" data-repeater-delete></i>
-                                            </div> --}}
-                                        </div>
-                                    </div>
-                                    @php
-                                        $total_price += $member_courses[$i]->price;
-                                    @endphp
-
-                                @endfor
-                                <input type="hidden" name="price" value="{{$total_price}}">
-                            </div>
-                            {{--
-                        <div class="row">
-                            <div class="col-12">
-                                <button type="button" class="btn btn-primary" data-repeater-create>Add Item</button>
-                            </div>
-                        </div>
-                        --}}
-
-
-                            <hr class="my-4 mx-n4" />
-
-                            <div class="row py-sm-3">
-                                <div class="col-md-9">
-                                    <div class="mb-3">
-                                        <label for="note" class="form-label fw-medium">Note:</label>
-                                        <textarea class="form-control" name="note" rows="2" id="note" placeholder="Invoice note">{{ $data->note }}</textarea>
-                                    </div>
-                                </div>
-                                <div class="col-md-3 d-flex justify-content-end">
-                                    <div class="invoice-calculations">
-                                        <div class="d-flex mb-2">
-                                            <span class="w-px-100">Subtotal:</span>
-                                            <span class="fw-medium">{{ $data->currency }} {{ $data->price }}</span>
-                                        </div>
-                                        {{-- <div class="d-flex justify-content-between mb-2">
-                                <span class="w-px-100">Discount:</span>
-                                <span class="fw-medium">$00.00</span>
-                            </div> --}}
-                                        <div class="d-flex justify-content-between mb-2">
-                                            <span class="w-px-100">Tax:</span>
-                                            <span class="fw-medium">{{ $data->currency }} 0.0</span>
-                                        </div>
-                                        <hr />
-                                        <div class="d-flex">
-                                            <span class="w-px-100">Total:</span>
-                                            <span class="fw-medium">{{ $data->currency }} {{ $data->price }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                        </div>
-                    </div>
-                </div>
-                <!-- /Invoice Add-->
-
-                <!-- Invoice Actions -->
-                {{-- <div class="col-lg-3 col-12 mt-5">
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <button class="btn btn-primary py-2 w-100 mb-3" type="submit">
-                                <i class="bx bx-paper-plane bx-xs me-1"></i>Send Invoice
-                            </button>
-                        </div>
-                    </div>
-                </div> --}}
-            </div>
-        </form>
-    </div>
-    <!-- /Invoice Actions -->
-@endsection
+    @endsection
 @endpermission
 @section('scripts')
-    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
-    {{-- <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js')}}"></script> --}}
-    <script src="{{ asset('storage/assets/vendor/libs/jquery-repeater/jquery-repeater.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script>
     <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
-
-    <script>
-        $('.course_id_details').on('change', function(e) {
-            // Do something
-            var selectedOption = $(this).find(":selected");
-            var dataValue = selectedOption.data("price");
-            var id = selectedOption.data("count");
-            $('#cost' + $id).val(dataValue);
-            $('#price' + $id).html(dataValue);
-        });
-    </script>
-
-    <script>
-        $(function() {
-            'use strict';
-
-            $('.students_form').on('submit', function(e) {
-                $('.sbmit_btn').html(
-                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                );
-            })
-
-            $('.repeater-wrapper-delete').on('click',function (e) {
-                $(this).parents('.repeater-wrapper').remove();
-            })
-
-        });
-    </script>
-
-    {{--
-    <script>
-        $(document).ready(function() {
-            $('.basic-multiple').select2();
-        });
-    </script>
-
-    <script>
-        $('#selectParent').on('change', function(e) {
-            // Do something
-
-              var value = event.target.value;
-              var value = event.target.value;
-              console.log(value);
-            const options = e.target.options;
-            const selectedOptions = [];
-            const selectedValues = [];
-
-            for (let i = 0; i < options.length; i++) {
-                if (options[i].selected) {
-                    selectedOptions.push(options[i]);
-                    selectedValues.push(options[i].value);
-                }
-            }
-
-            // console.log(selectedOptions);
-            // console.log(selectedValues);
-
-
-            var url = ("{{ url('management/get-member-courses-by-parent') }}");
-            // console.log(val)
-            $('#MemberCoursesInvoice').val(0);
-            $('#selectMemberCourses').empty();
-            $.ajax({
-                url: url,
-                type: 'post',
-                data: {
-                    student_id: selectedValues,
-                    _token: "{{ csrf_token() }}",
-                },
-                success: function(data) {
-                    $('#currency').empty();
-                    data.data.forEach((item) => {
-                        // console.log(item);
-                        $('#selectMemberCourses').append(
-                            `<option value="${ item.id }">${ item.name}</option>`);
-                    });
-                    $('#currency').append(data.currency);
-
-                }
-
-
-
-            });
-
-
-        });
-    </script>
-
-    <script>
-        $('#selectMemberCourses').on('change', function(e) {
-            // Do something
-            console.log('yes member course selected ');
-            //   var value = event.target.value;
-            //   console.log(value);
-            const options = e.target.options;
-            const selectedOptions = [];
-            const selectedValues = [];
-
-            for (let i = 0; i < options.length; i++) {
-                if (options[i].selected) {
-                    selectedOptions.push(options[i]);
-                    selectedValues.push(options[i].value);
-                }
-            }
-
-            console.log(selectedOptions);
-            console.log(selectedValues);
-
-
-            var url = ("{{ url('management/calculate-member-courses-total-price') }}");
-            // console.log(val)
-            $('#MemberCoursesInvoice').val(0);
-            $.ajax({
-                url: url,
-                type: 'post',
-                data: {
-                    member_courses_id: selectedValues,
-                    _token: "{{ csrf_token() }}",
-                },
-                success: function(data) {
-                    console.log('data = ' + data);
-                    $('#MemberCoursesInvoice').val(data);
-                    //   $('#MemberCoursesInvoice').empty();
-                    //     data.forEach((item)=> {
-                    //
-                    //     $('#MemberCoursesInvoice').append(`<option value="${ item.id }">${ item.name}</option>`);
-                    //   });
-
-                }
-
-
-
-            });
-
-
-        });
-    </script>
-
-    {{-- <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script> --}}
 @endsection
