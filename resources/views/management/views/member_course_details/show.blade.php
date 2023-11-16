@@ -174,7 +174,7 @@
                     </div>
                     <!--end::Card title-->
                     <!--begin::Action-->
-                    <a href="{{route('management.members.edit',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="btn btn-primary align-self-center">Edit Profile</a>
+                    <a href="{{route('management.members.edity',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="btn btn-primary align-self-center">Edit Profile</a>
                     <!--end::Action-->
                 </div>
                 <!--begin::Card header-->
@@ -325,7 +325,7 @@
                                                             <a href="{{route('management.members.show',$data['UserInfo']->id)}}" class="menu-link px-3">Show details</a>
                                                         </div>
                                                         <div class="menu-item px-3">
-                                                            <a href="{{route('management.members.edit',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="menu-link px-3">Edit {{$data['UserInfo']->f_name}}</a>
+                                                            <a href="{{route('management.members.edity',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="menu-link px-3">Edit {{$data['UserInfo']->f_name}}</a>
                                                         </div>
                                                         <div class="menu-item px-3">
                                                             <form  action="{{ route('management.members.destroy', $data['UserInfo']->id) }}" method="POST">

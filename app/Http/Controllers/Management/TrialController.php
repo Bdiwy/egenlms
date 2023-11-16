@@ -101,7 +101,7 @@ class TrialController extends Controller
 
         DB::commit();
         session()->flash('success', "Added successfully");
-        // return redirect()->route('management.families.show', $$parent_details->parent_id);
+        // return redirect()->route('management.families.showy', $$parent_details->parent_id);
         return redirect()->back();
         } catch (\Exception $e) {
             
@@ -109,7 +109,7 @@ class TrialController extends Controller
             session()->flash('danger', "$e");
             // session()->flash('danger', "Something is wrong try again");
             return redirect()->back();
-            // return redirect()->route('management.families.show', $$parent_details->parent_id);
+            // return redirect()->route('management.families.showy', $$parent_details->parent_id);
         }
 
 

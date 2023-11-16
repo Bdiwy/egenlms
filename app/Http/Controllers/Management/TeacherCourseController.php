@@ -353,7 +353,7 @@ class TeacherCourseController extends Controller
         }
         
         session()->flash('success', __('dashboard.created'));
-        return redirect()->route('management.teachers.show', $teacher_id);
+        return redirect()->route('management.teachers.showy', $teacher_id);
 
 
     }

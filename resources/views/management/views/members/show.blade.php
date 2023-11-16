@@ -40,7 +40,7 @@
                                 <div class="user-profile-info">
                                     <h4 class="mb-0">{{ $data->name }} 
                                         <span> 
-                                            <a href="{{ route('management.families.show', $data->parent_id) }}">
+                                            <a href="{{ route('management.families.showy', $data->parent_id) }}">
                                                     {{ parent_name($data->parent_id) }}
                                             </a> 
                                         </span>
@@ -80,7 +80,7 @@
                                                         Course</a>
                                                 </li>
                                                 <li>
-                                                    <a href="{{ route('management.members.edit', [$data->parent_id, $data->id]) }}"
+                                                    <a href="{{ route('management.members.edity', [$data->parent_id, $data->id]) }}"
                                                         class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
                                                         Edit Profile</a>
                                                 </li>
@@ -166,7 +166,7 @@
                                         {{ date('h:i A', strtotime($item->student_time)) }}
                                     </td>
                                     <td>{{ student_name($item->student_id) }}</td>
-                                    <td> <a href="{{route('management.teachers.show', $item->teacher_id)}}" target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
+                                    <td> <a href="{{route('management.teachers.showy', $item->teacher_id)}}" target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
                                     <td>{{ course_name($item->active_course_id) }} ({{ $item->duration }} m)</td>
                                     <td>{!! getStatusBadge($item->status) !!}</td>
                                     <td> <a href="{{ route('management.ClassHistory', $item->id) }}">View</a> </td>
@@ -206,7 +206,7 @@
                                 <tr>
                                     <td>{{ $item->start_date }}</td>
                                     <td>{{ $data->name }}</td>
-                                    <td> <a href="{{ route('management.teachers.show', $item->teacher_id) }}"
+                                    <td> <a href="{{ route('management.teachers.showy', $item->teacher_id) }}"
                                             target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
                                     <td><a type="button" class="course_details" data-bs-toggle="modal"
                                             data-id="{{ $item->id }}" data-bs-target="#modalTop">

@@ -35,7 +35,7 @@
                                 <td>{{ $counter++}}</td>
                                 <td class="text-center"> <a href="{{ route('management.members.show',[ $item->id])}}" target="_blank"> {{$item->name}} </a></td>
                                 <td class="text-center">
-                                    <a href="{{route('management.families.show',$item->parent->id)}}" target="_blank"> {{$item->parent->first_name ." ". $item->parent->last_name}} </a>
+                                    <a href="{{route('management.families.showy',$item->parent->id)}}" target="_blank"> {{$item->parent->first_name ." ". $item->parent->last_name}} </a>
                                 </td>
                                 <td></td>
                                 <td></td>

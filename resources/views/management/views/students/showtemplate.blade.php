@@ -239,7 +239,7 @@
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
                 <a class="nav-link {{ active_route('basic-information') }}"
-                    href="{{ route('management.families.show', $data->id) }}"><i class="bx bx-user me-1"></i>Basic
+                    href="{{ route('management.families.showy', $data->id) }}"><i class="bx bx-user me-1"></i>Basic
                     information</a>
             </li>
             <li class="nav-item">
@@ -577,52 +577,6 @@
 
         });
 
-        $('.reSendInvoiceNotifi').on('click', function(e) {
-            e.preventDefault();
-            var id = $(this).data('id');
-            var token = $(this).data('token');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Resend notification</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes !",
-                cancelButtonText: 'Cancel',
-                customClass: {
-                    confirmButton: "btn btn-primary mr-2",
-                    cancelButton: "btn btn-danger ml-3"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: link + "/management/invoices-resend",
-                        type: 'post',
-                        data: {
-                            id: id,
-                            _token: token
-                        },
-                        beforeSend: function() {
-
-                        },
-                        success: function(data) {
-                            if (data.status == '1') {
-                                Swal.fire(
-                                    'Successfully',
-                                    data.msg,
-                                    'success'
-                                );
-                            } else {
-                                Swal.fire(
-                                    'Error',
-                                    data.msg,
-                                    'error'
-                                )
-                            }
-                        }
-                    })
-                }
-            });
-
-        });
+        
     </script>
 @endsection

@@ -52,7 +52,7 @@
                                 @endphp
                                 <td>
                                     @forelse ($courses as $student_course)
-                                        <a href="{{ route('management.teachers.show', $student_course->teacher_id) }}"
+                                        <a href="{{ route('management.teachers.showy', $student_course->teacher_id) }}"
                                             class="badge bg-label-primary d-block mb-1" title="View Teacher Profile">
                                             {{ teacher_name($student_course->teacher_id) }}
                                         </a>
@@ -117,7 +117,7 @@
                                                 </li>
                                             @endpermission
                                                 <li>
-                                                    <a href="{{ route('management.members.edit', [$data->id, $student->id]) }}"
+                                                    <a href="{{ route('management.members.edity', [$data->id, $student->id]) }}"
                                                         class="dropdown-item">
                                                         <i class="fa-regular fa-pen-to-square"></i> Edit {{ $student->name }}
                                                     </a>
