@@ -28,7 +28,7 @@ class InvoiceController extends Controller
 
     public function index()
     {
-        $data = Invoice::orderBy('id','DESC')->paginate(50);
+        $data = Invoice::orderBy('id','DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
