@@ -1,41 +1,44 @@
 @extends('management.views.students.showtemplate')
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
+@endsection
 @permission('show-families-invoices')
-@section('show_parent_content')
-<!-- Invoice table -->
-<div class="card">
-    <div class="card-body">
-        <h5>Billings & Invoices</h5>
-        <div class="table-responsive mb-3">
-            <table class="table datatable-invoice border-top">
-                <thead>
-                    <tr>
-                        <th>Biller Name</th>
-                        <th>Serial</th>
-                        <th>Amount</th>
-                        <th>STATUS</th>
-                        <th>ACtions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($total_invoice as $total_fee)
-                    <tr>
-                        <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
-                        <td>{{ $total_fee->serial }}</td>
-                        <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
-                        <td>
-                            {!! $total_fee->status == '1'
-                            ? '<span class="badge bg-success">Paid</span>'
-                            : '<span class="badge bg-danger">UnPaid</span>' !!}</td>
-                        <td>
-                            <div class="dropdown">
-                                <button type="button"
-                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-{{-- 
+    @section('show_parent_content')
+        <!-- Invoice table -->
+        <div class="card">
+            <div class="card-body">
+                <h5>Billings & Invoices</h5>
+                <div class="table-responsive mb-3">
+                    <table class="table datatable-invoice border-top">
+                        <thead>
+                            <tr>
+                                <th>Biller Name</th>
+                                <th>Serial</th>
+                                <th>Amount</th>
+                                <th>STATUS</th>
+                                <th>ACtions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($total_invoice as $total_fee)
+                                <tr>
+                                    <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
+                                    <td>{{ $total_fee->serial }}</td>
+                                    <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
+                                    <td>
+                                        {!! $total_fee->status == '1'
+                                            ? '<span class="badge bg-success">Paid</span>'
+                                            : '<span class="badge bg-danger">UnPaid</span>' !!}</td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button type="button"
+                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                {{-- 
                                     @permission('edit-invoice')
                                     <li>
                                         <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
@@ -45,181 +48,235 @@
                                         </a>
                                     </li>
                                     @endpermission --}}
-                                    @if($total_fee->status!=1)
-                                    @permission('add-invoice')
-                                    <li>
-                                        <a href="javascript:;" data-id="{{$total_fee->id}}" data-token="{{csrf_token()}}"
-                                            class="dropdown-item reSendInvoiceNotifi">
-                                            <i class="fa-regular fa-paper-plane"></i>
-                                            Re-Send
-                                        </a>
-                                    </li>
-                                    @endpermission
+                                                @if ($total_fee->status != 1)
+                                                    @permission('add-invoice')
+                                                        <li>
+                                                            <a href="javascript:;" data-id="{{ $total_fee->id }}"
+                                                                data-token="{{ csrf_token() }}"
+                                                                class="dropdown-item reSendInvoiceNotifi">
+                                                                <i class="fa-regular fa-paper-plane"></i>
+                                                                Re-Send
+                                                            </a>
+                                                        </li>
+                                                    @endpermission
 
-                                    
-                                    @permission('paid-invoice')
-                                    <li>
-                                        <a href="javascript:;" data-id="{{$total_fee->id}}" class="dropdown-item invoiceIDbtn" data-bs-toggle="modal" data-bs-target="#editUser">
-                                            <i class="fa-solid fa-check"></i>
-                                            Mark as Paid
-                                        </a>
-                                    </li>
-                                    @endpermission
-                                    
-                                    @endif
-                                    @permission('delete-invoice')
-                                    <li>
-                                        <form action="{{route('management.invoices.destroy', $total_fee->id) }}"
-                                            style="" class="" method="POST">
-                                            @csrf
-                                            @method('DELETE')
-                                            <a href="javascript:;" class="dropdown-item deleteStud">
-                                                <i class="fa-regular fa-trash-can"></i>
-                                                Delete
-                                            </a>
-                                        </form>
-                                    </li>
-                                    @endpermission
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+
+                                                    @permission('paid-invoice')
+                                                        <li>
+                                                            <a href="javascript:;" data-id="{{ $total_fee->id }}"
+                                                                class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
+                                                                data-bs-target="#editUser">
+                                                                <i class="fa-solid fa-check"></i>
+                                                                Mark as Paid
+                                                            </a>
+                                                        </li>
+                                                    @endpermission
+                                                @endif
+                                                @permission('delete-invoice')
+                                                    <li>
+                                                        <form action="{{ route('management.invoices.destroy', $total_fee->id) }}"
+                                                            style="" class="" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                                Delete
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                @endpermission
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-    </div>
-</div>
-<!-- /Invoice table -->
+        <!-- /Invoice table -->
 
-<!-- Edit User Modal -->
-    <div class="modal fade" id="editUser" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-simple modal-edit-user">
-            <div class="modal-content p-3 p-md-5">
-                <div class="modal-body">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="text-center mb-4">
-                        <h3>New Transaction</h3>
-                    </div>
-                    <form id="editUserForm" action="{{ route('management.accounntanttransaction') }}" method="POST"
-                        class="row g-3">
-                        @csrf
-                        <div class="col-12">
-                            <label class="form-label" for="modalEditUserFirstName">Transaction ID</label>
-                            <input type="text" value="" name="transaction_id" class="form-control">
+        <!-- Edit User Modal -->
+        <div class="modal fade" id="editUser" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-simple modal-edit-user">
+                <div class="modal-content p-3 p-md-5">
+                    <div class="modal-body">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="text-center mb-4">
+                            <h3>New Transaction</h3>
                         </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditUserFirstName">TYPE</label>
-                            {{-- <input type="text" id="modalEditUserFirstName" name="modalEditUserFirstName"
+                        <form id="editUserForm" action="{{ route('management.accounntanttransaction') }}" method="POST"
+                            class="row g-3">
+                            @csrf
+                            <div class="col-12">
+                                <label class="form-label" for="modalEditUserFirstName">Transaction ID</label>
+                                <input type="text" value="" name="transaction_id" class="form-control">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserFirstName">TYPE</label>
+                                {{-- <input type="text" id="modalEditUserFirstName" name="modalEditUserFirstName"
                                 class="form-control" /> --}}
                                 <input type="hidden" value="" name="invoiceID" class="invoiceID">
-                            <input type="hidden" value="1" name="type">
-                            <select name="head" class="form-control" id="">
-                                <option disabled>Select type</option>
-                                @php
-                                    $head = App\Models\Head::orderBy('id')->get();   
-                                    $currency = App\Models\Currency::orderBy('id')->get();
-                                    $getway = App\Models\Payment_mode::orderBy('id')->get();
+                                <input type="hidden" value="1" name="type">
+                                <select name="head" class="form-control" id="">
+                                    <option disabled>Select type</option>
+                                    @php
+                                        $head = App\Models\Head::orderBy('id')->get();
+                                        $currency = App\Models\Currency::orderBy('id')->get();
+                                        $getway = App\Models\Payment_mode::orderBy('id')->get();
 
-                                @endphp
-                                @foreach ($head as $ite)
-                                    <option value="{{ $ite->name }}">{{ $ite->name }}</option>
-                                @endforeach
-                            </select>
+                                    @endphp
+                                    @foreach ($head as $ite)
+                                        <option value="{{ $ite->name }}">{{ $ite->name }}</option>
+                                    @endforeach
+                                </select>
 
-                            <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#addhead">
-                                Add new head
-                            </a>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">DESCRIPTION</label>
-                            <textarea class="form-control" name="description" rows="1"></textarea>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label">BASIC</label>
-                            <input type="text" name="basic" value="0" class="form-control" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditUserEmail">ADDITIONAL</label>
-                            <input type="text" name="additional" value="0" class="form-control" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditUserStatus">TAXES</label>
-                            <input type="text" name="taxes" value="0" class="form-control" />
+                                <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#addhead">
+                                    Add new head
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">DESCRIPTION</label>
+                                <textarea class="form-control" name="description" rows="1"></textarea>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">BASIC</label>
+                                <input type="text" name="basic" value="0" class="form-control" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserEmail">ADDITIONAL</label>
+                                <input type="text" name="additional" value="0" class="form-control" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserStatus">TAXES</label>
+                                <input type="text" name="taxes" value="0" class="form-control" />
 
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditTaxID">TOTAL</label>
-                            <input type="text" id="modalEditTaxID" value="0" name="total"
-                                class="form-control modal-edit-tax-id" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditUserPhone">CURRENCY</label>
-                            <select id="modalEditUserStatus" name="currancy" class="form-select">
-                                @foreach ($currency as $curre)
-                                    <option value='{{ $curre->code }}'>{{ $curre->name }} ({{ $curre->code }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditUserStatus">GATEWAY</label>
-                            <select id="modalEditUserStatus" name="getway" class="form-select">
-                                @foreach ($getway as $pay)
-                                    <option value='{{ $pay->name }}'>{{ $pay->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-12 text-end">
-                            <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
-                            <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
-                                aria-label="Close">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--/ Edit User Modal -->
-    <div class="modal fade" id="addhead" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-simple modal-edit-user">
-            <div class="modal-content p-3 p-md-5">
-                <div class="modal-body">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="text-center mb-4">
-                        <h3>New Type</h3>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditTaxID">TOTAL</label>
+                                <input type="text" id="modalEditTaxID" value="0" name="total"
+                                    class="form-control modal-edit-tax-id" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserPhone">CURRENCY</label>
+                                <select id="modalEditUserStatus" name="currancy" class="form-select">
+                                    @foreach ($currency as $curre)
+                                        <option value='{{ $curre->code }}'>{{ $curre->name }} ({{ $curre->code }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserStatus">GATEWAY</label>
+                                <select id="modalEditUserStatus" name="getway" class="form-select">
+                                    @foreach ($getway as $pay)
+                                        <option value='{{ $pay->name }}'>{{ $pay->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
+                                <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
+                                    aria-label="Close">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                    <form id="addheadForm" action="{{ route('management.head.storehead') }}" method="POST"
-                        class="row g-3">
-                        @csrf
-                        <div class="col-12">
-                            <label class="form-label" for="modaladdheadFirstName">TYPE</label>
-                            <input type="text" name="name" class="form-control" placeholder="Type name" />
-                        </div>
-                        <div class="col-12 text-end">
-                            <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
-                            <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
-                                aria-label="Close">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>
-    </div>
-@endsection
-@section('scripts')
-<script>
-    $(function () {
-        'use strict';
-        $('.invoiceIDbtn').on('click',function (){
-            var id = $(this).data('id');
-            $('.invoiceID').val(id);
-        })
-    });
-</script>
-@endsection
+        <!--/ Edit User Modal -->
+        <div class="modal fade" id="addhead" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-simple modal-edit-user">
+                <div class="modal-content p-3 p-md-5">
+                    <div class="modal-body">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="text-center mb-4">
+                            <h3>New Type</h3>
+                        </div>
+                        <form id="addheadForm" action="{{ route('management.head.storehead') }}" method="POST"
+                            class="row g-3">
+                            @csrf
+                            <div class="col-12">
+                                <label class="form-label" for="modaladdheadFirstName">TYPE</label>
+                                <input type="text" name="name" class="form-control" placeholder="Type name" />
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
+                                <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
+                                    aria-label="Close">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endsection
+    @section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+        <script>
+            $(function() {
+                'use strict';
+                $('.invoiceIDbtn').on('click', function() {
+                    var id = $(this).data('id');
+                    $('.invoiceID').val(id);
+                })
+
+                $('.reSendInvoiceNotifi').on('click', function(e) {
+                    e.preventDefault();
+                    var id = $(this).data('id');
+                    var token = $(this).data('token');
+                    Swal.fire({
+                        html: `Are you sure you want to <strong>Resend notification</strong> ?`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes !",
+                        cancelButtonText: 'Cancel',
+                        customClass: {
+                            confirmButton: "btn btn-primary mr-2",
+                            cancelButton: "btn btn-danger ml-3"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: link + "/management/invoices-resend",
+                                type: 'post',
+                                data: {
+                                    id: id,
+                                    _token: token
+                                },
+                                beforeSend: function() {
+
+                                },
+                                success: function(data) {
+                                    if (data.status == '1') {
+                                        Swal.fire(
+                                            'Successfully',
+                                            data.msg,
+                                            'success'
+                                        );
+                                    } else {
+                                        Swal.fire(
+                                            'Error',
+                                            data.msg,
+                                            'error'
+                                        )
+                                    }
+                                }
+                            })
+                        }
+                    });
+
+                });
+
+            });
+        </script>
+    @endsection
 @endpermission

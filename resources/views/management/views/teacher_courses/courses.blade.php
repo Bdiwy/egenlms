@@ -174,7 +174,7 @@
                     </div>
                     <!--end::Card title-->
                     <!--begin::Action-->
-                    <a href="{{route('management.members.edit',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="btn btn-primary align-self-center">Edit Profile</a>
+                    <a href="{{route('management.members.edity',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" class="btn btn-primary align-self-center">Edit Profile</a>
                     <!--end::Action-->
                 </div>
                 <!--begin::Card header-->

@@ -104,7 +104,7 @@ class AgendaController extends Controller
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
                 $stat = $this->stat_with_condition($request, $date1, $date2);
-                $data = Transaction::where([['type', $this->type] , ['created_at', '>=', $date1], ['created_at', '<=', $date2]])
+                $data = Transaction::where([['type', $this->type], ['created_at', '>=', $date1], ['created_at', '<=', $date2]])
                     ->paginate(100);
                 $today = "['$date1' , '$date2']";
                 return view('management.views.accountant.index', compact('today', 'data', 'stat', 'head', 'currency', 'getway'));
@@ -113,7 +113,7 @@ class AgendaController extends Controller
                 $data = Transaction::where('type', $this->type)->paginate(100);
 
                 session()->flash('danger', 'Date must be range');
-                return view('management.views.accountant.index', compact('today','data', 'stat', 'head', 'currency', 'getway'));
+                return view('management.views.accountant.index', compact('today', 'data', 'stat', 'head', 'currency', 'getway'));
             }
         }
         $stat = $this->stat();
@@ -191,48 +191,44 @@ class AgendaController extends Controller
             DB::beginTransaction();
             $invoice = Invoice::find($request->invoiceID);
             $invoice->update([
-            'status' => '1'
+                'status' => '1'
             ]);
             MemberCourse::where('has_invoice', $invoice->id)->update([
-            'status' => '1'
+                'status' => '1'
             ]);
             MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
-            'class_status' => '1'
+                'class_status' => '1'
             ]);
 
             $depart = Transaction::create([
-            "head" => $request->head,
-            "description" => "Mark as paied "."'$request->description'",
-            "basic" => $request->basic,
-            "additional" => $request->additional,
-            "taxes" => $request->taxes,
-            "total" => $request->total,
-            "currancy" => $request->currancy,
-            "getway" => $request->getway,
-            "transaction_id" => $request->transaction_id,
-            "type" => '1',
-            "invoice_id" => $invoice->id
+                "head" => $request->head,
+                "description" => "Mark as paied " . "'$request->description'",
+                "basic" => $request->basic,
+                "additional" => $request->additional,
+                "taxes" => $request->taxes,
+                "total" => $request->total,
+                "currancy" => $request->currancy,
+                "getway" => $request->getway,
+                "transaction_id" => $request->transaction_id,
+                "type" => '1',
+                "invoice_id" => $invoice->id
             ]);
 
             if ($depart) {
 
-            DB::commit();
-            session()->flash('success', 'Mark as paied Successfully');
-            return redirect()->back();
-
+                DB::commit();
+                session()->flash('success', 'Mark as paied Successfully');
+                return redirect()->back();
             } else {
-            DB::rollBack();
-            session()->flash('danger', 'Error, please try again later');
-            return redirect()->back();
-
+                DB::rollBack();
+                session()->flash('danger', 'Error, please try again later');
+                return redirect()->back();
             }
         } else {
 
-        
-
-        $bank = Transaction::create($request->all());
-        session()->flash('success', 'Store Head Successfully');
-        return redirect()->back();
+            $bank = Transaction::create($request->all());
+            session()->flash('success', 'Store Head Successfully');
+            return redirect()->back();
         }
     }
 

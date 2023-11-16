@@ -179,7 +179,7 @@ a@php
                                         target="_blank">{{ student_name($item->student_id) }}</a>
                                     <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                 </td>
-                                <td><a href="{{ route('management.teachers.show', $item->teacher_id) }}"
+                                <td><a href="{{ route('management.teachers.showy', $item->teacher_id) }}"
                                         target="_blank">{{ teacher_name($item->teacher_id) }}</a>
                                     <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                 </td>

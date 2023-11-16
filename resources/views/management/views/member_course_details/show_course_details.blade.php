@@ -117,7 +117,7 @@
                             <tr>
                                 <th>Parent name</th>
                                 <td>
-                                    <a href="{{ route('management.families.show', $data->parent_id) }}">
+                                    <a href="{{ route('management.families.showy', $data->parent_id) }}">
                                         {{ parent_name($data->parent_id) }}
                                     </a>
                                 </td>
@@ -128,7 +128,7 @@
                             <tr>
                                 <th>Teacher name</th>
                                 <td>
-                                    <a href="{{ route('management.teachers.show', $data->teacher_id) }}">
+                                    <a href="{{ route('management.teachers.showy', $data->teacher_id) }}">
                                         {{ teacher_name($data->teacher_id) }}
                                     </a>
                                 </td>
@@ -213,7 +213,7 @@
                                         </p>
                                     </td>
                                     <td>
-                                        <a href="{{ route('management.teachers.show', $item->teacher_id) }}">
+                                        <a href="{{ route('management.teachers.showy', $item->teacher_id) }}">
                                             {{ teacher_name($item->teacher_id) }}
                                         </a>
                                     </td>
