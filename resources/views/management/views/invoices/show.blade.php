@@ -67,10 +67,10 @@
                                             <tbody>
                                                 <tr>
                                                     <td class="pe-3">Total Due:</td>
-                                                    <td>{{ $data->currency }} 
+                                                    <td>{{ $data->currency }}
                                                         @php
                                                             $persinta = $data->price * ($data->fees / 100);
-                                                            echo $totalPrice = $data->price + $persinta + $data->additional . ' ' . $data->currency;   
+                                                            echo $totalPrice = $data->price + $persinta + $data->additional . ' ' . $data->currency;
                                                         @endphp
                                                     </td>
                                                 </tr>
@@ -101,41 +101,42 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td class="text-nowrap">
+                                            <td class="">
                                                 @php
-                                                $courses = App\Models\MemberCourse::select('id', 'serial')
-                                                    ->whereIn('id', $data->member_course_id)
-                                                    ->get();
+                                                    $courses = App\Models\MemberCourse::select('id', 'serial')
+                                                        ->whereIn('id', $data->member_course_id)
+                                                        ->get();
                                                 @endphp
                                                 @foreach ($courses as $course)
                                                     <a class="badge bg-label-info d-block mb-2"
                                                         href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
                                                 @endforeach
                                             </td>
-                                            <td class="text-nowrap">1</td>
-                                            <td>{{$data->price}}</td>
-                                            <td>{{$persinta = $data->price * ($data->fees / 100).' ('.$data->fees.' %)'}}</td>
-                                            <td>{{$data->additional}}</td>
-                                            <td>{{$totalPrice}}</td>
+                                            <td class="">1</td>
+                                            <td>{{ $data->price }}</td>
+                                            <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}
+                                            </td>
+                                            <td>{{ $data->additional }}</td>
+                                            <td>{{ $totalPrice }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="4" class="align-top px-4 py-5">
                                                 <p class="mb-2">
                                                     <span class="me-1 fw-medium">Note:</span>
-                                                    <span>{{$data->note??'--'}}</span>
+                                                    <span>{{ $data->note ?? '--' }}</span>
                                                 </p>
                                             </td>
                                             <td class="text-end px-4 py-5">
                                                 <p class="mb-2">Subtotal:</p>
                                                 <p class="mb-2">Additional:</p>
-                                                <p class="mb-2">Tax:</p>
+                                                <p class="mb-2">Fees:</p>
                                                 <p class="mb-0">Total:</p>
                                             </td>
                                             <td class="px-4 py-5">
-                                                <p class="fw-medium mb-2">$154.25</p>
-                                                <p class="fw-medium mb-2">$00.00</p>
-                                                <p class="fw-medium mb-2">$50.00</p>
-                                                <p class="fw-medium mb-0">$204.25</p>
+                                                <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->price }}</p>
+                                                <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->additional }}</p>
+                                                <p class="fw-medium mb-2">{{ $data->currency }} {{ $persinta }}</p>
+                                                <p class="fw-medium mb-0">{{ $data->currency }} {{ $totalPrice }}</p>
                                             </td>
                                         </tr>
                                     </tbody>
