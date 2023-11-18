@@ -239,8 +239,8 @@ class HomeController extends ApiBaseController
 
         if ($requesty_classes) {
             return response()->json([
-                'msg' => "Error, try again",
-                'status' => 0
+                'msg' => "Successfully",
+                'status' => 1
             ]);
         } else {
 
@@ -284,6 +284,21 @@ class HomeController extends ApiBaseController
 
             ]);
         }
+    }
+
+    public function subscription (Request $request) 
+    {
+        $user = Auth::guard('student-api')->user();
+        $id = $user->id;
+
+        $data = MemberCourse::select('id','total_hours', 'course_id', 'family_member_id')->where('parent_id',$id)->get();
+
+
+
+        return response()->json([
+            'status' => 200,
+            'data'  => $data
+        ]);
     }
 
 

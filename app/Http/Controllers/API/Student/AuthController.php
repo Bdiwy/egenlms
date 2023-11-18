@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Student;
 
+use App\Models\Country;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -58,8 +59,10 @@ class AuthController extends ApiBaseController
             //     ], 500);
         }
  		//Token created, return with success response and jwt token
-         $data =  $this->respondWithToken($token,$user);
-         return $this->sendResponse($data , 200);
+        // $user['country'] = full_address($user['city'], $user['country']);
+        $user['country'] = Country::select('name')->find($user['country'])->name;
+        $data =  $this->respondWithToken($token,$user);
+        return $this->sendResponse($data , 200);
     }
 
 
