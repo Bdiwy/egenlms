@@ -35,10 +35,32 @@ class HomeController extends ApiBaseController
         $teacher = Auth::guard('teacher-api')->user();
 
         if ($teacher->member_course_datails) {
-            $today = Carbon::now($teacher->timezone)->format('Y-m-d');
-            $member_courses = $teacher->member_course_datails()
+
+            $validation = Validator::make($request->all(), [
+                'form' => 'required|date_format:Y-m-d',
+                'to' => 'nullable|date_format:Y-m-d',
+            ]);
+            if ($validation->fails()) {
+                $data = array('errors' => $validation->errors());
+                return response()->json($data, 422);
+            }
+            if (is_null($request->to)) {
+                $today = Carbon::parse($request->from)->format('Y-m-d');
+                
+                $member_courses = $teacher->member_course_datails()
                 ->whereDate('teacher_date', $today)
                 ->get();
+            } else {
+                $from = Carbon::parse($request->from)->format('Y-m-d');
+                $to = Carbon::parse($request->to)->format('Y-m-d');
+
+                $member_courses = $teacher->member_course_datails()
+                ->whereDate('teacher_date','>=', $from)
+                ->whereDate('teacher_date','<=', $to)
+                ->get();
+            }
+
+            
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
         } else {
             $member_courses = null;
