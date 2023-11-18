@@ -37,7 +37,8 @@ class SalariesController extends Controller
         $data = $teacher_salaries;
         $resource = $this->resource;
         $titleOfTable =  $this->resource['title'];
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+        $teachers = Teacher::where('status', 'Active')->get();
+        return view('management.views.' . $this->resource['view'] . '.index', compact('teachers','data', 'titleOfTable', 'resource'));
 
         // return view('management.views.salaries.index');
     }
