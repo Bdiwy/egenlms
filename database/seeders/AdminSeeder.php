@@ -47,6 +47,10 @@ class AdminSeeder extends Seeder
             
         DB::table('settings')->insert([
             'company_name' => 'Egensolve',
+            'address' => "15 Giza st,",
+            'city' => "Giza Governorate",
+            'country' => "Egypt",
+            // 'city' => "Cairo",
         ]);
 
         $developer = Role::create([
