@@ -11,6 +11,8 @@
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
 @endsection
 @permission('show-invoice')
 
@@ -46,6 +48,8 @@
                                         <div>
                                             <span class="me-1">Date Due:</span>
                                             <span class="fw-medium">{{ $data->due_date }}</span>
+                                            <p class="mb-0">{!! $data->status_value !!}</p>
+
                                         </div>
                                     </div>
                                 </div>
@@ -59,7 +63,8 @@
                                         <p class="mb-1">{{ $data->parent->first_name }} {{ $data->parent->last_name }}</p>
                                         <p class="mb-1">{{ full_address($data->parent->city, $data->parent->country) }}</p>
                                         <p class="mb-1">{{ $data->parent->phone }}</p>
-                                        <p class="mb-0">{{ $data->parent->email }}</p>
+                                        <p class="mb-1">{{ $data->parent->email }}</p>
+
                                     </div>
                                     <div class="col-xl-6 col-md-12 col-sm-7 col-12">
                                         <h6 class="pb-2">Bill To:</h6>
@@ -91,7 +96,7 @@
                                 <table class="table border-top m-0">
                                     <thead>
                                         <tr>
-                                            <th>Course</th>
+                                            <th>Course/s</th>
                                             <th>Qty</th>
                                             <th>Cost</th>
                                             <th>Fees</th>
@@ -145,11 +150,9 @@
 
                             <div class="card-body">
                                 <div class="row">
-                                    <div class="col-12">
-                                        <span class="fw-medium">Note:</span>
-                                        <span>It was a pleasure working with you and your team. We hope you will keep us in mind
-                                            for
-                                            future freelance projects. Thank You!</span>
+                                    <div class="col-12 text-center">
+                                        {{-- <span class="fw-medium">Note:</span> --}}
+                                        <span>Thank you for your trust in us and our business</span>
                                     </div>
                                 </div>
                             </div>
@@ -161,28 +164,152 @@
                     <div class="col-xl-3 col-md-4 col-12 invoice-actions">
                         <div class="card">
                             <div class="card-body">
-                                <button class="btn btn-primary d-grid w-100 mb-3" data-bs-toggle="offcanvas"
-                                    data-bs-target="#sendInvoiceOffcanvas">
-                                    <span class="d-flex align-items-center justify-content-center text-nowrap"><i
-                                            class="bx bx-paper-plane bx-xs me-1"></i>Send Invoice</span>
-                                </button>
-                                <button class="btn btn-label-secondary d-grid w-100 mb-3">Download</button>
-                                <a class="btn btn-label-secondary d-grid w-100 mb-3" target="_blank"
+                                <button class="btn btn-primary  w-100 mb-3">Download</button>
+                                <a class="btn btn-label-secondary  w-100 mb-3" target="_blank"
                                     href="./app-invoice-print.html">
                                     Print
                                 </a>
-                                <a href="./app-invoice-edit.html" class="btn btn-label-secondary d-grid w-100 mb-3">
-                                    Edit Invoice
-                                </a>
-                                <button class="btn btn-primary d-grid w-100" data-bs-toggle="offcanvas"
-                                    data-bs-target="#addPaymentOffcanvas">
-                                    <span class="d-flex align-items-center justify-content-center text-nowrap"><i
-                                            class="bx bx-dollar bx-xs me-1"></i>Add Payment</span>
-                                </button>
+                                @if ($data->status != 1)
+                                    <a href="{{ route($resource['route'] . '.show', $data->id) }}" class="btn btn-label-secondary  w-100 mb-3">
+                                        Edit
+                                    </a>
+
+                                    @permission('add-invoice')
+                                        <a href="javascript:;" data-id="{{ $data->id }}" data-token="{{ csrf_token() }}"
+                                            class="btn btn-label-secondary  w-100 mb-3 reSendInvoiceNotifi">
+                                            Re-Send
+                                        </a>
+                                    @endpermission
+
+
+                                    @permission('paid-invoice')
+                                        <a href="javascript:;" data-id="{{ $data->id }}" class="btn btn-label-secondary  w-100 mb-3 invoiceIDbtn"
+                                            data-bs-toggle="modal" data-bs-target="#editUser">
+                                            Mark as Paid
+                                        </a>
+                                    @endpermission
+                                @endif
                             </div>
                         </div>
                     </div>
                     <!-- /Invoice Actions -->
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="editUser" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-simple modal-edit-user">
+                <div class="modal-content p-3 p-md-5">
+                    <div class="modal-body">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="text-center mb-4">
+                            <h3>New Transaction</h3>
+                        </div>
+                        <form id="editUserForm" action="{{ route('management.accounntanttransaction') }}" method="POST"
+                            class="row g-3">
+                            @csrf
+                            <div class="col-12">
+                                <label class="form-label" for="modalEditUserFirstName">Transaction ID</label>
+                                <input type="text" value="" name="transaction_id" class="form-control">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserFirstName">TYPE</label>
+                                {{-- <input type="text" id="modalEditUserFirstName" name="modalEditUserFirstName"
+                                class="form-control" /> --}}
+                                <input type="hidden" value="" name="invoiceID" class="invoiceID">
+                                <input type="hidden" value="1" name="type">
+                                <select name="head" class="form-control" id="">
+                                    <option disabled>Select type</option>
+                                    @php
+                                        $head = App\Models\Head::orderBy('id')->get();
+                                        $currency = App\Models\Currency::orderBy('id')->get();
+                                        $getway = App\Models\Payment_mode::orderBy('id')->get();
+
+                                    @endphp
+                                    @foreach ($head as $ite)
+                                        <option value="{{ $ite->name }}">{{ $ite->name }}</option>
+                                    @endforeach
+                                </select>
+
+                                <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#addhead">
+                                    Add new head
+                                </a>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">DESCRIPTION</label>
+                                <textarea class="form-control" name="description" rows="1"></textarea>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">BASIC</label>
+                                <input type="text" name="basic" value="0" class="form-control" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserEmail">ADDITIONAL</label>
+                                <input type="text" name="additional" value="0" class="form-control" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserStatus">TAXES</label>
+                                <input type="text" name="taxes" value="0" class="form-control" />
+
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditTaxID">TOTAL</label>
+                                <input type="text" id="modalEditTaxID" value="0" name="total"
+                                    class="form-control modal-edit-tax-id" />
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserPhone">CURRENCY</label>
+                                <select id="modalEditUserStatus" name="currancy" class="form-select">
+                                    @foreach ($currency as $curre)
+                                        <option value='{{ $curre->code }}'>{{ $curre->name }} ({{ $curre->code }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="modalEditUserStatus">GATEWAY</label>
+                                <select id="modalEditUserStatus" name="getway" class="form-select">
+                                    @foreach ($getway as $pay)
+                                        <option value='{{ $pay->name }}'>{{ $pay->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
+                                <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
+                                    aria-label="Close">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--/ Edit User Modal -->
+        <div class="modal fade" id="addhead" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-simple modal-edit-user">
+                <div class="modal-content p-3 p-md-5">
+                    <div class="modal-body">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="text-center mb-4">
+                            <h3>New Type</h3>
+                        </div>
+                        <form id="addheadForm" action="{{ route('management.head.storehead') }}" method="POST"
+                            class="row g-3">
+                            @csrf
+                            <div class="col-12">
+                                <label class="form-label" for="modaladdheadFirstName">TYPE</label>
+                                <input type="text" name="name" class="form-control" placeholder="Type name" />
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
+                                <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
+                                    aria-label="Close">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -191,4 +318,60 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script>
+        $('.invoiceIDbtn').on('click', function() {
+            var id = $(this).data('id');
+            $('.invoiceID').val(id);
+        })
+
+        $('.reSendInvoiceNotifi').on('click', function(e) {
+            e.preventDefault();
+            var id = $(this).data('id');
+            var token = $(this).data('token');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Resend notification</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes !",
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: link + "/management/invoices-resend",
+                        type: 'post',
+                        data: {
+                            id: id,
+                            _token: token
+                        },
+                        beforeSend: function() {
+
+                        },
+                        success: function(data) {
+                            if (data.status == '1') {
+                                Swal.fire(
+                                    'Successfully',
+                                    data.msg,
+                                    'success'
+                                );
+                            } else {
+                                Swal.fire(
+                                    'Error',
+                                    data.msg,
+                                    'error'
+                                )
+                            }
+                        }
+                    })
+                }
+            });
+
+        });
+    </script>
 @endsection
