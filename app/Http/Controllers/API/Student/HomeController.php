@@ -23,6 +23,7 @@ class HomeController extends ApiBaseController
     public function __construct()
     {
         $this->middleware('auth:student-api');
+
     }
 
     public function homePage(Request $request)
@@ -239,8 +240,8 @@ class HomeController extends ApiBaseController
 
         if ($requesty_classes) {
             return response()->json([
-                'msg' => "Error, try again",
-                'status' => 0
+                'msg' => "Successfully",
+                'status' => 1
             ]);
         } else {
 
@@ -284,6 +285,41 @@ class HomeController extends ApiBaseController
 
             ]);
         }
+    }
+
+    public function subscription () 
+    {
+        $user = Auth::guard('student-api')->user();
+        $id = $user->id;
+
+        $courses = MemberCourse::select('id','total_hours', 'course_id', 'family_member_id')->where('parent_id',$id)->get();
+
+        $arr=[];
+        foreach($courses as $course) {
+            $student_name = student_name($course->family_member_id).' ( '.course_name($course->course_id).' )';
+            $total = $course->total_hours;
+
+            $attended = MemberCourseDetails::where([['status', '8'],['member_course_id', $course->id]])->sum('duration'); # in mins
+            $newattended = $attended / 60; 
+
+            $absent = MemberCourseDetails::where([['status', '4'],['member_course_id', $course->id]])->sum('duration'); # in mins
+            $newabsent = $absent / 60; 
+
+
+            array_push($arr,[
+                "student_name"  =>$student_name,
+                "total"         =>$total,
+                "attended"      =>$newattended,
+                "absent"        =>$newabsent
+            ]);
+
+        }
+
+
+        return response()->json([
+            'status' => 200,
+            'data'  => $arr
+        ]);
     }
 
 
