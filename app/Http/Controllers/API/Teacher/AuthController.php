@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Teacher;
 
+use App\Models\Country;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -50,6 +51,8 @@ class AuthController extends ApiBaseController
     	// return $credentials;
         return $data = $this->sendResponse('Could not create token.',500);
         }
+        $user['country'] = Country::select('name')->find($user['country'])->name;
+        $user['privacy'] = route('teacher.privacy');
  		//Token created, return with success response and jwt token
          $data =  $this->respondWithToken($token,$user);
          return $this->sendResponse($data , 200);

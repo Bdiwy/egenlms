@@ -61,6 +61,7 @@ class AuthController extends ApiBaseController
  		//Token created, return with success response and jwt token
         // $user['country'] = full_address($user['city'], $user['country']);
         $user['country'] = Country::select('name')->find($user['country'])->name;
+        $user['privacy'] = route('student.privacy');
         $data =  $this->respondWithToken($token,$user);
         return $this->sendResponse($data , 200);
     }
