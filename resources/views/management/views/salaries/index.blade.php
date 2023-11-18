@@ -22,7 +22,6 @@ $counter = 1;
         <div class="row">
 
             <div class="card-body">
-                {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'notifications_form')) }}
 
                 <div class="d-flex justify-content-between">
                     <div class="card-header ">
@@ -31,17 +30,16 @@ $counter = 1;
                         </div>
 
                     </div>
-                    {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
-                    <div class="dateRangePicker ms-2">
-                        <div class="input-group input-daterange" id="bs-datepicker-daterange">
-                            <label for="inpp" class="input-group-text">Range</label>
-                            <input id="inpp" type="date" name="date_range" placeholder="MM-DD-YYYY" autocomplete="off"
-                                class="basicFlatpickr form-control">
-                            <button type="submit" class=" btn btn-label-primary sbmit_btn">Generate</button>
-                        </div>
+                    <div>
+                        <button type="button" class="btn btn-label-primary" data-bs-toggle="modal"
+                        data-bs-target="#exampleModal">
+                        <i class="fa-solid fa-diagram-successor me-2"></i>
+                        Generate salary
+                    </button>
                     </div>
+                    {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
+                    
                 </div>
-                {{ Form::close() }}
             </div>
         </div>
         <div class="card-body">
@@ -142,6 +140,51 @@ $counter = 1;
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+                {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'notifications_form')) }}
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Generate salaries</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {{-- Form of add category --}}
+                {{-- <h5>Add new category</h5> --}}
+                <div class="input-group mb-3">
+                    <div class="input-group-text">
+                        <input class="form-check-input mt-0" type="checkbox" value="" aria-label="Checkbox for following text input">
+                    </div>
+                    <label class="form-control" aria-label="Text input with checkbox">Generate teachers salary</label>
+                </div>
+                
+                <div class="input-group mb-3">
+                    <div class="input-group-text">
+                        <input class="form-check-input mt-0" type="checkbox" value="" aria-label="Checkbox for following text input">
+                    </div>
+                    <label class="form-control" aria-label="Text input with checkbox">Generate Staff salary</label>
+                </div>
+                
+
+                <div class="dateRangePicker">
+                    <div class="input-group input-daterange" id="bs-datepicker-daterange">
+                        <input id="inpp" type="date" name="date_range" placeholder="MM-DD-YYYY" autocomplete="off"
+                            class="basicFlatpickr form-control">
+                        <button type="submit" class=" btn btn-label-primary sbmit_btn">Generate</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </div>
+                {{ Form::close() }}
+
+    </div>
+</div>
 @endsection
 @endpermission
 @section('scripts')
@@ -182,18 +225,13 @@ $(function() {
     $('.basicFlatpickr').flatpickr({
         mode: 'range',
         allowInput: true,
-        onChange: function(dates) {
-            if (dates.length >= 28) {
-                var start = dates[0];
-                var end = dates[1];
-                console.log(start);
-                console.log(end);
-                // interact with selected dates here
-            } else {
-                preventDefault();
-            }
-        },
     })
+
+    // $('.basicFlatpickr').on('change',function() {
+    //     alert($(this).val());
+            
+    //     });
+        
 })
 </script>
 @endsection
