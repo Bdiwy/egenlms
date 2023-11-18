@@ -153,19 +153,34 @@
                         {{-- Form of add category --}}
                         {{-- <h5>Add new category</h5> --}}
                         <label for="" class="fw-bolder form-label">Salary Month</label>
-                        <input type="month" name="month_name" placeholder="MM-YYYY" autocomplete="off" class="form-control">
+                        <select class="form-control" name="month">
+                            @for ($i = 1; $i <= 12; $i++)
+                                @php
+                                    $monthNumber = $i; // Change this to the desired month number
+                                    // Use mktime to create a timestamp with the given month number
+                                    $timestamp = mktime(0, 0, 0, $monthNumber, 1, date('Y'));
+                                    // Use date to format the timestamp and get the month name
+                                    $monthName = date('F', $timestamp);
+                                @endphp
+                                <option value="{{$monthName.'-'.date('Y')}}">{{$monthName.' '.date('Y')}}</option>
+                            @endfor
+                        </select>
 
                         <label for="" class="fw-bolder mt-3 form-label">Date Range</label>
-                        <input id="inpp" type="date" name="date_range" placeholder="MM-DD-YYYY" autocomplete="off" class="basicFlatpickr form-control">
-                        
-                        <div class="input-group my-3">
+                        <input id="inpp" type="date" name="date_range" placeholder="MM-DD-YYYY" autocomplete="off"
+                            class="basicFlatpickr form-control">
+
+                        <label for="" class="fw-bolder mt-3 form-label">Staff Salary</label>
+                        <div class="input-group mb-3">
                             <div class="input-group-text">
-                                <input class="form-check-input mt-0" type="checkbox" value="1" name="generatestaff">
+                                <input class="form-check-input mt-0" id="staffsallarry" type="checkbox" value="1"
+                                    name="generatestaff">
                             </div>
-                            <label class="form-control">Generate Staff salary</label>
+                            <label class="form-control" for="staffsallarry">Generate Staff salary</label>
                         </div>
 
-                        <div class="input-group mb-3">
+                        <label for="" class="fw-bolder form-label">Teacher Salary</label>
+                        <div class="input-group mb-2">
                             <div class="input-group-text">
                                 <input class="form-check-input mt-0" id="genrateTeacher" type="checkbox" value="">
                             </div>
@@ -175,20 +190,23 @@
                         </div>
 
                         <div class="card card-teachers mb-3" style="display: none">
-                            <div class="card-body">
+                            <div class="card-body pt-1">
                                 <div class=" mb-2">
-                                    <input class="form-check-input mt-0" id="allteachers" type="checkbox" value="1" name="allteachers">
-                                    <label class="fw-bolder form-label" for="allteachers" >Select All teachers</label>
+                                    <input class="select_all_btn form-check-input mt-0" id="allteachers" type="checkbox"
+                                        value="1" name="allteachers">
+                                    <label class="fw-bolder form-label" for="allteachers">Select All teachers</label>
 
                                 </div>
-                                @foreach ($teachers as $key=>$teacher)
+                                @foreach ($teachers as $key => $teacher)
                                     <div class="input-group mb-2">
                                         <div class="input-group-text">
-                                            <input class="form-check-input mt-0" id="genrateTeacher{{$key}}" type="checkbox"
-                                                value="{{$teacher->id}}" name="teachers[]" aria-label="Checkbox for following text input">
+                                            <input class="permision_input form-check-input mt-0"
+                                                id="genrateTeacher{{ $key }}" type="checkbox"
+                                                value="{{ $teacher->id }}" name="teachers[]"
+                                                aria-label="Checkbox for following text input">
                                         </div>
-                                        <label class="form-control" for="genrateTeacher{{$key}}"
-                                            aria-label="Text input with checkbox">{{$teacher->first_name .' '.$teacher->last_name}}</label>
+                                        <label class="form-control" for="genrateTeacher{{ $key }}"
+                                            aria-label="Text input with checkbox">{{ $teacher->first_name . ' ' . $teacher->last_name }}</label>
 
                                     </div>
                                 @endforeach
@@ -251,6 +269,12 @@
                 $('.card-teachers').toggle();
             })
 
+            $('.select_all_btn').on('click', function() {
+                var isChecked = $(this).prop('checked'); // Get the state of the "Select All" checkbox
+
+                // Set the state of all permission checkboxes
+                $('.permision_input').prop('checked', isChecked);
+            });
 
         })
     </script>
