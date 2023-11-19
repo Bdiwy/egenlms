@@ -84,7 +84,7 @@ class SalariesController extends Controller
 
 
     public function store(Request $request){
-        // return $request->all();
+        return $request;
         $rules =  [
             'date_range' => 'required',
         ];

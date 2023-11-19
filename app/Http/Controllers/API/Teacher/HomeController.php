@@ -32,21 +32,27 @@ class HomeController extends ApiBaseController
 
     public function homePage(Request $request)
     {
+        
         $teacher = Auth::guard('teacher-api')->user();
 
-        if ($teacher->member_course_datails) {
+        $validation = Validator::make($request->all(), [
+            'from' => 'required|date_format:Y-m-d',
+            'to' => 'nullable|date_format:Y-m-d',
+        ]);
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
 
-            $validation = Validator::make($request->all(), [
-                'form' => 'required|date_format:Y-m-d',
-                'to' => 'nullable|date_format:Y-m-d',
-            ]);
-            if ($validation->fails()) {
-                $data = array('errors' => $validation->errors());
-                return response()->json($data, 422);
-            }
+        if ($teacher->member_course_datails) {
+            
             if (is_null($request->to)) {
                 $today = Carbon::parse($request->from)->format('Y-m-d');
                 
+                // $member_courses = MemberCourseDetails::
+                // where('teacher_id', $teacher->id)
+                // ->whereDate('teacher_date', $today)
+                // ->get();
                 $member_courses = $teacher->member_course_datails()
                 ->whereDate('teacher_date', $today)
                 ->get();
@@ -59,7 +65,6 @@ class HomeController extends ApiBaseController
                 ->whereDate('teacher_date','<=', $to)
                 ->get();
             }
-
             
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
         } else {
@@ -67,7 +72,12 @@ class HomeController extends ApiBaseController
         }
 
         $data = array('courses' => $member_courses);
-        return $this->sendResponse($data, 200);
+        // return $this->sendResponse($request, 200);
+        // return $this->sendResponse($data, 200);
+        return response()->json([
+            "status" => 200,
+            "data" => $data
+        ]);
     }
 
 

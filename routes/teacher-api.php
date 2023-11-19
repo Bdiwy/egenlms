@@ -29,7 +29,7 @@ Route::prefix('teacher')->group(function () {
     });
     
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
-        Route::get('home-page', 'homePage');
+        Route::post('home-page', 'homePage');
         // TimeTablePage
         Route::get('time-table-page', 'TimeTablePage');
         Route::post('cancel-request','cancelRequest');
