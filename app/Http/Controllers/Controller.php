@@ -17,8 +17,31 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
-    public function whatsappSender ($endpoint,$method,$groupID,$message)
+    public function isServerRunning()
     {
+        $host = 'localhost';
+        $port = 3000;
+
+        $timeout = 1; // seconds
+
+        $fp = @fsockopen($host, $port, $errno, $errstr, $timeout);
+
+        if ($fp) {
+            fclose($fp);
+            return true; // Server is reachable
+        } else {
+            return false; // Server is not reachable
+        }
+    }
+
+    public function whatsappSender($endpoint, $method, $groupID, $message)
+    {
+
+        if (!$this->isServerRunning()) {
+            // Server is not running, handle accordingly
+            return response()->json(['error' => 'Server is not reachable','status'=> 505]);
+        }
+
         $URL_LINK = env('WHATSAPP_SERVER_URL');
 
         $client = new Client();
@@ -26,12 +49,12 @@ class Controller extends BaseController
             'Content-Type' => 'application/json'
         ];
         $body = [
-                "groupName" => $groupID,
-                "message" => $message
-            ];
+            "groupName" => $groupID,
+            "message" => $message
+        ];
 
         $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
-        
+
         try {
             $response = $client->send($request);
             $responseBody = $response->getBody()->getContents();
@@ -39,10 +62,27 @@ class Controller extends BaseController
             return true;
         } catch (\GuzzleHttp\Exception\RequestException $e) {
             // Handle request exception, e.g., log the error or return an error response
-            return false;
+            // return false;
             // return 'Request Exception: ' . $e->getMessage();
+            if ($e->hasResponse()) {
+                $statusCode = $e->getResponse()->getStatusCode();
+                $responseBody = $e->getResponse()->getBody()->getContents();
+                // Handle different HTTP status codes and return an appropriate response
+                if ($statusCode === 500) {
+                    return response()->json(
+                        ['error' => 'Internal Server Error'],
+                        500
+                    );
+                } elseif ($statusCode === 404) {
+                    return response()->json(['error' => 'Endpoint not found'], 404);
+                } else {
+                    return response()->json(['error' => 'Unexpected Error'], 500);
+                }
+            } else {
+                // No response received (connection refused, timeout, etc.)
+                return response()->json(['error' => 'Connection error'], 500);
+            }
         }
-
     }
 
     # --------------------uploadFiles------------------
@@ -50,7 +90,7 @@ class Controller extends BaseController
     {
         $fileName = time() . '_' . $file->getClientOriginalName();
         $filePath = $file->storeAs($path, $fileName, 'public');
-        return $path.'/'.$fileName;
+        return $path . '/' . $fileName;
     }
 
     # --------------------successResponse------------------

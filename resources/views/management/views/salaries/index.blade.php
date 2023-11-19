@@ -204,7 +204,7 @@
                                                 aria-label="Checkbox for following text input">
                                         </div>
                                         <label class="form-control" for="genrateTeacher{{ $key }}"
-                                            aria-label="Text input with checkbox">{{ $teacher->first_name . ' ' . $teacher->last_name }}</label>
+                                            aria-label="Text input with checkbox">({{$key+1}}) {{ $teacher->first_name . ' ' . $teacher->last_name }}</label>
 
                                     </div>
                                 @endforeach
