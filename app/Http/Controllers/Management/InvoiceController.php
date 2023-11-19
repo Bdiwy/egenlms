@@ -130,7 +130,19 @@ class InvoiceController extends Controller
             $feesR = !is_null($request->fees) ? "*Fees:* ($request->fees %) $persinta $currency\n" : "";
             $additional = !is_null($request->additional)? "*Additional Fees:* $request->additional $currency\n":"";
             $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $request->price $currency\n$feesR"."$additional"."*Total:* ".$request->price+$request->fees+$request->additional. " $currency\n*Due Date:* ".date('jS F, Y',strtotime($request->due_date))."\n\nKindly pay your invoice by clicking on the link below.\n".route('student.pay_invoices',base64_encode($invoice->serial))."\n\n".system_details()->company_name." Support team";
-            $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+            $datainvoice =  $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+            if ($datainvoice == '505' ) {
+                session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try again');
+                return redirect()->back();
+            }
+
+            if ($datainvoice == '404') {
+                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+            } 
+            
+            
+            // if ($datainvoice[])
         }
 
         DB::commit();
