@@ -41,6 +41,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('close-queues', 'QueuesController@closequeues');
     Route::post('delete-queues', 'QueuesController@deletequeues');
 
+    Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
+
+
 
     # Families
     Route::resource('families', 'StudentController');

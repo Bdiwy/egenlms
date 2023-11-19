@@ -34,6 +34,7 @@ Route::prefix('teacher')->group(function () {
         Route::get('time-table-page', 'TimeTablePage');
         Route::post('cancel-request','cancelRequest');
         Route::post('get-requests', 'get_request_cancel');
+
         Route::post('set-requests', 'set_request_seen');
         Route::post('enter-class', 'set_enter_class');
         Route::post('end-class', 'classes_end');

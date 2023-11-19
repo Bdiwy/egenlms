@@ -55,7 +55,7 @@ class Kernel extends HttpKernel
     protected $routeMiddleware = [
         'auth' => \App\Http\Middleware\Authenticate::class,
         'admin'=>\App\Http\Middleware\Admin::class,
-        'student'=> \App\Http\Middleware\student::class,
+        'student'=> \App\Http\Middleware\Student::class,
         'teacher'=>\App\Http\Middleware\Teacher::class,
         'locale'=>\App\Http\Middleware\Locale::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,

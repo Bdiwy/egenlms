@@ -235,16 +235,9 @@ class HomeController extends ApiBaseController
 
     public function get_request_cancel(Request $request)
     {
-        $validation = Validator::make($request->all(), [
-            'user_id' => 'required',
-        ]);
-        if ($validation->fails()) {
-            $data = array('errors' => $validation->errors());
-            return response()->json($data, 422);
-        }
+        $teacher = Auth::guard('teacher-api')->user();
 
-
-        $requesty_classes = Cancel_request::where([['user_id', $request->user_id], ['user_type', '2']])->get();
+        $requesty_classes = Cancel_request::where([['user_id', $teacher->id], ['user_type', '2']])->get();
 
         $data = [];
         foreach ($requesty_classes as $reqy) {
