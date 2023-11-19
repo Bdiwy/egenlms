@@ -39,7 +39,7 @@ class Controller extends BaseController
 
         if (!$this->isServerRunning()) {
             // Server is not running, handle accordingly
-            return response()->json(['error' => 'Server is not reachable','status'=> 505]);
+            return "505";
         }
 
         $URL_LINK = env('WHATSAPP_SERVER_URL');
@@ -74,7 +74,7 @@ class Controller extends BaseController
                         500
                     );
                 } elseif ($statusCode === 404) {
-                    return response()->json(['error' => 'Endpoint not found'], 404);
+                    return "404";
                 } else {
                     return response()->json(['error' => 'Unexpected Error'], 500);
                 }
@@ -82,6 +82,37 @@ class Controller extends BaseController
                 // No response received (connection refused, timeout, etc.)
                 return response()->json(['error' => 'Connection error'], 500);
             }
+        }
+    }
+
+    public function whatsappSenderManagement($endpoint, $method, $groupID, $message)
+    {
+
+        $URL_LINK = env('WHATSAPP_SERVER_URL');
+
+        $client = new Client();
+        $headers = [
+            'Content-Type' => 'application/json'
+        ];
+        $message_send = "*Message Alert!*\n\nCould not found result on Whatsapp for: *$groupID*\nPlease Send this message manually\n*<<<<Start Message>>>>*\n$message\n<<<<End Message>>>>\nBest regards: Egensolve Whatsapp Service";
+    
+
+        $body = [
+            "groupName" => system_details()->group_id,
+            "message" => $message_send
+        ];
+
+        $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
+
+        try {
+            $response = $client->send($request);
+            $responseBody = $response->getBody()->getContents();
+            // return $responseBody;
+            return true;
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            // Handle request exception, e.g., log the error or return an error response
+            return false;
+            // return 'Request Exception: ' . $e->getMessage();
         }
     }
 
