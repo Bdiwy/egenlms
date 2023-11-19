@@ -216,7 +216,7 @@ class HomeController extends ApiBaseController
                 "id"    => $reqy->id,
                 "status" => $reqy->status,
                 "date"  => $reqy->updated_at->diffForHumans(),
-                "student_name" => student_name(MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id)
+                "student_name" => student_name(MemberCourseDetails::select('student_id')->find($reqy->class_id)->student_id)
 
             ];
             array_push($data,$dde);
