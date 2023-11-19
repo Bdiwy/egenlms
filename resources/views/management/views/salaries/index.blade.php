@@ -182,11 +182,9 @@
                         <label for="" class="fw-bolder form-label">Teacher Salary</label>
                         <div class="input-group mb-2">
                             <div class="input-group-text">
-                                <input class="form-check-input mt-0" id="genrateTeacher" type="checkbox" value="">
+                                <input class="form-check-input mt-0" id="genrateTeacher" name="generateteacher" type="checkbox" value="1">
                             </div>
-                            <label class="form-control" for="genrateTeacher" aria-label="Text input with checkbox">Generate
-                                teachers salary</label>
-
+                            <label class="form-control" for="genrateTeacher" aria-label="Text input with checkbox">Generate teachers salary</label>
                         </div>
 
                         <div class="card card-teachers mb-3" style="display: none">
