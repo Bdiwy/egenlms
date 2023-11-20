@@ -33,20 +33,75 @@ class CancelrequestController extends Controller
     public function approve_request(Request $request)
     {
         $id = $request->id;
-        
-        
+
+
         $cancelr = Cancel_request::find($id);
 
         if ($cancelr->type == '1') {
             // it is Automakup
             $sessionID = $cancelr->class_id;
 
-            $this->automackeupMethod();
+            if ($cancelr->user_type == '1') {
+                $cancelBy = '6';
+            } else if ($cancelr->user_type == '2') {
+                $cancelBy = '5';
+            }
+
+            MemberCourseDetails::find($sessionID)->update([
+                'status'            => $cancelBy,
+            ]);
 
 
+            $this->automackeupMethod($sessionID);
+
+            $cancelr->update([
+                'admin_id' => Auth::user()->id,
+                'status' => '1' # 0 -> still open || 1 -> in progress || 2 -> close
+            ]);
+
+
+            return response()->json([
+                "status" => '1',
+                "msg"   => "Update successfully"
+            ]);
         } elseif ($cancelr->type == '2') {
             // it is rechedual
+            $sessionID = $cancelr->class_id;
 
+            if ($cancelr->user_type == '1') {
+                // student
+                $cancelBy = '6';
+                $newdate = date('Y-m-d', strtotime("$cancelr->date"));
+                $newtime = date('H:i:s', strtotime("$cancelr->time"));
+            } else if ($cancelr->user_type == '2') {
+                // teacher
+                $cancelBy = '5';
+
+                $teacher_time = date('Y-m-d H:i:s', strtotime("$cancelr->date $cancelr->time")); 
+
+                $student_time = convertTimezone($teacher_time, $cancelr->timezone, parent_tz($cancelr->to_user));
+                $newdate = date('Y-m-d', strtotime("$student_time"));
+                $newtime = date('H:i:s', strtotime("$student_time"));
+            }
+
+            MemberCourseDetails::find($sessionID)->update([
+                'status'            => $cancelBy,
+            ]);
+
+
+
+
+            $this->setreschedualMethod($sessionID, $newdate, $newtime);
+            $cancelr->update([
+                'admin_id' => Auth::user()->id,
+                'status' => '1' # 0 -> still open || 1 -> in progress || 2 -> close
+            ]);
+
+
+            return response()->json([
+                "status" => '1',
+                "msg"   => "Update successfully"
+            ]);
 
         } else {
             return response()->json([
@@ -54,45 +109,8 @@ class CancelrequestController extends Controller
                 "msg"   => "Data entry wrong, refresh and try again",
             ]);
         }
-
-
-        $cancelr->update([
-            'admin_id' => Auth::user()->id,
-            'status' => '1' # 0 -> still open || 1 -> in progress || 2 -> close
-        ]);
-
-
-        return response()->json([
-            "status" => '1',
-            "msg"   => "Update successfully"
-        ]);
     }
 
-    public function closequeues(Request $request)
-    {
-        $id = $request->id;
-        Class_queue::find($id)->update([
-            'user_deal' => Auth::user()->id,
-            'status' => '2' # 0 -> still open || 1 -> in progress || 2 -> close
-        ]);
-        return response()->json([
-            "status" => '1',
-            "msg"   => "Update successfully"
-        ]);
-    }
-
-    public function reversequeues(Request $request)
-    {
-        $id = $request->id;
-        Class_queue::find($id)->update([
-            'user_deal' => null,
-            'status' => '0' # 0 -> still open || 1 -> in progress || 2 -> close
-        ]);
-        return response()->json([
-            "status" => '1',
-            "msg"   => "Update successfully"
-        ]);
-    }
 
     public function deletequeues(Request $request)
     {
@@ -105,7 +123,7 @@ class CancelrequestController extends Controller
         ]);
     }
 
-    public function automackeupMethod ($sessionID)
+    public function automackeupMethod($sessionID)
     {
         $sourse__id_session = MemberCourseDetails::select('active_course_id', 'id', 'teacher_time', 'student_time', 'class_status', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->find($sessionID);
         $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
@@ -281,10 +299,75 @@ class CancelrequestController extends Controller
         }
 
 
-            // send message two times for parent and teacher
+        // send message two times for parent and teacher
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+    }
 
-        
+    public function setreschedualMethod($sessionID,$newdate,$newtime)
+    {
+        // no make-up it is reschdual
+        $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($sessionID);
+
+        $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
+        $sendToGroupParent = $parentData->group_id;
+
+        $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+        $sendToGroupTeacher = $teacherDate->group_id;
+
+
+        $date =  date("Y-m-d", strtotime($newdate));
+        $time =  date("H:i", strtotime($newtime));
+
+        $teacher_tz = $teacherDate->timezone; # get tz from DB
+        $parent_tz  = $parentData->timezone; # get parent tz from DB
+        $system_tz  = system_tz(); # get system tz from DB
+
+        $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+        $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+        $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+        $duration = $classDetails->duration;
+        $teacher_id = $classDetails->teacher_id;
+
+        $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+        if ($checkTeacher[0]) {
+
+            $newClass = MemberCourseDetails::find($sessionID)->replicate();
+
+            // MemberCourseDetails::find($request->class_id)->update([
+            $newClass->admin_date        = date('Y-m-d', strtotime($system_time));
+            $newClass->student_date      = $student_time;
+            $newClass->teacher_date      = date('Y-m-d', strtotime($teacher_time));
+            $newClass->admin_time        = date('H:i', strtotime($system_time));
+            $newClass->student_time      = $student_time;
+            $newClass->teacher_time      = date('H:i', strtotime($teacher_time));
+            $newClass->reschedual_from   = $sessionID;
+            $newClass->status   = '1';
+            $newClass->re_status   = "9";
+
+            $newClass->save();
+            // ]);
+        } else {
+            return response()->json([
+                'msg' => "Teacher has session in this time",
+                'status' => 0
+            ], 200);
+        }
+
+        $studentName = student_name($classDetails->student_id);
+        $studentTime = date('h:i A', strtotime($classDetails->student_time));
+        $oldTeacherTime = date('h:i A', strtotime($classDetails->teacher_time));
+
+        $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Please be in time\n\njazakallah khayrn";
+
+        $teacherNewDate = date('Y-m-d', strtotime($teacher_time));
+        $teacherNewtime = date('h:i A', strtotime($teacher_time));
+
+        $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
+
+            // send message two times for parent and teacher
+        $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+        $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
     }
 }
