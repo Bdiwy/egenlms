@@ -42,6 +42,7 @@
 
                                 <th>Course Name</th>
                                 <th>Class Status</th>
+                                <th>Type</th>
                                 <th>History</th>
                                 <th></th>
                             </tr>
@@ -56,22 +57,30 @@
                                     <td>
                                         {{ course_name($item->active_course_id) }}
                                         <div>
-                                            <small>Duration <span class="badge bg-primary">({{ $item->duration }})
+                                            <small>Duration <span class="badge bg-label-primary">({{ $item->duration }})
                                                     m</span></small>
                                         </div>
                                     </td>
 
 
                                     <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
+                                    <td>
+                                        @if ($item->type == "1")
+                                            <span class="badge bg-label-info">Session</span>
+                                        @else 
+                                            <span class="badge bg-label-warning">Trial</span>
+                                        @endif
+                                    </td>
 
-
-                                    <td><a href="{{ route('teacher.history.lesson', $item->student_id) }}" title="View Notes"
-                                            class="ms-2" target="_blank">View</a></td>
+                                    <td><a href="{{ route('teacher.history.lesson', $item->student_id) }}"
+                                            title="View Notes" class="ms-2" target="_blank">View</a></td>
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
-                                            @if (($item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i')) and $item->status == '1')
-                                                <a type='button' class='btn btn-label-info enter_class refresh-link' target='_blank'
-                                                    data-session_id='{{ $item->id }}' data-check='ture'
+                                            @if (
+                                                $item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i') and
+                                                    $item->status == '1')
+                                                <a type='button' class='btn btn-label-info enter_class refresh-link'
+                                                    target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
                                                     href='{{ meating_link($item->teacher_id) }}'><i
                                                         class='bx bx-door-open me-1'></i> Enter</a>
 
@@ -90,12 +99,13 @@
                                                     href='{{ meating_link($item->teacher_id) }}'><i
                                                         class='bx bx-door-open me-1'></i> Enter again</a>
 
-                                                <button type="button" class="endclass btn btn-label-success" data-bs-toggle="modal"
-                                                    data-bs-target="#endclass" data-session_id='{{ $item->id }}'>
+                                                <button type="button" class="endclass btn btn-label-success"
+                                                    data-bs-toggle="modal" data-bs-target="#endclass"
+                                                    data-session_id='{{ $item->id }}'>
                                                     <i class='bx bx-check me-1'></i> End class
                                                 </button>
-                                                <a type="button" class="btn btn-label-danger markasAbsent_teacher" data-bs-toggle="modal"
-                                                    data-bs-target="#markasAbsent_teacher"
+                                                <a type="button" class="btn btn-label-danger markasAbsent_teacher"
+                                                    data-bs-toggle="modal" data-bs-target="#markasAbsent_teacher"
                                                     data-class_id="{{ $item->id }}">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                 </a>
@@ -179,7 +189,8 @@
 
     <div class="modal fade" id="endclass" tabindex="-1">
         <div class="modal-dialog">
-            <form class="modal-content" action="{{route('teacher.classes.end')}}" method="POST" enctype="multipart/form-data">
+            <form class="modal-content" action="{{ route('teacher.classes.end') }}" method="POST"
+                enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header">
                     <h5 class="modal-title" id="endclassTitle">End class</h5>
@@ -208,7 +219,8 @@
 
     <div class="modal fade" id="markasAbsent_teacher" tabindex="-1">
         <div class="modal-dialog">
-            <form class="modal-content" action="{{route('teacher.classes.absent')}}" method="POST" enctype="multipart/form-data">
+            <form class="modal-content" action="{{ route('teacher.classes.absent') }}" method="POST"
+                enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header">
                     <h5 class="modal-title" id="markasAbsent_teacherTitle">Mark class as absent</h5>
@@ -254,8 +266,10 @@
                 noCalendar: true,
             })
 
-            $('form').on('submit',function (e) {
-                $(this).find('button.stud_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
+            $('form').on('submit', function(e) {
+                $(this).find('button.stud_btn').html(
+                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                    );
             })
 
             // Enter class
@@ -290,26 +304,26 @@
                                 '<span class="badge bg-info">Running</span>')
 
                         }
-                        $('.actions'+session_class_id).html('').append(`
+                        $('.actions' + session_class_id).html('').append(`
                         <a type='button' class='btn btn-label-info enter_class' target='_blank'
-                                                    data-session_id='`+session_class_id+`' data-check='ture'
-                                                    href='`+ respo.link_class +`'><i
+                                                    data-session_id='` + session_class_id + `' data-check='ture'
+                                                    href='` + respo.link_class + `'><i
                                                         class='bx bx-door-open me-1'></i> Enter again</a>
 
                                                 <button type="button" class="endclass btn btn-label-success" data-bs-toggle="modal"
-                                                    data-bs-target="#endclass" data-session_id='`+session_class_id+`'>
+                                                    data-bs-target="#endclass" data-session_id='` + session_class_id + `'>
                                                     <i class='bx bx-check me-1'></i> End class
                                                 </button>
                                                 <a type="button" class="btn btn-label-danger markasAbsent_teacher" data-bs-toggle="modal"
                                                     data-bs-target="#markasAbsent_teacher"
-                                                    data-class_id="`+session_class_id+`">
+                                                    data-class_id="` + session_class_id + `">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                 </a>
                                                 `);
 
-                                                
-                                                    
-                                                    
+
+
+
                     },
 
 
@@ -371,7 +385,7 @@
 
                     }, // before
                     success: function(data) {
-                            $('.stud_btn').html('').append('Save changes');
+                        $('.stud_btn').html('').append('Save changes');
 
                         if (data.status == "1") {
                             Swal.fire({
@@ -432,23 +446,23 @@
 
         })
     </script>
-     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const refreshLinks = document.querySelectorAll('.refresh-link');
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const refreshLinks = document.querySelectorAll('.refresh-link');
 
-        refreshLinks.forEach(link => {
-            link.addEventListener('click', function(event) {
-                // Prevent the link from opening immediately
-                event.preventDefault();
+            refreshLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    // Prevent the link from opening immediately
+                    event.preventDefault();
 
-                // Open the link in a new tab/window
-                window.open(link.href, '_blank');
+                    // Open the link in a new tab/window
+                    window.open(link.href, '_blank');
 
-                // Refresh the current page
-                location.reload();
+                    // Refresh the current page
+                    location.reload();
+                });
             });
         });
-    });
-</script>
+    </script>
     {!! $de !!}
 @endsection
