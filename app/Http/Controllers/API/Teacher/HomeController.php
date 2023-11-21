@@ -250,7 +250,9 @@ class HomeController extends ApiBaseController
         $requesty_classes = Cancel_request::where([['user_id', $teacher->id], ['user_type', '2']])->get();
 
         $data = [];
+        
         foreach ($requesty_classes as $reqy) {
+            $sessionK = MemberCourseDetails::select('teacher_id','student_id')->find($reqy->class_id);
             $dde = array([
                 "user_id" => $reqy->user_id,
                 "type" => $reqy->type,
@@ -262,7 +264,8 @@ class HomeController extends ApiBaseController
                 "date"  => $reqy->updated_at->diffForHumans(),
                 "message"  => $reqy->message,
                 "seen"  => $reqy->seen,
-                "student_name" => student_name(MemberCourseDetails::select('student_id')->find($reqy->class_id)->student_id)
+                "student_name" => student_name($sessionK->student_id),
+                "teacher_name" => teacher_name($sessionK->teacher_id)
 
             ]);
             array_push($data, $dde);

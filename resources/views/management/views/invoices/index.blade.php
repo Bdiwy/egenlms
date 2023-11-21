@@ -28,7 +28,7 @@
                                 <div class="col-6 h5">{{ $titleOfTable }}</div>
                                 <div class="col-6 text-end">
                                     @role('owner')
-                                        <a href="{{ route('management.export_families') }}" type="button"
+                                        <a href="{{ route('management.export_invoices') }}" type="button"
                                             class="btn btn-label-primary">
                                             <i class="fa-solid fa-plus me-2"></i> Export Invoices
                                         </a>

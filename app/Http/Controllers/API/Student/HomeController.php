@@ -218,6 +218,8 @@ class HomeController extends ApiBaseController
 
         $data = [];
         foreach ($requesty_classes as $reqy) {
+            $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
+
             $dde = [
                 "id"    => $reqy->id,
                 "user_id" => $reqy->user_id,
@@ -227,7 +229,8 @@ class HomeController extends ApiBaseController
                 "sessionDate" => $reqy->date,
                 "sessionTime" => $reqy->time,
                 "date"  => $reqy->updated_at->diffForHumans(),
-                "student_name" => student_name(MemberCourseDetails::select('student_id')->find($reqy->class_id)->student_id),
+                "student_name" => student_name($sessionK->student_id),
+                "teacher_name" => teacher_name($sessionK->teacher_id),
                 "message"  => $reqy->message,
                 "seen"  => $reqy->seen,
 

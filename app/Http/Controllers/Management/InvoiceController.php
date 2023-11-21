@@ -8,9 +8,11 @@ use App\Models\Student;
 use Carbon\CarbonTimeZone;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
+use App\Exports\InvoicesExport;
 use App\Models\passwordsUpdate;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
 
 class InvoiceController extends Controller
@@ -44,6 +46,10 @@ class InvoiceController extends Controller
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
+    public function export_transaction()
+    {
+        return Excel::download(new InvoicesExport(), 'Invoices.xlsx');
+    }
 
     public function show($invoice_id)
     {
