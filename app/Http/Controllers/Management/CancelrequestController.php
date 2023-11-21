@@ -119,7 +119,11 @@ class CancelrequestController extends Controller
             // is rejected
             $cancelr->update([
                 'admin_id' => Auth::user()->id,
-                'status' => '1' # 0 -> still open || 1 -> in progress || 2 -> close
+                'status' => '2' # 0 -> still open || 1 -> in progress || 2 -> close
+            ]);
+            return response()->json([
+                "status" => '1',
+                "msg"   => "Reject request successfully",
             ]);
 
         }

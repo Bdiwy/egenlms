@@ -119,17 +119,17 @@
                                         </td>
                                         <td>{{ date('d-m-Y h:i A', strtotime($item->created_at)) }}</td>
                                         <td>
-                                            @if ($item->status == '2')
-                                                <span class="badge bg-label-danger">Rejected</span>
-                                            @elseif ($item->status == '1')
-                                                <span class="badge bg-label-success">Accepted</span>
-                                            @else
-                                                <div class="dropdown">
+                                            <div class="dropdown">
+                                                
                                                 <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                                    data-bs-toggle="dropdown">
-                                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                                </button>
-                                                <div class="dropdown-menu">
+                                                data-bs-toggle="dropdown">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div class="dropdown-menu">
+                                                    <a class="dropdown-item" href="{{ route('management.ClassHistory', $item->class_id) }}">
+                                                        <i class='bx bx-show'></i> View class
+                                                    </a>
+                                                    @if ($item->status == '0')
                                                     <a class="dropdown-item approve" data-type="1" data-csrf_token="{{ csrf_token() }}"
                                                         data-id="{{ $item->id }}" href="javascript:void(0);"><i
                                                             class="bx bx-check"></i> Approve</a>
@@ -137,9 +137,9 @@
                                                         data-csrf_token="{{ csrf_token() }}"
                                                         data-id="{{ $item->id }}" href="javascript:void(0);"><i
                                                             class='bx bx-x'></i> Reject</a>
+                                                    @endif
                                                 </div>
                                             </div>
-                                            @endif
                                             
                                         </td>
                                     </tr>
