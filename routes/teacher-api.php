@@ -39,5 +39,7 @@ Route::prefix('teacher')->group(function () {
         Route::post('enter-class', 'set_enter_class');
         Route::post('end-class', 'classes_end');
         Route::post('absent-class', 'classes_absent');
+        Route::post('approve-request', 'approve_request');
+
     });
 });
