@@ -318,7 +318,7 @@ class HomeController extends Controller
             ]);
             $date = date("Y-m-d", strtotime($request->date));
             $time = date("H:i", strtotime($request->time));
-            $class_duration = MemberCourseDetails::select('duration')->where('id', $request->class_id)->first();
+            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
 
             $parent_tz = $this->timezone(); # get parent tz from DB
             $system_tz = system_tz(); # get system tz from DB
@@ -330,6 +330,7 @@ class HomeController extends Controller
                 Cancel_request::create([
                     "class_id" => $request->class_id,
                     "user_id" => $this->id(),
+                    "to_user" => $request->parent_id,
                     "status" => '0',
                     "type" => '2', # 2->is reschedual ## 1-> makup
                     "date" => $request->date,
@@ -358,6 +359,7 @@ class HomeController extends Controller
             Cancel_request::create([
                 "class_id" => $request->class_id,
                 "user_id" => $this->id(),
+                "to_user" => MemberCourseDetails::select('parent_id')->find($request->class_id)->parent_id,
                 "status" => '0',
                 "type" => '1', # 2->is reschedual ## 1-> makup
                 "timezone" => $this->timezone(),
