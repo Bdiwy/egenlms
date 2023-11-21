@@ -204,10 +204,17 @@ class HomeController extends Controller
                 "class_id"      => "required|numeric",
                 "type"          => "required",
             ]);
+            $session = MemberCourseDetails::select('type','teacher_id')->find($request->class_id);
+            if($session->type == "2") {
+                return response()->json([
+                    'msg'   => "Can't makeup for Trial session ",
+                    'status' => 0
+                ]);
+            }
             Cancel_request::create([
                 "class_id"  => $request->class_id,
                 "user_id"   => $this->id(),
-                "to_user" => MemberCourseDetails::select('teacher_id')->find($request->class_id)->teacher_id,
+                "to_user" => $session->teacher_id,
                 "status"    => '0',
                 "type"  => '1', # 2->is reschedual ## 1-> makup
                 "timezone"  => $this->timezone(),
