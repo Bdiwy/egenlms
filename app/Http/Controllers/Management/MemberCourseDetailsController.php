@@ -150,7 +150,10 @@ class MemberCourseDetailsController extends Controller
                 if ($last_session->id == $request->class_id) {
                     $this->renew_course($request->class_id);
                 }
-                $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+                $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+                if ($data == '404') {
+                    $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                } 
 
             }
             DB::commit();
@@ -403,6 +406,9 @@ class MemberCourseDetailsController extends Controller
         if ($request->sendMessage != '2') {
             // edit this function to check parent notification channal and send the report via it
             $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+            if ($data == '404') {
+                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+            } 
         }
 
         DB::commit();
@@ -454,6 +460,9 @@ class MemberCourseDetailsController extends Controller
         // ]);
 
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+        if ($data == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+        } 
 
 
         // return redirect()->back();
@@ -674,8 +683,14 @@ class MemberCourseDetailsController extends Controller
                         "sendMessage"    => "required|numeric",
                     ]);
                     // send message two times for parent and teacher
-                    $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-                    $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+                    $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+                    $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+                    if ($data1 == '404') {
+                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+                    }
+                    if ($data2 == '404') {
+                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+                    } 
                 }
             }
 
@@ -749,8 +764,14 @@ class MemberCourseDetailsController extends Controller
                         "sendMessage"    => "required|numeric",
                     ]);
                     // send message two times for parent and teacher
-                    $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-                    $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+                    $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+                    $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+                    if ($data1 == '404') {
+                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+                    }
+                    if ($data2 == '404') {
+                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+                    } 
                 }
             }
             DB::commit();

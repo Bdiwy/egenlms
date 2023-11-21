@@ -151,9 +151,17 @@ class HomeController extends ApiBaseController
                 $data = array('errors'=> $validation->errors());
                 return response()->json($data, 422);
             }
+            $session = MemberCourseDetails::select('type', 'parent_id')->find($request->class_id);
+            if ($session->type == "2") {
+                return response()->json([
+                    'msg'   => "Can't makeup for Trial session ",
+                    'status' => 0
+                ]);
+            }
             $data = Cancel_request::create([
                 'class_id' => $request->class_id,
                 'user_id' => $id,
+                'to_user' => $session->parent_id,
                 'status' => '0',
                 "type" => '1', # 2->is reschedual ## 1-> makup
                 // 'date' => $date,
@@ -206,6 +214,7 @@ class HomeController extends ApiBaseController
             $data = Cancel_request::create([
                 'class_id' => $request->class_id,
                 'user_id' => $id,
+                'to_user'=> $class_duration->parent_id,
                 'status' => '0',
                 "type" => '2', # 2->is reschedual ## 1-> makup
                 'date' => $date,
@@ -488,6 +497,14 @@ class HomeController extends ApiBaseController
 
         // edit this function to check parent notification channel and send the report via it
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+        if ($data == '505') {
+            session()->flash('danger', 'There is error with send notification on whatsapp');
+            // return redirect()->back();
+        }
+
+        if ($data == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+        } 
 
         DB::commit();
         return response()->json([

@@ -356,10 +356,17 @@ class HomeController extends Controller
                 "class_id" => "required|numeric",
                 "type" => "required",
             ]);
+            $session = MemberCourseDetails::select('type', 'parent_id')->find($request->class_id);
+            if ($session->type == "2") {
+                return response()->json([
+                    'msg'   => "Can't makeup for Trial session ",
+                    'status' => 0
+                ]);
+            }
             Cancel_request::create([
                 "class_id" => $request->class_id,
                 "user_id" => $this->id(),
-                "to_user" => MemberCourseDetails::select('parent_id')->find($request->class_id)->parent_id,
+                "to_user" => $session->parent_id,
                 "status" => '0',
                 "type" => '1', # 2->is reschedual ## 1-> makup
                 "timezone" => $this->timezone(),
@@ -500,6 +507,9 @@ class HomeController extends Controller
 
         // edit this function to check parent notification channel and send the report via it
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+        if ($data == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+        } 
 
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;

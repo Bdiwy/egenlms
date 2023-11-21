@@ -33,10 +33,7 @@ class CancelrequestController extends Controller
     public function approve_request(Request $request)
     {
         $id = $request->id;
-
-
         $cancelr = Cancel_request::find($id);
-
         if ($cancelr->type == '1') {
             // it is Automakup
             $sessionID = $cancelr->class_id;
@@ -48,15 +45,14 @@ class CancelrequestController extends Controller
             }
 
             MemberCourseDetails::find($sessionID)->update([
-                'status'            => $cancelBy,
+                'status'   => $cancelBy,
             ]);
-
 
             $this->automackeupMethod($sessionID);
 
             $cancelr->update([
                 'admin_id' => Auth::user()->id,
-                'status' => '1' # 0 -> still open || 1 -> in progress || 2 -> close
+                'status' => '1' 
             ]);
 
 
@@ -87,8 +83,6 @@ class CancelrequestController extends Controller
             MemberCourseDetails::find($sessionID)->update([
                 'status'            => $cancelBy,
             ]);
-
-
 
 
             $this->setreschedualMethod($sessionID, $newdate, $newtime);
@@ -300,8 +294,14 @@ class CancelrequestController extends Controller
 
 
         // send message two times for parent and teacher
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+        $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+        $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+        if ($data1 == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+        } 
+        if ($data2 == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+        } 
     }
 
     public function setreschedualMethod($sessionID,$newdate,$newtime)
@@ -367,7 +367,13 @@ class CancelrequestController extends Controller
         $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
             // send message two times for parent and teacher
-        $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+        $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+        $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+        if ($data1 == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+        }
+        if ($data2 == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
+        } 
     }
 }

@@ -246,6 +246,10 @@ class InvoiceController extends Controller
 
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
+        if ($data == '404') {
+            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+        } 
+
         if ($data) {
             return response()->json([
                 'msg' => 'Send Successfully',

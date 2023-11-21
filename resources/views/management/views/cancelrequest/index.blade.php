@@ -135,7 +135,7 @@
                                                             class="bx bx-check"></i> Approve</a>
                                                     <a class="dropdown-item reverseStatus"
                                                         data-csrf_token="{{ csrf_token() }}"
-                                                        data-queueID="{{ $item->id }}" href="javascript:void(0);"><i
+                                                        data-id="{{ $item->id }}" href="javascript:void(0);"><i
                                                             class='bx bx-x'></i> Reject</a>
                                                 </div>
                                             </div>
