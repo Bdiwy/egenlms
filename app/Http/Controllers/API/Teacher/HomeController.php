@@ -257,6 +257,7 @@ class HomeController extends ApiBaseController
                 "sessionDate" => $reqy->date,
                 "sessionTime" => $reqy->time,
                 "id"    => $reqy->id,
+                "user_type"    => $reqy->user_type,
                 "status" => $reqy->status,
                 "date"  => $reqy->updated_at->diffForHumans(),
                 "message"  => $reqy->message,
@@ -533,7 +534,7 @@ class HomeController extends ApiBaseController
         $validation = Validator::make($request->all(), [
             'id' => 'required',
             'typo' => 'required',
-            'message' => 'required',
+            'message' => 'nullable',
         ]);
         if ($validation->fails()) {
             $data = array('errors' => $validation->errors());
@@ -565,7 +566,6 @@ class HomeController extends ApiBaseController
                     // 'admin_id' => Auth::user()->id,
                     'status' => '1'
                 ]);
-
 
                 return response()->json([
                     "status" => '1',

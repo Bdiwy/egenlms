@@ -221,6 +221,7 @@ class HomeController extends ApiBaseController
             $dde = [
                 "id"    => $reqy->id,
                 "user_id" => $reqy->user_id,
+                "user_type"    => $reqy->user_type,
                 "type" => $reqy->type,
                 "status" => $reqy->status,
                 "sessionDate" => $reqy->date,
@@ -341,7 +342,7 @@ class HomeController extends ApiBaseController
         $validation = Validator::make($request->all(), [
             'id' => 'required',
             'typo' => 'required',
-            'message' => 'required',
+            'message' => 'nullable',
         ]);
         if ($validation->fails()) {
             $data = array('errors' => $validation->errors());
@@ -430,7 +431,7 @@ class HomeController extends ApiBaseController
         } else {
             // is rejected
             $cancelr->update([
-                'status' => '1',
+                'status' => '2',
                 "message" => $request->message
             ]);
             return response()->json([
