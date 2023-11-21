@@ -130,10 +130,10 @@
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
                                                 <div class="dropdown-menu">
-                                                    <a class="dropdown-item approve" data-csrf_token="{{ csrf_token() }}"
+                                                    <a class="dropdown-item approve" data-type="1" data-csrf_token="{{ csrf_token() }}"
                                                         data-id="{{ $item->id }}" href="javascript:void(0);"><i
                                                             class="bx bx-check"></i> Approve</a>
-                                                    <a class="dropdown-item reverseStatus"
+                                                    <a class="dropdown-item approve" data-type="2"
                                                         data-csrf_token="{{ csrf_token() }}"
                                                         data-id="{{ $item->id }}" href="javascript:void(0);"><i
                                                             class='bx bx-x'></i> Reject</a>
@@ -165,6 +165,7 @@
             $('.approve').on('click', function(e) {
                 e.preventDefault();
                 var queueID = $(this).data('id');
+                var type = $(this).data('type');
                 var csrf_token = $(this).data('csrf_token');
                 Swal.fire({
                     html: `Are you sure <b>To Approve ?</b>`,
@@ -186,6 +187,7 @@
                             type: 'post',
                             data: {
                                 id: queueID,
+                                typo: type,
                                 _token: csrf_token,
                             },
                             success: function(data) {

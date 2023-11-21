@@ -5,14 +5,16 @@ namespace App\Http\Controllers;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use App\Http\Resources\MinifiedIntlResource;
 use Illuminate\Foundation\Bus\DispatchesJobs;
-use Illuminate\Routing\Controller as BaseController;
+// use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
-class ApiBaseController extends BaseController
+class ApiBaseController extends Controller
+// class ApiBaseController extends BaseController
 {
 //    use RequestValidationJsonResponse;
     // use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
