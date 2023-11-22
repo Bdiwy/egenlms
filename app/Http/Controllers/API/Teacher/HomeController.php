@@ -631,7 +631,7 @@ class HomeController extends ApiBaseController
         } else {
             // is rejected
             $cancelr->update([
-                'status' => '1',
+                'status' => '2',
                 "message" => $request->message
             ]);
             return response()->json([

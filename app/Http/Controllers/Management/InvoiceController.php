@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class InvoiceController extends Controller
 {
@@ -50,6 +51,26 @@ class InvoiceController extends Controller
     {
         return Excel::download(new InvoicesExport(), 'Invoices.xlsx');
     }
+
+    public function invoiceDownload($id)
+    {
+        $data = Invoice::find($id);
+        $student = Student::find($data->parent_id);
+        $data->member_course_id;
+        $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $resource = $this->resource;
+        $titleOfTable =  $resource['title'];
+        return view('pdfs.invoices', compact(
+            'data',
+            // 'student',
+            // 'titleOfTable',
+            // 'resource',
+            // 'member_courses'
+        ));
+        // $pdf = Pdf::loadView('pdfs.invoices', $data);
+        // return $pdf->download('invoice.pdf');
+    }
+
 
     public function show($invoice_id)
     {
