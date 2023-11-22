@@ -55,18 +55,9 @@ class InvoiceController extends Controller
     public function invoiceDownload($id)
     {
         $invoice = Invoice::find($id);
-        // $student = Student::find($invoice->parent_id);
-        // $invoice->member_course_id;
-        // $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
-        // $resource = $this->resource;
-        // $titleOfTable =  $resource['title'];
         // $data= $invoice;
         // return view('management.views.pdfs.invoices', compact(
         // 'data',
-        // 'student',
-        // 'titleOfTable',
-        // 'resource',
-        // 'member_courses'
         // ));
         $data = [
             'data' => $invoice,
