@@ -247,13 +247,19 @@ class HomeController extends ApiBaseController
     {
         $teacher = Auth::guard('teacher-api')->user();
 
-        $requesty_classes = Cancel_request::where([['user_id', $teacher->id], ['user_type', '2']])->get();
+        // $requesty_classes = Cancel_request::where('user_id', $teacher->id)->orWhere('to_user', $teacher->id)->get();
+        $id = $teacher->id;
+
+        $requesty_classes = Cancel_request::where(function ($query) use ($id){
+            $query->where('user_id', '=',$id)
+                ->orWhere('to_user', '=',$id);
+        })->get();
 
         $data = [];
         
         foreach ($requesty_classes as $reqy) {
             $sessionK = MemberCourseDetails::select('teacher_id','student_id')->find($reqy->class_id);
-            $dde = array([
+            $dde = [
                 "user_id" => $reqy->user_id,
                 "type" => $reqy->type,
                 "sessionDate" => $reqy->date,
@@ -267,7 +273,7 @@ class HomeController extends ApiBaseController
                 "student_name" => student_name($sessionK->student_id),
                 "teacher_name" => teacher_name($sessionK->teacher_id)
 
-            ]);
+            ];
             array_push($data, $dde);
         }
         return response()->json([
