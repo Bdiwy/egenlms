@@ -23,6 +23,7 @@ class MemberCourseDetailsResource extends JsonResource
             'course_name'=>course_name($this->active_course_id),
             'class_date'=>$this->student_date,
             'class_time'=>$this->student_time,
+            'type'  =>$this->type,
             'class_duration'=>$this->duration,
             'class_status' => $this->status,
             'zoom_link' => meating_link($this->teacher_id)

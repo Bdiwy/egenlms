@@ -261,6 +261,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('invoices','InvoiceController');
     Route::post('invoices-resend','InvoiceController@resend')->name('invoices.resend');
     Route::post('invoices/change-status/{id}','InvoiceController@changeStatus')->name('invoices.changeStatus');
+    Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
 
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
