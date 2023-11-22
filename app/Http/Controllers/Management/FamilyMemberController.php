@@ -14,10 +14,12 @@ use App\Models\Stopstudent;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Exports\StudentsExport;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 
 class FamilyMemberController extends Controller
@@ -36,13 +38,14 @@ class FamilyMemberController extends Controller
     public function index()
     {
         //        return $data = FamilyMembers::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
-        $data = FamilyMembers::orderBy('id', 'DESC')->with(
-            ['parent' => function ($query) {
-                $query->get('first_name');
-            }]
-        )->paginate(100);
+        $data = FamilyMembers::orderBy('id', 'DESC')->with('parent')->paginate(100);
         $resource = $this->resource;
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
+    }
+
+    public function export_transaction()
+    {
+        return Excel::download(new StudentsExport(), 'Students.xlsx');
     }
 
     public function create($id)

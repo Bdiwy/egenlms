@@ -119,7 +119,8 @@ class CancelrequestController extends Controller
             // is rejected
             $cancelr->update([
                 'admin_id' => Auth::user()->id,
-                'status' => '2' # 0 -> still open || 1 -> in progress || 2 -> close
+                'status' => '2', # 0 -> still open || 1 -> in progress || 2 -> close
+                'message' => $request->message
             ]);
             return response()->json([
                 "status" => '1',
@@ -130,17 +131,6 @@ class CancelrequestController extends Controller
         
     }
 
-
-    public function deletequeues(Request $request)
-    {
-        $id = $request->id;
-
-        Class_queue::find($id)->delete();
-        return response()->json([
-            "status" => '1',
-            "msg"   => "Deleted successfully"
-        ]);
-    }
 
     public function automackeupMethod($sessionID)
     {

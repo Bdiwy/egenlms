@@ -16,6 +16,7 @@
             <div class="card">
                 <div class="card-header">
                     <h4>Total Request Cancel</h4>
+                    {{-- 
                     <div class="d-flex justify-content-end">
                         <div class="col-2">
                             <select id="select2_level" class="select2 form-select form-conntrol">
@@ -35,6 +36,7 @@
                             </select>
                         </div>
                     </div>
+                     --}}
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -108,7 +110,7 @@
                                             @endif
                                         </td>
                                         <td>{{ $item->timezone }}</td>
-                                        <td>
+                                        <td data-status="{{ $item->id }}">
                                             @if ($item->status == '2')
                                                 <span class="badge bg-label-danger">Rejected</span>
                                             @elseif ($item->status == '1')
@@ -120,27 +122,29 @@
                                         <td>{{ date('d-m-Y h:i A', strtotime($item->created_at)) }}</td>
                                         <td>
                                             <div class="dropdown">
-                                                
+
                                                 <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                                data-bs-toggle="dropdown">
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                    <a class="dropdown-item" href="{{ route('management.ClassHistory', $item->class_id) }}">
+                                                    data-bs-toggle="dropdown">
+                                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                                </button>
+                                                <div class="dropdown-menu">
+                                                    <a class="dropdown-item"
+                                                        href="{{ route('management.ClassHistory', $item->class_id) }}">
                                                         <i class='bx bx-show'></i> View class
                                                     </a>
                                                     @if ($item->status == '0')
-                                                    <a class="dropdown-item approve" data-type="1" data-csrf_token="{{ csrf_token() }}"
-                                                        data-id="{{ $item->id }}" href="javascript:void(0);"><i
-                                                            class="bx bx-check"></i> Approve</a>
-                                                    <a class="dropdown-item approve" data-type="2"
-                                                        data-csrf_token="{{ csrf_token() }}"
-                                                        data-id="{{ $item->id }}" href="javascript:void(0);"><i
-                                                            class='bx bx-x'></i> Reject</a>
+                                                        <a class="dropdown-item approve" data-type="1"
+                                                            data-csrf_token="{{ csrf_token() }}"
+                                                            data-id="{{ $item->id }}" href="javascript:void(0);"><i
+                                                                class="bx bx-check"></i> Approve</a>
+                                                        <a class="dropdown-item rejected" data-type="2"
+                                                            data-csrf_token="{{ csrf_token() }}" data-bs-toggle="modal"
+                                                            data-bs-target="#exampleModal" data-id="{{ $item->id }}"
+                                                            href="javascript:void(0);"><i class='bx bx-x'></i> Reject</a>
                                                     @endif
                                                 </div>
                                             </div>
-                                            
+
                                         </td>
                                     </tr>
                                 @endforeach
@@ -148,9 +152,38 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="mt-4">
+                        {{$queues->links()}}
+                    </div>
                 </div>
             </div>
 
+        </div>
+
+
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form action="" id="formtoreject">
+                        @csrf
+                        <input type="hidden" name="id" class="id" value="">
+                        <input type="hidden" name="type" value="" class="type">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="exampleModalLabel">Reject request</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="" class="form-label">Message[Optional]</label>
+                            <textarea rows="3" class="form-control" name="message" placeholder="Write message"></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary sbmit_btn_form_data">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     @endsection
 
@@ -165,7 +198,7 @@
             $('.approve').on('click', function(e) {
                 e.preventDefault();
                 var queueID = $(this).data('id');
-                var type = $(this).data('type');
+                var typet = $(this).data('type');
                 var csrf_token = $(this).data('csrf_token');
                 Swal.fire({
                     html: `Are you sure <b>To Approve ?</b>`,
@@ -187,7 +220,7 @@
                             type: 'post',
                             data: {
                                 id: queueID,
-                                typo: type,
+                                typo: typet,
                                 _token: csrf_token,
                             },
                             success: function(data) {
@@ -199,11 +232,17 @@
                                         'success'
                                     );
 
-                                    var elementsWithStatus1 = $('[data-status="' +
-                                        session_class_id + '"]');
+                                    var elementsWithStatus1 = $('[data-status="' + queueID + '"]');
                                     elementsWithStatus1.find('span:first').remove();
-                                    elementsWithStatus1.prepend(
-                                        '<span class="badge bg-primary">Pending</span>')
+                                    if (typet == '1') {
+                                        elementsWithStatus1.prepend(
+                                            '<span class="badge bg-label-success">Accepted</span>'
+                                        )
+                                    } else {
+                                        elementsWithStatus1.prepend(
+                                            '<span class="badge bg-label-danger">Rejected</span>'
+                                        )
+                                    }
 
                                 } else {
                                     Swal.fire(
@@ -223,54 +262,68 @@
                 });
 
             });
-            $('.reverseStatus').on('click', function(e) {
+            
+            $('.rejected').on('click', function(e) {
+                var queueID = $(this).data('id');
+                var typet = $(this).data('type');
+                $('.id').val(queueID);
+                $('.type').val(typet);
+            });
+            $('#formtoreject').on('submit', function(e) {
                 e.preventDefault();
-                var queueID = $(this).data('queueid');
-                var csrf_token = $(this).data('csrf_token');
-                Swal.fire({
-                    html: `Are you sure ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes !",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        var routey = "/management/reverse-queues";
-                        $.ajax({
-                            url: link + routey,
-                            type: 'post',
-                            data: {
-                                id: queueID,
-                                _token: csrf_token,
-                            },
-                            success: function(data) {
+                var formData = new FormData($(this)[0]);
+                var id = $('.id').val();
+                var type = $('.type').val();
 
-                                if (data.status == 1) {
-                                    Swal.fire(
-                                        'Successfully',
-                                        data.msg,
-                                        'success'
-                                    );
-                                } else {
-                                    Swal.fire(
-                                        'Error',
-                                        data.msg,
-                                        'error'
-                                    )
-                                }
-                            },
-                            error: function(data) {
-                                console.log(data);
+                var routey = "/management/approve-request";
+
+                $.ajax({
+                    url: link + routey,
+                    method: 'post',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    cache: false,
+                    beforeSend: function() {
+                        $('.sbmit_btn_form_data').html(
+                            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                            );
+                    },
+                    success: function(data) {
+
+                        if (data.status == 1) {
+                            Swal.fire(
+                                'Successfully',
+                                data.msg,
+                                'success'
+                            );
+                            $('.sbmit_btn_form_data').html(`Save changes`);
+                            $('[data-bs-dismiss="modal"]').click();
+                            var elementsWithStatus1 = $('[data-status="' + id + '"]');
+                            elementsWithStatus1.find('span:first').remove();
+                            if (type == '1') {
+                                elementsWithStatus1.prepend(
+                                    '<span class="badge bg-label-success">Accepted</span>')
+                            } else {
+                                elementsWithStatus1.prepend(
+                                    '<span class="badge bg-label-danger">Rejected</span>')
                             }
-                        });
+                        } else {
+                            Swal.fire('Error', data.msg, 'error')
+                        }
+                        
+
+                    },
+                    error: function(data) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: data.msg,
+                            icon: 'error',
+                            padding: '2em'
+                        })
+                        $('.sbmit_btn_form_data').html(`Save changes`);
                     }
                 });
-
             });
         </script>
     @endsection

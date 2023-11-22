@@ -123,7 +123,7 @@ class TeacherController extends Controller
 
     public function index()
     {
-        $data['Active'] = Teacher::orderBy('id')->paginate(150);
+        $data['Active'] = Teacher::where('status','Active')->orderBy('id')->paginate(150);
         $resource = $this->resource;
         $titleOfTable =  "Active Teachers";
 
@@ -222,6 +222,11 @@ class TeacherController extends Controller
     public function deactivate($id)
     {
         $data = Teacher::findOrFail($id);
+        $class = MemberCourseDetails::where('teacher_id',$id)->count();
+        if ($class > 0) {
+            session()->flash("danger", "Can't <b>Deactivate</b> teacher, still have sessions");
+            return redirect()->back();
+        } 
         $data->update(['status' => 'Deactive']);
         return redirect()->back();
     }
@@ -607,6 +612,7 @@ class TeacherController extends Controller
                 $classesinputs['active_course_id']      = $sourse__id_session->active_course_id;
                 $classesinputs['member_course_id']      = $memebr_course__id;
                 MemberCourseDetails::create($classesinputs);
+                
             } else {
                 return response()->json([
                     'msg' => "Teacher has session in this time",
