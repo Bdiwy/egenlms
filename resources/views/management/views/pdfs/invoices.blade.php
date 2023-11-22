@@ -1,20 +1,24 @@
 @php
     use App\Models\Country;
     use App\Models\Invoice;
-    $headers = [
-        $resource['header'] => $resource['route'] . '.index',
-        $resource['action'] => '#',
-    ];
     $system_details = system_details();
 
 @endphp
-@extends('management.layouts.app')
-@section('styles')
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
-@endsection
-@permission('show-invoice')
 
-    @section('content')
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+        <title>Document</title>
+        {{-- <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/core.css') }}"/> --}}
+        
+        {{-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"> --}}
+    </head>
+    <body>
+        
         <div class="col-12">
             <div class="invoice-preview">
                 <div class="row">
@@ -160,8 +164,6 @@
                 </div>
             </div>
         </div>
-    @endsection
-@endpermission
-@section('scripts')
-    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
-@endsection
+        {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script> --}}
+    </body>
+    </html>

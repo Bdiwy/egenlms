@@ -253,7 +253,7 @@ class HomeController extends ApiBaseController
         $requesty_classes = Cancel_request::where(function ($query) use ($id){
             $query->where('user_id', '=',$id)
                 ->orWhere('to_user', '=',$id);
-        })->get();
+        })->orderBy('status')->get();
 
         $data = [];
         
