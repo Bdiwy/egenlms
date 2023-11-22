@@ -131,7 +131,7 @@
                                                     ->get();
                                             @endphp
                                             @foreach ($courses as $course)
-                                                <a class="badge bg-label-info d-block mb-2"
+                                                <a class="d-block mb-2"
                                                     href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
                                             @endforeach
                                         </td>
