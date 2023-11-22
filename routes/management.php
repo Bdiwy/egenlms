@@ -306,6 +306,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');    
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');    
     Route::resource('admins', 'AdminController');
+    Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');    
+    Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');    
+
 
 
     // add_teacher_courses
