@@ -164,7 +164,7 @@
                     <div class="col-xl-3 col-md-4 col-12 invoice-actions">
                         <div class="card">
                             <div class="card-body">
-                                <a class="btn btn-primary w-100 mb-3" href="{{route('management.invoices.download')}}">Download</a>
+                                <a class="btn btn-primary w-100 mb-3" href="{{route('management.invoices.download',$data->id)}}">Download</a>
                                 @if ($data->status != 1)
                                     <a href="{{ route($resource['route'] . '.show', $data->id) }}" class="btn btn-label-secondary  w-100 mb-3">
                                         Edit
