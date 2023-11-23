@@ -29,11 +29,24 @@
 
                             </div>
                             <div>
-                                <button type="button" class="btn btn-label-primary" data-bs-toggle="modal"
+                                <div class="d-flex justify-content-between">
+                                    <div class="me-3">
+                                        <select id="select2_level" class="select2 form-select form-conntrol">
+                                            <option value="">Filter by Month</option>
+                                            <option value="1">Urgent</option>
+                                            <option value="2">Medium</option>
+                                            <option value="3">Normal</option>
+                                        </select>
+
+                                    </div>
+                                    <button type="button" class="btn btn-label-primary" data-bs-toggle="modal"
                                     data-bs-target="#exampleModal">
                                     <i class="fa-solid fa-diagram-successor me-2"></i>
                                     Generate salary
                                 </button>
+                                </div>
+
+                                
                             </div>
                             {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
 
@@ -162,7 +175,7 @@
                                     // Use date to format the timestamp and get the month name
                                     $monthName = date('F', $timestamp);
                                 @endphp
-                                <option value="{{$monthName.'-'.date('Y')}}">{{$monthName.' '.date('Y')}}</option>
+                                <option value="{{ $monthName . '-' . date('Y') }}">{{ $monthName . ' ' . date('Y') }}</option>
                             @endfor
                         </select>
 
@@ -182,9 +195,11 @@
                         <label for="" class="fw-bolder form-label">Teacher Salary</label>
                         <div class="input-group mb-2">
                             <div class="input-group-text">
-                                <input class="form-check-input mt-0" id="genrateTeacher" name="generateteacher" type="checkbox" value="1">
+                                <input class="form-check-input mt-0" id="genrateTeacher" name="generateteacher"
+                                    type="checkbox" value="1">
                             </div>
-                            <label class="form-control" for="genrateTeacher" aria-label="Text input with checkbox">Generate teachers salary</label>
+                            <label class="form-control" for="genrateTeacher" aria-label="Text input with checkbox">Generate
+                                teachers salary</label>
                         </div>
 
                         <div class="card card-teachers mb-3" style="display: none">
@@ -204,7 +219,8 @@
                                                 aria-label="Checkbox for following text input">
                                         </div>
                                         <label class="form-control" for="genrateTeacher{{ $key }}"
-                                            aria-label="Text input with checkbox">({{$key+1}}) {{ $teacher->first_name . ' ' . $teacher->last_name }}</label>
+                                            aria-label="Text input with checkbox">({{ $key + 1 }})
+                                            {{ $teacher->first_name . ' ' . $teacher->last_name }}</label>
 
                                     </div>
                                 @endforeach

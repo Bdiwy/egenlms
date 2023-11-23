@@ -169,6 +169,41 @@ class AdminController extends Controller
 
         return view('management.views.' . $this->resources . '.edit', compact('item', 'roles', 'permisions', 'resource'));
     }
+    public function editOwner($id)
+    {
+        $resource = $this->resource;
+        $resource['action'] = 'Edit';
+        $item = User::findOrFail($id);
+        return view('management.views.' . $this->resources . '.changeowner', compact('item', 'resource'));
+    }
+    public function updateOwner(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'username' => 'required|string|unique:users,username,' . $id,
+            'password' => 'nullable|min:6',
+            'phone' => 'required',
+        ]);
+
+
+        $item = User::find($id);
+
+        $item->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'username' => $request->username,
+            'password' => $request->password,
+            'phone' => $request->phone,
+            'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
+            'salary' => "0",
+            'ownerstatus' =>'1'
+
+        ]);
+
+        session()->flash('success', "Update successfully");
+        return redirect()->back();
+    }
 
 
     public function update(Request $request, $id)
