@@ -41,6 +41,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('close-queues', 'QueuesController@closequeues');
     Route::post('delete-queues', 'QueuesController@deletequeues');
 
+    Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
+    Route::post('approve-request', 'CancelrequestController@approve_request');
+
+
 
     # Families
     Route::resource('families', 'StudentController');
@@ -141,6 +145,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::put('families/createNote/{id}', 'StudentController@add_note_data')->name('students.addNoteData');
 
     Route::get('familiesexportData', 'StudentController@export_transaction')->name('export_families');
+    Route::get('studentsexportData', 'FamilyMemberController@export_transaction')->name('export_students');
+    Route::get('invoicesexportData', 'InvoiceController@export_transaction')->name('export_invoices');
 
 
     # send ajax to get city and timezone when select country (family Form)
@@ -255,6 +261,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('invoices','InvoiceController');
     Route::post('invoices-resend','InvoiceController@resend')->name('invoices.resend');
     Route::post('invoices/change-status/{id}','InvoiceController@changeStatus')->name('invoices.changeStatus');
+    Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
 
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
@@ -299,6 +306,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');    
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');    
     Route::resource('admins', 'AdminController');
+    Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');    
+    Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');    
+
 
 
     // add_teacher_courses

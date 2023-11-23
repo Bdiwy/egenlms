@@ -29,14 +29,17 @@ Route::prefix('teacher')->group(function () {
     });
     
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
-        Route::get('home-page', 'homePage');
+        Route::post('home-page', 'homePage');
         // TimeTablePage
         Route::get('time-table-page', 'TimeTablePage');
         Route::post('cancel-request','cancelRequest');
         Route::post('get-requests', 'get_request_cancel');
+
         Route::post('set-requests', 'set_request_seen');
         Route::post('enter-class', 'set_enter_class');
         Route::post('end-class', 'classes_end');
         Route::post('absent-class', 'classes_absent');
+        Route::post('approve-request', 'approve_request');
+
     });
 });

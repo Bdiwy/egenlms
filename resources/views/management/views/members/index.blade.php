@@ -1,126 +1,215 @@
 @php
     $headers = [
-           $resource['header'] => '#'
-        ];
-        $counter =1;
+        $resource['header'] => '#',
+    ];
+    $counter = 1;
+    use App\Models\FamilyMembers;
+
 @endphp
 @extends('management.layouts.app')
 @section('title', $resource['title'])
+@section('styles')
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @permission('show-students-list')
-@section('content')
-<div class="">
-    <div class="middle-content container-xxl p-0">
-        @include('management.components.header')
-        <div class="card mt-4">
-            <div class="card-body">
-                <div class="widget-content widget-content-area br-8">
-                    <table class="table table-striped">
-                        <thead>
-                        <tr>
-                            <th scope="col" width="5%"> # </th>
-                            <th class="text-center">Student name</th>
-                            <th class="text-center">Parent name</th>
-                            <th class="text-center">Country</th>
-                            <th class="text-center">Language</th>
-                            <th class="text-center">Gender</th>
-                            <th class="text-center">Age</th>
-                            <th class="text-center">History</th>
-                        </tr>
-                        <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
-                        </thead>
-                        <tbody >
-                        @foreach($data as $item)
+    @section('content')
+        <div class="">
+            <div class="middle-content container-xxl p-0">
+                @include('management.components.header')
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 h5">List of Students</div>
+                            <div class="col-6 text-end">
+                                <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-sort me-2"></i> <span> Filtter</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" href="#">
+                                            <i class="fa-regular fa-circle-check"></i> Active Students
+                                            ({{ FamilyMembers::where('status', 'Active')->count() }})
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#" class=" dropdown-item">
+                                            <i class="fa-solid fa-circle-exclamation"></i> Suspended Families
+                                            ({{ FamilyMembers::where('status', 'Suspended')->count() }})
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="#">
+                                            <i class="fa-regular fa-trash-can"></i> Deleted Families
+                                            ({{ FamilyMembers::onlyTrashed()->count() }})
+                                        </a>
+                                    </li>
+                                </ul>
+                                @role('owner')
+                                    <a href="{{ route('management.export_students') }}" type="button"
+                                        class="my-2 btn btn-label-success">
+                                        <i class="fa-solid fa-plus me-2"></i> Export data
+                                    </a>
+                                @endrole
 
-                            <tr>
-                                <td>{{ $counter++}}</td>
-                                <td class="text-center"> <a href="{{ route('management.members.show',[ $item->id])}}" target="_blank"> {{$item->name}} </a></td>
-                                <td class="text-center">
-                                    <a href="{{route('management.families.showy',$item->parent->id)}}" target="_blank"> {{$item->parent->first_name ." ". $item->parent->last_name}} </a>
-                                </td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                {{-- <td class="text-center">{{App\Models\Language::select('name')->where('id',$item->language)->first()->name}}</td> --}}
-                                {{-- <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->active_course_id)->first()->name}}</td> --}}
-                                {{-- <td class="text-center">{{App\Models\Course::select('name')->where('id',$item->additional_course_id)->first()->name}}</td> --}}
-
-                                <td class="text-center" >
-                                    @php
-                                        $resource['route'] = 'management.members';
-                                    @endphp
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bx bx-dots-vertical-rounded"></i>
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end" style="">
-
-                                            @permission('show-families-details')
-                                            <li>
-                                                <a href="{{ route('management.members.show',[ $item->id])}}" class="dropdown-item">
-                                                    <i class="fa-regular fa-eye"></i>
-                                                    Show Details
+                            </div>
+                        </div>
+                        <div class="widget-content widget-content-area br-8">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th> # </th>
+                                        <th>Student name</th>
+                                        <th>Parent name</th>
+                                        <th>Timezone</th>
+                                        <th>Whatsapp Group</th>
+                                        <th>Gender</th>
+                                        <th>Age</th>
+                                        <th>Status</th>
+                                        <th>Options</th>
+                                    </tr>
+                                    <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($data as $item)
+                                        <tr>
+                                            <td>{{ $counter++ }}</td>
+                                            <td>
+                                                <a class="fw-bolder" href="{{ route('management.members.show', [$item->id]) }}"
+                                                    target="_blank">
+                                                    {{ ucwords($item->name) }}
                                                 </a>
-                                            </li>
-                                            @endpermission
-                                            @permission('add-course')
-                                            <li>
-                                                <a href="{{ route('management.members.member_courses.create',[$item->parent->id, $item->id  ] )}}" class="dropdown-item">
-                                                    <i class="fa-regular fa-plus"></i>
-                                                    Add Courses
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('management.families.showy', $item->parent->id) }}"
+                                                    class="fw-bolder" target="_blank">
+                                                    {{ $item->parent->first_name . ' ' . $item->parent->last_name }}
                                                 </a>
-                                            </li>
-                                            @endpermission
-                                            @permission('edit-students-details')
-                                            <li>
-                                                <a href="{{ route($resource['route'].'.edit',[$item->parent->id,$item->id] )}}" class="dropdown-item">
-                                                    <i class="fa-regular fa-pen-to-square"></i>
-                                                    Edit
-                                                </a>
-                                            </li>
-                                            @endpermission
-                                            @permission('suspend')
-                                            <li>
-                                                <a href="{{ route('management.members.suspend',[ $item->parent->id,$item->id]) }}"
-                                                    class="dropdown-item">
-                                                    <i class="fa-solid fa-circle-exclamation"></i>
-                                                    Suspend Student 
-                                                </a>
-                                            </li>
-                                            @endpermission
-                                            @permission('delete-students')
-                                            <li>
+                                            </td>
+                                            <td>{{ $item->parent->timezone }}</td>
+                                            <td>{{ $item->parent->group_id }}</td>
+                                            <td>{{ $item->gender }}</td>
+                                            <td>{{ $item->age }}</td>
+                                            <td>
 
-                                                <form  action="{{ route($resource['route'].'.destroy', $item->id ) }}" style="" class="deletForm" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <a href="javascript:;" class="dropdown-item deleteStud">
-                                                        <i class="fa-regular fa-trash-can"></i>
-                                                        Delete
-                                                    </a>
-                                                </form>
-                                            </li>
-                                            @endpermission
+                                                @if ($item->status == 'Active')
+                                                    <span class="badge bg-label-success">{{ $item->status }}</span>
+                                                @elseif($item->status == 'Suspended')
+                                                    <span class="badge bg-label-dark">{{ $item->status }}</span>
+                                                @elseif($item->status != null)
+                                                    <span class="badge bg-label-dark">{{ $item->status }}</span>
+                                                @else
+                                                    <span class="badge bg-label-warning">Not Defined</span>
+                                                @endif
 
-                                        </ul>
-                                    </div>
+                                            </td>
 
-                                </td>
-                            </tr>
+                                            <td>
+                                                @php
+                                                    $resource['route'] = 'management.members';
+                                                @endphp
+                                                <div class="dropdown">
+                                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end" style="">
 
-                        @endforeach
-                        </tbody>
-                    </table>
+                                                        @permission('show-families-details')
+                                                            <li>
+                                                                <a href="{{ route('management.members.show', [$item->id]) }}"
+                                                                    class="dropdown-item">
+                                                                    <i class="fa-regular fa-eye"></i>
+                                                                    Show Details
+                                                                </a>
+                                                            </li>
+                                                        @endpermission
+                                                        @permission('add-course')
+                                                            <li>
+                                                                <a href="{{ route('management.members.member_courses.create', [$item->parent->id, $item->id]) }}"
+                                                                    class="dropdown-item">
+                                                                    <i class="fa-regular fa-plus"></i>
+                                                                    Add Courses
+                                                                </a>
+                                                            </li>
+                                                        @endpermission
+                                                        @permission('edit-students-details')
+                                                            <li>
+                                                                <a href="{{ route($resource['route'] . '.edit', [$item->parent->id, $item->id]) }}"
+                                                                    class="dropdown-item">
+                                                                    <i class="fa-regular fa-pen-to-square"></i>
+                                                                    Edit
+                                                                </a>
+                                                            </li>
+                                                        @endpermission
+                                                        @permission('suspend')
+                                                            <li>
+                                                                <a href="{{ route('management.members.suspend', [$item->parent->id, $item->id]) }}"
+                                                                    class="dropdown-item">
+                                                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                                                    Suspend Student
+                                                                </a>
+                                                            </li>
+                                                        @endpermission
+                                                        @permission('delete-students')
+                                                            <li>
+                                                                <form
+                                                                    action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                                    style="" class="deletForm" method="POST">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                        <i class="fa-regular fa-trash-can"></i>
+                                                                        Delete
+                                                                    </a>
+                                                                </form>
+                                                            </li>
+                                                        @endpermission
+
+                                                    </ul>
+                                                </div>
+
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-<div class="pagination-no_spacing mt-4" >
-    {!! $data->links() !!}
-</div>
-@endsection
+        <div class="pagination-no_spacing mt-4">
+            {!! $data->links() !!}
+        </div>
+    @endsection
 
-@section('scripts')
-@endsection
+    @section('scripts')
+        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+        <script>
+            $('.deleteStud').on('click', function(e) {
+
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Ok!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        </script>
+    @endsection
 @endpermission

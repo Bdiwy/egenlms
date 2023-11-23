@@ -1,7 +1,6 @@
 @extends('management.views.students.showtemplate')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-
 @endsection
 @permission('show-families-invoices')
     @section('show_parent_content')
@@ -48,6 +47,10 @@
                                         </a>
                                     </li>
                                     @endpermission --}}
+                                                <a href="{{ route('management.invoices.show', $total_fee->id) }}"
+                                                    class="dropdown-item">
+                                                    <i class="fa-regular fa-eye"></i> Show
+                                                </a>
                                                 @if ($total_fee->status != 1)
                                                     @permission('add-invoice')
                                                         <li>
@@ -217,8 +220,8 @@
         </div>
     @endsection
     @section('scripts')
-    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
         <script>
             $(function() {

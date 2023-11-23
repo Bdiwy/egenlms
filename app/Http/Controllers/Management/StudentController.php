@@ -119,6 +119,7 @@ class StudentController extends Controller
         $timezone = Timezone::where('country_id', $request->id)->get();
         $newState = '';
         $newZone = '<option disabled selected>Choose timezone</option>';
+        // $newZone='';
 
         foreach ($state as $on) {
             $newState .= "<option value='" . $on->id . "'>" . $on->name . "</option>";

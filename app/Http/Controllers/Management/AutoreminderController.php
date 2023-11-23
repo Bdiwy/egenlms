@@ -33,6 +33,10 @@ class AutoreminderController extends Controller
             $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has session after *2 Hours* at: *" . date('h:i A', strtotime($session->student_time)) . "* with teacher: *" . teacher_name($session->teacher_id) . "*\n\n*Please be on time*\n\n*" . system_details()->company_name . " Support team*";
 
             $data = $this->whatsappSender("send-group-message", "POST", "$parentData->group_id", "$message");
+
+            if ($data == '404') {
+                $this->whatsappSenderManagement("send-group-message", "POST", "$parentData->group_id", "$message");
+            } 
         }
     }
 
@@ -67,6 +71,10 @@ class AutoreminderController extends Controller
 
                     $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$msg");
 
+                    if ($data == '404') {
+                        $this->whatsappSenderManagement("send-group-message", "POST", "$teacher->group_id", "$msg");
+                    } 
+
                 }
             }
         }
@@ -92,6 +100,9 @@ class AutoreminderController extends Controller
             $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to login your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
             
             $data = $this->whatsappSender("send-group-message", "POST", "$teacherGroup", "$msg");
+            if ($data == '404') {
+                $this->whatsappSenderManagement("send-group-message", "POST", "$teacherGroup", "$msg");
+            } 
 
             MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $now->format('Y-m-d H:i')]);
         }

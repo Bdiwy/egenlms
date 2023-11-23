@@ -162,8 +162,8 @@ class HomeController extends Controller
             ]);
             $date =  date("Y-m-d", strtotime($request->date));
             $time =  date("H:i", strtotime($request->time));
-            $teacherDate = Teacher::select('timezone')->where('id', $request->teacher_id)->first();
-            $class_duration = MemberCourseDetails::select('duration')->where('id', $request->class_id)->first();
+            $teacherDate = Teacher::select('timezone')->find($request->teacher_id);
+            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
 
 
             $teacher_tz = $teacherDate->timezone; # get tz from DB
@@ -178,6 +178,7 @@ class HomeController extends Controller
                 Cancel_request::create([
                     "class_id"  => $request->class_id,
                     "user_id"   => $this->id(),
+                    "to_user" => $request->teacher_id,
                     "status"    => '0',
                     "type"  => '2', # 2->is reschedual ## 1-> makup
                     "date"  => $request->date,
@@ -203,9 +204,17 @@ class HomeController extends Controller
                 "class_id"      => "required|numeric",
                 "type"          => "required",
             ]);
+            $session = MemberCourseDetails::select('type','teacher_id')->find($request->class_id);
+            if($session->type == "2") {
+                return response()->json([
+                    'msg'   => "Can't makeup for Trial session ",
+                    'status' => 0
+                ]);
+            }
             Cancel_request::create([
                 "class_id"  => $request->class_id,
                 "user_id"   => $this->id(),
+                "to_user" => $session->teacher_id,
                 "status"    => '0',
                 "type"  => '1', # 2->is reschedual ## 1-> makup
                 "timezone"  => $this->timezone(),

@@ -37,7 +37,8 @@ class SalariesController extends Controller
         $data = $teacher_salaries;
         $resource = $this->resource;
         $titleOfTable =  $this->resource['title'];
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+        $teachers = Teacher::where('status', 'Active')->get();
+        return view('management.views.' . $this->resource['view'] . '.index', compact('teachers','data', 'titleOfTable', 'resource'));
 
         // return view('management.views.salaries.index');
     }
@@ -83,19 +84,22 @@ class SalariesController extends Controller
 
 
     public function store(Request $request){
-        // return $request->all();
-        $rules =  [
-            'date_range' => 'required',
-        ];
+        // return $request;
 
-        $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
-            return back();
-        }
-
-
-
+        $request->validate([
+            'month'             => 'required',
+            'date_range'        => ['required', function ($attribute, $value, $fail) {
+                    if (!str_contains($value, 'to')) {
+                        $fail("The $attribute must contain the word 'to'.");
+                    }
+                }
+            ],
+            'generatestaff'     => 'nullable|numeric',
+            'generateteacher'   => 'nullable|numeric',
+            'teachers'          => 'array|min:1',
+        ], [
+            "date_range.*" => "Date must be a range",
+        ]);
 
         $array_of_dates = explode(' to ', $request->date_range);
         $count_of_array_of_dates= count($array_of_dates);
@@ -113,14 +117,14 @@ class SalariesController extends Controller
             session()->flash('danger','the selected date range must be in a month range');
             return back();
         }
-        $teacher_salaries = TeacherSalary::where('from_date', $from_date )->where('to_date', $to_date )->get();
-        if(!count($teacher_salaries)==0){
+        $teacher_salaries = TeacherSalary::whereIn('teacher_id', $request->teachers)->where('month', $request->month)->count();
+        if($teacher_salaries != 0){
             // return 'count is not equal zero';
-            session()->flash('danger','these salaries in this period is generated before');
+            session()->flash('danger', 'Salary of month to this teacher generated before');
             return back();
         }
         $courses_ids = [];
-        $all_teachers =Teacher::where('status','Active')->get();
+        $all_teachers =Teacher::whereIn('id',$request->teachers)->get();
         foreach($all_teachers as $teacher){
             $all_teacher_classes = $teacher->member_course_datails()
             ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
@@ -200,6 +204,7 @@ class SalariesController extends Controller
                 'trials_number'=>$trials_number,
                 'teacher_id'=>$teacher->id,
                 'status'=>0,
+                'month'=>$request->month,
                 'from_date'=>$from_date,
                 'to_date'=>$to_date,
             );
@@ -209,11 +214,12 @@ class SalariesController extends Controller
             $teacher_salary = TeacherSalary::create($data);
             // $teacher_salary_classes =TeacherSalaryClass::create($classes_data);
 
-
+            session()->flash('success', 'Salary Generated Successfully');
+            return redirect()->back();
         }
         //  $all_courses_classes = MemberCourseDetails::
 
-        return redirect()->back();
+        
     }
 
 

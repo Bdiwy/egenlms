@@ -10,4 +10,5 @@ class Cancel_request extends Model
     use HasFactory;
     protected $guarded = [];
 
+
 }
