@@ -205,8 +205,11 @@ class SalariesController extends Controller
                 $teacher_absent_hours_trial = $teacher_absent_hours_trial / 60;
                 $attended_hours_trial = $attended_hours_trial / 60;
 
-                $total_hours_number = ($student_absent_hours +  $attended_hours) - $teacher_absent_hours;
+                $total_hours_number = ($student_absent_hours + $student_absent_hours_trial +  $attended_hours + $attended_hours_trial) - ($teacher_absent_hours + $teacher_absent_hours_trial);
+
+
                 $total_amount = $total_hours_number * $teacher->hour_rate;
+
                 if ($teacher->fixed_salary) {
                     $fixed_salay = $teacher->fixed_salary;
                 } else {
