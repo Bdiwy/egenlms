@@ -33,20 +33,23 @@
                                     <div class="me-3">
                                         <select id="select2_level" class="select2 form-select form-conntrol">
                                             <option value="">Filter by Month</option>
-                                            <option value="1">Urgent</option>
-                                            <option value="2">Medium</option>
-                                            <option value="3">Normal</option>
+                                            @forelse ($months as $month)
+                                                <option value="{{ $month }}">{{ $month }}</option>
+                                            @empty
+                                                
+                                            @endforelse
+
                                         </select>
 
                                     </div>
                                     <button type="button" class="btn btn-label-primary" data-bs-toggle="modal"
-                                    data-bs-target="#exampleModal">
-                                    <i class="fa-solid fa-diagram-successor me-2"></i>
-                                    Generate salary
-                                </button>
+                                        data-bs-target="#exampleModal">
+                                        <i class="fa-solid fa-diagram-successor me-2"></i>
+                                        Generate salary
+                                    </button>
                                 </div>
 
-                                
+
                             </div>
                             {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
 
@@ -76,7 +79,8 @@
                                 @foreach ($data as $teacher_salary)
                                     <tr>
                                         <td>{{ $counter++ }}</td>
-                                        <td>{{ $teacher_salary->teacher->first_name }} {{ $teacher_salary->teacher->last_name }}
+                                        <td>{{ $teacher_salary->teacher->first_name }}
+                                            {{ $teacher_salary->teacher->last_name }}
                                         </td>
                                         <td>{{ $teacher_salary->cash_number }}</td>
                                         <td>{{ $teacher_salary->fixed }}</td>
@@ -195,8 +199,8 @@
                         <label for="" class="fw-bolder form-label">Teacher Salary</label>
                         <div class="input-group mb-2">
                             <div class="input-group-text">
-                                <input class="form-check-input mt-0" id="genrateTeacher" name="generateteacher"
-                                    type="checkbox" value="1">
+                                <input class="form-check-input mt-0" id="genrateTeacher" name="generateteacher" type="checkbox"
+                                    value="1">
                             </div>
                             <label class="form-control" for="genrateTeacher" aria-label="Text input with checkbox">Generate
                                 teachers salary</label>
