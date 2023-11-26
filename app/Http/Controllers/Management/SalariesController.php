@@ -34,7 +34,7 @@ class SalariesController extends Controller
 
     public function index()
     {
-        $teacher_salaries = TeacherSalary::all();
+        $teacher_salaries = TeacherSalary::orderBy('id')->paginate(150);
         $data = $teacher_salaries;
         $resource = $this->resource;
         $titleOfTable =  $this->resource['title'];
@@ -45,6 +45,19 @@ class SalariesController extends Controller
         return view('management.views.' . $this->resource['view'] . '.index', compact('months', 'teachers', 'data', 'titleOfTable', 'resource'));
 
         // return view('management.views.salaries.index');
+    }
+
+    public function onescope ($id)
+    {
+        $teacher_salaries = TeacherSalary::where('month',$id)->get();
+        $data = $teacher_salaries;
+        $resource = $this->resource;
+        $titleOfTable =  $this->resource['title'];
+        $teachers = Teacher::where('status', 'Active')->get();
+        $months = DB::table('teacher_salaries')
+        ->distinct()
+            ->pluck('month');
+        return view('management.views.' . $this->resource['view'] . '.index', compact('id','months', 'teachers', 'data', 'titleOfTable', 'resource'));
     }
 
 
@@ -228,10 +241,13 @@ class SalariesController extends Controller
                 } else {
                     $fixed_salay = 0;
                 }
+                // fine teacher absent per seesion
+                $fine = $teacher->fine_per_hour*($teacher_absent_number+$teacher_absent_number_trial);
+
                 $data = array(
                     'total_amount' => $total_amount,
                     'fixed' => $fixed_salay,
-                    'fine' => 0,
+                    'fine' => $fine,
                     'gift' => 0,
                     'total_hours' => $total_hours_number,
                     'student_absent_hours_trial' => $student_absent_hours_trial,

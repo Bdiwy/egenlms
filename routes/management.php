@@ -140,7 +140,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
-    // Route::get('salaries', 'SalariesController@index')->name('salaries');
+
+    Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
 
 
     # show families after filtering Active,deactivate, suspended
