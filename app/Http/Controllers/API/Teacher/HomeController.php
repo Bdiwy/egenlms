@@ -428,10 +428,10 @@ class HomeController extends ApiBaseController
             }
 
             $filename = '';
-            if ($request->has('images')) {
 
-                $files = $request->file('images');
+            $files = $request->file('images');
 
+            if (!is_null($files)) {
                 $lastItem = end($files);
 
                 foreach ($files as $file) {
