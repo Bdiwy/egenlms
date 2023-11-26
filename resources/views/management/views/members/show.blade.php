@@ -156,6 +156,7 @@
                                 <th>Course Name/Dur</th>
                                 <th>Status</th>
                                 <th>History</th>
+                                <th>Setting</th>
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
@@ -170,6 +171,7 @@
                                     <td>{{ course_name($item->active_course_id) }} ({{ $item->duration }} m)</td>
                                     <td>{!! getStatusBadge($item->status) !!}</td>
                                     <td> <a href="{{ route('management.ClassHistory', $item->id) }}">View</a> </td>
+                                    <td><span class="btn btn-label-danger"><i class="bx bx-x"></i> Delete</span></td>
                                 </tr>
                             @endforeach
                         </tbody>
