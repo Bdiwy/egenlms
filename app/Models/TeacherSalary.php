@@ -13,6 +13,7 @@ class TeacherSalary extends Model
 
     public function getTotalSalaryAmountAttribute(){
        return $this->total_amount - $this->fine + $this->gift  + $this->fixed;
+
     }
 
     // $teacher_salary->total_amount - $teacher_salary->fine

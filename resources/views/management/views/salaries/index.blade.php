@@ -11,63 +11,62 @@
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+        <style>
+            .table th {
+                font-size: 11px!important
+            }
+        </style>
     @endsection
 
     @section('content')
         <!-- Hoverable Table rows -->
         <div class="col-12">
             <div class="card mb-4">
-                <div class="row">
-
-                    <div class="card-body">
-
-                        <div class="d-flex justify-content-between">
-                            <div class="card-header ">
-                                <div class="">
-                                    <h5>{{ $titleOfTable }}</h5>
-                                </div>
-
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div class="card-header ">
+                            <div class="">
+                                <h5>{{ $titleOfTable }}</h5>
                             </div>
-                            <div>
-                                <div class="d-flex justify-content-between">
-                                    <div class="me-3">
-                                        <select id="select2_level" class="select2 form-select form-conntrol">
-                                            <option value="">Filter by Month</option>
-                                            @forelse ($months as $month)
-                                                <option value="{{ $month }}">{{ $month }}</option>
-                                            @empty
-                                                
-                                            @endforelse
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between">
+                                <div class="me-3">
+                                    <select id="select2_level" class="select2 form-select form-conntrol">
+                                        <option value="">Filter by Month</option>
+                                        @forelse ($months as $month)
+                                            <option value="{{ $month }}">{{ $month }}</option>
+                                        @empty
+                                            
+                                        @endforelse
 
-                                        </select>
+                                    </select>
 
-                                    </div>
-                                    <button type="button" class="btn btn-label-primary" data-bs-toggle="modal"
-                                        data-bs-target="#exampleModal">
-                                        <i class="fa-solid fa-diagram-successor me-2"></i>
-                                        Generate salary
-                                    </button>
                                 </div>
-
-
+                                <button type="button" class="btn btn-label-primary" data-bs-toggle="modal"
+                                    data-bs-target="#exampleModal">
+                                    <i class="fa-solid fa-diagram-successor me-2"></i>
+                                    Generate salary
+                                </button>
                             </div>
-                            {{-- <a href="#" type="submit" class="btn btn-primary">Generate</a> --}}
-
                         </div>
                     </div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive text-nowrap">
+                <div class="card-body" style="font-size:14px">
+                    <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
-                                <tr>
+                                <tr >
                                     <th>#</th>
-                                    <th>Teacher Name</th>
+                                    <th title="Teacher Name">T-Name</th>
                                     <th>Cash Number</th>
                                     <th>Fixed</th>
-                                    <th>Classes</th>
-                                    <th>Trials</th>
-                                    <th>Hours</th>
+                                    <th>Attended</th>
+                                    <th title="Student Absent">S-Absent</th>
+                                    <th title="Teacher Absent">T-Absent</th>
+                                    <th >Trials Attended</th>
+                                    <th title="Trials Student Absent">T-S-Absent</th>
+                                    <th title="Trials Teacher Absent">T-T-Absent</th>
                                     <th>Fine</th>
                                     <th>Gift</th>
                                     <th>TOTAL</th>
@@ -79,14 +78,39 @@
                                 @foreach ($data as $teacher_salary)
                                     <tr>
                                         <td>{{ $counter++ }}</td>
-                                        <td>{{ $teacher_salary->teacher->first_name }}
-                                            {{ $teacher_salary->teacher->last_name }}
+                                        <td>
+                                            <a class="fw-bolder" href="{{route('management.teachers.showy',$teacher_salary->teacher->id)}}">
+                                                {{ $teacher_salary->teacher->first_name }}
+                                                {{ $teacher_salary->teacher->last_name }}
+                                            </a>
                                         </td>
                                         <td>{{ $teacher_salary->cash_number }}</td>
                                         <td>{{ $teacher_salary->fixed }}</td>
-                                        <td>{{ $teacher_salary->classes_number }}</td>
-                                        <td>{{ $teacher_salary->trials_number }}</td>
-                                        <td>{{ $teacher_salary->total_hours }}</td>
+
+                                        <td>
+                                            ({{$teacher_salary->attended_number}})
+                                            {{convertFloatToHours($teacher_salary->attended_hours)}}
+                                        </td>
+                                        <td>
+                                            ({{$teacher_salary->student_absent_number}})
+                                            {{ convertFloatToHours($teacher_salary->student_absent_hours) }}
+                                        </td>
+                                        <td>
+                                            ({{$teacher_salary->teacher_absent_number}})
+                                            {{ convertFloatToHours($teacher_salary->teacher_absent_hours) }}
+                                        </td>
+                                        <td>
+                                            ({{$teacher_salary->attended_number_trial}})
+                                            {{ convertFloatToHours($teacher_salary->attended_hours_trial) }}
+                                        </td>
+                                        <td>
+                                            ({{$teacher_salary->student_absent_number_trial}})
+                                            {{ convertFloatToHours($teacher_salary->student_absent_hours_trial) }}
+                                        </td>
+                                        <td>
+                                            ({{$teacher_salary->student_absent_number_trial}})
+                                            {{ convertFloatToHours($teacher_salary->teacher_absent_hours_trial) }}
+                                        </td>
                                         <td>{{ $teacher_salary->fine }}</td>
                                         <td>{{ $teacher_salary->gift }}</td>
 
