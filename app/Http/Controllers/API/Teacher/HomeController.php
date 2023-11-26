@@ -33,7 +33,7 @@ class HomeController extends ApiBaseController
 
     public function homePage(Request $request)
     {
-        
+
         $teacher = Auth::guard('teacher-api')->user();
 
         $validation = Validator::make($request->all(), [
@@ -46,27 +46,27 @@ class HomeController extends ApiBaseController
         }
 
         if ($teacher->member_course_datails) {
-            
+
             if (is_null($request->to)) {
                 $today = Carbon::parse($request->from)->format('Y-m-d');
-                
+
                 // $member_courses = MemberCourseDetails::
                 // where('teacher_id', $teacher->id)
                 // ->whereDate('teacher_date', $today)
                 // ->get();
                 $member_courses = $teacher->member_course_datails()
-                ->whereDate('teacher_date', $today)
-                ->get();
+                    ->whereDate('teacher_date', $today)
+                    ->get();
             } else {
                 $from = Carbon::parse($request->from)->format('Y-m-d');
                 $to = Carbon::parse($request->to)->format('Y-m-d');
 
                 $member_courses = $teacher->member_course_datails()
-                ->whereDate('teacher_date','>=', $from)
-                ->whereDate('teacher_date','<=', $to)
-                ->get();
+                    ->whereDate('teacher_date', '>=', $from)
+                    ->whereDate('teacher_date', '<=', $to)
+                    ->get();
             }
-            
+
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
         } else {
             $member_courses = null;
@@ -149,7 +149,7 @@ class HomeController extends ApiBaseController
                 'class_id' => 'required|numeric',
             ]);
             if ($validation->fails()) {
-                $data = array('errors'=> $validation->errors());
+                $data = array('errors' => $validation->errors());
                 return response()->json($data, 422);
             }
             $session = MemberCourseDetails::select('type', 'parent_id')->find($request->class_id);
@@ -215,7 +215,7 @@ class HomeController extends ApiBaseController
             $data = Cancel_request::create([
                 'class_id' => $request->class_id,
                 'user_id' => $id,
-                'to_user'=> $class_duration->parent_id,
+                'to_user' => $class_duration->parent_id,
                 'status' => '0',
                 "type" => '2', # 2->is reschedual ## 1-> makup
                 'date' => $date,
@@ -250,15 +250,15 @@ class HomeController extends ApiBaseController
         // $requesty_classes = Cancel_request::where('user_id', $teacher->id)->orWhere('to_user', $teacher->id)->get();
         $id = $teacher->id;
 
-        $requesty_classes = Cancel_request::where(function ($query) use ($id){
-            $query->where('user_id', '=',$id)
-                ->orWhere('to_user', '=',$id);
+        $requesty_classes = Cancel_request::where(function ($query) use ($id) {
+            $query->where('user_id', '=', $id)
+                ->orWhere('to_user', '=', $id);
         })->orderBy('status')->get();
 
         $data = [];
-        
+
         foreach ($requesty_classes as $reqy) {
-            $sessionK = MemberCourseDetails::select('teacher_id','student_id')->find($reqy->class_id);
+            $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
             $dde = [
                 "user_id" => $reqy->user_id,
                 "type" => $reqy->type,
@@ -320,9 +320,9 @@ class HomeController extends ApiBaseController
         }
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
 
-        $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
+        $class_duration = MemberCourseDetails::find($request->class_id);
         if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
-            MemberCourseDetails::find($request->class_id)->update([
+            $class_duration->update([
                 "status"    => '2',
                 "t_start_at"    => $today,
             ]);
@@ -332,7 +332,7 @@ class HomeController extends ApiBaseController
             ]);
         }
         if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
-            MemberCourseDetails::find($request->class_id)->update([
+            $class_duration->update([
                 "status"    => '10',
                 "t_start_at"    => $today,
             ]);
@@ -341,7 +341,6 @@ class HomeController extends ApiBaseController
                 'msg'  => "successfully"
             ]);
         }
-
     }
 
     /*
@@ -429,21 +428,25 @@ class HomeController extends ApiBaseController
             }
 
             $filename = '';
+
             $files = $request->file('images');
-            $lastItem = end($files);
 
-            foreach ($files as $file) {
-                try {
-                    $fileName = time() . '_' . $file->getClientOriginalName();
-                    $filePath = $file->storeAs("uploads", $fileName, 'public');
-                    $filename .= "uploads" . '/' . $fileName;
+            if (!is_null($files)) {
+                $lastItem = end($files);
 
-                    if ($file !== $lastItem) {
-                        $filename .= ',';
+                foreach ($files as $file) {
+                    try {
+                        $fileName = time() . '_' . $file->getClientOriginalName();
+                        $filePath = $file->storeAs("uploads", $fileName, 'public');
+                        $filename .= "uploads" . '/' . $fileName;
+
+                        if ($file !== $lastItem) {
+                            $filename .= ',';
+                        }
+                    } catch (\Exception $e) {
+                        DB::rollBack();
+                        return response()->json(["error" => $e->getMessage()]);
                     }
-                } catch (\Exception $e) {
-                    DB::rollBack();
-                    return response()->json(["error" => $e->getMessage()]);
                 }
             }
 
@@ -519,7 +522,7 @@ class HomeController extends ApiBaseController
 
         if ($data == '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-        } 
+        }
 
         DB::commit();
         return response()->json([
@@ -539,7 +542,7 @@ class HomeController extends ApiBaseController
 
     public function approve_request(Request $request)
     {
-        
+
         $validation = Validator::make($request->all(), [
             'id' => 'required',
             'typo' => 'required',

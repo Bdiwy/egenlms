@@ -122,7 +122,7 @@ class SalariesController extends Controller
             if ($teacher_salaries->count() != 0) {
 
                 foreach ($teacher_salaries->get() as $value) {
-                    session()->flash('danger', "Salary of month to teacher <b>'".teacher_name($value->teacher_id). "'</b> generated before");
+                    session()->flash('danger', "Salary of month to teacher <b>'" . teacher_name($value->teacher_id) . "'</b> generated before");
                 }
                 // return back();
             }
@@ -139,8 +139,14 @@ class SalariesController extends Controller
                             ->orWhere([['status', '=', 8]]);
                     })->get();
                 $total_amount = 0;
-                $classes_number = 0;
-                $trials_number = 0;
+
+                $student_absent_number = 0;
+                $teacher_absent_number = 0;
+                $attended_number = 0;
+                $student_absent_number_trial = 0;
+                $teacher_absent_number_trial = 0;
+                $attended_number_trial = 0;
+
                 $total_hours_number = 0;
                 $student_absent_hours = 0;
                 $teacher_absent_hours = 0;
@@ -148,54 +154,61 @@ class SalariesController extends Controller
                 $student_absent_hours_trial = 0;
                 $teacher_absent_hours_trial = 0;
                 $attended_hours_trial = 0;
+
                 foreach ($all_teacher_classes as $all_classes) {
 
                     if ($all_classes->type == 1) {
                         // for courses classes
-                        $classes_number += 1;
-                        if ($all_classes->status == 4 ) {
+                        if ($all_classes->status == 4) {
                             // Student absent
                             $student_absent_hours += $all_classes->duration;
-                        } elseif ($all_classes->status == 8 ) {
+                            $student_absent_number += 1;
+                        } elseif ($all_classes->status == 8) {
                             // attended
                             $attended_hours += $all_classes->duration;
-                        } elseif ($all_classes->status == 3 ) {
+                            $attended_number += 1;
+                        } elseif ($all_classes->status == 3) {
                             // teacher absent
                             $teacher_absent_hours += $all_classes->duration;
+                            $teacher_absent_number += 1;
                         }
-
                     } elseif ($all_classes->type == 2) {
                         // for trials
-                        $trials_number += 1;
 
-                        if ($all_classes->accounting_statement == 1)
-                        {
+
+
+                        if ($all_classes->accounting_statement == 1) {
                             // its trial paied
                             if ($all_classes->status == 4) {
                                 $student_absent_hours_trial += $all_classes->duration;
+                                $student_absent_number_trial += 1;
                             } elseif ($all_classes->status == 8) {
                                 $attended_hours_trial += $all_classes->duration;
+                                $attended_number_trial += 1;
                             } elseif ($all_classes->status == 3) {
                                 $teacher_absent_hours_trial += $all_classes->duration;
+                                $teacher_absent_number_trial += 1;
                             }
                         }
 
                         if ($all_classes->accounting_statement == 2) {
                             // its trial paied if cantinue
-                            $courses_found = MemberCourse::where([['teacher_id',$teacher->id],['status','1'],['family_member_id', $all_classes->student_id],['created_at','>=', $all_classes->created_at]])->count();
+                            $courses_found = MemberCourse::where([['teacher_id', $teacher->id], ['status', '1'], ['family_member_id', $all_classes->student_id], ['created_at', '>=', $all_classes->created_at]])->count();
                             if ($courses_found >= 1) {
 
                                 if ($all_classes->status == 4) {
                                     $student_absent_hours_trial += $all_classes->duration;
+                                    $student_absent_number_trial += 1;
                                 } elseif ($all_classes->status == 8) {
                                     $attended_hours_trial += $all_classes->duration;
+                                    $attended_number_trial += 1;
                                 } elseif ($all_classes->status == 3) {
                                     $teacher_absent_hours_trial += $all_classes->duration;
+                                    $teacher_absent_number_trial += 1;
                                 }
                             }
                         }
-                        
-                    } 
+                    }
                 }
                 $student_absent_hours = $student_absent_hours / 60;
                 $teacher_absent_hours = $teacher_absent_hours / 60;
@@ -205,7 +218,7 @@ class SalariesController extends Controller
                 $teacher_absent_hours_trial = $teacher_absent_hours_trial / 60;
                 $attended_hours_trial = $attended_hours_trial / 60;
 
-                $total_hours_number = ($student_absent_hours + $student_absent_hours_trial +  $attended_hours + $attended_hours_trial) - ($teacher_absent_hours + $teacher_absent_hours_trial);
+                $total_hours_number = ($student_absent_hours + $student_absent_hours_trial +  $attended_hours + $attended_hours_trial);
 
 
                 $total_amount = $total_hours_number * $teacher->hour_rate;
@@ -229,9 +242,16 @@ class SalariesController extends Controller
                     'teacher_absent_hours' => $teacher_absent_hours,
                     'attended_hours' => $attended_hours,
 
+                    'student_absent_number'         => $student_absent_number,
+                    'teacher_absent_number'         => $teacher_absent_number,
+                    'attended_number'               => $attended_number,
+                    'student_absent_number_trial'   => $student_absent_number_trial,
+                    'teacher_absent_number_trial'   => $teacher_absent_number_trial,
+                    'attended_number_trial'         => $attended_number_trial,
+
                     'cash_number' => $teacher->phone,
-                    'classes_number' => $classes_number,
-                    'trials_number' => $trials_number,
+                    'classes_number' => 0,
+                    'trials_number' => 0,
                     'teacher_id' => $teacher->id,
                     'status' => 0,
                     'month' => $request->month,
