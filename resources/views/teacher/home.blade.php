@@ -346,8 +346,6 @@
             });
 
 
-
-
             // Request Cancel
             $('.cancel__btn').on('click', function(e) {
                 var session_class_id = $(this).data('class_id');

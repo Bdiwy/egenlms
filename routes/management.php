@@ -26,14 +26,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 Route::get('run',function (){
     // Your original number (e.g., 3 or 5.5)
-    $originalHours = 5.75;
-
-    // Separate the whole part and decimal part
-     $wholePart = floor($originalHours);
-     $decimalPart = ($originalHours - $wholePart) * 60;
-
-    // Format the output
-    echo $formattedHours = $wholePart . ':' . str_pad($decimalPart, 2, '0', STR_PAD_LEFT);
+    return MemberCourseDetails::select(DB::raw("count(status)"), 'teacher_date')->groupBy('teacher_date', 'status')->get();
 });
 
 
