@@ -29,10 +29,21 @@ class SettingsController extends Controller
         return view('management.views.'.$this->resource['view'].'.emails');
     }
     public function backup(){
-        return view('management.views.'.$this->resource['view'].'.backup');
+        $resource = $this->resource;
+        $item = Setting::first();
+
+        return view('management.views.'.$this->resource['view'].'.backup', compact(
+            'resource',
+            'item',
+        ));
     }
     public function SocilaMedia(){
-        return view('management.views.'.$this->resource['view'].'.socialmedia');
+        $resource = $this->resource;
+        $item = Setting::first();
+        return view('management.views.'.$this->resource['view'].'.socialmedia', compact(
+            'resource',
+            'item',
+        ));
     }
     public function notification(){
         return view('management.views.'.$this->resource['view'].'.notification');
@@ -70,9 +81,13 @@ class SettingsController extends Controller
     {
         // return $request;
         $bank = Setting::findOrfail($id);
-        $innputs = $request->only('logo','company_name','phone','whatsapp','email_info','group_id','address','country','city','timezone');
-        $innputs['city'] = State::select('name')->find($request->city)->name;
-        $innputs['country'] = Country::select('name')->find($request->country)->name;
+        $innputs = $request->all();
+        if ($request->has('city')){
+            $innputs['city'] = State::select('name')->find($request->city)->name;
+        }
+        if ($request->has('country')){
+            $innputs['country'] = Country::select('name')->find($request->country)->name;
+        }
         if($request->has('logo')) {
             $filename = $this->uploadFile($request->logo, 'uploads');
             $innputs['logo'] = $filename; 
@@ -80,7 +95,7 @@ class SettingsController extends Controller
 
         $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
-        return redirect()->route($this->resource['route'] . '.edit',$id);
+        return redirect()->back();
     }
     public function save_privacy(Request $request,$id)
     {

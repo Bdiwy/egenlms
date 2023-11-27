@@ -27,7 +27,13 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 Route::get('run',function (){
     // Your original number (e.g., 3 or 5.5)
     // return MemberCourseDetails::select(DB::raw("count(*)"), 'teacher_date')->groupBy('teacher_date')->get();
-    return MemberCourseDetails::select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
+    // return MemberCourseDetails::select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
+    //  MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->count().
+    // MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->sum('duration');
+    $results = MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->first();
+
+    return $count = $results->count.
+    $totalDuration = $results->totalDuration;
 });
 
 

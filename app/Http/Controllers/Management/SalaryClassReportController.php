@@ -37,7 +37,8 @@ class SalaryClassReportController extends Controller
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $today = "['$today']";
-        return view('management.views.salary_class_report.index', compact('resource', 'teachers', 'today'));
+        $filter ='';
+        return view('management.views.salary_class_report.index', compact('resource', 'filter','teachers', 'today'));
     }
 
 
@@ -63,21 +64,25 @@ class SalaryClassReportController extends Controller
         $today = "['$from_date' , '$to_date']";
 
         $resource = $this->resource;
+        $filter = $request->filter;
+        $teachers = Teacher::where('status','Active')->get();
+        $teacher = Teacher::select('hour_rate', 'currency')->find($request->teacher_id);
+
 
         if ($request->filter == 1) {
             // filter by student
             $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)->whereBetween('teacher_date',
             [$from_date, $to_date])->select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
 
-            return view('management.views.salary_class_report.index_st', compact('resource', 'today','data'));
         }
         if ($request->filter == 2) {
             // filter by date
             $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)->whereBetween('teacher_date',
-            [$from_date, $to_date])->select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
-
-            return view('management.views.salary_class_report.index', compact('resource', 'today','data'));
+            [$from_date, $to_date])->select(DB::raw("count(*)"), 'teacher_date')->groupBy('teacher_date')->orderBy('teacher_date','ASC')->get();
         }
+        return view('management.views.salary_class_report.index', compact('resource', 'teachers', 'today', 'data', 'filter', 'from_date', 'to_date', 'teacher'));
+
+
 
     }
     public function show(Request $request)
