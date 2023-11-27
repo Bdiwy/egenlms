@@ -25,7 +25,8 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    return App\Models\Student::select('group_id')->find(1)->group_id;
+    // Your original number (e.g., 3 or 5.5)
+    return MemberCourseDetails::select(DB::raw("count(status)"), 'teacher_date')->groupBy('teacher_date', 'status')->get();
 });
 
 
@@ -132,7 +133,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
-    // Route::get('salaries', 'SalariesController@index')->name('salaries');
+
+    Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
 
 
     # show families after filtering Active,deactivate, suspended

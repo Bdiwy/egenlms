@@ -13,8 +13,9 @@ use Illuminate\Http\Request;
 use App\Models\TeacherSalary;
 use App\Models\passwordsUpdate;
 use App\Models\TeacherSalaryClass;
-use App\Models\MemberCourseDetails;
+use Illuminate\Support\Facades\DB;
 // use Illuminate\Support\Facades\Date;
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 
@@ -33,14 +34,30 @@ class SalariesController extends Controller
 
     public function index()
     {
-        $teacher_salaries = TeacherSalary::all();
+        $teacher_salaries = TeacherSalary::orderBy('id')->paginate(150);
         $data = $teacher_salaries;
         $resource = $this->resource;
         $titleOfTable =  $this->resource['title'];
         $teachers = Teacher::where('status', 'Active')->get();
-        return view('management.views.' . $this->resource['view'] . '.index', compact('teachers','data', 'titleOfTable', 'resource'));
+        $months = DB::table('teacher_salaries')
+            ->distinct()
+            ->pluck('month');
+        return view('management.views.' . $this->resource['view'] . '.index', compact('months', 'teachers', 'data', 'titleOfTable', 'resource'));
 
         // return view('management.views.salaries.index');
+    }
+
+    public function onescope ($id)
+    {
+        $teacher_salaries = TeacherSalary::where('month',$id)->get();
+        $data = $teacher_salaries;
+        $resource = $this->resource;
+        $titleOfTable =  $this->resource['title'];
+        $teachers = Teacher::where('status', 'Active')->get();
+        $months = DB::table('teacher_salaries')
+        ->distinct()
+            ->pluck('month');
+        return view('management.views.' . $this->resource['view'] . '.index', compact('id','months', 'teachers', 'data', 'titleOfTable', 'resource'));
     }
 
 
@@ -52,11 +69,11 @@ class SalariesController extends Controller
         // $countries = DB::table('countries')->select('id','name')->get();
         // $currency = Currency::orderBy('id')->get();
         $date = TeacherSalary::count();
-        return view('management.views.' .$this->resource['view']. '.edit', compact('item', 'resource','date',));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'date',));
     }
 
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
 
         $rules =  [
@@ -67,8 +84,8 @@ class SalariesController extends Controller
         ];
 
         $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
+        if ($validator->fails()) {
+            session()->flash('danger', $validator->errors()->all()[0]);
             return back();
         }
 
@@ -77,18 +94,20 @@ class SalariesController extends Controller
         $item->update($inputs);
 
         session()->flash('success', __('teacher.salary.updated'));
-        return redirect()->route($this->resource['route'].'.index');
+        return redirect()->route($this->resource['route'] . '.index');
 
         // return view('management.views.' .$this->resource['view']. '.edit', compact('item', 'resource','date',));
     }
 
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         // return $request;
 
         $request->validate([
             'month'             => 'required',
-            'date_range'        => ['required', function ($attribute, $value, $fail) {
+            'date_range'        => [
+                'required', function ($attribute, $value, $fail) {
                     if (!str_contains($value, 'to')) {
                         $fail("The $attribute must contain the word 'to'.");
                     }
@@ -96,130 +115,171 @@ class SalariesController extends Controller
             ],
             'generatestaff'     => 'nullable|numeric',
             'generateteacher'   => 'nullable|numeric',
-            'teachers'          => 'array|min:1',
+            'teachers'          => 'nullable|array|min:1',
         ], [
             "date_range.*" => "Date must be a range",
         ]);
 
-        $array_of_dates = explode(' to ', $request->date_range);
-        $count_of_array_of_dates= count($array_of_dates);
-        if($count_of_array_of_dates == 1){
-            $from_date = explode(' to ', $request->date_range)[0];
-            $to_date = $from_date ;
-        }else{
-            $from_date = explode(' to ', $request->date_range)[0];
-            $to_date = explode(' to ', $request->date_range)[1];
-        }
-         $dateFrom = \Carbon\Carbon::createFromFormat('Y-m-d',$from_date);
-        $dateTo =\Carbon\Carbon::createFromFormat('Y-m-d',$to_date);
-        $diffInDays = $dateFrom->diffInDays($dateTo);
-        if($diffInDays<=28){
-            session()->flash('danger','the selected date range must be in a month range');
-            return back();
-        }
-        $teacher_salaries = TeacherSalary::whereIn('teacher_id', $request->teachers)->where('month', $request->month)->count();
-        if($teacher_salaries != 0){
-            // return 'count is not equal zero';
-            session()->flash('danger', 'Salary of month to this teacher generated before');
-            return back();
-        }
-        $courses_ids = [];
-        $all_teachers =Teacher::whereIn('id',$request->teachers)->get();
-        foreach($all_teachers as $teacher){
-            $all_teacher_classes = $teacher->member_course_datails()
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                return $query->whereBetween('admin_date', [$from_date , $to_date]);
-            })
-            ->where(function ($query) {
-                $query->where([['status','=' ,4]])
-                    ->orWhere([['status','=' ,3]])
-                    ->orWhere([['status','=' ,8]]);
-            })->get();
-            $total_amount = 0;
-            $classes_number = 0;
-            $trials_number = 0;
-            $total_hours_number = 0;
-            $student_absent_hours = 0;
-            $teacher_absent_hours = 0;
-            $attended_hours = 0;
-            foreach($all_teacher_classes as $all_classes  ){
+        if ($request->has('generateteacher') and $request->generateteacher == 1) {
+            $request->validate([
+                'generateteacher'   => 'required|numeric',
+                'teachers'          => 'required|array|min:1',
+            ]);
 
-                if($all_classes->type==1){
+            $array_of_dates = explode(' to ', $request->date_range);
+            $from_date = $array_of_dates[0];
+            $to_date = $array_of_dates[1];
 
-                    // for courses classes
-                    $classes_number +=1;
-                    if($all_classes->status == 4 && $all_classes->accounting_statement!=3 ){
+            $teacher_salaries = TeacherSalary::select("teacher_id")->whereIn('teacher_id', $request->teachers)->where('month', $request->month);
 
-                        $student_absent_hours +=$all_classes->duration;
-                    }elseif($all_classes->status == 8 && $all_classes->accounting_statement!=3 ){
+            if ($teacher_salaries->count() != 0) {
 
-                        $attended_hours +=$all_classes->duration;
-                    }elseif($all_classes->status == 3 && $all_classes->accounting_statement!=3 ){
-                        // $classes_number -=1;
-                        $teacher_absent_hours +=$all_classes->duration;
-                    }
-
-                }elseif($all_classes->type==2){
-                    // for trials
-                    $trials_number +=1;
-                    if($all_classes->status == 4 && $all_classes->accounting_statement!=3 ){
-
-                        $student_absent_hours +=$all_classes->duration;
-                    }elseif($all_classes->status == 8 && $all_classes->accounting_statement!=3 ){
-                        // $trials_number +=1;
-                        $attended_hours +=$all_classes->duration;
-                    }elseif($all_classes->status == 3 && $all_classes->accounting_statement!=3 ){
-                        // $trials_number -=1;
-                        $teacher_absent_hours +=$all_classes->duration;
-                    }
-
-                }else{
-
+                foreach ($teacher_salaries->get() as $value) {
+                    session()->flash('danger', "Salary of month to teacher <b>'" . teacher_name($value->teacher_id) . "'</b> generated before");
                 }
-
-
+                // return back();
             }
+            $courses_ids = [];
+            $all_teachers = Teacher::whereIn('id', $request->teachers)->get();
+            foreach ($all_teachers as $teacher) {
+                $all_teacher_classes = $teacher->member_course_datails()
+                    ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                        return $query->whereBetween('admin_date', [$from_date, $to_date]);
+                    })
+                    ->where(function ($query) {
+                        $query->where([['status', '=', 4]])
+                            ->orWhere([['status', '=', 3]])
+                            ->orWhere([['status', '=', 8]]);
+                    })->get();
+                $total_amount = 0;
 
-            $student_absent_hours = $student_absent_hours/60;
-            $teacher_absent_hours = $teacher_absent_hours/60;
-            $attended_hours = $attended_hours/60;
-            $total_hours_number = ($student_absent_hours +  $attended_hours)-$teacher_absent_hours;
-            $total_amount = $total_hours_number * $teacher->hour_rate;
-            if($teacher->fixed_salay){
-                $fixed_salay = $teacher->fixed_salay;
-            }else{
-                $fixed_salay = 0;
+                $student_absent_number = 0;
+                $teacher_absent_number = 0;
+                $attended_number = 0;
+                $student_absent_number_trial = 0;
+                $teacher_absent_number_trial = 0;
+                $attended_number_trial = 0;
+
+                $total_hours_number = 0;
+                $student_absent_hours = 0;
+                $teacher_absent_hours = 0;
+                $attended_hours = 0;
+                $student_absent_hours_trial = 0;
+                $teacher_absent_hours_trial = 0;
+                $attended_hours_trial = 0;
+
+                foreach ($all_teacher_classes as $all_classes) {
+
+                    if ($all_classes->type == 1) {
+                        // for courses classes
+                        if ($all_classes->status == 4) {
+                            // Student absent
+                            $student_absent_hours += $all_classes->duration;
+                            $student_absent_number += 1;
+                        } elseif ($all_classes->status == 8) {
+                            // attended
+                            $attended_hours += $all_classes->duration;
+                            $attended_number += 1;
+                        } elseif ($all_classes->status == 3) {
+                            // teacher absent
+                            $teacher_absent_hours += $all_classes->duration;
+                            $teacher_absent_number += 1;
+                        }
+                    } elseif ($all_classes->type == 2) {
+                        // for trials
+
+
+
+                        if ($all_classes->accounting_statement == 1) {
+                            // its trial paied
+                            if ($all_classes->status == 4) {
+                                $student_absent_hours_trial += $all_classes->duration;
+                                $student_absent_number_trial += 1;
+                            } elseif ($all_classes->status == 8) {
+                                $attended_hours_trial += $all_classes->duration;
+                                $attended_number_trial += 1;
+                            } elseif ($all_classes->status == 3) {
+                                $teacher_absent_hours_trial += $all_classes->duration;
+                                $teacher_absent_number_trial += 1;
+                            }
+                        }
+
+                        if ($all_classes->accounting_statement == 2) {
+                            // its trial paied if cantinue
+                            $courses_found = MemberCourse::where([['teacher_id', $teacher->id], ['status', '1'], ['family_member_id', $all_classes->student_id], ['created_at', '>=', $all_classes->created_at]])->count();
+                            if ($courses_found >= 1) {
+
+                                if ($all_classes->status == 4) {
+                                    $student_absent_hours_trial += $all_classes->duration;
+                                    $student_absent_number_trial += 1;
+                                } elseif ($all_classes->status == 8) {
+                                    $attended_hours_trial += $all_classes->duration;
+                                    $attended_number_trial += 1;
+                                } elseif ($all_classes->status == 3) {
+                                    $teacher_absent_hours_trial += $all_classes->duration;
+                                    $teacher_absent_number_trial += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                $student_absent_hours = $student_absent_hours / 60;
+                $teacher_absent_hours = $teacher_absent_hours / 60;
+                $attended_hours = $attended_hours / 60;
+
+                $student_absent_hours_trial = $student_absent_hours_trial / 60;
+                $teacher_absent_hours_trial = $teacher_absent_hours_trial / 60;
+                $attended_hours_trial = $attended_hours_trial / 60;
+
+                $total_hours_number = ($student_absent_hours + $student_absent_hours_trial +  $attended_hours + $attended_hours_trial);
+
+
+                $total_amount = $total_hours_number * $teacher->hour_rate;
+
+                if ($teacher->fixed_salary) {
+                    $fixed_salay = $teacher->fixed_salary;
+                } else {
+                    $fixed_salay = 0;
+                }
+                // fine teacher absent per seesion
+                $fine = $teacher->fine_per_hour*($teacher_absent_number+$teacher_absent_number_trial);
+
+                $data = array(
+                    'total_amount' => $total_amount,
+                    'fixed' => $fixed_salay,
+                    'fine' => $fine,
+                    'gift' => 0,
+                    'total_hours' => $total_hours_number,
+                    'student_absent_hours_trial' => $student_absent_hours_trial,
+                    'teacher_absent_hours_trial' => $teacher_absent_hours_trial,
+                    'attended_hours_trial' => $attended_hours_trial,
+
+                    'student_absent_hours' => $student_absent_hours,
+                    'teacher_absent_hours' => $teacher_absent_hours,
+                    'attended_hours' => $attended_hours,
+
+                    'student_absent_number'         => $student_absent_number,
+                    'teacher_absent_number'         => $teacher_absent_number,
+                    'attended_number'               => $attended_number,
+                    'student_absent_number_trial'   => $student_absent_number_trial,
+                    'teacher_absent_number_trial'   => $teacher_absent_number_trial,
+                    'attended_number_trial'         => $attended_number_trial,
+
+                    'cash_number' => $teacher->phone,
+                    'classes_number' => 0,
+                    'trials_number' => 0,
+                    'teacher_id' => $teacher->id,
+                    'status' => 0,
+                    'month' => $request->month,
+                    'from_date' => $from_date,
+                    'to_date' => $to_date,
+                );
+                $teacher_salary = TeacherSalary::create($data);
             }
-            $data = array(
-                'total_amount'=>$total_amount,
-                'fixed'=>$fixed_salay,
-                'fine'=>0,
-                'gift'=>0,
-                'total_hours'=>$total_hours_number,
-                'student_absent_hours'=>$student_absent_hours,
-                'teacher_absent_hours'=>$teacher_absent_hours,
-                'attended_hours'=>$attended_hours,
-                'cash_number'=>$teacher->alt_phone,
-                'classes_number'=>$classes_number,
-                'trials_number'=>$trials_number,
-                'teacher_id'=>$teacher->id,
-                'status'=>0,
-                'month'=>$request->month,
-                'from_date'=>$from_date,
-                'to_date'=>$to_date,
-            );
-
-
-
-            $teacher_salary = TeacherSalary::create($data);
-            // $teacher_salary_classes =TeacherSalaryClass::create($classes_data);
-
             session()->flash('success', 'Salary Generated Successfully');
             return redirect()->back();
+            //  $all_courses_classes = MemberCourseDetails::
         }
-        //  $all_courses_classes = MemberCourseDetails::
-
-        
     }
 
 
@@ -232,8 +292,5 @@ class SalariesController extends Controller
         session()->flash('success', "Deleted successfully");
 
         return back();
-
-
     }
-
 }
