@@ -26,7 +26,8 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 Route::get('run',function (){
     // Your original number (e.g., 3 or 5.5)
-    return MemberCourseDetails::select(DB::raw("count(status)"), 'teacher_date')->groupBy('teacher_date', 'status')->get();
+    // return MemberCourseDetails::select(DB::raw("count(*)"), 'teacher_date')->groupBy('teacher_date')->get();
+    return MemberCourseDetails::select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
 });
 
 

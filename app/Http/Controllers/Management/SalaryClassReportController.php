@@ -52,6 +52,8 @@ class SalaryClassReportController extends Controller
                     }
                 }
             ],
+            "teacher_id" => "required",
+            "filter" => "required|numeric|in:1,2"
         ]);
 
         $array_of_dates = explode(' to ', $request->date_range);
@@ -62,20 +64,20 @@ class SalaryClassReportController extends Controller
 
         $resource = $this->resource;
 
-        return $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])
-            ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                return $query->whereBetween('teacher_date', [$from_date, $to_date]);
-            })->when($request->has('teacher_id') && $request->teacher_id != null, function ($query) use ($request) {
-                return $query->Where('teacher_id', $request->teacher_id);
-            })->get();
-
         if ($request->filter == 1) {
-            return view('management.views.salary_class_report.index_st', compact('resource', 'student_members', 'teachers', 'families', 'stat', 'today','data', 'destination', 'destination_st', 'attend', 'attend_sum', 'date_sum', 'att_sum'));
+            // filter by student
+            $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)->whereBetween('teacher_date',
+            [$from_date, $to_date])->select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
+
+            return view('management.views.salary_class_report.index_st', compact('resource', 'today','data'));
         }
         if ($request->filter == 2) {
-            return view('management.views.salary_class_report.index', compact('resource', 'teachers', 'families', 'stat', 'data', 'destination', 'count', 'today', 'destination_st', 'attend', 'attend_sum', 'date_sum', 'att_sum', 'teach_sum'));
+            // filter by date
+            $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)->whereBetween('teacher_date',
+            [$from_date, $to_date])->select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
+
+            return view('management.views.salary_class_report.index', compact('resource', 'today','data'));
         }
-        // return view('management.views.salary_class_report.index', compact('resource' ,'teachers','families','stat', 'data','destination','count','destination_st','attend','attend_sum','date_sum','att_sum'));
 
     }
     public function show(Request $request)
