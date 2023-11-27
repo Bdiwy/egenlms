@@ -394,6 +394,40 @@ function convertFloatToHours($originalHours)
     $wholePart = floor($originalHours);
     $decimalPart = ($originalHours - $wholePart) * 60;
 
+    if ($wholePart <= 9) {
+        $wholePart = '0'. $wholePart;
+    }
     // Format the output
-    return $formattedHours = $wholePart . ':' . str_pad($decimalPart, 2, '0', STR_PAD_LEFT);
+    return $wholePart . ':' . str_pad($decimalPart, 2, '0', STR_PAD_LEFT);
 }
+
+function getClassTeacherReport ($filter,$item,$status,$from,$to)
+{
+    if ($filter == 1) {
+        // filter by student
+        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date',[$from,$to])->first();
+
+        return '('.$results->count.') ' . convertFloatToHours($results->totalDuration/60);
+
+    } elseif ($filter == 2) {
+        // filter by date
+        $results = MemberCourseDetails::where([['teacher_date', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
+
+        return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration/60);
+    }
+}
+
+function getPaidTeacherReport ($filter, $item, $from, $to)
+{
+    if ($filter == 1) {
+        // filter by student
+        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->selectRaw('SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->whereIn('status',['8','4'])->first();
+
+        return $results->totalDuration / 60;
+    } elseif ($filter == 2) {
+        // filter by date
+        $results = MemberCourseDetails::whereDate('teacher_date', $item)->whereIn('class_status', ['1', '2'])->selectRaw('SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->first();
+
+        return $results->totalDuration / 60;
+    }
+} 
