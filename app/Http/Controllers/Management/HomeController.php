@@ -30,7 +30,7 @@ class HomeController extends Controller
         'action' => "",
         'header' => "home"
     ];
-
+/*
     public function __construct(Request $request)
     {
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
@@ -674,12 +674,13 @@ class HomeController extends Controller
         // dd($today);
         // dd($this->stathomePage['classQueue']);
     }
+*/
 
 
     public function index(Request $request)
     {
         $resource = $this->resource;
-        $stat = $this->stathomePage;
+        // $stat = $this->stathomePage;
         $is_status = $request->input('status');
         $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
@@ -692,7 +693,8 @@ class HomeController extends Controller
             $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
         }
 
-        return view('management.home', compact('resource', 'teachers', 'families', 'stat', 'data'));
+        return view('management.home', compact('resource', 'teachers', 'families', 'data'));
+        // return view('management.home', compact('resource', 'teachers', 'families', 'stat', 'data'));
     }
 
     public function filterResult(Request $request)
