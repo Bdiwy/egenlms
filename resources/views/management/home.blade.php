@@ -186,7 +186,7 @@
                                             <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                         </td>
                                         <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
-                                                target="_blank">{{ $item->teacher->first_name .' '.$item->teacher->first_name }}</a>
+                                                target="_blank">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                         </td>
                                         <td>{{ $item->course_material->name }}
@@ -230,7 +230,8 @@
 
                                                         <a class="dropdown-item add-queue" data-bs-toggle="modal"
                                                             data-bs-target="#addQueueAction"
-                                                            data-session_id="{{ $item->id }}" href="javascript:void(0);">
+                                                            data-session_id="{{ $item->id }}"
+                                                            href="javascript:void(0);">
                                                             <i class='bx bx-plus'></i>
                                                             Add Queue
                                                         </a>
@@ -253,7 +254,6 @@
                                                             data-session_id="{{ $item->id }}"
                                                             href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                             Absent Class</a>
-                                                    
                                                     @endif
 
                                                     <a class="dropdown-item" target="_blank"
@@ -316,52 +316,60 @@
                 enableTime: true,
                 noCalendar: true,
             })
-/*
-            let offset = 0;
-            const limit = 10; // Adjust this based on your backend limit
 
-            function loadMoreData() {
+            var currentPage = 1;
+            var perPage = 10;
+
+            function fetchData(page, perPage) {
                 $.ajax({
-                    url: '/load-more-data',
+                    url: "{{route('management.getdata')}}",
                     method: 'GET',
                     data: {
-                        offset: offset
+                        page: page,
+                        perPage: perPage
                     },
-                    success: function(data) {
-                        if (data.length > 0) {
-                            // Append the new data to your HTML container
-                            // (Assuming you have a container with the ID 'data-container')
-                            $('#data-container').append(renderData(data));
-
-                            // Increment the offset for the next request
-                            offset += limit;
-                        }
+                    success: function(response) {
+                        // Update the table with new data
+                        updateTable(response.data);
+                    },
+                    error: function(error) {
+                        console.error('Error fetching data:', error);
                     }
                 });
             }
 
-            function renderData(data) {
-                // Implement the logic to render each data item
-                // For example, you can create HTML elements and append them to the container
-                let html = '';
-                data.forEach(item => {
-                    html += '<div>' + item.name + '</div>'; // Adjust based on your data structure
+            function updateTable(data) {
+                // Update your table with the fetched data
+                var table = $('#data-table');
+
+                // Append new rows to the table
+                data.forEach(function(row) {
+                    var newRow = '<tr><td>' + row.column1 + '</td><td>' + row.column2 + '</td></tr>';
+                    table.append(newRow);
                 });
-                return html;
             }
 
-            // Initial load
-            $(document).ready(function() {
-                loadMoreData();
-            });
+            function loadMore() {
+                currentPage++;
+                fetchData(currentPage, perPage);
+            }
 
-            // Infinite scroll detection
-            $(window).scroll(function() {
+            // Infinite scrolling
+            $(window).on('scroll', function() {
                 if ($(window).scrollTop() + $(window).height() >= $(document).height() - 100) {
-                    loadMoreData();
+                    loadMore();
                 }
             });
-            */
+
+            // Load more button click
+            $('#load-more').on('click', function() {
+                loadMore();
+            });
+
+            // Initial data fetch
+            $(document).ready(function() {
+                fetchData(currentPage, perPage);
+            });
         })
     </script>
 @endsection
