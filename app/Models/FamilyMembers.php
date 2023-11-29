@@ -40,4 +40,9 @@ class FamilyMembers extends Model
         return $this->belongsTo(Course::class, 'additional_course_id');
     }
 
+    public function member_course_datails()
+    {
+        return $this->hasMany(MemberCourseDetails::class, 'student_id');
+    }
+
 }

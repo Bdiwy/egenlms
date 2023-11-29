@@ -3,7 +3,12 @@
         $resource['header'] => '#',
     ];
     $counter = 1;
+    $haspermissionClassAction = false;
+
 @endphp
+@permission('class-action')
+    @php $haspermissionClassAction = true; @endphp
+@endpermission
 @extends('management.layouts.app')
 @permission('dashboard')
     @section('styles')
@@ -83,7 +88,7 @@
                 <div class="card">
                     {{-- <div class="card-header"> </div> --}}
                     <div class="card-body">
-                        <form action="{{ route('management.filters.result') }}" target="'_blank'">
+                        <form action="{{ route('management.filters.result') }}" target="_blank">
                             <div class="row">
                                 <div class="col-12">
                                     <h5>Filtter classes</h5>
@@ -176,15 +181,15 @@
                                     <tr>
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
-                                        <td><a href="{{ route('management.members.show', $item->student_id) }}"
-                                                target="_blank">{{ student_name($item->student_id) }}</a>
+                                        <td><a href="{{ route('management.members.show', $item->student->id) }}"
+                                                target="_blank">{{ $item->student->name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                         </td>
-                                        <td><a href="{{ route('management.teachers.showy', $item->teacher_id) }}"
-                                                target="_blank">{{ teacher_name($item->teacher_id) }}</a>
+                                        <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
+                                                target="_blank">{{ $item->teacher->first_name .' '.$item->teacher->first_name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                         </td>
-                                        <td>{{ course_name($item->active_course_id) }}
+                                        <td>{{ $item->course_material->name }}
                                             <p><small>({{ $item->duration }} mins)</small></p>
                                         </td>
                                         <td>
@@ -215,7 +220,7 @@
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
                                                 <div class="dropdown-menu">
-                                                    @permission('class-action')
+                                                    @if ($haspermissionClassAction)
                                                         <a class="dropdown-item reverseClass"
                                                             data-csrf_token="{{ csrf_token() }}"
                                                             data-session_id="{{ $item->id }}" href="#">
@@ -248,7 +253,8 @@
                                                             data-session_id="{{ $item->id }}"
                                                             href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                             Absent Class</a>
-                                                    @endpermission
+                                                    
+                                                    @endif
 
                                                     <a class="dropdown-item" target="_blank"
                                                         data-session_id="{{ $item->id }}"

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Course;
 use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
-use Spatie\Activitylog\Facades\CauserResolver;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Facades\CauserResolver;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MemberCourseDetails extends Model
 {
@@ -49,19 +50,23 @@ class MemberCourseDetails extends Model
 
 
 
-    // public function teacher()
-    // {
-    //     return $this->belongsTo(Teacher::class, 'teacher_id');
-    // }
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class, 'teacher_id');
+    }
 
-    // public function family_member()
-    // {
-    //     return $this->belongsTo(FamilyMembers::class, 'family_member_id');
-    // }
+    public function student()
+    {
+        return $this->belongsTo(FamilyMembers::class, 'student_id');
+    }
 
     public function member_course()
     {
         return $this->belongsTo(MemberCourse::class, 'member_course_id');
+    }
+    public function course_material()
+    {
+        return $this->belongsTo(Course::class, 'active_course_id');
     }
 
     // public function additional_course()

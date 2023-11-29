@@ -207,13 +207,23 @@ function getCourseDefailsOfStudent__parent_dashboard($id)
 function hours_left($member_course_id, $type)
 {
     if ($type == '1') {
-        $duration = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration'); # in mins
+        $classes = MemberCourseDetails::with('member_course')->whereIn('status', ['1','4', '8'])->where('member_course_id', $member_course_id)->get(); # in mins
+
+        foreach ($classes) {
+
+        }
         $sessionsHours = $duration / 60; #get
-        $total_hours = MemberCourse::select('total_hours')->where('id', $member_course_id)->first()->total_hours;
+
+        $total_hours = $classes->member_course->total_hours;
+
         $session_left = MemberCourseDetails::where('status', '1')->where('member_course_id', $member_course_id)->count(); # in mins
 
 
         $diff = $total_hours - $sessionsHours;
+
+
+
+
         if ($diff > ($total_hours / 2)) {
             return '<div class="badge bg-primary">' . $diff . ' H (' . $session_left . ')</div>';
         } else {
