@@ -40,6 +40,7 @@ Route::get('run',function (){
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
+    Route::get('get-data', 'HomeController@getdata')->name('getdata');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
 

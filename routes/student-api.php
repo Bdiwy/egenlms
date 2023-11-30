@@ -37,6 +37,8 @@ Route::controller(AuthController::class)->group(function () {
         Route::post('subscription', 'subscription');
         Route::post('approve-request', 'approve_request');
 
+        Route::post('save-token-fmc', 'save_token');
+
 
 
     });

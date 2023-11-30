@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 
 class PaymentController extends Controller
 {
-    private $resources = 'Payments';
+    private $resources = 'payments';
 
     private $resource = [
         'route' => 'management.payments',
