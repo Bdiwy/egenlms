@@ -21,7 +21,7 @@ use App\Http\Controllers\ApiBaseController;
 use App\Http\Resources\Teacher\MemberCourseResource;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 use App\Http\Resources\Teacher\MemberCourseDetailsResource;
-
+use App\Models\fmcToken;
 
 class HomeController extends ApiBaseController
 {
@@ -81,6 +81,40 @@ class HomeController extends ApiBaseController
         ]);
     }
 
+    public function save_token (Request $request) 
+    {
+        $teacher = Auth::guard('teacher-api')->user();
+        $id = $teacher->id;
+        $validation = Validator::make($request->all(), [
+            
+            'token' => 'required|string',
+            
+        ]);
+
+        if ($validation->fails()) {
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
+        }
+        $data = fmcToken::create([
+            "user_id" => $id,
+            "user_type" => '1', # 1=>student {||} 2=>teacher
+            "token" => $request->token
+        ]);
+
+        if ($data) {
+            return response()->json([
+                'msg' => 'Successfully added',
+                'status' => 1
+            ]);
+        } else {
+            return response()->json([
+                'msg' => 'Error try again later',
+                'status' => 0
+            ]);
+        }
+
+
+    }
 
     // TimeTable Page
     public function TimeTablePage(Request $request)

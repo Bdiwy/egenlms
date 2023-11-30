@@ -207,17 +207,29 @@ function getCourseDefailsOfStudent__parent_dashboard($id)
 function hours_left($member_course_id, $type)
 {
     if ($type == '1') {
-        $duration = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration'); # in mins
-        $sessionsHours = $duration / 60; #get
-        $total_hours = MemberCourse::select('total_hours')->where('id', $member_course_id)->first()->total_hours;
-        $session_left = MemberCourseDetails::where('status', '1')->where('member_course_id', $member_course_id)->count(); # in mins
+        $classes = MemberCourseDetails::select('status', 'duration', 'member_course_id')->with('member_course')->whereIn('status', ['1', '4', '8'])->where('member_course_id', $member_course_id)->get(); # in mins
+        $countPending = 0;
+        $takenAbsent = 0;
+        foreach ($classes as $class) {
+            if ($class->status == "1") {
+                // is pending
+                $countPending += 1;
+            }
+            if ($class->status == "4" or $class->status == "8") {
+                // is taken or sAbsent
+                $takenAbsent += $class->duration;
+            }
+        }
+        $sessionsHours = $takenAbsent / 60; #get
 
+        $total_hours = $classes[0]->member_course->total_hours;
 
         $diff = $total_hours - $sessionsHours;
+
         if ($diff > ($total_hours / 2)) {
-            return '<div class="badge bg-primary">' . $diff . ' H (' . $session_left . ')</div>';
+            return '<div class="badge bg-primary">' . $diff . ' H (' . $countPending . ')</div>';
         } else {
-            return '<div class="badge bg-danger">' . $diff . ' H (' . $session_left . ')</div>';
+            return '<div class="badge bg-danger">' . $diff . ' H (' . $countPending . ')</div>';
         }
     } else {
         return '<div class="badge bg-info"> Trial </div>';
