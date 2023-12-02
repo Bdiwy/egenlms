@@ -26,7 +26,7 @@
 
             .report-list-item h5 {
                 font-size: 14px;
-                font-weight: bold
+                font-weight: bold;
             }
 
             .click-to-go {
@@ -317,12 +317,32 @@
                 noCalendar: true,
             })
 
+            function getcurrentHoursSessions() {
+                $.ajax({
+                    url: "{{ route('management.getdata') }}",
+                    method: 'GET',
+
+                    success: function(response) {
+                        // Update the table with new data
+                        $('#currentHoursSessions').html(response.data);
+                    },
+                    error: function(error) {
+                        console.error('Error fetching data:', error);
+                    }
+                });
+            }
+            getcurrentHoursSessions()
+            $('.currentHoursSessions').on('click', function(e) {
+                getcurrentHoursSessions()
+            })
+
+            /*
             var currentPage = 1;
             var perPage = 10;
 
             function fetchData(page, perPage) {
                 $.ajax({
-                    url: "{{route('management.getdata')}}",
+                    url: "{{ route('management.getdata') }}",
                     method: 'GET',
                     data: {
                         page: page,
@@ -370,6 +390,7 @@
             $(document).ready(function() {
                 fetchData(currentPage, perPage);
             });
+            */
         })
     </script>
 @endsection

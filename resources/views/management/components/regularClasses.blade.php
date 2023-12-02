@@ -199,7 +199,7 @@
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Returned Today</span>
-                                    <h5 class="mb-0">{{$stat['reschedualTrial']}}</h5>
+                                    <h5 class="mb-0">0</h5>
                                 </div>
                             </div>
                         </div>

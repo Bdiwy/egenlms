@@ -387,7 +387,7 @@ class HomeController extends Controller
 
     public function change_class_status(Request $request)
     {
-        $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
         $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
         if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
