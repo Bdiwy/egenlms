@@ -189,6 +189,7 @@
                         </div>
                     </div>
                 </a>
+                {{-- 
                 @if (!isset($isfilter))
                     <a href="home-trial?trial=9" class="click-to-go">
 
@@ -208,6 +209,7 @@
                         </div>
                     </a>
                 @endif
+                 --}}
             </div>
         </div>
     </div>
