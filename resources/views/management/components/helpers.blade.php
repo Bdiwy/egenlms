@@ -2,6 +2,8 @@
     <div class="report-list">
         <div class="row">
             <div class="col-md-12">
+                @if (!isset($isfilter))
+                    
                 <a href="{{ route('management.home') }}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
@@ -12,7 +14,8 @@
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
                                     <span>Last Session</span>
-                                    <h5 class="mb-0" id="lastTodaySessions"><span style="width: 10px;height:10px" class="spinner-border loader-sm"></span></h5>
+                                    <h5 class="mb-0" id="lastTodaySessions"><span style="width: 10px;height:10px"
+                                            class="spinner-border loader-sm"></span></h5>
                                 </div>
                             </div>
                         </div>
@@ -48,6 +51,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
 
                 <div class="report-list-item rounded-2 mb-3">
@@ -66,7 +70,8 @@
                                 </a>
                                 <div class="d-flex">
                                     <div>
-                                        <h5 class="mb-0" id="waitingClassesSessions">{{ $stat['waitingClasses'] }}</h5>
+                                        <h5 class="mb-0" id="waitingClassesSessions">{{ $stat['waitingClasses'] }}
+                                        </h5>
                                     </div>
                                     <div class="ms-2 text-primary waitingClassesSessions"
                                         style="font-size: 12px;cursor: pointer;">
@@ -96,7 +101,8 @@
                                 </a>
                                 <div class="d-flex">
                                     <div>
-                                        <h5 class="mb-0" id="runningClassesSessions">{{ $stat['runningClasses'] }}</h5>
+                                        <h5 class="mb-0" id="runningClassesSessions">{{ $stat['runningClasses'] }}
+                                        </h5>
 
                                     </div>
                                     <div class="ms-2 text-primary runningClassesSessions"

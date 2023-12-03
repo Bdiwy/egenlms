@@ -311,6 +311,7 @@
 
             $('.basicFlatpickr').flatpickr({
                 mode: 'range',
+                defaultDate: {!! $flatpicker !!}
             })
             $('.time-picker').flatpickr({
                 enableTime: true,
