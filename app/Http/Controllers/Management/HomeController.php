@@ -862,18 +862,10 @@ class HomeController extends Controller
         }
 
         $resource = $this->resource;
-        $stat = $this->stathomePage;
         $is_status = $request->input('status');
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
-        if (
-            $request->has('date_range') && $request->date_range != null
-            ||
-            $request->has('student_id') && $request->student_id != null
-            ||
-            $request->has('teacher_id') && $request->teacher_id != null
-        ) {
             $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])
                 ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
                     return $query->whereBetween('admin_date', [$from_date, $to_date]);
@@ -888,20 +880,132 @@ class HomeController extends Controller
                 //     return $query->whereTime('admin_time','<=', \Carbon\Carbon::parse($request->to_time)->format('h:i:s'));
                 // })
                 ->when($request->has('student_id') && $request->student_id != null, function ($query) use ($request) {
-                    return $query->Where('student_id', $request->student_id);
+                    return $query->Where('parent_id', $request->student_id);
                 })
                 ->when($request->has('teacher_id') && $request->teacher_id != null, function ($query) use ($request) {
                     return $query->Where('teacher_id', $request->teacher_id);
                 })
-                ->where('type', '1')->orderBy('admin_time', 'ASC')->get();
-        } else {
-            if (is_null($is_status)) {
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->orderBy('admin_time', 'ASC')->get();
+                ->orderBy('admin_time', 'ASC')->get();
+
+        $totalClasses = 0;
+        $pendingClasses = 0;
+        $waitingClasses = 0;
+        $tAbsentClasses = 0;
+        $sAbsentClasses = 0;
+        $tCancelClasses = 0;
+        $sCancelClasses = 0;
+        $aCancelClasses = 0;
+        $attendClasses = 0;
+        $reschedualClasses = 0;
+        $runningClasses = 0;
+        $makupClasses = 0;
+        $totalTrial = 0;
+        $pendingTrial = 0;
+        $tAbsentTrial = 0;
+        $sAbsentTrial = 0;
+        $tCancelTrial = 0;
+        $sCancelTrial = 0;
+        $aCancelTrial = 0;
+        $attendTrial = 0;
+        $reschedualTrial = 0;
+        $runningTrial = 0;
+        $makupTrial = 0;
+        $unpaidClasses = 0;
+        foreach ($data as $item) {
+            if ($item->status == "10") {
+                $runningClasses += 1;
+            }
+            if ($item->status == "2"
+            ) {
+                $waitingClasses += 1;
+            }
+            if ($item->type == '1'
+            ) {
+                // is session
+                $totalClasses += 1;
+                if ($item->class_status == '2') {
+                    $unpaidClasses += 1;
+                }
+                if ($item->re_status == "11") {
+                    $makupClasses += 1;
+                }
+
+                if ($item->status == "1") {
+                    $pendingClasses += 1;
+                } elseif ($item->status == "3"
+                ) {
+                    $tAbsentClasses += 1;
+                } elseif ($item->status == "4") {
+                    $sAbsentClasses += 1;
+                } elseif ($item->status == "5") {
+                    $tCancelClasses += 1;
+                } elseif ($item->status == "6") {
+                    $sCancelClasses += 1;
+                } elseif ($item->status == "7") {
+                    $aCancelClasses += 1;
+                } elseif ($item->status == "8") {
+                    $attendClasses += 1;
+                }
             } else {
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1'], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
+                // is trial
+                $totalTrial += 1;
+                if ($item->status == "1") {
+                    $pendingTrial += 1;
+                } elseif ($item->status == "3"
+                ) {
+                    $tAbsentTrial += 1;
+                } elseif ($item->status == "4") {
+                    $sAbsentTrial += 1;
+                } elseif ($item->status == "5") {
+                    $tCancelTrial += 1;
+                } elseif ($item->status == "6") {
+                    $sCancelTrial += 1;
+                } elseif ($item->status == "7") {
+                    $aCancelTrial += 1;
+                } elseif ($item->status == "8") {
+                    $attendTrial += 1;
+                } elseif ($item->status == "9") {
+                    $reschedualTrial += 1;
+                } elseif ($item->status == "10") {
+                    $runningTrial += 1;
+                } elseif ($item->status == "11") {
+                    $makupTrial += 1;
+                }
             }
         }
 
+        $stat = $this->stathomePage = [
+                "totalClasses" => $totalClasses,
+                "attendClasses" => $attendClasses,
+                "pendingClasses" => $pendingClasses,
+                "sCancelClasses" => $sCancelClasses,
+                "sAbsentClasses" => $sAbsentClasses,
+                "reschedualClasses" => $tCancelClasses + $sCancelClasses + $aCancelClasses,
+                "tCancelClasses" => $tCancelClasses,
+                "tAbsentClasses" => $tAbsentClasses,
+                "makupClasses" => $makupClasses,
+                "aCancelClasses" => $aCancelClasses,
+                "unpaidClasses" => $unpaidClasses,
+
+
+
+                "totalTrial" => $totalTrial,
+                "attendTrial" => $attendTrial,
+                "sCancelTrial" => $sCancelTrial,
+                "pendingTrial" => $pendingTrial,
+                "tCancelTrial" => $tCancelTrial,
+                "sAbsentTrial" => $sAbsentTrial,
+                "aCancelTrial" => $aCancelTrial,
+                "tAbsentTrial" => $tAbsentTrial,
+
+                // "reschedualTrial"=>$reschedualTrial,
+                // "runningTrial"=>$runningTrial,
+                // "makupTrial"=>$makupTrial,
+
+                "currentHour" => "0",
+                "runningClasses" => $runningClasses,
+                "waitingClasses" => $waitingClasses,
+            ];
         return view('management.filters_result', compact('resource', 'teachers', 'families', 'stat', 'data'));
     }
 

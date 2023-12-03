@@ -307,7 +307,7 @@
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script>
-        $(function() {
+        $(document).ready(function () {
 
             $('.basicFlatpickr').flatpickr({
                 mode: 'range',
@@ -351,6 +351,14 @@
             $('.runningClassesSessions').on('click', function(e) {
                 getcurrentHoursSessions('3',"runningClassesSessions")
             });
+
+            var pendingClassess=0;
+            $('.pendingClassess').each(function () {
+                if ($(this).html() == "1" || $(this).html() == "0") {
+                    pendingClassess++
+                }
+            })
+            $('#lastTodaySessions').html(pendingClassess)
 
             /*
             var currentPage = 1;
