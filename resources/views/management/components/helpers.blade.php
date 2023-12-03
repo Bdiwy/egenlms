@@ -2,7 +2,7 @@
     <div class="report-list">
         <div class="row">
             <div class="col-md-12">
-                <a href="{{route('management.home')}}" class="click-to-go">
+                <a href="{{ route('management.home') }}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -20,67 +20,95 @@
                 </a>
 
 
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
-                            <a href="{{route('management.home')}}" class="click-to-go">
+                <div class="report-list-item rounded-2 mb-3">
+                    <div class="d-flex align-items-start">
+                        <a href="{{ route('management.home') }}" class="click-to-go">
                             <div class="report-list-icon shadow-sm me-2">
                                 <i class="fa-regular fa-clock fa-xl text-primary"></i>
                             </div>
-                                    </a>
+                        </a>
 
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
-                                    <a href="{{route('management.home')}}" class="click-to-go">
-                                        <span>Current Hour</span>
-                                    </a>
+                        <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                            <div class="d-flex flex-column">
+                                <a href="{{ route('management.home') }}" class="click-to-go">
+                                    <span>Current Hour</span>
+                                </a>
 
-                                    <div class="d-flex">
-                                        <div>
-                                            <h5 class="mb-0" id="currentHoursSessions">0</h5>
-                                        </div>
-                                        <div class="ms-2 text-primary currentHoursSessions" style="font-size: 12px;cursor: pointer;" >
-                                            <i class="fa-solid fa-rotate-right"></i>
-                                        </div>
-
+                                <div class="d-flex">
+                                    <div>
+                                        <h5 class="mb-0" id="currentHoursSessions">0</h5>
                                     </div>
+                                    <div class="ms-2 text-primary currentHoursSessions"
+                                        style="font-size: 12px;cursor: pointer;">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                <a href="home?status=2" class="click-to-go">
 
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
+                <div class="report-list-item rounded-2 mb-3">
+                    <div class="d-flex align-items-start">
+                        <a href="home?status=2" class="click-to-go">
+
                             <div class="report-list-icon shadow-sm me-2">
                                 <i class="fa-regular fa-face-meh-blank fa-xl text-primary"></i>
                             </div>
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
+                        </a>
+                        <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                            <div class="d-flex flex-column">
+                                <a href="home?status=2" class="click-to-go">
+
                                     <span>Waiting</span>
-                                    <h5 class="mb-0">{{ $stat['waitingClasses'] }}</h5>
+                                </a>
+                                <div class="d-flex">
+                                    <div>
+                                        <h5 class="mb-0" id="waitingClassesSessions">{{ $stat['waitingClasses'] }}</h5>
+                                    </div>
+                                    <div class="ms-2 text-primary waitingClassesSessions"
+                                        style="font-size: 12px;cursor: pointer;">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                    </div>
+
                                 </div>
+
                             </div>
                         </div>
                     </div>
-                </a>
+                </div>
 
-                <a href="home?status=10" class="click-to-go">
 
-                    <div class="report-list-item rounded-2 mb-3">
-                        <div class="d-flex align-items-start">
+                <div class="report-list-item rounded-2 mb-3">
+                    <div class="d-flex align-items-start">
+                        <a href="home?status=10" class="click-to-go">
+
                             <div class="report-list-icon shadow-sm me-2">
                                 <i class="fa-solid fa-school fa-xl text-primary"></i>
                             </div>
-                            <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                <div class="d-flex flex-column">
+                        </a>
+                        <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
+                            <div class="d-flex flex-column">
+                                <a href="home?status=10" class="click-to-go">
                                     <span>Running</span>
-                                    <h5 class="mb-0">{{ $stat['runningClasses'] }}</h5>
+                                </a>
+                                <div class="d-flex">
+                                    <div>
+                                        <h5 class="mb-0" id="runningClassesSessions">{{ $stat['runningClasses'] }}</h5>
+
+                                    </div>
+                                    <div class="ms-2 text-primary runningClassesSessions"
+                                        style="font-size: 12px;cursor: pointer;">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
                     </div>
-                </a>
+                </div>
 
             </div>
         </div>

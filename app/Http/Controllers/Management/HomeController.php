@@ -814,17 +814,37 @@ class HomeController extends Controller
         return view('management.home', compact('resource', 'teachers', 'families', 'stat', 'data'));
     }
 
-    public function getdata()
+    public function getdata(Request $request)
     {
+        // 1 => current hours
+        // 2 => waiting classes
+        // 3 => running classes
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
-        $timeGet = Carbon::parse(now(system_tz()))->format('H');
-        $start_time = $timeGet . ':00' . ':00';
-        $end_time = $timeGet . ':59' . ':59';
-        $data = MemberCourseDetails::where('admin_date', $today)->whereBetween('admin_time', [$start_time, $end_time])->count();
-        return response()->json([
-            "status" => 1,
-            "data" => $data
-        ]);
+
+        if ($request->type == "1") {
+            // current hours
+            $timeGet = Carbon::parse(now(system_tz()))->format('H');
+            $start_time = $timeGet . ':00' . ':00';
+            $end_time = $timeGet . ':59' . ':59';
+            return response()->json([
+                "status" => 1,
+                "data" => MemberCourseDetails::where('admin_date', $today)->whereBetween('admin_time', [$start_time, $end_time])->count()
+            ]);
+        }
+        if ($request->type == "2") {
+            // waiting classes
+            return response()->json([
+                "status" => 1,
+                "data" => MemberCourseDetails::where([['admin_date', $today],['status', '2']])->count()
+            ]);
+        }
+        if ($request->type == "3") {
+            // running classes
+            return response()->json([
+                "status" => 1,
+                "data" => MemberCourseDetails::where([['admin_date', $today], ['status', '10']])->count()
+            ]);
+        }
     }
 
     public function filterResult(Request $request)
