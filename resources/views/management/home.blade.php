@@ -26,7 +26,7 @@
 
             .report-list-item h5 {
                 font-size: 14px;
-                font-weight: bold
+                font-weight: bold;
             }
 
             .click-to-go {
@@ -307,22 +307,67 @@
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script>
-        $(function() {
+        $(document).ready(function () {
 
             $('.basicFlatpickr').flatpickr({
                 mode: 'range',
+                defaultDate: {!! $flatpicker !!}
             })
             $('.time-picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,
             })
 
+            function getcurrentHoursSessions(type,element) {
+                $.ajax({
+                    url: "{{ route('management.getdata') }}",
+                    method: 'GET',
+                    data: {
+                        type: type
+                    },
+                    beforeSend: function() {
+                        $('#'+element).html(
+                            '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
+                        );
+                    },
+                    success: function(response) {
+                        // Update the table with new data
+                        $('#'+element).html(response.data);
+                    },
+                    error: function(error) {
+                        console.error('Error fetching data:', error);
+                        $('#'+element).html('0');
+
+                    }
+                });
+            }
+            getcurrentHoursSessions('1',"currentHoursSessions")
+
+            $('.currentHoursSessions').on('click', function(e) {
+                getcurrentHoursSessions('1',"currentHoursSessions")
+            })
+            $('.waitingClassesSessions').on('click', function(e) {
+                getcurrentHoursSessions('2',"waitingClassesSessions")
+            });
+            $('.runningClassesSessions').on('click', function(e) {
+                getcurrentHoursSessions('3',"runningClassesSessions")
+            });
+
+            var pendingClassess=0;
+            $('.pendingClassess').each(function () {
+                if ($(this).html() == "1" || $(this).html() == "0") {
+                    pendingClassess++
+                }
+            })
+            $('#lastTodaySessions').html(pendingClassess)
+
+            /*
             var currentPage = 1;
             var perPage = 10;
 
             function fetchData(page, perPage) {
                 $.ajax({
-                    url: "{{route('management.getdata')}}",
+                    url: "{{ route('management.getdata') }}",
                     method: 'GET',
                     data: {
                         page: page,
@@ -370,6 +415,7 @@
             $(document).ready(function() {
                 fetchData(currentPage, perPage);
             });
+            */
         })
     </script>
 @endsection

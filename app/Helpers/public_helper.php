@@ -227,9 +227,9 @@ function hours_left($member_course_id, $type)
         $diff = $total_hours - $sessionsHours;
 
         if ($diff > ($total_hours / 2)) {
-            return '<div class="badge bg-primary">' . $diff . ' H (' . $countPending . ')</div>';
+            return '<div class="badge bg-primary">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
         } else {
-            return '<div class="badge bg-danger">' . $diff . ' H (' . $countPending . ')</div>';
+            return '<div class="badge bg-danger">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
         }
     } else {
         return '<div class="badge bg-info"> Trial </div>';

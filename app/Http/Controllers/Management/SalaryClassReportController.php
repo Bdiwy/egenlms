@@ -34,7 +34,7 @@ class SalaryClassReportController extends Controller
     {
         $resource = $this->resource;
         $is_status = $request->input('status');
-        $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $today = "['$today']";
         $filter ='';

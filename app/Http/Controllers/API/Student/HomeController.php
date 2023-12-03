@@ -313,7 +313,7 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
-        $today = Carbon::parse(now(), system_tz())->format('Y-m-d h:i');
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
         $class_duration = MemberCourseDetails::select('teacher_id', 'status')->where('id', $request->class_id)->first();
         if ($class_duration->status == '1' and is_null($class_duration->s_start_at)) {

@@ -30,10 +30,11 @@ Route::get('run',function (){
     // return MemberCourseDetails::select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
     //  MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->count().
     // MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->sum('duration');
-    $results = MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->first();
-
-    return $count = $results->count.
-    $totalDuration = $results->totalDuration;
+    $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+    $timeGet = Carbon::parse(now(system_tz()))->format('H');
+    $start_time = $timeGet.':00'.':00';
+    $end_time = $timeGet.':59'.':59';
+    return MemberCourseDetails::where('admin_date', $today)->whereBetween('admin_time', [$start_time, $end_time])->count();
 });
 
 
