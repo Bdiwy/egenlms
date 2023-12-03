@@ -37,10 +37,10 @@ class Controller extends BaseController
     public function whatsappSender($endpoint, $method, $groupID, $message)
     {
 
-        if (!$this->isServerRunning()) {
-            // Server is not running, handle accordingly
-            return "505";
-        }
+        // if (!$this->isServerRunning()) {
+        //     // Server is not running, handle accordingly
+        //     return "505";
+        // }
 
         $URL_LINK = env('WHATSAPP_SERVER_URL');
 

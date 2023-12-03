@@ -96,7 +96,7 @@ class AgendaController extends Controller
         $currency = Currency::orderBy('id')->get();
         $head = Head::orderBy('id')->get();
         $getway = Payment_mode::orderBy('id')->get();
-        $today = "'" . Carbon::parse(now(), system_tz())->format('Y-m-d') . "'";
+        $today = "'" . Carbon::parse(now(system_tz()))->format('Y-m-d') . "'";
 
         if (!empty($request->input('date'))) {
             if (str_contains($request->input('date'), 'to')) {
@@ -126,7 +126,7 @@ class AgendaController extends Controller
         $currency = Currency::orderBy('id')->get();
         $head = Head::orderBy('id')->get();
         $getway = Payment_mode::orderBy('id')->get();
-        $today = "'" . Carbon::parse(now(), system_tz())->format('Y-m-d') . "'";
+        $today = "'" . Carbon::parse(now(system_tz()))->format('Y-m-d') . "'";
 
         if (!empty($request->input('date'))) {
             if (str_contains($request->input('date'), 'to')) {

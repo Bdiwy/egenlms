@@ -1,9 +1,13 @@
-a@php
+@php
     $headers = [
         $resource['header'] => '#',
     ];
     $counter = 1;
+    $haspermissionClassAction = false;
 @endphp
+@permission('class-action')
+    @php $haspermissionClassAction = true; @endphp
+@endpermission
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
@@ -164,7 +168,7 @@ a@php
                             <th>Student Name</th>
                             <th>Teacher Name</th>
                             <th>Course Details</th>
-                            <th>Left hours</th>
+                            {{-- <th>Left hours</th> --}}
                             <th>Class Status</th>
                             <th>Actions</th>
                         </tr>
@@ -175,28 +179,33 @@ a@php
                                 <td>{{ $counter++ }}</td>
                                 <td>{{ date('Y-m-d', strtotime($item->admin_date)) }}</td>
                                 <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
-                                <td><a href="{{ route('management.members.show', $item->student_id) }}"
-                                        target="_blank">{{ student_name($item->student_id) }}</a>
-                                    <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                <td><a href="{{ route('management.members.show', $item->student->id) }}"
+                                                target="_blank">{{ $item->student->name }}</a>
+                                            <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                 </td>
-                                <td><a href="{{ route('management.teachers.showy', $item->teacher_id) }}"
-                                        target="_blank">{{ teacher_name($item->teacher_id) }}</a>
-                                    <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
+                                                target="_blank">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
+                                            <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                 </td>
-                                <td>{{ course_name($item->active_course_id) }} <a
-                                        href="{{ route('management.CourseHistory', $item->member_course_id) }}"
-                                        target="_blank">(view)</a>
-                                    <p><small>({{ $item->duration }} mins)</small></p>
+                                <td>{{ $item->course_material->name }}
+                                            <p><small>({{ $item->duration }} mins)</small></p>
                                 </td>
-                                <td>
+                                {{-- <td>
                                     {!! hours_left($item->member_course_id, $item->type) !!}
-                                </td>
+                                    
+                                </td> --}}
                                 <td>
-                                    <a href="{{ route('management.ClassHistory', $item->id) }}" target="_blank"
-                                        data-status="{{ $item->id }}">
-                                        {!! getStatusBadge($item->status) !!}
-                                        <p><small> Show Details </small></p>
-                                    </a>
+                                    <a href="{{ route('management.ClassHistory', $item->id) }}"
+                                                data-status="{{ $item->id }}" target="_blank">
+                                                {!! getStatusBadge($item->status) !!}<br>
+                                                {!! !is_null($item->re_status)
+                                                    ? getStatusBadge($item->re_status) .
+                                                        '<a href="' .
+                                                        route('management.ClassHistory', $item->reschedual_from) .
+                                                        '">(from)</a>'
+                                                    : '' !!}
+                                                <p><small> Show Details </small></p>
+                                            </a>
                                 </td>
                                 <td>
                                     <div class="dropdown">
@@ -205,7 +214,8 @@ a@php
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <div class="dropdown-menu">
-                                            @permission('class-action')
+                                                    @if ($haspermissionClassAction)
+
                                                 <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}"
                                                     data-session_id="{{ $item->id }}" href="#">
                                                     <i class='bx bx-revision'></i>
@@ -237,7 +247,7 @@ a@php
                                                     href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                     Absent Class
                                                 </a>
-                                            @endpermission
+                                            @endif
                                             <a class="dropdown-item" target="_blank"
                                                 data-session_id="{{ $item->id }}"
                                                 href="{{ meating_link($item->teacher_id) }}"><i
@@ -298,12 +308,16 @@ a@php
 
         $('.basicFlatpickr').flatpickr({
             mode: 'range',
+            defaultDate: {!! $flatpicker !!}
+
         })
 
         $('.time-picker').flatpickr({
             enableTime: true,
             noCalendar: true,
         })
+
+        
     })
 </script>
 

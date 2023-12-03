@@ -17,7 +17,7 @@ class ReportsController extends Controller
 
     private $statistics;
     public function __construct(Request $request){
-        $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         if($request->date_range){
             $array_of_dates = explode(' to ', $request->date_range);
             $count_of_array_of_dates= count($array_of_dates);
@@ -923,7 +923,7 @@ class ReportsController extends Controller
     }
 
     public function index(Request $request){
-        $today = Carbon::parse(now(), system_tz())->format('Y-m-d');
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $array_of_dates = explode(' to ', $request->date_range);
         $count_of_array_of_dates= count($array_of_dates);
         if($count_of_array_of_dates == 1){

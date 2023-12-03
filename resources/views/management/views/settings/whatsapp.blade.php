@@ -44,7 +44,7 @@
                 'use strict';
 
                 // var serverUrl = "http://165.22.88.158";
-                var serverUrl = "http://localhost:3000";
+                var serverUrl = "{{env('WHATSAPP_SERVER_URL')}}";
 
                 // const socket = new WebSocket('ws://localhost:4000');
 
