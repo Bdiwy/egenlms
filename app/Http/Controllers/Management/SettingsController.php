@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\City;
+use App\Models\State;
 use App\Models\Country;
 use App\Models\Setting;
 use App\Models\Timezone;
 use Illuminate\Http\Request;
+use App\Models\EmailsContainer;
 use App\Http\Controllers\Controller;
-use App\Models\City;
-use App\Models\State;
 
 class SettingsController extends Controller
 {
@@ -25,8 +26,25 @@ class SettingsController extends Controller
     public function whatsapp(){
         return view('management.views.'.$this->resource['view'].'.whatsapp');
     }
-    public function emails(){
-        return view('management.views.'.$this->resource['view'].'.emails');
+    public function emails()
+    {
+        $data = EmailsContainer::orderBy('id')->get();
+        return view('management.views.'.$this->resource['view'].'.emails',compact('data'));
+    }
+    public function emailsAdd(Request $request)
+    {
+        $request->validate([
+        'server' => 'required|string',
+        'email' => 'required|email',
+        'password' => 'required|string',
+        'port' => 'required|numeric',
+        
+        ]);
+        $inputs = $request->all();
+        
+        EmailsContainer::create($inputs);
+        session()->flash('success','Store Email Successfully');
+        return redirect()->back();
     }
     public function backup(){
         $resource = $this->resource;

@@ -60,13 +60,13 @@
                                 <div class="group">
                                     <div class="btn-group">
                                             <a href="{{ route('management.trials.create', $data->id) }}" type="button"
-                                                class="btn btn-label-primary">Add Trial</a>
+                                                class="btn btn-label-primary"><i class="fa-solid fa-truck-fast me-1"></i> Add Trial</a>
 
                                             <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
-                                                type="button" class="btn btn-label-primary">Add Course</a>
+                                                type="button" class="btn btn-label-primary"><i class="fa-brands fa-discourse me-1"></i> Add Course</a>
                                                 
                                             <a href="{{ route('management.request-schedule', [$data->parent_id, $data->id]) }}"
-                                                type="button" class="btn btn-label-primary">Search Teacher</a>
+                                                type="button" class="btn btn-label-primary"><i class="fa-solid fa-magnifying-glass me-1"></i> Search Teacher</a>
 
                                         <button type="button"
                                             class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
@@ -312,6 +312,8 @@
                                                                 class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
                                                                 Edit</a>
                                                         </li>
+                                                @endpermission
+
                                                     @endif
                                                     @if (!is_null($item->stop_at))
                                                         <li>
@@ -320,7 +322,6 @@
                                                                 Activate course</a>
                                                         </li>
                                                     @endif
-                                                @endpermission
 
                                                 {{-- @permission('delete-course') --}}
                                                     <li>
