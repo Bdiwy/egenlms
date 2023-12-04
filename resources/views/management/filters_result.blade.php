@@ -317,6 +317,37 @@
             noCalendar: true,
         })
 
+        function getcurrentHoursSessions(type,element) {
+                $.ajax({
+                    url: "{{ route('management.getdata') }}",
+                    method: 'GET',
+                    data: {
+                        type: type
+                    },
+                    beforeSend: function() {
+                        $('#'+element).html(
+                            '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
+                        );
+                    },
+                    success: function(response) {
+                        // Update the table with new data
+                        $('#'+element).html(response.data);
+                    },
+                    error: function(error) {
+                        console.error('Error fetching data:', error);
+                        $('#'+element).html('0');
+
+                    }
+                });
+            }
+
+        $('.waitingClassesSessions').on('click', function(e) {
+                getcurrentHoursSessions('2',"waitingClassesSessions")
+            });
+            $('.runningClassesSessions').on('click', function(e) {
+                getcurrentHoursSessions('3',"runningClassesSessions")
+            });
+
         
     })
 </script>
