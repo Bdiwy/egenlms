@@ -304,9 +304,8 @@ class HomeController extends ApiBaseController
                 "date"  => $reqy->updated_at->diffForHumans(),
                 "message"  => $reqy->message,
                 "seen"  => $reqy->seen,
-                "student_name" => student_name($sessionK->student_id),
-                "teacher_name" => teacher_name($sessionK->teacher_id)
-
+                "student_name" => student_name($sessionK->student_id)??'Deleted student',
+                "teacher_name" => teacher_name($sessionK->teacher_id)??'Deleted teacher'
             ];
             array_push($data, $dde);
         }

@@ -5,11 +5,12 @@ namespace App\Http\Controllers\API\Student;
 use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\NewRequest;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\Cancel_request;
-use App\Models\MemberCourseDetails;
 
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -45,9 +46,29 @@ class HomeController extends ApiBaseController
     }
 
 
-    public function inquery (Request $request)
+    public function register(Request $request)
     {
+        $request->validate([
+            "first_name" => "required|string|max:255",
+            "last_name" => "required|string|max:255",
+            "country" => "required|string",
+            "phone" => "required|numirec",
+            'email' => 'required|email',
+        ]);
+        $newUser = NewRequest::create($inputs);
+
+        if ($newUser) {
         
+            return response()->json([
+                'msg' => 'Submitted successfully, We are currently processing your information.',
+                'status' => 1
+            ]);
+        } else {
+            return response()->json([
+                'msg' => 'Something is wrong, please try again later',
+                'status' => 0
+            ]);
+        }
     }
 
 
@@ -273,8 +294,8 @@ class HomeController extends ApiBaseController
                 "sessionDate" => $reqy->date,
                 "sessionTime" => $reqy->time,
                 "date"  => $reqy->updated_at->diffForHumans(),
-                "student_name" => student_name($sessionK->student_id),
-                "teacher_name" => teacher_name($sessionK->teacher_id),
+                "student_name" => student_name($sessionK->student_id)??"Deleted student",
+                "teacher_name" => teacher_name($sessionK->teacher_id)??"Deleted teacher",
                 "message"  => $reqy->message,
                 "seen"  => $reqy->seen,
 

@@ -42,7 +42,6 @@ Route::prefix('teacher')->group(function () {
         Route::post('approve-request', 'approve_request');
 
         Route::post('save-token-fmc', 'save_token');
-        Route::post('sign-up', 'inquery');
 
     });
 });
