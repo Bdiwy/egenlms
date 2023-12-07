@@ -27,13 +27,23 @@ function course_name($id)
 {
     // return $id;
     $course_name = Course::select('name')->where('id', $id)->first();
-    return $course_name->name;
+    
+    if(is_null($teacher_name)) {
+        return "Deleted Course";
+    } else {
+        return $course_name->name;
+    }
+    
 }
 function teacher_name($id)
 {
     // return $id;
     $teacher_name = Teacher::select('first_name', 'last_name')->where('id', $id)->first();
-    return $teacher_name->first_name . ' ' . $teacher_name->last_name;
+    if(is_null($teacher_name)) {
+        return "Deleted Teacher";
+    } else {
+        return $teacher_name->first_name . ' ' . $teacher_name->last_name;
+    }
 }
 function teacher_tz($id)
 {
@@ -60,12 +70,20 @@ function system_details()
 function admin_name($id)
 {
     $admin_name = User::select('name')->where('id', $id)->first();
+    if(is_null($admin_name)) {
+    return "Deleted user";
+    } else {
     return $admin_name->name;
+    }
 }
 function student_name($id)
 {
     $admin_name = FamilyMembers::select('name')->where('id', $id)->first();
-    return $admin_name->name;
+    if(is_null($admin_name)) {
+        return "Deleted student";
+    } else {
+        return $admin_name->name;
+    }
 }
 function parent_name($id)
 {

@@ -2,6 +2,7 @@
 
 use Carbon\Carbon;
 use Carbon\Factory;
+use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Kutia\Larafirebase\Facades\Larafirebase;
 use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
@@ -25,16 +27,20 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    // Your original number (e.g., 3 or 5.5)
-    // return MemberCourseDetails::select(DB::raw("count(*)"), 'teacher_date')->groupBy('teacher_date')->get();
-    // return MemberCourseDetails::select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
-    //  MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->count().
-    // MemberCourseDetails::where([['student_id', 1], ['status', '1']])->whereIn('class_status', ['1', '2'])->sum('duration');
-    $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
-    $timeGet = Carbon::parse(now(system_tz()))->format('H');
-    $start_time = $timeGet.':00'.':00';
-    $end_time = $timeGet.':59'.':59';
-    return MemberCourseDetails::where('admin_date', $today)->whereBetween('admin_time', [$start_time, $end_time])->count();
+    // return fmcToken::all();
+    echo student_name('2');
+
+    // return Larafirebase::withTitle("Test")
+    // ->withBody("This is test App")
+    // ->withImage(system_details()->logo)
+    // //  ->withIcon()
+    // // ->withSound('default')
+    // // ->withClickAction('https://www.google.com')
+    // // ->withPriority('high')
+    // ->withAdditionalData([
+    // 'color' => '#rrggbb',
+    // 'badge' => 0,
+    // ])->sendNotification(["dIuJWAhoSMmP35Tnw_QslR:APA91bGWueVNbi5F3_-n_umHUEJ4D8EFpXBF3lpXxVgQPTgqbxdXJiJxi6vrK4zr6qf3e5BhwFq2JkKTEApH5vZzcPW6TpOAf7BMZPoCvWO30wHBal1cu_kipfq1xLLOeFN9b4L1-2gb"]);
 });
 
 

@@ -46,32 +46,6 @@ class HomeController extends ApiBaseController
     }
 
 
-    public function register(Request $request)
-    {
-        $request->validate([
-            "first_name" => "required|string|max:255",
-            "last_name" => "required|string|max:255",
-            "country" => "required|string",
-            "phone" => "required|numirec",
-            'email' => 'required|email',
-        ]);
-        $newUser = NewRequest::create($inputs);
-
-        if ($newUser) {
-        
-            return response()->json([
-                'msg' => 'Submitted successfully, We are currently processing your information.',
-                'status' => 1
-            ]);
-        } else {
-            return response()->json([
-                'msg' => 'Something is wrong, please try again later',
-                'status' => 0
-            ]);
-        }
-    }
-
-
     public function save_token(Request $request)
     {
         $teacher = Auth::guard('teacher-api')->user();
@@ -294,8 +268,8 @@ class HomeController extends ApiBaseController
                 "sessionDate" => $reqy->date,
                 "sessionTime" => $reqy->time,
                 "date"  => $reqy->updated_at->diffForHumans(),
-                "student_name" => student_name($sessionK->student_id)??"Deleted student",
-                "teacher_name" => teacher_name($sessionK->teacher_id)??"Deleted teacher",
+                "student_name" => student_name($sessionK->student_id),
+                "teacher_name" => teacher_name($sessionK->teacher_id),
                 "message"  => $reqy->message,
                 "seen"  => $reqy->seen,
 

@@ -68,26 +68,30 @@ class AuthController extends ApiBaseController
 
 
 
-    // public function register(Request $request)
-    // {
-    //     $request->validate([
-    //         'name' => 'required|string|max:255',
-    //         'email' => 'required|string|email|max:255|unique:users',
-    //         'password' => 'required|string|min:6',
-    //     ]);
+    public function register(Request $request)
+    {
+    $request->validate([
+    "first_name" => "required|string|max:255",
+    "last_name" => "required|string|max:255",
+    "country" => "required|string",
+    "phone" => "required|numirec",
+    'email' => 'required|email',
+    ]);
+    $newUser = NewRequest::create($inputs);
 
-    //     $user = Student::create([
-    //         'name' => $request->name,
-    //         'email' => $request->email,
-    //         'password' => Hash::make($request->password),
-    //     ]);
+    if ($newUser) {
 
-    //     return response()->json([
-    //         'message' => 'User created successfully',
-    //         'user' => $user
-    //     ]);
-    // }
-
+    return response()->json([
+    'msg' => 'Submitted successfully, We are currently processing your information.',
+    'status' => 1
+    ]);
+    } else {
+    return response()->json([
+    'msg' => 'Something is wrong, please try again later',
+    'status' => 0
+    ]);
+    }
+    }
     public function logout()
     {
         Auth::guard('student-api')->logout();
