@@ -22,7 +22,6 @@ use App\Http\Controllers\API\Student\AuthController;
 
 Route::controller(AuthController::class)->group(function () {
     Route::post('student-login', 'login');
-    Route::post('student-register', 'register');
     Route::post('student-logout', 'logout');
     Route::post('student-refresh', 'refresh');
     Route::get('me', [AuthController::class,'me']);
