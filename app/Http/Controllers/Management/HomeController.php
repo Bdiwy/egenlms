@@ -200,12 +200,12 @@ class HomeController extends Controller
         if ($request->type == "4") {
             // Returned classes
             $data = MemberCourseDetails::select('student_id')->whereIn('class_status',['1','2'])->where([['admin_date', $today],['type','1']])->get();
-            foreach ($data as $item) {
-                $
-            }
+            // foreach ($data as $item) {
+            //     $
+            // }
             return response()->json([
                 "status" => 1,
-                "data" => 
+                // "data" => 
             ]);
         }
     }

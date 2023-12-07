@@ -44,6 +44,13 @@ class HomeController extends ApiBaseController
         return $this->sendResponse($data, 200);
     }
 
+
+    public function inquery (Request $request)
+    {
+        
+    }
+
+
     public function save_token(Request $request)
     {
         $teacher = Auth::guard('teacher-api')->user();

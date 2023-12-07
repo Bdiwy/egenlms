@@ -87,6 +87,12 @@
                                                     <span class="badge bg-label-success d-block mb-1">Active</span>
                                                 @elseif($student_course->status == 2)
                                                     <span class="badge bg-label-warning d-block mb-1">Active&Unpaid</span>
+                                                @elseif($student_course->status == 3)
+                                                    <span class="badge bg-label-warning d-block mb-1">Suspended</span>
+                                                @elseif($student_course->status == 4)
+                                                    <span class="badge bg-label-danger d-block mb-1">indebt</span>
+                                                @elseif($student_course->status == 5)
+                                                    <span class="badge bg-label-success d-block mb-1">Completed</span>
                                                 @endif
 
                                             </div>
