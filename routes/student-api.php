@@ -39,6 +39,7 @@ Route::controller(AuthController::class)->group(function () {
 
         Route::post('save-token-fmc', 'save_token');
 
+        Route::post('sign-up', 'inquery');
 
 
     });

@@ -46,7 +46,15 @@ class SettingsController extends Controller
         session()->flash('success','Store Email Successfully');
         return redirect()->back();
     }
-    public function backup(){
+    public function emailsDestroy ($id)
+    {
+        $state = EmailsContainer::findOrfail($id);
+        $state->delete();
+        session()->flash('success', 'Delete email successfully');
+        return redirect()->back();
+    }
+    public function backup()
+    {
         $resource = $this->resource;
         $item = Setting::first();
 
@@ -63,7 +71,8 @@ class SettingsController extends Controller
             'item',
         ));
     }
-    public function notification(){
+    public function notification()
+    {
         return view('management.views.'.$this->resource['view'].'.notification');
     }
 
