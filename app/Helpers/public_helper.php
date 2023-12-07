@@ -28,7 +28,7 @@ function course_name($id)
     // return $id;
     $course_name = Course::select('name')->where('id', $id)->first();
     
-    if(is_null($teacher_name)) {
+    if(is_null($course_name)) {
         return "Deleted Course";
     } else {
         return $course_name->name;
