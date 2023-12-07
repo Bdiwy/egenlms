@@ -361,6 +361,8 @@
             })
             $('#lastTodaySessions').html(pendingClassess)
 
+            getcurrentHoursSessions('4',"returnedTodayClasses")
+
             /*
             var currentPage = 1;
             var perPage = 10;

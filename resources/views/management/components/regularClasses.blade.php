@@ -189,7 +189,7 @@
                         </div>
                     </div>
                 </a>
-                {{-- 
+                
                 @if (!isset($isfilter))
                     <a href="home-trial?trial=9" class="click-to-go">
 
@@ -202,14 +202,14 @@
                                 <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                     <div class="d-flex flex-column">
                                         <span>Returned Today</span>
-                                        <h5 class="mb-0">0</h5>
+                                        <h5 class="mb-0" id="returnedTodayClasses">0</h5>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </a>
                 @endif
-                 --}}
+                
             </div>
         </div>
     </div>
