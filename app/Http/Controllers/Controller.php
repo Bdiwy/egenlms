@@ -8,6 +8,7 @@ use Nette\Utils\DateTime;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Bus\DispatchesJobs;
+use Kutia\Larafirebase\Facades\Larafirebase;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -16,6 +17,27 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
+
+    
+
+    public function sendNotification($title,$body,$deviceTokens)
+    {
+        return Larafirebase::withTitle($title)
+            ->withBody($body)
+            // ->withImage('https://firebase.google.com/images/social.png')
+            // ->withIcon(system_details()->logo)
+            // ->withSound('default')
+            // ->withClickAction('https://www.google.com')
+            // ->withPriority('high')
+            // ->withAdditionalData([
+            //     'color' => '#rrggbb',
+            //     'badge' => 0,
+            // ])
+            ->sendNotification($deviceTokens);
+
+        // Or
+        // return Larafirebase::fromArray(['title' => 'Test Title', 'body' => 'Test body'])->sendNotification($this->deviceTokens);
+    }
 
     public function isServerRunning()
     {
