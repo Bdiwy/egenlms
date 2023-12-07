@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API\Student;
 
 use App\Models\Country;
 use App\Models\Student;
+use App\Models\NewRequest;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
