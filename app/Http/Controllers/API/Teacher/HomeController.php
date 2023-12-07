@@ -279,39 +279,48 @@ class HomeController extends ApiBaseController
 
     public function get_request_cancel(Request $request)
     {
-        $teacher = Auth::guard('teacher-api')->user();
 
-        // $requesty_classes = Cancel_request::where('user_id', $teacher->id)->orWhere('to_user', $teacher->id)->get();
-        $id = $teacher->id;
+        $validation = Validator::make($request->all(), [
+        'user_id' => 'required',
+        ]);
+        if ($validation->fails()) {
+        $data = array('errors' => $validation->errors());
+        return response()->json($data, 422);
+        }
 
+
+        // $requesty_classes = Cancel_request::where([['user_id', $request->user_id], ['user_type', '1']])->get();
+
+        $id = $request->user_id;
         $requesty_classes = Cancel_request::where(function ($query) use ($id) {
-            $query->where('user_id', '=', $id)
-                ->orWhere('to_user', '=', $id);
+        $query->where('user_id', '=', $id)
+        ->orWhere('to_user', '=', $id);
         })->orderBy('status')->get();
 
         $data = [];
-
         foreach ($requesty_classes as $reqy) {
-            $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
-            $dde = [
-                "user_id" => $reqy->user_id,
-                "type" => $reqy->type,
-                "sessionDate" => $reqy->date,
-                "sessionTime" => $reqy->time,
-                "id"    => $reqy->id,
-                "user_type"    => $reqy->user_type,
-                "status" => $reqy->status,
-                "date"  => $reqy->updated_at->diffForHumans(),
-                "message"  => $reqy->message,
-                "seen"  => $reqy->seen,
-                "student_name" => student_name($sessionK->student_id),
-                "teacher_name" => teacher_name($sessionK->teacher_id),
-            ];
-            array_push($data, $dde);
+        $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
+
+        $dde = [
+        "id" => $reqy->id,
+        "user_id" => $reqy->user_id,
+        "user_type" => $reqy->user_type,
+        "type" => $reqy->type,
+        "status" => $reqy->status,
+        "sessionDate" => $reqy->date,
+        "sessionTime" => $reqy->time,
+        "date" => $reqy->updated_at->diffForHumans(),
+        "student_name" => student_name($sessionK->student_id),
+        "teacher_name" => teacher_name($sessionK->teacher_id),
+        "message" => $reqy->message,
+        "seen" => $reqy->seen,
+
+        ];
+        array_push($data, $dde);
         }
         return response()->json([
-            'msg' => $data,
-            'status' => 1
+        'msg' => $data,
+        'status' => 1
         ]);
     }
 
