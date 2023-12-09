@@ -5,11 +5,12 @@ namespace App\Http\Controllers\API\Student;
 use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\NewRequest;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\Cancel_request;
-use App\Models\MemberCourseDetails;
 
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -42,12 +43,6 @@ class HomeController extends ApiBaseController
 
         $data = array('courses' => $member_courses);
         return $this->sendResponse($data, 200);
-    }
-
-
-    public function inquery (Request $request)
-    {
-        
     }
 
 

@@ -22,10 +22,11 @@ use App\Http\Controllers\API\Student\AuthController;
 
 Route::controller(AuthController::class)->group(function () {
     Route::post('student-login', 'login');
-    Route::post('student-register', 'register');
     Route::post('student-logout', 'logout');
     Route::post('student-refresh', 'refresh');
     Route::get('me', [AuthController::class,'me']);
+    Route::post('sign-up', 'register');
+
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
         Route::get('student-home-page', 'homePage');
         // TimeTablePage
@@ -39,7 +40,6 @@ Route::controller(AuthController::class)->group(function () {
 
         Route::post('save-token-fmc', 'save_token');
 
-        Route::post('sign-up', 'inquery');
 
 
     });
