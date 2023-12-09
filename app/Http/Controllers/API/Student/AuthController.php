@@ -72,11 +72,11 @@ class AuthController extends ApiBaseController
         $request->validate([
             "first_name" => "required|string|max:255",
             "last_name" => "required|string|max:255",
-            "country" => "required|string",
-            "phone" => "required|numirec",
+            "country" => "required",
+            "phone" => "required",
             'email' => 'required|email',
         ]);
-        $inputs = $request->all();
+        $inputs = $request->only(["first_name","last_name","country","phone","email"]);
         $newUser = NewRequest::create($inputs);
 
         if ($newUser) {

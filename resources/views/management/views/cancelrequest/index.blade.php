@@ -57,6 +57,7 @@
                                 @foreach ($queues as $item)
                                     @php
                                         $session = App\Models\MemberCourseDetails::select('student_id', 'teacher_id', 'parent_id')->find($item->class_id);
+                                        
                                     @endphp
                                     <tr id="{{ $item->id }}">
                                         <td>{{ $counter++ }}</td>
