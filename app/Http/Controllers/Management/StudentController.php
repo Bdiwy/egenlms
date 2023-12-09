@@ -110,7 +110,8 @@ class StudentController extends Controller
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $currency = Currency::orderBy('id')->get();
-        return view('management.views.' . $this->resources . '.edit', compact('status', 'item', 'currency', 'payment_mode', 'countries', 'resource'));
+        return view('management.views.' . $this->resources . '.formnewregester', compact('status', 'item', 'currency',
+        'payment_mode', 'countries', 'resource'));
     }
 
     public function getCityTimezone(Request $request)
