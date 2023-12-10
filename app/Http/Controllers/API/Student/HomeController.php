@@ -5,11 +5,12 @@ namespace App\Http\Controllers\API\Student;
 use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\fmcToken;
 use App\Models\NewRequest;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
-use App\Models\Cancel_request;
 
+use App\Models\Cancel_request;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -60,9 +61,11 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
-        $data = fmcToken::create([
+        $data = fmcToken::updateOrCreate(
+            [
             "user_id" => $id,
-            "user_type" => '2', # 1=>student {||} 2=>teacher
+            "user_type" => '1' # 1=>student {||} 2=>teacher
+            ],[ 
             "token" => $request->token
         ]);
 

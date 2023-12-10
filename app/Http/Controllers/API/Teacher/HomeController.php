@@ -95,11 +95,15 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
-        $data = fmcToken::create([
-            "user_id" => $id,
-            "user_type" => '1', # 1=>student {||} 2=>teacher
-            "token" => $request->token
-        ]);
+        $data = fmcToken::updateOrCreate(
+            [
+                "user_id" => $id,
+                "user_type" => '2' # 1=>student {||} 2=>teacher
+            ],
+            [
+                "token" => $request->token
+            ]
+        );
 
         if ($data) {
             return response()->json([

@@ -18,66 +18,48 @@
                     <thead>
                         <tr>
                             <th class="text-nowrap">Categorization</th>
-                            <th class="text-nowrap text-center"> SYSTEM CHAT</th>
-                            <th class="text-nowrap text-center"> WHATS APP</th>
-                            <th class="text-nowrap text-center"> EMAIL</th>
+                            <th class="text-nowrap text-center"> SELECT OPION</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
+                            <td class="text-nowrap">App Notification</td>
+                            <td>
+                                <select name="" @if (is_null(env('JWT_SECRET'))) disabled @endif id="" class="form-control">
+                                    @if (!is_null(env('JWT_SECRET')))
+                                        
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>On</option>
+                                    @else
+                                    <option selected>Off</option>
+                                    <option>On</option>
+                                     
+                                    @endif
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
                             <td class="text-nowrap">Invoices</td>
                             <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="invoice_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="invoice_by_chat" value="1" type="checkbox"
-                                        id="defaultCheck1">
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="invoice_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="invoice_by_whatsapp" value="1" type="checkbox"
-                                        id="defaultCheck2">
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="invoice_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="invoice_by_email" value="1" type="checkbox"
-                                        id="defaultCheck3">
-
-
-                                </div>
+                                <select name="" id="" class="form-control">
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>As Parent Profile</option>
+                                    <option value="2">System Chat</option>
+                                    <option value="3">Whats app</option>
+                                    <option value="4">Email</option>
+                                </select>
                             </td>
                         </tr>
                         <tr>
                             <td class="text-nowrap">Class Reminders</td>
                             <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_reminders_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_reminders_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck4">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_reminders_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_reminders_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck5">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_reminders_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_reminders_by_email" value="1"
-                                        type="checkbox" id="defaultCheck6">
-                                </div>
+                                <select name="" id="" class="form-control">
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>As Parent Profile</option>
+                                    <option value="2">System Chat</option>
+                                    <option value="3">Whats app</option>
+                                    <option value="4">Email</option>
+                                </select>
                             </td>
                         </tr>
 
@@ -85,148 +67,55 @@
                         <tr>
                             <td class="text-nowrap">Class Updates</td>
                             <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_updates_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_updates_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck4">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_updates_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_updates_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck4">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_updates_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_updates_by_email" value="1"
-                                        type="checkbox" id="defaultCheck4">
-                                </div>
+                                <select name="" id="" class="form-control">
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>As Parent Profile</option>
+                                    <option value="2">System Chat</option>
+                                    <option value="3">Whats app</option>
+                                    <option value="4">Email</option>
+                                </select>
                             </td>
                         </tr>
 
                         <tr>
                             <td class="text-nowrap">Courses Update</td>
                             <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="course_updates_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="course_updates_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck7">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="course_updates_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="course_updates_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck8">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="course_updates_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="course_updates_by_email" value="1"
-                                        type="checkbox" id="defaultCheck9">
-
-
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="text-nowrap">Certificates</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="certificate_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="certificate_by_chat" value="1" type="checkbox"
-                                        id="defaultCheck10">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="certificate_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="certificate_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck11">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="certificate_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="certificate_by_email" value="1"
-                                        type="checkbox" id="defaultCheck12">
-
-
-                                </div>
+                                <select name="" id="" class="form-control">
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>As Parent Profile</option>
+                                    <option value="2">System Chat</option>
+                                    <option value="3">Whats app</option>
+                                    <option value="4">Email</option>
+                                </select>
                             </td>
                         </tr>
                         <tr>
                             <td class="text-nowrap">Family Status</td>
                             <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="family_status_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="family_status_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck10">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="family_status_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="family_status_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck11">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="family_status_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="family_status_by_email" value="1"
-                                        type="checkbox" id="defaultCheck12">
-
-                                </div>
+                                <select name="" id="" class="form-control">
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>As Parent Profile</option>
+                                    <option value="2">System Chat</option>
+                                    <option value="3">Whats app</option>
+                                    <option value="4">Email</option>
+                                </select>
                             </td>
                         </tr>
                         <tr>
                             <td class="text-nowrap">Salaries</td>
                             <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="salaries_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="salaries_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck10">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="salaries_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="salaries_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck11">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="salaries_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="salaries_by_email" value="1"
-                                        type="checkbox" id="defaultCheck12">
-
-                                </div>
+                                <select name="" id="" class="form-control">
+                                    <option value="0">Off</option>
+                                    <option value="1" selected>As Parent Profile</option>
+                                    <option value="2">System Chat</option>
+                                    <option value="3">Whats app</option>
+                                    <option value="4">Email</option>
+                                </select>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+
             </div>
             <div class="card-body d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary me-2">Save changes</button>
