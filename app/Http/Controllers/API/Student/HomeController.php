@@ -36,6 +36,7 @@ class HomeController extends ApiBaseController
             $today = Carbon::now($student->timezone)->format('Y-m-d');
             $member_courses = $student->member_course_datails()
                 ->whereDate('student_date', $today)
+                ->whereIn('class_status',['1','2'])
                 ->get();
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
         } else {

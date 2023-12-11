@@ -56,6 +56,7 @@ class HomeController extends ApiBaseController
                 // ->get();
                 $member_courses = $teacher->member_course_datails()
                     ->whereDate('teacher_date', $today)
+                    -> whereIn('class_status', ['1', '2'])
                     ->get();
             } else {
                 $from = Carbon::parse($request->from)->format('Y-m-d');
@@ -64,6 +65,7 @@ class HomeController extends ApiBaseController
                 $member_courses = $teacher->member_course_datails()
                     ->whereDate('teacher_date', '>=', $from)
                     ->whereDate('teacher_date', '<=', $to)
+                    -> whereIn('class_status', ['1', '2'])
                     ->get();
             }
 
