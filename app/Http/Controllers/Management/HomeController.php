@@ -231,25 +231,25 @@ class HomeController extends Controller
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])
-            ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-                return $query->whereBetween('admin_date', [$from_date, $to_date]);
-            })
-            ->when(($request->has('from_time') && $request->from_time != null) && ($request->has('to_time') && $request->to_time != null), function ($query) use ($request) {
+        ->when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
+            return $query->whereBetween('admin_date', [$from_date, $to_date]);
+        })
+            ->when($request->filled('from_time') && $request->filled('to_time'), function ($query) use ($request) {
                 return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
             })
-            ->when(($request->has('from_time') && $request->from_time != null) && (!$request->has('to_time') && $request->to_time == null), function ($query) use ($request) {
-                return $query->whereTime('admin_time', '>=', \Carbon\Carbon::parse($request->from_time)->format('h:i:s'));
+            ->when($request->filled('from_time') && !$request->filled('to_time'), function ($query) use ($request) {
+                return $query->where('admin_time', '>=', $request->from_time);
             })
-            // ->when($request->has('to_time')&&$request->to_time!=null, function ($query) use ($request) {
-            //     return $query->whereTime('admin_time','<=', \Carbon\Carbon::parse($request->to_time)->format('h:i:s'));
-            // })
-            ->when($request->has('student_id') && $request->student_id != null, function ($query) use ($request) {
-                return $query->Where('parent_id', $request->student_id);
+            ->when($request->filled('student_id'), function ($query) use ($request) {
+                return $query->where('parent_id', $request->student_id);
             })
-            ->when($request->has('teacher_id') && $request->teacher_id != null, function ($query) use ($request) {
-                return $query->Where('teacher_id', $request->teacher_id);
-            })->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')
-            ->orderBy('admin_date', 'ASC')->orderBy('admin_time', 'ASC')->get();
+            ->when($request->filled('teacher_id'), function ($query) use ($request) {
+                return $query->where('teacher_id', $request->teacher_id);
+            })
+            ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
+            ->with('teacher', 'student', 'course_material')
+            ->orderBy('admin_date')->orderBy('admin_time')
+            ->get();
 
         $totalClasses = 0;
         $pendingClasses = 0;
