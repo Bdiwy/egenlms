@@ -507,7 +507,7 @@ class HomeController extends Controller
 
         // edit this function to check parent notification channel and send the report via it
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-        if ($data == '404') {
+        if ($data === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
         } 
 

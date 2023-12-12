@@ -14,13 +14,13 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 
+
 class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
-    
 
-    public function sendNotification($title,$body,$deviceTokens)
+    public function sendNotificationWithData($title, $body, $data,$deviceTokens)
     {
         return Larafirebase::withTitle($title)
             ->withBody($body)
@@ -29,14 +29,14 @@ class Controller extends BaseController
             // ->withSound('default')
             // ->withClickAction('https://www.google.com')
             // ->withPriority('high')
-            // ->withAdditionalData([
-            //     'color' => '#rrggbb',
-            //     'badge' => 0,
-            // ])
+            ->withAdditionalData($data)
             ->sendNotification($deviceTokens);
+    }
 
-        // Or
-        // return Larafirebase::fromArray(['title' => 'Test Title', 'body' => 'Test body'])->sendNotification($this->deviceTokens);
+    public function sendNotification($title,$body,$deviceTokens)
+    {
+        return Larafirebase::fromArray(['title' => $title, 'body' => $body])
+                ->sendNotification($deviceTokens);
     }
 
     public function isServerRunning()

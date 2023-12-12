@@ -14,7 +14,16 @@ return new class extends Migration
     public function up()
     {
         Schema::create('user_notifays', function (Blueprint $table) {
-            $table->id();
+            $table->increments('id');
+            $table->integer('user_id'); 
+            $table->integer('user_type'); # 1-> student | 2-> teacher
+            $table->integer('type'); # 1-> invoice | 2-> reminder | 3-> class
+            $table->integer('seen'); # 0-> unseen | 1-> seen
+            
+            $table->unsignedBigInteger('class_id');
+            $table->foreign('class_id')->references('id')->on('member_course_details')->onDelete('cascade');
+
+            $table->longText('text'); 
             $table->timestamps();
         });
     }
