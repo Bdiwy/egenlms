@@ -71,7 +71,7 @@
             <div class="card-body">
                 <div class="">
                     <span class="badge bg-label-primary">Teacher</span> 
-                    <div class="h5"><a target="_blank" href="{{route('management.teachers.showy',$teacher->id)}}">{{$teacher->first_name}} {{$teacher->last_name}}</a></div>
+                    <div class="h5"><a href="{{route('management.teachers.showy',$teacher->id)}}">{{$teacher->first_name}} {{$teacher->last_name}}</a></div>
                 </div>
                     <div class="table-responsive">
                         <table class="table table-striped table-bordered">

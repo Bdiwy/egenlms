@@ -716,10 +716,10 @@ class HomeController extends ApiBaseController
         // send message two times for parent and teacher
         $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
         $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        if ($data1 == '404') {
+        if ($data1 === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
         }
-        if ($data2 == '404') {
+        if ($data2 === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
         }
     }
@@ -789,10 +789,10 @@ class HomeController extends ApiBaseController
         // send message two times for parent and teacher
         $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
         $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        if ($data1 == '404') {
+        if ($data1 === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
         }
-        if ($data2 == '404') {
+        if ($data2 === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
         }
     }

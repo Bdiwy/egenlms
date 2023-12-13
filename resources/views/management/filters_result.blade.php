@@ -180,11 +180,11 @@
                                 <td>{{ date('Y-m-d', strtotime($item->admin_date)) }}</td>
                                 <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
                                 <td><a href="{{ route('management.members.show', $item->student->id) }}"
-                                                target="_blank">{{ $item->student->name }}</a>
+                                                >{{ $item->student->name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                 </td>
                                 <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
-                                                target="_blank">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
+                                                >{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                 </td>
                                 <td>{{ $item->course_material->name }}
@@ -196,7 +196,7 @@
                                 </td> --}}
                                 <td>
                                     <a href="{{ route('management.ClassHistory', $item->id) }}"
-                                                data-status="{{ $item->id }}" target="_blank">
+                                                data-status="{{ $item->id }}" >
                                                 {!! getStatusBadge($item->status) !!}<br>
                                                 {!! !is_null($item->re_status)
                                                     ? getStatusBadge($item->re_status) .
@@ -248,7 +248,7 @@
                                                     Absent Class
                                                 </a>
                                             @endif
-                                            <a class="dropdown-item" target="_blank"
+                                            <a class="dropdown-item" 
                                                 data-session_id="{{ $item->id }}"
                                                 href="{{ meating_link($item->teacher_id) }}"><i
                                                     class='bx bx-door-open'></i>

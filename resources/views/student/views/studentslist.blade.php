@@ -78,7 +78,7 @@
                                         </td>
                                         <td><span class="badge bg-primary"> {{ $course->total_hours }} H</span></td>
                                         <td><a href="{{ route('student.course_details', $course->id) }}" title="View Notes"
-                                                class="ms-2" target="_blank">View</a></td>
+                                                class="ms-2">View</a></td>
                                     </tr>
                                 @empty
                                     <tr>

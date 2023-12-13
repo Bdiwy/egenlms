@@ -88,7 +88,7 @@
                 <div class="card">
                     {{-- <div class="card-header"> </div> --}}
                     <div class="card-body">
-                        <form action="{{ route('management.filters.result') }}" target="_blank">
+                        <form action="{{ route('management.filters.result') }}" >
                             <div class="row">
                                 <div class="col-12">
                                     <h5>Filtter classes</h5>
@@ -182,11 +182,11 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
                                         <td><a href="{{ route('management.members.show', $item->student->id) }}"
-                                                target="_blank">{{ $item->student->name }}</a>
+                                                >{{ $item->student->name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                         </td>
                                         <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
-                                                target="_blank">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
+                                                >{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                         </td>
                                         <td>{{ $item->course_material->name }}
@@ -196,13 +196,13 @@
                                             {!! hours_left($item->member_course_id, $item->type) !!}
                                         </td>
                                         <td>
-                                            {{-- <a href="{{ route('management.ClassHistory', $item->id) }}" target="_blank"
+                                            {{-- <a href="{{ route('management.ClassHistory', $item->id) }}" 
                                         data-status="{{ $item->id }}">
                                         {!! getStatusBadge($item->status) !!}
                                         <p><small> Show Details </small></p>
                                     </a> --}}
                                             <a href="{{ route('management.ClassHistory', $item->id) }}"
-                                                data-status="{{ $item->id }}" target="_blank">
+                                                data-status="{{ $item->id }}" >
                                                 {!! getStatusBadge($item->status) !!}<br>
                                                 {!! !is_null($item->re_status)
                                                     ? getStatusBadge($item->re_status) .
@@ -256,7 +256,7 @@
                                                             Absent Class</a>
                                                     @endif
 
-                                                    <a class="dropdown-item" target="_blank"
+                                                    <a class="dropdown-item" 
                                                         data-session_id="{{ $item->id }}"
                                                         href="{{ meating_link($item->teacher_id) }}"><i
                                                             class='bx bx-door-open'></i>

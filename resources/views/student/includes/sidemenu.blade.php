@@ -57,7 +57,7 @@
         </li>
         @if (!empty(system_details()->blog_link))
             <li class="menu-item {{ active_route('offers') }}">
-                <a href="{{system_details()->blog_link}}" target="_blank" class="menu-link">
+                <a href="{{system_details()->blog_link}}" class="menu-link">
                     <i class="menu-icon fa-solid fa-quote-left fa-lg"></i>
                     <div style="padding-left: 5px">Blogs</div>
                 </a>
@@ -65,7 +65,7 @@
         @endif
         @if (!empty(system_details()->privacy))
             <li class="menu-item {{ active_route('policy') }}">
-                <a href="{{route('student.privacy')}}" target="_blank" class="menu-link">
+                <a href="{{route('student.privacy')}}" class="menu-link">
                     <i class="menu-icon fa-solid fa-triangle-exclamation fa-lg"></i>
                     <div style="padding-left: 5px">Policy</div>
                 </a>
