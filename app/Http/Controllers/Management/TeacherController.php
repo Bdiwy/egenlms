@@ -314,7 +314,7 @@ class TeacherController extends Controller
             });
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $currentMonth = Carbon::now()->month;
-        $monthly_classes = MemberCourseDetails::whereMonth('teacher_date', $currentMonth)->where('teacher_id', $id)->paginate(15);
+        $monthly_classes = MemberCourseDetails::whereMonth('teacher_date', $currentMonth)->where('teacher_id', $id)->get();
 
         $resource = $this->resource;
 

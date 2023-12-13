@@ -9,7 +9,7 @@
 @extends('management.layouts.app')
 @section('title', $resource['title'])
 @section('styles')
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @permission('show-students-list')
     @section('content')
@@ -75,14 +75,13 @@
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td>
-                                                <a class="fw-bolder" href="{{ route('management.members.show', [$item->id]) }}"
-                                                    target="_blank">
+                                                <a class="fw-bolder" href="{{ route('management.members.show', [$item->id]) }}">
                                                     {{ ucwords($item->name) }}
                                                 </a>
                                             </td>
                                             <td>
                                                 <a href="{{ route('management.families.showy', $item->parent->id) }}"
-                                                    class="fw-bolder" target="_blank">
+                                                    class="fw-bolder">
                                                     {{ $item->parent->first_name . ' ' . $item->parent->last_name }}
                                                 </a>
                                             </td>

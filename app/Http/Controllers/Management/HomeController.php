@@ -199,7 +199,7 @@ class HomeController extends Controller
         }
         if ($request->type == "4") {
             // Returned classes
-            $data = MemberCourseDetails::select('student_id')->whereIn('class_status',['1','2'])->where([['admin_date', $today],['type','1']])->get();
+            $data = MemberCourseDetails::select('student_id')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
             // foreach ($data as $item) {
             //     $
             // }
@@ -231,9 +231,9 @@ class HomeController extends Controller
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2'])
-        ->when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
-            return $query->whereBetween('admin_date', [$from_date, $to_date]);
-        })
+            ->when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
+                return $query->whereBetween('admin_date', [$from_date, $to_date]);
+            })
             ->when($request->filled('from_time') && $request->filled('to_time'), function ($query) use ($request) {
                 return $query->whereBetween('admin_time', [$request->from_time, $request->to_time]);
             })
@@ -374,8 +374,8 @@ class HomeController extends Controller
             "runningClasses" => $runningClasses,
             "waitingClasses" => $waitingClasses,
         ];
-        $isfilter=true;
-        return view('management.filters_result', compact('isfilter','flatpicker', 'resource', 'teachers', 'families', 'stat', 'data'));
+        $isfilter = true;
+        return view('management.filters_result', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data'));
     }
 
     public function trial(Request $request)

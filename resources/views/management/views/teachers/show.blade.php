@@ -51,7 +51,7 @@
                             @foreach ($list_of_teacher_students as $student)
                                 <tr>
                                     <td><a href="{{ route('management.members.show', $student->id) }}"
-                                            title="View Student Profile" target="_blank">{{ $student->name }}
+                                            title="View Student Profile" >{{ $student->name }}
                                             {{ $student->parent->first_name }} </a></td>
                                     <td>
                                         {{-- <span class="badge bg-success">Active</span> --}}
@@ -74,7 +74,7 @@
                                     <td class="text-nowrap">
                                         @foreach ($student_courses as $student_course)
                                             <a href="{{ route('management.CourseHistory', $student_course->id) }}"
-                                                target="_blank" type="button"
+                                                 type="button"
                                                 class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
                                         @endforeach
                                     </td>

@@ -5,16 +5,19 @@ namespace App\Http\Controllers\Management;
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
+use App\Mail\InvoiceEmail;
 use Carbon\CarbonTimeZone;
 use App\Models\MemberCourse;
+use App\Models\SystemNotify;
 use Illuminate\Http\Request;
 use App\Exports\InvoicesExport;
 use App\Models\passwordsUpdate;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class InvoiceController extends Controller
 {
@@ -143,24 +146,47 @@ class InvoiceController extends Controller
         if ($request->has('sendMessage') and $request->sendMessage =='1') 
         {
             $sendToGroup = $parent->group_id;
+            $parentEmail = $parent->email;
             $parentName = $parent->first_name.' '.$parent->last_name;
             $persinta =  $request->price * ($request->fees / 100);
             $feesR = !is_null($request->fees) ? "*Fees:* ($request->fees %) $persinta $currency\n" : "";
             $additional = !is_null($request->additional)? "*Additional Fees:* $request->additional $currency\n":"";
             $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $request->price $currency\n$feesR"."$additional"."*Total:* ".$request->price+$request->fees+$request->additional. " $currency\n*Due Date:* ".date('jS F, Y',strtotime($request->due_date))."\n\nKindly pay your invoice by clicking on the link below.\n".route('student.pay_invoices',base64_encode($invoice->serial))."\n\n".system_details()->company_name." Support team";
-            $datainvoice =  $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
-            if ($datainvoice == '505' ) {
-                session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try again');
-                return redirect()->back();
+            $invoice = SystemNotify::select('invoice')->first();
+            if ($invoice->invoice == '1') {
+                // as parent profile 
+            } elseif ($invoice->invoice == '2') {
+                // system chat
+            } elseif ($invoice->invoice == '3') {
+                // whatsapp
+                $datainvoice =  $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+                if ($datainvoice == '505') {
+                    session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try again');
+                    return redirect()->back();
+                }
+
+                if ($datainvoice === '404') {
+                    $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                } 
+            } elseif ($invoice->invoice == '4') {
+                // email
+                Mail::to($parentEmail)->send(new InvoiceEmail());
+
             }
+/*
+0 => Off
+1 => As Parent Profile
+2 => System Chat
+3 => Whats app
+4 => Email*/
 
-            if ($datainvoice == '404') {
-                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-            } 
             
             
-            // if ($datainvoice[])
+            
+            
+            
         }
 
         DB::commit();
@@ -236,12 +262,13 @@ class InvoiceController extends Controller
             $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $request->price $currency\n$feesR" . "$additional" . "*Total:* " . $request->price + $request->fees + $request->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($request->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
             $datainvoice =  $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
+           
             if ($datainvoice == '505') {
                 session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try again');
                 return redirect()->back();
             }
 
-            if ($datainvoice == '404') {
+            if ($datainvoice === '404') {
                 $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
             }
 

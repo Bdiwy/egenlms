@@ -93,7 +93,7 @@ use App\Models\Teacher;
                                         </div>
                                         <div class="media-body align-self-center">
                                             <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                                target="_blank">
+                                                >
                                                 <h6 class="mb-0">{{ $item->first_name . ' ' . $item->last_name }}
                                                 </h6>
                                                 <span>{{ $item->email }}</span>
@@ -145,7 +145,7 @@ use App\Models\Teacher;
                                             </a>
                                             @else
                                             <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                                target="_blank" class="dropdown-item">
+                                                 class="dropdown-item">
                                                 <i class="fa-regular fa-eye"></i>
                                                 Show Details
                                             </a>

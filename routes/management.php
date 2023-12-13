@@ -28,6 +28,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
+    return view('test');
     // return fmcToken::all();
     // echo student_name('2');
     
