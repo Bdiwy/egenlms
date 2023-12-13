@@ -57,6 +57,7 @@
                                 @foreach ($queues as $item)
                                     @php
                                         $session = App\Models\MemberCourseDetails::select('student_id', 'teacher_id', 'parent_id')->find($item->class_id);
+                                        
                                     @endphp
                                     <tr id="{{ $item->id }}">
                                         <td>{{ $counter++ }}</td>
@@ -64,36 +65,36 @@
                                             @if ($item->user_type == 1)
                                                 <span class="badge bg-label-info">Parent</span><br>
                                                 <a href="{{ route('management.families.showy', $item->user_id) }}"
-                                                    target="_blank" class="h6">
+                                                     class="h6">
                                                     {{ parent_name($item->user_id) }}
                                                 </a>
 
                                                 <a href="{{ route('management.members.show', $session->student_id) }}"
-                                                    target="_blank" class="h6">
+                                                     class="h6">
                                                     ({{ student_name($session->student_id) }})
                                                 </a>
                                             @elseif ($item->user_type == 2)
                                                 <span class="badge bg-label-warning">Teacher</span><br>
                                                 <a href="{{ route('management.teachers.showy', $item->user_id) }}"
-                                                    target="_blank" class="h6">{{ teacher_name($item->user_id) }}</a>
+                                                     class="h6">{{ teacher_name($item->user_id) }}</a>
                                             @endif
                                         </td>
                                         <td>
                                             @if ($item->user_type == 2)
                                                 <span class="badge bg-label-info">Parent</span><br>
                                                 <a href="{{ route('management.families.showy', $session->parent_id) }}"
-                                                    target="_blank" class="h6">
+                                                     class="h6">
                                                     {{ parent_name($session->parent_id) }}
                                                 </a>
 
                                                 <a href="{{ route('management.members.show', $session->student_id) }}"
-                                                    target="_blank" class="h6">
+                                                     class="h6">
                                                     ({{ student_name($session->student_id) }})
                                                 </a>
                                             @elseif ($item->user_type == 1)
                                                 <span class="badge bg-label-warning">Teacher</span><br>
                                                 <a href="{{ route('management.teachers.showy', $session->teacher_id) }}"
-                                                    target="_blank" class="h6">{{ teacher_name($session->teacher_id) }}</a>
+                                                     class="h6">{{ teacher_name($session->teacher_id) }}</a>
                                             @endif
                                         </td>
 

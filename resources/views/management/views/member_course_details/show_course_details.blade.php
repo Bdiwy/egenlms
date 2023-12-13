@@ -229,7 +229,7 @@
                                                 @foreach ($newfiles as $key => $file)
                                                     <a class="badge mb-1 bg-primary text-white"
                                                         href="{{ asset('storage/homework/' . $file) }}"
-                                                        target="_blank">File
+                                                        >File
                                                         ({{ ++$key }})
                                                     </a>
                                                     @if ($lastitem != $file)
@@ -238,7 +238,7 @@
                                                 @endforeach
                                             @else
                                                 <a class="" href="{{ asset('storage/homework/' . $file) }}"
-                                                    target="_blank">File
+                                                    >File
                                                     (1)</a>
                                             @endif
                                         @else

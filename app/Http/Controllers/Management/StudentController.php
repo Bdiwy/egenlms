@@ -550,9 +550,9 @@ class StudentController extends Controller
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
-            FamilyMembers::where('parent_id', $id)->forceDelete();
-            $courses = MemberCourse::where('parent_id', $id)->forceDelete();
-            $classes = MemberCourseDetails::where('parent_id', $id)->forceDelete();
+            FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
+            $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
+            $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();
 
             session()->flash('success', "Force delete successfully");
         }

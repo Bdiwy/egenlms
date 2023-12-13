@@ -66,10 +66,10 @@
 
 
                                     <td><a href="{{ route('student.history', $item->student_id) }}" title="View Notes"
-                                            class="ms-2" target="_blank">View</a></td>
+                                            class="ms-2" >View</a></td>
                                     <td>
                                         @if ($today_search == $item->student_date)
-                                            <a type="button" class="btn btn-label-success" target="_blank"
+                                            <a type="button" class="btn btn-label-success" 
                                                 data-session_id="{{ $item->id }}"
                                                 href="{{ meating_link($item->teacher_id) }}">Enter</a>
                                             <a type="button" class="btn btn-label-secondary cancel__btn"

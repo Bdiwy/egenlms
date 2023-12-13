@@ -51,7 +51,7 @@
                         @if (date('Y-m-d', time()) == $data->admin_date and
                                 $data->admin_time <= Carbon\Carbon::parse(now())->format('H:i') and
                                 in_array($data->status, ['1', '2', '10']))
-                            <a class="dropdown-item" target="_blank" data-session_id="{{ $data->id }}"
+                            <a class="dropdown-item"  data-session_id="{{ $data->id }}"
                                 href="{{ meating_link($data->teacher_id) }}"><i class='bx bx-door-open'></i>
                                 Enter Class</a>
                             <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}"
@@ -113,7 +113,7 @@
                                             @php $lastitem = end($newfiles); @endphp
                                             @foreach ($newfiles as $key => $file)
                                                 <a class="badge mb-1 bg-primary text-white"
-                                                    href="{{ asset('storage/' . $file) }}" target="_blank">File
+                                                    href="{{ asset('storage/' . $file) }}" >File
                                                     ({{ ++$key }})
                                                 </a>
                                                 @if ($lastitem != $file)
@@ -121,7 +121,7 @@
                                                 @endif
                                             @endforeach
                                         @else
-                                            <a class="" href="{{ asset('storage/' . $file) }}" target="_blank">File
+                                            <a class="" href="{{ asset('storage/' . $file) }}" >File
                                                 (1)</a>
                                         @endif
                                     @else

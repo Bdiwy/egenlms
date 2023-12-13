@@ -167,7 +167,7 @@
                                         {{ date('h:i A', strtotime($item->student_time)) }}
                                     </td>
                                     <td>{{ student_name($item->student_id) }}</td>
-                                    <td> <a href="{{route('management.teachers.showy', $item->teacher_id)}}" target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
+                                    <td> <a href="{{route('management.teachers.showy', $item->teacher_id)}}" >{{ teacher_name($item->teacher_id) }}</a></td>
                                     <td>{{ course_name($item->active_course_id) }} ({{ $item->duration }} m)</td>
                                     <td>{!! getStatusBadge($item->status) !!}</td>
                                     <td> <a href="{{ route('management.ClassHistory', $item->id) }}">View</a> </td>
@@ -209,7 +209,7 @@
                                     <td>{{ $item->start_date }}</td>
                                     <td>{{ $data->name }}</td>
                                     <td> <a href="{{ route('management.teachers.showy', $item->teacher_id) }}"
-                                            target="_blank">{{ teacher_name($item->teacher_id) }}</a></td>
+                                            >{{ teacher_name($item->teacher_id) }}</a></td>
                                     <td><a type="button" class="course_details" data-bs-toggle="modal"
                                             data-id="{{ $item->id }}" data-bs-target="#modalTop">
                                             {{ course_name($item->course_id) }}</a>
@@ -257,7 +257,7 @@
                                     </td>
 
                                     <td><a href="{{ route('management.CourseHistory', $item->id) }}"
-                                            target="_blank">View</a>
+                                            >View</a>
                                     </td>
                                     <td>
                                         <div class="dropdown">

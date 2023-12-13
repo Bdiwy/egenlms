@@ -27,19 +27,18 @@ function course_name($id)
 {
     // return $id;
     $course_name = Course::select('name')->where('id', $id)->first();
-    
-    if(is_null($course_name)) {
+
+    if (is_null($course_name)) {
         return "Deleted Course";
     } else {
         return $course_name->name;
     }
-    
 }
 function teacher_name($id)
 {
     // return $id;
     $teacher_name = Teacher::select('first_name', 'last_name')->where('id', $id)->first();
-    if(is_null($teacher_name)) {
+    if (is_null($teacher_name)) {
         return "Deleted Teacher";
     } else {
         return $teacher_name->first_name . ' ' . $teacher_name->last_name;
@@ -70,16 +69,16 @@ function system_details()
 function admin_name($id)
 {
     $admin_name = User::select('name')->where('id', $id)->first();
-    if(is_null($admin_name)) {
-    return "Deleted user";
+    if (is_null($admin_name)) {
+        return "Deleted user";
     } else {
-    return $admin_name->name;
+        return $admin_name->name;
     }
 }
 function student_name($id)
 {
     $admin_name = FamilyMembers::select('name')->where('id', $id)->first();
-    if(is_null($admin_name)) {
+    if (is_null($admin_name)) {
         return "Deleted student";
     } else {
         return $admin_name->name;
@@ -425,33 +424,32 @@ function convertFloatToHours($originalHours)
     $decimalPart = ($originalHours - $wholePart) * 60;
 
     if ($wholePart <= 9) {
-        $wholePart = '0'. $wholePart;
+        $wholePart = '0' . $wholePart;
     }
     // Format the output
     return $wholePart . ':' . str_pad($decimalPart, 2, '0', STR_PAD_LEFT);
 }
 
-function getClassTeacherReport ($filter,$item,$status,$from,$to)
+function getClassTeacherReport($filter, $item, $status, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date',[$from,$to])->first();
+        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
 
-        return '('.$results->count.') ' . convertFloatToHours($results->totalDuration/60);
-
+        return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
     } elseif ($filter == 2) {
         // filter by date
         $results = MemberCourseDetails::where([['teacher_date', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
 
-        return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration/60);
+        return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
     }
 }
 
-function getPaidTeacherReport ($filter, $item, $from, $to)
+function getPaidTeacherReport($filter, $item, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->selectRaw('SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->whereIn('status',['8','4'])->first();
+        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->selectRaw('SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->first();
 
         return $results->totalDuration / 60;
     } elseif ($filter == 2) {
@@ -460,4 +458,4 @@ function getPaidTeacherReport ($filter, $item, $from, $to)
 
         return $results->totalDuration / 60;
     }
-} 
+}

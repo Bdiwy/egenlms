@@ -21,6 +21,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Cancel_request;
+
 
 class FamilyMemberController extends Controller
 {
@@ -90,7 +92,7 @@ class FamilyMemberController extends Controller
                 array_push($course_status, [$course->id => $course->status]);
                 $courseObject = MemberCourse::find($course->id);
                 if ($course->status == '0') {
-                    $courseObject->update(['status' => '3','stop_at' => $today]);
+                    $courseObject->update(['status' => '3', 'stop_at' => $today]);
                 } else if ($course->status == '1') {
                     $courseObject->update(['status' => '3', 'stop_at' => $today]);
                 } else {
@@ -596,12 +598,17 @@ class FamilyMemberController extends Controller
 
     public function destroy($id)
     {
+
+
         $student = FamilyMembers::withTrashed()->find($id);
 
         if (is_null($student->deleted_at)) {
             $student->delete();
             $student->courses()->delete();
-            MemberCourseDetails::where('student_id',$id)->delete();
+            $deletedIds = MemberCourseDetails::where('student_id', $id)->pluck('id');
+
+            MemberCourseDetails::where('student_id', $id)->delete();
+            Cancel_request::whereIn('class_id', $deletedIds)->delete();
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();

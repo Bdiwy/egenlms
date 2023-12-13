@@ -7,6 +7,7 @@ use App\Models\State;
 use App\Models\Country;
 use App\Models\Setting;
 use App\Models\Timezone;
+use App\Models\SystemNotify;
 use Illuminate\Http\Request;
 use App\Models\EmailsContainer;
 use App\Http\Controllers\Controller;
@@ -73,7 +74,19 @@ class SettingsController extends Controller
     }
     public function notification()
     {
-        return view('management.views.'.$this->resource['view'].'.notification');
+        $data = SystemNotify::first();
+        return view('management.views.'.$this->resource['view'].'.notification',compact('data'));
+    }
+    public function notificationupdate (Request $request)
+    {
+        $item = SystemNotify::find($request->id);
+
+        $inputs = $request->only(["appnotifiy", "invoice", "classreminder", "class_updates", "course_updates", "family_status", "salaries",]);
+
+
+        $item->update($inputs);
+        session()->flash('success', 'Update Successfully');
+        return redirect()->back();
     }
 
     public function create()

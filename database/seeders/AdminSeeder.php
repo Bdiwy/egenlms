@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Permission;
+use App\Models\SystemNotify;
 use App\Models\passwordsUpdate;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,16 @@ class AdminSeeder extends Seeder
                 'user_id'       => $ownerUser->id,
                 'user_type'     => '3'
             ],['password'       => "123456"]);
+
+        SystemNotify::create([
+            "appnotifiy" =>'0',
+            "invoice" =>'0',
+            "classreminder" =>'0',
+            "class_updates" =>'0',
+            "course_updates" =>'0',
+            "family_status" =>'0',
+            "salaries" =>'0',
+        ]);
             
         DB::table('settings')->insert([
             'company_name' => 'Egensolve',

@@ -48,7 +48,7 @@
 
                             <td><span data-status="{{$item->id}}">{!! getStatusBadge($item->status) !!}</span></td>
 
-                            <td><a href="{{route('teacher.history',$item->student_id)}}" title="View History" class="ms-2" target="_blank">View</a></td>
+                            <td><a href="{{route('teacher.history',$item->student_id)}}" title="View History" class="ms-2">View</a></td>
                             <td>
                                 <a type="button" class="btn btn-label-success" target="_blank"
                                     data-session_id="{{$item->id}}" href="{{meating_link($item->teacher_id)}}">Enter</a>

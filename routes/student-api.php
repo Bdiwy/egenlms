@@ -39,6 +39,8 @@ Route::controller(AuthController::class)->group(function () {
         Route::post('approve-request', 'approve_request');
 
         Route::post('save-token-fmc', 'save_token');
+        Route::get('get-all-notify', 'UserNotifay');
+
 
 
 

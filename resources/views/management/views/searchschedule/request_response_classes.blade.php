@@ -39,11 +39,11 @@
                                 <tr>
                                     <td>
                                         <a href="{{ route('management.members.show', $item->student_id) }}"
-                                            target="_blank">{{ student_name($item->student_id) }}</a>
+                                            >{{ student_name($item->student_id) }}</a>
                                     </td>
                                     <td>
                                         <a href="{{ route('management.families.showy', $item->parent_id) }}"
-                                            target="_blank">{{ parent_name($item->parent_id) }}</a>
+                                            >{{ parent_name($item->parent_id) }}</a>
                                     </td>
 
                                     <td>{{ course_name($item->course_id) }}</td>

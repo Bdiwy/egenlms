@@ -88,8 +88,8 @@
     @endif
 
     <div class="col-md-6">
-        <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger">*</b></label>
-        {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Group id',
+        <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger">*</b></label>
+        {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Whatsapp Group name',
                 'class'=>'form-control'. ($errors->has('group_id') ? ' is-invalid' : null)))!!}
     </div>
 
@@ -209,7 +209,7 @@
     <div class="col-md-6">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger"></b></label>
-            {!!Form::number('hour_rate', null, array('id' => 'hour_rate', 'placeholder'=>'Hour Rate','class'=>'form-control'))!!}
+            {!!Form::number('hour_rate', null, array('id' => 'hour_rate',"step" => "0.01", 'placeholder'=>'Hour Rate','class'=>'form-control'))!!}
         </div>
     </div>
     <div class="col-md-6">

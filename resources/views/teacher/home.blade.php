@@ -73,7 +73,7 @@
                                     </td>
 
                                     <td><a href="{{ route('teacher.history.lesson', $item->student_id) }}"
-                                            title="View Notes" class="ms-2" target="_blank">View</a></td>
+                                            title="View Notes" class="ms-2">View</a></td>
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
                                             @if (

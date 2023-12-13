@@ -1,242 +1,172 @@
 @extends('management.layouts.app')
 @section('styles')
-
 @endsection
 
 
 @permission('notification-settings')
-@section('content')
+    @section('content')
+        <div class="col-12">
+            <div class="card">
+                <form action="{{ route('management.notificationupdate') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="id" value="{{ $data->id }}">
+                    <div class="card-header">
+                        <h5 class="card-title">System Notifications</h5>
+                        <span class="card-subtitle">Manage how your clients receive their notifications.</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table border-top table-striped">
+                            <thead>
+                                <tr>
+                                    <th class="text-nowrap">Categorization</th>
+                                    <th class="text-nowrap text-center"> SELECT OPION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-nowrap">App Notification</td>
+                                    <td>
+                                        <select name="appnotifiy" @if (is_null(env('JWT_SECRET'))) disabled @endif
+                                            id="" class="form-control">
+                                            @if (!is_null(env('JWT_SECRET')))
+                                                <option value="0" {{ $data->appnotifiy == '0' ? 'selected' : '' }}>Off
+                                                </option>
+                                                <option value="1" {{ $data->appnotifiy == '1' ? 'selected' : '' }}>On
+                                                </option>
+                                            @else
+                                                <option selected>Off</option>
+                                            @endif
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Invoices</td>
+                                    <td>
+                                        <select name="invoice" id="" class="form-control">
+                                            <option value="0" {{ $data->invoice == '0' ? 'selected' : '' }}>Off</option>
+                                            <option value="1" {{ $data->invoice == '1' ? 'selected' : '' }}>As Parent
+                                                Profile
+                                            </option>
+                                            <option value="2" {{ $data->invoice == '2' ? 'selected' : '' }} disabled>System Chat
+                                            </option>
+                                            <option value="3" {{ $data->invoice == '3' ? 'selected' : '' }}>Whats app
+                                            </option>
+                                            <option value="4" {{ $data->invoice == '4' ? 'selected' : '' }}>Email</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Class Reminders</td>
+                                    <td>
+                                        <select name="classreminder" id="" class="form-control">
+                                            <option value="0" {{ $data->classreminder == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->classreminder == '1' ? 'selected' : '' }}>As
+                                                Parent
+                                                Profile</option>
+                                            <option value="2" {{ $data->classreminder == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->classreminder == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->classreminder == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
 
-<div class="col-12">
-    <div class="card">
-        <div class="card-header">
-            <h5 class="card-title">System Notifications</h5>
-            <span class="card-subtitle">Manage how your clients receive their notifications.</span>
+
+                                <tr>
+                                    <td class="text-nowrap">Class Updates</td>
+                                    <td>
+                                        <select name="class_updates" id="" class="form-control">
+                                            <option value="0" {{ $data->class_updates == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As
+                                                Parent
+                                                Profile</option>
+                                            <option value="2" {{ $data->class_updates == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->class_updates == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->class_updates == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td class="text-nowrap">Courses Update</td>
+                                    <td>
+                                        <select name="course_updates" id="" class="form-control">
+                                            <option value="0" {{ $data->course_updates == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->course_updates == '1' ? 'selected' : '' }}>As
+                                                Parent
+                                                Profile</option>
+                                            <option value="2" {{ $data->course_updates == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->course_updates == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->course_updates == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Family Status</td>
+                                    <td>
+                                        <select name="family_status" id="" class="form-control">
+                                            <option value="0" {{ $data->family_status == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->family_status == '1' ? 'selected' : '' }}>As
+                                                Parent
+                                                Profile</option>
+                                            <option value="2" {{ $data->family_status == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->family_status == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->family_status == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Salaries</td>
+                                    <td>
+                                        <select name="salaries" id="" class="form-control">
+                                            <option value="0" {{ $data->salaries == '0' ? 'selected' : '' }}>Off</option>
+                                            <option value="1" {{ $data->salaries == '1' ? 'selected' : '' }}>As Parent
+                                                Profile
+                                            </option>
+                                            <option value="2" {{ $data->salaries == '2' ? 'selected' : '' }} disabled>System Chat
+                                            </option>
+                                            <option value="3" {{ $data->salaries == '3' ? 'selected' : '' }}>Whats app
+                                            </option>
+                                            <option value="4" {{ $data->salaries == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                    <div class="card-body d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary me-2">Save changes</button>
+                    </div>
+                </form>
+            </div>
         </div>
-            <div class="table-responsive">
-                <table class="table border-top table-striped">
-                    <thead>
-                        <tr>
-                            <th class="text-nowrap">Categorization</th>
-                            <th class="text-nowrap text-center"> SYSTEM CHAT</th>
-                            <th class="text-nowrap text-center"> WHATS APP</th>
-                            <th class="text-nowrap text-center"> EMAIL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="text-nowrap">Invoices</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="invoice_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="invoice_by_chat" value="1" type="checkbox"
-                                        id="defaultCheck1">
+    @endsection
 
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="invoice_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="invoice_by_whatsapp" value="1" type="checkbox"
-                                        id="defaultCheck2">
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="invoice_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="invoice_by_email" value="1" type="checkbox"
-                                        id="defaultCheck3">
-
-
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="text-nowrap">Class Reminders</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_reminders_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_reminders_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck4">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_reminders_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_reminders_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck5">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_reminders_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_reminders_by_email" value="1"
-                                        type="checkbox" id="defaultCheck6">
-                                </div>
-                            </td>
-                        </tr>
-
-
-                        <tr>
-                            <td class="text-nowrap">Class Updates</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_updates_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_updates_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck4">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_updates_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_updates_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck4">
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="class_updates_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="class_updates_by_email" value="1"
-                                        type="checkbox" id="defaultCheck4">
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td class="text-nowrap">Courses Update</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="course_updates_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="course_updates_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck7">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="course_updates_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="course_updates_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck8">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="course_updates_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="course_updates_by_email" value="1"
-                                        type="checkbox" id="defaultCheck9">
-
-
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="text-nowrap">Certificates</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="certificate_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="certificate_by_chat" value="1" type="checkbox"
-                                        id="defaultCheck10">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="certificate_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="certificate_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck11">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="certificate_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="certificate_by_email" value="1"
-                                        type="checkbox" id="defaultCheck12">
-
-
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="text-nowrap">Family Status</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="family_status_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="family_status_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck10">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="family_status_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="family_status_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck11">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="family_status_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="family_status_by_email" value="1"
-                                        type="checkbox" id="defaultCheck12">
-
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="text-nowrap">Salaries</td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="salaries_by_chat" value="0" type="hidden">
-                                    <input class="form-check-input" name="salaries_by_chat" value="1"
-                                        type="checkbox" id="defaultCheck10">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="salaries_by_whatsapp" value="0" type="hidden">
-                                    <input class="form-check-input" name="salaries_by_whatsapp" value="1"
-                                        type="checkbox" id="defaultCheck11">
-
-
-                                </div>
-                            </td>
-                            <td>
-                                <div class="form-check d-flex justify-content-center">
-                                    <input name="salaries_by_email" value="0" type="hidden">
-                                    <input class="form-check-input" name="salaries_by_email" value="1"
-                                        type="checkbox" id="defaultCheck12">
-
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-body d-flex justify-content-end">
-                <button type="submit" class="btn btn-primary me-2">Save changes</button>
-                <button type="reset" class="btn btn-label-secondary">Discard</button>
-            </div>
-    </div>
-</div>
-
-@endsection
-
-@section('scripts')
-@endsection
+    @section('scripts')
+    @endsection
 @endpermission

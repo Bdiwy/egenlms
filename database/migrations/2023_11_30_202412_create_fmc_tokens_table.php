@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('fmc_tokens', function (Blueprint $table) {
             $table->increments('id');
             $table->bigInteger('user_id');
-            $table->integer('user_type');
+            $table->integer('user_type'); # 1=>student {||} 2=>teacher
             $table->longText('token');
             $table->timestamps();
         });

@@ -28,6 +28,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
+    return view('test');
     // return fmcToken::all();
     // echo student_name('2');
     
@@ -391,6 +392,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('system/backup', 'SettingsController@backup')->name('backup-settings');
     Route::get('system/socila-media', 'SettingsController@SocilaMedia')->name('socila-media');
     Route::get('system/notification', 'SettingsController@notification')->name('notification-settings');
+    Route::post('system/notification/store', 'SettingsController@notificationupdate')->name('notificationupdate');
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
