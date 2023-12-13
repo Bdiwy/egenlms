@@ -18,9 +18,10 @@ class InvoiceEmail extends Mailable
      *
      * @return void
      */
-    public function __construct()
+    public $emailData;
+    public function __construct($emailData)
     {
-        //
+        $this->emailData = $emailData;
     }
 
     /**
@@ -43,7 +44,7 @@ class InvoiceEmail extends Mailable
     public function content()
     {
         return new Content(
-            view: 'view.name',
+            view: 'management.emails.sendinvoice',
         );
     }
 

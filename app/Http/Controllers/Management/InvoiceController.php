@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Management;
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
+use App\Models\fmcToken;
 use App\Mail\InvoiceEmail;
 use Carbon\CarbonTimeZone;
+use App\Models\UserNotifay;
+use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
 use Illuminate\Http\Request;
@@ -153,16 +156,62 @@ class InvoiceController extends Controller
             $additional = !is_null($request->additional)? "*Additional Fees:* $request->additional $currency\n":"";
             $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $request->price $currency\n$feesR"."$additional"."*Total:* ".$request->price+$request->fees+$request->additional. " $currency\n*Due Date:* ".date('jS F, Y',strtotime($request->due_date))."\n\nKindly pay your invoice by clicking on the link below.\n".route('student.pay_invoices',base64_encode($invoice->serial))."\n\n".system_details()->company_name." Support team";
 
-            $invoice = SystemNotify::select('invoice')->first();
+            $emailData = [
+                "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
+                "parentName" => $parent->first_name.' '.$parent->last_name,
+                "persinta" =>  $request->price * ($request->fees / 100),
+                "price" => $request->price,
+                "feesR" => !is_null($request->fees) ? "($request->fees %) $persinta $currency\n" : "",
+                "additional" => !is_null($request->additional)? "*Additional Fees:* $request->additional $currency\n":"",
+            ];
+
+            $invoice = SystemNotify::select('invoice', 'appnotifiy')->first();
+            if ($invoice->appnotifiy == '1') {
+                // is push notification
+                # 1=>student {||} 2=>teacher
+                $fcmToken = fmcToken::select('token')->where([['user_id', $request->parent_id],['user_type','1']])->first();
+                $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
+                UserNotifay::create([
+                    "user_id" => $request->parent_id ,
+                    "user_type" => 1 ,
+                    "type" => 1,
+                    "seen" => "0",
+                    "text" => route('student.pay_invoices', base64_encode($invoice->serial)),	
+                ]);
+            }
+
             if ($invoice->invoice == '1') {
                 // as parent profile 
+                $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'],['user_id', $request->parent_id]])->get();
+                foreach ($settingsOFUser as $userSetting) {
+                    if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value =='1' ) {
+                        // parent want invoice to whatsapp
+                        $datainvoice =  $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+                        if ($datainvoice === '505') {
+                            session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try again');
+                            return redirect()->back();
+                        }
+
+                        if ($datainvoice === '404') {
+                            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                        } 
+                    }
+
+                    if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
+                        // parent want invoice to email
+                        Mail:: to($parentEmail)->send(new InvoiceEmail($emailData));
+
+                    }
+                }
+
             } elseif ($invoice->invoice == '2') {
                 // system chat
             } elseif ($invoice->invoice == '3') {
                 // whatsapp
                 $datainvoice =  $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
-                if ($datainvoice == '505') {
+                if ($datainvoice === '505') {
                     session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try again');
                     return redirect()->back();
                 }
@@ -172,7 +221,7 @@ class InvoiceController extends Controller
                 } 
             } elseif ($invoice->invoice == '4') {
                 // email
-                Mail::to($parentEmail)->send(new InvoiceEmail());
+                Mail::to($parentEmail)->send(new InvoiceEmail($emailData));
 
             }
 /*
