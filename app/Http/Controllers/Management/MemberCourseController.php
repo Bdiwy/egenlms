@@ -371,7 +371,9 @@ $currency = $parent->currency;
                 # 1=>student {||} 2=>teacher
                 $fcmToken = fmcToken::select('token')->where([['user_id',
                 $parent->id],['user_type','1']])->first();
+                if (!is_null($fcmToken)) {
                 $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
+                }
                 UserNotifay::create([
                 "user_id" => $parent->id ,
                 "user_type" => 1 ,
