@@ -157,7 +157,7 @@
         </li> --}}
 
         <!-- Search Schedule -->
-        @permission('request-schedule')
+        {{-- @permission('request-schedule') --}}
             <li class="menu-item {{ active_route('schedule', true) }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon fa-solid fa-magnifying-glass fa-sm"></i>
@@ -180,7 +180,7 @@
                     {{-- @endpermission --}}
                 </ul>
             </li>
-        @endpermission
+        {{-- @endpermission --}}
 
         <!-- Invoices -->
         <li class="menu-item {{ active_route('reports', true) }}">

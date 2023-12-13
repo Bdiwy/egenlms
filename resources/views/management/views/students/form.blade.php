@@ -209,7 +209,7 @@
     <div class="col-md-6">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger"></b></label>
-            {!!Form::number('hour_rate', null, array('id' => 'hour_rate', 'placeholder'=>'Hour Rate','class'=>'form-control'))!!}
+            {!!Form::number('hour_rate', null, array('id' => 'hour_rate',"step" => "0.01", 'placeholder'=>'Hour Rate','class'=>'form-control'))!!}
         </div>
     </div>
     <div class="col-md-6">

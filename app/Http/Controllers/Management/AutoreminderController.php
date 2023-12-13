@@ -20,7 +20,8 @@ class AutoreminderController extends Controller
         $twoHoursBefore = $now->copy()->subHours(2);
 
         $sessions = MemberCourseDetails::select('parent_id', 'teacher_id', 'student_id', 'student_time')
-            ->whereIn([['class_status', ['1', '2']], ['status', ['1', '2', '10']]])
+            ->whereIn('class_status', ['1', '2'])
+            ->whereIn('status', ['1', '2', '10'])
             ->whereDate('admin_date', $now->toDateString())
             ->whereTime('admin_time', '>=', $twoHoursBefore->toTimeString())
             ->get();
@@ -34,7 +35,7 @@ class AutoreminderController extends Controller
 
             $data = $this->whatsappSender("send-group-message", "POST", "$parentData->group_id", "$message");
 
-            if ($data == '404') {
+            if ($data === '404') {
                 $this->whatsappSenderManagement("send-group-message", "POST", "$parentData->group_id", "$message");
             } 
         }
@@ -71,7 +72,7 @@ class AutoreminderController extends Controller
 
                     $data = $this->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$msg");
 
-                    if ($data == '404') {
+                    if ($data === '404') {
                         $this->whatsappSenderManagement("send-group-message", "POST", "$teacher->group_id", "$msg");
                     } 
 
@@ -100,7 +101,7 @@ class AutoreminderController extends Controller
             $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to login your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
             
             $data = $this->whatsappSender("send-group-message", "POST", "$teacherGroup", "$msg");
-            if ($data == '404') {
+            if ($data === '404') {
                 $this->whatsappSenderManagement("send-group-message", "POST", "$teacherGroup", "$msg");
             } 
 

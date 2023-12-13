@@ -151,7 +151,7 @@ class MemberCourseDetailsController extends Controller
                     $this->renew_course($request->class_id);
                 }
                 $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-                if ($data == '404') {
+                if ($data === '404') {
                     $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
                 } 
 
@@ -406,7 +406,7 @@ class MemberCourseDetailsController extends Controller
         if ($request->sendMessage != '2') {
             // edit this function to check parent notification channal and send the report via it
             $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-            if ($data == '404') {
+            if ($data === '404') {
                 $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
             } 
         }

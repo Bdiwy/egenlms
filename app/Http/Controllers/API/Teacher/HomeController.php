@@ -5,6 +5,8 @@ namespace App\Http\Controllers\API\Teacher;
 use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\fmcToken;
+use App\Models\UserNotifay;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
@@ -21,7 +23,6 @@ use App\Http\Controllers\ApiBaseController;
 use App\Http\Resources\Teacher\MemberCourseResource;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 use App\Http\Resources\Teacher\MemberCourseDetailsResource;
-use App\Models\fmcToken;
 
 class HomeController extends ApiBaseController
 {
@@ -56,6 +57,7 @@ class HomeController extends ApiBaseController
                 // ->get();
                 $member_courses = $teacher->member_course_datails()
                     ->whereDate('teacher_date', $today)
+                    -> whereIn('class_status', ['1', '2'])
                     ->get();
             } else {
                 $from = Carbon::parse($request->from)->format('Y-m-d');
@@ -64,6 +66,7 @@ class HomeController extends ApiBaseController
                 $member_courses = $teacher->member_course_datails()
                     ->whereDate('teacher_date', '>=', $from)
                     ->whereDate('teacher_date', '<=', $to)
+                    -> whereIn('class_status', ['1', '2'])
                     ->get();
             }
 
@@ -95,11 +98,15 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
-        $data = fmcToken::create([
-            "user_id" => $id,
-            "user_type" => '1', # 1=>student {||} 2=>teacher
-            "token" => $request->token
-        ]);
+        $data = fmcToken::updateOrCreate(
+            [
+                "user_id" => $id,
+                "user_type" => '2' # 1=>student {||} 2=>teacher
+            ],
+            [
+                "token" => $request->token
+            ]
+        );
 
         if ($data) {
             return response()->json([
@@ -350,6 +357,42 @@ class HomeController extends ApiBaseController
         }
     }
 
+    public function UserNotifay()
+    {
+        $user = Auth::guard('student-api')->user();
+        $id = $user->id;
+        $data = UserNotifay::where([['user_id', $id], ['user_type', '2']])->get();
+        foreach ($data as $reqy) {
+            if ($reqy->type == "2") {
+                // is reminder
+                $dde = [
+                    "title" => "Reminder",
+                    "body"  => $reqy->text,
+                    "action"  => null,
+                    "date"  => $reqy->created_at->diffForHumans(),
+                    "seen"  => $reqy->seen
+                ];
+            }
+
+            if ($reqy->type == "3") {
+                // is class update
+                $dde = [
+                    "title" => "Session Update",
+                    "body"  => $reqy->text,
+                    "action"  => null,
+                    "date"  => $reqy->created_at->diffForHumans(),
+                    "seen"  => $reqy->seen
+                ];
+            }
+            array_push($data, $dde);
+        }
+
+        return response()->json([
+            'msg' => $data,
+            'status' => 1
+        ]);
+    }
+
 
     public function set_enter_class(Request $request)
     {
@@ -562,7 +605,7 @@ class HomeController extends ApiBaseController
             // return redirect()->back();
         }
 
-        if ($data == '404') {
+        if ($data === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
         }
 

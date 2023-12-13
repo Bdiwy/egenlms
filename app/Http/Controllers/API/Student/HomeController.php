@@ -5,11 +5,13 @@ namespace App\Http\Controllers\API\Student;
 use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\fmcToken;
 use App\Models\NewRequest;
+use App\Models\UserNotifay;
 use App\Models\MemberCourse;
+
 use Illuminate\Http\Request;
 use App\Models\Cancel_request;
-
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +37,7 @@ class HomeController extends ApiBaseController
             $today = Carbon::now($student->timezone)->format('Y-m-d');
             $member_courses = $student->member_course_datails()
                 ->whereDate('student_date', $today)
+                ->whereIn('class_status', ['1', '2'])
                 ->get();
             $member_courses = MemberCourseDetailsResource::collection($member_courses);
         } else {
@@ -60,11 +63,15 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
-        $data = fmcToken::create([
-            "user_id" => $id,
-            "user_type" => '2', # 1=>student {||} 2=>teacher
-            "token" => $request->token
-        ]);
+        $data = fmcToken::updateOrCreate(
+            [
+                "user_id" => $id,
+                "user_type" => '1' # 1=>student {||} 2=>teacher
+            ],
+            [
+                "token" => $request->token
+            ]
+        );
 
         if ($data) {
             return response()->json([
@@ -252,7 +259,7 @@ class HomeController extends ApiBaseController
         $id = $request->user_id;
         $requesty_classes = Cancel_request::where(function ($query) use ($id) {
             $query->where('user_id', '=', $id)
-            ->orWhere('to_user', '=', $id);
+                ->orWhere('to_user', '=', $id);
         })->orderBy('status')->get();
 
         $data = [];
@@ -342,6 +349,53 @@ class HomeController extends ApiBaseController
         }
     }
 
+    public function UserNotifay()
+    {
+        $user = Auth::guard('student-api')->user();
+        $id = $user->id;
+        $data = UserNotifay::where([['user_id', $id], ['user_type', '1']])->get();
+        foreach ($data as $reqy) {
+            if ($reqy->type == '1' ) {
+                // is invoice
+                $dde = [
+                    "title" => "Invoices",
+                    "body"  => "Unpaid invoice",
+                    "action"  => $reqy->text,
+                    "date"  => $reqy->created_at->diffForHumans(),
+                    "seen"  => $reqy->seen
+
+                ];
+            }
+            if ($reqy->type == "2") {
+                // is reminder
+                $dde = [
+                    "title" => "Reminder",
+                    "body"  => $reqy->text,
+                    "action"  => null,
+                    "date"  => $reqy->created_at->diffForHumans(),
+                    "seen"  => $reqy->seen
+                ];
+            }
+
+            if ($reqy->type == "3") {
+                // is class update
+                $dde = [
+                    "title" => "Session Update",
+                    "body"  => $reqy->text,
+                    "action"  => null,
+                    "date"  => $reqy->created_at->diffForHumans(),
+                    "seen"  => $reqy->seen
+                ];
+            }
+            array_push($data, $dde);
+        }
+
+        return response()->json([
+            'msg' => $data,
+            'status' => 1
+        ]);
+    }
+
     public function subscription()
     {
         $user = Auth::guard('student-api')->user();
@@ -426,11 +480,11 @@ class HomeController extends ApiBaseController
                 // it is rechedual
                 $sessionID = $cancelr->class_id;
 
-                if ( $cancelr->user_type == '1' ) {
+                if ($cancelr->user_type == '1') {
                     // student
                     $cancelBy = '6';
                     $newdate = date('Y-m-d', strtotime("$cancelr->date"));
-                    $newtime = date('H:i:s',strtotime("$cancelr->time"));
+                    $newtime = date('H:i:s', strtotime("$cancelr->time"));
                 } else if ($cancelr->user_type == '2') {
                     // teacher
                     $cancelBy = '5';
@@ -456,7 +510,7 @@ class HomeController extends ApiBaseController
                 $this->setreschedualMethod($sessionID, $newdate, $newtime);
                 $cancelr->update([
                     // 'admin_id' => Auth::user()->id,
-                    'status' => '1' 
+                    'status' => '1'
                 ]);
 
 
