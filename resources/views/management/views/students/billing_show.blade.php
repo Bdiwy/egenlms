@@ -52,6 +52,11 @@
                                                     <i class="fa-regular fa-eye"></i> Show
                                                 </a>
                                                 @if ($total_fee->status != 1)
+                                                    
+                                                    <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
+                                                    class="dropdown-item">
+                                                    <i class="fa-regular fa-pen-to-square"></i> Edit
+                                                </a>
                                                     @permission('add-invoice')
                                                         <li>
                                                             <a href="javascript:;" data-id="{{ $total_fee->id }}"

@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Queue\SerializesModels;
 
 class InvoiceEmail extends Mailable
@@ -32,7 +33,11 @@ class InvoiceEmail extends Mailable
     public function envelope()
     {
         return new Envelope(
+            from: new Address('fees@egensolve.com', 'Egensolve invoices'),
             subject: 'Invoice Email',
+            // replyTo: [
+                //     new Address('taylor@example.com', 'Taylor Otwell'),
+            // ],
         );
     }
 
@@ -45,6 +50,9 @@ class InvoiceEmail extends Mailable
     {
         return new Content(
             view: 'management.emails.sendinvoice',
+            with: [
+                "data" => $this->emailData
+            ]
         );
     }
 

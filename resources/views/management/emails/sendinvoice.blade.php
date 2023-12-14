@@ -55,7 +55,7 @@
     .button {
       display: inline-block;
       padding: 10px 20px;
-      background-color: #4caf50;
+      background-color: #007BFF;
       color: #ffffff;
       text-decoration: none;
       text-align: center;
@@ -107,11 +107,11 @@
 
     <h3>Billing Details:</h3>
     <ul>
-      <li><strong>Amount:</strong> $60</li>
-      <li><strong>Fees:</strong> $60</li>
-      <li><strong>Additional Fees:</strong> $10</li>
-      <li><strong>Total:</strong> 30$</li>
-      <li><strong>Due Date:</strong> November 1st, 2022</li>
+      <li><strong>Amount:</strong> {{$data['price']}}</li>
+      <li><strong>Fees:</strong> {{$data['feesR']}}</li>
+      <li><strong>Additional:</strong> {{$data['additional']}}</li>
+      <li><strong>Total:</strong> {{$data['total']}}</li>
+      <li><strong>Due Date:</strong> {{$data['dueDate']}}</li>
     </ul>
 
     <a href="{{$data['link']}}" class="button">PAY NOW</a>
@@ -129,9 +129,8 @@
     
     <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}</a><br>
     Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
-    Phone:<br>
-    - Phone: +{{$system->phone}}<br>
-    - WhatsApp: +{{$system->whatsapp}}</p>
+    Phone: +{{$system->phone}}<br>
+    WhatsApp: +{{$system->whatsapp}}</p>
 
     <div class="footer">
       <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>
