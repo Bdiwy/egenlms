@@ -141,7 +141,7 @@ class MemberCourseController extends Controller
         $parent_family_member_count = $parent->familyMembers;
         $parent_family_member_count = count($parent_family_member_count);
         $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->get();
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice', '!=', '-1')->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
 
@@ -226,7 +226,7 @@ class MemberCourseController extends Controller
 
             // validation for total_member_course_hours
 
-            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->get(); # get another courses in members_course table
+            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice', '!=', '-1')->get(); # get another courses in members_course table
             $total_used_hours_of_parent_member_courses = 0;
             foreach ($parent_member_courses as $parent_member_course) {
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
@@ -337,106 +337,13 @@ class MemberCourseController extends Controller
 
                 $member_course->has_invoice = $invoice->id;
                 $member_course->save();
-                
-                $parentEmail = $parent->email;
-                $sendToGroup = $parent->group_id;
-$currency = $parent->currency;
-                $parentName = $parent->first_name . ' ' . $parent->last_name;
-                $persinta = $request->price * ($request->fees / 100);
-                $feesR = !is_null($request->fees) ? "*Fees:* ($request->fees %) $persinta $currency\n" : "";
-                $additional = !is_null($request->additional) ? "*Additional Fees:* $request->additional $currency\n" :
-                "";
 
-            $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment
-            Link*\n\n*Billing Details:*\n\n*Amount:* $request->price $currency\n$feesR" . "$additional" . "*Total:* " .
-            $request->price + $request->fees + $request->additional . " $currency\n*Due Date:* " . date('jS F, Y',
-            strtotime($request->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" .
-            route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . "
-            Support team";
-
-                $emailData = [
-                "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
-                "parent_name" => $parent->first_name.' '.$parent->last_name,
-                "persinta" => $invoice->price * ($invoice->fees / 100),
-                "price" => $invoice->price ." ".$currency,
-                "feesR" => !is_null($invoice->fees) ? "($invoice->fees %) $persinta $parent->currency\n" : "0",
-                "additional" => !is_null($invoice->additional)? "$invoice->additional $parent->currency\n":"0",
-                "total" => $invoice->price+$invoice->fees+$invoice->additional. " ".$parent->currency,
-                "dueDate" => date('jS F, Y',strtotime($invoice->due_date))
-                ];
-
-                $invoicey = SystemNotify::select('invoice', 'appnotifiy')->first();
-                if ($invoicey->appnotifiy == '1') {
-                // is push notification
-                # 1=>student {||} 2=>teacher
-                $fcmToken = fmcToken::select('token')->where([['user_id',
-                $parent->id],['user_type','1']])->first();
-                if (!is_null($fcmToken)) {
-                $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
-                }
-                UserNotifay::create([
-                "user_id" => $parent->id ,
-                "user_type" => 1 ,
-                "type" => 1,
-                "seen" => "0",
-                "text" => route('student.pay_invoices', base64_encode($invoice->serial)),
-                ]);
-                }
-
-                if ($invoicey->invoice == '1') {
-                // as parent profile
-                $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'],['user_id',
-                $parent->id]])->get();
-                foreach ($settingsOFUser as $userSetting) {
-                if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value =='1' ) {
-                // parent want invoice to whatsapp
-                $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
-                if ($datainvoice === '505') {
-                session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try
-                again');
-                return redirect()->back();
-                }
-
-                if ($datainvoice === '404') {
-                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-                }
-                }
-
-                if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
-                // parent want invoice to email
-                Mail:: to($parentEmail)->send(new InvoiceEmail($emailData));
-
-                }
-                }
-
-                } elseif ($invoicey->invoice == '2') {
-                // system chat
-                } elseif ($invoicey->invoice == '3') {
-                // whatsapp
-                $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
-                if ($datainvoice === '505') {
-                session()->flash('danger', 'There is error with send notification on whatsapp <b>Set it off</b> and try
-                again');
-                return redirect()->back();
-                }
-
-                if ($datainvoice === '404') {
-                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-                }
-                } elseif ($invoicey->invoice == '4') {
-                // email
-                Mail::to($parentEmail)->send(new InvoiceEmail($emailData));
-
-                }
-
-
+                $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
 
             }
 
             DB::commit();
-            session()->flash('success', __('dashboard.created'));
+            session()->flash('success', "Create Course successfully");
             return redirect()->route('management.members.show', $student_id);
         } catch (\Exception $e) {
 
@@ -651,7 +558,7 @@ $currency = $parent->currency;
         $parent_family_member_count = $parent->familyMembers;
         $parent_family_member_count = count($parent_family_member_count);
         $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice','!=','-1')->get();
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice', '!=', '-1')->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
@@ -685,7 +592,7 @@ $currency = $parent->currency;
         $parent_family_member_count = $parent->familyMembers;
         $parent_family_member_count = count($parent_family_member_count);
         $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice','!=','-1')->get();
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice', '!=', '-1')->get();
         $total_used_hours_of_parent_member_courses = 0;
         foreach ($parent_member_courses as $parent_member_course) {
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
@@ -783,7 +690,7 @@ $currency = $parent->currency;
 
             // validation for total_member_course_hours
 
-            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
+            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice', '!=', '-1')->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
             $total_used_hours_of_parent_member_courses = 0;
             foreach ($parent_member_courses as $parent_member_course) {
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
@@ -1163,7 +1070,7 @@ $currency = $parent->currency;
 
             // validation for total_member_course_hours
 
-            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice','!=','-1')->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
+            $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->where('has_invoice', '!=', '-1')->whereNotIn('id', [$member_course_id])->get(); # get another courses in members_course table
             $total_used_hours_of_parent_member_courses = 0;
             foreach ($parent_member_courses as $parent_member_course) {
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
