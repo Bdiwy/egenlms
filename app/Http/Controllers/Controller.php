@@ -4,11 +4,19 @@ namespace App\Http\Controllers;
 
 use DateTimeZone;
 use GuzzleHttp\Client;
+use App\Models\Invoice;
+use App\Models\Student;
+use App\Models\fmcToken;
 use Nette\Utils\DateTime;
+use App\Mail\InvoiceEmail;
+use App\Models\UserNotifay;
+use App\Models\UserSetting;
+use App\Models\SystemNotify;
 use GuzzleHttp\Psr7\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 use Kutia\Larafirebase\Facades\Larafirebase;
+use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -20,7 +28,7 @@ class Controller extends BaseController
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
 
-    public function sendNotificationWithData($title, $body, $data,$deviceTokens)
+    public function sendNotificationWithData($title, $body, $data, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
             ->withBody($body)
@@ -33,27 +41,90 @@ class Controller extends BaseController
             ->sendNotification($deviceTokens);
     }
 
-    public function sendNotification($title,$body,$deviceTokens)
+    public function sendNotification($title, $body, $deviceTokens)
     {
         return Larafirebase::fromArray(['title' => $title, 'body' => $body])
-                ->sendNotification($deviceTokens);
+            ->sendNotification($deviceTokens);
     }
 
-    public function isServerRunning()
+    public function sendInvoiceNotificationByAllMethods($parent_id,$invoice_id)
     {
-        $host = 'localhost';
-        $port = 3000;
+        $parent = Student::find($parent_id);
+        $invoice = Invoice::find($invoice_id);
 
-        $timeout = 1; // seconds
+        $sendToGroup = $parent->group_id;
+        $currency = $parent->currency;
 
-        $fp = @fsockopen($host, $port, $errno, $errstr, $timeout);
+        $parentName = $parent->first_name . ' ' . $parent->last_name;
+        $persinta =  $invoice->price * ($invoice->fees / 100);
+        $feesR = !is_null($invoice->fees) ? "*Fees:* ($invoice->fees %) $persinta $currency\n" : "";
+        $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
+        $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
 
-        if ($fp) {
-            fclose($fp);
-            return true; // Server is reachable
-        } else {
-            return false; // Server is not reachable
+        $parentEmail = $parent->email;
+        $emailData = [
+            "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
+            "parent_name" => $parent->first_name . ' ' . $parent->last_name,
+            "persinta" => $invoice->price * ($invoice->fees / 100),
+            "price" => $invoice->price . " " . $currency,
+            "feesR" => !is_null($invoice->fees) ? "($invoice->fees %) $persinta $currency\n" : "",
+            "additional" => !is_null($invoice->additional) ? "$invoice->additional $currency\n" : "",
+            "total" => $invoice->price + $invoice->fees + $invoice->additional . " " . $currency,
+            "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
+        ];
+
+        $invoicey = SystemNotify::select('invoice', 'appnotifiy')->first();
+        if ($invoicey->appnotifiy == '1') {
+            // is push notification
+            # 1=>student {||} 2=>teacher
+            $fcmToken = fmcToken::select('token')->where([['user_id', $parent], ['user_type', '1']])->first();
+            if (!is_null($fcmToken)) {
+                $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
+            }
+            UserNotifay::create([
+                "user_id" => $parent->id,
+                "user_type" => 1,
+                "type" => 1,
+                "seen" => "0",
+                "text" => route('student.pay_invoices', base64_encode($invoice->serial)),
+            ]);
         }
+
+        if ($invoicey->invoice == '1') {
+            // as parent profile
+            $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'], [
+                'user_id',
+                $parent->id
+            ]])->get();
+            foreach ($settingsOFUser as $userSetting) {
+                if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
+                    // parent want invoice to whatsapp
+                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+                    if ($datainvoice === '404') {
+                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                    }
+                }
+
+                if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
+                    // parent want invoice to email
+                    Mail::to($parentEmail)->send(new InvoiceEmail($emailData));
+                }
+            }
+        } elseif ($invoicey->invoice == '2') {
+            // system chat
+        } elseif ($invoicey->invoice == '3') {
+            // whatsapp
+            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+            if ($datainvoice === '404') {
+                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+            }
+        } elseif ($invoicey->invoice == '4') {
+            // email
+            Mail::to($parentEmail)->send(new InvoiceEmail($emailData));
+        }
+        return true;
     }
 
     public function whatsappSender($endpoint, $method, $groupID, $message)
@@ -117,7 +188,7 @@ class Controller extends BaseController
             'Content-Type' => 'application/json'
         ];
         $message_send = "*Message Alert!*\n\nCould not found result on Whatsapp for: *$groupID*\nPlease Send this message manually\n*<<<<Start Message>>>>*\n$message\n<<<<End Message>>>>\nBest regards: Egensolve Whatsapp Service";
-    
+
 
         $body = [
             "groupName" => system_details()->group_id,

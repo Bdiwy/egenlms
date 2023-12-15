@@ -110,8 +110,14 @@ class StudentController extends Controller
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
         $payment_mode = Payment_mode::select('code', 'name')->get();
         $currency = Currency::orderBy('id')->get();
-        return view('management.views.' . $this->resources . '.formnewregester', compact('status', 'item', 'currency',
-        'payment_mode', 'countries', 'resource'));
+        return view('management.views.' . $this->resources . '.formnewregester', compact(
+            'status',
+            'item',
+            'currency',
+            'payment_mode',
+            'countries',
+            'resource'
+        ));
     }
 
     public function getCityTimezone(Request $request)
@@ -575,10 +581,10 @@ class StudentController extends Controller
         // return $request;
         $sliderDelete = Activity::where('id', $request->id)->get()->first();
 
-         
-            $val = $sliderDelete->changes();
 
-            $de = '<table class="table table-striped table-bordered table-hover table-responsive ">
+        $val = $sliderDelete->changes();
+
+        $de = '<table class="table table-striped table-bordered table-hover table-responsive ">
                     <thead>
                         <tr>
                         <th scope="col">#</th>
@@ -588,23 +594,23 @@ class StudentController extends Controller
                         </tr>
                     </thead>
                     <tbody>';
-            $counter = 1;
-            foreach ($val['old'] as $attribute => $old) {
-                    $bb = $val['attributes'][$attribute];
-                    $de .= "<tr>
+        $counter = 1;
+        foreach ($val['old'] as $attribute => $old) {
+            $bb = $val['attributes'][$attribute];
+            $de .= "<tr>
                         <th scope='row'>" . $counter++ . "</th>
                         <td><b>$attribute</b></td>
                         <td>$old</td>
                         <td>" . $bb . "</td>
                         </tr>";
-            }
+        }
 
-            $de .= "</tbody>
+        $de .= "</tbody>
                     </table>
                     ";
-            return response()->json([
-                "status"    => '1',
-                "msg"       => $de
-            ]);
+        return response()->json([
+            "status"    => '1',
+            "msg"       => $de
+        ]);
     }
 }
