@@ -16,29 +16,7 @@ class AutoreminderController extends Controller
 {
     public function classReminder()
     {
-        $now = Carbon::now(system_tz());
-        $twoHoursBefore = $now->copy()->subHours(2);
-
-        $sessions = MemberCourseDetails::select('parent_id', 'teacher_id', 'student_id', 'student_time')
-            ->whereIn('class_status', ['1', '2'])
-            ->whereIn('status', ['1', '2', '10'])
-            ->whereDate('admin_date', $now->toDateString())
-            ->whereTime('admin_time', '>=', $twoHoursBefore->toTimeString())
-            ->get();
-
-        // $sessions = MemberCourseDetails::select('parent_id', 'teacher_id', 'student_id', 'student_time')->where('type','1')->get();
-
-        foreach ($sessions as $session) {
-            $studentName = student_name($session->student_id);
-            $parentData = Student::select('group_id', 'phone')->where('id', $session->parent_id)->first();
-            $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has session after *2 Hours* at: *" . date('h:i A', strtotime($session->student_time)) . "* with teacher: *" . teacher_name($session->teacher_id) . "*\n\n*Please be on time*\n\n*" . system_details()->company_name . " Support team*";
-
-            $data = $this->whatsappSender("send-group-message", "POST", "$parentData->group_id", "$message");
-
-            if ($data === '404') {
-                $this->whatsappSenderManagement("send-group-message", "POST", "$parentData->group_id", "$message");
-            } 
-        }
+        
     }
 
     public function teacherSchedual()

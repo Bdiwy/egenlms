@@ -1,0 +1,134 @@
+@php
+    $system = system_details();
+@endphp
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Reminder</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #ffffff;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      border-radius: 10px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .logo {
+      max-width: 100px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #007BFF;
+    }
+
+    p {
+      color: #333333;
+      line-height: 1.6;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #007BFF;
+      color: #ffffff;
+      text-decoration: none;
+      text-align: center;
+      border-radius: 5px;
+      transition: background-color 0.3s ease;
+    }
+
+    .button:hover {
+      background-color: #0056b3;
+    }
+
+    .contact-link {
+      color: #007BFF;
+      text-decoration: none;
+    }
+
+    .note {
+      margin-top: 20px;
+      font-style: italic;
+      color: #888888;
+    }
+
+    .company-info {
+      color: #333333;
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      color: #888888;
+    }
+
+    .footer a {
+      color: #007BFF;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="your_company_logo.png" alt="Company Logo" class="logo">
+      <h2>Class Reminder</h2>
+    </div>
+
+    <p>Dear [Student Name],</p>
+
+    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with QuranSheikh.com.</p>
+
+    <h3>Class Details:</h3>
+    <ul>
+      <li><strong>Subject:</strong> [Class Subject]</li>
+      <li><strong>Date:</strong> [Class Date]</li>
+      <li><strong>Time:</strong> [Class Time]</li>
+      <li><strong>Instructor:</strong> [Instructor Name]</li>
+      <li><strong>Class Link:</strong> <a href="[Class Link]" class="contact-link">Join Class</a></li>
+    </ul>
+
+    <p>If you have any questions or concerns, please feel free to <a href="mailto:info@quransheikh.com" class="contact-link">contact us</a>.</p>
+
+    <p>We look forward to having you in the class. Happy learning!</p>
+
+    <p class="company-info">Thank you,<br>
+    
+    <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}.com</a><br>
+    Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
+    Phone: +{{$system->phone}}<br>
+    WhatsApp: +{{$system->whatsapp}}</p>
+
+    <div class="footer">
+      <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>
+      <p>&copy; 2023 {{$system->company_name}}. All rights reserved.</p>
+    </div>
+  </div>
+</body>
+</html>
