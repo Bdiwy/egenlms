@@ -1,9 +1,12 @@
+@php
+    $system = system_details();
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Invoice Payment Request</title>
+  <title>Class Reminder</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -31,11 +34,11 @@
     }
 
     h2 {
-      color: #333333;
+      color: #007BFF;
     }
 
     p {
-      color: #555555;
+      color: #333333;
       line-height: 1.6;
     }
 
@@ -52,7 +55,7 @@
     .button {
       display: inline-block;
       padding: 10px 20px;
-      background-color: #4caf50;
+      background-color: #007BFF;
       color: #ffffff;
       text-decoration: none;
       text-align: center;
@@ -61,7 +64,7 @@
     }
 
     .button:hover {
-      background-color: #45a049;
+      background-color: #0056b3;
     }
 
     .contact-link {
@@ -72,7 +75,7 @@
     .note {
       margin-top: 20px;
       font-style: italic;
-      color: #903030;
+      color: #888888;
     }
 
     .company-info {
@@ -94,46 +97,37 @@
 <body>
   <div class="container">
     <div class="header">
-      <img src="{{asset('storage/'.system_details()->logo)}}" alt="Company Logo" class="logo">
-      <h2>Invoice Payment Request</h2>
+      <img src="your_company_logo.png" alt="Company Logo" class="logo">
+      <h2>Class Reminder</h2>
     </div>
 
-    <p>Dear Dahlia,</p>
+    <p>Dear [Student Name],</p>
 
-    <p>We hope this message finds you well. This is a friendly reminder regarding your upcoming payment for services provided by QuranSheikh.com.</p>
+    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with QuranSheikh.com.</p>
 
-    <h3>Billing Details:</h3>
+    <h3>Class Details:</h3>
     <ul>
-      <li><strong>Month:</strong> September 2022</li>
-      <li><strong>Amount:</strong> $60</li>
-      <li><strong>Due Date:</strong> November 1st, 2022</li>
+      <li><strong>Subject:</strong> [Class Subject]</li>
+      <li><strong>Date:</strong> [Class Date]</li>
+      <li><strong>Time:</strong> [Class Time]</li>
+      <li><strong>Instructor:</strong> [Instructor Name]</li>
+      <li><strong>Class Link:</strong> <a href="[Class Link]" class="contact-link">Join Class</a></li>
     </ul>
 
-    <a href="#" class="button">PAY NOW</a>
+    <p>If you have any questions or concerns, please feel free to <a href="mailto:info@quransheikh.com" class="contact-link">contact us</a>.</p>
 
-    <p>If the payment link encounters any issues, please <a href="mailto:accounts@quransheikh.com" class="contact-link">contact us</a>.</p>
-
-    <p>Please settle your invoice on or before the due date. If you're unable to make the payment by then, let us know at <a href="mailto:accounts@quransheikh.com" class="contact-link">accounts@quransheikh.com</a>. This will ensure uninterrupted access to your classes.</p>
-
-    <p>We appreciate your continued trust in QuranSheikh.com as your online Quran Learning Institute.</p>
-
-    <p class="note">Note: This is an automated message. If you have already paid your invoice, please disregard this email.</p>
+    <p>We look forward to having you in the class. Happy learning!</p>
 
     <p class="company-info">Thank you,<br>
-    <strong>Quran Sheikh</strong><br>
-    Accounts Team<br>
-    QuranSheikh.com<br>
-    <a href="https://www.quransheikh.com" target="_blank" class="contact-link">www.quransheikh.com</a><br>
-    Email: <a href="mailto:accounts@quransheikh.com" class="contact-link">accounts@quransheikh.com</a><br>
-    Admin Skype: Quransheikh<br>
-    Phone:<br>
-    - USA: *[Your USA Phone]*<br>
-    - UK: +44 20 8133 6060<br>
-    - WhatsApp: +201067146166</p>
+    
+    <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}.com</a><br>
+    Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
+    Phone: +{{$system->phone}}<br>
+    WhatsApp: +{{$system->whatsapp}}</p>
 
     <div class="footer">
-      <p>Follow us on <a href="your_social_media_link" target="_blank">Facebook</a> | <a href="your_social_media_link" target="_blank">Twitter</a></p>
-      <p>&copy; 2023 QuranSheikh.com. All rights reserved.</p>
+      <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>
+      <p>&copy; 2023 {{$system->company_name}}. All rights reserved.</p>
     </div>
   </div>
 </body>

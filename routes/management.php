@@ -29,21 +29,8 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 Route::get('run',function (){
     return view('test');
-    // return fmcToken::all();
-    // echo student_name('2');
-    
-    // return Larafirebase::withTitle("Test")
-    // ->withBody("This is test App")
-    // // ->withImage(system_details()->logo)
-    // // //  ->withIcon()
-    // // // ->withSound('default')
-    // // // ->withClickAction('https://www.google.com')
-    // // // ->withPriority('high')
-    // // ->withAdditionalData([
-    // // 'color' => '#rrggbb',
-    // // 'badge' => 0,
-    // // ])
-    // ->sendNotification(["dIuJWAhoSMmP35Tnw_QslR:APA91bGWueVNbi5F3_-n_umHUEJ4D8EFpXBF3lpXxVgQPTgqbxdXJiJxi6vrK4zr6qf3e5BhwFq2JkKTEApH5vZzcPW6TpOAf7BMZPoCvWO30wHBal1cu_kipfq1xLLOeFN9b4L1-2gb"]);
+     
+
 });
 
 
