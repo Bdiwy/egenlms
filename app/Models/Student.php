@@ -74,6 +74,11 @@ class Student extends Authenticatable implements JWTSubject
 //    }
 
 
+    public function member_course_datails()
+    {
+        return $this->hasMany(MemberCourseDetails::class, 'parent_id');
+    }
+
 
 
     public function familyMembers()
@@ -88,10 +93,7 @@ class Student extends Authenticatable implements JWTSubject
         return $this->hasMany(MemberCourse::class, 'parent_id');
     }
 
-    public function member_course_datails()
-    {
-        return $this->hasMany(MemberCourseDetails::class, 'parent_id');
-    }
+    
 
     public function counrty_object()
     {

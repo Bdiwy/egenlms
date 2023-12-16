@@ -68,6 +68,7 @@ class Teacher extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(MemberCourseDetails::class, 'teacher_id');
     }
+    
 
     public function teacher_salary()
     {
