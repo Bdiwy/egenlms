@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\fmcToken;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
+use App\Mail\ClassReminder;
 use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\SystemNotify;
@@ -134,47 +135,48 @@ class Controller extends BaseController
             return true;
         }
     }
-/*
-    public function sendClassReminderByAllMethods($parent_id, $session_id)
+
+    public function sendClassReminderByAllMethods($session_id)
     {
-        $parent = Student::find($parent_id);
-        $session = MemberCourseDetails::find($session_id);
+        
+        $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
+        $studentName = $session->student->name;
+        $studentTime = $session->student_time;
+        $teacherName = $session->teacher->first_name ." ".$session->teacher->last_name;
 
-        $sendToGroup = $parent->group_id;
-        $currency = $parent->currency;
+        $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has session after *2 Hours* at: *" . date('h:i A', strtotime($studentTime)) . "* with teacher: *" .$teacherName . "*\n\n*Please be on time*\n\n*" . system_details()->company_name . " Support team*";
 
-        $parentName = $parent->first_name . ' ' . $parent->last_name;
-        $persinta =  $invoice->price * ($invoice->fees / 100);
-        $feesR = !is_null($invoice->fees) ? "*Fees:* ($invoice->fees %) $persinta $currency\n" : "";
-        $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
-        $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
 
-        $parentEmail = $parent->email;
+        $parent_id = $session->parent->id;
+        $sendToGroup = $session->parent->group_id;
+        $currency = $session->parent->currency;
+
+        $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
+        $parentEmail = $session->parent->email;
+
         $emailData = [
-            "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
-            "parent_name" => $parent->first_name . ' ' . $parent->last_name,
-            "persinta" => $invoice->price * ($invoice->fees / 100),
-            "price" => $invoice->price . " " . $currency,
-            "feesR" => !is_null($invoice->fees) ? "($invoice->fees %) $persinta $currency\n" : "",
-            "additional" => !is_null($invoice->additional) ? "$invoice->additional $currency\n" : "",
-            "total" => $invoice->price + $invoice->fees + $invoice->additional . " " . $currency,
-            "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
+            "parentName" => $parentName,
+            "studentName" => $studentName,
+            "coursename" => $session->course_material->name,
+            "date" => $session->student_date,
+            "time" => $studentTime,
+            "teacherName" => $teacherName,
         ];
 
         $invoicey = SystemNotify::select('invoice', 'appnotifiy')->first();
         if ($invoicey->appnotifiy == '1') {
             // is push notification
             # 1=>student {||} 2=>teacher
-            $fcmToken = fmcToken::select('token')->where([['user_id', $parent], ['user_type', '1']])->first();
+            $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
+                $this->sendNotification("Class reminder", "You have class after 2 hours", [$fcmToken->token]);
             }
             UserNotifay::create([
-                "user_id" => $parent->id,
+                "user_id" => $parent_id,
                 "user_type" => 1,
                 "type" => 1,
                 "seen" => "0",
-                "text" => route('student.pay_invoices', base64_encode($invoice->serial)),
+                "text" => "You have class after 2 hours",
             ]);
         }
 
@@ -182,10 +184,10 @@ class Controller extends BaseController
             // as parent profile
             $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'], [
                 'user_id',
-                $parent->id
+                $parent_id
             ]])->get();
             foreach ($settingsOFUser as $userSetting) {
-                if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
+                if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
                     $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
@@ -197,9 +199,9 @@ class Controller extends BaseController
                     }
                 }
 
-                if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
+                if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
                     // parent want invoice to email
-                    Mail::to($parentEmail)->queue(new InvoiceEmail($emailData));
+                    Mail::to($parentEmail)->queue(new ClassReminder($emailData));
                     return true;
                 }
             }
@@ -217,11 +219,11 @@ class Controller extends BaseController
             }
         } elseif ($invoicey->invoice == '4') {
             // email
-            Mail::to($parentEmail)->queue(new InvoiceEmail($emailData));
+            Mail::to($parentEmail)->queue(new ClassReminder($emailData));
             return true;
         }
     }
-*/
+
     public function whatsappSender($endpoint, $method, $groupID, $message)
     {
 
