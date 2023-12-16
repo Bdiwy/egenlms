@@ -50,8 +50,8 @@ class ClassReminder extends Command implements ShouldQueue
         foreach ($sessions as $session) {
 
             $send = new Controller;
-            $send->sendClassReminderByAllMethods();
-            
+            $send->sendClassReminderByAllMethods($session);
+
             $studentName = student_name($session->student_id);
             $parentData = Student::select('group_id', 'phone')->where('id', $session->parent_id)->first();
 

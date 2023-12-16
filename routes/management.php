@@ -28,7 +28,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    // return view('test');
+    return view('test');
      
 
 });

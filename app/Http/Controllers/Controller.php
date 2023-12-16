@@ -134,7 +134,7 @@ class Controller extends BaseController
             return true;
         }
     }
-
+/*
     public function sendClassReminderByAllMethods($parent_id, $session_id)
     {
         $parent = Student::find($parent_id);
@@ -221,7 +221,7 @@ class Controller extends BaseController
             return true;
         }
     }
-
+*/
     public function whatsappSender($endpoint, $method, $groupID, $message)
     {
 

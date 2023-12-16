@@ -57,7 +57,7 @@ class HomeController extends ApiBaseController
                 // ->get();
                 $member_courses = $teacher->member_course_datails()
                     ->whereDate('teacher_date', $today)
-                    -> whereIn('class_status', ['1', '2'])
+                    ->whereIn('class_status', ['1', '2'])
                     ->get();
             } else {
                 $from = Carbon::parse($request->from)->format('Y-m-d');
@@ -66,7 +66,7 @@ class HomeController extends ApiBaseController
                 $member_courses = $teacher->member_course_datails()
                     ->whereDate('teacher_date', '>=', $from)
                     ->whereDate('teacher_date', '<=', $to)
-                    -> whereIn('class_status', ['1', '2'])
+                    ->whereIn('class_status', ['1', '2'])
                     ->get();
             }
 
@@ -84,14 +84,14 @@ class HomeController extends ApiBaseController
         ]);
     }
 
-    public function save_token (Request $request) 
+    public function save_token(Request $request)
     {
         $teacher = Auth::guard('teacher-api')->user();
         $id = $teacher->id;
         $validation = Validator::make($request->all(), [
-            
+
             'token' => 'required|string',
-            
+
         ]);
 
         if ($validation->fails()) {
@@ -119,8 +119,6 @@ class HomeController extends ApiBaseController
                 'status' => 0
             ]);
         }
-
-
     }
 
     // TimeTable Page
@@ -288,11 +286,11 @@ class HomeController extends ApiBaseController
     {
 
         $validation = Validator::make($request->all(), [
-        'user_id' => 'required',
+            'user_id' => 'required',
         ]);
         if ($validation->fails()) {
-        $data = array('errors' => $validation->errors());
-        return response()->json($data, 422);
+            $data = array('errors' => $validation->errors());
+            return response()->json($data, 422);
         }
 
 
@@ -300,34 +298,54 @@ class HomeController extends ApiBaseController
 
         $id = $request->user_id;
         $requesty_classes = Cancel_request::where(function ($query) use ($id) {
-        $query->where('user_id', '=', $id)
-        ->orWhere('to_user', '=', $id);
+            $query->where('user_id', '=', $id)
+                ->orWhere('to_user', '=', $id);
         })->orderBy('status')->get();
 
         $data = [];
         foreach ($requesty_classes as $reqy) {
-        $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
+            $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
 
-        $dde = [
-        "id" => $reqy->id,
-        "user_id" => $reqy->user_id,
-        "user_type" => $reqy->user_type,
-        "type" => $reqy->type,
-        "status" => $reqy->status,
-        "sessionDate" => $reqy->date,
-        "sessionTime" => $reqy->time,
-        "date" => $reqy->updated_at->diffForHumans(),
-        "student_name" => student_name($sessionK->student_id),
-        "teacher_name" => teacher_name($sessionK->teacher_id),
-        "message" => $reqy->message,
-        "seen" => $reqy->seen,
+            if ($reqy->type == '2') {
+                // teacher is send his timezone set
+                # 1->Stusent || 2->Teacher
+                $date = $reqy->date;
+                $time = $reqy->time;
+            } else {
+                // timezone exist belong to student
+                $dateold = $reqy->date;
+                $timeold = $reqy->time;
+                $currentDate = Carbon::parse(now()); // Current date and time
+                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-        ];
-        array_push($data, $dde);
+                // Convert the time to the desired timezone
+                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+
+                // Format the converted time as 'h:i a'
+                $formattedTime = $convertedTime->format('H:i');
+
+            }
+
+            $dde = [
+                "id" => $reqy->id,
+                "user_id" => $reqy->user_id,
+                "user_type" => $reqy->user_type,
+                "type" => $reqy->type,
+                "status" => $reqy->status,
+                "sessionDate" => $date,
+                "sessionTime" => $time,
+                "date" => $reqy->updated_at->diffForHumans(),
+                "student_name" => student_name($sessionK->student_id),
+                "teacher_name" => teacher_name($sessionK->teacher_id),
+                "message" => $reqy->message,
+                "seen" => $reqy->seen,
+
+            ];
+            array_push($data, $dde);
         }
         return response()->json([
-        'msg' => $data,
-        'status' => 1
+            'msg' => $data,
+            'status' => 1
         ]);
     }
 
