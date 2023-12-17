@@ -115,6 +115,36 @@ class HomeController extends Controller
         $data = FamilyMembers::where('parent_id', $this->id())->get();
         return view('student.views.studentslist', compact('data'));
     }
+
+    public function change_class_status(Request $request)
+    {
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
+
+        $class_duration = MemberCourseDetails::find($request->class_id);
+        if ($class_duration->status == '1' and is_null($class_duration->s_start_at)) {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '2',
+                "s_start_at"    => $today,
+            ]);
+            return response()->json([
+                'status' => '2',
+                'link_class'  => meating_link_from_session($request->class_id)
+
+            ]);
+        }
+
+        if ($class_duration->status == '2' and is_null($class_duration->s_start_at)) {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status"    => '10',
+                "s_start_at"    => $today,
+            ]);
+            return response()->json([
+                'status' => '10'
+            ]);
+        }
+    }
+
+
     public function library()
     {
         $posts = Libirary::where('category_id', '!=', null)->paginate(100);
@@ -234,7 +264,7 @@ class HomeController extends Controller
 
     public function pay_invoice(Request $request)
     {
-        
+
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
         $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
@@ -253,7 +283,7 @@ class HomeController extends Controller
                     "status"    => '0',
                     "msg"       => 'Something is wrong please refresh page and try again'
                 ]);
-            } 
+            }
             $request->validate([
                 'amount'            => ["required"],
                 'currency'          => ["required"],

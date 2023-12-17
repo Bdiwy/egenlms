@@ -196,7 +196,7 @@ class HomeController extends Controller
         foreach ($schedule as $resq) {
             $ffe .= '
                             <tr>
-                                <td>' . day_name(day_code($resq->value)) . '</td>  
+                                <td>' . day_name(day_code($resq->value)) . '</td>
                                 <td>';
             $timeParts = explode(':', $resq->time);
 
@@ -212,14 +212,14 @@ class HomeController extends Controller
 
             // Display or use the formatted time
             $ffe .= $formattedTime;
-            $ffe .= '</td>  
-                                <td>' . $resq->duration . ' min</td>  
+            $ffe .= '</td>
+                                <td>' . $resq->duration . ' min</td>
                             </tr>
             ';
         }
 
         $ffe .= '
-                          
+
                         </tbody>
                     </table>';
 
@@ -389,7 +389,7 @@ class HomeController extends Controller
     {
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
-        $class_duration = MemberCourseDetails::where('id', $request->class_id)->first();
+        $class_duration = MemberCourseDetails::find($request->class_id);
         if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
             MemberCourseDetails::find($request->class_id)->update([
                 "status"    => '2',
@@ -509,7 +509,7 @@ class HomeController extends Controller
         $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
         if ($data === '404') {
             $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-        } 
+        }
 
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
@@ -761,7 +761,7 @@ class HomeController extends Controller
         } else {
             $dataobject = $members_accept;
 
-            
+
 /*
             foreach ($dataobject as $item) {
                 $result = collect($item)->contains(function ($value, $key) use ($teacherID) {
@@ -794,9 +794,9 @@ class HomeController extends Controller
                 if (array_key_exists($teacherID, $item)) {
                     // echo "Key '2' exist in the array.";
                     session()->flash('danger', 'Your acceptance is submitted before');
-                    return redirect()->back(); 
+                    return redirect()->back();
 
-                } 
+                }
             }
 
             $accept = [$teacherID => $request->note];
@@ -811,7 +811,7 @@ class HomeController extends Controller
                 session()->flash('danger', 'Error, try again later');
                 return redirect()->back();
             }
-            
+
         }
     }
 }
