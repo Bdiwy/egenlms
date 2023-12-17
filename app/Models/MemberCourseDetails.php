@@ -59,6 +59,10 @@ class MemberCourseDetails extends Model
     {
         return $this->belongsTo(FamilyMembers::class, 'student_id');
     }
+    public function parent()
+    {
+        return $this->belongsTo(Student::class, 'parent_id');
+    }
 
     public function member_course()
     {

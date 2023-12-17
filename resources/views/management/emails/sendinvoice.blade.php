@@ -116,7 +116,7 @@
 
     <a href="{{$data['link']}}" class="button">PAY NOW</a>
 
-    <p>If the payment link encounters any issues, please <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">{{$system->whatsapp}}</a>.</p>
+    <p>If the payment link encounters any issues, please contact us <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">{{$system->whatsapp}}</a>.</p>
 
     <p>Please settle your invoice on or before the due date. If you're unable to make the payment by then, let us know at <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">{{$system->whatsapp}}</a>. This will ensure uninterrupted access to your classes.</p>
 

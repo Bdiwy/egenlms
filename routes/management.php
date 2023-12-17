@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Kutia\Larafirebase\Facades\Larafirebase;
@@ -28,8 +29,30 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    return view('test');
-     
+    // return view('test');
+         $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find(34);
+        // return $session->student->name;
+    $tz = system_tz();
+    $today = Carbon::parse(now($tz))->format('Y-m-d');
+
+    $nowafter = Carbon::parse(now($tz))->addHours(2)->format('H:i') . ":00";
+
+
+    $sessions = MemberCourseDetails::select('id', 'parent_id', 'teacher_id', 'student_id', 'student_time')
+    ->whereIn('class_status', ['1', '2'])
+    ->whereIn('status', ['1', '2', '10'])
+    ->whereDate('admin_date', "=", $today)
+    ->whereTime('admin_time', '=', $nowafter)
+    ->get();
+
+    $send = new Controller;
+    foreach ($sessions as $session) {
+
+    $send->sendClassReminderByAllMethods($session->id);
+
+    }
+
+
 
 });
 
