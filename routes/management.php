@@ -1,10 +1,16 @@
 <?php
 
+use App\Mail\ClassReminder;
+use App\Models\SystemNotify;
+use App\Models\Teacher;
+use App\Models\UserNotifay;
+use App\Models\UserSetting;
 use Carbon\Carbon;
 use Carbon\Factory;
 use App\Models\Country;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Facades\Mail;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
@@ -14,7 +20,7 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Kutia\Larafirebase\Facades\Larafirebase;
+
 use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
@@ -29,31 +35,37 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    // return view('test');
-         $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find(34);
-        // return $session->student->name;
     $tz = system_tz();
-    $today = Carbon::parse(now($tz))->format('Y-m-d');
+    $today = Carbon::parse(now($tz));
+    $newTime = $today->copy()->subMinutes(3);
+    $time = $newTime->format('H:i:00');
 
-    $nowafter = Carbon::parse(now($tz))->addHours(2)->format('H:i') . ":00";
+    $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')->with('teacher','student')
+        ->whereDate('admin_date', $today->toDateString())
+        ->whereIn('class_status', ['1', '2'])
+        ->whereTime('admin_time', $time)
+        ->where([['teacher_reminder_at', null], ['t_start_at',null]])
+        ->get();
 
+    $send = new Controller();
 
-    $sessions = MemberCourseDetails::select('id', 'parent_id', 'teacher_id', 'student_id', 'student_time')
-    ->whereIn('class_status', ['1', '2'])
-    ->whereIn('status', ['1', '2', '10'])
-    ->whereDate('admin_date', "=", $today)
-    ->whereTime('admin_time', '=', $nowafter)
-    ->get();
-
-    $send = new Controller;
     foreach ($sessions as $session) {
+        $teacherName = $session->teacher->first_name . ' ' . $session->teacher->last_name;
+        $teacherPhone = $session->teacher->phone;
+        $teacherGroup = $session->teacher->group_id;
+        $studentName = $session->student->name;
 
-    $send->sendClassReminderByAllMethods($session->id);
+        $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to log in to your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
 
+        $data = $send->whatsappSender("send-group-message", "POST", "$teacherGroup", "$msg");
+
+        if ($data === '404') {
+            $send->whatsappSenderManagement("send-group-message", "POST", "$teacherGroup", "$msg");
+        }
+
+        // Update teacher_reminder_at only if the message is successfully sent
+        MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $today->format('Y-m-d H:i')]);
     }
-
-
-
 });
 
 
@@ -110,7 +122,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Search Teacher
     Route::get('search-teacher', 'StudentController@search_teacher')->name('search_teacher');
 
-    
+
     Route::resource('family/student-categories', StudentCategoriesController::class);
     Route::PUT('family/student-categories-updateMember/{id}', [StudentCategoriesController::class, 'updateMember'])->name('studentcategory.updateMember');
 
@@ -205,7 +217,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # for family members and trails of one family parent
-    
+
         Route::get('members-mark-as-active-unpaid/{id}','MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
         Route::get('members-mark-as-paid/{id}','MemberCourseController@mark_as_active')->name('members.member_courses.active');
         Route::get('members-mark-as-complete/{id}','MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
@@ -333,11 +345,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # all routs of admins
     Route::delete('admins/multiDelete', 'AdminController@multiDelete')->name('admins.multiDelete');
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
-    Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');    
-    Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');    
+    Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');
+    Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');
     Route::resource('admins', 'AdminController');
-    Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');    
-    Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');    
+    Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');
+    Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');
 
 
 
@@ -371,21 +383,21 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
 
     Route::resource('teacher-categories', TeacherCategoriesController::class);
-    
+
     Route::prefix('teacher-categories')->group(function () {
         Route::get('{category_id}/create-members', 'TeacherCategoriesController@createMember')->name('teacher-categories.createMember');
         Route::post('{category_id}/store-members', 'TeacherCategoriesController@storeMember')->name('teacher-categories.storeMember');
         // Route::get('{category_id}/edit-members/{id}', 'TeacherCategoriesController@editMember')->name('teacher-categories.editMember');
         // Route::put('{category_id}/update-members/{id}', 'TeacherCategoriesController@updateMember')->name('teacher-categories.updateMember');
     });
-    
+
     // add schedual from teacher profile
     Route::post('teacher/get-details-family/', 'TeacherController@getFamilyDetails')->name('teacher.getFamilyDetails');
     Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
     Route::get('teacher/edit-course/{id}', 'TeacherController@edit_schedual')->name('teacher.edit.schedual');
     Route::patch('teacher/update-edit-course/{parent_id}/{student_id}/{course_id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
-    
+
 
 
 

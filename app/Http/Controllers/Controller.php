@@ -17,36 +17,34 @@ use GuzzleHttp\Psr7\Request;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Kutia\Larafirebase\Facades\Larafirebase;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-
+use GGInnovative\Larafirebase\Facades\Larafirebase;
 
 
 class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
-
     public function sendNotificationWithData($title, $body, $data, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
-            ->withBody($body)
-            // ->withImage('https://firebase.google.com/images/social.png')
-            // ->withIcon(system_details()->logo)
-            // ->withSound('default')
-            // ->withClickAction('https://www.google.com')
-            // ->withPriority('high')
-            ->withAdditionalData($data)
-            ->sendNotification($deviceTokens);
+        ->withBody($body)
+        // ->withImage('https://firebase.google.com/images/social.png')
+        ->withAdditionalData($data)
+        ->withToken($deviceTokens) // You can use also withTopic
+        ->sendNotification();
     }
 
     public function sendNotification($title, $body, $deviceTokens)
     {
-        return Larafirebase::fromArray(['title' => $title, 'body' => $body])
-            ->sendNotification($deviceTokens);
+        return Larafirebase::withTitle($title)
+        ->withBody($body)
+            // ->withImage('https://firebase.google.com/images/social.png')
+            ->withToken($deviceTokens) // You can use also withTopic
+            ->sendNotification();
     }
 
     public function sendInvoiceNotificationByAllMethods($parent_id,$invoice_id)
@@ -81,7 +79,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
+                $this->sendNotification("Invoice", "Unpaid Invoice", $fcmToken->token);
             }
             UserNotifay::create([
                 "user_id" => $parent->id,
@@ -138,7 +136,7 @@ class Controller extends BaseController
 
     public function sendClassReminderByAllMethods($session_id)
     {
-        
+
         $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
         $studentName = $session->student->name;
         $studentTime = $session->student_time;
@@ -169,7 +167,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Class reminder", "You have class after 2 hours", [$fcmToken->token]);
+                $this->sendNotification("Class reminder", "You have class after 2 hours", $fcmToken->token);
             }
             UserNotifay::create([
                 "user_id" => $parent_id,
