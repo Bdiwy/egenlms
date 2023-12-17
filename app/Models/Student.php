@@ -93,7 +93,12 @@ class Student extends Authenticatable implements JWTSubject
         return $this->hasMany(MemberCourse::class, 'parent_id');
     }
 
-    
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class, 'parent_id');
+    }
+
+
 
     public function counrty_object()
     {
@@ -117,6 +122,8 @@ class Student extends Authenticatable implements JWTSubject
     {
         return $this->morphMany(Note::class,'user');
     }
+
+
 
 
     public function user_notification_settings()

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
@@ -32,10 +33,10 @@ class InvoiceReminder extends Command
     {
         $dateAfterDays = Carbon::parse(system_tz());
 
-        $invoices = Invoice::select('id', 'created_at', 'reminder_at')
+        $invoices = Invoice::select('id', 'created_at', 'parent_id','reminder_at')->with('parent')
             ->where('status', '0')
             ->get();
-
+        $send = new Controller();
         foreach ($invoices as $invoice) {
             $invoiceDate = Carbon::parse($invoice->created_at)->addDays(3);
             $reminderDate = is_null($invoice->reminder_at) ? $invoiceDate : Carbon::parse($invoice->reminder_at)->addDays(3);
@@ -47,7 +48,8 @@ class InvoiceReminder extends Command
                     ->update(['reminder_at' => Carbon::now(system_tz())]);
 
                 // Send email reminder
-                $this->sendReminderEmail($invoice->customer_email);
+                $send->sendInvoiceNotificationByAllMethods($invoice->parent->id,$invoice->id,'reminder');
+
             }
         }
     }
