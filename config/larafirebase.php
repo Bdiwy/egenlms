@@ -2,7 +2,10 @@
 
 return [
 
-    'authentication_key' =>
-    "AAAAZTWsyo4:APA91bGdCgrS-TJe7qEHzorAKaC-_algXHETCGI48RkcaJjQp4BkzfdAnKikP9L0r7uKmdd49AUVom6LV3iV087TGmZMz65y16KXex5NhSUwzV8axA8ZUEmSI-G2ClE_ut9se1Rc_Hzt"
+    'project_id' => 'push-notifi-demo-baa76',
+    // 'project_id' => '434692213390',
+
+    'firebase_credentials' => public_path('assets/push-notifi-demo-baa76-firebase-adminsdk-swl20-36ac048685.json')
+//    'firebase_credentials' => public_path('firebase_credentials.json')
 
 ];

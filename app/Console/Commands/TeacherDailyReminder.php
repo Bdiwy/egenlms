@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Http\Controllers\Controller;
+use App\Models\MemberCourseDetails;
+use App\Models\Teacher;
+use Carbon\Carbon;
+use Illuminate\Console\Command;
+
+class TeacherDailyReminder extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'teacher:daily_reminder';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Command description';
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
+    {
+        $tz = system_tz();
+        $today = Carbon::parse(now($tz))->format('Y-m-d');
+
+        $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone')->where('status', 'Active')->get();
+        $send = new Controller;
+        foreach ($teachers as $teacher) {
+            $teacherID = $teacher->id;
+            $first_name = $teacher->first_name;
+            $last_name = $teacher->last_name;
+
+            $sessions = MemberCourseDetails::select('student_id', 'teacher_date','teacher_time', 'duration')->with('student')
+                ->where([['teacher_id', $teacherID],['admin_date', $today]])
+                ->whereIn('class_status', ['1', '2'])
+                ->whereIn('status', ['1', '2', '10'])
+                ->orderBy('teacher_time','ASC');
+
+            if ($sessions->count() > 0) {
+
+                $msg = "*SCHEDULE NOTIFICATION*\r\nAsalamo alikum *T-" . $first_name . ' ' . $last_name . "*\r\nYour classes today *" . $today . "*\r\n\r\n";
+
+                $countery = 1;
+                foreach ($sessions->get() as $session) {
+                    $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
+                }
+
+                $msg .= "\r\nJazaka Allah khyran\r\n\r\n" . system_details()->company_name . " Support team";
+
+
+                $data = $send->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$msg");
+
+                if ($data === '404') {
+                    $send->whatsappSenderManagement("send-group-message", "POST", "$teacher->group_id", "$msg");
+                }
+
+
+            }
+        }
+    }
+}

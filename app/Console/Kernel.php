@@ -16,10 +16,14 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        // $schedule->command('class:reminder')->everyMinute();
-        // $schedule->command('class:reminder')->everyTwoHours()->withoutOverlapping()->onOneServer();
-        // $schedule->command('class:reminder')->everyMinute()->withoutOverlapping()->onOneServer();
-        $schedule->command('class:reminder')->everyFiveMinutes()->withoutOverlapping();
+//         $schedule->command('class:reminder')->everyFiveMinutes();
+         $schedule->command('teacher:daily_reminder')->dailyAt('0:00');
+         $schedule->command('teacher:late_reminder')->cron('3,18,33,48 * * * *');
+
+         $schedule->command('invoice:reminder')->dailyAt('2:00');
+//         $schedule->command('database:backup')->dailyAt('5:00');
+         $schedule->command('database:backup')->everyMinute();
+
     }
 
     /**

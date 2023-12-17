@@ -17,39 +17,37 @@ use GuzzleHttp\Psr7\Request;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Kutia\Larafirebase\Facades\Larafirebase;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-
+use GGInnovative\Larafirebase\Facades\Larafirebase;
 
 
 class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
-
     public function sendNotificationWithData($title, $body, $data, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
-            ->withBody($body)
-            // ->withImage('https://firebase.google.com/images/social.png')
-            // ->withIcon(system_details()->logo)
-            // ->withSound('default')
-            // ->withClickAction('https://www.google.com')
-            // ->withPriority('high')
-            ->withAdditionalData($data)
-            ->sendNotification($deviceTokens);
+        ->withBody($body)
+        // ->withImage('https://firebase.google.com/images/social.png')
+        ->withAdditionalData($data)
+        ->withToken($deviceTokens) // You can use also withTopic
+        ->sendNotification();
     }
 
     public function sendNotification($title, $body, $deviceTokens)
     {
-        return Larafirebase::fromArray(['title' => $title, 'body' => $body])
-            ->sendNotification($deviceTokens);
+        return Larafirebase::withTitle($title)
+        ->withBody($body)
+            // ->withImage('https://firebase.google.com/images/social.png')
+            ->withToken($deviceTokens) // You can use also withTopic
+            ->sendNotification();
     }
 
-    public function sendInvoiceNotificationByAllMethods($parent_id,$invoice_id)
+    public function sendInvoiceNotificationByAllMethods($parent_id,$invoice_id,$type=null)
     {
         $parent = Student::find($parent_id);
         $invoice = Invoice::find($invoice_id);
@@ -61,10 +59,14 @@ class Controller extends BaseController
         $persinta =  $invoice->price * ($invoice->fees / 100);
         $feesR = !is_null($invoice->fees) ? "*Fees:* ($invoice->fees %) $persinta $currency\n" : "";
         $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
-        $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
-
+        if (is_null($type)) {
+            $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
+        } else {
+            $message = "*Payment Reminder*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
+        }
         $parentEmail = $parent->email;
         $emailData = [
+            "title" => is_null($type)?'Invoice Payment Request':'Payment Reminder',
             "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
             "parent_name" => $parent->first_name . ' ' . $parent->last_name,
             "persinta" => $invoice->price * ($invoice->fees / 100),
@@ -81,7 +83,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Invoice", "Unpaid Invoice", [$fcmToken->token]);
+                $this->sendNotification("Invoice", "Unpaid Invoice", $fcmToken->token);
             }
             UserNotifay::create([
                 "user_id" => $parent->id,
@@ -138,7 +140,7 @@ class Controller extends BaseController
 
     public function sendClassReminderByAllMethods($session_id)
     {
-        
+
         $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
         $studentName = $session->student->name;
         $studentTime = $session->student_time;
@@ -169,7 +171,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Class reminder", "You have class after 2 hours", [$fcmToken->token]);
+                $this->sendNotification("Class reminder", "You have class after 2 hours", $fcmToken->token);
             }
             UserNotifay::create([
                 "user_id" => $parent_id,
