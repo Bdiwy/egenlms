@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Invoice Payment Request</title>
+  <title>{{$data['title']}}</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -98,7 +98,7 @@
   <div class="container">
     <div class="header">
       <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
-      <h2>Invoice Payment Request</h2>
+      <h2>{{$data['title']}}</h2>
     </div>
 
     <p>Dear {{$data['parent_name']}}</p>
@@ -126,7 +126,7 @@
 
     <p class="company-info">Thank you,<br>
     <strong>{{$system->company_name}}</strong> Accounts Team<br>
-    
+
     <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}</a><br>
     Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
     Phone: +{{$system->phone}}<br>
