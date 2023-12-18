@@ -67,9 +67,11 @@
 
                                     <td><a href="{{ route('student.history', $item->student_id) }}" title="View Notes"
                                             class="ms-2" >View</a></td>
-                                    <td>
+                                    <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->student_date)
-                                            <a type="button" class="btn btn-label-success" 
+                                            @if($item->status == "1")
+
+                                            <a type="button" class="btn btn-label-primary enter_class"
                                                 data-session_id="{{ $item->id }}"
                                                 href="{{ meating_link($item->teacher_id) }}">Enter</a>
                                             <a type="button" class="btn btn-label-secondary cancel__btn"
@@ -78,6 +80,12 @@
                                                 data-class_time="{{ $item->student_time }}"
                                                 data-teacher_id="{{ $item->teacher_id }}"
                                                 data-class_id="{{ $item->id }}">Cancel</a>
+                                            @endif
+                                            @if($item->status == "2" or $item->status == "10")
+                                                    <a type="button" class="btn btn-label-primary enter_class"
+                                                       data-session_id="{{ $item->id }}"
+                                                       href="{{ meating_link($item->teacher_id) }}">Enter Again</a>
+                                                 @endif
                                         @endif
                                     </td>
                                 </tr>
@@ -171,6 +179,55 @@
                 enableTime: true,
                 noCalendar: true,
             })
+
+            $('.enter_class').on('click', function(e) {
+                var session_class_id = $(this).data('session_id');
+                var check = $(this).data('check');
+
+                $.ajax({
+                    url: link + '/student/enter-class',
+                    method: 'post',
+                    data: {
+                        "class_id": session_class_id,
+                        "_token": "{{ csrf_token() }}",
+                    },
+                    success: function(respo) {
+                        if (respo.status == "2") {
+                            // is wating
+                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                '"]');
+                            elementsWithStatus1.find('span:first').remove();
+                            elementsWithStatus1.prepend(
+                                '<span class="badge bg-info">Wating</span>')
+
+                        }
+
+                        if (respo.status == "10") {
+                            // is running
+                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                '"]');
+                            elementsWithStatus1.find('span:first').remove();
+                            elementsWithStatus1.prepend(
+                                '<span class="badge bg-info">Running</span>')
+
+                        }
+                        $('.actions' + session_class_id).html('').append(`
+                                                <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                    data-session_id='` + session_class_id + `' data-check='ture'
+                                                    href='` + respo.link_class + `'><i
+                                                        class='bx bx-door-open me-1'></i> Enter again</a>
+
+                                                `);
+
+
+
+
+                    },
+
+
+                })
+            })
+
 
             $('.cancel__btn').on('click', function(e) {
                 var session_class_id = $(this).data('class_id');
