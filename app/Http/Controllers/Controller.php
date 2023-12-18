@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ClassUpdatesStudents;
 use DateTimeZone;
 use GuzzleHttp\Client;
 use App\Models\Invoice;
@@ -165,7 +166,7 @@ class Controller extends BaseController
             "teacherName" => $teacherName,
         ];
 
-        $invoicey = SystemNotify::select('invoice', 'appnotifiy')->first();
+        $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
         if ($invoicey->appnotifiy == '1') {
             // is push notification
             # 1=>student {||} 2=>teacher
@@ -176,13 +177,13 @@ class Controller extends BaseController
             UserNotifay::create([
                 "user_id" => $parent_id,
                 "user_type" => 1,
-                "type" => 1,
+                "type" => 2,
                 "seen" => "0",
                 "text" => "You have class after 2 hours",
             ]);
         }
 
-        if ($invoicey->invoice == '1') {
+        if ($invoicey->classreminder == '1') {
             // as parent profile
             $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'], [
                 'user_id',
@@ -207,9 +208,9 @@ class Controller extends BaseController
                     return true;
                 }
             }
-        } elseif ($invoicey->invoice == '2') {
+        } elseif ($invoicey->classreminder == '2') {
             // system chat
-        } elseif ($invoicey->invoice == '3') {
+        } elseif ($invoicey->classreminder == '3') {
             // whatsapp
             $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
 
@@ -219,9 +220,94 @@ class Controller extends BaseController
             if ($datainvoice === true || $ffret === true) {
                 return true;
             }
-        } elseif ($invoicey->invoice == '4') {
+        } elseif ($invoicey->classreminder == '4') {
             // email
             Mail::to($parentEmail)->queue(new ClassReminder($emailData));
+            return true;
+        }
+    }
+
+    public function sendClassUpdateByAllMethodsToStudent($session_id,$type)
+    {
+        $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
+        $studentName = $session->student->name;
+        $studentTime = $session->student_time;
+        $teacherName = $session->teacher->first_name ." ".$session->teacher->last_name;
+        $parent_id = $session->parent->id;
+        $sendToGroup = $session->parent->group_id;
+        $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
+        $parentEmail = $session->parent->email;
+
+
+        $message = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*" . system_details()->company_name . " Support team*";
+
+        $emailData = [
+            "parentName" => $parentName,
+            "studentName" => $studentName,
+            "message" => "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class",
+            "teacherName" => $teacherName,
+        ];
+
+        $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
+        if ($invoicey->appnotifiy == '1') {
+            // is push notification
+            # 1=>student {||} 2=>teacher
+            $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', '1']])->first();
+            if (!is_null($fcmToken)) {
+                if($type == "1") {
+                    $message = "Hurry up, Teacher is waiting you in class room "; # waiting
+                }
+                $this->sendNotification("Class notification", $message, $fcmToken->token);
+            }
+            UserNotifay::create([
+                "user_id" => $parent_id,
+                "user_type" => 1,
+                "type" => 3,
+                "seen" => "0",
+                "text" => $message,
+            ]);
+        }
+
+        if ($invoicey->class_updates == '1') {
+            // as parent profile
+            $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'], [
+                'user_id',
+                $parent_id
+            ]])->get();
+            foreach ($settingsOFUser as $userSetting) {
+                if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
+                    // parent want invoice to whatsapp
+                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+                    if ($datainvoice === '404') {
+                        $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                    }
+                    if ($datainvoice === true || $ffret === true) {
+                        return true;
+                    }
+                }
+
+                if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
+                    // parent want invoice to email
+                    Mail::to($parentEmail)->queue(new ClassUpdatesStudents($emailData));
+                    return true;
+                }
+            }
+        } elseif ($invoicey->class_updates == '2') {
+            // system chat
+        } elseif ($invoicey->class_updates == '3') {
+            // whatsapp
+            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+
+            if ($datainvoice === '404') {
+                $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+            }
+            if ($datainvoice === true || $ffret === true) {
+                return true;
+            }
+        } elseif ($invoicey->class_updates == '4') {
+            // email
+            Mail::to($parentEmail)->queue(new ClassUpdatesStudents($emailData));
             return true;
         }
     }

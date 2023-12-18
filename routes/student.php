@@ -27,6 +27,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
     Route::get('timetable', 'HomeController@timetable')->name('timetable');
     Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
     Route::get('library', 'HomeController@library')->name('library');
+    Route::post('enter-class', 'HomeController@change_class_status');
     Route::get('billing', 'HomeController@billing')->name('billing');
     Route::get('student-history/{id}', 'HomeController@history')->name('history');
     Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
@@ -39,5 +40,5 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
 Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
     Route::get('pay-invoices/{id}', 'HomeController@pay_invoice')->name('pay_invoices');
     Route::post('invoices/status/success', 'HomeController@success');
-    
+
 });
