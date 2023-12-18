@@ -315,14 +315,13 @@ class HomeController extends ApiBaseController
                 // timezone exist belong to student
                 $dateold = $reqy->date;
                 $timeold = $reqy->time;
-                $currentDate = Carbon::parse(now()); // Current date and time
-                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-                // Convert the time to the desired timezone
-                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                $londonDateTime = Carbon::parse("$dateold $timeold", "$reqy->timezone");
 
-                // Format the converted time as 'h:i a'
-                $formattedTime = $convertedTime->format('H:i');
+                $cairoDateTime = $londonDateTime->setTimezone(teacher_tz($id));
+
+                $date = date('Y-m-d',strtotime($cairoDateTime));
+                $time = date('H:i A',strtotime($cairoDateTime));
 
             }
 
