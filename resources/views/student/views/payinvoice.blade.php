@@ -21,7 +21,7 @@
     </script>
     @yield('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-    
+
 </head>
 
 <body>
@@ -231,7 +231,7 @@
                                                     during and after fulfilment.
                                                 </p>
                                                 <div class="bg-lighter p-4 rounded mt-4">
-                                                    <p>Total ammount of invoice</p>
+                                                    <p>Total amount of invoice</p>
                                                     <div class="d-flex align-items-center">
                                                         <h1 class="text-heading display-3">{{ $data->currency }}
                                                             {{ $data->price }}</h1>
@@ -260,12 +260,12 @@
 
                                                 </div>
                                                 @if ($data->status == '0')
-                                                    
+
                                                 <div class="card">
                                                     <div class="card-header">
                                                         <h5 class="card-title">Payment method</h5>
                                                     </div>
-                                                    
+
                                                     <div class="card-body mx-auto" style="width:100%">
                                                         <div id="paypal-button-container"></div>
                                                     </div>

@@ -18,6 +18,8 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Stripe\PaymentIntent;
+use Stripe\Stripe;
 
 class HomeController extends Controller
 {
@@ -262,16 +264,61 @@ class HomeController extends Controller
         ]);
     }
 
-    public function pay_invoice(Request $request)
+    public function pay_paypal_invoice(Request $request)
     {
-
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
         $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
         return view('student.views.payinvoice', compact('data', 'courses'));
     }
 
+    public function pay_strip_invoice(Request $request)
+    {
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent')->where('serial', $invoice)->first();
+        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $secdrft = $this->createStripeOrderSecetKey($data);
+        return view('student.views.paystripinvoice', compact('data', 'courses','secdrft'));
+    }
 
+    public function createStripeOrderSecetKey($invoice)
+    {
+        $stripe = new \Stripe\StripeClient(env('SECRET_KEY'));
+        $paymentIntent = $stripe->paymentIntents->create([
+            'amount' => 100,
+            'currency' => 'usd',
+            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+//            'automatic_payment_methods' => [
+//                'enabled' => true,
+//            ],
+            'payment_method_types' => ['card']
+        ]);
+
+        $output = [
+            'clientSecret' => $paymentIntent->client_secret,
+        ];
+        return json_encode($output);
+    }
+    public function process_payment(Request $request,$invoice_serial)
+    {
+        $serial = base64_decode($invoice_serial);
+        $invoice = Invoice::where('serial', $serial)->first();
+        if (!$invoice) {
+            return response()->json([
+                "status"    => '0',
+                "msg"       => 'Something is wrong please refresh page and try again'
+            ]);
+        }
+        $this->createStripeOrderSecetKey($invoice);
+
+
+    }
+
+
+    public function confirm_strip(Request $request,$callback)
+    {
+
+    }
 
 
     public function success(Request $request)
