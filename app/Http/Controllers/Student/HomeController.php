@@ -283,10 +283,16 @@ class HomeController extends Controller
 
     public function createStripeOrderSecetKey($invoice)
     {
-        $stripe = new \Stripe\StripeClient(env('SECRET_KEY'));
+        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+
+        $stripe = new \Stripe\StripeClient($secretKey);
+//        $stripe = new \Stripe\StripeClient(env('SECRET_KEY'));
+        $fees = $invoice->price*($invoice->fees/100);
+        $total =$invoice->price+$invoice->additional+$fees;
+
         $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => 100,
-            'currency' => 'usd',
+            'amount' => $total,
+            'currency' => $invoice->currency,
             // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
 //            'automatic_payment_methods' => [
 //                'enabled' => true,
@@ -299,25 +305,70 @@ class HomeController extends Controller
         ];
         return json_encode($output);
     }
-    public function process_payment(Request $request,$invoice_serial)
-    {
-        $serial = base64_decode($invoice_serial);
-        $invoice = Invoice::where('serial', $serial)->first();
-        if (!$invoice) {
-            return response()->json([
-                "status"    => '0',
-                "msg"       => 'Something is wrong please refresh page and try again'
-            ]);
-        }
-        $this->createStripeOrderSecetKey($invoice);
-
-
-    }
-
 
     public function confirm_strip(Request $request,$callback)
     {
+//         $callback; # serial number of invoice
+//         $request;
+        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
 
+        $invoice_serial = base64_decode($callback);
+        $stripe = new \Stripe\StripeClient($secretKey);
+
+        $payment = $stripe->paymentIntents->retrieve($request->payment_intent, []);
+
+        if ($payment->id === $request->payment_intent and $payment->status === "succeeded") {
+            $invoice = Invoice::where('serial', $invoice_serial)->first();
+            if (!$invoice) {
+                session()->flash('danger', "Something is wrong, contact us");
+                // return redirect()->route('management.members.show', $student_id)->withInput();
+                return redirect()->route('student.payment.failed',$callback);
+            }
+
+            DB::beginTransaction();
+            Invoice::where('serial', $invoice_serial)->update([
+                'status' => '1'
+            ]);
+            MemberCourse::where('has_invoice', $invoice->id)->update([
+                'status' => '1'
+            ]);
+            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                'class_status' => '1'
+            ]);
+
+            $depart = Transaction::create([
+                "head"  => 'Invoice',
+                "description"   => "Invoice from student dashboard via strip",
+                "basic" => $payment->amount,
+                "additional"    => 0,
+                "taxes" => 0,
+                "total" => $payment->amount,
+                "currancy"  => ucwords($payment->currency),
+                "getway"    => 'Strip',
+                "transaction_id"    => $payment->id,
+                "type"  => '1',
+                "invoice_id" => $invoice->id
+            ]);
+
+            if ($depart) {
+
+                DB::commit();
+                return redirect()->route('student.payment.success');
+            } else {
+                DB::rollBack();
+                return redirect()->route('student.payment.failed',$callback);
+
+            }
+        }
+    }
+
+    public function paymentsuccess()
+    {
+        return view('student.views.paymentsuccess');
+    }
+    public function paymentfailed($serial)
+    {
+        return view('student.views.paymentfailed',compact($serial));
     }
 
 
@@ -391,17 +442,6 @@ class HomeController extends Controller
     {
         return 'User declined the payment!';
     }
-
-
-
-
-
-
-
-
-
-
-
 
     public function logout()
     {

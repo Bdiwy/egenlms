@@ -241,30 +241,10 @@
                                                     <sub>/month</sub>
                                                 </div>
                                             </div>
-                                            <div>
-                                                <div
-                                                    class="d-flex justify-content-between align-items-center mt-3">
-                                                    <p class="mb-0">Subtotal</p>
-                                                    <h6 class="mb-0">{{ $data->currency }} {{ $data->price }}
-                                                    </h6>
-                                                </div>
-                                                <div
-                                                    class="d-flex justify-content-between align-items-center mt-3">
-                                                    <p class="mb-0">Tax</p>
-                                                    <h6 class="mb-0">0</h6>
-                                                </div>
-                                                <hr />
-                                                <div
-                                                    class="d-flex justify-content-between align-items-center mt-3 pb-1">
-                                                    <p class="mb-0">Total</p>
-                                                    <h6 class="mb-0">{{ $data->currency }} {{ $data->price }}
-                                                    </h6>
-                                                </div>
 
-                                            </div>
                                             @if ($data->status == '0')
-                                                <div id="form-credit-card" class="">
-                                                    <h4 class="mt-2">Pay by Card </h4>
+                                                <div id="form-credit-card" class="mt-3">
+
                                                     <form id="payment-form" action="">
                                                         <div id="payment-element">
 
@@ -324,7 +304,8 @@
     // This is a public sample test API key.
     // Don’t submit any personally identifiable information in requests made with this key.
     // Sign in to see your own test API key embedded in code samples.
-    const stripe = Stripe("{{env('PUBLISHABLE_KEY')}}");
+    const stripe = Stripe("pk_test_51NrHu1AYMkjVOl3O2CIVK8k8meUB0RI7SU1P6WAhSMpTiLfJ1jgCMruQWdD5AaNSyCymEYLkTSmn6CQz6DEr2aes00mJ9B64Gs");
+{{--    const stripe = Stripe("{{env('PUBLISHABLE_KEY')}}");--}}
 
     // The items the customer wants to buy
 
@@ -366,7 +347,7 @@
             confirmParams: {
                 // Make sure to change this to your payment completion page
                 return_url: "{{route('student.stripe.success.payment',base64_encode($data->serial))}}",
-                receipt_email: emailAddress,
+                // receipt_email: emailAddress,
             },
         });
 

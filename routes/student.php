@@ -43,6 +43,9 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
     Route::post('pay-invoices/strip/get-payment-intents/{invoice_serial}', 'HomeController@createStripeOrderSecetKey')->name('paymentIntents');
 
     Route::post('invoices/status/success', 'HomeController@success');
-    Route::post('invoices/strip/payment/success/{payment_callback}', 'HomeController@confirm_strip')->name('stripe.success.payment');
+    Route::get('invoices/strip/payment/success/{payment_callback}', 'HomeController@confirm_strip')->name('stripe.success.payment');
+
+    Route::get('payment-success', 'HomeController@paymentsuccess')->name('payment.success');
+    Route::get('failed-transaction/{id}', 'HomeController@paymentfailed')->name('payment.failed');
 
 });

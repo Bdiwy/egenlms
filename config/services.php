@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'strip' => [
+        "PUBLISHABLE_KEY" => env('PUBLISHABLE_KEY'),
+        "SECRET_KEY" => env('SECRET_KEY')
+    ]
+
 ];
