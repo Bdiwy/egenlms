@@ -170,61 +170,74 @@
 
 
                                             <h4 class="mt-2 mb-4">Billing Details</h4>
-                                            <div>
-                                                @for ($i = 0; $i < $courses->count(); $i++)
-                                                    <div class="repeater-wrapper pt-0 pt-md-4" data-repeater-item>
-                                                        <div class="d-flex border rounded position-relative pe-0">
-                                                            <div class="row w-100 m-0 p-3">
-                                                                <div class="col-md-6 col-12 mb-md-0 mb-3 ps-md-0">
-                                                                    <p class="mb-2 repeater-title">Course</p>
-                                                                    <select
-                                                                        class="form-select course_id_details mb-2"
-                                                                        disabled>
-                                                                        <option value="{{ $courses[$i]->id }}"
-                                                                                selected
-                                                                                data-price='{{ $courses[$i]->price }}'>
-                                                                            {{ course_name($courses[$i]->course_id) }}
-                                                                            ({{ student_name($courses[$i]->family_member_id) }})
-                                                                        </option>
+                                            @php
+                                                $persinta = $data->price * ($data->fees / 100);
+                                                $totalPrice = $data->price + $persinta + $data->additional;
+                                            @endphp
+                                            <div class="table-responsive">
+                                                <table class="table border-top m-0">
+                                                    <thead>
+                                                    <tr>
+                                                        <th>Course/s</th>
+                                                        <th>Qty</th>
+                                                        <th>Cost</th>
+                                                        <th>Fees</th>
+                                                        <th>Additional</th>
+                                                        <th>Price</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr>
+                                                        <td class="">
+                                                            @php
+                                                                $courses = App\Models\MemberCourse::select('id', 'serial')
+                                                                    ->whereIn('id', $data->member_course_id)
+                                                                    ->get();
+                                                            @endphp
+                                                            @foreach ($courses as $course)
+                                                                <a class="badge bg-label-info d-block mb-2"
+                                                                   href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                            @endforeach
+                                                        </td>
+                                                        <td class="">1</td>
+                                                        <td>{{ $data->price }} {{$data->currency}}</td>
+                                                        <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}</td>
+                                                        <td>{{ $data->additional }}</td>
+                                                        <td>{{ $totalPrice }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="4" class="align-top px-4 py-5">
+                                                            <p class="mb-2">
+                                                                <span class="me-1 fw-medium">Note:</span>
+                                                                <span>{{ $data->note ?? '--' }}</span>
+                                                            </p>
+                                                        </td>
+                                                        <td class="text-end px-4 py-5">
+                                                            <p class="mb-2">Subtotal:</p>
+                                                            <p class="mb-2">Additional:</p>
+                                                            <p class="mb-2">Fees:</p>
+                                                            <p class="mb-0">Total:</p>
+                                                        </td>
+                                                        <td class="px-4 py-5">
+                                                            <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->price }}</p>
+                                                            <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->additional }}</p>
+                                                            <p class="fw-medium mb-2">{{ $data->currency }} {{ $persinta }}</p>
+                                                            <p class="fw-medium mb-0">{{ $data->currency }} {{ $totalPrice }}</p>
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
 
-                                                                    </select>
-                                                                </div>
-                                                                <div class="col-md-3 col-12 mb-md-0 mb-3">
-                                                                    <p class="mb-2 repeater-title">Cost</p>
-                                                                    <input type="number"
-                                                                           id="cost{{ $i }}"
-                                                                           class="form-control invoice-item-price mb-2"
-                                                                           placeholder="00" readonly min=""
-                                                                           value="{{ $courses[$i]->price }}" />
-                                                                </div>
-                                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                                    <p class="mb-2 repeater-title">Qty</p>
-                                                                    <input type="number"
-                                                                           class="form-control invoice-item-qty"
-                                                                           placeholder="1" min="1"
-                                                                           value="1" readonly />
-                                                                </div>
-                                                                <div class="col-md-1 col-12 pe-0">
-                                                                    <p class="mb-2 repeater-title">Price</p>
-                                                                    <p class="mb-0 prices">
-                                                                        {{ $courses[$i]->price }}</p>
-                                                                </div>
-                                                            </div>
-                                                            <div
-                                                                class="d-flex flex-column align-items-center repeater-wrapper-delete justify-content-between border-start p-2">
-                                                                <i class="bx bx-x fs-4 text-muted cursor-pointer"
-                                                                   data-repeater-delete></i>
-                                                            </div>
-                                                        </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-12 text-center">
+                                                        {{-- <span class="fw-medium">Note:</span> --}}
+                                                        <span>Thank you for your trust in us and our business</span>
                                                     </div>
-                                                @endfor
-                                                <hr>
-                                                <div class="mb-3">
-                                                    <label for="note"
-                                                           class="form-label fw-medium">Note:</label>
-                                                    <textarea class="form-control" rows="2" placeholder="Invoice note" disabled> {{ $data->note }}</textarea>
                                                 </div>
                                             </div>
+
 
                                         </div>
                                         <div class="col-lg-5 card-body">
@@ -237,7 +250,7 @@
                                                 <p>Total amount of invoice</p>
                                                 <div class="d-flex align-items-center">
                                                     <h1 class="text-heading display-3">{{ $data->currency }}
-                                                        {{ $data->price }}</h1>
+                                                        {{ $totalPrice }}</h1>
                                                     <sub>/month</sub>
                                                 </div>
                                             </div>
@@ -250,8 +263,8 @@
 
                                                         </div>
 
-                                                        <button id="submit" class="mt-2 btn btn-success">
-                                                            <div class="spinner hidden" id="spinner"></div>
+                                                        <button id="submit" class="mt-4 btn btn-success">
+                                                            <div class="spinner-border text-white" style="display: none" id="spinner"></div>
                                                             <span id="button-text">Pay now</span>
                                                             <i class="bx bx-right-arrow-alt scaleX-n1-rtl"></i>
                                                         </button>
@@ -412,12 +425,12 @@
         if (isLoading) {
             // Disable the button and show a spinner
             document.querySelector("#submit").disabled = true;
-            document.querySelector("#spinner").classList.remove("hidden");
-            document.querySelector("#button-text").classList.add("hidden");
+            document.querySelector("#spinner").style.display="inline";
+            document.querySelector("#button-text").style.display="none";
         } else {
             document.querySelector("#submit").disabled = false;
-            document.querySelector("#spinner").classList.add("hidden");
-            document.querySelector("#button-text").classList.remove("hidden");
+            document.querySelector("#spinner").style.display="none";
+            document.querySelector("#button-text").style.display="inline";
         }
     }
 </script>

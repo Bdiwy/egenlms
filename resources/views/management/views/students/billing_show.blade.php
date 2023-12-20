@@ -332,7 +332,7 @@
                 $(".getcopy").on("click",function () {
                     var serial = $(this).data("serial");
                     var Copylinkpaypal = "{{url('student/pay-invoices/paypal/')}}"+"/"+serial;
-                    var Copylinkstripe = "{{url('student/pay-invoices/strip/')}}"+"/"+serial;
+                    var Copylinkstripe = "{{url('student/pay-invoices/online-payment/')}}"+"/"+serial;
                     $('#link1').val(Copylinkpaypal)
                     $('#link2').val(Copylinkstripe)
                 });
