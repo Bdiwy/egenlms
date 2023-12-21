@@ -36,8 +36,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    echo  config('services.SECRET_KEY');
-//    return view('test');
+    
 });
 
 

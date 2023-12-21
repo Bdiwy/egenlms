@@ -8,12 +8,16 @@
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
 
-    <title>LMS| Dashboard</title>
+    @php
+        $system_details = system_details();
+    @endphp
 
-    <meta name="description" content="" />
+    <title>{{$system_details->company_name}}| Dashboard</title>
+
+    <meta name="description" content="dsas" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('storage/assets/img/favicon/favicon.ico') }}" />
+   <link rel="icon" type="image/x-icon" href="{{asset('storage/'.$system_details->logo)}}" />
 
     @include('management.includes.styles')
 

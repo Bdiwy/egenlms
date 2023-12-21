@@ -283,15 +283,15 @@ class HomeController extends Controller
 
     public function createStripeOrderSecetKey($invoice)
     {
-        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = stripe_account()['SECRET_KEY'];
 
         $stripe = new \Stripe\StripeClient($secretKey);
-//        $stripe = new \Stripe\StripeClient(env('SECRET_KEY'));
         $fees = $invoice->price*($invoice->fees/100);
         $total =$invoice->price+$invoice->additional+$fees;
 
         $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => $total,
+            'amount' => round($total),
             'currency' => $invoice->currency,
             // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
 //            'automatic_payment_methods' => [
@@ -308,9 +308,10 @@ class HomeController extends Controller
 
     public function confirm_strip(Request $request,$callback)
     {
-//         $callback; # serial number of invoice
-//         $request;
-        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        //         $callback; # serial number of invoice
+        //         $request;
+        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = stripe_account()['SECRET_KEY'];
 
         $invoice_serial = base64_decode($callback);
         $stripe = new \Stripe\StripeClient($secretKey);

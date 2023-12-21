@@ -10,13 +10,13 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-    <title>{{ $system_info->company_name }}</title>
+    @php
+        $system_details = system_details();
+    @endphp
+    <title>{{ $system_details->company_name }}| Dashboard</title>
 
     <meta name="description" content="" />
-
-    <!-- Favicon -->
-    {{--
-    <link rel="icon" type="image/x-icon" href="{{asset('storage/assets/img/favicon/favicon.ico')}}" /> --}}
+    <link rel="icon" type="image/x-icon" href="{{asset('storage/'.$system_details->logo)}}" />
 
     @include('student.includes.styles')
     <script>
@@ -196,7 +196,7 @@
                                                             @endphp
                                                             @foreach ($courses as $course)
                                                                 <a class="badge bg-label-info d-block mb-2"
-                                                                   href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                                   href="#">{{ $course->serial }}</a>
                                                             @endforeach
                                                         </td>
                                                         <td class="">1</td>
@@ -317,8 +317,9 @@
     // This is a public sample test API key.
     // Don’t submit any personally identifiable information in requests made with this key.
     // Sign in to see your own test API key embedded in code samples.
-    const stripe = Stripe("pk_test_51NrHu1AYMkjVOl3O2CIVK8k8meUB0RI7SU1P6WAhSMpTiLfJ1jgCMruQWdD5AaNSyCymEYLkTSmn6CQz6DEr2aes00mJ9B64Gs");
-{{--    const stripe = Stripe("{{env('PUBLISHABLE_KEY')}}");--}}
+    // const stripe = Stripe("pk_test_51NrHu1AYMkjVOl3O2CIVK8k8meUB0RI7SU1P6WAhSMpTiLfJ1jgCMruQWdD5AaNSyCymEYLkTSmn6CQz6DEr2aes00mJ9B64Gs");
+    const stripeAccountUser = "{{stripe_account()['PUBLISHABLE_KEY']}}";
+    const stripe = Stripe(stripeAccountUser);
 
     // The items the customer wants to buy
 
