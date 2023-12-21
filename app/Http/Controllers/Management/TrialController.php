@@ -323,4 +323,17 @@ class TrialController extends Controller
         $data = $trials;
         return $data;
     }
+
+    public function delete (Request $request,$id,$trial_id)
+    {
+        //  $trial_id;
+        $trial = MemberCourseDetails::find($trial_id);
+        if ($trial->status != "4" or $trial->status != "8" or $trial->status != "3") {
+            $trial->delete();
+            session()->flash('success', 'Deleted Successfuly');
+            
+            return redirect()->back();
+
+        }
+    }
 }

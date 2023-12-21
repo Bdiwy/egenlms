@@ -36,7 +36,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    return view('test');
+    return Auth::user()->permissions;
 });
 
 
@@ -237,6 +237,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
         Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
+        Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
 
     });
 

@@ -123,7 +123,8 @@ class AdminController extends Controller
 
     public function addpermission ($id)
     {
-        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
+        // return $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
+         $roles =  Permission::all();
         $resource = $this->resource;
         $item = User::with('roles', 'permissions')->findOrFail($id);
 
