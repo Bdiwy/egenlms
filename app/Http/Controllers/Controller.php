@@ -227,8 +227,9 @@ class Controller extends BaseController
         }
     }
 
-    public function sendClassUpdateByAllMethodsToStudent($session_id,$type)
+    public function sendClassUpdateByAllMethodsToStudent($session_id,$type,$newData=null,$newTime=null)
     {
+        // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
         $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
         $studentName = $session->student->name;
         $studentTime = $session->student_time;
@@ -238,13 +239,41 @@ class Controller extends BaseController
         $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
         $parentEmail = $session->parent->email;
 
+        $AppMessage ='';
+        $whatsappMessage='';
+        $emailMessage='';
+        if($type == "1") {
+            // teacher is waiting
+            $AppMessage = "Hurry up, Teacher is waiting for you in class room "; # waiting
+            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class";
+        } elseif ($type == "3") {
+            // teacher is cancel class
+            $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
 
-        $message = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*" . system_details()->company_name . " Support team*";
+            $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time\n\njazakallah khayrn";
+
+            $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>$studentTime</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time<br>jazakallah khayrn";
+        } elseif ($type == "4") {
+            // teacher make session as absent
+            $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
+            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class";
+        }elseif ($type == "5"){
+            // teacher end the class
+            $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
+            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class";
+        } else {
+            // nothing
+            return false;
+        }
+
 
         $emailData = [
             "parentName" => $parentName,
             "studentName" => $studentName,
-            "message" => "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class",
+            "message" => $emailMessage,
             "teacherName" => $teacherName,
         ];
 
@@ -254,17 +283,15 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                if($type == "1") {
-                    $message = "Hurry up, Teacher is waiting you in class room "; # waiting
-                }
-                $this->sendNotification("Class notification", $message, $fcmToken->token);
+
+                $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
             }
             UserNotifay::create([
                 "user_id" => $parent_id,
                 "user_type" => 1,
                 "type" => 3,
                 "seen" => "0",
-                "text" => $message,
+                "text" => $AppMessage,
             ]);
         }
 
@@ -277,10 +304,10 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
 
                     if ($datainvoice === '404') {
-                        $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                        $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
                     }
                     if ($datainvoice === true || $ffret === true) {
                         return true;
@@ -297,10 +324,10 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->class_updates == '3') {
             // whatsapp
-            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
 
             if ($datainvoice === '404') {
-                $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
+                $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
             }
             if ($datainvoice === true || $ffret === true) {
                 return true;

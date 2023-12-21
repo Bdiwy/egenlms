@@ -38,7 +38,14 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
 });
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
-    Route::get('pay-invoices/{id}', 'HomeController@pay_invoice')->name('pay_invoices');
+    Route::get('pay-invoices/paypal/{id}', 'HomeController@pay_paypal_invoice')->name('pay_invoices');
+    Route::get('pay-invoices/online-payment/{id}', 'HomeController@pay_strip_invoice')->name('pay_strip_invoices');
+    Route::post('pay-invoices/strip/get-payment-intents/{invoice_serial}', 'HomeController@createStripeOrderSecetKey')->name('paymentIntents');
+
     Route::post('invoices/status/success', 'HomeController@success');
+    Route::get('invoices/strip/payment/success/{payment_callback}', 'HomeController@confirm_strip')->name('stripe.success.payment');
+
+    Route::get('payment-success', 'HomeController@paymentsuccess')->name('payment.success');
+    Route::get('failed-transaction/{id}', 'HomeController@paymentfailed')->name('payment.failed');
 
 });

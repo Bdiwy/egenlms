@@ -266,14 +266,33 @@ class HomeController extends ApiBaseController
         foreach ($requesty_classes as $reqy) {
             $sessionK = MemberCourseDetails::select('teacher_id', 'student_id')->find($reqy->class_id);
 
+            if ($reqy->type == '1') {
+                // parent is send his timezone set
+                # 1->Stusent || 2->Teacher
+                $date = $reqy->date;
+                $time = $reqy->time;
+            } else {
+                // timezone exist belong to teacher
+                $dateold = $reqy->date;
+                $timeold = $reqy->time;
+
+                $londonDateTime = Carbon::parse("$dateold $timeold", "$reqy->timezone");
+
+                $cairoDateTime = $londonDateTime->setTimezone(parent_tz($id));
+
+                $date = date('Y-m-d',strtotime($cairoDateTime));
+                $time = date('H:i A',strtotime($cairoDateTime));
+
+            }
+
             $dde = [
                 "id"    => $reqy->id,
                 "user_id" => $reqy->user_id,
                 "user_type"    => $reqy->user_type,
                 "type" => $reqy->type,
                 "status" => $reqy->status,
-                "sessionDate" => $reqy->date,
-                "sessionTime" => $reqy->time,
+                "sessionDate" => $date,
+                "sessionTime" => $time,
                 "date"  => $reqy->updated_at->diffForHumans(),
                 "student_name" => student_name($sessionK->student_id),
                 "teacher_name" => teacher_name($sessionK->teacher_id),
@@ -779,7 +798,6 @@ class HomeController extends ApiBaseController
         $studentTime = date('h:i A', strtotime($classDetails->student_time));
         $oldTeacherTime = date('h:i A', strtotime($classDetails->teacher_time));
 
-        $messageParent = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Please be in time\n\njazakallah khayrn";
 
         $teacherNewDate = date('Y-m-d', strtotime($teacher_time));
         $teacherNewtime = date('h:i A', strtotime($teacher_time));
@@ -787,13 +805,9 @@ class HomeController extends ApiBaseController
         $messageTeacher = "*DETAILS OF LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
+        $this->sendClassUpdateByAllMethodsToStudent($sessionID,'3',$date,$time);
         $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        if ($data1 === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        }
-        if ($data2 === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        }
+
+
     }
 }

@@ -75,7 +75,7 @@
                                                     <td>{{ $data->currency }}
                                                         @php
                                                             $persinta = $data->price * ($data->fees / 100);
-                                                            echo $totalPrice = $data->price + $persinta + $data->additional . ' ' . $data->currency;
+                                                            echo $totalPrice = $data->price + $persinta + $data->additional;
                                                         @endphp
                                                     </td>
                                                 </tr>
@@ -118,11 +118,11 @@
                                                 @endforeach
                                             </td>
                                             <td class="">1</td>
-                                            <td>{{ $data->price }}</td>
+                                            <td>{{ $data->price }} {{$data->currency}}</td>
                                             <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}
                                             </td>
                                             <td>{{ $data->additional }}</td>
-                                            <td>{{ $totalPrice }}</td>
+                                            <td>{{ $totalPrice }} {{$data->currency}}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="4" class="align-top px-4 py-5">

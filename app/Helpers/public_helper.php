@@ -459,3 +459,11 @@ function getPaidTeacherReport($filter, $item, $from, $to)
         return $results->totalDuration / 60;
     }
 }
+
+function stripe_account() {
+    return [
+        "PUBLISHABLE_KEY" => "",
+        "SECRET_KEY" => ""
+
+    ];
+}

@@ -37,7 +37,7 @@
                                                 <i class="bx bx-dots-vertical-rounded"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                {{-- 
+                                                {{--
                                     @permission('edit-invoice')
                                     <li>
                                         <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
@@ -51,8 +51,14 @@
                                                     class="dropdown-item">
                                                     <i class="fa-regular fa-eye"></i> Show
                                                 </a>
+
+                                                <a href="#" data-bs-toggle="modal" data-bs-target="#copyLink"
+                                                    class="dropdown-item getcopy" data-serial="{{base64_encode($total_fee->serial)}}">
+                                                    <i class="fa-regular fa-copy"></i> Copy link
+                                                </a>
+
                                                 @if ($total_fee->status != 1)
-                                                    
+
                                                     <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
                                                     class="dropdown-item">
                                                     <i class="fa-regular fa-pen-to-square"></i> Edit
@@ -223,6 +229,45 @@
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="copyLink" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-simple modal-edit-user">
+                <div class="modal-content p-3 p-md-5">
+                    <div class="modal-body">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="text-center mb-4">
+                            <h3>Copy Direct link</h3>
+                        </div>
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <div class="">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="h5 fw-bold">Paypal </div>
+                                        <button class="btn btn-primary copy-button" data-linkid="link1"><i class="fa-regular fa-copy me-2"></i> Copy</button>
+
+                                    </div>
+                                    <div class="">
+                                        <input type="text" class="form-control mt-2" name="" id="link1" value="https://example.com/link1">
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="list-group-item">
+                                <div class="">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="h5 fw-bold">Stripe </div>
+                                        <button class="btn btn-primary copy-button" data-linkid="link2"><i class="fa-regular fa-copy me-2"></i> Copy</button>
+                                    </div>
+                                    <div class="">
+                                        <input type="text" class="form-control mt-2" name="" id="link2" value="https://example.com/link2">
+
+                                    </div>
+                                </div>
+                            </li>
+                            <!-- Add more links as needed -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
     @endsection
     @section('scripts')
         <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
@@ -284,6 +329,29 @@
 
                 });
 
+                $(".getcopy").on("click",function () {
+                    var serial = $(this).data("serial");
+                    var Copylinkpaypal = "{{url('student/pay-invoices/paypal/')}}"+"/"+serial;
+                    var Copylinkstripe = "{{url('student/pay-invoices/online-payment/')}}"+"/"+serial;
+                    $('#link1').val(Copylinkpaypal)
+                    $('#link2').val(Copylinkstripe)
+                });
+
+                $(".copy-button").on("click",function () {
+                    var linkId = $(this).data("linkid");
+                    var inputElement = $("#"+linkId);
+                    // Select the text in the input element
+                    inputElement.select();
+                    inputElement[0].setSelectionRange(0, 99999); /* For mobile devices */
+                    // Use the Clipboard API to copy the text to the clipboard
+                    document.execCommand('copy');
+                    // Provide some visual feedback (optional)
+                    Swal.fire(
+                        'Copied',
+                        'Save to your clipboard Successfully',
+                        'success'
+                    );
+                });
             });
         </script>
     @endsection

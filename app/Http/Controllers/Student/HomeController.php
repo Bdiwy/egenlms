@@ -18,6 +18,8 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Stripe\PaymentIntent;
+use Stripe\Stripe;
 
 class HomeController extends Controller
 {
@@ -262,16 +264,113 @@ class HomeController extends Controller
         ]);
     }
 
-    public function pay_invoice(Request $request)
+    public function pay_paypal_invoice(Request $request)
     {
-
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
         $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
         return view('student.views.payinvoice', compact('data', 'courses'));
     }
 
+    public function pay_strip_invoice(Request $request)
+    {
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent')->where('serial', $invoice)->first();
+        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $secdrft = $this->createStripeOrderSecetKey($data);
+        return view('student.views.paystripinvoice', compact('data', 'courses','secdrft'));
+    }
 
+    public function createStripeOrderSecetKey($invoice)
+    {
+        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = stripe_account()['SECRET_KEY'];
+
+        $stripe = new \Stripe\StripeClient($secretKey);
+        $fees = $invoice->price*($invoice->fees/100);
+        $total =$invoice->price+$invoice->additional+$fees;
+
+        $paymentIntent = $stripe->paymentIntents->create([
+            'amount' => round($total),
+            'currency' => $invoice->currency,
+            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+//            'automatic_payment_methods' => [
+//                'enabled' => true,
+//            ],
+            'payment_method_types' => ['card']
+        ]);
+
+        $output = [
+            'clientSecret' => $paymentIntent->client_secret,
+        ];
+        return json_encode($output);
+    }
+
+    public function confirm_strip(Request $request,$callback)
+    {
+        //         $callback; # serial number of invoice
+        //         $request;
+        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = stripe_account()['SECRET_KEY'];
+
+        $invoice_serial = base64_decode($callback);
+        $stripe = new \Stripe\StripeClient($secretKey);
+
+        $payment = $stripe->paymentIntents->retrieve($request->payment_intent, []);
+
+        if ($payment->id === $request->payment_intent and $payment->status === "succeeded") {
+            $invoice = Invoice::where('serial', $invoice_serial)->first();
+            if (!$invoice) {
+                session()->flash('danger', "Something is wrong, contact us");
+                // return redirect()->route('management.members.show', $student_id)->withInput();
+                return redirect()->route('student.payment.failed',$callback);
+            }
+
+            DB::beginTransaction();
+            Invoice::where('serial', $invoice_serial)->update([
+                'status' => '1'
+            ]);
+            MemberCourse::where('has_invoice', $invoice->id)->update([
+                'status' => '1'
+            ]);
+            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                'class_status' => '1'
+            ]);
+
+            $depart = Transaction::create([
+                "head"  => 'Invoice',
+                "description"   => "Invoice from student dashboard via strip",
+                "basic" => $payment->amount,
+                "additional"    => 0,
+                "taxes" => 0,
+                "total" => $payment->amount,
+                "currancy"  => ucwords($payment->currency),
+                "getway"    => 'Strip',
+                "transaction_id"    => $payment->id,
+                "type"  => '1',
+                "invoice_id" => $invoice->id
+            ]);
+
+            if ($depart) {
+
+                DB::commit();
+                return redirect()->route('student.payment.success');
+            } else {
+                DB::rollBack();
+                return redirect()->route('student.payment.failed',$callback);
+
+            }
+        }
+    }
+
+    public function paymentsuccess()
+    {
+        return view('student.views.paymentsuccess');
+    }
+    public function paymentfailed($serial)
+    {
+        return view('student.views.paymentfailed',compact($serial));
+    }
 
 
     public function success(Request $request)
@@ -344,17 +443,6 @@ class HomeController extends Controller
     {
         return 'User declined the payment!';
     }
-
-
-
-
-
-
-
-
-
-
-
 
     public function logout()
     {
