@@ -581,9 +581,9 @@ class HomeController extends ApiBaseController
         $validation = Validator::make($request->all(), [
             'class_id' => 'required|numeric',
             'note' => 'nullable|string',
-            'video' => 'required|mimetypes:video/mp4|max:10480',
+            'video' => 'nullable|mimetypes:video/mp4|max:10480',
         ], [
-            'video.required' => 'Please upload a video file.',
+            // 'video.required' => 'Please upload a video file.',
             'video.mimetypes' => 'The uploaded file must be in MP4 format.',
             'video.max' => 'The video file size must not exceed 10 MB.',
         ]);

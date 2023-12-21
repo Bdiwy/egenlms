@@ -229,7 +229,9 @@
                 <input type="hidden" name="class_id" class="class_id_form_add_queue">
 
                 <div class="modal-body">
-                    <label for="" class="mt-3">Upload video <small class="text-danger"> *</small></label>
+                    <label for="" class="mt-3">Upload video 
+                        {{-- <small class="text-danger"> *</small> --}}
+                    </label>
                     <input type="file" name="video" class="form-control">
                     <small>The video file size must not exceed 10 MB.</small>
                     <label for="" class="mt-3 d-block">Notes</label>
