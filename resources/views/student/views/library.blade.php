@@ -49,11 +49,9 @@
                 <select id="select2_course_select" class="select2 form-select col-md-12"
                     data-placeholder="Filter Categories">
                     <option value="">Filter Categories</option>
-
-                    <option>All Categories</option>
-                    <option>Quran Memorization</option>
-                    <option>Arabic Language</option>
-                    <option>Tafseer</option>
+                    @foreach($categories as $category)
+                    <option value="{{$category->name}}">{{$category->name}}</option>
+                    @endforeach
                 </select>
             </div>
         </div>

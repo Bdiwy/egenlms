@@ -27,7 +27,7 @@
     <div class="col-6">
         <label class="fw-bolder mt-2">Description</label>
         <div class="mb-10 fv-row col-12">
-            {!!Form::textarea('description', null, array( 'id' => 'description', 'placeholder'=>'Description',
+            {!!Form::textarea('description', "Category Description", array( 'id' => 'description', 'placeholder'=>'Description',
             'class'=>'form-control'. ($errors->has('description') ? ' is-invalid' : null)))!!}
         </div>
     </div>

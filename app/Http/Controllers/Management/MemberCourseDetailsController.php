@@ -56,7 +56,9 @@ class MemberCourseDetailsController extends Controller
                 'summary' => NULL,
                 'homework' => NULL,
                 'note' => NULL,
-                'files' => NULL
+                'files' => NULL,
+                's_start_at' =>Null,
+                't_start_at' =>Null,
             ]
         );
         // return redirect()->back();

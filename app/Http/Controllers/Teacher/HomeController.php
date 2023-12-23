@@ -240,7 +240,9 @@ class HomeController extends Controller
     public function library()
     {
         $posts = Libirary::where('category_id', '!=', null)->paginate(100);
-        return view('teacher.views.library', compact('posts'));
+        $categories = Libirary::where('type','category')->get();
+
+        return view('teacher.views.library', compact('posts', 'categories'));
     }
     public function privacyPolicy()
     {

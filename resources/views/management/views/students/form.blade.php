@@ -88,7 +88,7 @@
     @endif
 
     <div class="col-md-6">
-        <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger">*</b></label>
+        <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger"></b></label>
         {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Whatsapp Group name',
                 'class'=>'form-control'. ($errors->has('group_id') ? ' is-invalid' : null)))!!}
     </div>
