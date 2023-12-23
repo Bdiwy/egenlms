@@ -321,15 +321,33 @@
                                                     data-class_id="` + session_class_id + `">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                 </a>
+                                                
                                                 `);
 
 
 
-
+                        location.reload();
                     },
 
 
                 })
+                /*
+                document.addEventListener('DOMContentLoaded', function() {
+                    const refreshLinks = document.querySelectorAll('.refresh-link');
+
+                    refreshLinks.forEach(link => {
+                        link.addEventListener('click', function(event) {
+                            // Prevent the link from opening immediately
+                            event.preventDefault();
+
+                            // Open the link in a new tab/window
+                            window.open(link.href, '_blank');
+
+                            // Refresh the current page
+                            location.reload();
+                        });
+                    });
+                });*/
             })
 
 
@@ -447,22 +465,7 @@
         })
     </script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const refreshLinks = document.querySelectorAll('.refresh-link');
-
-            refreshLinks.forEach(link => {
-                link.addEventListener('click', function(event) {
-                    // Prevent the link from opening immediately
-                    event.preventDefault();
-
-                    // Open the link in a new tab/window
-                    window.open(link.href, '_blank');
-
-                    // Refresh the current page
-                    location.reload();
-                });
-            });
-        });
+        
     </script>
     {!! $de !!}
 @endsection

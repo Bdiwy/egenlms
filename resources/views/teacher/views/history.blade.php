@@ -45,7 +45,7 @@
                                         @if ($newfiles = explode(',', $item->files))
                                         @php $lastitem = end($newfiles); @endphp
                                             @foreach ($newfiles as $key => $file)
-                                                <a class="badge mb-1 bg-primary text-white" href="{{ asset('storage/homework/' . $file) }}"
+                                                <a class="badge mb-1 bg-primary text-white" href="{{ asset('storage/' . $file) }}"
                                                     target="_blank">File ({{ ++$key }})</a> 
                                                     @if ($lastitem != $file)
                                                         <span class="">,</span>

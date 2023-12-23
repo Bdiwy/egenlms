@@ -281,7 +281,7 @@ class StudentController extends Controller
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
-            'group_id' => 'required',
+            'group_id' => 'nullable',
         ]);
 
         $inputs = $request->except('timezone_diff');

@@ -89,7 +89,7 @@
         </select>
     </div>
     <div class="col-md-6">
-        <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger">*</b></label>
+        <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger"></b></label>
         {!!Form::text('group_id', null, array( 'id' => 'group_id', 'placeholder'=>'Whatsapp Group name',
                 'class'=>'form-control'. ($errors->has('group_id') ? ' is-invalid' : null)))!!}
     </div>
@@ -177,7 +177,7 @@
     <div class="col-md-6">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Fixed Salary<b class="text-danger"></b></label>
-            {!!Form::number('fixed_salary', null, array('id' => 'fixed_salary', 'step'=>'0.01','placeholder'=>'Fixed Salary','class'=>'form-control'))!!}
+            {!!Form::number('fixed_salary', "0", array('id' => 'fixed_salary', 'step'=>'0.01','placeholder'=>'Fixed Salary','class'=>'form-control'))!!}
         </div>
     </div>
 
@@ -188,7 +188,7 @@
     <div class="col-md-6">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Fine Per Session<b class="text-danger"></b></label>
-            {!!Form::number('fine_per_hour', null, array('id' => 'fine_per_hour', 'step'=>'0.01','placeholder'=>'Fine Per Hour','class'=>'form-control'))!!}
+            {!!Form::number('fine_per_hour', "0", array('id' => 'fine_per_hour', 'step'=>'0.01','placeholder'=>'Fine Per Hour','class'=>'form-control'))!!}
         </div>
     </div>
 
@@ -212,19 +212,19 @@
 
     <div class="col-md-6">
         <div class="mb-0 fv-row">
-            <label class="fw-bolder mt-3">Zoom email<b class="text-danger">*</b></label>
+            <label class="fw-bolder mt-3">Zoom email<b class="text-danger"></b></label>
             {!!Form::text('zoom_email', null, array('id' => 'zoom_email', 'placeholder'=>'zoom email','class'=>'form-control'))!!}
         </div>
     </div>
     <div class="col-md-6">
         <div class="mb-0 fv-row">
-            <label class="fw-bolder mt-3">Zoom password<b class="text-danger">*</b></label>
+            <label class="fw-bolder mt-3">Zoom password<b class="text-danger"></b></label>
             {!!Form::text('zoom_password', null, array('id' => 'zoom_password', 'placeholder'=>'Zoom Password','class'=>'form-control'))!!}
         </div>
     </div>
     <div class="col-md-12">
         <div class="mb-0 fv-row">
-            <label class="fw-bolder mt-3">Zoom meeting link<b class="text-danger">*</b></label>
+            <label class="fw-bolder mt-3">Zoom meeting link<b class="text-danger"></b></label>
             {!!Form::text('zoom_meeting_link', null, array('id' => 'zoom_meeting_link', 'placeholder'=>'Zoom Meeting link','class'=>'form-control'))!!}
         </div>
     </div>
