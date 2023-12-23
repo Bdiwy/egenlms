@@ -5,7 +5,11 @@
 $counter = 1;
 
 @endphp
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 @permission('view-teacher-category')
+
 @section('content')
 
 
@@ -118,7 +122,9 @@ $counter = 1;
 @endsection
 @endpermission
 @section('scripts')
-<script src="{{ asset('storage/assets/js/sweetalert.js') }}"></script>
+   <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
 
 
 <script>

@@ -45,13 +45,16 @@ $resource['action'] => '#',
                   <tbody class="table-border-bottom-0">
                     @foreach ($monthly_classes as $class)
                         <tr>
-                            <td> {{day_name($class->day) .', '. date('d-m-y',strtotime($class->teacher_date))}} <p> {{date('h:i A',strtotime($class->teacher_time))}} </p></td>
+                            <td> {{date('d-m-y',strtotime($class->teacher_date))}} <p> {{date('h:i A',strtotime($class->teacher_time))}} </p></td>
                             <td><a href="{{ route('management.members.show',$class->student_id) }}"> {{student_name($class->student_id) ." ". parent_name($class->parent_id)}}</a>  </td>
-                            <td>{{course_name($class->active_course_id)}} <p>Duration ({{$class->duration}}) </p></td>
+                            <td>{{course_name($class->active_course_id)}} <p>Duration <span class="badge bg-primary">({{$class->duration}} min) </span></p></td>
                             {{-- <td>
                                 {!! hours_left($class->member_course_id,$class->type) !!}
                             </td> --}}
                             <td><a href="{{route('management.ClassHistory',$class->id)}}" data-status="{{$class->id}}">
+                                @if ($class->type =='2')
+                                    <span class="badge bg-primary">Trial</span><br>
+                                @endif
                                 {!! getStatusBadge($class->status) !!}
                                 <p><small> Show Details </small></p>
                                 </a> </td>
@@ -61,9 +64,6 @@ $resource['action'] => '#',
                   </tbody>
                 </table>
               </div>
-              <div class="pagination pagination-round pagination-primary d-flex justify-content-end mt-3">
-                {{ $monthly_classes->links() }}
-            </div>
             </div>
     </div>
 </div>

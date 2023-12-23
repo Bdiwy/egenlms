@@ -328,12 +328,14 @@ class TrialController extends Controller
     {
         //  $trial_id;
         $trial = MemberCourseDetails::find($trial_id);
-        if ($trial->status != "4" or $trial->status != "8" or $trial->status != "3") {
+        if ($trial->status === "4" or $trial->status === "8" or $trial->status === "3") {
+            session()->flash('danger', "Can't delete trial ");
+            return redirect()->back();
+        } else {
             $trial->delete();
             session()->flash('success', 'Deleted Successfuly');
-            
             return redirect()->back();
-
+            
         }
     }
 }

@@ -27,7 +27,7 @@
     <div class="col-6">
         <label class="fw-bolder mt-3">Description</label>
         <div class="mb-10 fv-row col-12">
-            {!! Form::textarea('description', null, [
+            {!! Form::textarea('description', "Category Description", [
                 'id' => 'description',
                 'placeholder' => 'Description',
                 'rows' =>'4',

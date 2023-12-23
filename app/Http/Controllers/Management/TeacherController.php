@@ -175,11 +175,11 @@ class TeacherController extends Controller
 
             'currency' => 'required',
             'hour_rate' => 'required',
-            'group_id' => 'required',
+            'group_id' => 'nullable',
 
-            'zoom_email' => 'required',
-            'zoom_password' => 'required',
-            'zoom_meeting_link' => 'required',
+            'zoom_email' => 'nullable',
+            'zoom_password' => 'nullable',
+            'zoom_meeting_link' => 'nullable',
         ]);
 
 
