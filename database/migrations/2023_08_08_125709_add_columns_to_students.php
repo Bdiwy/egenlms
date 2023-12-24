@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::table('students', function (Blueprint $table) {
             $table->after('total_hour',function($table){
-                $table->string('group_id');
+                $table->string('group_id')->nullable();
             });
         });
     }

@@ -19,7 +19,9 @@ Route::get('/student', function () {
 });
 
 Route::get('student/signin', 'Student\LoginController@index')->name('student.login.form');
+Route::get('student/register', 'Student\LoginController@registerform')->name('student.register.form');
 Route::post('student/signin', 'Student\LoginController@login')->name('student.login');
+Route::post('student/register', 'Student\LoginController@register')->name('student.register');
 
 Route::prefix('student')->namespace('Student')->name('student.')->middleware(['student:student'])->group(function () {
 
