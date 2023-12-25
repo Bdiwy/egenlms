@@ -225,6 +225,24 @@
                 @endpermission
             </ul>
         </li>
+        <li class="menu-item {{ active_route('groups', true) }}">
+            <a class="menu-link menu-toggle" href="javascript:void(0);">
+                <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
+                <div> Groups </div>
+            </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ active_route('show-groups', true) }}">
+                    <a class="menu-link" href="{{ route('management.groups.index') }}">
+                        <div>Show Groups</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ active_route('owner', true) }}">
+                    <a class="menu-link" href="{{ route('management.groups.create') }}">
+                        <div>Add new Group</div>
+                    </a>
+                </li>
+            </ul>
+        </li>
         @permission('holiday')
             <li class="menu-item {{ active_route('public-holiday') }}">
                 <a href="{{ route('management.public_holiday.create') }}" class="menu-link ">
