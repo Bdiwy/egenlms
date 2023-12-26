@@ -393,7 +393,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
     # Groups
-    Route::resource('resources', GroupController::class);
+    Route::resource('groups', GroupController::class);
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
 

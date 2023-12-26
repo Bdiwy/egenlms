@@ -9,8 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class MemberCourse extends Model
 {
-    use HasFactory;
-    use softDeletes;
+    use HasFactory,softDeletes;
     public $table = 'member_courses';
     protected $guarded = [];
 

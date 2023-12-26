@@ -14,8 +14,23 @@ return new class extends Migration
     public function up()
     {
         Schema::create('groups', function (Blueprint $table) {
-            $table->increments('id');
-            
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->date('start_date')->nullable();
+
+            $table->unsignedBigInteger('teacher_id')->nullable();
+            $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('SET NULL');
+
+
+            $table->json('students')->nullable();
+
+            $table->float('t_hour_rate')->nullable();
+            $table->float('s_hour_rate')->nullable();
+            // $table->integer('max_student')->nullable();
+            $table->json('schedule')->nullable();
+            $table->string('status');
+
+            $table->softDeletes();
             $table->timestamps();
         });
     }

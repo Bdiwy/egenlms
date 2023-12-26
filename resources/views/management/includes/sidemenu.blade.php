@@ -227,16 +227,16 @@
         </li>
         <li class="menu-item {{ active_route('groups', true) }}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
-                <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
+                <i class="menu-icon fa-solid fa-people-group"></i>
                 <div> Groups </div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ active_route('show-groups', true) }}">
+                <li class="menu-item {{ active_route('groups/', true) }}">
                     <a class="menu-link" href="{{ route('management.groups.index') }}">
                         <div>Show Groups</div>
                     </a>
                 </li>
-                <li class="menu-item {{ active_route('owner', true) }}">
+                <li class="menu-item {{ active_route('ups/create', true) }}">
                     <a class="menu-link" href="{{ route('management.groups.create') }}">
                         <div>Add new Group</div>
                     </a>
