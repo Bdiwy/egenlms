@@ -15,7 +15,7 @@
     @permission('search-teacher')
     @section('content')
         {{-- ----------------------------------------- --}}
-        <form action="{{ route('management.store_request_schedule') }}" method="POST">
+        <form action="{{ route('management.groups.store') }}" method="POST">
             @csrf
             <div class="col-12 mb-4">
                 <div class="card">
@@ -32,11 +32,11 @@
                             <div class="row col-md-6 ">
                                 <div class="col-12">
                                     <label for="" class="fw-bolder">Group Name</label>
-                                    <input type="text" name="name" class="form-control" id="">
+                                    <input type="text" name="name" class="form-control" id="" placeholder="Group name">
                                 </div>
                                 <div class="col-12 mt-3">
                                     <label for="" class="fw-bolder">Strat Date <small>(Frist session Date)</small></label>
-                                    <input type="date" name="start_date" class="basicFlatpickr form-control" id="">
+                                    <input type="date" name="start_date" class="basicFlatpickr form-control" id="" placeholder="Y-m-d">
                                 </div>
                                 <div class="col-12 mt-3">
                                     <label for="" class="fw-bolder">Teacher</label>
@@ -49,12 +49,12 @@
                                 </div>
                                 <div class="col-12 mt-3">
                                     <label for="" class="fw-bolder">Teacher hour rate</label>
-                                    <input type="number" step="0.01" name="t_hour_rate" class="form-control" id="">
+                                    <input type="number" step="0.01" name="t_hour_rate" class="form-control" id="" placeholder="Teacher rate per hour">
                                 </div>
                                 <div class="col-12 mt-3">
                                     <label for="" class="fw-bolder">Students</label>
                                     <select class="select2_course_select select2 form-select form-conntrol"
-                                        data-placeholder="Choose students" multiple>
+                                        data-placeholder="Choose students" name="students[]" multiple>
 
                                         @foreach($students as $student)
                                         <option value="{{$student->id}}">{{$student->name}} ({{$student->parent->first_name." ".$student->parent->last_name}})</option>
@@ -64,7 +64,7 @@
                                 </div>
                                 <div class="col-12 mt-3">
                                     <label for="" class="fw-bolder">Student hour rate</label>
-                                    <input type="number" step="0.01" name="t_hour_rate" class="form-control" id="">
+                                    <input type="number" step="0.01" name="s_hour_rate" class="form-control" id="" placeholder="Student rate per hour">
                                 </div>
                                 <div class="col-md-12">
                                     <label class="fw-bolder mt-3">Course Name</label>
@@ -76,14 +76,12 @@
                                     </select>
                                 </div>
 
-                                
-
                             </div>
 
                             <div class="row col-md-6">
                                 <label class="fw-bolder">TimeTable</label>
                                 @for ($i = 0; $i < 7; $i++)
-                                    <div class="col-md-12 mb-3">
+                                    <div class="col-md-12 mb-2">
                                         <div class="input-group">
                                             <div class="input-group-text">
                                                 <input class="form-check-input" id="schedule{{ $i }}"
@@ -93,7 +91,7 @@
                                                     {{ day_name($i) }} </label>
                                             </div>
                                             <input type="time" class="form-control time-picker"
-                                                name="schedule[{{ $i }}][time]" placeholder="HH:MM">
+                                                name="schedule[{{ $i }}][time]" placeholder="H:M">
 
                                             <select required="" name="schedule[{{ $i }}][duration]"
                                                 class="form-control">
@@ -108,8 +106,12 @@
 
                             </div>
                         </div>
+                        <div class="mt-4">
+                            <button class="btn btn-primary" type="submit">Submit </button>
+                        </div>
                     </div>
                 </div>
+            
             </div>
 
         </form>
