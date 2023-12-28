@@ -15,12 +15,13 @@ return new class extends Migration
     {
         Schema::create('groups', function (Blueprint $table) {
             $table->bigIncrements('id');
+            $table->string('serial')->unique();
             $table->string('name');
             $table->date('start_date')->nullable();
-
+            $table->float('total_hours')->nullable();
+            $table->integer('course_id')->nullable();
             $table->unsignedBigInteger('teacher_id')->nullable();
             $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('SET NULL');
-
 
             $table->json('students')->nullable();
 
