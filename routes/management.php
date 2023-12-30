@@ -1,27 +1,29 @@
 <?php
 
-use App\Mail\ClassReminder;
-use App\Models\Invoice;
-use App\Models\SystemNotify;
-use App\Models\Teacher;
-use App\Models\UserNotifay;
-use App\Models\UserSetting;
 use Carbon\Carbon;
 use Carbon\Factory;
 use App\Models\Country;
+use App\Models\Invoice;
+use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
-use Illuminate\Support\Facades\Mail;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
+use App\Mail\ClassReminder;
+use App\Models\UserNotifay;
+use App\Models\UserSetting;
+use App\Models\SystemNotify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Management\GroupController;
+use App\Http\Controllers\Management\SettingsController;
 use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
@@ -390,6 +392,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
+    # Groups
+    Route::resource('groups', GroupController::class);
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
 
