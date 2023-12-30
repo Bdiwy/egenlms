@@ -131,8 +131,6 @@ class GroupController extends Controller
             $inputs['students'] = $inputs['students'];
             $inputs['t_hour_rate'] = $inputs['t_hour_rate'];
             $inputs['s_hour_rate'] = $inputs['s_hour_rate'];
-            
-
 
             $newGroup = Group::create($inputs);
 
