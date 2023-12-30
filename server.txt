@@ -1,7 +1,7 @@
 server {
 listen 80;
 listen 443 ssl;
-server_name _ portal.quranicinstitute.net www.portal.quranicinstitute.net;
+server_name _ portal.islamjeel.com www.portal.islamjeel.com;
 root /var/www/laravel/public;
 
 add_header X-Frame-Options "SAMEORIGIN";
@@ -32,8 +32,8 @@ deny all;
 }
 
 listen 443 ssl; # managed by Certbot
-ssl_certificate /etc/letsencrypt/live/portal.quranicinstitute.net/fullchain.pem; # managed by Certbot
-ssl_certificate_key /etc/letsencrypt/live/portal.quranicinstitute.net/privkey.pem; # managed by Certbot
+ssl_certificate /etc/letsencrypt/live/portal.islamjeel.com/fullchain.pem; # managed by Certbot
+ssl_certificate_key /etc/letsencrypt/live/portal.islamjeel.com/privkey.pem; # managed by Certbot
 include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
 ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
 
