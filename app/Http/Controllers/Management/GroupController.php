@@ -125,8 +125,10 @@ class GroupController extends Controller
             $inputs['teacher_id'] = $request['teacher'];
             $inputs['status'] = 0;
 
+
             return $inputs; 
             return $newGroup = Group::create($inputs);
+
 
             $originalArray = $request->schedule;
             // Filter the array to keep only the items with the "value" key
