@@ -2,6 +2,7 @@
 
 use Carbon\Carbon;
 use Carbon\Factory;
+use App\Models\GroupSessions;
 use App\Models\Country;
 use App\Models\Invoice;
 use App\Models\Teacher;
@@ -20,8 +21,8 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Route;
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Management\GroupController;
 use App\Http\Controllers\Management\SettingsController;
 use App\Http\Controllers\Management\AutoreminderController;
@@ -38,7 +39,19 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run',function (){
-    return Auth::user()->permissions;
+    return GroupSessions::create([
+        "serial"        => "245",
+        "name"          => "name",
+        "start_date"    => "2023-12-21",
+        "total_hours"   => "8",
+        "course_id"     => "1",
+        "teacher_id"    => "1",
+        "students"      => "{students}",
+        "t_hour_rate"   => "100",
+        "s_hour_rate"   => "3",
+        "status"        => 0,
+    ]);
+    
 });
 
 

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
-use App\Models\Group;
 use App\Models\Course;
 use App\Models\Teacher;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 
@@ -28,7 +28,7 @@ class GroupController extends Controller
     {
         $resource = $this->resource;
 
-        $data = Group::paginate(150);
+        $data = GroupSessions::paginate(150);
         return view('management.views.' . $resource['view'] . '.index', compact('data', 'resource'));
     }
 
@@ -56,7 +56,7 @@ class GroupController extends Controller
             'suggested_total_hours'   => 'required|numeric',
         ]);
         try {
-            DB::beginTransaction();
+            // DB::beginTransaction();
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
@@ -111,25 +111,36 @@ class GroupController extends Controller
 
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
-            while (Group::where('serial', $serialNumber__course)->exists()) {
+            while (GroupSessions::where('serial', $serialNumber__course)->exists()) {
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
 
 
             // create member course
-            $inputs = $request->only(['name', 'start_date', 't_hour_rate', 'students', 's_hour_rate', 'course_id']);
+            // $inputs = $request->only(['name', 'start_date', 't_hour_rate', 'students', 's_hour_rate', 'course_id']);
             
             
-            $inputs['serial'] = $serialNumber__course;
-            $inputs['total_hours'] = $request['suggested_total_hours'];
-            $inputs['teacher_id'] = $request['teacher'];
-            $inputs['status'] = 0;
+            // $inputs['serial'] = $serialNumber__course;
+            // $inputs['total_hours'] = $request['suggested_total_hours'];
+            // $inputs['teacher_id'] = $request['teacher'];
+            // $inputs['status'] = 0;
 
 
-            return $inputs; 
-            return $newGroup = Group::create($inputs);
+            // return $inputs; 
+            $newGroup = GroupSessions::create([
+                "serial"        => $serialNumber__course,
+                "name"          => $request->name,
+                "start_date"    => $request->start_date,
+                "total_hours"   => $request->suggested_total_hours,
+                "course_id"     => $request->course_id,
+                "teacher_id"    => $request->teacher,
+                "students"      => $request->students,
+                "t_hour_rate"   => $request->t_hour_rate,
+                "s_hour_rate"   => $request->s_hour_rate,
+                "status"        => 0,
+            ]);
 
-
+            return "texst 1";
             $originalArray = $request->schedule;
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -145,10 +156,10 @@ class GroupController extends Controller
 
 
 
-            DB::commit();
+            // DB::commit();
             return redirect()->route('management.groups.index')->with('success', 'Group Created Successfully');
         } catch (\Exception $e) {
-            DB::rollback();
+            // DB::rollback();
             return redirect()->back()->with('error', $e->getMessage());
             // return redirect()->back()->with('danger', "something is wrong, try again later");
         }
