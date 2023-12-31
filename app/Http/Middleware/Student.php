@@ -10,6 +10,7 @@ class Student
 {
     public function handle($request, Closure $next, $guard = 'student')
     {
+
         if (Auth::guard($guard)->check()) {
             return $next($request);
         }

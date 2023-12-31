@@ -18,12 +18,19 @@ Route::get('/student', function () {
     return redirect('/student/signin');
 });
 
-Route::get('student/signin', 'Student\LoginController@index')->name('student.login.form');
-Route::get('student/register', 'Student\LoginController@registerform')->name('student.register.form');
-Route::post('student/signin', 'Student\LoginController@login')->name('student.login');
-Route::post('student/register', 'Student\LoginController@register')->name('student.register');
 
-Route::prefix('student')->namespace('Student')->name('student.')->middleware(['student:student'])->group(function () {
+Route::prefix('student')->namespace('Student')->name('student.')->group(
+    function () {
+        Route::get('signin', 'LoginController@index')->name('login.form');
+        Route::post('signin', 'LoginController@login')->name('login');
+        Route::get('register', 'RegisterController@registerform')->name('register.form');
+        Route::post('register', 'RegisterController@register')->name('register');
+        Route::get('verification', 'RegisterController@verificationform')->name('verify');
+        Route::post('verification', 'RegisterController@verifyPhoneNumber')->name('verify.form');
+    }
+);
+
+Route::prefix('student')->namespace('Student')->name('student.')->middleware(['student:student', 'phone.verified'])->group(function () {
 
     Route::get('home', 'HomeController@home')->name('home');
     Route::get('timetable', 'HomeController@timetable')->name('timetable');
@@ -36,7 +43,6 @@ Route::prefix('student')->namespace('Student')->name('student.')->middleware(['s
     Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
     Route::post('cancel-request-form', 'HomeController@Cancel_request');
     Route::post('logout', 'LoginController@logout')->name('logout');
-
 });
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
@@ -49,5 +55,4 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
 
     Route::get('payment-success', 'HomeController@paymentsuccess')->name('payment.success');
     Route::get('failed-transaction/{id}', 'HomeController@paymentfailed')->name('payment.failed');
-
 });
