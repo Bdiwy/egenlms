@@ -117,24 +117,20 @@ class GroupController extends Controller
 
 
             // create member course
-            $inputs = $request->only(['name', 'start_date', 'teacher', 't_hour_rate', 'students', 's_hour_rate', 'course_id', 'suggested_total_hours']);
+            $inputs = $request->only(['name', 'start_date', 't_hour_rate', 'students', 's_hour_rate', 'course_id']);
             
             
             $inputs['serial'] = $serialNumber__course;
-            $inputs['total_hours'] = $inputs['suggested_total_hours'];
-            $inputs['start_date'] = $inputs['start_date'];
-            $inputs['teacher_id'] = $inputs['teacher'];
-            $inputs['course_id'] = $inputs['course_id'];
+            $inputs['total_hours'] = $request['suggested_total_hours'];
+            $inputs['teacher_id'] = $request['teacher'];
             $inputs['status'] = 0;
 
-            $inputs['name'] = $inputs['name'];
-            $inputs['students'] = $inputs['students'];
-            $inputs['t_hour_rate'] = $inputs['t_hour_rate'];
-            $inputs['s_hour_rate'] = $inputs['s_hour_rate'];
 
-            $newGroup = Group::create($inputs);
+            return $inputs; 
+            return $newGroup = Group::create($inputs);
 
-            $originalArray = $request['schedule'];
+
+            $originalArray = $request->schedule;
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
