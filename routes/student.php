@@ -25,24 +25,29 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(
         Route::post('signin', 'LoginController@login')->name('login');
         Route::get('register', 'RegisterController@registerform')->name('register.form');
         Route::post('register', 'RegisterController@register')->name('register');
-        Route::get('verification', 'RegisterController@verificationform')->name('verify');
-        Route::post('verification', 'RegisterController@verifyPhoneNumber')->name('verify.form');
     }
 );
 
-Route::prefix('student')->namespace('Student')->name('student.')->middleware(['student:student', 'phone.verified'])->group(function () {
+Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
+    Route::middleware(['student:student'])->group(function () {
+        Route::get('verification', 'RegisterController@verificationForm')->name('verify');
+        Route::get('resend', 'RegisterController@resendCode')->name('resend');
+        Route::post('verification', 'RegisterController@verifyPhoneNumber')->name('verify.form');
 
-    Route::get('home', 'HomeController@home')->name('home');
-    Route::get('timetable', 'HomeController@timetable')->name('timetable');
-    Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
-    Route::get('library', 'HomeController@library')->name('library');
-    Route::post('enter-class', 'HomeController@change_class_status');
-    Route::get('billing', 'HomeController@billing')->name('billing');
-    Route::get('student-history/{id}', 'HomeController@history')->name('history');
-    Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
-    Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
-    Route::post('cancel-request-form', 'HomeController@Cancel_request');
-    Route::post('logout', 'LoginController@logout')->name('logout');
+        Route::middleware(['phoneVerified'])->group(function () {
+            Route::get('home', 'HomeController@home')->name('home');
+            Route::get('timetable', 'HomeController@timetable')->name('timetable');
+            Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
+            Route::get('library', 'HomeController@library')->name('library');
+            Route::post('enter-class', 'HomeController@change_class_status');
+            Route::get('billing', 'HomeController@billing')->name('billing');
+            Route::get('student-history/{id}', 'HomeController@history')->name('history');
+            Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
+            Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+            Route::post('cancel-request-form', 'HomeController@Cancel_request');
+            Route::post('logout', 'LoginController@logout')->name('logout');
+        });
+    });
 });
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(function () {

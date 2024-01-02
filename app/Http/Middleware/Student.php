@@ -14,7 +14,6 @@ class Student
         if (Auth::guard($guard)->check()) {
             return $next($request);
         }
-        return response()->view('student.login');
+        return redirect(route('student.login'));
     }
 }
-

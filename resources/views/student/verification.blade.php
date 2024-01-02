@@ -63,7 +63,6 @@
                         <h4 class="mb-2">Verify Your Phone Number</h4>
                         <form id="formVerification" class="mb-3" action="{{ route('student.verify.form') }}"
                             method="POST">
-                            {{-- <span>{{ $countryCode }}{{ $phone }}</span> --}}
                             @if ($errors->any())
                                 <div class="alert alert-danger">
                                     <ul>
@@ -81,7 +80,14 @@
                                         placeholder="Verification Code" maxlength="6" required />
                                 </div>
                             </div>
-                            <button class="mt-1 btn btn-primary d-grid w-30" id="submit">Verify</button>
+                            <div>
+                                <button class="mt-1 btn btn-primary d-grid w-30" id="submit">Verify</button>
+                                <div style="display: flex">
+                                    <button class="mt-1 btn btn-primary d-grid w-30" id="resendButton"
+                                        onclick="resend()" disabled>Resend</button>
+                                    <span id="timer"></span>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -105,6 +111,57 @@
                 if (code.value.length > code.maxLength) code.value = code.value.slice(0, code.maxLength);
             });
         })
+    </script>
+
+    <script>
+        let seconds = 60;
+        let timer;
+
+        function startTimer() {
+            timer = setInterval(function() {
+                document.getElementById('timer').innerText = seconds + 's';
+                seconds--;
+
+                if (seconds < 0) {
+                    clearInterval(timer);
+                    document.getElementById('resendButton').disabled = false;
+                    document.getElementById('timer').innerText = '';
+                }
+            }, 1000);
+        }
+
+        function resend() {
+            // Call your Laravel controller function here
+            // You can use Axios or fetch to make an AJAX request to the controller
+
+            // Example using fetch:
+            $.ajax({
+                url: "{{ route('student.resend') }}",
+                type: 'get',
+
+                beforeSend: function() {
+                    $(this).html(
+                        `<div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div>`
+                    );
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        alert(data.msg)
+                    } else {
+                        alert('Wrong')
+                    }
+                }
+
+            });
+
+            // Reset the timer
+            seconds = 60;
+            document.getElementById('resendButton').disabled = true;
+            startTimer();
+        }
+
+        // Start the timer when the page loads
+        startTimer();
     </script>
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->

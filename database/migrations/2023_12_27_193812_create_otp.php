@@ -16,11 +16,9 @@ return new class extends Migration
     {
         Schema::create('otp', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('students');
+            $table->foreignId('user_id')->constrained('students')->onDelete('cascade');
             $table->string('phone_number')->unique();
             $table->string('code')->unique();
-            $table->boolean('isVerified')->default(false);
-            $table->rememberToken();
             $table->timestamps();
         });
     }
