@@ -12,4 +12,16 @@ class GroupSessions extends Model
     protected $table = 'groups';
     protected $guarded = [];
 
+    protected $casts = [
+        'students' => 'array',
+    ];
+
+
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class, 'teacher_id');
+    }
+
+
+
 }

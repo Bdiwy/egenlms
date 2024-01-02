@@ -28,7 +28,7 @@ class GroupController extends Controller
     {
         $resource = $this->resource;
 
-        $data = GroupSessions::paginate(150);
+        $data = GroupSessions::with('teacher')->paginate(150);
         return view('management.views.' . $resource['view'] . '.index', compact('data', 'resource'));
     }
 
@@ -56,7 +56,7 @@ class GroupController extends Controller
             'suggested_total_hours'   => 'required|numeric',
         ]);
         try {
-            // DB::beginTransaction();
+            DB::beginTransaction();
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
@@ -128,6 +128,7 @@ class GroupController extends Controller
 
             // return $inputs; 
             $newGroup = GroupSessions::create([
+            // $newGroup = GroupSessions::create([
                 "serial"        => $serialNumber__course,
                 "name"          => $request->name,
                 "start_date"    => $request->start_date,
@@ -140,7 +141,6 @@ class GroupController extends Controller
                 "status"        => 0,
             ]);
 
-            return "texst 1";
             $originalArray = $request->schedule;
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -156,10 +156,10 @@ class GroupController extends Controller
 
 
 
-            // DB::commit();
+            DB::commit();
             return redirect()->route('management.groups.index')->with('success', 'Group Created Successfully');
         } catch (\Exception $e) {
-            // DB::rollback();
+            DB::rollback();
             return redirect()->back()->with('error', $e->getMessage());
             // return redirect()->back()->with('danger', "something is wrong, try again later");
         }
@@ -168,6 +168,40 @@ class GroupController extends Controller
     public function show($id)
     {
         //
+    }
+
+    public function getTimetable(Request $request)
+    {
+        $id = $request->id;
+        $type = $request->type;
+
+        if ($type == '1') {
+            // is time table
+            $data = GroupSessions::select('schedule')->find($id);
+            $schedule = json_decode($data->schedule);
+            return  response()->json($schedule);
+        } 
+        if ($type == '2') {
+            // is schedule
+            $data = GroupSessions::select('students')->find($id);
+            $dd = '';
+            $counter = 1;
+            if (is_null($data->students)) {
+                $dd = '<tr><td colspan="3">No Students added</td></tr>';
+            } else {
+
+                foreach ($data->students as $key => $value) {
+                    $dd.= "<tr><td> ".$counter++ ." </td><td> ". student_name($value) ." </td><td><button>click</button></td></tr>";
+                }
+            }
+
+            return  response()->json([
+                "status" =>1,
+                "msg" =>$dd
+            ]);
+        }
+        
+        
     }
 
     public function edit($id)
