@@ -8,9 +8,11 @@ use App\Models\Teacher;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
-use App\Models\GroupSessions;
+use App\Models\Group;
 use Illuminate\Support\Facades\DB;
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 
 class GroupController extends Controller
 {
@@ -28,7 +30,7 @@ class GroupController extends Controller
     {
         $resource = $this->resource;
 
-        $data = GroupSessions::with('teacher')->paginate(150);
+        $data = Group::with('teacher')->paginate(100);
         return view('management.views.' . $resource['view'] . '.index', compact('data', 'resource'));
     }
 
@@ -111,24 +113,11 @@ class GroupController extends Controller
 
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
-            while (GroupSessions::where('serial', $serialNumber__course)->exists()) {
+            while (Group::where('serial', $serialNumber__course)->exists()) {
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
 
-
-            // create member course
-            // $inputs = $request->only(['name', 'start_date', 't_hour_rate', 'students', 's_hour_rate', 'course_id']);
-            
-            
-            // $inputs['serial'] = $serialNumber__course;
-            // $inputs['total_hours'] = $request['suggested_total_hours'];
-            // $inputs['teacher_id'] = $request['teacher'];
-            // $inputs['status'] = 0;
-
-
-            // return $inputs; 
-            $newGroup = GroupSessions::create([
-            // $newGroup = GroupSessions::create([
+            $newGroup = Group::create([
                 "serial"        => $serialNumber__course,
                 "name"          => $request->name,
                 "start_date"    => $request->start_date,
@@ -153,6 +142,46 @@ class GroupController extends Controller
             $newGroup->schedule = $filteredArray;
             $newGroup->save();
 
+            // add sessions on member courses details
+            foreach ($final_schedual as $schedual_item) {
+
+                $date =  date("Y-m-d", strtotime($schedual_item['date']));
+                $time =  date("H:i", strtotime($schedual_item['time']));
+
+                $teacher_tz = teacher_tz($request->teacher); # get tz from DB
+                $system_tz  = system_tz(); # get system tz from DB
+
+                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+                $duration = $schedual_item['duration'];
+                $teacher_id = $request->teacher;
+                $checkTeacher = checkAvailablitiyTeacher($teacher_id,$teacher_time,$duration);
+
+
+                if ($checkTeacher[0]) {
+                    # this is mean no classes found in this date and time according to teacher
+                    $classesinputs['teacher_id']            = $teacher_id;
+                    $classesinputs['user_id']              = Auth::user()->id;
+                    $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+                    $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
+                    $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
+                    $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
+                    $classesinputs['day']                   = day_code($schedual_item['name']);
+                    $classesinputs['duration']              = $duration;
+                    $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
+                    $classesinputs['type']                  = 3; # 1 => Class || 2 => Trial || 3 => Group
+                    $classesinputs['class_status']          = 1; # Status of payment (course status)
+                    $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                    $classesinputs['active_course_id']      = $request->course_id;
+                    MemberCourseDetails::create($classesinputs);
+                } else {
+                    # this is mean classes found in this date and time according to teacher
+                    session()->flash('danger', "$checkTeacher[1]");
+                    // return redirect()->route('management.members.show', $student_id)->withInput();
+                    return redirect()->back()->withInput();
+                }
+            }
 
 
 
@@ -177,21 +206,24 @@ class GroupController extends Controller
 
         if ($type == '1') {
             // is time table
-            $data = GroupSessions::select('schedule')->find($id);
+            $data = Group::select('schedule')->find($id);
             $schedule = json_decode($data->schedule);
             return  response()->json($schedule);
         } 
         if ($type == '2') {
             // is schedule
-            $data = GroupSessions::select('students')->find($id);
+            $data = Group::select('students')->find($id);
             $dd = '';
             $counter = 1;
             if (is_null($data->students)) {
                 $dd = '<tr><td colspan="3">No Students added</td></tr>';
             } else {
+                $student_id = $data->students;
+                $students = FamilyMembers::with('parent')->whereIn('id', $student_id)->get();
 
-                foreach ($data->students as $key => $value) {
-                    $dd.= "<tr><td> ".$counter++ ." </td><td> ". student_name($value) ." </td><td><button>click</button></td></tr>";
+                foreach ($students as $student) {
+                    $dd.= "<tr><td> ".$counter++ . " </td><td> 
+                    <a href='".route('management.members.show', $student->id)."'>". $student->name . "</a> </td><td><a href='". route('management.families.showy', $student->parent->id)."'>". $student->parent->first_name.' '. $student->parent->last_name. "</a></td></tr>";
                 }
             }
 
@@ -206,7 +238,7 @@ class GroupController extends Controller
 
     public function edit($id)
     {
-        //
+        
     }
 
     public function update(Request $request, $id)

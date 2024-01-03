@@ -68,8 +68,9 @@
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
                                                     <div class="dropdown-menu">
-                                                        <a href="" class="dropdown-item show-students" data-bs-toggle="modal"
-                                                    data-bs-target='#exampleModal' data-id="{{$item->id}}">
+                                                        <a href="" class="dropdown-item show-students"
+                                                            data-bs-toggle="modal" data-bs-target='#exampleModal'
+                                                            data-id="{{ $item->id }}">
                                                             <i class="fa-regular fa-eye"></i> Show Students
                                                         </a>
                                                     </div>
@@ -80,14 +81,15 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            <div class="pagination-no_spacing mt-4">
+                                {!! $data->links() !!}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="pagination-no_spacing mt-4">
-            {!! $data->links() !!}
-        </div>
+
 
         <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog">
@@ -99,7 +101,7 @@
                     <div class="modal-body">
                         <table id="myTable" class="table" border="1">
                             <thead id="hedders">
-                                
+
                             </thead>
                             <tbody id="schedule-body">
                                 <!-- Table body will be populated dynamically using jQuery -->
@@ -148,7 +150,7 @@
                     type: 'get',
                     data: {
                         "id": id,
-                        "type" : "1"
+                        "type": "1"
                     },
                     beforeSend: function() {
                         $('#get_teacher_in_categories').html(
@@ -174,7 +176,7 @@
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
                             </tr>`
 
-                                
+
                                 $("#schedule-body").append(element);
                             });
                         } else {
@@ -193,7 +195,7 @@
                     type: 'get',
                     data: {
                         "id": id,
-                        "type" : "2"
+                        "type": "2"
                     },
                     beforeSend: function() {
                         $('#get_teacher_in_categories').html(
@@ -204,12 +206,11 @@
                         $("#hedders").html(`
                                     <tr>
                                         <th>#</th>
-                                        <th>Student</th>
-                                    <th>Options</th>
+                                        <th>Student Name</th>
+                                    <th>Parent Name</th>
                                     </tr>
                                 `);
                         $("#schedule-body").html(data.msg);
-                        // <td> ${schedule.value}</td>
                     }
 
                 });
