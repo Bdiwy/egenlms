@@ -37,6 +37,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
         Route::middleware(['phoneVerified'])->group(function () {
             Route::get('home', 'HomeController@home')->name('home');
             Route::get('timetable', 'HomeController@timetable')->name('timetable');
+            Route::get('today-sessions', 'HomeController@showTodaySessions')->name('todaySessions');
             Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
             Route::get('library', 'HomeController@library')->name('library');
             Route::post('enter-class', 'HomeController@change_class_status');
