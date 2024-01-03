@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use Carbon\Carbon;
 use App\Models\OTP;
 use App\Models\Country;
 use App\Models\Student;
@@ -36,8 +37,10 @@ class RegisterController extends Controller
 
             $country = Country::where('phone_code', $request->countryCode)->first();
 
-            $inputs = $request->only(["first_name", "last_name", "email", "password", "phone"]);
+            $inputs = $request->only(["first_name", "last_name", "email", "password"]);
             $inputs['user_name'] = $request->email;
+            $phone = $request->countryCode . $request->phone;
+            $inputs['phone'] = $phone;
             $inputs['status'] = 'Incomplete';
             $inputs['country'] = $country->id;
             $inputs['city'] = '10';
@@ -81,11 +84,30 @@ class RegisterController extends Controller
     public function resendCode()
     {
         $user = Auth::guard('student')->user();
-        return $this->sendCode($user->phone, $user->id, $user->first_name);
-        return response()->json([
-            'status' => 1,
-            'msg' => "Success"
-        ]);
+        $otp_user = OTP::where('user_id', $user->id)->first();
+        if ($otp_user->updated_at->addMinutes(2) > Carbon::now(system_tz())) {
+            return response()->json([
+                'status' => 2,
+                'msg' => "Please wait 2 minutes before resending code"
+            ]);
+        }
+        $response = $this->sendCode($user->phone, $user->id, $user->first_name);
+        if ($response == true) {
+            return response()->json([
+                'status' => 1,
+                'msg' => "Code Has Been Resent Successfully"
+            ]);
+        } elseif ($response == "404") {
+            return response()->json([
+                'status' => 404,
+                'msg' => "Error 404"
+            ]);
+        } else {
+            return response()->json([
+                'status' => 500,
+                'msg' => 'Internal Server Error or Connection Error'
+            ]);
+        }
     }
 
     private function sendCode($phone_number, $user_id, $user_firstName)
@@ -116,8 +138,8 @@ class RegisterController extends Controller
         $user_id = Auth::guard('student')->user()->id;
         $user = OTP::where('user_id', $user_id)->first();
 
-        if ($user->updated_at->addMinutes(5) < now()) {
-            $this->sendCode($user->phone_number, $user->user_id, 'again');
+        if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {
+            $this->sendCode($user->phone_number, $user->user_id, 'again', false);
             return redirect()->back()->withErrors(['error' => 'OTP Expired, A New Code Has Been Sent'])->withInput();
         } else if ($user->code != $code) {
             return redirect()->back()->withErrors(['error' => 'Wrong Verification Code'])->withInput();

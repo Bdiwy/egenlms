@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-auth.css') }}">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
     <script>
         var link = "{{ url('/') }}";
@@ -40,15 +41,14 @@
 </head>
 
 <body>
-
     <div class="container">
         <div class="authentication-wrapper authentication-basic container-p-y">
-            <div class="">
+            <div class="authentication-inner" style="max-width: 430px">
                 <!-- Register -->
                 <div class="card">
                     <div class="card-body">
                         <!-- Logo -->
-                        <div class="app-brand justify-content-center" style="margin-bottom: 2.5rem">
+                        <div class="app-brand justify-content-center">
                             <a href="javascript:;" class="app-brand-link gap-2">
                                 <span class="app-brand-logo demo">
 
@@ -60,7 +60,9 @@
                             </a>
                         </div>
                         <!-- /Logo -->
-                        <h4 class="mb-2">Verify Your Phone Number</h4>
+                        <h4 class="mb-2">Welcome to {{ $companyName ?? 'LMS' }}! 👋</h4>
+                        <p class="mb-4">Before letting you in, you must verify your phone number</p>
+
                         <form id="formVerification" class="mb-3" action="{{ route('student.verify.form') }}"
                             method="POST">
                             @if ($errors->any())
@@ -80,13 +82,15 @@
                                         placeholder="Verification Code" maxlength="6" required />
                                 </div>
                             </div>
-                            <div>
-                                <button class="mt-1 btn btn-primary d-grid w-30" id="submit">Verify</button>
-                                <div style="display: flex">
-                                    <button class="mt-1 btn btn-primary d-grid w-30" id="resendButton"
-                                        onclick="resend()" disabled>Resend</button>
-                                    <span id="timer"></span>
-                                </div>
+                            <p class="mb-4">Code has been sent to <span
+                                    class="fw-bolder">+{{ Auth::guard('student')->user()->phone }} </span> on whatsapp <br> valid
+                                for 5 minutes
+                            </p>
+
+                            <div style="display: flex">
+                                <button class="mt-1 btn btn-label-success d-grid w-30" id="submit">Verify</button>
+                                <button class="mt-1 ms-2 btn btn-label-primary d-grid w-30" id="resendButton"
+                                    onclick="resend()" disabled>Resend (120s)</button>
                             </div>
                         </form>
                     </div>
@@ -101,6 +105,8 @@
     <!-- END GLOBAL MANDATORY SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
         $(function() {
@@ -114,18 +120,18 @@
     </script>
 
     <script>
-        let seconds = 60;
+        let seconds = 120;
         let timer;
 
         function startTimer() {
             timer = setInterval(function() {
-                document.getElementById('timer').innerText = seconds + 's';
+                document.getElementById('resendButton').innerText = 'Resend (' + seconds + 's)';
                 seconds--;
 
                 if (seconds < 0) {
                     clearInterval(timer);
                     document.getElementById('resendButton').disabled = false;
-                    document.getElementById('timer').innerText = '';
+                    document.getElementById('resendButton').innerText = 'Resend';
                 }
             }, 1000);
         }
@@ -145,19 +151,34 @@
                     );
                 },
                 success: function(data) {
-                    if (data.status == '1') {
-                        alert(data.msg)
+                    if (data.status == 1) {
+                        Swal.fire({
+                            title: 'Success',
+                            text: data.msg,
+                            icon: 'success',
+                            padding: '2em'
+                        })
+                    } else if (data.status == 2) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: data.msg,
+                            icon: 'error',
+                            padding: '2em'
+                        })
                     } else {
-                        alert('Wrong')
+                        Swal.fire({
+                            title: 'Error',
+                            text: data.msg,
+                            icon: 'error',
+                            padding: '2em'
+                        })
                     }
-                }
-
+                },
             });
 
             // Reset the timer
-            seconds = 60;
-            document.getElementById('resendButton').disabled = true;
-            startTimer();
+
+
         }
 
         // Start the timer when the page loads

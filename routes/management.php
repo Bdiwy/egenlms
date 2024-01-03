@@ -1,27 +1,28 @@
 <?php
 
-use App\Mail\ClassReminder;
-use App\Models\Invoice;
-use App\Models\SystemNotify;
-use App\Models\Teacher;
-use App\Models\UserNotifay;
-use App\Models\UserSetting;
 use Carbon\Carbon;
+use App\Models\OTP;
 use Carbon\Factory;
 use App\Models\Country;
+use App\Models\Invoice;
+use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
-use Illuminate\Support\Facades\Mail;
 use Nette\Utils\DateTime;
 use Carbon\CarbonTimeZone;
+use App\Mail\ClassReminder;
+use App\Models\UserNotifay;
+use App\Models\UserSetting;
+use App\Models\SystemNotify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Mail;
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
@@ -35,7 +36,7 @@ Route::get('management/signin', 'Management\LoginController@index')->name('manag
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
 
 
-Route::get('run',function (){
+Route::get('run', function () {
     return Auth::user()->permissions;
 });
 
@@ -68,7 +69,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
     Route::get('students-category', 'StudentController@category')->name('students.category');
 
-    Route::get('families/show-settings/{id}','StudentController@show_settings')->name('families.show_settings');
+    Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
@@ -122,9 +123,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::put('new-requests/change-status/{id}', 'NewRequestController@changeStatus')->name('new-requests.change-status');
     Route::put('member-class/change-status/{id}', 'MemberCourseDetailsController@changeStatus')->name('member-class.change-status');
 
-    Route::get('time-convertor' ,'TimeConvertorController@index')->name('time-convertor');
-    Route::get('get-timeConvertor' ,'TimeConvertorController@convert');
-    Route::DELETE('delete-timeConvertor/{id}' , 'TimeConvertorController@destroy')->name('delete_timeConvertor');
+    Route::get('time-convertor', 'TimeConvertorController@index')->name('time-convertor');
+    Route::get('get-timeConvertor', 'TimeConvertorController@convert');
+    Route::DELETE('delete-timeConvertor/{id}', 'TimeConvertorController@destroy')->name('delete_timeConvertor');
 
 
 
@@ -163,8 +164,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # send ajax to get city and timezone when select country (family Form)
-    Route::post('/get-country-data','StudentController@getCityTimezone');
-    Route::post('/get-timezone','StudentController@getTimeDifference');
+    Route::post('/get-country-data', 'StudentController@getCityTimezone');
+    Route::post('/get-timezone', 'StudentController@getTimeDifference');
 
     # for general family members
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
@@ -183,15 +184,15 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members/courses/{id}', 'FamilyMemberController@member_courses')->name('members.courses');
 
     Route::get('family/members/{user}/edit/{id}', 'FamilyMemberController@edit')->name('members.edit');
-//    Route::get('family/trials/{id}', 'TrialController@show')->name('trials.show');
+    //    Route::get('family/trials/{id}', 'TrialController@show')->name('trials.show');
     Route::DELETE('members/delete/{id}', 'FamilyMemberController@destroy')->name('members.destroy');
 
 
     # for family members and trails of one family parent
 
-        Route::get('members-mark-as-active-unpaid/{id}','MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
-        Route::get('members-mark-as-paid/{id}','MemberCourseController@mark_as_active')->name('members.member_courses.active');
-        Route::get('members-mark-as-complete/{id}','MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
+    Route::get('members-mark-as-active-unpaid/{id}', 'MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
+    Route::get('members-mark-as-paid/{id}', 'MemberCourseController@mark_as_active')->name('members.member_courses.active');
+    Route::get('members-mark-as-complete/{id}', 'MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
 
     Route::prefix('{user}')->group(function () {
         # Family Members routes
@@ -209,7 +210,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_courses/show/{member_course_id}', 'MemberCourseController@show')->name('members.member_courses.show');
         Route::get('members/{id}/member_courses/create', 'MemberCourseController@create')->name('members.member_courses.create');
         Route::get('members/{id}/member_courses/create_new_copy/{member_course_id}', 'MemberCourseController@create_new_copy')->name('members.member_courses.create_new_copy');
-        Route::get('members/{id}/member_courses/create_free','MemberCourseController@free_course')->name('members.member_courses.free_course');
+        Route::get('members/{id}/member_courses/create_free', 'MemberCourseController@free_course')->name('members.member_courses.free_course');
         Route::post('members/{id}/member_courses/store', 'MemberCourseController@store')->name('members.member_courses.store');
         Route::post('members/{id}/member_courses/store_freeCourse', 'MemberCourseController@store_free_course')->name('members.member_courses.store_free_course');
         Route::get('members/{id}/member_courses/edit/{member_course_id}', 'MemberCourseController@edit')->name('members.member_courses.edit');
@@ -238,7 +239,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
-
     });
 
     // sessions actions
@@ -272,9 +272,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
 
     # Invoices Route
-    Route::resource('invoices','InvoiceController');
-    Route::post('invoices-resend','InvoiceController@resend')->name('invoices.resend');
-    Route::post('invoices/change-status/{id}','InvoiceController@changeStatus')->name('invoices.changeStatus');
+    Route::resource('invoices', 'InvoiceController');
+    Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
+    Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
     Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
 
     // ShowParentInvoice
@@ -282,37 +282,37 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // createParentInvoice
     Route::get('invoices/create-parent-invoice/{id}', 'InvoiceController@createParentInvoice')->name('invoices.createParentInvoice');
     # Payments Route
-    Route::resource('payments','PaymentController');
+    Route::resource('payments', 'PaymentController');
 
     # Countries routes
     Route::resource('location/countries', 'CountriesController');
 
     # states route
-    Route::resource('location/states','StateController');
+    Route::resource('location/states', 'StateController');
 
     # Cities Route
-    Route::resource('location/cities','CitieController');
+    Route::resource('location/cities', 'CitieController');
 
     # Timezone route
-    Route::resource('location/timezones','TimezoneController');
+    Route::resource('location/timezones', 'TimezoneController');
 
     #currencies route
-    Route::resource('location/currencies','CurrencieController');
+    Route::resource('location/currencies', 'CurrencieController');
 
     #languages route
-    Route::resource('location/languages','LanguageController');
+    Route::resource('location/languages', 'LanguageController');
 
     #courses route
-    Route::resource('settings/courses','CourseController');
+    Route::resource('settings/courses', 'CourseController');
 
     # Library route
-    Route::resource('library','LibraryController');
+    Route::resource('library', 'LibraryController');
 
 
 
 
     #Bank route
-    Route::resource('banks','BankController');
+    Route::resource('banks', 'BankController');
 
     # all routs of admins
     Route::delete('admins/multiDelete', 'AdminController@multiDelete')->name('admins.multiDelete');
@@ -344,9 +344,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
     Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
     Route::get('teacher/teacher-timetable/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
-    Route::get('teacher/teacher-salary/{id}','TeacherController@show_salary')->name('teachers.salary');
-    Route::get('teacher/teacher-notifications/{id}','TeacherController@show_notifications')->name('teachers.notifications');
-    Route::post('teacher/teacher-notifications/{id}','TeacherController@store_notifications')->name('teachers.store_notifications');
+    Route::get('teacher/teacher-salary/{id}', 'TeacherController@show_salary')->name('teachers.salary');
+    Route::get('teacher/teacher-notifications/{id}', 'TeacherController@show_notifications')->name('teachers.notifications');
+    Route::post('teacher/teacher-notifications/{id}', 'TeacherController@store_notifications')->name('teachers.store_notifications');
     Route::get('teacher/create-teacher', 'TeacherController@create')->name('create.teachers');
     Route::get('teacher/monthly-classes/{id}', 'TeacherController@monthly_classes')->name('teachers.monthly-class');
     Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
@@ -392,8 +392,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
-
-
 });
 
 // Route::get('/whatsapp-sender',function () {
@@ -411,4 +409,3 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 //         'status' => 1
 //     ], 200);
 // });
-
