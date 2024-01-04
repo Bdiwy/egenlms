@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::table('member_course_details', function (Blueprint $table) {
             $table->after('member_course_id',function($table){
                 $table->unsignedBigInteger('group_id')->nullable();
-                $table->foreign('group_id')->references('id')->on('groups')->onDelete('SET NULL');
+                $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
 
             });
         });

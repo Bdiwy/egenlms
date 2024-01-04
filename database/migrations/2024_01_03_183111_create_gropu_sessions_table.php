@@ -13,37 +13,31 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('gropu_sessions', function (Blueprint $table) {
-            $table->id();
+        Schema::create('group_sessions', function (Blueprint $table) {
+            $table->increments('id');
+            $table->unsignedBigInteger('session_id')->nullable();
+            $table->foreign('session_id')->references('id')->on('member_course_details')->onDelete('cascade');
 
-            $table->string('day')->nullable();
-            // $table->string('to_date')->nullable();
-            $table->date('date')->nullable();
-            $table->time('time')->nullable();
-            $table->integer('duration')->nullable();
-            $table->string('status')->nullable();
-            $table->string('type')->nullable();
-            // foreignKeys
-            $table->unsignedBigInteger('member_course_id');
-            $table->foreign('member_course_id')->references('id')->on('member_courses')->onDelete('cascade');
+            $table->unsignedBigInteger('group_id')->nullable();
+            $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
+
+            $table->unsignedBigInteger('parent_id')->nullable();
+            $table->foreign('parent_id')->references('id')->on('students')->onDelete('SET NULL');
+
+            $table->unsignedBigInteger('student_id')->nullable();
+            $table->foreign('student_id')->references('id')->on('family_members')->onDelete('SET NULL');
 
             $table->unsignedBigInteger('user_id')->nullable();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('SET NULL');
-            
-            $table->string('class_status')->nullable();
-            $table->unsignedBigInteger('accounting_statement');
 
+            $table->date('student_date')->nullable();
+            $table->time('student_time')->nullable();
+            $table->string('day')->nullable();
+            $table->integer('duration')->nullable();
+            $table->integer('status')->default(1);
+            $table->integer('class_status')->nullable()->default(1);
+            $table->dateTime('s_start_at')->nullable();
 
-
-            $table->unsignedBigInteger('active_course_id')->nullable();
-            $table->foreign('active_course_id')->references('id')->on('courses')->onDelete('SET NULL');
-
-
-            $table->longText('summary')->nullable();
-            $table->string('homework')->nullable();
-            $table->string('note')->nullable();
-            $table->string('files')->nullable();
-            
             $table->softDeletes();
             $table->timestamps();
         });
@@ -56,6 +50,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('gropu_sessions');
+        Schema::dropIfExists('group_sessions');
     }
 };

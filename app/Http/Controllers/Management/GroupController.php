@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
+use App\Models\Group;
 use App\Models\Course;
 use App\Models\Teacher;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
-use App\Models\Group;
+use App\Models\GroupSessions;
+use Google\Service\Keep\Family;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
@@ -143,6 +145,12 @@ class GroupController extends Controller
             $newGroup->save();
 
             // add sessions on member courses details
+            // $students = FamilyMembers::select('id','name', 'parent_id')->whereIn('id', $newGroup->students)->get();
+            $students = FamilyMembers::with(['parent' => function ($query) {
+                $query->select('timezone');
+            }])->select('id', 'name', 'parent_id')->whereIn('id', $newGroup->students)->get();
+
+
             foreach ($final_schedual as $schedual_item) {
 
                 $date =  date("Y-m-d", strtotime($schedual_item['date']));
@@ -162,7 +170,7 @@ class GroupController extends Controller
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher
                     $classesinputs['teacher_id']            = $teacher_id;
-                    $classesinputs['user_id']              = Auth::user()->id;
+                    $classesinputs['user_id']               = Auth::user()->id;
                     $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                     $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
@@ -174,7 +182,34 @@ class GroupController extends Controller
                     $classesinputs['class_status']          = 1; # Status of payment (course status)
                     $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id']      = $request->course_id;
-                    MemberCourseDetails::create($classesinputs);
+                    $classesinputs['group_id']              = $newGroup->id;
+
+                    $Groupsession = MemberCourseDetails::create($classesinputs);
+
+                    foreach ($students as $student) {
+                        // $student var have id and name and parent id and parent first and last name
+                        $parent_tz = $student->parent->timezone;
+                        $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz); # convert date and time for every student Tz
+
+                        $NewGroupsession['session_id'] = $Groupsession->id;
+                        $NewGroupsession['group_id'] = $newGroup->id;
+                        $NewGroupsession['parent_id'] = $student->parent_id;
+                        $NewGroupsession['student_id'] = $student->id;
+                        $NewGroupsession['user_id'] = Auth::user()->id;
+                        $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
+                        $NewGroupsession['student_time'] = date('H:i', strtotime($student_time));
+                        // $NewGroupsession['day']
+                        $NewGroupsession['duration'] = $duration;
+                        $NewGroupsession['status'] = 1; # stauts of class and trial from 1 to 11
+                        $NewGroupsession['class_status'] = 1;
+
+                        GroupSessions::create($NewGroupsession);
+                    
+                        
+                    }
+
+
+
                 } else {
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
