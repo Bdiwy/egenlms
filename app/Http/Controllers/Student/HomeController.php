@@ -58,7 +58,7 @@ class HomeController extends Controller
 
                 $today = "['$date1']";
             }
-            return view('student.home', compact('sname', 'today', 'today_search'));
+            return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
@@ -69,12 +69,27 @@ class HomeController extends Controller
     public function home()
     {
         $parentid = $this->id();
-        $st_timezone = Auth::guard('student')->user()->timezone;
+        $user = Auth::guard('student')->user();
+        $st_timezone = $user->timezone;
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
-        return view('student.home', compact('sname', 'today', 'today_search'));
+        $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
+        return view('student.home', compact('sname', 'today', 'today_search', 'teachersAndStudents'));
     }
+
+    private function getTeachersAndStudents($user_courses)
+    {
+        $teachersAndStudents = [];
+        foreach ($user_courses as $user_course) {
+            $teacher = Teacher::find($user_course->teacher_id);
+            $student = FamilyMembers::where("parent_id", $user_course->parent_id)->first();
+            $teachersAndStudents["$teacher->first_name $teacher->last_name"] = [explode(" ", $student->name)[0], $teacher->image];
+        }
+
+        return $teachersAndStudents;
+    }
+
     public function timetable()
     {
         $student = Auth::guard('student')->user();

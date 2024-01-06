@@ -102,37 +102,20 @@
                                 <tbody class="table-border-bottom-0">
                                     @foreach ($sname as $item)
                                         <tr>
-                                            <td>{{ date('Y-m-d', strtotime($item->student_date)) }}</td>
                                             <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
                                             <td>{{ student_name($item->student_id) }}</td>
                                             <td>{{ teacher_name($item->teacher_id) }}</td>
-                                            <td>
-                                                {{ course_name($item->active_course_id) }}
-                                                <div>
-                                                    <small>Duration <span class="badge bg-primary">({{ $item->duration }})
-                                                            m</span></small>
-                                                </div>
-                                            </td>
 
-                                            <td>{!! hours_left($item->member_course_id, $item->type) !!}</td>
+
 
                                             <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
 
-
-                                            <td><a href="{{ route('student.history', $item->student_id) }}"
-                                                    title="View Notes" class="ms-2">View</a></td>
                                             <td class="actions{{ $item->id }}">
                                                 @if ($today_search == $item->student_date)
                                                     @if ($item->status == '1')
-                                                        <a type="button" class="btn btn-label-primary enter_class"
+                                                        <a type="button" class="btn btn-label-primary w-27 enter_class"
                                                             data-session_id="{{ $item->id }}"
                                                             href="{{ meating_link($item->teacher_id) }}">Enter</a>
-                                                        <a type="button" class="btn btn-label-secondary cancel__btn"
-                                                            data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                            data-class_date="{{ $item->student_date }}"
-                                                            data-class_time="{{ $item->student_time }}"
-                                                            data-teacher_id="{{ $item->teacher_id }}"
-                                                            data-class_id="{{ $item->id }}">Cancel</a>
                                                     @endif
                                                     @if ($item->status == '2' or $item->status == '10')
                                                         <a type="button" class="btn btn-label-primary enter_class"
@@ -154,73 +137,28 @@
                 <div class="card h-100" style="max-width: 90%">
                     <div class="card-header d-flex align-items-center justify-content-between">
                         <div class="card-title mb-0">
-                            <h5 class="m-0 me-2">Your Instructors</h5>
+                            <h5 class="m-0 me-2">Your Teachers</h5>
                         </div>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-borderless border-top">
-
                             <tbody>
-                                <tr>
-                                    <td>
-                                        <div class="d-flex justify-content-start align-items-center mt-lg-4">
-                                            <div class="avatar me-3">
-                                                <img src="../../assets/img/avatars/1.png" alt="Avatar"
-                                                    class="rounded-circle" />
+                                @foreach ($teachersAndStudents as $teacher_name => [$student_name, $image])
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex justify-content-start align-items-center mt-lg-4">
+                                                <div class="avatar me-3">
+                                                    <img src="{{ $image }}" alt="Avatar" class="rounded-circle" />
+                                                </div>
+                                                <div class="d-flex flex-column">
+                                                    <h6 class="mb-1 text-truncate">{{ $teacher_name }}</h6>
+                                                    <small class="text-truncate text-muted">{{ $student_name }}'s
+                                                        Teacher</small>
+                                                </div>
                                             </div>
-                                            <div class="d-flex flex-column">
-                                                <h6 class="mb-1 text-truncate">Maven Analytics</h6>
-                                                <small class="text-truncate text-muted">Business Intelligence</small>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="d-flex justify-content-start align-items-center">
-                                            <div class="avatar me-3">
-                                                <img src="../../assets/img/avatars/2.png" alt="Avatar"
-                                                    class="rounded-circle" />
-                                            </div>
-                                            <div class="d-flex flex-column">
-                                                <h6 class="mb-1 text-truncate">Zsazsa McCleverty</h6>
-                                                <small class="text-truncate text-muted">Digital Marketing</small>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="d-flex justify-content-start align-items-center">
-                                            <div class="avatar me-3">
-                                                <img src="../../assets/img/avatars/3.png" alt="Avatar"
-                                                    class="rounded-circle" />
-                                            </div>
-                                            <div class="d-flex flex-column">
-                                                <h6 class="mb-1 text-truncate">Nathan Wagner</h6>
-                                                <small class="text-truncate text-muted">UI/UX Design</small>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="d-flex justify-content-start align-items-center">
-                                            <div class="avatar me-3">
-                                                <img src="../../assets/img/avatars/4.png" alt="Avatar"
-                                                    class="rounded-circle" />
-                                            </div>
-                                            <div class="d-flex flex-column">
-                                                <h6 class="mb-1 text-truncate">Emma Bowen</h6>
-                                                <small class="text-truncate text-muted">React Native</small>
-                                            </div>
-                                        </div>
-                                    </td>
-
-                                </tr>
+                                        </td>
+                                    </tr>
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
