@@ -147,7 +147,7 @@ class GroupController extends Controller
             // add sessions on member courses details
             // $students = FamilyMembers::select('id','name', 'parent_id')->whereIn('id', $newGroup->students)->get();
             $students = FamilyMembers::with(['parent' => function ($query) {
-                $query->select('timezone');
+                $query->select('timezone','id');
             }])->select('id', 'name', 'parent_id')->whereIn('id', $newGroup->students)->get();
 
 
@@ -189,11 +189,14 @@ class GroupController extends Controller
                     foreach ($students as $student) {
                         // $student var have id and name and parent id and parent first and last name
                         $parent_tz = $student->parent->timezone;
-                        $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz); # convert date and time for every student Tz
+                        $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
+                        $carbonDatetime->setTimezone($parent_tz);
+
+                        $student_time = $carbonDatetime->toDateTimeString();
 
                         $NewGroupsession['session_id'] = $Groupsession->id;
                         $NewGroupsession['group_id'] = $newGroup->id;
-                        $NewGroupsession['parent_id'] = $student->parent_id;
+                        $NewGroupsession['parent_id'] = $student->parent->id;
                         $NewGroupsession['student_id'] = $student->id;
                         $NewGroupsession['user_id'] = Auth::user()->id;
                         $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
@@ -208,8 +211,6 @@ class GroupController extends Controller
                         
                     }
 
-
-
                 } else {
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
@@ -221,11 +222,14 @@ class GroupController extends Controller
 
 
             DB::commit();
-            return redirect()->route('management.groups.index')->with('success', 'Group Created Successfully');
+            session()->flash('success', 'Group Created Successfully');
+            return redirect()->route('management.groups.index');
         } catch (\Exception $e) {
             DB::rollback();
-            return redirect()->back()->with('error', $e->getMessage());
-            // return redirect()->back()->with('danger', "something is wrong, try again later");
+            // session()->flash('danger', $e);
+            session()->flash('danger', "Something is wrong, please try again");
+            return redirect()->route('management.groups.index')->withInput();
+        
         }
     }
 

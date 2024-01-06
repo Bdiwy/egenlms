@@ -33,7 +33,7 @@ use App\Http\Controllers\Management\TeacherCategoriesController;
 
 Route::get('/admin', function () {
     return redirect('/management/home');
-});
+})->name('admin');
 
 Route::get('management/signin', 'Management\LoginController@index')->name('management.login.form');
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
