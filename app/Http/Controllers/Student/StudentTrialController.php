@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Models\Course;
+use App\Models\Country;
+use App\Models\Student;
+use App\Models\Language;
+use App\Models\Timezone;
+use Illuminate\Http\Request;
+use Torann\GeoIP\Facades\GeoIP;
+use Illuminate\Support\Facades\DB;
+use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Management\TrialController;
+
+class StudentTrialController extends Controller
+{
+    public function index(Request $request)
+    {
+        $languages = Language::all();
+        $user = Auth::guard('student')->user();
+        $courses = Course::all();
+
+        $ip = $request->ip();
+        $timezones = [];
+        $location = GeoIP::getLocation($ip);
+        $geoip_country = Country::where('iso2', $location['iso_code'])->first();
+        $phone_country_id = Country::find($user->country)->id;
+        $phone_timezones = Timezone::where('country_id', $phone_country_id)->get();
+        $geoip_timezones = Timezone::where('country_id', $geoip_country->id)->get();
+        foreach ($phone_timezones as $timezone) {
+            $timezones[] = $timezone;
+        }
+        foreach ($geoip_timezones as $timezone) {
+            $timezones[] = $timezone;
+        }
+
+        return view('student.views.request_trial', compact('languages', 'timezones', 'courses'));
+    }
+
+    public function store(Request $request)
+    {
+        try {
+
+
+            DB::beginTransaction();
+
+            $request->validate([
+                'user_name' => 'required|string',
+                'age' => 'required|string',
+                'language' => 'required|string',
+                'date' => 'required|string',
+                'request_type' => 'required|string',
+                'time' => 'required|string',
+                'timezone' => 'required|string',
+                'duration' => 'required|string',
+                'course' => 'required|string',
+            ]);
+            $trailinputs = [];
+
+            $date =  date("Y-m-d", strtotime($request['date'])); # student date
+            $start_time =  date("H:i", strtotime($request['time'])); # student time
+            $parent_details = Auth::guard('student')->user();
+
+
+            $parent_tz = parent_tz($parent_details->id); # get parent tz from DB
+            $system_tz  = system_tz(); # get system tz from DB
+
+            $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
+            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+            $teacher_id = $request['teacher_id'];
+            $duration = $request['duration'];
+
+            if ($request->request_type == '1') {
+                $student = Student::create([
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'country' => $request->country,
+                    'timezone' => $request->timezone,
+                    'language' => $request->language,
+                    'course' => $request->course,
+                ]);
+                $trailinputs['student_id']            = $student->id;
+            } else {
+                $trailinputs['student_id']            = $parent_details->id;
+            }
+
+            $trailinputs['parent_id']             = $parent_details->id;
+            $trailinputs['teacher_id']            = $teacher_id;
+            $trailinputs['user_id']               = $parent_details->id;
+            $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
+            $trailinputs['student_date']          = $date;
+            $trailinputs['teacher_date']          = null;
+            $trailinputs['admin_time']            = date('H:i', strtotime($system_time));
+            $trailinputs['student_time']          = $start_time;
+            $trailinputs['teacher_time']          = null;
+            $trailinputs['duration']              = $duration;
+            $trailinputs['status']                = 1;
+            $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
+            $trailinputs['class_status']          = 1; # Status of payment (course status)
+            $trailinputs['accounting_statement']  = 2; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+            MemberCourseDetails::create($trailinputs);
+
+
+            DB::commit();
+            session()->flash('success', "Trial Added successfully");
+            return redirect()->back();
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+            session()->flash('danger', "{$e->getMessage()}");
+            return redirect()->back();
+        }
+    }
+}

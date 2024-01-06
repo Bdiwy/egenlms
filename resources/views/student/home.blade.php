@@ -24,7 +24,8 @@
                 <div class="col-12 col-md-8 card-separator">
                     <div class="d-flex justify-content-between mb-2">
                         <h3>Welcome back, {{ Auth::guard('student')->user()->first_name }} 👋🏻</h3>
-                        <button class="btn btn-warning d-grid w-30 ms-5" id="add-trial">Request Trial</button>
+                        <a class="btn btn-warning d-grid w-30 ms-5" id="add-trial"
+                            href="{{ route('student.trial') }}">Request Trial</a>
                     </div>
                     <div class="col-12 col-lg-7">
                         <p>Your progress this week is Awesome. let's keep it up !</p>
