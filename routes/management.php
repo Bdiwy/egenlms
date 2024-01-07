@@ -42,7 +42,7 @@ Route::post('management/signin', 'Management\LoginController@login')->name('mana
 
 
 Route::get('run', function () {
-    return Auth::user()->permissions;
+    return true;
 });
 
 
