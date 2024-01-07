@@ -76,38 +76,52 @@
                                         </label>
                                     </div>
                                 </div>
-                                <div class="row g-3" id="new-student">
-                                    <div class="col-sm-6">
-                                        <label class="form-label" for="user_name">Name</label>
-                                        <input type="text" id="username" class="form-control" name="name"
-                                            placeholder="johndoe" required />
+                                <div>
+                                    <div class="row g-3" id="new-student">
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="user_name">Name</label>
+                                            <input type="text" id="username" class="form-control" name="name"
+                                                placeholder="johndoe" required />
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label class="form-label" for="age">Age</label>
+                                            <input type="number" id="age" min="1" step="1"
+                                                pattern="\d+" class="form-control" placeholder="25" name="age"
+                                                required />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Language</label>
+                                            <select name="language"
+                                                class="form-control {{ $errors->has('language') ? ' is-invalid' : null }} select2 w-50"
+                                                data-size="5" required>
+                                                @foreach ($languages as $language)
+                                                    <option value="{{ $language->id }}">{{ $language->name }}
+                                                        ({{ $language->name_native }})
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Gender</label>
+                                            <select name="gender" class="basicFlatpicker form-control" required>
+                                                <option value="male">Male</option>
+                                                <option value="female">Female</option>
+                                            </select>
+                                        </div>
                                     </div>
-                                    <div class="col-sm-6">
-                                        <label class="form-label" for="age">Age</label>
-                                        <input type="number" id="age" min="1" step="1" pattern="\d+"
-                                            class="form-control" placeholder="25" name="age" required />
+                                    <div class="row g-3" id="choose-student" style="display: none;">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Choose Child</label>
+                                            <select name="student_id"
+                                                class="form-control {{ $errors->has('student_id') ? ' is-invalid' : null }} select2 w-50"
+                                                data-size="5" required>
+                                                @foreach ($children as $child)
+                                                    <option value="{{ $child->id }}">{{ $child->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Language</label>
-                                        <select name="language"
-                                            class="form-control {{ $errors->has('language') ? ' is-invalid' : null }} select2 w-50"
-                                            data-size="5" required>
-                                            @foreach ($languages as $language)
-                                                <option value="{{ $language->id }}">{{ $language->name }}
-                                                    ({{ $language->name_native }})
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Gender</label>
-                                        <select name="gender" class="basicFlatpicker form-control" required>
-                                            <option value="male">Male</option>
-                                            <option value="female">Female</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-12 d-flex justify-content-between">
+                                    <div class="col-12 d-flex justify-content-between mt-4">
                                         <button class="btn btn-label-secondary btn-prev" id="previous1" disabled>
                                             <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
                                             <span class="align-middle d-sm-inline-block d-none">Previous</span>
@@ -118,9 +132,8 @@
                                         </button>
                                     </div>
                                 </div>
-                                <div class="row g-3" id="choose-student" style="display: none;">
 
-                                </div>
+
                             </div>
                             <!-- Personal Info -->
                             <div id="personal-info" class="content">

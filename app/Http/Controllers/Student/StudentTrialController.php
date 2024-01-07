@@ -23,6 +23,7 @@ class StudentTrialController extends Controller
         $languages = Language::all();
         $user = Auth::guard('student')->user();
         $courses = Course::all();
+        $children = FamilyMembers::where('parent_id', $user->id)->get();
 
         $ip = $request->ip();
         $timezones = [];
@@ -38,14 +39,12 @@ class StudentTrialController extends Controller
             $timezones[] = $timezone;
         }
 
-        return view('student.views.request_trial', compact('languages', 'timezones', 'courses'));
+        return view('student.views.request_trial', compact('languages', 'timezones', 'courses', 'children'));
     }
 
     public function store(Request $request)
     {
         try {
-
-
             DB::beginTransaction();
 
             $request->validate([
@@ -59,6 +58,7 @@ class StudentTrialController extends Controller
                 'timezone' => 'required|string',
                 'duration' => 'required|string',
                 'course' => 'required|string',
+                'student_id' => 'nullable|string',
             ]);
             $trailinputs = [];
 
@@ -88,7 +88,7 @@ class StudentTrialController extends Controller
                 ]);
                 $trailinputs['student_id']            = $student->id;
             } else {
-                // $trailinputs['student_id']            = $parent_details->id;
+                $trailinputs['student_id']            = $request->student_id;
             }
 
             $trailinputs['parent_id']             = $parent_details->id;
