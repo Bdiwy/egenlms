@@ -73,10 +73,12 @@ class HomeController extends Controller
             if ($item->status == "10") {
                 $runningClasses += 1;
             }
+
             if ($item->status == "2") {
                 $waitingClasses += 1;
             }
-            if ($item->type == '1') {
+
+            if ($item->type == '1' or $item->type == '3') {
                 // is session
                 $totalClasses += 1;
                 if ($item->class_status == '2') {
@@ -101,7 +103,9 @@ class HomeController extends Controller
                 } elseif ($item->status == "8") {
                     $attendClasses += 1;
                 }
-            } else {
+            } 
+
+            if ($item->type == '2') {
                 // is trial
                 $totalTrial += 1;
                 if ($item->status == "1") {

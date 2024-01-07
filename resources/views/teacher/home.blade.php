@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
     <style>
         td {
             vertical-align: middle;
@@ -14,13 +15,71 @@
 @endsection
 
 @section('content')
-    <!-- Hoverable Table rows -->
     <div class="col-12">
+
+        <div class="card bg-transparent shadow-none border-0 my-4">
+            <div class="card-body row p-0 pb-3">
+                <div class="col-12 col-md-8 card-separator">
+                    <div class="d-flex justify-content-between mb-2">
+                        <h3>Welcome back, {{ Auth::guard('teacher')->user()->first_name }} 👋🏻</h3>
+                    </div>
+                    <div class="col-12 col-lg-7">
+                        <p>Your progress this week is Awesome. let's keep it up !</p>
+                    </div>
+                    <div class="d-flex justify-content-between flex-wrap gap-3 me-5">
+                        <div class="d-flex align-items-center gap-3 me-4 me-sm-0">
+                            <span class="bg-label-primary p-2 rounded">
+                                <i class="bx bx-laptop bx-sm"></i>
+                            </span>
+                            <div class="content-right">
+                                <p class="mb-0">Hours Spent</p>
+                                <h4 class="text-primary mb-0">34h</h4>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="bg-label-info p-2 rounded">
+                                <i class="bx bx-bulb bx-sm"></i>
+                            </span>
+                            <div class="content-right">
+                                <p class="mb-0">Test Results</p>
+                                <h4 class="text-info mb-0">82%</h4>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="bg-label-warning p-2 rounded">
+                                <i class="bx bx-check-circle bx-sm"></i>
+                            </span>
+                            <div class="content-right">
+                                <p class="mb-0">Course Completed</p>
+                                <h4 class="text-warning mb-0">14</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 ps-md-3 ps-lg-5 pt-3 pt-md-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div>
+                                <h5 class="mb-2">Your Salary</h5>
+                                <p class="mb-4">Salary until today</p>
+                            </div>
+                            <div class="time-spending-chart">
+                                <h3 class="mb-2">231<span class="ms-1 text-muted">{{Auth::guard('teacher')->user()->currency}}</span>
+                                </h3>
+                                <span class="badge bg-label-danger">0 {{Auth::guard('teacher')->user()->currency}}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Hour chart End  -->
+        <!-- Topic and Instructors -->
         <div class="card">
             <div class="card-header">
                 <h5 class="demo-inline-spacing">Today's Classes</h5>
                 <form action="" method="GET">
-                    <div class="col-4 d-flex">
+                    <div class="d-flex col-4">
                         <div class="input-group">
                             <div class="input-group-text"> Date </div>
                             <input type="date" name="date" value="{{ $today }}" placeholder="MM/DD/YYYY"
@@ -29,7 +88,6 @@
                         <button type="submit" class=" btn btn-label-primary ms-2">Search</button>
                     </div>
                 </form>
-
             </div>
             <div class="card-body">
                 <div class="table-responsive text-nowrap">
@@ -52,7 +110,13 @@
                                 <tr>
                                     <td>{{ date('Y-m-d', strtotime($item->teacher_date)) }}</td>
                                     <td>{{ date('g:i A', strtotime($item->teacher_time)) }}</td>
-                                    <td>{{ student_name($item->student_id) }}</td>
+                                    <td>
+                                        @if ($item->type == '3')
+                                            <span class="badge bg-label-dark">Group</span>
+                                        @else
+                                            {{ student_name($item->student_id) }}
+                                        @endif
+                                    </td>
 
                                     <td>
                                         {{ course_name($item->active_course_id) }}
@@ -65,15 +129,24 @@
 
                                     <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
                                     <td>
-                                        @if ($item->type == "1")
+                                        @if ($item->type == '1')
                                             <span class="badge bg-label-info">Session</span>
-                                        @else 
+                                        @elseif ($item->type == '2')
                                             <span class="badge bg-label-warning">Trial</span>
+                                        @else
+                                            <span class="badge bg-label-dark">Group</span>
                                         @endif
                                     </td>
 
-                                    <td><a href="{{ route('teacher.history.lesson', $item->student_id) }}"
-                                            title="View Notes" class="ms-2">View</a></td>
+                                    <td>
+
+                                        @if ($item->type == '3')
+                                            --
+                                        @else
+                                            <a href="{{ route('teacher.history.lesson', $item->student_id) }}"
+                                                title="View Notes" class="ms-2">View</a>
+                                        @endif
+                                    </td>
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
                                             @if (
@@ -124,7 +197,6 @@
             </div>
         </div>
     </div>
-    <!--/ Hoverable Table rows -->
 
 
     <!-- Modal -->
@@ -143,8 +215,8 @@
                     <div class="d-flex justify-content-between mb-4 ">
                         <div class="input-group">
                             <div class="input-group-text">
-                                <input name="type" id="reschedual" class="form-check-input changeOption" value="0"
-                                    type="radio">
+                                <input name="type" id="reschedual" class="form-check-input changeOption"
+                                    value="0" type="radio">
                                 <label for="reschedual" class="h6 ms-2 mb-0 ">Reschedule Class</label>
                             </div>
                         </div>
@@ -229,7 +301,7 @@
                 <input type="hidden" name="class_id" class="class_id_form_add_queue">
 
                 <div class="modal-body">
-                    <label for="" class="mt-3">Upload video 
+                    <label for="" class="mt-3">Upload video
                         {{-- <small class="text-danger"> *</small> --}}
                     </label>
                     <input type="file" name="video" class="form-control">
@@ -255,6 +327,7 @@
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/app-academy-dashboard.js') }}"></script>
     <script>
         $(function() {
 
@@ -271,7 +344,7 @@
             $('form').on('submit', function(e) {
                 $(this).find('button.stud_btn').html(
                     `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                    );
+                );
             })
 
             // Enter class
@@ -464,8 +537,6 @@
 
         })
     </script>
-    <script>
-        
-    </script>
+    <script></script>
     {!! $de !!}
 @endsection

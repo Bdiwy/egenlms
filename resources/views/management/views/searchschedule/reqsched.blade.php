@@ -1,4 +1,4 @@
-|@extends('management.layouts.app')
+@extends('management.layouts.app')
 
 @php
         $counter = 1;

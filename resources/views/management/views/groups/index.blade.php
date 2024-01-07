@@ -20,7 +20,8 @@
                         <div class="row mb-4">
                             <div class="col-md-6 h5">List of Groups</div>
                             <div class="col-md-6 text-end">
-                                <a href="{{route($resource['route'].'.create')}}" class="btn btn-label-primary "><i class="bx bx-plus"></i> Create Group</a>
+                                <a href="{{ route($resource['route'] . '.create') }}" class="btn btn-label-primary "><i
+                                        class="bx bx-plus"></i> Create Group</a>
                             </div>
                         </div>
                         <div class="widget-content widget-content-area br-8">
@@ -37,30 +38,81 @@
                                         <th>Status</th>
                                         <th>Options</th>
                                     </tr>
-                                    <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                                 </thead>
                                 <tbody>
                                     @foreach ($data as $item)
                                         <tr>
                                             <td>{{ $counter++ }}</td>
-                                            <td>{{$item->start_date}}</td>
-                                            <td>{{$item->name}}</td>
-                                            <td>{{$item->teacher_id}}</td>
-                                            <td>{{$item->t_hour_rate}}</td>	
-                                            <td>{{$item->s_hour_rate}}</td>
-                                            <td>{{$item->schedule}}</td>
-                                            <td>{{$item->status}}</td>
+                                            <td>{{ $item->start_date }}</td>
+                                            <td>{{ $item->name }}</td>
+                                            <td>
+                                                <a href="{{ route('management.teachers.showy', $item->teacher->id) }}">
+                                                    {{ $item->teacher->first_name . ' ' . $item->teacher->last_name }}
+                                                </a>
+                                            </td>
+                                            <td>{{ $item->t_hour_rate . ' ' . $item->teacher->currency }}</td>
+                                            <td>{{ $item->s_hour_rate }} <small>(As parent rate)</small></td>
+                                            <td>
+                                                <button class="btn btn-label-primary show-timetable" data-bs-toggle="modal"
+                                                    data-bs-target='#exampleModal' data-schedule='{{ $item->id }}'><i
+                                                        class="fa-regular fa-eye me-1"></i> Time table</button>
+                                            </td>
+                                            <td>{!! $item->status == '1'
+                                                ? '<span class="badge bg-label-success">Active</span>'
+                                                : '<span class="badge bg-label-dark">Complate</span>' !!}</td>
+                                            <td>
+
+                                                <div class="dropdown">
+                                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown">
+                                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                                    </button>
+                                                    <div class="dropdown-menu">
+                                                        <a href="" class="dropdown-item show-students"
+                                                            data-bs-toggle="modal" data-bs-target='#exampleModal'
+                                                            data-id="{{ $item->id }}">
+                                                            <i class="fa-regular fa-eye"></i> Show Students
+                                                        </a>
+                                                    </div>
+                                                </div>
+
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
+                            <div class="pagination-no_spacing mt-4">
+                                {!! $data->links() !!}
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="pagination-no_spacing mt-4">
-            {!! $data->links() !!}
+
+
+        <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Details</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table id="myTable" class="table" border="1">
+                            <thead id="hedders">
+
+                            </thead>
+                            <tbody id="schedule-body">
+                                <!-- Table body will be populated dynamically using jQuery -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
         </div>
     @endsection
 
@@ -88,6 +140,79 @@
                     if (result.isConfirmed) {
                         form.submit();
                     }
+                });
+            });
+
+            $('.show-timetable').on('click', function() {
+                var id = $(this).data('schedule')
+                $.ajax({
+                    url: "{{ route('management.getGroupsTimetable') }}",
+                    type: 'get',
+                    data: {
+                        "id": id,
+                        "type": "1"
+                    },
+                    beforeSend: function() {
+                        $('#get_teacher_in_categories').html(
+                            `<tr><td colspan='3'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                        );
+                    },
+                    success: function(data) {
+                        allCourseSchedule = data;
+                        $("#hedders").html(`
+                                    <tr>
+                                    <th>Value</th>
+                                    <th>Time</th>
+                                    <th>Duration</th>
+                                    </tr>
+                                `);
+                        $("#schedule-body").html('');
+
+                        if (allCourseSchedule.length) {
+                            allCourseSchedule.forEach((schedule) => {
+                                let element = `<tr>
+                            <td> ${schedule.value}</td>
+                            <td> ${schedule.time}</td>
+                            <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
+                            </tr>`
+
+
+                                $("#schedule-body").append(element);
+                            });
+                        } else {
+                            $("#schedule-body").append(
+                                '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>'
+                            );
+                        }
+                    }
+
+                });
+            });
+            $('.show-students').on('click', function() {
+                var id = $(this).data('id')
+                $.ajax({
+                    url: "{{ route('management.getGroupsTimetable') }}",
+                    type: 'get',
+                    data: {
+                        "id": id,
+                        "type": "2"
+                    },
+                    beforeSend: function() {
+                        $('#get_teacher_in_categories').html(
+                            `<tr><td colspan='3'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                        );
+                    },
+                    success: function(data) {
+                        $("#hedders").html(`
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Student Name</th>
+                                    <th>Parent Name</th>
+                                    </tr>
+                                `);
+                        $("#schedule-body").html(data.msg);
+                    }
+
                 });
             });
         </script>

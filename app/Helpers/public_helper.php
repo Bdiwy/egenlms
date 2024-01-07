@@ -244,12 +244,14 @@ function hours_left($member_course_id, $type)
         $diff = $total_hours - $sessionsHours;
 
         if ($diff > ($total_hours / 2)) {
-            return '<div class="badge bg-primary">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
+            return '<div class="badge bg-label-primary">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
         } else {
-            return '<div class="badge bg-danger">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
+            return '<div class="badge bg-label-danger">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
         }
+    } else if ($type == "3") {
+        return '<div class="badge bg-label-warning"> Group </div>';
     } else {
-        return '<div class="badge bg-info"> Trial </div>';
+        return '<div class="badge bg-label-info"> Trial </div>';
     }
 
     // return $total_hours;

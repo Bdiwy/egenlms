@@ -3,22 +3,26 @@
 use Carbon\Carbon;
 use App\Models\OTP;
 use Carbon\Factory;
+use App\Models\User;
 use App\Models\Country;
 use App\Models\Invoice;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
+use App\Models\Permission;
 use Carbon\CarbonTimeZone;
 use App\Mail\ClassReminder;
 use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\SystemNotify;
 use Illuminate\Http\Request;
+use App\Models\GroupSessions;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -28,13 +32,13 @@ use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
 
-
 Route::get('/admin', function () {
     return redirect('/management/home');
-});
+})->name('admin');
 
 Route::get('management/signin', 'Management\LoginController@index')->name('management.login.form');
 Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
+
 
 
 Route::get('run', function () {
@@ -393,6 +397,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Groups
     Route::resource('groups', GroupController::class);
+    Route::get('get-table/groups/timetable', 'GroupController@getTimetable')->name('getGroupsTimetable');
+
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
 });
