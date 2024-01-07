@@ -394,7 +394,8 @@
         <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
         <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
         <script src="{{ asset('storage/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
-        <script src="{{ asset('storage/assets/js/app-academy-dashboard.js') }}"></script>
+        {{-- <script src="{{ asset('storage/assets/js/app-academy-dashboard.js') }}"></script> --}}
+        <script src="{{ asset('assets/own.js') }}"></script>
         <script>
             $(function() {
 

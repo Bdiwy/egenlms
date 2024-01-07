@@ -32,7 +32,7 @@ Route::prefix('teacher')->namespace('Teacher')->group(
       Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
   }
 );
-
+Route::get('resend', [RegisterController::class, 'resendCodeTeacher'])->name('resend');
 Route::post('/teacher/get-country-data', [RegisterController::class, 'getCityTimezone']);
 Route::post('/teacher/get-timezone', [RegisterController::class, 'getTimeDifference']);
 
