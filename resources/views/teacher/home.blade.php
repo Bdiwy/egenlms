@@ -61,12 +61,12 @@
                         <div>
                             <div>
                                 <h5 class="mb-2">Your Salary</h5>
-                                <p class="mb-4">Estimated salary until today</p>
+                                <p class="mb-4">Salary until today</p>
                             </div>
                             <div class="time-spending-chart">
                                 <h3 class="mb-2">231<span class="ms-1 text-muted">{{Auth::guard('teacher')->user()->currency}}</span>
                                 </h3>
-                                {{-- <span class="badge bg-label-success">+18.4%</span> --}}
+                                <span class="badge bg-label-danger">0 {{Auth::guard('teacher')->user()->currency}}</span>
                             </div>
                         </div>
                     </div>
