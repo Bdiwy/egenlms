@@ -71,7 +71,7 @@ return [
 
     'timezone' => 'Africa/Cairo',
     // 'timezone' => 'Asia/Riyadh',
-//    'timezone' => 'UTC',
+    //    'timezone' => 'UTC',
 
     /*
     |--------------------------------------------------------------------------
@@ -169,7 +169,9 @@ return [
         Illuminate\Foundation\Providers\ConsoleSupportServiceProvider::class,
         Illuminate\Cookie\CookieServiceProvider::class,
         Illuminate\Database\DatabaseServiceProvider::class,
-        
+
+        \Torann\GeoIP\GeoIPServiceProvider::class,
+
         Illuminate\Encryption\EncryptionServiceProvider::class,
         Illuminate\Filesystem\FilesystemServiceProvider::class,
         Illuminate\Foundation\Providers\FoundationServiceProvider::class,
@@ -190,7 +192,7 @@ return [
         /*
          * Package Service Providers...
          */
-        
+
         /*
         * Application Service Providers...
          */
@@ -219,6 +221,7 @@ return [
         // 'ExampleClass' => App\Example\ExampleClass::class,
         'Form' => Collective\Html\FormFacade::class,
         'Html' => Collective\Html\HtmlFacade::class,
+        'GeoIP' => \Torann\GeoIP\Facades\GeoIP::class,
         'PDF' => Barryvdh\DomPDF\Facade::class,
     ])->toArray(),
 

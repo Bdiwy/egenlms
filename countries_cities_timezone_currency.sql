@@ -1,11 +1,12 @@
-  -- phpMyAdmin SQL Dump
-  -- version 5.2.0
-  -- https://www.phpmyadmin.net/
-  --
-  -- Host: localhost:3306
-  -- Generation Time: Dec 26, 2022 at 06:00 AM
-  -- Server version: 5.7.33
-  -- PHP Version: 8.1.6
+-- phpMyAdmin SQL Dump
+-- version 5.2.0
+-- https://www.phpmyadmin.net/
+--
+-- Host: localhost:3306
+-- Generation Time: Dec 26, 2022 at 06:00 AM
+-- Server version: 5.7.33
+-- PHP Version: 8.1.6
+
 
   SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
   START TRANSACTION;
