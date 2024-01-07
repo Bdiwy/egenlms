@@ -22,6 +22,8 @@
     @include('student.includes.styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-auth.css') }}">
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+
     <script>
         var link = "{{ url('/') }}";
     </script>
@@ -29,7 +31,12 @@
         .swal2-backdrop-show {
             z-index: 99999 !important;
         }
+
+        .iti {
+            display: block;
+        }
     </style>
+
 </head>
 
 <body>
@@ -55,46 +62,68 @@
                         <!-- /Logo -->
                         <h4 class="mb-2">Welcome to {{ $companyName ?? 'LMS' }}! 👋</h4>
                         <p class="mb-4 ">Please sign-up to your account and start the adventure</p>
-                        <form id="formAuthentication" class="mb-3" action="index.html" method="POST">
+                        <form id="formAuthentication" class="mb-3" action="{{ route('student.register') }}"
+                            method="POST">
+                            @if ($errors->any())
+                                <div class="alert alert-danger">
+                                    <ul>
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+                            @csrf
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="firstname" class="form-label">First name</label>
                                         <input type="text" id="firstname" class="form-control" name="first_name"
-                                            placeholder="First name" autofocus />
+                                            placeholder="First name" autofocus required
+                                            value="{{ old('first_name') }}" />
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label for="lastname" class="form-label">Last name</label>
                                         <input type="text" class="form-control" id="lastname" name="last_name"
-                                            placeholder="Last name" />
+                                            placeholder="Last name"required value="{{ old('last_name') }}" />
                                     </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Whatsapp Number</label>
+                                    <input type="number" class="form-control" id="phone" name="phone"
+                                        placeholder="xxxxxxxxxx" required />
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="phone" class="form-label">Phone</label>
-                                <input type="text" class="form-control" id="phone" name="phone"
-                                    placeholder="Your Phone" />
-                            </div>
-                            <div class="mb-3">
                                 <label for="email" class="form-label">Email</label>
                                 <input type="text" class="form-control" id="email" name="email"
-                                    placeholder="Your Email" />
+                                    placeholder="Your Email" required value="{{ old('email') }}" />
                             </div>
                             <div class="mb-3 form-password-toggle">
                                 <label class="form-label" for="password">Password</label>
                                 <div class="input-group input-group-merge">
                                     <input type="password" id="password" class="form-control" name="password"
+                                        autocomplete="on"
                                         placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
-                                        aria-describedby="password" />
+                                        aria-describedby="password" required />
                                     <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
                                 </div>
                             </div>
 
-                            
-                            <button class="mt-4 btn btn-primary d-grid w-100">Sign up</button>
+                            <div id="recaptcha-container"></div>
+
+                            @error('register-error')
+                                <div class="mt-2">Error</div>
+                            @enderror
+                            <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Sign up</button>
+                       
+                            <input type="hidden" name="countryCode" id="hiddenCountryCode">
+
                         </form>
 
                         <p class="text-center">
@@ -113,6 +142,31 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     @include('student.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+
+    <script>
+        $(function() {
+            const input = document.querySelector("#phone");
+            const submit = document.querySelector("#submit");
+            const iti = window.intlTelInput(input, {
+                separateDialCode: true,
+                utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js",
+            });
+
+            $('#formAuthentication').on("submit", function() {
+                if (input.value.trim() != "") {
+                    const number = iti.getNumber();
+                    const countryData = iti.getSelectedCountryData();
+
+                    $("#hiddenCountryCode").val(countryData.dialCode);
+
+                } else {
+                    alert("Please Add a Valid Phone Number")
+                }
+
+            });
+        })
+    </script>
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @yield('scripts')

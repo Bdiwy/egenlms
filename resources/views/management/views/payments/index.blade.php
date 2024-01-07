@@ -48,7 +48,8 @@ $counter = 1;
                                 <thead>
                                     <tr>
                                         <th scope="col" width="5%"> # </th>
-                                        <th class="text-center" scope="col">code</th>
+                                        <th class="text-center" scope="col">Key 1</th>
+                                        <th class="text-center" scope="col">Key 2</th>
                                         <th class="text-center" scope="col">name</th>
                                         <th class="text-center" scope="col">Settings</th>
                                     </tr>
@@ -58,7 +59,8 @@ $counter = 1;
                                     @foreach ($data as $item)
                                     <tr>
                                         <td>{{ $counter++ }}</td>
-                                        <td class="text-center">{{ $item->code }}</td>
+                                        <td class="text-center">{{ $item->key1 }}</td>
+                                        <td class="text-center">{{ $item->key2 }}</td>
                                         <td class="text-center">{{ $item->name }} </td>
                                         <td class="text-center" colspan="2">
 

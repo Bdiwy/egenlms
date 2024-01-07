@@ -32,23 +32,71 @@ class Controller extends BaseController
     public function sendNotificationWithData($title, $body, $data, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
-        ->withBody($body)
-        // ->withImage('https://firebase.google.com/images/social.png')
-        ->withAdditionalData($data)
-        ->withToken($deviceTokens) // You can use also withTopic
-        ->sendNotification();
+            ->withBody($body)
+            // ->withImage('https://firebase.google.com/images/social.png')
+            ->withAdditionalData($data)
+            ->withToken($deviceTokens) // You can use also withTopic
+            ->sendNotification();
     }
 
     public function sendNotification($title, $body, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
-        ->withBody($body)
+            ->withBody($body)
             // ->withImage('https://firebase.google.com/images/social.png')
             ->withToken($deviceTokens) // You can use also withTopic
             ->sendNotification();
     }
 
-    public function sendInvoiceNotificationByAllMethods($parent_id,$invoice_id,$type=null)
+    public function sendPrivate($endpoint, $method, $numbers, $message)
+    {
+        $URL_LINK = env('WHATSAPP_SERVER_URL');
+
+        $client = new Client();
+        $headers = [
+            'Content-Type' => 'application/json'
+        ];
+
+        foreach ($numbers as $phone) {
+            $body = [
+                "number" => $phone,
+                "message" => $message
+            ];
+
+            $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
+
+            try {
+                $client->send($request);
+                // $responseBody = $response->getBody()->getContents();
+                // return $responseBody;
+                return true;
+            } catch (\GuzzleHttp\Exception\RequestException $e) {
+                // Handle request exception, e.g., log the error or return an error response
+                // return false;
+                // return 'Request Exception: ' . $e->getMessage();
+                if ($e->hasResponse()) {
+                    $statusCode = $e->getResponse()->getStatusCode();
+                    $responseBody = $e->getResponse()->getBody()->getContents();
+                    // Handle different HTTP status codes and return an appropriate response
+                    if ($statusCode === 500) {
+                        return response()->json(
+                            ['error' => 'Internal Server Error'],
+                            500
+                        );
+                    } elseif ($statusCode === 404) {
+                        return "404";
+                    } else {
+                        return response()->json(['error' => 'Unexpected Error'], 500);
+                    }
+                } else {
+                    // No response received (connection refused, timeout, etc.)
+                    return response()->json(['error' => 'Connection error'], 500);
+                }
+            }
+        }
+    }
+
+    public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null)
     {
         $parent = Student::find($parent_id);
         $invoice = Invoice::find($invoice_id);
@@ -67,7 +115,7 @@ class Controller extends BaseController
         }
         $parentEmail = $parent->email;
         $emailData = [
-            "title" => is_null($type)?'Invoice Payment Request':'Payment Reminder',
+            "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
             "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
             "parent_name" => $parent->first_name . ' ' . $parent->last_name,
             "persinta" => $invoice->price * ($invoice->fees / 100),
@@ -129,7 +177,7 @@ class Controller extends BaseController
             if ($datainvoice === '404') {
                 $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
             }
-            if ($datainvoice === true || $ffret === true ) {
+            if ($datainvoice === true || $ffret === true) {
                 return true;
             }
         } elseif ($invoicey->invoice == '4') {
@@ -142,12 +190,12 @@ class Controller extends BaseController
     public function sendClassReminderByAllMethods($session_id)
     {
 
-        $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
+        $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
         $studentName = $session->student->name;
         $studentTime = $session->student_time;
-        $teacherName = $session->teacher->first_name ." ".$session->teacher->last_name;
+        $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
 
-        $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has session after *2 Hours* at: *" . date('h:i A', strtotime($studentTime)) . "* with teacher: *" .$teacherName . "*\n\n*Please be on time*\n\n*" . system_details()->company_name . " Support team*";
+        $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has session after *2 Hours* at: *" . date('h:i A', strtotime($studentTime)) . "* with teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" . system_details()->company_name . " Support team*";
 
 
         $parent_id = $session->parent->id;
@@ -227,26 +275,26 @@ class Controller extends BaseController
         }
     }
 
-    public function sendClassUpdateByAllMethodsToStudent($session_id,$type,$newData=null,$newTime=null)
+    public function sendClassUpdateByAllMethodsToStudent($session_id, $type, $newData = null, $newTime = null)
     {
         // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
-        $session = MemberCourseDetails::with('teacher','parent', 'student', 'course_material')->find($session_id);
+        $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
         $studentName = $session->student->name;
         $studentTime = $session->student_time;
-        $teacherName = $session->teacher->first_name ." ".$session->teacher->last_name;
+        $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
         $parent_id = $session->parent->id;
         $sendToGroup = $session->parent->group_id;
         $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
         $parentEmail = $session->parent->email;
 
-        $AppMessage ='';
-        $whatsappMessage='';
-        $emailMessage='';
-        if($type == "1") {
+        $AppMessage = '';
+        $whatsappMessage = '';
+        $emailMessage = '';
+        if ($type == "1") {
             // teacher is waiting
             $AppMessage = "Hurry up, Teacher is waiting for you in class room "; # waiting
-            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-            $emailMessage = "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class";
+            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting " . $studentName . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
         } elseif ($type == "3") {
             // teacher is cancel class
             $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
@@ -257,13 +305,13 @@ class Controller extends BaseController
         } elseif ($type == "4") {
             // teacher make session as absent
             $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
-            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-            $emailMessage = "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class";
-        }elseif ($type == "5"){
+            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting " . $studentName . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
+        } elseif ($type == "5") {
             // teacher end the class
             $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
-            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting ".$studentName."* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-            $emailMessage = "Teacher " . $teacherName . " is waiting ".$studentName."* in class room Please hurry and join the class";
+            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting " . $studentName . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
         } else {
             // nothing
             return false;
