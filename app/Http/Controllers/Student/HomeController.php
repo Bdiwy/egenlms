@@ -389,6 +389,7 @@ class HomeController extends Controller
         }
     }
 
+
     public function paymentsuccess()
     {
         return view('student.views.paymentsuccess');
