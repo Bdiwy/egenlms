@@ -102,13 +102,13 @@
 
 
                         </form>
-
                         <p class="text-center">
-                            {{--                        <span>New on our platform?</span>--}}
-                            {{--                        <a href="auth-register-basic.html">--}}
-                            {{--                            <span>Create an account</span>--}}
-                            {{--                        </a>--}}
-                        </p>
+                          <span>New on our platform?</span>
+                          <a href="{{route('register.formTeacher')}}">
+                              <span>Create an account</span>
+                          </a>
+                      </p>
+
                     </div>
                 </div>
                 <!-- /Register -->
