@@ -81,7 +81,7 @@ class StudentController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Create Family';
         $status = FamilyOwnerStatus::all();
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
     }
@@ -327,7 +327,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
 
