@@ -78,8 +78,8 @@
                                 </div>
                                 <div class="row g-3" id="new-student">
                                     <div class="col-sm-6">
-                                        <label class="form-label" for="user_name">Username</label>
-                                        <input type="text" id="username" class="form-control" name="user_name"
+                                        <label class="form-label" for="user_name">Name</label>
+                                        <input type="text" id="username" class="form-control" name="name"
                                             placeholder="johndoe" required />
                                     </div>
                                     <div class="col-sm-6">
@@ -97,6 +97,13 @@
                                                     ({{ $language->name_native }})
                                                 </option>
                                             @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Gender</label>
+                                        <select name="gender" class="basicFlatpicker form-control" required>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
                                         </select>
                                     </div>
 

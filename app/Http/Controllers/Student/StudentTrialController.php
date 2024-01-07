@@ -8,6 +8,7 @@ use App\Models\Student;
 use App\Models\Language;
 use App\Models\Timezone;
 use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
 use Torann\GeoIP\Facades\GeoIP;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
@@ -48,11 +49,12 @@ class StudentTrialController extends Controller
             DB::beginTransaction();
 
             $request->validate([
-                'user_name' => 'required|string',
+                'name' => 'required|string',
                 'age' => 'required|string',
                 'language' => 'required|string',
                 'date' => 'required|string',
                 'request_type' => 'required|string',
+                'gender' => 'required|string',
                 'time' => 'required|string',
                 'timezone' => 'required|string',
                 'duration' => 'required|string',
@@ -74,25 +76,23 @@ class StudentTrialController extends Controller
             $teacher_id = $request['teacher_id'];
             $duration = $request['duration'];
 
+
             if ($request->request_type == '1') {
-                $student = Student::create([
-                    'first_name' => $request->first_name,
-                    'last_name' => $request->last_name,
-                    'email' => $request->email,
-                    'phone' => $request->phone,
-                    'country' => $request->country,
-                    'timezone' => $request->timezone,
+                $student = FamilyMembers::create([
+                    'name' => $request->name,
+                    'age' => $request->age,
+                    'gender' => $request->gender,
                     'language' => $request->language,
-                    'course' => $request->course,
+                    'parent_id' => $parent_details->id,
+                    'status' => "Active",
                 ]);
                 $trailinputs['student_id']            = $student->id;
             } else {
-                $trailinputs['student_id']            = $parent_details->id;
+                // $trailinputs['student_id']            = $parent_details->id;
             }
 
             $trailinputs['parent_id']             = $parent_details->id;
             $trailinputs['teacher_id']            = $teacher_id;
-            $trailinputs['user_id']               = $parent_details->id;
             $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
             $trailinputs['student_date']          = $date;
             $trailinputs['teacher_date']          = null;
@@ -108,7 +108,7 @@ class StudentTrialController extends Controller
 
 
             DB::commit();
-            session()->flash('success', "Trial Added successfully");
+            session()->flash('success', "Trial Request Successful");
             return redirect()->back();
         } catch (\Exception $e) {
 
