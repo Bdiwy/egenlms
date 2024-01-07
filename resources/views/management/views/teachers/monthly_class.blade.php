@@ -45,8 +45,14 @@ $resource['action'] => '#',
                   <tbody class="table-border-bottom-0">
                     @foreach ($monthly_classes as $class)
                         <tr>
-                            <td> {{date('d-m-y',strtotime($class->teacher_date))}} <p> {{date('h:i A',strtotime($class->teacher_time))}} </p></td>
-                            <td><a href="{{ route('management.members.show',$class->student_id) }}"> {{student_name($class->student_id) ." ". parent_name($class->parent_id)}}</a>  </td>
+                            <td>{{date('d-m-y',strtotime($class->teacher_date))}} <p> {{date('h:i A',strtotime($class->teacher_time))}} </p></td>
+                            <td>
+                                @if ($class->type == '3')
+                                <span class="badge bg-label-warning">Group</span>
+                                @else
+                                <a href="{{ route('management.members.show',$class->student_id) }}"> {{student_name($class->student_id) ." ". parent_name($class->parent_id)}}</a> 
+                                @endif
+                            </td>
                             <td>{{course_name($class->active_course_id)}} <p>Duration <span class="badge bg-primary">({{$class->duration}} min) </span></p></td>
                             {{-- <td>
                                 {!! hours_left($class->member_course_id,$class->type) !!}
