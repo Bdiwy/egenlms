@@ -121,7 +121,7 @@
                                 <div class="mt-2">Error</div>
                             @enderror
                             <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Sign up</button>
-                       
+
                             <input type="hidden" name="countryCode" id="hiddenCountryCode">
 
                         </form>
@@ -143,6 +143,8 @@
     @include('student.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
         $(function() {
@@ -161,7 +163,12 @@
                     $("#hiddenCountryCode").val(countryData.dialCode);
 
                 } else {
-                    alert("Please Add a Valid Phone Number")
+                    Swal.fire({
+                        title: 'Error',
+                        text: "Please Add a Valid Phone Number",
+                        icon: 'error',
+                        padding: '2em'
+                    })
                 }
 
             });

@@ -32,8 +32,13 @@ class RegisterController extends Controller
                 'last_name' => 'required',
                 'email' => 'required|email|unique:students|unique:users|unique:teachers',
                 'password' => 'min:6',
-                'phone' => 'required|unique:students|unique:users|unique:teachers',
+                'phone' => 'required|unique:students|unique:users|unique:teachers|unique:otp,phone_number',
             ]);
+
+            $phoneNumbers = Student::pluck('phone')->toArray();
+            if (in_array($request->countryCode . $request->phone, $phoneNumbers)) {
+                return redirect()->back()->withErrors(['phone' => 'Phone number already exists'])->withInput();
+            }
 
             $country = Country::where('phone_code', $request->countryCode)->first();
 
@@ -147,5 +152,36 @@ class RegisterController extends Controller
         Student::where('id', $user_id)->first()->update(['status' => 'Active']);
         OTP::where('user_id', $user_id)->delete();
         return redirect(route('student.home'));
+    }
+
+    public function changePhoneNumber(Request $request)
+    {
+
+        $phoneNumbers = Student::pluck('phone')->toArray();
+        $phone_number = $request->code . $request->phone;
+
+        if (in_array($phone_number, $phoneNumbers)) {
+            return response()->json([
+                'status' => 2,
+                'msg' => "Phone number already exists",
+            ]);
+        }
+
+        $user = Auth::guard('student')->user();
+        Student::where('id', $user->id)->update(['phone' =>  $request->code . $request->phone]);
+
+        $response = $this->sendCode($phone_number, $user->id, $user->first_name);
+
+        if ($response == true) {
+            return response()->json([
+                'status' => 1,
+                'msg' => "Phone Number Changed Successfully",
+            ]);
+        }
+
+        return response()->json([
+            'status' => $response,
+            'msg' => "Failed To Change Number",
+        ]);
     }
 }
