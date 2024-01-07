@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Teacher\RegisterController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,8 +20,21 @@ Route::get('/teacher', function () {
     return redirect('/teacher/signin');
 });
 
-Route::get('teacher/signin', 'Teacher\LoginController@index')->name('teacher.login.form');
-Route::post('teacher/signin', 'Teacher\LoginController@login')->name('teacher.login');
+// Route::get('teacher/signin', 'Teacher\LoginController@index')->name('teacher.login.form');
+// Route::post('teacher/signin', 'Teacher\LoginController@login')->name('teacher.login');
+// Route::get('teacher/register', 'Teacher\RegisterController@registerForm');
+
+Route::prefix('teacher')->namespace('Teacher')->group(
+  function () {
+      Route::get('signin', 'LoginController@index')->name('teacher.login.form');
+      Route::post('signin', 'LoginController@login')->name('teacher.login');
+      Route::get('register', 'RegisterController@registerForm')->name('register.formTeacher');
+      Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
+  }
+);
+
+Route::post('/teacher/get-country-data', [RegisterController::class, 'getCityTimezone']);
+Route::post('/teacher/get-timezone', [RegisterController::class, 'getTimeDifference']);
 
 Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['teacher:teacher'])->group(function () {
 

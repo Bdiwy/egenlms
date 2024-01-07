@@ -28,15 +28,10 @@ class StudentTrialController extends Controller
         $ip = $request->ip();
         $timezones = [];
         $location = GeoIP::getLocation($ip);
-        $geoip_country = Country::where('iso2', $location['iso_code'])->first();
-        $phone_country_id = Country::find($user->country)->id;
-        $phone_timezones = Timezone::where('country_id', $phone_country_id)->get();
-        $geoip_timezones = Timezone::where('country_id', $geoip_country->id)->get();
-        foreach ($phone_timezones as $timezone) {
-            $timezones[] = $timezone;
-        }
-        foreach ($geoip_timezones as $timezone) {
-            $timezones[] = $timezone;
+        $country_timezones = Timezone::where('country_id', $user->country)->get();
+        $timezones[] = $location['timezone'];
+        foreach ($country_timezones as $timezone) {
+            $timezones[] = $timezone->name;
         }
 
         return view('student.views.request_trial', compact('languages', 'timezones', 'courses', 'children'));
@@ -46,38 +41,24 @@ class StudentTrialController extends Controller
     {
         try {
             DB::beginTransaction();
-
             $request->validate([
-                'name' => 'required|string',
-                'age' => 'required|string',
-                'language' => 'required|string',
-                'date' => 'required|string',
                 'request_type' => 'required|string',
-                'gender' => 'required|string',
-                'time' => 'required|string',
-                'timezone' => 'required|string',
-                'duration' => 'required|string',
-                'course' => 'required|string',
-                'student_id' => 'nullable|string',
             ]);
-            $trailinputs = [];
 
-            $date =  date("Y-m-d", strtotime($request['date'])); # student date
-            $start_time =  date("H:i", strtotime($request['time'])); # student time
             $parent_details = Auth::guard('student')->user();
 
-
-            $parent_tz = parent_tz($parent_details->id); # get parent tz from DB
-            $system_tz  = system_tz(); # get system tz from DB
-
-            $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
-            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
-
-            $teacher_id = $request['teacher_id'];
-            $duration = $request['duration'];
-
-
-            if ($request->request_type == '1') {
+            if ($request->request_type == '1') {  // create new student
+                $request->validate([
+                    'name' => 'required|string',
+                    'age' => 'required|string',
+                    'language' => 'required|string',
+                    'date' => 'required|string',
+                    'gender' => 'required|string',
+                    'time' => 'required|string',
+                    'timezone' => 'required|string',
+                    'duration' => 'required|string',
+                    'course' => 'required|string',
+                ]);
                 $student = FamilyMembers::create([
                     'name' => $request->name,
                     'age' => $request->age,
@@ -87,9 +68,32 @@ class StudentTrialController extends Controller
                     'status' => "Active",
                 ]);
                 $trailinputs['student_id']            = $student->id;
-            } else {
+            } else if ($request->request_type == '2') {  //choose student
+                $request->validate([
+                    'date' => 'required|string',
+                    'gender' => 'required|string',
+                    'time' => 'required|string',
+                    'timezone' => 'required|string',
+                    'duration' => 'required|string',
+                    'course' => 'required|string',
+                    'student_id' => 'required|string',
+                ]);
                 $trailinputs['student_id']            = $request->student_id;
             }
+
+            $trailinputs = [];
+
+            $date =  date("Y-m-d", strtotime($request['date'])); # student date
+            $start_time =  date("H:i", strtotime($request['time'])); # student time
+
+            $parent_tz = parent_tz($parent_details->id); # get parent tz from DB
+            $system_tz  = system_tz(); # get system tz from DB
+
+            $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
+            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+            $teacher_id = $request['teacher_id'];
+            $duration = $request['duration'];
 
             $trailinputs['parent_id']             = $parent_details->id;
             $trailinputs['teacher_id']            = $teacher_id;

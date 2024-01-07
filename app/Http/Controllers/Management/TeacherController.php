@@ -420,10 +420,10 @@ class TeacherController extends Controller
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
-            'zoom_email' => 'required',
+            'zoom_email' => 'nullable',
             'zoomPassword' => 'nullable',
-            'zoom_meeting_link' => 'required',
-            'group_id' => 'required',
+            'zoom_meeting_link' => 'nullable',
+            'group_id' => 'nullable',
 
         ];
 

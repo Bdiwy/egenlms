@@ -33,6 +33,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
         Route::get('verification', 'RegisterController@verificationForm')->name('verify');
         Route::get('resend', 'RegisterController@resendCode')->name('resend');
         Route::post('verification', 'RegisterController@verifyPhoneNumber')->name('verify.form');
+        Route::get('change-phone', 'RegisterController@changePhoneNumber')->name('verify.change');
 
         Route::middleware(['phoneVerified'])->group(function () {
             Route::get('home', 'HomeController@home')->name('home');

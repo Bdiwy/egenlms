@@ -53,7 +53,7 @@
                         </div>
                     </div>
                     <div class="bs-stepper-content">
-                        <form onsubmit="{{ route('student.request-trial') }}" method="POST">
+                        <form action="{{ route('student.request-trial') }}" method="POST">
                             @csrf
                             <!-- Account Details -->
                             <div id="account-details" class="content">
@@ -114,7 +114,7 @@
                                             <label class="form-label">Choose Child</label>
                                             <select name="student_id"
                                                 class="form-control {{ $errors->has('student_id') ? ' is-invalid' : null }} select2 w-50"
-                                                data-size="5" required>
+                                                data-size="5">
                                                 @foreach ($children as $child)
                                                     <option value="{{ $child->id }}">{{ $child->name }}</option>
                                                 @endforeach
@@ -158,7 +158,7 @@
                                         <div class="form-label" for="duration"> Choose Duration </div>
                                         <select class="form-select" id="duration" name="duration" required>
                                             <option value="15">15</option>
-                                            <option value="30">30</option>
+                                            <option value="30" selected>30</option>
                                             <option value="45">45</option>
                                             <option value="60">60</option>
                                         </select>
@@ -178,10 +178,10 @@
                                         <select class="select2" id="timezones" name="timezone" required>
                                             @foreach ($timezones as $timezone)
                                                 @php
-                                                    $newTz = new Carbon\CarbonTimeZone($timezone->name);
+                                                    $newTz = new Carbon\CarbonTimeZone($timezone);
                                                     $selectTz = $newTz->toOffsetName();
                                                 @endphp
-                                                <option value="{{ $timezone->name }}">{{ $timezone->name }}
+                                                <option value="{{ $timezone }}">{{ $timezone }}
                                                     ({{ $selectTz }})
                                                 </option>
                                             @endforeach
@@ -192,7 +192,7 @@
                                             <i class="bx bx-chevron-left bx-sm ms-sm-n2"></i>
                                             <span class="align-middle d-sm-inline-block d-none">Previous</span>
                                         </button>
-                                        <button class="btn btn-primary"> Submit </button>
+                                        <button class="btn btn-primary" type="submit"> Submit </button>
                                     </div>
                                 </div>
                             </div>
