@@ -95,7 +95,7 @@
         </select>
     </div>
 
-    @if (!isset($item))
+    {{-- @if (!isset($item)) --}}
         
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
@@ -112,7 +112,7 @@
             @endforeach
         </select>
     </div>
-    @endif
+    {{-- @endif --}}
 
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group<b class="text-danger">*</b></label>
