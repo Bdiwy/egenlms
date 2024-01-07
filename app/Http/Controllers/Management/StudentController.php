@@ -438,7 +438,7 @@ class StudentController extends Controller
         $status = FamilyOwnerStatus::all();
         //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.edit', compact('status', 'item', 'currency', 'payment_mode', 'countries', 'resource'));
     }

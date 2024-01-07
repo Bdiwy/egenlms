@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use Carbon\Carbon;
 use App\Models\Group;
 use App\Models\Course;
+use App\Models\Invoice;
 use App\Models\Teacher;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ use Google\Service\Keep\Family;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Student;
 use Illuminate\Support\Facades\Auth;
 
 class GroupController extends Controller
@@ -48,6 +50,8 @@ class GroupController extends Controller
     public function store(Request $request)
     {
         // return $request;
+        // return $request->suggested_total_hours;
+        // return $total_price = ($request->s_hour_rate * $request->total_hours) * 2;
         $request->validate([
             'name' => 'required|string',
             'course_id' => 'required|numeric',
@@ -147,10 +151,10 @@ class GroupController extends Controller
             // add sessions on member courses details
             // $students = FamilyMembers::select('id','name', 'parent_id')->whereIn('id', $newGroup->students)->get();
             $students = FamilyMembers::with(['parent' => function ($query) {
-                $query->select('timezone','id');
+                $query->select('timezone', 'id');
             }])->select('id', 'name', 'parent_id')->whereIn('id', $newGroup->students)->get();
 
-
+            $parents = [];
             foreach ($final_schedual as $schedual_item) {
 
                 $date =  date("Y-m-d", strtotime($schedual_item['date']));
@@ -164,7 +168,7 @@ class GroupController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $request->teacher;
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id,$teacher_time,$duration);
+                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
 
 
                 if ($checkTeacher[0]) {
@@ -207,10 +211,13 @@ class GroupController extends Controller
                         $NewGroupsession['class_status'] = 1;
 
                         GroupSessions::create($NewGroupsession);
-                    
-                        
-                    }
 
+
+                        // Check if the key exists in the array
+
+
+
+                    }
                 } else {
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
@@ -218,7 +225,38 @@ class GroupController extends Controller
                     return redirect()->back()->withInput();
                 }
             }
+            foreach ($students as $student) {
+                if (array_key_exists($student->parent->id, $parents)) {
+                    // If the key exists, increment its value by 1
+                    $parents[$student->parent->id]++;
+                } else {
+                    // If the key doesn't exist, add it to the array with the value of 1
+                    $parents[$student->parent->id] = 1;
+                }
+            }
 
+            foreach ($parents as $parent => $studentNumber) {
+                $parentProfile = Student::select('id', 'currency', 'payment_method')->find($parent);
+                $total_price = ($request->s_hour_rate*$request->suggested_total_hours)*$studentNumber;
+                // send invoices
+                $prfix = substr(system_details()->company_name, 0, 2);
+                $serialNumber = $prfix . random_int(10000, 99999);
+                while (Invoice::where('serial', $serialNumber)->exists()) {
+                    $serialNumber = $prfix . random_int(10000, 99999);
+                }
+                $invoice = new Invoice();
+                $invoice->serial = $serialNumber;
+                $invoice->price = $total_price;
+                $invoice->currency = $parentProfile->currency;
+                $invoice->status = 0;
+                $invoice->due_date = date('Y-m-d', time());
+                $invoice->getway = $parentProfile->payment_method;
+                $invoice->parent_id = $parentProfile->id;
+                $invoice->group_id = $newGroup->id;
+                $invoice->save();
+
+                $this->sendInvoiceNotificationByAllMethods($parentProfile->id, $invoice->id);
+            }
 
 
             DB::commit();
@@ -229,7 +267,6 @@ class GroupController extends Controller
             // session()->flash('danger', $e);
             session()->flash('danger', "Something is wrong, please try again");
             return redirect()->route('management.groups.index')->withInput();
-        
         }
     }
 
@@ -248,7 +285,7 @@ class GroupController extends Controller
             $data = Group::select('schedule')->find($id);
             $schedule = json_decode($data->schedule);
             return  response()->json($schedule);
-        } 
+        }
         if ($type == '2') {
             // is schedule
             $data = Group::select('students')->find($id);
@@ -261,23 +298,20 @@ class GroupController extends Controller
                 $students = FamilyMembers::with('parent')->whereIn('id', $student_id)->get();
 
                 foreach ($students as $student) {
-                    $dd.= "<tr><td> ".$counter++ . " </td><td> 
-                    <a href='".route('management.members.show', $student->id)."'>". $student->name . "</a> </td><td><a href='". route('management.families.showy', $student->parent->id)."'>". $student->parent->first_name.' '. $student->parent->last_name. "</a></td></tr>";
+                    $dd .= "<tr><td> " . $counter++ . " </td><td> 
+                    <a href='" . route('management.members.show', $student->id) . "'>" . $student->name . "</a> </td><td><a href='" . route('management.families.showy', $student->parent->id) . "'>" . $student->parent->first_name . ' ' . $student->parent->last_name . "</a></td></tr>";
                 }
             }
 
             return  response()->json([
-                "status" =>1,
-                "msg" =>$dd
+                "status" => 1,
+                "msg" => $dd
             ]);
         }
-        
-        
     }
 
     public function edit($id)
     {
-        
     }
 
     public function update(Request $request, $id)
@@ -285,8 +319,21 @@ class GroupController extends Controller
         //
     }
 
-    public function destroy($id)
-    {
-        //
+    public function destroy(Request $request, $id)
+    { 
+
+        $student = Group::withTrashed()->find($id);
+
+        if (is_null($student->deleted_at)) {
+            $student->delete();
+            MemberCourseDetails::where('group_id', $id)->delete();
+            GroupSessions::where('group_id', $id)->delete();
+            session()->flash('success', "Group Deleted Successfully");
+        } else {
+            $student->forceDelete();
+            session()->flash('success', "Force delete successfully");
+        }
+        return redirect()->back();
+        
     }
 }

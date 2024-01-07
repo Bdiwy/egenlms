@@ -191,7 +191,7 @@
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>
             <select name="payment_method"  class="form-select form-select-solid" data-control="select2">
                 @foreach($payment_mode as $mode)
-                    <option @if(isset($item) && $item->payment_method==$mode->code) selected @endif value="{{$mode->code}}">{{$mode->name}}</option>
+                    <option @if(isset($item) && $item->payment_method==$mode->id) selected @endif value="{{$mode->id}}">{{$mode->name}}</option>
                 @endforeach
             </select>
         </div>
