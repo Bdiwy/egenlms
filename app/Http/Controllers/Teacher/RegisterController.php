@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Teacher;
 
+use App\Models\OTP;
 use App\Models\State;
 use App\Models\Teacher;
 use App\Models\Timezone;
@@ -83,7 +84,7 @@ class RegisterController extends Controller
         'timezone' => 'required',
     ]);
 
-    try {
+    // try {
         $teacher = new Teacher();
         $teacher->first_name = $request->input('first_name');
         $teacher->last_name = $request->input('last_name');
@@ -99,12 +100,66 @@ class RegisterController extends Controller
         $teacher->timezone = $request->input('timezone');
         $teacher->timezone_diff = $request->input('timezone_diff');
         $teacher->save();
+        $this->sendCode($request->countryCode . $request->phone, $teacher->id, $teacher->first_name);
+        // dd($request);
         $message = 'Account created successfully!';
         return redirect()->route('teacher.registerTeacher')->with('message', $message);
-    } catch (\Exception $e) {
-        $message = 'Failed to create account.';
-        return redirect()->route('teacher.registerTeacher')->with('message', $message);
+//     } catch (\Exception $e) {
+//         $message = 'Failed to create account.';
+//         return redirect()->route('teacher.registerTeacher')->with('message', $message);
+//     }
+}
+
+public function resendCodeTeacher()
+{
+    $user = Auth::guard('teacher')->user();
+    $otp_user = OTP::where('user_id', $user->id)->first();
+    if ($otp_user->updated_at->addMinutes(2) > Carbon::now(system_tz())) {
+        return response()->json([
+            'status' => 2,
+            'msg' => "Please wait 2 minutes before resending code"
+        ]);
     }
+    $response = $this->sendCode($user->phone, $user->id, $user->first_name);
+    if ($response == true) {
+        return response()->json([
+            'status' => 1,
+            'msg' => "Code Has Been Resent Successfully"
+        ]);
+    } elseif ($response == "404") {
+        return response()->json([
+            'status' => 404,
+            'msg' => "Error 404"
+        ]);
+    } else {
+        return response()->json([
+            'status' => 500,
+            'msg' => 'Internal Server Error or Connection Error'
+        ]);
+    }
+}
+
+private function sendCode($phone_number, $user_id, $user_firstName)
+{
+    $otps = OTP::pluck('code')->toArray();
+    do {
+        $otp = str_pad(mt_rand(1, 999999), 6, '0');
+      } while (in_array($otp, $otps));
+      
+      $company_name = system_details()->company_name;
+      
+    OTP::create(
+        [
+            'user_id' => $user_id,
+            'phone_number' => $phone_number,
+            'code' => $otp
+
+        ]
+    );
+    dd($user_id);
+
+    $message = "Assalam Alaikum *$user_firstName*\nYour Verification Code is _*$otp*_ valid for 5 minutes.\n\n$company_name support team";
+    return $this->sendPrivate("send-message", "POST", [$phone_number . "@c.us"], $message);
 }
   
 }
