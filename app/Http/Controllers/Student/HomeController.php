@@ -318,7 +318,7 @@ class HomeController extends Controller
         $total = $invoice->price + $invoice->additional + $fees;
 
         $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => round($total),
+            'amount' => round($total) * 100,
             'currency' => $invoice->currency,
             // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
             //            'automatic_payment_methods' => [

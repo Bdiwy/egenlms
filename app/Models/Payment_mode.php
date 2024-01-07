@@ -9,7 +9,8 @@ class Payment_mode extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'code',
+        'key1',
+        'key2',
         'name'
     ];
 }
