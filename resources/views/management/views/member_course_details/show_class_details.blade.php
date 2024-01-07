@@ -10,9 +10,9 @@
 @section('content')
     <div class="col-12">
         <div class="card mb-4">
-            <div class="d-flex justify-content-between">
-                <h5 class="card-header">Class History</h5>
-                <div class="card-header dropdown">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0 ">Class History</h5>
+                <div class="dropdown">
                     <button type="button" class="btn btn-label-primary rounded-pill dropdown-toggle"
                         data-bs-toggle="dropdown" aria-expanded="false">
                         Actions
@@ -73,8 +73,20 @@
                     <table class="table table-bordered table-hover">
                         <tbody class="table-border-bottom-0">
                             <tr>
+                                <th>Session Date</th>
+                                <td>{{$data->admin_date}}</td>
+                                <th>Session Time</th>
+                                <td>{{date('h:i A',strtotime($data->admin_time))}}</td>
+                            </tr>
+                            <tr>
                                 <th>Student Name:</th>
-                                <td> <a href="{{route('management.members.show',$data->student_id)}}">{{ student_name($data->student_id) }}</a></td>
+                                <td> 
+                                    @if ($data->type == '3')
+                                        <span class="badge bg-label-warning">Group</span>
+                                    @else
+                                        <a href="{{route('management.members.show',$data->student_id)}}">{{ student_name($data->student_id) }}</a>
+                                    @endif
+                                </td>
 
                                 <th>Class Duration: </th>
                                 <td><span class="badge bg-primary">{{ $data->duration }} m</span></td>

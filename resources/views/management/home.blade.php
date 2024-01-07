@@ -181,9 +181,15 @@
                                     <tr>
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
-                                        <td><a href="{{ route('management.members.show', $item->student->id) }}"
+                                        <td>
+                                            @if ($item->type == "3")
+                                            {{-- it is group --}}
+                                                <span class="badge bg-label-warning">Group</span>
+                                            @else 
+                                            <a href="{{ route('management.members.show', $item->student->id) }}"
                                                 >{{ $item->student->name }}</a>
                                             <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                            @endif
                                         </td>
                                         <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
                                                 >{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>

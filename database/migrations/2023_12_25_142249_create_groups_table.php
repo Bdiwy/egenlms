@@ -23,12 +23,12 @@ return new class extends Migration
             $table->unsignedBigInteger('teacher_id')->nullable();
             $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('SET NULL');
 
-            $table->json('students')->nullable();
+            $table->longText('students')->nullable();
 
             $table->float('t_hour_rate')->nullable();
             $table->float('s_hour_rate')->nullable();
             // $table->integer('max_student')->nullable();
-            $table->json('schedule')->nullable();
+            $table->longText('schedule')->nullable();
             $table->string('status');
 
             $table->softDeletes();

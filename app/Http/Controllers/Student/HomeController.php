@@ -34,7 +34,7 @@ class HomeController extends Controller
     {
         return $this->id = Auth::guard('student')->user()->timezone;
     }
-    public function home(Request $request)
+    public function showTodaySessions(Request $request)
     {
         $parentid = $this->id();
         $st_timezone = Auth::guard('student')->user()->timezone;
@@ -58,13 +58,38 @@ class HomeController extends Controller
 
                 $today = "['$date1']";
             }
-            return view('student.home', compact('sname', 'today', 'today_search'));
+            return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
 
-        return view('student.home', compact('sname', 'today', 'today_search'));
+        return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
     }
+
+    public function home()
+    {
+        $parentid = $this->id();
+        $user = Auth::guard('student')->user();
+        $st_timezone = $user->timezone;
+        $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
+        $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
+        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
+        return view('student.home', compact('sname', 'today', 'today_search', 'teachersAndStudents'));
+    }
+
+    private function getTeachersAndStudents($user_courses)
+    {
+        $teachersAndStudents = [];
+        foreach ($user_courses as $user_course) {
+            $teacher = Teacher::find($user_course->teacher_id);
+            $student = FamilyMembers::where("parent_id", $user_course->parent_id)->first();
+            $teachersAndStudents["$teacher->first_name $teacher->last_name"] = [explode(" ", $student->name)[0], $teacher->image];
+        }
+
+        return $teachersAndStudents;
+    }
+
     public function timetable()
     {
         $student = Auth::guard('student')->user();
@@ -85,7 +110,7 @@ class HomeController extends Controller
                                     'Course name' => $member_course->course->name,
                                     'Student name' => student_name($member_course->family_member_id),
                                     'Teacher name' => teacher_name($member_course->teacher_id),
-                                    'Class time' => date('h:i A',strtotime($sched->time)),
+                                    'Class time' => date('h:i A', strtotime($sched->time)),
                                     'Class duration' => $sched->duration,
                                 );
                                 $arry[$arry_of_day][] = $new_data;
@@ -238,8 +263,8 @@ class HomeController extends Controller
                 "class_id"      => "required|numeric",
                 "type"          => "required",
             ]);
-            $session = MemberCourseDetails::select('type','teacher_id')->find($request->class_id);
-            if($session->type == "2") {
+            $session = MemberCourseDetails::select('type', 'teacher_id')->find($request->class_id);
+            if ($session->type == "2") {
                 return response()->json([
                     'msg'   => "Can't makeup for Trial session ",
                     'status' => 0
@@ -280,7 +305,7 @@ class HomeController extends Controller
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
         $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
         $secdrft = $this->createStripeOrderSecetKey($data);
-        return view('student.views.paystripinvoice', compact('data', 'courses','secdrft'));
+        return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft'));
     }
 
     public function createStripeOrderSecetKey($invoice)
@@ -289,16 +314,16 @@ class HomeController extends Controller
         $secretKey = stripe_account()['SECRET_KEY'];
 
         $stripe = new \Stripe\StripeClient($secretKey);
-        $fees = $invoice->price*($invoice->fees/100);
-        $total =$invoice->price+$invoice->additional+$fees;
+        $fees = $invoice->price * ($invoice->fees / 100);
+        $total = $invoice->price + $invoice->additional + $fees;
 
         $paymentIntent = $stripe->paymentIntents->create([
             'amount' => round($total) * 100,
             'currency' => $invoice->currency,
             // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
-//            'automatic_payment_methods' => [
-//                'enabled' => true,
-//            ],
+            //            'automatic_payment_methods' => [
+            //                'enabled' => true,
+            //            ],
             'payment_method_types' => ['card']
         ]);
 
@@ -308,7 +333,7 @@ class HomeController extends Controller
         return json_encode($output);
     }
 
-    public function confirm_strip(Request $request,$callback)
+    public function confirm_strip(Request $request, $callback)
     {
         //         $callback; # serial number of invoice
         //         $request;
@@ -325,7 +350,7 @@ class HomeController extends Controller
             if (!$invoice) {
                 session()->flash('danger', "Something is wrong, contact us");
                 // return redirect()->route('management.members.show', $student_id)->withInput();
-                return redirect()->route('student.payment.failed',$callback);
+                return redirect()->route('student.payment.failed', $callback);
             }
 
             DB::beginTransaction();
@@ -359,8 +384,7 @@ class HomeController extends Controller
                 return redirect()->route('student.payment.success');
             } else {
                 DB::rollBack();
-                return redirect()->route('student.payment.failed',$callback);
-
+                return redirect()->route('student.payment.failed', $callback);
             }
         }
     }
@@ -371,7 +395,7 @@ class HomeController extends Controller
     }
     public function paymentfailed($serial)
     {
-        return view('student.views.paymentfailed',compact($serial));
+        return view('student.views.paymentfailed', compact($serial));
     }
 
 

@@ -9,6 +9,19 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Group extends Model
 {
     use HasFactory, softDeletes;
+    protected $table = 'groups';
     protected $guarded = [];
+
+    protected $casts = [
+        'students' => 'array',
+    ];
+
+
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class, 'teacher_id');
+    }
+
+
 
 }
