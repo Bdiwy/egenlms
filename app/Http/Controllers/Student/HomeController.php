@@ -3,23 +3,24 @@
 namespace App\Http\Controllers\Student;
 
 use Carbon\Carbon;
+use Stripe\Stripe;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Libirary;
-use App\Models\Transaction;
 
+use Stripe\PaymentIntent;
+use App\Models\Transaction;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use App\Models\Cancel_request;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
-use Stripe\PaymentIntent;
-use Stripe\Stripe;
 
 class HomeController extends Controller
 {
@@ -75,7 +76,8 @@ class HomeController extends Controller
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
         $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
-        return view('student.home', compact('sname', 'today', 'today_search', 'teachersAndStudents'));
+        $courses_data = $this->getParentCoursesData();
+        return view('student.home', compact('sname', 'today', 'today_search', 'teachersAndStudents', 'courses_data'));
     }
 
     private function getTeachersAndStudents($user_courses)
@@ -464,6 +466,30 @@ class HomeController extends Controller
                 "msg"       => "Payment uncompleted"
             ]);
         }
+    }
+
+    private function getParentCoursesData()
+    {
+        $total_hours = 0;
+        $remaining_hours = 0;
+        $taken_hours = 0;
+
+        $normal_sessions = MemberCourseDetails::where('parent_id', $this->id)->whereIn('class_status', [1, 2])->get(); // get all (active) or (active and unpaid)
+        $group_sessions = GroupSessions::where('parent_id', $this->id)->whereIn('class_status', [1, 2])->get(); // get all (active) or (active and unpaid)
+
+        $all_sessions = $normal_sessions->merge($group_sessions);
+
+        foreach ($all_sessions as $session) {
+            $total_hours += $session->duration / 60;
+            if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+                $remaining_hours += $session->duration / 60;
+            }
+
+            if ($session->status == 8 || $session->status == 4) {  // (absent / taken)
+                $taken_hours += $session->duration / 60;
+            }
+        }
+        return [$total_hours, $remaining_hours, $taken_hours, $group_sessions];
     }
 
     public function error()
