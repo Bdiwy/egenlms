@@ -73,6 +73,14 @@
                                                             data-id="{{ $item->id }}">
                                                             <i class="fa-regular fa-eye"></i> Show Students
                                                         </a>
+                                                        <form action="{{route('management.groups.destroy', $item->id) }}"
+                                                            style="" class="deletForm" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                <i class="fa-regular fa-trash-can"></i> Delete Group
+                                                            </a>
+                                                        </form>
                                                     </div>
                                                 </div>
 
@@ -213,6 +221,26 @@
                         $("#schedule-body").html(data.msg);
                     }
 
+                });
+            });
+            $('.deleteStud').on('click', function(e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Ok!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
                 });
             });
         </script>
