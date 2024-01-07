@@ -36,8 +36,8 @@
                                 <i class="bx bx-laptop bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Hours Spent</p>
-                                <h4 class="text-primary mb-0">34h</h4>
+                                <p class="mb-0">Total Hours</p>
+                                <h4 class="text-primary mb-0">{{ $courses_data[0] }}</h4>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-3">
@@ -45,8 +45,8 @@
                                 <i class="bx bx-bulb bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Test Results</p>
-                                <h4 class="text-info mb-0">82%</h4>
+                                <p class="mb-0">Remaining Hours</p>
+                                <h4 class="text-info mb-0">{{ $courses_data[1] }}</h4>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-3">
@@ -54,8 +54,8 @@
                                 <i class="bx bx-check-circle bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Course Completed</p>
-                                <h4 class="text-warning mb-0">14</h4>
+                                <p class="mb-0">Hours Taken</p>
+                                <h4 class="text-warning mb-0">{{ $courses_data[2] }}</h4>
                             </div>
                         </div>
                     </div>

@@ -455,7 +455,7 @@ class StudentController extends Controller
             // 'city' => 'required',
             // 'country' => 'required',
             // 'timezone' => 'required',
-            'group_id' => 'required',
+            'group_id' => 'nullable',
 
         ]);
 
