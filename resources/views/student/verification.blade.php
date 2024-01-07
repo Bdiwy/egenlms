@@ -83,19 +83,42 @@
                                 </div>
                             </div>
                             <p class="mb-4">Code has been sent to <span
-                                    class="fw-bolder">+{{ Auth::guard('student')->user()->phone }} </span> on whatsapp <br> valid
+                                    class="fw-bolder">+{{ Auth::guard('student')->user()->phone }} </span> on whatsapp
+                                <br> valid
                                 for 5 minutes
                             </p>
 
-                            <div style="display: flex">
+                            <div class="d-flex justify-content-start align-items-center">
                                 <button class="mt-1 btn btn-label-success d-grid w-30" id="submit">Verify</button>
                                 <button class="mt-1 ms-2 btn btn-label-primary d-grid w-30" id="resendButton"
                                     onclick="resend()" disabled>Resend (120s)</button>
                             </div>
+                            <div class="fw-bolder fs-20 mt-3"
+                                style="cursor: pointer; text-decoration: underline; color: blue; font-size:10px;"
+                                id="change-phone">Not Your
+                                Phone Number ?</div>
+
+
                         </form>
                     </div>
                 </div>
-                <!-- /Register -->
+                <!-- /Verification -->
+                <div class="card mt-3" id="change-phone-card" hidden>
+                    <div class="card-body">
+                        <div>
+                            <label for="number" class="form-label">New Number</label>
+                            <input type="number" class="form-control" id="phone" name="phone"
+                                placeholder="xxxxxxxxxx" required />
+                            <div class="d-flex mt-3">
+                                <button class="btn btn-label-primary d-grid w-30" id="change-number"
+                                    onclick="handleChangeNumber()">Change</button>
+                                <button class="ms-2 btn btn-label-danger d-grid w-30" id="cancel"
+                                    onclick="handleCancelChange()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /Change-Phone -->
             </div>
         </div>
     </div>
@@ -104,19 +127,88 @@
     @include('student.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
-        $(function() {
-            const code = document.querySelector("#code");
-            const submit = document.querySelector("#submit");
+        const code = document.querySelector("#code");
+        const submit = document.querySelector("#submit");
+        const input = document.querySelector("#phone");
 
-            $('#code').on("input", function() {
-                if (code.value.length > code.maxLength) code.value = code.value.slice(0, code.maxLength);
-            });
-        })
+        const iti = window.intlTelInput(input, {
+            separateDialCode: true,
+            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js",
+        });
+
+        $('#code').on("input", function() {
+            if (code.value.length > code.maxLength) code.value = code.value.slice(0, code.maxLength);
+        });
+
+        function handleChangeNumber() {
+            const input = document.querySelector("#phone");
+            var newPhone = document.getElementById('phone').value;
+            if (input.value.trim() != "") {
+                const number = iti.getNumber();
+                const countryData = iti.getSelectedCountryData();
+                $.ajax({
+                    url: "{{ route('student.verify.change') }}",
+                    type: 'get',
+                    data: {
+                        'phone': newPhone,
+                        'code': countryData.dialCode,
+                    },
+                    beforeSend: function() {
+                        $(this).html(
+                            `<div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div>`
+                        );
+                    },
+                    success: function(data) {
+                        if (data.status == 1) {
+                            Swal.fire({
+                                title: 'Success',
+                                text: data.msg,
+                                icon: 'success',
+                                padding: '2em'
+                            });
+                            setTimeout(function() { // wait for 5 secs(2)
+                                location.reload(); // then reload the page.(3)
+                            }, 2000);
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.msg,
+                                icon: 'error',
+                                padding: '2em'
+                            })
+                        }
+                    },
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error',
+                    text: "Please Add a Valid Phone Number",
+                    icon: 'error',
+                    padding: '2em'
+                })
+            }
+        }
+
+        // Get the span element by its ID
+        var mySpan = document.getElementById('change-phone');
+        var changePhoneCard = document.getElementById('change-phone-card');
+
+        // Define the function to be executed when the span is clicked
+        function handleClick() {
+            mySpan.hidden = true
+            changePhoneCard.hidden = false
+        }
+
+        function handleCancelChange() {
+            mySpan.hidden = false
+            changePhoneCard.hidden = true
+        }
+
+        mySpan.addEventListener('click', handleClick);
     </script>
 
     <script>
@@ -137,10 +229,6 @@
         }
 
         function resend() {
-            // Call your Laravel controller function here
-            // You can use Axios or fetch to make an AJAX request to the controller
-
-            // Example using fetch:
             $.ajax({
                 url: "{{ route('student.resend') }}",
                 type: 'get',
@@ -175,13 +263,8 @@
                     }
                 },
             });
-
-            // Reset the timer
-
-
         }
 
-        // Start the timer when the page loads
         startTimer();
     </script>
 

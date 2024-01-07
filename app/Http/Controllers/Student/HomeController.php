@@ -311,7 +311,7 @@ class HomeController extends Controller
     public function createStripeOrderSecetKey($invoice)
     {
         // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = stripe_account()['SECRET_KEY'];
+        $secretKey = payment_mesthods('stripe')[1];
 
         $stripe = new \Stripe\StripeClient($secretKey);
         $fees = $invoice->price * ($invoice->fees / 100);
@@ -338,7 +338,7 @@ class HomeController extends Controller
         //         $callback; # serial number of invoice
         //         $request;
         // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = stripe_account()['SECRET_KEY'];
+        $secretKey = payment_mesthods('stripe')[1];
 
         $invoice_serial = base64_decode($callback);
         $stripe = new \Stripe\StripeClient($secretKey);
@@ -388,6 +388,7 @@ class HomeController extends Controller
             }
         }
     }
+
 
     public function paymentsuccess()
     {

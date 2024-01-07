@@ -16,10 +16,10 @@
         </div>
 
         <div class="col-12">
-          <label class="fw-bolder mt-2">Key 1</label>
-          {!! Form::text('code', null, ['id' => 'code', 'name'=> 'key1', 'placeholder' => 'Client ID (Paypal) Or Publishbar Key (Strip)', 'class' => 'form-control']) !!}
+          <label class="fw-bolder mt-2">Key 1 <small class="text-danger">*</small></label>
+          {!! Form::text('key1',null, ['id' => 'code', 'placeholder' => 'Client ID (Paypal) Or Publishable Key (Strip)', 'class' => 'form-control']) !!}
           <label class="fw-bolder mt-2">Key 2</label>
-          {!! Form::text('code', null, ['id' => 'code', 'name'=> 'key2', 'placeholder' => 'Secret Key', 'class' => 'form-control']) !!}
+          {!! Form::text('key2', null,['id' => 'code', 'placeholder' => 'Secret Key', 'class' => 'form-control']) !!}
 
       </div>
 

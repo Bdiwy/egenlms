@@ -101,7 +101,7 @@
                                     </tr>
                                 </thead>
                                 <tbody class="table-border-bottom-0">
-                                    @foreach ($sname as $item)
+                                    @forelse ($sname as $item)
                                         <tr>
                                             <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
                                             <td>{{ student_name($item->student_id) }}</td>
@@ -126,7 +126,13 @@
                                                 @endif
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="8">
+                                                <div class="alert alert-danger">No sessions today</div>
+                                            </td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>
@@ -144,7 +150,7 @@
                     <div class="table-responsive">
                         <table class="table table-borderless border-top">
                             <tbody>
-                                @foreach ($teachersAndStudents as $teacher_name => [$student_name, $image])
+                                @forelse ($teachersAndStudents as $teacher_name => [$student_name, $image])
                                     <tr>
                                         <td>
                                             <div class="d-flex justify-content-start align-items-center mt-lg-4">
@@ -159,17 +165,80 @@
                                             </div>
                                         </td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="alert alert-danger">No Teachers</div>
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-@endsection
+        <div class="row mb-4 g-4">
+            <div class="col-12 col-xl-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between">
+                        <h5 class="demo-inline-spacing">Groups Classes</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive text-nowrap">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Class Time</th>
+                                        <th>Student Name</th>
+                                        <th>Teacher Name</th>
+                                        <th>Class Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0">
+                                    @forelse ($sname as $item)
+                                        <tr>
+                                            <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
+                                            <td>{{ student_name($item->student_id) }}</td>
+                                            <td>{{ teacher_name($item->teacher_id) }}</td>
 
-{{-- @section('content')
+
+
+                                            <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
+
+                                            <td class="actions{{ $item->id }}">
+                                                @if ($today_search == $item->student_date)
+                                                    @if ($item->status == '1')
+                                                        <a type="button" class="btn btn-label-primary w-27 enter_class"
+                                                            data-session_id="{{ $item->id }}"
+                                                            href="{{ meating_link($item->teacher_id) }}">Enter</a>
+                                                    @endif
+                                                    @if ($item->status == '2' or $item->status == '10')
+                                                        <a type="button" class="btn btn-label-primary enter_class"
+                                                            data-session_id="{{ $item->id }}"
+                                                            href="{{ meating_link($item->teacher_id) }}">Enter Again</a>
+                                                    @endif
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="8">
+                                                <div class="alert alert-danger">No group sessions today</div>
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endsection
+
+    {{-- @section('content')
     <!-- Hoverable Table rows -->
     <div class="col-12">
         <div class="card">
@@ -316,61 +385,61 @@
     </div>
 @endsection --}}
 
-@section('scripts')
-    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
-    <script src="{{ asset('assets/js/moment.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-academy-dashboard.js') }}"></script>
-    <script>
-        $(function() {
+    @section('scripts')
+        <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+        <script src="{{ asset('assets/js/moment.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/app-academy-dashboard.js') }}"></script>
+        <script>
+            $(function() {
 
-            $('.basicFlatpickr').flatpickr({
-                mode: 'range',
-                defaultDate: {!! $today !!}
-            });
-            $('.basicFlatpickr_scheduaal').flatpickr();
-            $('.our_time_picker').flatpickr({
-                enableTime: true,
-                noCalendar: true,
-            })
+                $('.basicFlatpickr').flatpickr({
+                    mode: 'range',
+                    defaultDate: {!! $today !!}
+                });
+                $('.basicFlatpickr_scheduaal').flatpickr();
+                $('.our_time_picker').flatpickr({
+                    enableTime: true,
+                    noCalendar: true,
+                })
 
-            $('.enter_class').on('click', function(e) {
-                var session_class_id = $(this).data('session_id');
-                var check = $(this).data('check');
+                $('.enter_class').on('click', function(e) {
+                    var session_class_id = $(this).data('session_id');
+                    var check = $(this).data('check');
 
-                $.ajax({
-                    url: link + '/student/enter-class',
-                    method: 'post',
-                    data: {
-                        "class_id": session_class_id,
-                        "_token": "{{ csrf_token() }}",
-                    },
-                    success: function(respo) {
-                        if (respo.status == "2") {
-                            // is wating
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
-                                '"]');
-                            elementsWithStatus1.find('span:first').remove();
-                            elementsWithStatus1.prepend(
-                                '<span class="badge bg-info">Wating</span>')
+                    $.ajax({
+                        url: link + '/student/enter-class',
+                        method: 'post',
+                        data: {
+                            "class_id": session_class_id,
+                            "_token": "{{ csrf_token() }}",
+                        },
+                        success: function(respo) {
+                            if (respo.status == "2") {
+                                // is wating
+                                var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                    '"]');
+                                elementsWithStatus1.find('span:first').remove();
+                                elementsWithStatus1.prepend(
+                                    '<span class="badge bg-info">Wating</span>')
 
-                        }
+                            }
 
-                        if (respo.status == "10") {
-                            // is running
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
-                                '"]');
-                            elementsWithStatus1.find('span:first').remove();
-                            elementsWithStatus1.prepend(
-                                '<span class="badge bg-info">Running</span>')
+                            if (respo.status == "10") {
+                                // is running
+                                var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                    '"]');
+                                elementsWithStatus1.find('span:first').remove();
+                                elementsWithStatus1.prepend(
+                                    '<span class="badge bg-info">Running</span>')
 
-                        }
-                        $('.actions' + session_class_id).html('').append(`
+                            }
+                            $('.actions' + session_class_id).html('').append(`
                                                 <a type='button' class='btn btn-label-info enter_class' target='_blank'
                                                     data-session_id='` + session_class_id + `' data-check='ture'
                                                     href='` + respo.link_class + `'><i
@@ -381,71 +450,86 @@
 
 
 
-                    },
+                        },
 
 
+                    })
                 })
-            })
 
 
-            $('.cancel__btn').on('click', function(e) {
-                var session_class_id = $(this).data('class_id');
-                var session_teacher_id = $(this).data('teacher_id');
-                $('.class_id_form_add_queue').val(session_class_id);
-                $('.teacher_id_form_form_cancel').val(session_teacher_id);
-                var classDate = $(this).data('class_date');
-                var ClassTime = $(this).data('class_time');
-                $('#reschadualData').val(classDate);
-                var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
-                $('#reschadualTime').val(convertedTime);
-            })
+                $('.cancel__btn').on('click', function(e) {
+                    var session_class_id = $(this).data('class_id');
+                    var session_teacher_id = $(this).data('teacher_id');
+                    $('.class_id_form_add_queue').val(session_class_id);
+                    $('.teacher_id_form_form_cancel').val(session_teacher_id);
+                    var classDate = $(this).data('class_date');
+                    var ClassTime = $(this).data('class_time');
+                    $('#reschadualData').val(classDate);
+                    var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
+                    $('#reschadualTime').val(convertedTime);
+                })
 
-            $('#cancel_form__request').on('submit', function(e) {
-                e.preventDefault();
-                var route = "/student/cancel-request-form";
-                var form = "cancel_form__request";
-                var element = "textqueue";
-                var input = "textqueue";
-                var formData = new FormData($('#' + form)[0]);
-                var sttstt = '0';
-                $.ajax({
-                    url: link + route,
-                    method: 'post',
-                    enctype: 'multipart/form-data',
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    cache: false,
-                    beforeSend: function() {
+                $('#cancel_form__request').on('submit', function(e) {
+                    e.preventDefault();
+                    var route = "/student/cancel-request-form";
+                    var form = "cancel_form__request";
+                    var element = "textqueue";
+                    var input = "textqueue";
+                    var formData = new FormData($('#' + form)[0]);
+                    var sttstt = '0';
+                    $.ajax({
+                        url: link + route,
+                        method: 'post',
+                        enctype: 'multipart/form-data',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        cache: false,
+                        beforeSend: function() {
 
-                        $('.sbmit_btn_form_data').html(
-                            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                        );
+                            $('.sbmit_btn_form_data').html(
+                                `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                            );
 
-                    }, // before
-                    success: function(data) {
-                        if (data.status == "1") {
-                            Swal.fire({
-                                title: 'Done !',
-                                text: data.msg,
-                                icon: 'success',
-                                padding: '2em'
-                            })
-                            $('.' + input).val('');
+                        }, // before
+                        success: function(data) {
+                            if (data.status == "1") {
+                                Swal.fire({
+                                    title: 'Done !',
+                                    text: data.msg,
+                                    icon: 'success',
+                                    padding: '2em'
+                                })
+                                $('.' + input).val('');
+                                $('.' + element).html('');
+                                $('.sbmit_btn_form_data').html(`Save changes`);
+
+                                $('.modalCancel').click();
+                                var session_class_id = $('.class_id_form_add_queue').val();
+                                var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                                    '"]');
+                                elementsWithStatus1.find('span:first').remove();
+                                elementsWithStatus1.prepend(
+                                    '<span class="badge bg-danger">cancel</span>')
+
+
+
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.msg,
+                                    icon: 'error',
+                                    padding: '2em'
+                                })
+                                $('.sbmit_btn_form_data').html(`Save changes`);
+
+                            }
+
+                        }, // success
+                        error: function(data) {
                             $('.' + element).html('');
-                            $('.sbmit_btn_form_data').html(`Save changes`);
+                            var response = JSON.parse(data.responseText);
 
-                            $('.modalCancel').click();
-                            var session_class_id = $('.class_id_form_add_queue').val();
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
-                                '"]');
-                            elementsWithStatus1.find('span:first').remove();
-                            elementsWithStatus1.prepend(
-                                '<span class="badge bg-danger">cancel</span>')
-
-
-
-                        } else {
                             Swal.fire({
                                 title: 'Error',
                                 text: data.msg,
@@ -454,40 +538,25 @@
                             })
                             $('.sbmit_btn_form_data').html(`Save changes`);
 
+                            $.each(response.errors, function(key, val) {
+                                $("#" + key + "Errors").text(val);
+                            })
+
                         }
-
-                    }, // success
-                    error: function(data) {
-                        $('.' + element).html('');
-                        var response = JSON.parse(data.responseText);
-
-                        Swal.fire({
-                            title: 'Error',
-                            text: data.msg,
-                            icon: 'error',
-                            padding: '2em'
-                        })
-                        $('.sbmit_btn_form_data').html(`Save changes`);
-
-                        $.each(response.errors, function(key, val) {
-                            $("#" + key + "Errors").text(val);
-                        })
-
-                    }
-                }); // ajax
+                    }); // ajax
 
 
-                // anotherFunction();
+                    // anotherFunction();
+                })
+                $('.changeOption').on('click', function(e) {
+                    $('.markClassClass__parent').toggle();
+                });
+
+
+
+
+
+
             })
-            $('.changeOption').on('click', function(e) {
-                $('.markClassClass__parent').toggle();
-            });
-
-
-
-
-
-
-        })
-    </script>
-@endsection
+        </script>
+    @endsection

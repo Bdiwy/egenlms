@@ -462,10 +462,20 @@ function getPaidTeacherReport($filter, $item, $from, $to)
     }
 }
 
-function stripe_account() {
-    return [
-        "PUBLISHABLE_KEY" => "",
-        "SECRET_KEY" => ""
+function payment_mesthods($type) {
+    if ($type == "paypal") {
+        $da = App\Models\Payment_mode::where('name', 'Paypal')->first();
+        if (is_null($da)) {
+            return false;
+        }
+        return $da->key1;
+    }
 
-    ];
+    if ($type == "stripe") {
+        $da = App\Models\Payment_mode::where('name', 'stripe')->first();
+        if (is_null($da)) {
+            return false;
+        }
+        return [$da->key1,$da->key2];
+    }
 }

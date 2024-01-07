@@ -154,8 +154,8 @@
                         </li>
                         <li class="mb-3">
                             <i class='bx bxl-paypal'></i><span class="fw-bold  "> Payment Method:</span>
-                            <span>{!! App\Models\Payment_mode::select('name')->where('code', $data->payment_method)->first()
-                                ? App\Models\Payment_mode::select('name')->where('code', $data->payment_method)->first()->name
+                            <span>{!! App\Models\Payment_mode::select('name')->where('id', $data->payment_method)->first()
+                                ? App\Models\Payment_mode::select('name')->where('id', $data->payment_method)->first()->name
                                 : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                         </li>
                         <li class="mb-3">

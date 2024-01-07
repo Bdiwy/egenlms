@@ -318,7 +318,7 @@
     // Don’t submit any personally identifiable information in requests made with this key.
     // Sign in to see your own test API key embedded in code samples.
     // const stripe = Stripe("pk_test_51NrHu1AYMkjVOl3O2CIVK8k8meUB0RI7SU1P6WAhSMpTiLfJ1jgCMruQWdD5AaNSyCymEYLkTSmn6CQz6DEr2aes00mJ9B64Gs");
-    const stripeAccountUser = "{{stripe_account()['PUBLISHABLE_KEY']}}";
+    const stripeAccountUser = "{{payment_mesthods('stripe')[0]}}";
     const stripe = Stripe(stripeAccountUser);
 
     // The items the customer wants to buy
@@ -334,13 +334,13 @@
 
     // Fetches a payment intent and captures the client secret
     async function initialize() {
-        {{--const { clientSecret } = await fetch("{{route('student.paymentIntents',$data->serial)}}", {--}}
-        {{--    method: "POST",--}}
-        {{--    headers: { "Content-Type": "application/json" },--}}
-        {{--    body: JSON.stringify({--}}
-        {{--        "_token" : "{{csrf_token()}}"--}}
-        {{--    }),--}}
-        {{--}).then((r) => r.json());--}}
+        // {{--const { clientSecret } = await fetch("{{route('student.paymentIntents',$data->serial)}}", {--}}
+        // {{--    method: "POST",--}}
+        // {{--    headers: { "Content-Type": "application/json" },--}}
+        // {{--    body: JSON.stringify({--}}
+        // {{--        "_token" : "{{csrf_token()}}"--}}
+        // {{--    }),--}}
+        // {{--}).then((r) => r.json());--}}
 
         elements = stripe.elements({!!  $secdrft!!});
 
