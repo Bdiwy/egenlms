@@ -6,7 +6,7 @@
                 <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:30px" alt="">
 
             </span>
-            <span class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
+            <span class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2" style="font-size: 1.25rem">{{ system_details()->company_name }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
