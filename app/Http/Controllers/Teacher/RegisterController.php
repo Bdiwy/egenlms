@@ -158,7 +158,6 @@ class RegisterController extends Controller
         'code' => $otp
       ]
     );
-    dd($user_id);
 
     $message = "Assalam Alaikum *$user_firstName*\nYour Verification Code is _*$otp*_ valid for 5 minutes.\n\n$company_name support team";
     return $this->sendPrivate("send-message", "POST", [$phone_number . "@c.us"], $message);

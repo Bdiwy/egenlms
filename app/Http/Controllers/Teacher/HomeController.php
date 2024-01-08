@@ -12,13 +12,14 @@ use Carbon\CarbonPeriod;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use App\Models\TeacherSalary;
 use App\Models\Cancel_request;
 use App\Models\Whatsapp_sender;
+use App\Models\Schedule_request;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
-use App\Models\Schedule_request;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -230,6 +231,11 @@ class HomeController extends Controller
         ]);
     }
 
+    private function estimateSalary()
+    {
+        $sessions = MemberCourseDetails::where('teacher_id', $this->id)->where('type', '1');
+    }
+
     public function salary()
     {
         $teacher_salaries = TeacherSalary::where('teacher_id', $this->id())->orderBy('id', 'DESC')->get();
@@ -240,7 +246,7 @@ class HomeController extends Controller
     public function library()
     {
         $posts = Libirary::where('category_id', '!=', null)->paginate(100);
-        $categories = Libirary::where('type','category')->get();
+        $categories = Libirary::where('type', 'category')->get();
 
         return view('teacher.views.library', compact('posts', 'categories'));
     }
@@ -764,7 +770,7 @@ class HomeController extends Controller
             $dataobject = $members_accept;
 
 
-/*
+            /*
             foreach ($dataobject as $item) {
                 $result = collect($item)->contains(function ($value, $key) use ($teacherID) {
                     return $key === $teacherID;
@@ -797,7 +803,6 @@ class HomeController extends Controller
                     // echo "Key '2' exist in the array.";
                     session()->flash('danger', 'Your acceptance is submitted before');
                     return redirect()->back();
-
                 }
             }
 
@@ -813,7 +818,6 @@ class HomeController extends Controller
                 session()->flash('danger', 'Error, try again later');
                 return redirect()->back();
             }
-
         }
     }
 }

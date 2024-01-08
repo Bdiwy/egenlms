@@ -201,11 +201,9 @@
                                         <tr>
                                             <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
                                             <td>
-                                                <div class="alert alert-secondary mb-1">Group</div>
+                                                <div class="badge bg-label-dark mb-1">Group</div>
                                             </td>
                                             <td>{{ teacher_name($item->teacher_id) }}</td>
-
-
 
                                             <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
                                             </td>

@@ -6,7 +6,8 @@
                 <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:30px" alt="">
 
             </span>
-            <span class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
+            <span
+                class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -87,15 +88,15 @@
                             </a>
                         </li>
                         --}}
-                {{-- @endpermission --}}
-                @permission('add-families')
+                    {{-- @endpermission --}}
+                    @permission('add-families')
                         <li class="menu-item {{ active_route('students-category') }}">
                             <a class="menu-link" href="{{ route('management.create.family') }}">
                                 <div> Add new Family </div>
                             </a>
                         </li>
-                        @endpermission
-                    @permission('show-families-category') 
+                    @endpermission
+                    @permission('show-families-category')
                         <li class="menu-item {{ active_route('student-categories') }}">
                             <a class="menu-link" href="{{ route('management.student-categories.index') }}">
                                 <div>Families Category</div>
@@ -167,16 +168,16 @@
                     <div>Search Schedule</div>
                 </a>
                 <ul class="menu-sub">
-                        <li class="menu-item {{ active_route('search-schedule', true) }}">
-                            <a class="menu-link" href="{{ route('management.search-schedule') }}">
-                                <div>Search</div>
-                            </a>
-                        </li>
-                        <li class="menu-item {{ active_route('s-response', true) }}">
-                            <a class="menu-link" href="{{ route('management.trial_response') }}">
-                                <div>Request Result </div>
-                            </a>
-                        </li>
+                    <li class="menu-item {{ active_route('search-schedule', true) }}">
+                        <a class="menu-link" href="{{ route('management.search-schedule') }}">
+                            <div>Search</div>
+                        </a>
+                    </li>
+                    <li class="menu-item {{ active_route('s-response', true) }}">
+                        <a class="menu-link" href="{{ route('management.trial_response') }}">
+                            <div>Request Result </div>
+                        </a>
+                    </li>
                 </ul>
             </li>
         @endpermission
@@ -276,7 +277,7 @@
                     @endpermission
                 </ul>
             </li>
-            @endpermission
+        @endpermission
         @permission('locations')
             <li class="menu-item {{ active_route('location', true) }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -330,11 +331,11 @@
                         </a>
                     </li>
                     {{-- @permission('add-course-material') --}}
-                        <li class="menu-item">
-                            <a class="menu-link" href="{{ route('management.courses.create') }}">
-                                <div> Add new course </div>
-                            </a>
-                        </li>
+                    <li class="menu-item">
+                        <a class="menu-link" href="{{ route('management.courses.create') }}">
+                            <div> Add new course </div>
+                        </a>
+                    </li>
                     {{-- @endpermission --}}
                 </ul>
             </li>
@@ -354,11 +355,11 @@
                         </a>
                     </li>
                     {{-- @permission('upload-book') --}}
-                        <li class="menu-item {{ active_route('library.create', true) }}">
-                            <a class="menu-link" href="{{ route('management.library.create') }}">
-                                <div>Add new Book</div>
-                            </a>
-                        </li>
+                    <li class="menu-item {{ active_route('library.create', true) }}">
+                        <a class="menu-link" href="{{ route('management.library.create') }}">
+                            <div>Add new Book</div>
+                        </a>
+                    </li>
                     {{-- @endpermission --}}
                 </ul>
             </li>
@@ -397,53 +398,53 @@
 
                 <ul class="menu-sub">
                     @permission('basic-settings')
-                    <li class="menu-item {{ active_route('system-information') }}">
-                        <a href="{{ route('management.system-information.edit', 1) }}" class="menu-link">Basic
-                            Settings</a>
-                    </li>
+                        <li class="menu-item {{ active_route('system-information') }}">
+                            <a href="{{ route('management.system-information.edit', 1) }}" class="menu-link">Basic
+                                Settings</a>
+                        </li>
                     @endpermission
 
                     @permission('backup-settings')
-                    <li class="menu-item {{ active_route('system/backup') }}">
-                        <a href="{{ route('management.backup-settings') }}" class="menu-link">Backup Settings</a>
-                    </li>
+                        <li class="menu-item {{ active_route('system/backup') }}">
+                            <a href="{{ route('management.backup-settings') }}" class="menu-link">Backup Settings</a>
+                        </li>
                     @endpermission
 
                     @permission('media-settings')
-                    <li class="menu-item {{ active_route('system/socila-media') }}">
-                        <a href="{{ route('management.socila-media') }}" class="menu-link">Social Media Settings</a>
-                    </li>
+                        <li class="menu-item {{ active_route('system/socila-media') }}">
+                            <a href="{{ route('management.socila-media') }}" class="menu-link">Social Media Settings</a>
+                        </li>
                     @endpermission
 
                     @permission('whatsapp-settings')
-                    <li class="menu-item {{ active_route('system/whatsapp') }}">
-                        <a href="{{ route('management.whatsapp-settings') }}" class="menu-link">Whatsapp Settings</a>
-                    </li>
+                        <li class="menu-item {{ active_route('system/whatsapp') }}">
+                            <a href="{{ route('management.whatsapp-settings') }}" class="menu-link">Whatsapp Settings</a>
+                        </li>
                     @endpermission
 
                     @permission('email-settings')
-                    <li class="menu-item {{ active_route('system/emails') }}">
-                        <a href="{{ route('management.emails-settings') }}" class="menu-link">Emails Settings</a>
-                    </li>
+                        <li class="menu-item {{ active_route('system/emails') }}">
+                            <a href="{{ route('management.emails-settings') }}" class="menu-link">Emails Settings</a>
+                        </li>
                     @endpermission
 
                     @permission('notification-settings')
-                    <li class="menu-item {{ active_route('system/notification') }}">
-                        <a href="{{ route('management.notification-settings') }}" class="menu-link">Notification
-                            Settings</a>
-                    </li>
+                        <li class="menu-item {{ active_route('system/notification') }}">
+                            <a href="{{ route('management.notification-settings') }}" class="menu-link">Notification
+                                Settings</a>
+                        </li>
                     @endpermission
             </li>
         </ul>
-        @endpermission
-        @permission('staff-members')
+    @endpermission
+    @permission('staff-members')
         <li class="menu-item">
             <a href="{{ route('management.admins.index') }}" class="menu-link">
                 <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
                 <div>Staff Members</div>
             </a>
         </li>
-        @endpermission
+    @endpermission
 
 
     </ul>
