@@ -6,7 +6,11 @@
     $counter = 1;
 @endphp
 <div class="row">
-    <h4 class="fw-bolder text-center"> Schedule for Student : {{ $item->name }} {{ $parent->first_name }}</h4>
+    <h4 class="fw-bolder text-center"> Schedule for Student : 
+      {{-- {{ $item->name }}  --}}
+      <a href="{{ route('management.members.show', ['id' => $item->id]) }}">{{ $item->name }}</a>
+      <a href="{{ route('management.families.showy', ['id' => $item->id]) }}">{{ $parent->first_name }}</a>
+      </h4>
     <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> {{ $available_hours_count }}</span></h5>
     <div class="col-md-6">
         @php
