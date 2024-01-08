@@ -489,7 +489,17 @@ class HomeController extends Controller
                 $taken_hours += $session->duration / 60;
             }
         }
-        return [$total_hours, $remaining_hours, $taken_hours, $group_sessions];
+        $filtered_sessions = $group_sessions->filter(function ($session) {
+            // Assuming 'student_date' is the column name in your collection
+            $sessionDate = $session->student_date;
+
+            // Convert the session date to the student's timezone
+            $convertedDate = Carbon::parse($sessionDate)->setTimezone(system_tz());
+
+            // Check if the converted date is today
+            return $convertedDate->isToday();
+        });
+        return [$total_hours, $remaining_hours, $taken_hours, $filtered_sessions];
     }
 
     public function error()
