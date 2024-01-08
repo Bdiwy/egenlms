@@ -521,11 +521,6 @@ class FamilyMemberController extends Controller
                 $query->orderBy('id', 'desc')->get();
             }]
         )->findOrFail($id);
-
-        $data = $UserInfo;
-
-
-
         $data = $UserInfo;
 
 
@@ -534,6 +529,7 @@ class FamilyMemberController extends Controller
         $resource['action'] = 'Show';
 
         $trials = MemberCourseDetails::Where([['student_id', $data->id], ['type', '2']])->get();
+        // $teacher = member_course_teacher
 
         return view('management.views.' . $this->resources . '.show', compact('data', 'resource', 'trials'));
     }
@@ -619,4 +615,38 @@ class FamilyMemberController extends Controller
         }
         return back();
     }
+
+    // public function create_certificate(Request $request)
+    // {
+
+    //     DB::beginTransaction();
+    //     DB::create([
+    //       'student_id' => $request->input('student_id'),
+    //       'teacher_id' => $request->input('teacher_id'),
+    //       'description' => $request->input('description'),
+    //       'date_certificate' => $request->input('date_certificate'),
+    //     ]);
+    //     dd($request);
+
+    // }
+    public function create_certificate(Request $request)
+  {
+      try {
+          DB::beginTransaction();
+          DB::table('certificates')->insert([
+              'student_id' => $request->input('student_id'),
+              'teacher_id' => $request->input('teacher_id'),
+              'teacher_name' => $request->input('teacher_name'),
+              'student_name' => $request->input('student_name'),
+              'description' => $request->input('description'),
+              'date_certificate' => $request->input('date_certificate'),
+          ]);
+          DB::commit();
+          return redirect()->route('management.members.show');
+      } catch (\Exception $e) {
+          DB::rollback();
+          return back()->with(['error' => $e->getMessage()]);
+      }
+}
+
 }

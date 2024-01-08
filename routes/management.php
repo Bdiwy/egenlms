@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Management\GroupController;
 use App\Http\Controllers\Management\SettingsController;
 use App\Http\Controllers\Management\AutoreminderController;
+use App\Http\Controllers\Management\FamilyMemberController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
 
@@ -175,6 +176,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # for general family members
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+    Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
 
 
     Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
