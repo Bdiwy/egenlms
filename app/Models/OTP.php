@@ -10,5 +10,5 @@ class OTP extends Model
     use HasFactory;
 
     protected $table = 'otp';
-    protected $fillable = ['phone_number', 'user_id', 'code'];
+    protected $fillable = ['phone_number', 'user_id', 'code', 'user_type'];
 }

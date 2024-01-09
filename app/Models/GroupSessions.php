@@ -11,4 +11,8 @@ class GroupSessions extends Model
     use HasFactory, softDeletes;
     protected $guarded = [];
 
+    public function group()
+    {
+        return $this->belongsTo(Group::class, 'group_id');
+    }
 }
