@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use Carbon\Carbon;
 use App\Models\Course;
 use App\Models\Country;
 use App\Models\Student;
@@ -79,6 +80,18 @@ class StudentTrialController extends Controller
                     'student_id' => 'required|string',
                 ]);
                 $trailinputs['student_id']            = $request->student_id;
+            }
+
+            // Create Carbon instances
+            $selectedDateTime = Carbon::parse("$request->date $request->time");
+            $minDateTime = Carbon::now()->addHours(24);
+
+            // Check if the selected date and time are at least 24 hours from now
+            if ($selectedDateTime->lessThanOrEqualTo($minDateTime)) {
+                // Validation failed
+                // Handle the error, e.g., return a response or throw an exception
+                // Note: You should customize this part based on your application's needs
+                return redirect()->back()->withErrors(['error' => 'The date and time must be at least 24 hours from now.'], 422);
             }
 
             $trailinputs = [];

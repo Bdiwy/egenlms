@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Student;
 
 use Carbon\Carbon;
 use Stripe\Stripe;
+use App\Models\Group;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
-use App\Models\Libirary;
 
+use App\Models\Libirary;
 use Stripe\PaymentIntent;
 use App\Models\Transaction;
 use App\Models\MemberCourse;
@@ -76,7 +77,9 @@ class HomeController extends Controller
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
         $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
-        $courses_data = $this->getParentCoursesData();
+        // return $this->getParentCoursesData();
+        $courses_data = [0, 0, 0, []];
+
         return view('student.home', compact('sname', 'today', 'today_search', 'teachersAndStudents', 'courses_data'));
     }
 
@@ -474,22 +477,43 @@ class HomeController extends Controller
         $remaining_hours = 0;
         $taken_hours = 0;
 
-        $normal_sessions = MemberCourseDetails::where('parent_id', $this->id)->whereIn('class_status', [1, 2])->get(); // get all (active) or (active and unpaid)
-        $group_sessions = GroupSessions::where('parent_id', $this->id)->whereIn('class_status', [1, 2])->get(); // get all (active) or (active and unpaid)
+        // getting normal sessions
 
-        $all_sessions = $normal_sessions->merge($group_sessions);
+        $courses = MemberCourse::with('member_course_details')->where('parent_id', $this->id)->whereIn('status', ['1', '2'])->get(); // get all courses with their sessions
 
-        foreach ($all_sessions as $session) {
-            $total_hours += $session->duration / 60;
-            if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
-                $remaining_hours += $session->duration / 60;
-            }
+        foreach ($courses as $course) {
+            $total_hours += $course->total_hours;
 
-            if ($session->status == 8 || $session->status == 4) {  // (absent / taken)
-                $taken_hours += $session->duration / 60;
+            foreach ($course->member_course_details as $session) {
+                if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+
+                    $remaining_hours += $session->duration / 60;
+                } else if ($session->status == 8 || $session->status == 4) { // (absent / taken)
+
+                    $taken_hours += $session->duration / 60;
+                }
             }
         }
-        return [$total_hours, $remaining_hours, $taken_hours, $group_sessions];
+
+
+
+        return [$total_hours, $remaining_hours, $taken_hours];
+
+        // getting group sessions
+
+        // $groups_sessions = GroupSessions::select('group_id', 'duration', 'status')->where('parent_id', $this->id)->whereIn('class_status', ['1', '2'])->get(); // get all courses with their sessions
+
+        // foreach ($groups_sessions as $session) {
+        //     $total_hours += $session->duration / 60;
+        //     if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+
+        //         $remaining_hours += $session->duration / 60;
+        //     } else if ($session->status == 8 || $session->status == 4) { // (absent / taken)
+
+        //         $taken_hours += $session->duration / 60;
+        //     }
+        // }
+        return [$total_hours, $remaining_hours, $taken_hours];
     }
 
     public function error()
