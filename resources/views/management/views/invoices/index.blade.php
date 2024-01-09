@@ -63,15 +63,28 @@
                                                 title="View Parent Profile">{{ $item->parent ? $item->parent->first_name . ' ' . $item->parent->last_name : ' -- ' }}</a>
                                         </td>
                                         <td>
-                                            @php
-                                                $courses = App\Models\MemberCourse::select('id', 'serial')
-                                                    ->whereIn('id', $item->member_course_id)
-                                                    ->get();
-                                            @endphp
-                                            @foreach ($courses as $course)
-                                                <a class="badge bg-label-info d-block mb-2"
-                                                    href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
-                                            @endforeach
+                                            @if (is_null($item->member_course_id) and !is_null($item->group_id))
+                                                <a href="{{ route('management.groups.show', $item->group_id) }}">
+                                                    @php
+                                                        echo App\Models\Group::select('name')->find($item->group_id)->name;
+                                                    @endphp
+                                                </a>
+                                            @endif
+
+                                            @if (!is_null($item->member_course_id) and is_null($item->group_id))
+                                                @php
+                                                    $courses = App\Models\MemberCourse::select('id', 'serial')
+                                                        ->whereIn('id', $item->member_course_id)
+                                                        ->get();
+                                                @endphp
+                                                @foreach ($courses as $course)
+                                                    <a class="badge bg-label-info d-block mb-2"
+                                                        href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                @endforeach
+                                            @endif
+                                            @if (is_null($item->member_course_id) and is_null($item->group_id))
+                                                --
+                                            @endif
                                         </td>
                                         <td>
                                             @php

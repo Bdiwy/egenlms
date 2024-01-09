@@ -260,7 +260,7 @@
                                                     <i class="fa-solid fa-plus fa-lg"></i>
                                                 </a>
                                                 <ul class="dropdown-menu">
-                                                    <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                                    <li><a class="dropdown-item teacher_id" data-teacher_id="{{ $item->teacher_id }}" data-teacher_name="{{ teacher_name($item->teacher_id) }}" href="#" data-bs-toggle="modal"
                                                             data-bs-target="#onboardHorizontalImageModal"><i
                                                                 class="bx bx-plus me-2"></i> Create Certificate</a></li>
                                                     <li><a class="dropdown-item" href="#"><i
@@ -565,45 +565,50 @@
                                 In this example you can see a form where you can request some additional information
                                 from the customer when they land on the app page.
                             </div>
-                            <form>
+                            <form action="{{ route('management.create_certificate') }}" method="POST">
+                              @csrf
                                 <div class="row">
+                                    {{-- <input type="text" name="teacher_id" class="teacher_id_input" value=""> --}}
+                                    <input type="text" name="teacher_id" class="teacher_id_input" value="">
+
+                                    <input type="hidden" name="student_id" value="{{ $data->id }}">
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Student Name</label>
-                                            <input class="form-control" type="text" value="" tabindex="0"
-                                                id="nameEx7" />
+                                            <input class="form-control" type="text" name='student_name' value="{{student_name($data->id) }}" />
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Teacher Name</label>
-                                            <input class="form-control" type="text" value="" tabindex="0"
+                                            <input class="form-control teacher_name_input" type="text" name='teacher_name'  tabindex="0"
                                                 id="nameEx7" />
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Description</label>
-                                            <textarea class="form-control" id="exampleFormControlTextarea1" rows="1"></textarea>
+                                            <textarea class="form-control" id="exampleFormControlTextarea1" name='description' rows="1"></textarea>
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="roleEx7" class="form-label">Date</label>
-                                            <input type="date" class="form-control flatpickr-date active"
+                                            <input type="date" name="date_certificate" class="form-control flatpickrdate"
                                                 placeholder="YYYY-MM-DD" id="flatpickr-date">
                                         </div>
                                     </div>
                                 </div>
+                                <div class="modal-footer border-0">
+                                  <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                                      Close
+                                  </button>
+                                  <button type="submit" class="btn btn-primary">Submit</button>
+                              </div>
                             </form>
                         </div>
                     </div>
-                    <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                            Close
-                        </button>
-                        <button type="button" class="btn btn-primary">Submit</button>
-                    </div>
+
                 </div>
             </div>
         </div>
@@ -619,11 +624,30 @@
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
 
     <script>
+        $(function() {
+
         $('.free_course').on('click', function() {
             var courseID = $(this).data('free_course');
             $('.free_course_input').val(courseID);
 
         });
+
+        $('.teacher_id').on('click', function() {
+            var teacher_id = $(this).data('teacher_id');
+            $('.teacher_id_input').val(teacher_id)
+            // alert(teacher_id);
+        });
+
+        $('.teacher_id').on('click', function() {
+            var teacher_id = $(this).data('teacher_name');
+            $('.teacher_name_input').val(teacher_id)
+            // alert(teacher_id);
+        });
+
+        
+
+
+        
 
 
         $('.activateStud').on('click', function(e) {
@@ -742,17 +766,16 @@
             });
         })
 
-        $(function() {
 
-            $('.flatpickr-date').flatpickr({
-                mode: 'date',
-                minDate: 'today',
-            })
+            
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,
                 noCalendar: true,
             });
             $('.basicFlatpickr').flatpickr({
+                minDate: 'today',
+            });
+            $('.flatpickrdate').flatpickr({
                 minDate: 'today',
             });
         })
