@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-auth.css') }}">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
 
     <script>
         var link = "{{ url('/') }}";
@@ -160,7 +162,20 @@
                     const number = iti.getNumber();
                     const countryData = iti.getSelectedCountryData();
 
-                    $("#hiddenCountryCode").val(countryData.dialCode);
+                    const isPossible = iti.isPossibleNumber();
+
+                    if (!isPossible) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: "Please Add a Valid Phone Number",
+                            icon: 'error',
+                            padding: '2em'
+                        })
+                        return false
+                    } else {
+                        $("#hiddenCountryCode").val(countryData.dialCode);
+                        if ()
+                    }
 
                 } else {
                     Swal.fire({

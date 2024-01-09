@@ -128,6 +128,7 @@ class RegisterController extends Controller
             [
                 'user_id' => $user_id,
                 'phone_number' => $phone_number,
+                'user_type' => 1, // 1 for student
             ],
             [
                 'code' => $otp
@@ -143,14 +144,15 @@ class RegisterController extends Controller
         $user_id = Auth::guard('student')->user()->id;
         $user = OTP::where('user_id', $user_id)->first();
 
-        if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {
+        if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // 
             $this->sendCode($user->phone_number, $user->user_id, 'again', false);
             return redirect()->back()->withErrors(['error' => 'OTP Expired, A New Code Has Been Sent'])->withInput();
         } else if ($user->code != $code) {
             return redirect()->back()->withErrors(['error' => 'Wrong Verification Code'])->withInput();
         }
         Student::where('id', $user_id)->first()->update(['status' => 'Active']);
-        OTP::where('user_id', $user_id)->delete();
+        OTP::destroy($user->id);
+
         return redirect(route('student.home'));
     }
 

@@ -126,8 +126,9 @@
                                               <option value="female">Female</option>
                                           </select>
                                       </div>
-                          
+                                      <hr class="col-12 mt-3">
                                       <div class="col-12">
+
                                         <div class="col-md-6">
                                             <h4 class="fw-bolder text-dark">Location information</h4>
                                         </div>
@@ -169,8 +170,6 @@
                                   </div>
                                   <div class="col-md-6">
                                       <div class="mb-0 fv-row">
-                                          <label class="fw-bolder mt-3">Time difference</label><small> (From localtime)</small>
-                                          {{-- {!!Form::text('timezone_diff', null, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!} --}}
                                           {!! Form::text('timezone_diff', null, array('id' => 'timezone_diff', 'placeholder' => 'Time difference', 'readonly', 'class' => 'form-control' . ($errors->has('timezone_diff') ? ' is-invalid' : null), 'hidden')) !!}
                                       </div>
                                   </div>
