@@ -88,7 +88,7 @@
                 <div class="card">
                     {{-- <div class="card-header"> </div> --}}
                     <div class="card-body">
-                        <form action="{{ route('management.filters.result') }}" >
+                        <form action="{{ route('management.filters.result') }}">
                             <div class="row">
                                 <div class="col-12">
                                     <h5>Filtter classes</h5>
@@ -182,18 +182,21 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
                                         <td>
-                                            @if ($item->type == "3")
-                                            {{-- it is group --}}
+                                            @if ($item->type == '3')
+                                                {{-- it is group --}}
                                                 <span class="badge bg-label-warning">Group</span>
-                                            @else 
-                                            <a href="{{ route('management.members.show', $item->student->id) }}"
-                                                >{{ $item->student->name }}</a>
-                                            <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                            @else
+                                                <a
+                                                    href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
+                                                <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                             @endif
                                         </td>
-                                        <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
-                                                >{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
-                                            <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                        <td>
+                                            @if (!is_null($item->teacher))
+                                                <a
+                                                    href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
+                                                <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                            @endif
                                         </td>
                                         <td>{{ $item->course_material->name }}
                                             <p><small>({{ $item->duration }} mins)</small></p>
@@ -208,7 +211,7 @@
                                         <p><small> Show Details </small></p>
                                     </a> --}}
                                             <a href="{{ route('management.ClassHistory', $item->id) }}"
-                                                data-status="{{ $item->id }}" >
+                                                data-status="{{ $item->id }}">
                                                 {!! getStatusBadge($item->status) !!}<br>
                                                 {!! !is_null($item->re_status)
                                                     ? getStatusBadge($item->re_status) .
@@ -261,13 +264,12 @@
                                                             href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                             Absent Class</a>
                                                     @endif
-
-                                                    <a class="dropdown-item" 
-                                                        data-session_id="{{ $item->id }}"
-                                                        href="{{ meating_link($item->teacher_id) }}"><i
-                                                            class='bx bx-door-open'></i>
-                                                        Enter Class</a>
-
+                                                    @if (!is_null($item->teacher))
+                                                        <a class="dropdown-item" data-session_id="{{ $item->id }}"
+                                                            href="{{ meating_link($item->teacher_id) }}"><i
+                                                                class='bx bx-door-open'></i>
+                                                            Enter Class</a>
+                                                    @endif
                                                     <a class="dropdown-item sendTeacherLogin"
                                                         data-csrf_token="{{ csrf_token() }}"
                                                         data-user_id="{{ $item->teacher_id }}"
@@ -313,7 +315,7 @@
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
 
             $('.basicFlatpickr').flatpickr({
                 mode: 'range',
@@ -324,7 +326,7 @@
                 noCalendar: true,
             })
 
-            function getcurrentHoursSessions(type,element) {
+            function getcurrentHoursSessions(type, element) {
                 $.ajax({
                     url: "{{ route('management.getdata') }}",
                     method: 'GET',
@@ -332,42 +334,42 @@
                         type: type
                     },
                     beforeSend: function() {
-                        $('#'+element).html(
+                        $('#' + element).html(
                             '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
                         );
                     },
                     success: function(response) {
                         // Update the table with new data
-                        $('#'+element).html(response.data);
+                        $('#' + element).html(response.data);
                     },
                     error: function(error) {
                         console.error('Error fetching data:', error);
-                        $('#'+element).html('0');
+                        $('#' + element).html('0');
 
                     }
                 });
             }
-            getcurrentHoursSessions('1',"currentHoursSessions")
+            getcurrentHoursSessions('1', "currentHoursSessions")
 
             $('.currentHoursSessions').on('click', function(e) {
-                getcurrentHoursSessions('1',"currentHoursSessions")
+                getcurrentHoursSessions('1', "currentHoursSessions")
             })
             $('.waitingClassesSessions').on('click', function(e) {
-                getcurrentHoursSessions('2',"waitingClassesSessions")
+                getcurrentHoursSessions('2', "waitingClassesSessions")
             });
             $('.runningClassesSessions').on('click', function(e) {
-                getcurrentHoursSessions('3',"runningClassesSessions")
+                getcurrentHoursSessions('3', "runningClassesSessions")
             });
 
-            var pendingClassess=0;
-            $('.pendingClassess').each(function () {
+            var pendingClassess = 0;
+            $('.pendingClassess').each(function() {
                 if ($(this).html() == "1" || $(this).html() == "0") {
                     pendingClassess++
                 }
             })
             $('#lastTodaySessions').html(pendingClassess)
 
-            getcurrentHoursSessions('4',"returnedTodayClasses")
+            getcurrentHoursSessions('4', "returnedTodayClasses")
 
             /*
             var currentPage = 1;
