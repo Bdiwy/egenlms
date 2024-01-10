@@ -97,7 +97,7 @@
                                 <div class="mb-3">
                                     <label for="phone" class="form-label">Whatsapp Number</label>
                                     <input type="number" class="form-control" id="phone" name="phone"
-                                        placeholder="xxxxxxxxxx" required />
+                                        placeholder="xxxxxxxxxx" required value="{{ old('phone') }}" />
                                 </div>
                             </div>
 
@@ -174,7 +174,7 @@
                         return false
                     } else {
                         $("#hiddenCountryCode").val(countryData.dialCode);
-                        if ()
+                        // if ()
                     }
 
                 } else {

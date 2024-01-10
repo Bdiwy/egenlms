@@ -81,13 +81,13 @@
                                         <div class="col-sm-6">
                                             <label class="form-label" for="user_name">Name</label>
                                             <input type="text" id="username" class="form-control" name="name"
-                                                placeholder="johndoe" required />
+                                                placeholder="johndoe" required value="{{old('name')}}" />
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="age">Age</label>
                                             <input type="number" id="age" min="1" step="1"
                                                 pattern="\d+" class="form-control" placeholder="25" name="age"
-                                                required />
+                                                required value="{{old('age')}}" />
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label">Language</label>
@@ -95,7 +95,9 @@
                                                 class="form-control {{ $errors->has('language') ? ' is-invalid' : null }} select2 w-50"
                                                 data-size="5" required>
                                                 @foreach ($languages as $language)
-                                                    <option value="{{ $language->id }}">{{ $language->name }}
+                                                    <option 
+                                                    {{(old('language')==$language->id)?'selected':''}}
+                                                    value="{{ $language->id }}">{{ $language->name }}
                                                         ({{ $language->name_native }})
                                                     </option>
                                                 @endforeach
@@ -104,8 +106,8 @@
                                         <div class="col-md-6">
                                             <label class="form-label">Gender</label>
                                             <select name="gender" class="basicFlatpicker form-control" required>
-                                                <option value="male">Male</option>
-                                                <option value="female">Female</option>
+                                                <option {{(old('gender')=="male")?'selected':''}} value="male">Male</option>
+                                                <option {{(old('gender')=="female")?'selected':''}} value="female">Female</option>
                                             </select>
                                         </div>
                                     </div>
@@ -116,7 +118,9 @@
                                                 class="form-control {{ $errors->has('student_id') ? ' is-invalid' : null }} select2 w-50"
                                                 data-size="5">
                                                 @foreach ($children as $child)
-                                                    <option value="{{ $child->id }}">{{ $child->name }}</option>
+                                                    <option 
+                                                    {{(old('student_id')==$child->id)?'selected':''}}
+                                                    value="{{ $child->id }}">{{ $child->name }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -146,21 +150,21 @@
                                         <div class="input-group me-2">
                                             <div class="input-group-text"> Choose Date </div>
                                             <input type="date" name="date" placeholder="MM/DD/YYYY"
-                                                class="basicFlatpicker form-control" required />
+                                                class="basicFlatpicker form-control" value="{{old('date')}}" required />
                                         </div>
                                         <div class="input-group ms-2">
                                             <div class="input-group-text"> Choose Time </div>
-                                            <input type="time" class="timeFlatpickr form-control" name="time"
+                                            <input type="time" class="timeFlatpickr form-control" value="{{old('time')}}" name="time"
                                                 value="12:00" required />
                                         </div>
                                     </div>
                                     <div class="col-sm-6 mt-2">
-                                        <div class="form-label" for="duration"> Choose Duration </div>
+                                        <div class="form-label" for="duration"> Choose Duration (mins) </div>
                                         <select class="form-select" id="duration" name="duration" required>
-                                            <option value="15">15</option>
-                                            <option value="30" selected>30</option>
-                                            <option value="45">45</option>
-                                            <option value="60">60</option>
+                                            <option {{(old('duration')=="30")?'selected':''}} value="30">30</option>
+                                            <option {{(old('duration')=="15")?'selected':''}} value="15">15</option>
+                                            <option {{(old('duration')=="45")?'selected':''}} value="45">45</option>
+                                            <option {{(old('duration')=="60")?'selected':''}} value="60">60</option>
                                         </select>
                                     </div>
 
@@ -168,7 +172,7 @@
                                         <label class="form-label" for="courses">Courses</label>
                                         <select class="select2" id="courses" name="course" required>
                                             @foreach ($courses as $course)
-                                                <option value="{{ $course->id }}">{{ $course->name }}</option>
+                                                <option value="{{ $course->id }}" {{(old('course')==$course->id)?'selected':''}}>{{ $course->name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
