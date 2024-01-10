@@ -47,7 +47,7 @@ class StudentTrialController extends Controller
             ]);
 
             $parent_details = Auth::guard('student')->user();
-
+            $trailinputs = [];
             if ($request->request_type == '1') {  // create new student
                 $request->validate([
                     'name' => 'required|string',
@@ -88,13 +88,12 @@ class StudentTrialController extends Controller
 
             // Check if the selected date and time are at least 24 hours from now
             if ($selectedDateTime->lessThanOrEqualTo($minDateTime)) {
-                // Validation failed
-                // Handle the error, e.g., return a response or throw an exception
-                // Note: You should customize this part based on your application's needs
-                return redirect()->back()->withErrors(['error' => 'The date and time must be at least 24 hours from now.'], 422);
+                // DB::rollBack();
+                session()->flash('danger', "The date and time must be at least 24 hours from now.");
+                return redirect()->back()->withInput();
             }
 
-            $trailinputs = [];
+            
 
             $date =  date("Y-m-d", strtotime($request['date'])); # student date
             $start_time =  date("H:i", strtotime($request['time'])); # student time
@@ -130,7 +129,7 @@ class StudentTrialController extends Controller
         } catch (\Exception $e) {
 
             DB::rollBack();
-            session()->flash('danger', "{$e->getMessage()}");
+            session()->flash('danger', $e->getMessage());
             return redirect()->back();
         }
     }
