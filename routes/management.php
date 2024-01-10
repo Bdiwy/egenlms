@@ -63,6 +63,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
 
+    Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
+    Route::get('edit-trial-requests/{id}', 'TrialController@editTrialRequest')->name('edit-trial-requests');
 
 
     # Families

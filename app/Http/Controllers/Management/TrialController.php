@@ -41,6 +41,19 @@ class TrialController extends Controller
         return view('management.views.' . $this->resources . '.create', compact('courses', 'resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial'));
     }
 
+    public function getTrialRequests()
+    {
+        $requests = MemberCourseDetails::where('class_status', '0')->get();
+        return view('management.views.trials.trial-requests', compact('requests'));
+    }
+
+    public function editTrialRequest(Request $request)
+    {
+        dd($request->id);
+        $requests = MemberCourseDetails::where('class_status', '0')->get();
+        return view('management.views.trials.trial-requests', compact('requests'));
+    }
+
     public function store(Request $request, $id)
     {
         try {

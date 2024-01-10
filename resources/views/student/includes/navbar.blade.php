@@ -6,7 +6,7 @@
             <i class="bx bx-menu bx-sm"></i>
         </a>
     </div>
-    
+
 
     <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
         <!-- Search -->
@@ -21,21 +21,23 @@
 
         <ul class="navbar-nav flex-row align-items-center ms-auto">
             <!-- Style Switcher -->
+
             <li class="nav-item me-2 me-xl-0">
                 <a class="nav-link style-switcher-toggle hide-arrow" href="javascript:void(0);">
-                <i class="bx bx-sm"></i>
+                    <i class="bx bx-sm"></i>
                 </a>
             </li>
+
             <!--/ Style Switcher -->
 
             <!-- Quick links  -->
-              {{-- @include('student.components.quicklinks') --}}
+            {{-- @include('student.components.quicklinks') --}}
             <!-- Quick links -->
-              
+
             <!-- Notification -->
-              @include('student.components.notification')
+            @include('student.components.notification')
             <!--/ Notification -->
-            
+
             <!-- User -->
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
@@ -56,7 +58,8 @@
                                 </div>
                                 <div class="flex-grow-1">
 
-                                    <span class="fw-semibold d-block">{{ \Auth::guard('student')->user()->first_name .' '.\Auth::guard('student')->user()->last_name }}</span>
+                                    <span
+                                        class="fw-semibold d-block">{{ \Auth::guard('student')->user()->first_name . ' ' . \Auth::guard('student')->user()->last_name }}</span>
                                     <small class="text-muted">Student</small>
                                 </div>
                             </div>
@@ -66,7 +69,7 @@
                         <div class="dropdown-divider"></div>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="#" >
+                        <a class="dropdown-item" href="#">
                             <i class="bx bx-user me-2"></i>
                             <span class="align-middle">My Profile</span>
                         </a>
@@ -87,7 +90,7 @@
                             <span class="align-middle">Log Out</span>
                         </a>
 
-                        <form id="logout-form" action="{{route('student.logout')}}" method="POST"
+                        <form id="logout-form" action="{{ route('student.logout') }}" method="POST"
                             style="display: none;">
                             @csrf
                             <input type="hidden" name="id" value="{{ Auth::guard('student')->user()->id }}">

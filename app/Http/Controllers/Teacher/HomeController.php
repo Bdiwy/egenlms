@@ -31,10 +31,12 @@ class HomeController extends Controller
     {
         return $this->id = Auth::guard('teacher')->user()->id;
     }
+
     public function timezone()
     {
-        return $this->id = Auth::guard('teacher')->user()->timezone;
+        return $this->timezone = Auth::guard('teacher')->user()->timezone;
     }
+
     public function index(Request $request)
     {
 
@@ -117,7 +119,58 @@ class HomeController extends Controller
             ";
             }
         }
-        return view('teacher.home', compact('data', 'today', 'today_search', 'de'));
+        $teacher_data = $this->salaryCoursesData();
+        return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
+    }
+
+    private function salaryCoursesData()
+    {
+        $month_sessions = MemberCourseDetails::where('member_course_details.teacher_id', $this->id)
+            ->whereIn('class_status', [1, 2])
+            ->whereMonth('teacher_date', Carbon::parse(now($this->timezone))->month)
+            ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
+            ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
+            ->get();
+        $estimated_salary = 0;
+        $salary_til_now = 0;
+        $fines = 0;
+
+        $t_hour_rate = Auth::guard('teacher')->user()->hour_rate;
+
+        $total_hours = 0;
+        $remaining_hours = 0;
+        $taken_hours = 0;
+
+
+        foreach ($month_sessions as $session) {
+            $duration = $session->duration / 60;
+            $total_hours += $duration;
+            if (in_array($session->status, [4, 8])) {
+                if (!is_null($session->group_id)) {
+                    $hour_rate = $session->hour_rate;
+                } else {
+                    $hour_rate = $t_hour_rate;
+                }
+                $taken_hours += $duration;
+                $salary_til_now += $hour_rate * $duration;
+            } else if (in_array($session->status, [1, 2, 10])) {
+                if (!is_null($session->group_id)) {
+                    $hour_rate = $session->hour_rate;
+                } else {
+                    $hour_rate = $t_hour_rate;
+                }
+                $remaining_hours += $duration;
+                $estimated_salary += $hour_rate * $duration;
+            } else if ($session->status == 3) {
+                if (!is_null($session->group_id)) {
+                    $hour_rate = $session->hour_rate;
+                } else {
+                    $hour_rate = $t_hour_rate;
+                }
+                $fines += $hour_rate * $duration;
+            }
+        }
+        return [$estimated_salary, $salary_til_now, $fines, $total_hours, $remaining_hours, $taken_hours];
     }
 
     public function timetable()
