@@ -119,6 +119,7 @@ class StudentTrialController extends Controller
             $trailinputs['status']                = 1;
             $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
             $trailinputs['class_status']          = 1; # Status of payment (course status)
+            $trailinputs['active_course_id']      = $request->course; # Status of payment (course status)
             $trailinputs['accounting_statement']  = 2; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
             MemberCourseDetails::create($trailinputs);
 
