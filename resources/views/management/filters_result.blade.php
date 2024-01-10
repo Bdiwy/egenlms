@@ -188,9 +188,12 @@
                                         <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                     @endif
                                 </td>
-                                <td><a
+                                <td>
+                                    @if (!is_null($item->teacher))
+                                    <a
                                         href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
                                     <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                    @endif
                                 </td>
                                 <td>{{ $item->course_material->name }}
                                     <p><small>({{ $item->duration }} mins)</small></p>
@@ -252,11 +255,13 @@
                                                     Absent Class
                                                 </a>
                                             @endif
+                                            @if (!is_null($item->teacher))
                                             <a class="dropdown-item" data-session_id="{{ $item->id }}"
                                                 href="{{ meating_link($item->teacher_id) }}"><i
                                                     class='bx bx-door-open'></i>
                                                 Enter Class
                                             </a>
+                                            @endif
 
                                             <a class="dropdown-item sendTeacherLogin"
                                                 data-csrf_token="{{ csrf_token() }}"
