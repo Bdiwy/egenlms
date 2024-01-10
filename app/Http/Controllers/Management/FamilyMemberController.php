@@ -11,9 +11,11 @@ use App\Models\Teacher;
 use App\Models\Language;
 use Carbon\CarbonPeriod;
 use App\Models\Stopstudent;
+use App\Models\Certificates;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\Cancel_request;
 use App\Exports\StudentsExport;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
@@ -21,7 +23,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Cancel_request;
 
 
 class FamilyMemberController extends Controller
@@ -529,8 +530,7 @@ class FamilyMemberController extends Controller
         $resource['action'] = 'Show';
 
         $trials = MemberCourseDetails::Where([['student_id', $data->id], ['type', '2']])->get();
-        // $teacher = member_course_teacher
-
+      
         return view('management.views.' . $this->resources . '.show', compact('data', 'resource', 'trials'));
     }
 
@@ -631,10 +631,12 @@ class FamilyMemberController extends Controller
     // }
     public function create_certificate(Request $request)
   {
-      try {
+      // try {
+        // dd($request);  
           DB::beginTransaction();
           DB::table('certificates')->insert([
-              'student_id' => $request->input('student_id'),
+              'family_member_id' => $request->input('family_member_id'),
+              'member_course_id' => $request->input('member_course_id'),
               'teacher_id' => $request->input('teacher_id'),
               'teacher_name' => $request->input('teacher_name'),
               'student_name' => $request->input('student_name'),
@@ -642,11 +644,39 @@ class FamilyMemberController extends Controller
               'date_certificate' => $request->input('date_certificate'),
           ]);
           DB::commit();
-          return redirect()->route('management.members.show');
-      } catch (\Exception $e) {
-          DB::rollback();
-          return back()->with(['error' => $e->getMessage()]);
-      }
+      //     return redirect()->route('management.members.show');
+      // } catch (\Exception $e) {
+      //     DB::rollback();
+      //     return back()->with(['error' => $e->getMessage()]);
+      // }
 }
+
+public function upload_certificate(Request $request)
+{
+    try {
+        if ($request->hasFile('fileInput')) {
+            $file = $request->file('fileInput');
+            $path = public_path('storage/certificates');
+            $file->move($path, $file->getClientOriginalName());
+            DB::beginTransaction();
+            DB::table('certificates')->insert([
+                'student_id' => $request->input('student_id'),
+                'course_id' => $request->input('course_id'),
+                'description' => $request->input('description'),
+                'date_certificate' => $request->input('date_certificate'),
+                'image' => $path . '/' . $file->getClientOriginalName(),
+            ]);
+            DB::commit();
+            return redirect()->route('management.members.show');
+        } else {
+            return back()->with(['error' => 'يجب تحديد ملف']);
+        }
+    } catch (\Exception $e) {
+        DB::rollback();
+        return back()->with(['error' => $e->getMessage()]);
+    }
+}
+
+
 
 }

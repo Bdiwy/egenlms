@@ -177,6 +177,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
+    Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
 
 
     Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');

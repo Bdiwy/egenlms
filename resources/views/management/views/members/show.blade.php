@@ -250,26 +250,33 @@
                                                 <span class="badge bg-label-success">Free</span>
                                             @endif
                                         </td>
-                                        <td><a href="#" type="button" class="badge bg-label-primary">
-                                                <p class="mb-0">0</p>
-                                            </a>
+                                        <td>  
+                                          <a href="#" type="button" class="badge bg-label-primary">{{ $item->id }}
+                                              <p class="mb-0">{{ App\Models\Certificates::where('family_member_id', $item->id)->count(); }} </p>
+                                          </a>
 
                                             <div class="dropdown d-inline-block">
                                                 <a class="badge bg-label-primary" type="button" data-bs-toggle="dropdown"
                                                     aria-expanded="false">
                                                     <i class="fa-solid fa-plus fa-lg"></i>
                                                 </a>
-                                                <ul class="dropdown-menu">
-                                                    <li><a class="dropdown-item teacher_id" data-teacher_id="{{ $item->teacher_id }}" data-teacher_name="{{ teacher_name($item->teacher_id) }}" href="#" data-bs-toggle="modal"
+                                                <ul class="dropdown-menu"> 
+                                                    <li><a class="dropdown-item teacher_id" data-teacher_id="{{ $item->teacher_id }}" data-course_id="{{ $item->id }}" id="member_course_id" data-teacher_name="{{ teacher_name($item->teacher_id) }}" href="#" data-bs-toggle="modal"
                                                             data-bs-target="#onboardHorizontalImageModal"><i
                                                                 class="bx bx-plus me-2"></i> Create Certificate</a></li>
-                                                    <li><a class="dropdown-item" href="#"><i
-                                                                class='bx bxs-file-doc me-2'></i>
-                                                            Upload Certificate</a></li>
-
+                                                    <li>
+                                                      {{-- <a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a> --}}
+                                                      <a class="dropdown-item" href="#" onclick="showUploadForm()"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a>
+                                                    </li>
                                                 </ul>
                                             </div>
-
+                                            <form method="POST" action="{{ route('management.upload-certificate') }}" id="uploadForm" style="display:none;" enctype="multipart/form-data">
+                                              @csrf
+                                              <input type="file" id="fileInput" name="fileInput" style="display:none;">
+                                              <input type="hidden" name="student_id" value="{{ $data->id }}">
+                                              <input type="hidden" name="course_id" value="{{ $item->course_id }}">
+                                              <button type="button" onclick="chooseFile()">Choose File</button>
+                                          </form>
                                         </td>
 
                                         <td><a href="{{ route('management.CourseHistory', $item->id) }}">View</a>
@@ -437,6 +444,7 @@
                 </form>
             </div>
         </div>
+
         <div class="modal" id="stop" tabindex="-1">
             <div class="modal-dialog">
                 <form action="{{ route('management.student.stop.store', $data->id) }}" method="POST">
@@ -569,9 +577,10 @@
                               @csrf
                                 <div class="row">
                                     {{-- <input type="text" name="teacher_id" class="teacher_id_input" value=""> --}}
-                                    <input type="text" name="teacher_id" class="teacher_id_input" value="">
+                                    <input type="hidden" name="teacher_id" class="teacher_id_input" value="">
 
-                                    <input type="hidden" name="student_id" value="{{ $data->id }}">
+                                    <input type="text" name="family_member_id" value="{{ $data->id }}">
+                                    <input type="text" name="member_course_id" id="member_course_id" class="member_course_id_input" value="">
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Student Name</label>
@@ -643,6 +652,31 @@
             $('.teacher_name_input').val(teacher_id)
             // alert(teacher_id);
         });
+
+        // $('.member_course_id').on('click', function() {
+        //     var member_course_id = $(this).data('member_course_input');
+        //     $('.member_course_input').val(member_course_id)
+        //     // alert(teacher_id);
+        // });
+        // $('.member_course_id').on('click', function() {
+        //     var member_course_id = $(this).data('member_course_id');
+        //     $('member_course_id_input').val(member_course_id);
+        //     // alert(teacher_id);
+        // });
+      //   $('#member_course_id').on('click', function() {
+      //     var member_course_id = $(this).data('member_course_id');
+      //     // alert(member_course_id);
+      //     console.log(member_course_id);
+      //     $('.member_course_id_input').val(member_course_id);
+      // });
+      $('#member_course_id').on('click', function() {
+          var member_course_id = $(this).data('course_id'); // تغيير الى data-course_id
+          console.log(member_course_id);
+          $('.member_course_id_input').val(member_course_id);
+      });
+
+
+
 
         
 
@@ -748,6 +782,7 @@
                     allCourseSchedule = data;
                     $("#schedule-body").html('');
 
+        
                     if (allCourseSchedule.length) {
                         allCourseSchedule.forEach((schedule) => {
                             let element = `<tr>
@@ -780,4 +815,30 @@
             });
         })
     </script>
+
+<script>
+  function showUploadForm() {
+      // عرض النموذج عند النقر على الرابط
+      document.getElementById('uploadForm').style.display = 'block';
+  }
+
+  function chooseFile() {
+      // اختيار ملف عند النقر على زر "Choose File"
+      document.getElementById('fileInput').click();
+  }
+
+  document.getElementById('fileInput').addEventListener('change', function() {
+      // احصل على الملف المختار
+      var selectedFile = this.files[0];
+
+      // إنشاء كائن FormData لتخزين البيانات
+      var formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('student_id', document.querySelector('input[name="student_id"]').value);
+      formData.append('course_id', document.querySelector('input[name="course_id"]').value);
+
+      // إرسال النموذج تلقائيًا عند تغيير الملف
+      document.getElementById('uploadForm').submit();
+  });
+</script>
 @endsection
