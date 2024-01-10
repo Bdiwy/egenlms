@@ -127,10 +127,10 @@ class RegisterController extends Controller
         OTP::updateOrCreate(
             [
                 'user_id' => $user_id,
-                'phone_number' => $phone_number,
                 'user_type' => 1, // 1 for student
             ],
             [
+                'phone_number' => $phone_number,
                 'code' => $otp
             ]
         );
@@ -142,7 +142,7 @@ class RegisterController extends Controller
     {
         $code = $request->code;
         $user_id = Auth::guard('student')->user()->id;
-        $user = OTP::where('user_id', $user_id)->first();
+        $user = OTP::where([['user_id', $user_id],['user_type','1']])->first();
 
         if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // 
             $this->sendCode($user->phone_number, $user->user_id, 'again', false);
