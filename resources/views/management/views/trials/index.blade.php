@@ -16,27 +16,6 @@
             <div class="card">
                 <div class="card-header">
                     <h4>Trial Requests</h4>
-                    {{-- 
-                    <div class="d-flex justify-content-end">
-                        <div class="col-2">
-                            <select id="select2_level" class="select2 form-select form-conntrol">
-                                <option value="">Filter by Level</option>
-                                <option value="1">Urgent</option>
-                                <option value="2">Medium</option>
-                                <option value="3">Normal</option>
-                            </select>
-
-                        </div>
-                        <div class="col-2 ms-3">
-                            <select id="select2_status" class="select2 form-select form-conntrol">
-                                <option value="">Filter by Status</option>
-                                <option value="1">Open</option>
-                                <option value="2">In progress</option>
-                                <option value="3">Closed</option>
-                            </select>
-                        </div>
-                    </div>
-                     --}}
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -77,21 +56,22 @@
                                         </td>
                                         <td>{{ date('d-m-Y h:i A', strtotime($item->created_at)) }}</td>
                                         <td>
-                                            <a class="btn btn-label-primary" data-bs-toggle="dropdown"
-                                                href="{{route('management.')}}">
-                                                <i class='bx bxs-edit'></i>
-                                                <span class="ms-1">Complete</span>
-                                            </a>
+                                            <form
+                                                action="{{ route('management.trials.edit', ['user' => $item->parent_id, 'id' => $item->id]) }}"
+                                                method="post">
+                                                @csrf
+                                                <input name="data" value="{{ $item }}" id="data" hidden>
+                                                <button type="submit" class="btn btn-label-primary">
+                                                    <i class='bx bxs-edit'></i>
+                                                    <span class="ms-1">Complete</span>
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @endforeach
-
                             </tbody>
                         </table>
                     </div>
-                    {{-- <div class="mt-4">
-                        {{ $queues->links() }}
-                    </div> --}}
                 </div>
             </div>
 

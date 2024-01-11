@@ -64,8 +64,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('approve-request', 'CancelrequestController@approve_request');
 
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
-    Route::get('edit-trial-requests/{id}', 'TrialController@editTrialRequest')->name('edit-trial-requests');
-
 
     # Families
     Route::resource('families', 'StudentController');
@@ -245,7 +243,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
-        Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
+        Route::post('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
     });

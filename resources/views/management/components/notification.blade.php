@@ -39,9 +39,9 @@
                                 <div class="flex-grow-1">
                                     <h6 class="mb-1">New Trial request</h6>
                                     <p class="mb-0">
-                                        @if ($reqy->status == '0')
+                                        @if ($reqy->class_status == '0')
                                             <span class="badge bg-primary">PENDING</span>
-                                        @elseif($reqy->status == '1')
+                                        @elseif($reqy->class_status == '1')
                                             <span class="badge bg-success">Accepted</span>
                                         @endif
                                     </p>
