@@ -264,8 +264,8 @@ class GroupController extends Controller
             return redirect()->route('management.groups.index');
         } catch (\Exception $e) {
             DB::rollback();
-            // session()->flash('danger', $e);
-            session()->flash('danger', "Something is wrong, please try again");
+            session()->flash('danger', $e->getMessage());
+            // session()->flash('danger', "Something is wrong, please try again");
             return redirect()->route('management.groups.index')->withInput();
         }
     }

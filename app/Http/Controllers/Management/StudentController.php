@@ -108,7 +108,7 @@ class StudentController extends Controller
         $status = FamilyOwnerStatus::all();
         //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.formnewregester', compact(
             'status',
@@ -327,7 +327,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('name')->get();
+        $payment_mode = Payment_mode::select('id','name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
 
@@ -342,7 +342,7 @@ class StudentController extends Controller
     {
         $UserData = Student::where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
@@ -361,7 +361,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $staff_members = User::select('id', 'name')->get();
         $tasks = $UserData->tasks;
         $notes = $UserData->notes;
@@ -384,7 +384,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
 
@@ -415,7 +415,7 @@ class StudentController extends Controller
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
 
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
 
