@@ -54,19 +54,19 @@
                             @for ($i = 0; $i < 96; $i++)
                                 @php
                                     $hour = date('H:i', $startTime = strtotime('+15 minutes', $startTime));
-                                    $free = '<button data-bs-toggle="modal" data-bs-target="#addcouresModal" class="btn btn-block btn-label-primary"><i class="bx bx-plus"></i></button>';
+                                    $free = '';
                                 @endphp
                                 <tr>
 
                                     <td class="text-nowrap text-center py-1 px-1"> {{ date('h:i A', strtotime($hour)) }}
                                     </td>
-                                    <td>{!! isset($teacher_schedule['0'][$hour]) ? $teacher_schedule['0'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['1'][$hour]) ? $teacher_schedule['1'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['2'][$hour]) ? $teacher_schedule['2'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['3'][$hour]) ? $teacher_schedule['3'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['4'][$hour]) ? $teacher_schedule['4'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['5'][$hour]) ? $teacher_schedule['5'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['6'][$hour]) ? $teacher_schedule['6'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['0'][$hour]) ? $teacher_schedule['0'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['1'][$hour]) ? $teacher_schedule['1'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['2'][$hour]) ? $teacher_schedule['2'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['3'][$hour]) ? $teacher_schedule['3'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['4'][$hour]) ? $teacher_schedule['4'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['5'][$hour]) ? $teacher_schedule['5'][$hour] : $free !!}</td>
+                                    <td class="py-1 text-center">{!! isset($teacher_schedule['6'][$hour]) ? $teacher_schedule['6'][$hour] : $free !!}</td>
 
                                 </tr>
                             @endfor
@@ -75,6 +75,7 @@
                 </div>
             </div>
         </div>
+        
         <div class="modal fade" id="addcouresModal" tabindex="-1" aria-labelledby="addcouresModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl">
                 {{ Form::open([
