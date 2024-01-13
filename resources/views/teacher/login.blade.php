@@ -7,13 +7,13 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-        
-        <meta name="description" content="" />
-        @php
+
+    <meta name="description" content="" />
+    @php
         $system_details = system_details();
         $companyName = $system_details->company_name;
-        @endphp
-        <title>{{$companyName}}| Dashboard</title>
+    @endphp
+    <title>{{ $companyName }}| Dashboard</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $system_details->logo) }}" />
@@ -34,7 +34,8 @@
                         <div class="app-brand justify-content-center">
                             <a href="javascript:;" class="app-brand-link gap-2">
                                 <span class="app-brand-logo demo">
-                                    <img src="{{ asset('storage/' . $system_details->logo) }}" width="30px" alt="">
+                                    <img src="{{ asset('storage/' . $system_details->logo) }}" width="30px"
+                                        alt="">
                                 </span>
                                 <span
                                     class="app-brand-text demo text-body fw-bolder text-uppercase">{{ $system_details->company_name }}</span>
@@ -70,6 +71,8 @@
                                 </div>
                             </div>
 
+                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            </div>
 
 
                             <div class="mb-3">
@@ -102,6 +105,8 @@
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
     @yield('scripts')
 </body>
 

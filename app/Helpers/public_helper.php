@@ -89,6 +89,12 @@ function parent_name($id)
     $teacher_name = Student::select('first_name', 'last_name')->where('id', $id)->first();
     return $teacher_name->first_name . ' ' . $teacher_name->last_name;
 }
+
+function reCAPTCHA_secret_key()
+{
+    return env('RECAPTCHA_SECRET_KEY');
+}
+
 function full_address($city, $country, $state = null)
 {
 
@@ -462,7 +468,8 @@ function getPaidTeacherReport($filter, $item, $from, $to)
     }
 }
 
-function payment_mesthods($type) {
+function payment_mesthods($type)
+{
     if ($type == "paypal") {
         $da = App\Models\Payment_mode::where('name', 'Paypal')->first();
         if (is_null($da)) {
@@ -476,6 +483,6 @@ function payment_mesthods($type) {
         if (is_null($da)) {
             return false;
         }
-        return [$da->key1,$da->key2];
+        return [$da->key1, $da->key2];
     }
 }

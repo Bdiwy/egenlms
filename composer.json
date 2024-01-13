@@ -8,6 +8,7 @@
         "php": "^8.0.2",
         "asdh/laravel-flatpickr": "^2.0",
         "barryvdh/laravel-dompdf": "^2.0",
+        "codedge/laravel-fpdf": "^1.12",
         "doctrine/dbal": "^3.6",
         "gg-innovative/larafirebase": "^1.0",
         "guzzlehttp/guzzle": "^7.2",
@@ -31,8 +32,9 @@
         "laravel/pint": "^1.0",
         "laravel/sail": "^1.0.1",
         "mockery/mockery": "^1.4.4",
-        "nunomaduro/collision": "^6.1",
-        "phpunit/phpunit": "^9.5.10",
+        "nunomaduro/collision": "^6.4",
+        "pestphp/pest": "^1.22",
+        "pestphp/pest-plugin-laravel": "^1.2",
         "spatie/laravel-ignition": "^1.0"
     },
     "autoload": {

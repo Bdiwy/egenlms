@@ -26,6 +26,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Management\PdfController;
 use App\Http\Controllers\Management\GroupController;
 use App\Http\Controllers\Management\SettingsController;
 use App\Http\Controllers\Management\AutoreminderController;
@@ -63,7 +64,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
 
-
+    Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
 
     # Families
     Route::resource('families', 'StudentController');
@@ -177,6 +178,12 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
+    Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
+    Route::post('certificates-student', [FamilyMemberController::class, 'certificates_student'])->name('certificates-student');
+    Route::get('pdf/{id}', [PdfController::class, 'index'])->name('pdf-exeport');
+    Route::get('image/{id}', )->name('image.show');
+    // Route::get('pdf', [PdfController::class, 'index'])->name('pdf-exeport');
+
 
 
     Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
@@ -243,7 +250,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
-        Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
+        Route::post('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
     });

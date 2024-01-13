@@ -44,6 +44,12 @@ class StudentTrialController extends Controller
             DB::beginTransaction();
             $request->validate([
                 'request_type' => 'required|string',
+                'date' => 'required|date',
+                'time' => 'required|string',
+                'timezone' => 'required|string',
+                'duration' => 'required|string',
+                'course' => 'required|string',
+
             ]);
 
             $parent_details = Auth::guard('student')->user();
@@ -53,12 +59,7 @@ class StudentTrialController extends Controller
                     'name' => 'required|string',
                     'age' => 'required|string',
                     'language' => 'required|string',
-                    'date' => 'required|string',
                     'gender' => 'required|string',
-                    'time' => 'required|string',
-                    'timezone' => 'required|string',
-                    'duration' => 'required|string',
-                    'course' => 'required|string',
                 ]);
                 $student = FamilyMembers::create([
                     'name' => $request->name,
@@ -71,12 +72,6 @@ class StudentTrialController extends Controller
                 $trailinputs['student_id']            = $student->id;
             } else if ($request->request_type == '2') {  //choose student
                 $request->validate([
-                    'date' => 'required|string',
-                    'gender' => 'required|string',
-                    'time' => 'required|string',
-                    'timezone' => 'required|string',
-                    'duration' => 'required|string',
-                    'course' => 'required|string',
                     'student_id' => 'required|string',
                 ]);
                 $trailinputs['student_id']            = $request->student_id;
@@ -93,7 +88,7 @@ class StudentTrialController extends Controller
                 return redirect()->back()->withInput();
             }
 
-            
+
 
             $date =  date("Y-m-d", strtotime($request['date'])); # student date
             $start_time =  date("H:i", strtotime($request['time'])); # student time
@@ -118,10 +113,11 @@ class StudentTrialController extends Controller
             $trailinputs['duration']              = $duration;
             $trailinputs['status']                = 1;
             $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
-            $trailinputs['class_status']          = 1; # Status of payment (course status)
+            $trailinputs['class_status']          = 0; # Status of payment (course status)
             $trailinputs['active_course_id']      = $request->course; # Status of payment (course status)
             $trailinputs['accounting_statement']  = 2; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
             MemberCourseDetails::create($trailinputs);
+            Student::find(Auth::guard('student')->user()->id)->update(['timezone' => $request->timezone]);
 
 
             DB::commit();

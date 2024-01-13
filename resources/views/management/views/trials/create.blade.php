@@ -1,7 +1,4 @@
-@php
-        $headers = [
-            ];
-@endphp
+
 @extends('management.layouts.app')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
@@ -13,7 +10,6 @@
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
-    @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
             {{ Form::open(array('route'=>[$resource['route']. '.store',$parent_id],'files'=>false ,'class' => 'students_form')) }}
