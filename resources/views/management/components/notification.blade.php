@@ -4,13 +4,13 @@
     $request___notify = App\Models\Schedule_request::where('status', '1');
     $queues___notify = App\Models\Class_queue::where('status', '0');
     $requesty_classes = App\Models\Cancel_request::where('status', '0');
-    $trial_requests = App\Models\MemberCourseDetails::where('class_status', '0');
+    $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'],['type','2']]);
 @endphp
 
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
         data-bs-auto-close="outside" aria-expanded="false">
-        <i class='bx bx-bookmark-plus'></i>
+        <i class='bx bx-bookmark-plus bx-sm'></i>
 
         @if ($trial_requests->count() > 0)
             <span class="badge bg-danger rounded-pill badge-notifications">{{ $trial_requests->count() }}</span>
