@@ -81,19 +81,19 @@
                                         <div class="col-sm-6">
                                             <label class="form-label" for="user_name">Name</label>
                                             <input type="text" id="username" class="form-control" name="name"
-                                                placeholder="johndoe" required value="{{old('name')}}" />
+                                                placeholder="johndoe"  value="{{old('name')}}" />
                                         </div>
                                         <div class="col-sm-6">
                                             <label class="form-label" for="age">Age</label>
                                             <input type="number" id="age" min="1" step="1"
                                                 pattern="\d+" class="form-control" placeholder="25" name="age"
-                                                required value="{{old('age')}}" />
+                                                 value="{{old('age')}}" />
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label">Language</label>
                                             <select name="language"
                                                 class="form-control {{ $errors->has('language') ? ' is-invalid' : null }} select2 w-50"
-                                                data-size="5" required>
+                                                data-size="5" >
                                                 @foreach ($languages as $language)
                                                     <option 
                                                     {{(old('language')==$language->id)?'selected':''}}
@@ -105,7 +105,7 @@
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label">Gender</label>
-                                            <select name="gender" class="basicFlatpicker form-control" required>
+                                            <select name="gender" class="basicFlatpicker form-control" >
                                                 <option {{(old('gender')=="male")?'selected':''}} value="male">Male</option>
                                                 <option {{(old('gender')=="female")?'selected':''}} value="female">Female</option>
                                             </select>

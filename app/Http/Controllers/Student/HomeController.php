@@ -48,11 +48,20 @@ class HomeController extends Controller
                 $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])
+                $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2'])
                     ->where('parent_id', $parentid)
                     ->where('student_date', '>=', $date1)
                     ->where('student_date', '<=', $date2)
                     ->get();
+                $group_sessions = GroupSessions::whereIn('class_status', ['1', '2'])
+                    ->where('parent_id', $parentid)->join('groups', 'group_sessions.group_id', '=', 'groups.id')
+                    ->select('group_sessions.*', 'groups.teacher_id as teacher_id', 'groups.course_id as active_course_id')
+                    ->get();
+                $group_sessions->map(function ($session) {
+                    $session['type'] = 3;
+                    return $session;
+                });
+                $sname = $normal_sessions->merge($group_sessions);
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
@@ -63,7 +72,11 @@ class HomeController extends Controller
             return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $group_sessions = GroupSessions::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $sname = $normal_sessions->merge($group_sessions);
+
+        // return $sname;
 
         return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
     }
@@ -75,12 +88,10 @@ class HomeController extends Controller
         $st_timezone = $user->timezone;
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
         $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
-        // return $this->getParentCoursesData();
-        $courses_data = [0, 0, 0, []];
+        $data = $this->getParentCoursesData($today_search);
 
-        return view('student.home', compact('sname', 'today', 'today_search', 'teachersAndStudents', 'courses_data'));
+        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
     }
 
     private function getTeachersAndStudents($user_courses)
@@ -471,7 +482,7 @@ class HomeController extends Controller
         }
     }
 
-    private function getParentCoursesData()
+    private function getParentCoursesData($search_date)
     {
         $total_hours = 0;
         $remaining_hours = 0;
@@ -480,6 +491,9 @@ class HomeController extends Controller
         // getting normal sessions
 
         $courses = MemberCourse::with('member_course_details')->where('parent_id', $this->id)->whereIn('status', ['1', '2'])->get(); // get all courses with their sessions
+
+        $today_sessions = [];
+
 
         foreach ($courses as $course) {
             $total_hours += $course->total_hours;
@@ -492,28 +506,46 @@ class HomeController extends Controller
 
                     $taken_hours += $session->duration / 60;
                 }
+
+                if ($session->student_date == $search_date) {
+                    $today_sessions[] = $session;
+                }
             }
         }
 
 
 
-        return [$total_hours, $remaining_hours, $taken_hours];
 
-        // getting group sessions
+        $groups_sessions = GroupSessions::where('parent_id', $this->id)->whereIn('class_status', [1, 2])
+            ->join('groups', 'group_sessions.group_id', '=', 'groups.id')
+            ->select('group_sessions.*', 'groups.total_hours as group_total_hours', 'groups.students as group_students', 'groups.teacher_id as teacher_id')
+            ->get(); // get all groups with their sessions
 
-        // $groups_sessions = GroupSessions::select('group_id', 'duration', 'status')->where('parent_id', $this->id)->whereIn('class_status', ['1', '2'])->get(); // get all courses with their sessions
+        $done_groups = [];
 
-        // foreach ($groups_sessions as $session) {
-        //     $total_hours += $session->duration / 60;
-        //     if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+        $group_sessions = [];
 
-        //         $remaining_hours += $session->duration / 60;
-        //     } else if ($session->status == 8 || $session->status == 4) { // (absent / taken)
 
-        //         $taken_hours += $session->duration / 60;
-        //     }
-        // }
-        return [$total_hours, $remaining_hours, $taken_hours];
+        foreach ($groups_sessions as $session) {
+            if (!in_array($session->group_id, $done_groups)) {
+                $parent_childs_in_group = FamilyMembers::where('parent_id', $this->id)->whereIn('id', json_decode($session->group_students))->select('id')->get();
+                $total_hours += $session->group_total_hours * count($parent_childs_in_group);
+                $done_groups[] = $session->group_id;
+            }
+
+            if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+
+                $remaining_hours += $session->duration / 60;
+            } else if ($session->status == 8 || $session->status == 4) { // (absent / taken)
+                $taken_hours += $session->duration / 60;
+            }
+
+            if ($session->student_date == $search_date) {
+                $group_sessions[] = $session;
+            }
+        }
+
+        return [$total_hours, $remaining_hours, $taken_hours, $today_sessions, $group_sessions];
     }
 
     public function error()

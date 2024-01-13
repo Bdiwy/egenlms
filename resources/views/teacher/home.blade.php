@@ -32,8 +32,8 @@
                                 <i class="bx bx-laptop bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Hours Spent</p>
-                                <h4 class="text-primary mb-0">34h</h4>
+                                <p class="mb-0">Total Hours</p>
+                                <h4 class="text-primary mb-0">{{ $teacher_data[3] }}</h4>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-3">
@@ -41,8 +41,8 @@
                                 <i class="bx bx-bulb bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Test Results</p>
-                                <h4 class="text-info mb-0">82%</h4>
+                                <p class="mb-0">Remaining Hours</p>
+                                <h4 class="text-info mb-0">{{ $teacher_data[4] }}</h4>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-3">
@@ -50,8 +50,8 @@
                                 <i class="bx bx-check-circle bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Course Completed</p>
-                                <h4 class="text-warning mb-0">14</h4>
+                                <p class="mb-0">Hours Taken</p>
+                                <h4 class="text-warning mb-0">{{ $teacher_data[5] }}</h4>
                             </div>
                         </div>
                     </div>
@@ -61,12 +61,17 @@
                         <div>
                             <div>
                                 <h5 class="mb-2">Your Salary</h5>
-                                <p class="mb-4">Salary until today</p>
+                                <p class="mb-4">Salary til today</p>
                             </div>
                             <div class="time-spending-chart">
-                                <h3 class="mb-2">231<span class="ms-1 text-muted">{{Auth::guard('teacher')->user()->currency}}</span>
+                                <h3 class="mb-2">{{ $teacher_data[1] }}<span
+                                        class="ms-1 text-muted">{{ Auth::guard('teacher')->user()->currency }}</span>
                                 </h3>
-                                <span class="badge bg-label-danger">0 {{Auth::guard('teacher')->user()->currency}}</span>
+                                <div>
+                                    <span class="badge bg-label-primary">Estimated: {{ $teacher_data[0] }}</span>
+                                    <span class="badge bg-label-danger ms-3">Fines:
+                                        {{ $teacher_data[2] }}{{ Auth::guard('teacher')->user()->currency }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>

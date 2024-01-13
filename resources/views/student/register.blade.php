@@ -117,11 +117,13 @@
                                 </div>
                             </div>
 
-                            <div id="recaptcha-container"></div>
 
                             @error('register-error')
                                 <div class="mt-2">Error</div>
                             @enderror
+                            <div class="g-recaptcha mb-3 ms-5" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            </div>
+
                             <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Sign up</button>
 
                             <input type="hidden" name="countryCode" id="hiddenCountryCode">
@@ -147,6 +149,7 @@
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <script>
         $(function() {
