@@ -57,7 +57,7 @@
                                                     data-bs-target='#exampleModal' data-schedule='{{ $item->id }}'><i
                                                         class="fa-regular fa-eye me-1"></i> Time table</button>
                                             </td>
-                                            <td>{!! $item->status == '1'
+                                            <td>{!! $item->status == '0'
                                                 ? '<span class="badge bg-label-success">Active</span>'
                                                 : '<span class="badge bg-label-dark">Complate</span>' !!}</td>
                                             <td>

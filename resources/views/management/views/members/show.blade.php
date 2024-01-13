@@ -280,38 +280,55 @@
                                                 <span class="badge bg-label-success">Free</span>
                                             @endif
                                         </td>
-                                        <td> 
+                                        <td>
 
-                                        <a href="#" type="button" class="badge bg-label-primary getDetailesCertificates" data-id="{{ $item->id }}" data-bs-toggle="modal" data-token="{{ csrf_token() }}" id="cer" data-bs-target="#create-certificate">
-                                          <p class="mb-0">{{ App\Models\Certificates::where('member_course_id', $item->id)->count(); }} </p>
-                                        </a>
-                                        
+                                            <a href="#" type="button"
+                                                class="badge bg-label-primary getDetailesCertificates"
+                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                data-token="{{ csrf_token() }}" id="cer"
+                                                data-bs-target="#create-certificate">
+                                                <p class="mb-0">
+                                                    {{ App\Models\Certificates::where('member_course_id', $item->id)->count() }}
+                                                </p>
+                                            </a>
 
 
-                                        
-                                        
+
+
+
                                             <div class="dropdown d-inline-block">
                                                 <a class="badge bg-label-primary" type="button" data-bs-toggle="dropdown"
                                                     aria-expanded="false">
                                                     <i class="fa-solid fa-plus fa-lg"></i>
                                                 </a>
-                                                <ul class="dropdown-menu"> 
-                                                    <li><a class="dropdown-item teacher_id" data-teacher_id="{{ $item->teacher_id }}"  data-course_id="{{ $item->id }}" id="member_course_id"  data-teacher_name="{{ teacher_name($item->teacher_id) }}" href="#" data-bs-toggle="modal"
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item teacher_id"
+                                                            data-teacher_id="{{ $item->teacher_id }}"
+                                                            data-course_id="{{ $item->id }}" id="member_course_id"
+                                                            data-teacher_name="{{ teacher_name($item->teacher_id) }}"
+                                                            href="#" data-bs-toggle="modal"
                                                             data-bs-target="#onboardHorizontalImageModal"><i
                                                                 class="bx bx-plus me-2"></i> Create Certificate</a></li>
                                                     <li>
-                                                      {{-- <a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a> --}}
-                                                      <a class="dropdown-item" href="#" onclick="showUploadForm()"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a>
+                                                        {{-- <a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a> --}}
+
+                                                        <form action="{{ route('management.upload-certificate') }}"
+                                                            method="POST" id="uploadForm" style="position: relative;display:inline-block"
+                                                            enctype="multipart/form-data">
+                                                            <input type="file" id="fileInput" name="fileInput"
+                                                                style="position: absolute;opacity:0;width:100%;height:100%"
+                                                                class="">
+                                                            @csrf
+                                                            <input type="hidden" name="family_member_id"
+                                                                value="{{ $data->id }}">
+                                                            <input type="hidden" name="member_course_id"
+                                                                value="{{ $item->id }}">
+                                                            <a class="dropdown-item" href="#"><i
+                                                                    class='bx bxs-file-doc me-2'></i>Upload Certificate</a>
+                                                        </form>
                                                     </li>
                                                 </ul>
                                             </div>
-                                            <form method="POST" action="{{ route('management.upload-certificate') }}" id="uploadForm" style="display:none;" enctype="multipart/form-data">
-                                              @csrf
-                                              <input type="file" id="fileInput" name="fileInput" style="display:none;">
-                                              <input type="hidden" name="family_member_id" value="{{ $data->id }}">
-                                              <input type="hidden" name="member_course_id" value="{{ $item->id }}">
-                                              <button type="button" onclick="chooseFile()">Choose File</button>
-                                          </form>
                                         </td>
 
                                         <td><a href="{{ route('management.CourseHistory', $item->id) }}">View</a>
@@ -415,40 +432,41 @@
             </div>
         </div>
 
-        
+
         <div class="modal" id="create-certificate" tabindex="-1">
-          <div class="modal-dialog">
-              <div class="modal-content">
-                  <div class="modal-header">
-                      <h5 class="modal-title" id=""><span class="badge bg-label-primary">Certificate Details</span>
-                      </h5>
-                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <div class="modal-body">
-                      <div class="table-responsive text-nowrap">
-                          <table class="table table-hover">
-                              <thead>
-                                  <tr>
-                                      <th>#</th>
-                                      <th>Certificate</th>
-                                      <th>Options</th>
-                                  </tr>
-                              </thead>
-                              <tbody class="table-border-bottom-0" id="backData">
-                              </tbody>
-                          </table>
-                      </div>
-                  </div>
-                  <div class="modal-footer">
-                      <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                          Close
-                      </button>
-                  </div>
-              </div>
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id=""><span class="badge bg-label-primary">Certificate
+                                Details</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive text-nowrap">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Certificate</th>
+                                        <th>Options</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table-border-bottom-0" id="backData">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
 
-          </div>
+            </div>
 
-      </div>
+        </div>
 
 
 
@@ -650,8 +668,9 @@
                                     {{-- <input type="text" name="teacher_id" class="teacher_id_input" value=""> --}}
                                     <input type="hidden" name="teacher_id" class="teacher_id_input" value="">
 
-                                    <input type="text" name="family_member_id" value="{{ $data->id }}">
-                                    <input type="text" name="member_course_id" id="member_course_id" class="member_course_id_input" value="">
+                                    <input type="hidden" name="family_member_id" value="{{ $data->id }}">
+                                    <input type="hidden" name="member_course_id" id="member_course_id"
+                                        class="member_course_id_input" value="">
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Student Name</label>
@@ -707,84 +726,39 @@
     <script>
         $(function() {
 
-        $('.free_course').on('click', function() {
-            var courseID = $(this).data('free_course');
-            $('.free_course_input').val(courseID);
+            $('.free_course').on('click', function() {
+                var courseID = $(this).data('free_course');
+                $('.free_course_input').val(courseID);
 
-        });
-
-        $('.teacher_id').on('click', function() {
-            var teacher_id = $(this).data('teacher_id');
-            $('.teacher_id_input').val(teacher_id)
-            // alert(teacher_id);
-        });
-
-        $('.teacher_id').on('click', function() {
-            var teacher_id = $(this).data('teacher_name');
-            $('.teacher_name_input').val(teacher_id)
-            // alert(teacher_id);
-        });
-
-        // $('.member_course_id').on('click', function() {
-        //     var member_course_id = $(this).data('member_course_input');
-        //     $('.member_course_input').val(member_course_id)
-        //     // alert(teacher_id);
-        // });
-        // $('.member_course_id').on('click', function() {
-        //     var member_course_id = $(this).data('member_course_id');
-        //     $('member_course_id_input').val(member_course_id);
-        //     // alert(teacher_id);
-        // });
-      //   $('#member_course_id').on('click', function() {
-      //     var member_course_id = $(this).data('member_course_id');
-      //     // alert(member_course_id);
-      //     console.log(member_course_id);
-      //     $('.member_course_id_input').val(member_course_id);
-      // });
-      $('#member_course_id').on('click', function() {
-          var member_course_id = $(this).data('course_id');
-          console.log(member_course_id);
-          $('.member_course_id_input').val(member_course_id);
-      });
-
-
-
-
-        
-
-
-        
-
-
-        $('.activateStud').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Activate</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Activate!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: "btn btn-danger"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
             });
 
-            $('.deactivateStud').on('click', function(e) {
+            $('.teacher_id').on('click', function() {
+                var teacher_id = $(this).data('teacher_id');
+                $('.teacher_id_input').val(teacher_id)
+                // alert(teacher_id);
+            });
+
+            $('.teacher_id').on('click', function() {
+                var teacher_id = $(this).data('teacher_name');
+                $('.teacher_name_input').val(teacher_id)
+                // alert(teacher_id);
+            });
+
+            $('#member_course_id').on('click', function() {
+                var member_course_id = $(this).data('course_id');
+                console.log(member_course_id);
+                $('.member_course_id_input').val(member_course_id);
+            });
+
+            $('.activateStud').on('click', function(e) {
                 e.preventDefault();
                 var form = $(this).parents('form');
                 Swal.fire({
-                    html: `Are you sure you want to <strong>Deactive</strong> ?`,
+                    html: `Are you sure you want to <strong>Activate</strong> ?`,
                     icon: "question",
                     buttonsStyling: false,
                     showCancelButton: true,
-                    confirmButtonText: "Yes, Deactive!",
+                    confirmButtonText: "Yes, Activate!",
                     cancelButtonText: 'Nope, cancel it',
                     customClass: {
                         confirmButton: "btn btn-primary",
@@ -796,68 +770,88 @@
                     }
                 });
 
-            });
+                $('.deactivateStud').on('click', function(e) {
+                    e.preventDefault();
+                    var form = $(this).parents('form');
+                    Swal.fire({
+                        html: `Are you sure you want to <strong>Deactive</strong> ?`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, Deactive!",
+                        cancelButtonText: 'Nope, cancel it',
+                        customClass: {
+                            confirmButton: "btn btn-primary",
+                            cancelButton: "btn btn-danger"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
 
-            $('.DeleteStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Delete</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Delete!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
+                });
+
+                $('.DeleteStud').on('click', function(e) {
+                    e.preventDefault();
+                    var form = $(this).parents('form');
+                    Swal.fire({
+                        html: `Are you sure you want to <strong>Delete</strong> ?`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, Delete!",
+                        cancelButtonText: 'Nope, cancel it',
+                        customClass: {
+                            confirmButton: "btn btn-primary",
+                            cancelButton: "btn btn-danger"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+
+                });
+
+                $('.deleteTrial').on('click', function(e) {
+                    e.preventDefault();
+                    var form = $(this).parents('form');
+                    Swal.fire({
+                        html: `Are you sure you want to <strong>Delete</strong> ?`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Ok!",
+                        cancelButtonText: 'Nope, cancel it',
+                        customClass: {
+                            confirmButton: "btn btn-primary mr-2",
+                            cancelButton: "btn btn-danger ml-3"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
                 });
 
             });
 
-            $('.deleteTrial').on('click', function(e) {
+            $('.course_details').on('click', function(e) {
                 e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Delete</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Ok!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary mr-2",
-                        cancelButton: "btn btn-danger ml-3"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
-            });
+                var num = $(this).data('id');
+                var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+                $.ajax({
+                    url: getCoursesUrl,
+                    type: 'get',
+                    success: function(data) {
+                        allCourseSchedule = data;
+                        $("#schedule-body").html('');
 
-        });
 
-        $('.course_details').on('click', function(e) {
-            e.preventDefault();
-            var num = $(this).data('id');
-            var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
-            $.ajax({
-                url: getCoursesUrl,
-                type: 'get',
-                success: function(data) {
-                    allCourseSchedule = data;
-                    $("#schedule-body").html('');
-
-        
-                    if (allCourseSchedule.length) {
-                        allCourseSchedule.forEach((schedule) => {
-                            let element = `<tr>
+                        if (allCourseSchedule.length) {
+                            allCourseSchedule.forEach((schedule) => {
+                                let element = `<tr>
                             <td> ${schedule.value}</td>
                             <td> ${schedule.time}</td>
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
@@ -885,71 +879,33 @@
             $('.flatpickrdate').flatpickr({
                 minDate: 'today',
             });
-        })
+
+            $('#fileInput').on('change', function() {
+                $('#uploadForm').submit();
+            })
+
+
+            $('.getDetailesCertificates').on('click', function(e) {
+                var token = $(this).data('token')
+                var id = $(this).data('id');
+                $.ajax({
+                    url: "{{ route('management.certificates-student') }}",
+                    method: "POST",
+                    data: {
+                        "_token": token,
+                        "id": id
+                    },
+                    beforeSend: function() {
+                        $('#backData').html('<div class="loader"></div>');
+                    },
+                    success: function(data) {
+                        if (data.status == '1') {
+                            console.log(data.msg);
+                            $('#backData').html(data.msg);
+                        }
+                    },
+                })
+            });
+        });
     </script>
-
-<script>
-  function showUploadForm() {
-      // عرض النموذج عند النقر على الرابط
-      document.getElementById('uploadForm').style.display = 'block';
-  }
-
-  function chooseFile() {
-      // اختيار ملف عند النقر على زر "Choose File"
-      document.getElementById('fileInput').click();
-  }
-
-  document.getElementById('fileInput').addEventListener('change', function() {
-      // احصل على الملف المختار
-      var selectedFile = this.files[0];
-
-      // إنشاء كائن FormData لتخزين البيانات
-      var formData = new FormData();
-      formData.append('file', selectedFile);
-      formData.append('family_member_id', document.querySelector('input[name="family_member_id"]').value);
-      formData.append('member_course_id', document.querySelector('input[name="member_course_id"]').value);
-
-      // إرسال النموذج تلقائيًا عند تغيير الملف
-      document.getElementById('uploadForm').submit();
-  });
-</script>
-
-
-<script>
-
-  $(function() {
-    $('#cer').on('click', function () {
-      console.log('Opening Certificate Modal for ID: ' + {{ $item->id }});
-      
-    })
-    function openCertificateModal() {
-        // قم بتنفيذ الأكواد التي تحتاجها لفتح النموذج أو الشيء الذي تريده
-        console.log('Opening Certificate Modal for ID: ' + {{ $item->id }});
-    }
-
-    
-$('.getDetailesCertificates').on('click',function(e){
-  var token = $(this).data('token')
-  var id = $(this).data('id');
-  $.ajax({
-    url : "{{ route('management.certificates-student') }}",
-    method : "POST",
-    data : {
-      "_token" : token,
-      "id" : id
-    },
-    beforeSend: function() {
-        $('#backData').html('<div class="loader"></div>');
-    },
-    success: function(data) {
-        if (data.status == '1') {
-            console.log(data.msg);
-            $('#backData').html(data.msg);
-        }
-    },
-  })
-});
-});
-</script>
-
 @endsection
