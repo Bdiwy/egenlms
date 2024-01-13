@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ClassUpdatesStudents;
 use DateTimeZone;
 use GuzzleHttp\Client;
 use App\Models\Invoice;
@@ -15,14 +14,16 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\SystemNotify;
 use GuzzleHttp\Psr7\Request;
+use App\Jobs\SendWhatsAppMessage;
+use App\Mail\ClassUpdatesStudents;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Bus\DispatchesJobs;
+use GGInnovative\Larafirebase\Facades\Larafirebase;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use GGInnovative\Larafirebase\Facades\Larafirebase;
 
 
 class Controller extends BaseController
@@ -152,14 +153,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
-                    if ($datainvoice === '404') {
-                        $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-                    }
-                    if ($datainvoice === true || $ffret === true) {
-                        return true;
-                    }
+                    $this->whatsappSender("$sendToGroup", "$message");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -172,14 +166,7 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->invoice == '3') {
             // whatsapp
-            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
-            if ($datainvoice === '404') {
-                $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-            }
-            if ($datainvoice === true || $ffret === true) {
-                return true;
-            }
+            $this->whatsappSender("$sendToGroup", "$message");
         } elseif ($invoicey->invoice == '4') {
             // email
             Mail::to($parentEmail)->queue(new InvoiceEmail($emailData));
@@ -240,14 +227,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-
-                    if ($datainvoice === '404') {
-                        $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-                    }
-                    if ($datainvoice === true || $ffret === true) {
-                        return true;
-                    }
+                    $this->whatsappSender("$sendToGroup", "$message");
                 }
 
                 if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
@@ -260,14 +240,8 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->classreminder == '3') {
             // whatsapp
-            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
+            $this->whatsappSender("$sendToGroup", "$message");
 
-            if ($datainvoice === '404') {
-                $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-            }
-            if ($datainvoice === true || $ffret === true) {
-                return true;
-            }
         } elseif ($invoicey->classreminder == '4') {
             // email
             Mail::to($parentEmail)->queue(new ClassReminder($emailData));
@@ -352,14 +326,8 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
+                    $this->whatsappSender("$sendToGroup", "$whatsappMessage");
 
-                    if ($datainvoice === '404') {
-                        $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
-                    }
-                    if ($datainvoice === true || $ffret === true) {
-                        return true;
-                    }
                 }
 
                 if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
@@ -372,14 +340,7 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->class_updates == '3') {
             // whatsapp
-            $datainvoice = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
-
-            if ($datainvoice === '404') {
-                $ffret = $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$whatsappMessage");
-            }
-            if ($datainvoice === true || $ffret === true) {
-                return true;
-            }
+            $this->whatsappSender("$sendToGroup", "$whatsappMessage");
         } elseif ($invoicey->class_updates == '4') {
             // email
             Mail::to($parentEmail)->queue(new ClassUpdatesStudents($emailData));
@@ -387,86 +348,9 @@ class Controller extends BaseController
         }
     }
 
-    public function whatsappSender($endpoint, $method, $groupID, $message)
+    public function whatsappSender($groupID, $message, $priority='low')
     {
-
-        // if (!$this->isServerRunning()) {
-        //     // Server is not running, handle accordingly
-        //     return "505";
-        // }
-
-        $URL_LINK = env('WHATSAPP_SERVER_URL');
-
-        $client = new Client();
-        $headers = [
-            'Content-Type' => 'application/json'
-        ];
-        $body = [
-            "groupName" => $groupID,
-            "message" => $message
-        ];
-
-        $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
-
-        try {
-            $response = $client->send($request);
-            $responseBody = $response->getBody()->getContents();
-            // return $responseBody;
-            return true;
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            // Handle request exception, e.g., log the error or return an error response
-            // return false;
-            // return 'Request Exception: ' . $e->getMessage();
-            if ($e->hasResponse()) {
-                $statusCode = $e->getResponse()->getStatusCode();
-                $responseBody = $e->getResponse()->getBody()->getContents();
-                // Handle different HTTP status codes and return an appropriate response
-                if ($statusCode === 500) {
-                    return response()->json(
-                        ['error' => 'Internal Server Error'],
-                        500
-                    );
-                } elseif ($statusCode === 404) {
-                    return "404";
-                } else {
-                    return response()->json(['error' => 'Unexpected Error'], 500);
-                }
-            } else {
-                // No response received (connection refused, timeout, etc.)
-                return response()->json(['error' => 'Connection error'], 500);
-            }
-        }
-    }
-
-    public function whatsappSenderManagement($endpoint, $method, $groupID, $message)
-    {
-
-        $URL_LINK = env('WHATSAPP_SERVER_URL');
-
-        $client = new Client();
-        $headers = [
-            'Content-Type' => 'application/json'
-        ];
-        $message_send = "*Message Alert!*\n\nCould not found result on Whatsapp for: *$groupID*\nPlease Send this message manually\n*<<<<Start Message>>>>*\n$message\n<<<<End Message>>>>\nBest regards: Egensolve Whatsapp Service";
-
-
-        $body = [
-            "groupName" => system_details()->group_id,
-            "message" => $message_send
-        ];
-
-        $request = new Request($method, $URL_LINK . '/' . $endpoint, $headers, json_encode($body));
-
-        try {
-            $response = $client->send($request);
-            $responseBody = $response->getBody()->getContents();
-            // return $responseBody;
-            return true;
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
-            // Handle request exception, e.g., log the error or return an error response
-            return false;
-            // return 'Request Exception: ' . $e->getMessage();
-        }
+        dispatch(new SendWhatsAppMessage($groupID, $message, "send-group-message","POST"))->onQueue($priority);
     }
 
     # --------------------uploadFiles------------------
