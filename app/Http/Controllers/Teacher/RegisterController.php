@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Models\OTP;
 use App\Models\State;
+use GuzzleHttp\Client;
 use App\Models\Teacher;
 use App\Models\Timezone;
 use Carbon\CarbonTimeZone;
@@ -70,6 +71,9 @@ class RegisterController extends Controller
 
   public function registerTeacher(Request $request)
   {
+    if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
+      return redirect()->back()->withErrors(['Invalid reCAPTCHA, Try Again']);
+    }
     $request->validate([
       'first_name' => 'required',
       'last_name' => 'required',
@@ -161,5 +165,32 @@ class RegisterController extends Controller
 
     $message = "Assalam Alaikum *$user_firstName*\nYour Verification Code is _*$otp*_ valid for 5 minutes.\n\n$company_name support team";
     return $this->sendPrivate("send-message", "POST", [$phone_number . "@c.us"], $message);
+  }
+
+  private function verify_reCAPTCHA($token)
+  {
+    // Your reCAPTCHA secret key
+    $secretKey = reCAPTCHA_secret_key();
+
+    // Make a request to the reCAPTCHA verification API
+    $client = new Client();
+    $response = $client->post('https://www.google.com/recaptcha/api/siteverify', [
+      'form_params' => [
+        'secret'   => $secretKey,
+        'response' => $token,
+      ],
+    ]);
+
+    // Decode the API response
+    $body = json_decode($response->getBody());
+
+    // Check if the reCAPTCHA verification was successful
+    if ($body->success) {
+      // The user is not a bot, proceed with your logic
+      return true;
+    } else {
+      // The reCAPTCHA verification failed, handle accordingly
+      return false;
+    }
   }
 }

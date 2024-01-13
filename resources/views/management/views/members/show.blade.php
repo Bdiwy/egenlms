@@ -171,21 +171,51 @@
                                         </td>
                                         <td>{{ student_name($item->student_id) }}</td>
                                         <td> <a
-                                                href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
+                                                href="{{ route('management.teachers.showy', $item->teacher_id ?? 'Not Attached') }}">{{ teacher_name($item->teacher_id) }}</a>
                                         </td>
                                         <td>{{ course_name($item->active_course_id) }} ({{ $item->duration }} m)</td>
                                         <td>{!! getStatusBadge($item->status) !!}</td>
                                         <td> <a href="{{ route('management.ClassHistory', $item->id) }}">View</a> </td>
                                         <td>
-                                            <form
-                                                action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
-                                                style="" class="deletForm" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                <a href="javascript:;" class="deleteTrial btn btn-label-danger">
-                                                    <i class="fa-regular fa-trash-can me-1"></i> Delete
-                                                </a>
-                                            </form>
+                                            <button type="button"
+                                                class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
+                                                data-bs-toggle="dropdown" aria-expanded="false"><i
+                                                    class="bx bx-dots-vertical-rounded"></i></button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <form
+                                                    action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    <li>
+                                                        <button class="ms-1 dropdown-item">
+                                                            <i class='bx bx-check-double me-2'></i>
+                                                            Activate Trial
+                                                        </button>
+                                                    </li>
+                                                </form>
+                                                <form
+                                                    action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    <li>
+                                                        <button class="ms-1 dropdown-item">
+                                                            <i class='bx bxs-edit me-2'></i> Edit Trial
+                                                        </button>
+                                                    </li>
+                                                </form>
+                                                <form
+                                                    action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <li>
+                                                        <a href="javascript:;" class="ms-1 dropdown-item">
+                                                            <i class="fa-regular fa-trash-can me-2"></i> Delete
+                                                        </a>
+                                                    </li>
+                                                </form>
+
+                                            </ul>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -615,7 +645,7 @@
                                 from the customer when they land on the app page.
                             </div>
                             <form action="{{ route('management.create_certificate') }}" method="POST">
-                              @csrf
+                                @csrf
                                 <div class="row">
                                     {{-- <input type="text" name="teacher_id" class="teacher_id_input" value=""> --}}
                                     <input type="hidden" name="teacher_id" class="teacher_id_input" value="">
@@ -625,14 +655,15 @@
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Student Name</label>
-                                            <input class="form-control" type="text" name='student_name' value="{{student_name($data->id) }}" />
+                                            <input class="form-control" type="text" name='student_name'
+                                                value="{{ student_name($data->id) }}" />
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Teacher Name</label>
-                                            <input class="form-control teacher_name_input" type="text" name='teacher_name'  tabindex="0"
-                                                id="nameEx7" />
+                                            <input class="form-control teacher_name_input" type="text" name='teacher_name'
+                                                tabindex="0" id="nameEx7" />
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -650,11 +681,11 @@
                                     </div>
                                 </div>
                                 <div class="modal-footer border-0">
-                                  <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                                      Close
-                                  </button>
-                                  <button type="submit" class="btn btn-primary">Submit</button>
-                              </div>
+                                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                                        Close
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
                             </form>
                         </div>
                     </div>
@@ -745,71 +776,71 @@
                 }
             });
 
-        });
+            $('.deactivateStud').on('click', function(e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Deactive</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Deactive!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary",
+                        cancelButton: "btn btn-danger"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
 
-        $('.deactivateStud').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Deactive</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Deactive!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: "btn btn-danger"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
             });
 
-        });
+            $('.DeleteStud').on('click', function(e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary",
+                        cancelButton: "btn btn-danger"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
 
-        $('.DeleteStud').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Delete</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Yes, Delete!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary",
-                    cancelButton: "btn btn-danger"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
             });
 
-        });
-
-        $('.deleteTrial').on('click', function(e) {
-            e.preventDefault();
-            var form = $(this).parents('form');
-            Swal.fire({
-                html: `Are you sure you want to <strong>Delete</strong> ?`,
-                icon: "question",
-                buttonsStyling: false,
-                showCancelButton: true,
-                confirmButtonText: "Ok!",
-                cancelButtonText: 'Nope, cancel it',
-                customClass: {
-                    confirmButton: "btn btn-primary mr-2",
-                    cancelButton: "btn btn-danger ml-3"
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+            $('.deleteTrial').on('click', function(e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Ok!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
             });
+
         });
 
         $('.course_details').on('click', function(e) {
@@ -831,19 +862,19 @@
                             <td> ${schedule.time}</td>
                             <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
                             </tr>`
-                            $("#schedule-body").append(element);
-                        });
-                    } else {
-                        $("#schedule-body").append(
-                            '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>'
-                        );
+                                $("#schedule-body").append(element);
+                            });
+                        } else {
+                            $("#schedule-body").append(
+                                '<tr> <td colspan="10" class="text-center" style="font-weight: bold;font-size: x-large;color: red;"> No Schedule Found </td>  </tr>'
+                            );
+                        }
                     }
-                }
-            });
-        })
+                });
+            })
 
 
-            
+
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,
                 noCalendar: true,
