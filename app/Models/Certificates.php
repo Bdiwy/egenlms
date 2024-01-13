@@ -10,11 +10,13 @@ class Certificates extends Model
     use HasFactory;
     protected $table ='certificates';
     protected $fillable = [
-        'student_id',
+        'family_member_id',
         'teacher_id',
+        'member_course_id',
         'teacher_name',
         'student_name',
         'description',
         'date_certificate'
     ];
+
 }

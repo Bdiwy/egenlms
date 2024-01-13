@@ -8,6 +8,7 @@
         "php": "^8.0.2",
         "asdh/laravel-flatpickr": "^2.0",
         "barryvdh/laravel-dompdf": "^2.0",
+        "codedge/laravel-fpdf": "^1.12",
         "doctrine/dbal": "^3.6",
         "gg-innovative/larafirebase": "^1.0",
         "guzzlehttp/guzzle": "^7.2",
