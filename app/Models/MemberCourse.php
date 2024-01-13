@@ -75,4 +75,6 @@ class MemberCourse extends Model
         return $this->hasMany(MemberCourseDetails::class, 'member_course_id');
     }
 
+
+
 }
