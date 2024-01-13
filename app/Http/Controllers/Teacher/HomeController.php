@@ -513,7 +513,7 @@ class HomeController extends Controller
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session->id == $request->class_id) {
+        if ($last_session->id == $request->class_id && $last_session->type!="2" ) {
             $this->renew_course($request->class_id);
         }
 
