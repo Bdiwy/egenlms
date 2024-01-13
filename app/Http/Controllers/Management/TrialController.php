@@ -43,7 +43,7 @@ class TrialController extends Controller
 
     public function getTrialRequests()
     {
-        $requests = MemberCourseDetails::where('class_status', '0')->get();
+        $requests = MemberCourseDetails::where([['class_status', '0'],['type','2']])->get();
         return view('management.views.trials.index', compact('requests'));
     }
 
