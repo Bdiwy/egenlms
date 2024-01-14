@@ -181,7 +181,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
     Route::post('certificates-student', [FamilyMemberController::class, 'certificates_student'])->name('certificates-student');
     Route::get('pdf/{id}', [PdfController::class, 'index'])->name('pdf-exeport');
-    Route::get('image/{id}', )->name('image.show');
+    Route::get('image/{id}',)->name('image.show');
     // Route::get('pdf', [PdfController::class, 'index'])->name('pdf-exeport');
 
 
@@ -358,6 +358,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
     Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
     Route::get('teacher/teacher-timetable/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
+    Route::get('teacher/teacher-timetable/{id}/update', 'TeacherController@updateScheduleForm')->name('teachers.schedule.update');
     Route::get('teacher/teacher-salary/{id}', 'TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-notifications/{id}', 'TeacherController@show_notifications')->name('teachers.notifications');
     Route::post('teacher/teacher-notifications/{id}', 'TeacherController@store_notifications')->name('teachers.store_notifications');
