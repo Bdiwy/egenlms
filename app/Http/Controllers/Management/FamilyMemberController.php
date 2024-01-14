@@ -520,7 +520,7 @@ class FamilyMemberController extends Controller
 
     $UserInfo = FamilyMembers::with(
       ['courses' => function ($query) {
-        $query->orderBy('id', 'desc')->get();
+        $query->orderBy('id', 'desc')->withTrashed()->get();
       }]
     )->findOrFail($id);
     $data = $UserInfo;

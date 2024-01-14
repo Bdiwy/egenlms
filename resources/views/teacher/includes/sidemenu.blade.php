@@ -74,10 +74,18 @@
         @endif
 
         <li class="menu-item">
-            <a href="{{ route('teacher.logout') }}" class="menu-link">
+
+            <a class="menu-link" href="{{ route('teacher.logout') }}"
+                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="menu-icon fa-solid fa-arrow-right-from-bracket"></i>
-                <div style="padding-left: 5px">Logout</div>
+                <div style="padding-left: 5px">Log Out</div>
             </a>
+
+
+            <form id="logout-form" action="{{ route('teacher.logout') }}" method="POST" style="display: none;">
+                @csrf
+                <input type="hidden" name="id" value="{{ Auth::guard('teacher')->user()->id }}">
+            </form>
         </li>
     </ul>
 

@@ -1460,20 +1460,20 @@ class MemberCourseController extends Controller
 
     public function destroy($id, $student_id, $member_course_id)
     {
-        $member_course = MemberCourse::find($member_course_id);
-        foreach ($member_course->member_course_details as $member_course_detail) {
-            $member_course_detail->delete();
-        }
-        $member_course->delete();
-        // if (is_null($student->deleted_at)) {
-        //     $student->delete();
-
-        //     session()->flash('success', "Deleted successfully");
-        // } else {
-        //     $student->forceDelete();
-        //     session()->flash('success', "Force delete successfully");
+        $member_course = MemberCourse::withTrashed()->find($member_course_id);
+        // foreach ($member_course->member_course_details as $member_course_detail) {
+        //     $member_course_detail->delete();
         // }
-        session()->flash('success', "Deleted successfully");
+        // $member_course->delete();
+        if (is_null($member_course->deleted_at)) {
+            $member_course->delete();
+
+            session()->flash('success', "Deleted successfully");
+        } else {
+            $member_course->forceDelete();
+            session()->flash('success', "Force delete successfully");
+        }
+        // session()->flash('success', "Deleted successfully");
         return back();
     }
 

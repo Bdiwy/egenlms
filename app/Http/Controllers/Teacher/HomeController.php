@@ -284,11 +284,6 @@ class HomeController extends Controller
         ]);
     }
 
-    private function estimateSalary()
-    {
-        $sessions = MemberCourseDetails::where('teacher_id', $this->id)->where('type', '1');
-    }
-
     public function salary()
     {
         $teacher_salaries = TeacherSalary::where('teacher_id', $this->id())->orderBy('id', 'DESC')->get();

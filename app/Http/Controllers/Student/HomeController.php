@@ -491,6 +491,7 @@ class HomeController extends Controller
         // getting normal sessions
 
         $courses = MemberCourse::with('member_course_details')->where('parent_id', $this->id)->whereIn('status', ['1', '2'])->get(); // get all courses with their sessions
+        $trials = MemberCourseDetails::where('parent_id', $this->id)->where('type', '2')->whereIn('class_status', ['1', '2'])->get(); // get all trials with their sessions
 
         $today_sessions = [];
 
@@ -513,7 +514,11 @@ class HomeController extends Controller
             }
         }
 
-
+        foreach ($trials as $trial) {
+            if ($trial->student_date == $search_date) {
+                $today_sessions[] = $trial;
+            }
+        }
 
 
         $groups_sessions = GroupSessions::where('parent_id', $this->id)->whereIn('class_status', [1, 2])
