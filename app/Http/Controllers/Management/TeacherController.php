@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use Validator;
 use Carbon\Carbon;
+use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Course;
 use App\Models\Invoice;
@@ -118,6 +119,23 @@ class TeacherController extends Controller
         $titleOfTable =  "Active Teachers";
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
+    public function updateScheduleForm($teacher_id)
+    {
+        $teacher_courses = MemberCourse::with(['family_member' => function ($query) {
+            $query->select('id', 'name');
+        }, 'parent' => function ($query) {
+            $query->select('id', 'first_name', 'last_name');
+        }])->select('parent_id', 'family_member_id')->where('teacher_id', $teacher_id)->get();
+
+        $parents_children_data = [];
+
+        foreach ($teacher_courses as $teacher_course) {
+            $parents_children_data["$teacher_course->parent_id"]["{$teacher_course->parent->first_name} {$teacher_course->parent->last_name}"][] = $teacher_course->family_member->name;
+        }
+
+        return view('management.views.teachers.update_schedule', compact('parents_children_data'));
     }
 
     public function teacherScope($id)
