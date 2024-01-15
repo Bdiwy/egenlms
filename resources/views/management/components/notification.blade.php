@@ -4,9 +4,11 @@
     $request___notify = App\Models\Schedule_request::where('status', '1');
     $queues___notify = App\Models\Class_queue::where('status', '0');
     $requesty_classes = App\Models\Cancel_request::where('status', '0');
-    $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'],['type','2']]);
+    $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'], ['type', '2']]);
+    $teacher_requests = App\Models\Teacher::where('status', 'Unconfirmed');
 @endphp
 
+{{-- New Trial Requests --}}
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
         data-bs-auto-close="outside" aria-expanded="false">
@@ -19,7 +21,7 @@
     <ul class="dropdown-menu dropdown-menu-end py-0">
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
-                <h5 class="text-body mb-0 me-auto">Trial request ({{ $trial_requests->count() }})</h5>
+                <h5 class="text-body mb-0 me-auto">Trial requests ({{ $trial_requests->count() }})</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
                     data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
@@ -55,6 +57,54 @@
         @endforeach
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.total-trial-requests') }}"
+                class="dropdown-item d-flex justify-content-center p-3">
+                View all requests
+            </a>
+        </li>
+    </ul>
+</li>
+
+{{-- New Teacher Requests --}}
+<li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
+        data-bs-auto-close="outside" aria-expanded="false">
+        <i class="fa-solid fa-chalkboard-user"></i>
+
+        @if ($teacher_requests->count() > 0)
+            <span class="badge bg-danger rounded-pill badge-notifications">{{ $teacher_requests->count() }}</span>
+        @endif
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end py-0">
+        <li class="dropdown-menu-header border-bottom">
+            <div class="dropdown-header d-flex align-items-center py-3">
+                <h5 class="text-body mb-0 me-auto">Teacher requests ({{ $teacher_requests->count() }})</h5>
+                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
+                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+            </div>
+        </li>
+        @foreach ($teacher_requests->limit(3)->get() as $reqy)
+            <li class="dropdown-notifications-list scrollable-container">
+                <ul class="list-group list-group-flush">
+                    <a href="{{ route('management.teacher-requests') }}">
+                        <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="avatar">
+                                        <span class="avatar-initial rounded-circle bg-label-info">TQ</span>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">New Teacher request</h6>
+                                    <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
+                                </div>
+                            </div>
+                        </li>
+                    </a>
+                </ul>
+            </li>
+        @endforeach
+        <li class="dropdown-menu-footer border-top">
+            <a href="{{ route('management.teacher-requests') }}"
                 class="dropdown-item d-flex justify-content-center p-3">
                 View all requests
             </a>

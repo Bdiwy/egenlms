@@ -59,8 +59,8 @@ class LibraryController extends Controller
                 "thumbnail" => 'required',
             ]);
 
-            $filename = $this->uploadFile($request->file,'library');
-            $thumbnail = $this->uploadFile($request->thumbnail,'library');
+            $filename = $this->uploadFile($request->file, 'library');
+            $thumbnail = $this->uploadFile($request->thumbnail, 'library');
 
             Libirary::create([
                 'name' => $request->name,

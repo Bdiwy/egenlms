@@ -121,6 +121,13 @@ class TeacherController extends Controller
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
+    public function getRequests()
+    {
+        $teachers = Teacher::where('status', 'Unconfirmed')->get();
+        $resource = $this->resource;
+        return view('management.views.teachers.requests', compact('teachers', 'resource'));
+    }
+
     public function updateScheduleForm($teacher_id)
     {
         $teacher_courses = MemberCourse::with(['family_member' => function ($query) {

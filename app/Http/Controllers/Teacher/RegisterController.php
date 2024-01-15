@@ -10,6 +10,7 @@ use App\Models\Timezone;
 use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use App\Models\passwordsUpdate;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -71,50 +72,71 @@ class RegisterController extends Controller
 
   public function registerTeacher(Request $request)
   {
-    if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
-      return redirect()->back()->withErrors(['Invalid reCAPTCHA, Try Again']);
-    }
-    $request->validate([
-      'first_name' => 'required',
-      'last_name' => 'required',
-      'user_name' => 'required',
-      'email' => 'required|email|unique:users|unique:teachers',
-      'password' => 'min:6',
-      'phone' => 'required',
-      'age' => 'required',
-      'gender' => 'required',
-      'country' => 'required',
-      'city' => 'required',
-      'timezone' => 'required',
-    ]);
+    try {
+      if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
+        return redirect()->back()->withErrors(['Invalid reCAPTCHA, Try Again']);
+      }
+      $request->validate([
+        'first_name' => 'required',
+        'last_name' => 'required',
+        'user_name' => 'required',
+        'email' => 'required|email|unique:users|unique:teachers',
+        'password' => 'min:6',
+        'phone' => 'required|unique:students|unique:users|unique:teachers|unique:otp,phone_number',
+        'age' => 'required',
+        'gender' => 'required',
+        'country' => 'required',
+        'city' => 'required',
+        'timezone' => 'required',
+      ]);
 
-    // try {
-    $teacher = new Teacher();
-    $teacher->first_name = $request->input('first_name');
-    $teacher->last_name = $request->input('last_name');
-    $teacher->user_name = $request->input('user_name');
-    $teacher->email = $request->input('email');
-    $teacher->password = bcrypt($request->input('password'));
-    $teacher->phone = $request->input('phone');
-    $teacher->age = $request->input('age');
-    $teacher->gender = $request->input('gender');
-    $teacher->status = 'Uncomplete';
-    $teacher->country = $request->input('country');
-    $teacher->city = $request->input('city');
-    $teacher->timezone = $request->input('timezone');
-    $teacher->timezone_diff = $request->input('timezone_diff');
-    $teacher->save();
-    $this->sendCode($request->countryCode . $request->phone, $teacher->id, $teacher->first_name);
-    // dd($request);
-    $message = 'Account created successfully!';
-    return redirect()->route('teacher.registerTeacher')->with('message', $message);
-    //     } catch (\Exception $e) {
-    //         $message = 'Failed to create account.';
-    //         return redirect()->route('teacher.registerTeacher')->with('message', $message);
-    //     }
+      $inputs = [];
+
+      $inputs['first_name'] = $request->first_name;
+      $inputs['last_name'] = $request->last_name;
+      $inputs['user_name'] = $request->user_name;
+      $inputs['email'] = $request->email;
+      $inputs['password'] = $request->password;
+      $inputs['phone'] = $request->phone;
+      $inputs['phone'] = $request->countryCode . $request->phone;
+      $inputs['age'] = $request->age;
+      $inputs['age'] = $request->age;
+      $inputs['gender'] = $request->gender;
+      $inputs['status'] = 'Incomplete';
+      $inputs['country'] = $request->country;
+      $inputs['city'] = $request->city;
+      $inputs['timezone'] = $request->timezone;
+      $inputs['timezone_diff'] = $request->timezone_diff;
+      $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
+
+      $teacher = Teacher::create($inputs);
+
+      passwordsUpdate::updateOrCreate(
+        [
+          'user_id'     => $teacher->id,
+          'user_type'     => '2'
+        ],
+        ['password'          => $request['password']]
+      );
+
+      $this->sendCode($request->countryCode . $request->phone, $teacher->id, $teacher->first_name);
+
+      Auth::guard('teacher')->login($teacher);
+
+      return redirect(route('teacher.verify'));
+    } catch (\Exception $th) {
+      DB::rollBack();
+      throw $th;
+      return redirect()->back()->withErrors(['error' => $th->getMessage()])->withInput();
+    }
   }
 
-  public function resendCodeTeacher()
+  public function verificationForm()
+  {
+    return view('teacher.verification');
+  }
+
+  public function resendCode()
   {
     $user = Auth::guard('teacher')->user();
     $otp_user = OTP::where('user_id', $user->id)->first();
@@ -143,6 +165,56 @@ class RegisterController extends Controller
     }
   }
 
+  public function verifyPhoneNumber(Request $request)
+  {
+    $code = $request->code;
+    $user_id = Auth::guard('teacher')->user()->id;
+    $user = OTP::where([['user_id', $user_id], ['user_type', '2']])->first();
+
+    if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // 
+      $this->sendCode($user->phone_number, $user->user_id, 'again', false);
+      return redirect()->back()->withErrors(['error' => 'OTP Expired, A New Code Has Been Sent'])->withInput();
+    } else if ($user->code != $code) {
+      return redirect()->back()->withErrors(['error' => 'Wrong Verification Code'])->withInput();
+    }
+    Teacher::where('id', $user_id)->first()->update(['status' => 'Unconfirmed']);
+    OTP::destroy($user->id);
+
+    return redirect(route('teacher.home'));
+  }
+
+  public function changePhoneNumber(Request $request)
+  {
+
+    $phoneNumbers = Teacher::pluck('phone')->toArray();
+    $phone_number = $request->code . $request->phone;
+
+    if (in_array($phone_number, $phoneNumbers)) {
+      return response()->json([
+        'status' => 2,
+        'msg' => "Phone number already exists",
+      ]);
+    }
+
+    $user = Auth::guard('teacher')->user();
+    Teacher::where('id', $user->id)->update(['phone' =>  $request->code . $request->phone]);
+
+
+    $response = $this->sendCode($phone_number, $user->id, $user->first_name);
+
+    if ($response == true) {
+      return response()->json([
+        'status' => 1,
+        'msg' => "Phone Number Changed Successfully",
+      ]);
+    }
+
+    return response()->json([
+      'status' => $response,
+      'msg' => "Failed To Change Number",
+    ]);
+  }
+
   private function sendCode($phone_number, $user_id, $user_firstName)
   {
     $otps = OTP::pluck('code')->toArray();
@@ -155,16 +227,16 @@ class RegisterController extends Controller
     OTP::updateOrCreate(
       [
         'user_id' => $user_id,
-        'phone_number' => $phone_number,
         'user_type' => '2'
       ],
       [
+        'phone_number' => $phone_number,
         'code' => $otp
       ]
     );
 
     $message = "Assalam Alaikum *$user_firstName*\nYour Verification Code is _*$otp*_ valid for 5 minutes.\n\n$company_name support team";
-    return $this->sendPrivate("send-message", "POST", [$phone_number . "@c.us"], $message);
+    return $this->whatsappSender($phone_number . "@c.us", $message, true, 'high');
   }
 
   private function verify_reCAPTCHA($token)
