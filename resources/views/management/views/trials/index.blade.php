@@ -54,7 +54,10 @@
                                                 <span class="badge bg-label-primary">Pending</span>
                                             @endif
                                         </td>
-                                        <td>{{ date('d-m-Y h:i A', strtotime($item->created_at)) }}</td>
+                                        <td>
+                                            {{ date('d-m-Y', strtotime($item->created_at)) }}<br>
+                                            {{ date('h:i A', strtotime($item->created_at)) }}
+                                        </td>
                                         <td>
                                             <form
                                                 action="{{ route('management.trials.edit', ['user' => $item->parent_id, 'id' => $item->id]) }}"

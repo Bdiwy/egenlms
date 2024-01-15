@@ -51,6 +51,7 @@ Route::get('run', function () {
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
+    Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
@@ -65,6 +66,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('approve-request', 'CancelrequestController@approve_request');
 
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
+
+    Route::get('teacher-requests', 'TeacherController@getRequests')->name('teacher-requests');
 
     # Families
     Route::resource('families', 'StudentController');

@@ -25,12 +25,12 @@ Route::get('/teacher', function () {
 // Route::get('teacher/register', 'Teacher\RegisterController@registerForm');
 
 Route::prefix('teacher')->namespace('Teacher')->group(
-  function () {
-      Route::get('signin', 'LoginController@index')->name('teacher.login.form');
-      Route::post('signin', 'LoginController@login')->name('teacher.login');
-      Route::get('register', 'RegisterController@registerForm')->name('register.formTeacher');
-      Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
-  }
+    function () {
+        Route::get('signin', 'LoginController@index')->name('teacher.login.form');
+        Route::post('signin', 'LoginController@login')->name('teacher.login');
+        Route::get('register', 'RegisterController@registerForm')->name('register.formTeacher');
+        Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
+    }
 );
 Route::get('resend', [RegisterController::class, 'resendCodeTeacher'])->name('resend');
 Route::post('/teacher/get-country-data', [RegisterController::class, 'getCityTimezone']);
@@ -38,31 +38,33 @@ Route::post('/teacher/get-timezone', [RegisterController::class, 'getTimeDiffere
 
 Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['teacher:teacher'])->group(function () {
 
-    Route::get('home', 'HomeController@index')->name('home');
-    
-    Route::get('timetable', 'HomeController@timetable')->name('timetable');
-    Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
-    Route::get('salary', 'HomeController@salary')->name('salary');
-    Route::get('library', 'HomeController@library')->name('library');
-    Route::get('class-report', 'HomeController@report')->name('report');
-    Route::get('teacher-history/{id}', 'HomeController@history')->name('history');
-    Route::get('course-history/{id}', 'HomeController@history_lesson')->name('history.lesson');
-    Route::get('salary-history/{id}', 'HomeController@salary_details')->name('salary.details');
-    Route::post('cancel-request-form', 'HomeController@Cancel_request');
-    Route::post('enter-class', 'HomeController@change_class_status');
-    Route::post('classes-end', 'HomeController@classes_end')->name('classes.end');
-    Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
-    Route::post('get-schedual', 'HomeController@get_schedual');
-    Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
-    Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
-    
-    Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
-    Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
+    Route::get('verification', 'RegisterController@verificationForm')->name('verify');
+    Route::get('resend', 'RegisterController@resendCode')->name('resend');
+    Route::post('verification', 'RegisterController@verifyPhoneNumber')->name('verify.form');
+    Route::get('change-phone', 'RegisterController@changePhoneNumber')->name('verify.change');
+
+    Route::middleware(['phoneVerified:teacher'])->group(function () {
+        Route::get('home', 'HomeController@index')->name('home');
+        Route::get('timetable', 'HomeController@timetable')->name('timetable');
+        Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
+        Route::get('salary', 'HomeController@salary')->name('salary');
+        Route::get('library', 'HomeController@library')->name('library');
+        Route::get('class-report', 'HomeController@report')->name('report');
+        Route::get('teacher-history/{id}', 'HomeController@history')->name('history');
+        Route::get('course-history/{id}', 'HomeController@history_lesson')->name('history.lesson');
+        Route::get('salary-history/{id}', 'HomeController@salary_details')->name('salary.details');
+        Route::post('cancel-request-form', 'HomeController@Cancel_request');
+        Route::post('enter-class', 'HomeController@change_class_status');
+        Route::post('classes-end', 'HomeController@classes_end')->name('classes.end');
+        Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
+        Route::post('get-schedual', 'HomeController@get_schedual');
+        Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
+        Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+
+        Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
+        Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
 
 
-    Route::post('logout', 'LoginController@logout')->name('logout');
-
-
-
-
+        Route::post('logout', 'LoginController@logout')->name('logout');
+    });
 });
