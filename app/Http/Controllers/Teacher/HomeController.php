@@ -567,12 +567,8 @@ class HomeController extends Controller
         ]);
 
         // edit this function to check parent notification channel and send the report via it
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-        if ($data === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-        }
-
-
+        $data = $this->whatsappSender("$sendToGroup", "$message");
+        
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();

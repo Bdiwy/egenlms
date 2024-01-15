@@ -56,6 +56,15 @@
                 </div>
             </div>
             <div class="col-12">
+                <label class="fw-bolder mt-3 form-label">Send message on whatsapp</label>
+                <div class="mb-10 fv-row col-12">
+                    <select name="send_group" class="form-control" id="">
+                        <option value="1" {{($item->send_group==1)?'selected':''}}>Send All Message To Group</option>
+                        <option value="2" {{($item->send_group==2)?'selected':''}}>Send All Message Private</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-12">
                 <label class="fw-bolder mt-3 form-label">Management Whatsapp Group</label>
                 <div class="mb-10 fv-row col-12">
                     {!! Form::text('group_id', null, [
