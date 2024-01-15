@@ -59,12 +59,7 @@ class TeacherDailyReminder extends Command
                 $msg .= "\r\nJazaka Allah khyran\r\n\r\n" . system_details()->company_name . " Support team";
 
 
-                $data = $send->whatsappSender("send-group-message", "POST", "$teacher->group_id", "$msg");
-
-                if ($data === '404') {
-                    $send->whatsappSenderManagement("send-group-message", "POST", "$teacher->group_id", "$msg");
-                }
-
+                $data = $send->whatsappSender("$teacher->group_id", "$msg","low");
 
             }
         }

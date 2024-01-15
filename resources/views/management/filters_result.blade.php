@@ -182,8 +182,14 @@
                                 <td>
                                     @if ($item->type == '3')
                                         {{-- it is group --}}
+                                        @php
+                                            $isGroup = true;   
+                                        @endphp
                                         <span class="badge bg-label-warning">Group</span>
                                     @else
+                                        @php
+                                            $isGroup = false;   
+                                        @endphp
                                         <a href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
                                         <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                     @endif
@@ -270,6 +276,7 @@
                                                     class='bx bxs-send'></i>
                                                 Send Teacher Login
                                             </a>
+                                                    @if (!$isGroup)
 
                                             <a class="dropdown-item sendParentLogin"
                                                 data-csrf_token="{{ csrf_token() }}"
@@ -278,6 +285,8 @@
                                                     class='bx bxs-send'></i>
                                                 Send Student Login
                                             </a>
+                                            @endif
+
 
                                         </div>
                                     </div>
