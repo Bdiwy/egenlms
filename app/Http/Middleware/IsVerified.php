@@ -18,10 +18,16 @@ class IsVerified
     public function handle(Request $request, Closure $next, $guard = "student")
     {
         if (!Auth::guard($guard)->check()) {
-            return response()->view('student.login');
-        } else if (Auth::guard('student')->user()->status === "Incomplete") {
+            return response()->view("$guard.login");
+        }
+        if ($guard == "teacher") {
+            if (Auth::guard("$guard")->user()->status == "Unconfirmed") {
+                return $next($request);
+            }
+        }
+        if (Auth::guard("$guard")->user()->status == "Incomplete") {
             Session()->flash('error', 'Please complete your profile first.');
-            return response()->view('student.verification');
+            return response()->view("$guard.verification");
         }
         return $next($request);
     }

@@ -132,11 +132,7 @@ class SettingsController extends Controller
             $filename = $this->uploadFile($request->logo, 'uploads');
             $innputs['logo'] = $filename; 
         }
-        if($request->has('thumbnail')) {
-            $filename = $this->uploadFile($request->thumbnail, 'uploads');
-            $innputs['thumbnail'] = $filename; 
-        }
-
+        
         $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
         return redirect()->back();

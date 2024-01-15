@@ -616,16 +616,8 @@ class HomeController extends ApiBaseController
         ]);
 
         // edit this function to check parent notification channel and send the report via it
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-        if ($data == '505') {
-            session()->flash('danger', 'There is error with send notification on whatsapp');
-            // return redirect()->back();
-        }
-
-        if ($data === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-        }
-
+        $data = $this->whatsappSender("$sendToGroup", "$message");
+        
         DB::commit();
         return response()->json([
             'msg' => 'Submited successfully',
@@ -923,14 +915,9 @@ class HomeController extends ApiBaseController
 
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        if ($data1 === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        }
-        if ($data2 === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        }
+        $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
+        $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+        
     }
 
     public function setreschedualMethod($sessionID, $newdate, $newtime)
@@ -996,13 +983,7 @@ class HomeController extends ApiBaseController
         $messageTeacher = "*DETAILS OF LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        if ($data1 === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-        }
-        if ($data2 === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-        }
+        $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
+        $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
     }
 }

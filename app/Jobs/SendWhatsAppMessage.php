@@ -47,7 +47,7 @@ class SendWhatsAppMessage implements ShouldQueue
             "message" => $this->message
         ];
 
-        $request = new Request($this->method, $URL_LINK . '/', $this->endpoint, $headers, json_encode($body));
+        $request = new Request($this->method, $URL_LINK . '/'. $this->endpoint,$headers, json_encode($body));
 
         try {
             $response = $client->send($request);
@@ -67,7 +67,9 @@ class SendWhatsAppMessage implements ShouldQueue
                         "groupName" => system_details()->group_id,
                         "message" => $message_send
                     ];
-
+                    $headers = [
+                        'Content-Type' => 'application/json'
+                    ];
                     $request = new Request("POST", $URL_LINK . '/send-group-message', $headers, json_encode($body));
 
                     try {

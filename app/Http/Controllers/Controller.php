@@ -48,7 +48,7 @@ class Controller extends BaseController
             ->withToken($deviceTokens) // You can use also withTopic
             ->sendNotification();
     }
-
+/*
     public function sendPrivate($endpoint, $method, $numbers, $message)
     {
         $URL_LINK = env('WHATSAPP_SERVER_URL');
@@ -60,7 +60,7 @@ class Controller extends BaseController
 
         foreach ($numbers as $phone) {
             $body = [
-                "number" => $phone,
+                "groupName" => $phone,
                 "message" => $message
             ];
 
@@ -96,7 +96,7 @@ class Controller extends BaseController
             }
         }
     }
-
+*/
     public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null)
     {
         $parent = Student::find($parent_id);
@@ -153,7 +153,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $this->whatsappSender("$sendToGroup", "$message");
+                    $this->whatsappSender("$sendToGroup", "$message","low");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -348,17 +348,37 @@ class Controller extends BaseController
         }
     }
 
-    public function whatsappSender($groupID, $message, $priority='low')
+    public function whatsappSender($groupID, $message, $priority='low',$mustPrivate = false)
     {
-        dispatch(new SendWhatsAppMessage($groupID, $message, "send-group-message","POST"))->onQueue($priority);
+        try {
+            if(!$mustPrivate) {
+
+                $isGroup = system_details()->send_group;
+                
+                if($isGroup == 1) {
+                    $sendTo = "send-group-message";
+                } else {
+                    $sendTo = "send-message";
+                }
+            } else {
+                $sendTo = "send-message";
+            }
+            dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
+            return true; // Job dispatch succeeded
+        } catch (\Exception $e) {
+            // Log or handle the exception if needed
+            return false; // Job dispatch failed
+        }
     }
+    
 
     # --------------------uploadFiles------------------
-    public function uploadFile($file, $path)
+    public function uploadFile($file, $foldername)
     {
-        $fileName = time() . '_' . $file->getClientOriginalName();
-        $filePath = $file->storeAs($path, $fileName, 'public');
-        return $path . '/' . $fileName;
+        $fileName =str_replace(' ','_', time() . '_' . $file->getClientOriginalName()) ;
+        $filePath = $file->storeAs($foldername, $fileName, 'public');
+        // $file->move(public_path('storage/library'));
+        return $filePath;
     }
 
     # --------------------successResponse------------------

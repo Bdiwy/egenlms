@@ -75,10 +75,10 @@
                                                     $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
                                                 @endphp
                                             @endif
-                                            <td class="py-2 px-2 text-center"
+                                            <td class="text-center"
                                                 @if (isset($teacher_schedule[$counter][$hour])) rowspan="{{ $rowspan }}" @endif>
                                                 @if (isset($teacher_schedule[$counter][$hour]))
-                                                    <div class="dropdown d-inline-block">
+                                                    <div class="dropdown d-inline-block d-flex align-items-stretch">
                                                         <a class="btn btn-label-warning" href="javascript:;" type="button"
                                                             data-bs-toggle="dropdown" aria-expanded="false">
                                                             {{ $teacher_schedule[$counter][$hour]['student_name'] }} <span

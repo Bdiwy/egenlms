@@ -25,6 +25,7 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
+
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
             return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
         }

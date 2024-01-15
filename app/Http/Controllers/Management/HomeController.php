@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
 use App\Models\Admin;
+use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Student;
 use App\Models\Teacher;
@@ -12,6 +13,7 @@ use App\Models\Class_queue;
 use App\Models\MemberCourse;
 use App\Models\UserCategory;
 use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
 use App\Models\Whatsapp_sender;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
@@ -103,7 +105,7 @@ class HomeController extends Controller
                 } elseif ($item->status == "8") {
                     $attendClasses += 1;
                 }
-            } 
+            }
 
             if ($item->type == '2') {
                 // is trial
@@ -168,6 +170,46 @@ class HomeController extends Controller
 
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
         return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data'));
+    }
+
+    public function search(Request $request)
+    {
+        $query = $request->input('query');
+        $parents = Student::select('first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id')
+            ->where('first_name', 'like', "%$query%")
+            ->orWhere('last_name', 'like', "%$query%")
+            ->orWhere('user_name', 'like', "%$query%")
+            ->orWhere('email', 'like', "%$query%")
+            ->orWhere('phone', 'like', "%$query%")
+            ->orWhere('alt_phone', 'like', "%$query%")
+            ->orWhere('timezone', 'like', "%$query%")
+            ->orWhere('currency', 'like', "%$query%")
+            ->orWhere('group_id', 'like', "%$query%")->get();
+        $students = FamilyMembers::select('name', 'age', 'gender', 'status')
+            ->where('name', 'like', "%$query%")
+            ->orWhere('gender', 'like', "%$query%")
+            ->orWhere('status', 'like', "%$query%")
+            ->get();
+        $teachers = Teacher::select('first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id')
+            ->where('first_name', 'like', "%$query%")
+            ->orWhere('last_name', 'like', "%$query%")
+            ->orWhere('user_name', 'like', "%$query%")
+            ->orWhere('email', 'like', "%$query%")
+            ->orWhere('phone', 'like', "%$query%")
+            ->orWhere('alt_phone', 'like', "%$query%")
+            ->orWhere('timezone', 'like', "%$query%")
+            ->orWhere('currency', 'like', "%$query%")
+            ->orWhere('group_id', 'like', "%$query%")
+            ->get();
+        $groups = Group::select('serial', 'name')
+            ->where('serial', 'like', "%$query%")
+            ->orWhere('name', 'like', "%$query%")
+            ->get();
+        // $courses = [];
+        // $invoices = [];
+        $resource = $this->resource;
+
+        return view('management.search', compact('resource', 'parents', 'students', 'teachers', 'groups'));
     }
 
     public function getdata(Request $request)
