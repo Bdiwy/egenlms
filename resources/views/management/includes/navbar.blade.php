@@ -10,13 +10,17 @@
 
     <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
         <!-- Search -->
-        <div class="navbar-nav align-items-center">
-            <div class="nav-item d-flex align-items-center">
-                <i class="bx bx-search fs-4 lh-0"></i>
-                <input type="text" class="form-control border-0 shadow-none" placeholder="Search..."
-                    aria-label="Search..." />
+        <form action="{{ route('management.search') }}">
+            <div class="navbar-nav align-items-center">
+                <div class="nav-item d-flex align-items-center">
+                    <i class="bx bx-search fs-4 lh-0"></i>
+                    <input type="text" name="query" class="form-control border-0 shadow-none"
+                        placeholder="Search..." aria-label="Search..."
+                        @if (isset($_GET['query'])) value="{{ $_GET['query'] }}" @endif />
+                </div>
             </div>
-        </div>
+        </form>
+
         <!-- /Search -->
 
         <ul class="navbar-nav flex-row align-items-center ms-auto">
