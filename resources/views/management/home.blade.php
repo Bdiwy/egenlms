@@ -4,7 +4,7 @@
     ];
     $counter = 1;
     $haspermissionClassAction = false;
-
+    $isGroup = false;
 @endphp
 @permission('class-action')
     @php $haspermissionClassAction = true; @endphp
@@ -184,8 +184,14 @@
                                         <td>
                                             @if ($item->type == '3')
                                                 {{-- it is group --}}
+                                                @php
+                                                    $isGroup = true;
+                                                @endphp
                                                 <span class="badge bg-label-warning">Group</span>
                                             @else
+                                                @php
+                                                    $isGroup = false;
+                                                @endphp
                                                 <a
                                                     href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
                                                 <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
@@ -276,13 +282,14 @@
                                                         data-session_id="{{ $item->id }}"
                                                         href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                         Send Teacher Login</a>
-
-                                                    <a class="dropdown-item sendParentLogin"
-                                                        data-csrf_token="{{ csrf_token() }}"
-                                                        data-user_id="{{ $item->parent_id }}"
-                                                        data-session_id="{{ $item->id }}"
-                                                        href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                        Send Student Login</a>
+                                                    @if ($isGroup === false)
+                                                        <a class="dropdown-item sendParentLogin"
+                                                            data-csrf_token="{{ csrf_token() }}"
+                                                            data-user_id="{{ $item->parent_id }}"
+                                                            data-session_id="{{ $item->id }}"
+                                                            href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                            Send Student Login</a>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </td>
