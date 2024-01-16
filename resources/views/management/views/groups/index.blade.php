@@ -68,12 +68,15 @@
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
                                                     <div class="dropdown-menu">
+                                                        <a href="{{ route('management.GroupDetailes', ['id' => $item->id]) }}" class="dropdown-item show-students">
+                                                            <i class="fa-regular fa-eye"></i> Show Groups
+                                                        </a>
                                                         <a href="" class="dropdown-item show-students"
                                                             data-bs-toggle="modal" data-bs-target='#exampleModal'
                                                             data-id="{{ $item->id }}">
                                                             <i class="fa-regular fa-eye"></i> Show Students
                                                         </a>
-                                                        <form action="{{route('management.groups.destroy', $item->id) }}"
+                                                        <form action="{{ route('management.groups.destroy', $item->id) }}"
                                                             style="" class="deletForm" method="POST">
                                                             @csrf
                                                             @method('DELETE')

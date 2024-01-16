@@ -272,7 +272,11 @@ class GroupController extends Controller
 
     public function show($id)
     {
-        //
+        $data = Group::with(['teacherSessions'=> function ($query){
+          $query->orderBy('teacher_date');
+        }])->where('id', $id)->first(); 
+        // return $data;
+        return view('management.views.groups.show', compact('data'));
     }
 
     public function getTimetable(Request $request)

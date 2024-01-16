@@ -32,6 +32,9 @@ class Group extends Model
         return $this->hasMany(GroupSessions::class, 'group_id');
     }
 
-
+    public function group()
+    {
+      return $this->hasMany(GroupSessions::class, 'group_id');
+    }
 
 }
