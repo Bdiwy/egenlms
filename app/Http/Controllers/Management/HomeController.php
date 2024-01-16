@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Admin;
 use App\Models\Group;
 use App\Models\Trial;
+use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Shortcut;
@@ -201,15 +202,33 @@ class HomeController extends Controller
             ->orWhere('currency', 'like', "%$query%")
             ->orWhere('group_id', 'like', "%$query%")
             ->get();
-        $groups = Group::select('serial', 'name')
+        $groups = Group::select('serial', 'name', 'status')
             ->where('serial', 'like', "%$query%")
             ->orWhere('name', 'like', "%$query%")
             ->get();
-        // $courses = [];
-        // $invoices = [];
+        $courses = MemberCourse::select('teacher_id', 'family_member_id', 'serial', 'start_date', 'member_courses.status')
+            ->with(['teacher' => function ($query) {
+                $query->select('id', 'first_name', 'last_name', 'hour_rate');
+            }, 'family_member' => function ($query) {
+                $query->select('id', 'name'); // Assuming 'name' is a column in the 'family_member' table
+            }])
+            ->leftJoin('family_members', 'family_members.id', '=', 'member_courses.family_member_id')
+            ->where('serial', 'like', "%$query%")
+            ->get();
+
+        $invoices = Invoice::select('invoices.serial', 'invoices.status', 'invoices.due_date', 'invoices.parent_id', 'invoices.price', 'invoices.currency')
+            ->with(['parent' => function ($query) {
+                $query->select('id', 'first_name', 'last_name');
+            }])
+            ->join('students', 'invoices.parent_id', '=', 'students.id')
+            ->where('invoices.serial', 'like', "%$query%")
+            ->orWhere('students.first_name', 'like', "%$query%")
+            ->orWhere('students.last_name', 'like', "%$query%")
+            ->get();
+
         $resource = $this->resource;
 
-        return view('management.search', compact('resource', 'parents', 'students', 'teachers', 'groups'));
+        return view('management.search', compact('resource', 'parents', 'students', 'teachers', 'groups', 'courses', 'invoices'));
     }
 
     public function getdata(Request $request)
