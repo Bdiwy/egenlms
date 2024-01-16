@@ -375,7 +375,8 @@ class Controller extends BaseController
     # --------------------uploadFiles------------------
     public function uploadFile($file, $foldername)
     {
-        $fileName =str_replace(' ','_', time() . '_' . $file->getClientOriginalName()) ;
+        
+        $fileName =str_replace(' ','_', time() . '_' . $file->getClientOriginalName());
         $filePath = $file->storeAs($foldername, $fileName, 'public');
         // $file->move(public_path('storage/library'));
         return $filePath;

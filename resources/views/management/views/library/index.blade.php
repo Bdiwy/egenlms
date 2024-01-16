@@ -20,7 +20,7 @@ $counter = 1;
                             <label for="filter_select" class="input-group-text">
                                 <i class="fa-solid fa-arrow-down-short-wide"></i>
                             </label>
-                            <select name="filter" id="filter_select" class="form-control">
+                            <select name="filter" id="filter_select" class="fileTyp form-control">
                                 <option disabled selected><i class="fa-solid fa-book"></i> Filter Media</option>
                                 <option {{ $category == '1' ? 'selected' : '' }} value="1">Files</option>
                                 <option {{ $category == '2' ? 'selected' : '' }} value="2">Video</option>
@@ -179,21 +179,30 @@ $counter = 1;
                     <input type="hidden" value="2" name="type_id">
                     <label for="" class="">Type of material</label>
 
-                    <select name="type" class="form-control" id="">
-                        <option {{ $category == '1' ? 'selected' : '' }} value="1">Files</option>
-                        <option {{ $category == '2' ? 'selected' : '' }} value="2">Video</option>
-                        <option {{ $category == '3' ? 'selected' : '' }} value="3">Images</option>
-                        <option {{ $category == '4' ? 'selected' : '' }} value="4">Audio</option>
-                        <option {{ $category == '5' ? 'selected' : '' }} value="5">Links</option>
-                    </select>
+                    <select name="type" class="filesType form-control" id="">
+                      <option {{ $category == '1' ? 'selected' : '' }} value="1">Files</option>
+                      <option {{ $category == '2' ? 'selected' : '' }} value="2">Video</option>
+                      <option {{ $category == '3' ? 'selected' : '' }} value="3">Images</option>
+                      <option {{ $category == '4' ? 'selected' : '' }} value="4">Audio</option>
+                      <option {{ $category == '5' ? 'selected' : '' }} value="5">Links</option>
+                  </select>
                     <label for="" class="mt-2">Category</label>
                     <select name="category_id" class="form-control" id="">
                         @foreach ($categories as $one_cat)
                         <option value="{{$one_cat->id}}">{{ $one_cat->name}}</option>
                         @endforeach
                     </select>
+                    {{-- <label for="" class="mt-2">Material</label>
+                    <div id="material">
+                    </div> --}}
                     <label for="" class="mt-2">Material</label>
-                    <input type="file" class="form-control" name="file">
+                    <div id="material">
+                        @if($category == '5')
+                            <input type="text" class="form-control" name="file">
+                        @else
+                            <input type="file" class="form-control" name="file">
+                        @endif
+                    </div>
                     <label for="" class="mt-2">Thumbnail</label>
                     <input type="file" class="form-control" name="thumbnail">
                 </div>
@@ -212,6 +221,50 @@ $counter = 1;
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
 <script>
+// $('.filesType').on('change',function (params) {
+//     var type = ;
+//     if(type == "link") {
+//         $('#material').html('<input type="text" class="form-control" name="file">')
+//     } else {
+//         $('#material').html('<input type="file" class="form-control" name="file">')
+
+//     }
+
+// })
+// $('.filesType').on('change', function () {
+//     var type = $(this).val();
+//     if (type == "5") {
+//         $('#material').html('<input type="text" class="form-control" name="file">');
+//     } else {
+//         $('#material').html('<input type="file" class="form-control" name="file">');
+//     }
+// });
+
+
+
+    $(document).ready(function () {
+        var defaultFileType = "{{ $category }}";
+
+        updateMaterial(defaultFileType);
+
+        $('.filesType').on('change', function () {
+            var type = $(this).val();
+            updateMaterial(type);
+        });
+
+        function updateMaterial(type) {
+            if (type == "5") {
+                $('#material').html('<input type="text" class="form-control" placeholder="Copy link" name="file">');
+            } else {
+                $('#material').html('<input type="file" class="form-control" name="file">');
+            }
+        }
+    });
+
+
+
+
+
 // const button = document.getElementById('kt_docs_sweetalert_html');
 $('.deleteStud').on('click', function(e) {
     e.preventDefault();

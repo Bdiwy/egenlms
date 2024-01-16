@@ -68,6 +68,11 @@ class MemberCourseDetails extends Model
         return $this->belongsTo(Group::class, 'group_id');
     }
 
+    public function groupSessions()
+    {
+        return $this->hasMany(GroupSessions::class, 'session_id');
+    }
+
     public function member_course()
     {
         return $this->belongsTo(MemberCourse::class, 'member_course_id');
