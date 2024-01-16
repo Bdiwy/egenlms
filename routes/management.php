@@ -411,7 +411,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Groups
     Route::resource('groups', GroupController::class);
     Route::get('get-table/groups/timetable', 'GroupController@getTimetable')->name('getGroupsTimetable');
-
+    Route::get('group-details/{id}', [GroupController::class, 'show'])->name('GroupDetailes');
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
 });

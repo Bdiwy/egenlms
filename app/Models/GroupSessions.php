@@ -15,4 +15,9 @@ class GroupSessions extends Model
     {
         return $this->belongsTo(Group::class, 'group_id');
     }
+
+    // public function groupDetailes()
+    // {
+    //   return $this->belongsTo(GroupSessions::class, 'group_id');
+    // }
 }

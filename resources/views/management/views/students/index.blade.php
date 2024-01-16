@@ -7,11 +7,10 @@
 @endphp
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @permission('families-list')
-@section('content')
-
+    @section('content')
         <div class="col-12">
             <div class="row">
                 <div class="col-12">
@@ -83,7 +82,7 @@
                                     class="my-2 btn btn-label-primary">
                                     <i class="fa-solid fa-plus me-2"></i> Create
                                 </a>
-                                
+
 
                             </div>
                         </div>
@@ -112,7 +111,8 @@
                                             <td>{{ $counter++ }}</td>
                                             <td class="ps-0">
                                                 <a href="{{ route($resource['route'] . '.show', $item->id) }}">
-                                                <div class="d-flex">
+
+                                                    <div class="d-flex">
                                                         <div class="avatar me-2">
                                                             <img alt="avatar" src="{{ $item->image }}"
                                                                 class="rounded-circle" />
@@ -121,11 +121,11 @@
                                                             <h6 class="mb-0">{{ $item->first_name . ' ' . $item->last_name }}
                                                             </h6>
                                                             @permission('parent-email')
-                                                                <span>{{ $item->email }}</span>
+                                                                <span>{{ $item->email }} </span>
                                                             @endpermission
                                                         </div>
                                                     </div>
-                                                    </a>
+                                                </a>
                                             </td>
                                             @permission('parent-phone')
                                                 <td>
@@ -139,15 +139,15 @@
                                             <td class="text-center">
                                                 {!! is_null($item->hour_rate)
                                                     ? '
-                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                    '
+                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                    '
                                                     : $item->hour_rate . ' ' . $item->currency !!}
                                             </td>
                                             <td class="text-center">
                                                 {!! is_null($item->total_hour)
                                                     ? '
-                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                    '
+                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                    '
                                                     : $item->total_hour . ' hours' !!}
                                             </td>
 
@@ -275,39 +275,36 @@
                 </div>
             </div>
         </div>
-
-
-@endsection
+    @endsection
 
 @endpermission
 @section('scripts')
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
-<script>
-// const button = document.getElementById('kt_docs_sweetalert_html');
-$('.deleteStud').on('click', function(e) {
-    e.preventDefault();
-    var form = $(this).parents('form');
-    Swal.fire({
-        html: `Are you sure you want to <strong>Delete</strong> ?`,
-        icon: "question",
-        buttonsStyling: false,
-        showCancelButton: true,
-        confirmButtonText: "Ok!",
-        cancelButtonText: 'Nope, cancel it',
-        customClass: {
-            confirmButton: "btn btn-primary mr-2",
-            cancelButton: "btn btn-danger ml-3"
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            form.submit();
-        }
-    });
-});
+    <script>
+        // const button = document.getElementById('kt_docs_sweetalert_html');
+        $('.deleteStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    </script>
 
-</script>
 
-  
 @endsection
