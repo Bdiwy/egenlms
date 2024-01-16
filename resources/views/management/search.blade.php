@@ -36,8 +36,7 @@
 @section('content')
 
     @php
-        $sections = ['Parents', 'Students', 'Teachers', 'Groups'];
-        $counter = 1;
+        $sections = ['Parents', 'Students', 'Teachers', 'Groups', 'Courses', 'Invoices'];
     @endphp
     @if (count($parents) > 0 ||
             count($students) > 0 ||
@@ -47,6 +46,9 @@
             count($invoices) > 0)
         <div class="col-12">
             @foreach ($sections as $section)
+                @php
+                    $counter = 1;
+                @endphp
                 @if ($section == 'Parents')
                     @php
                         $data = $parents;
@@ -63,15 +65,18 @@
                     @php
                         $data = $groups;
                     @endphp
-                    {{-- @elseif ($section == 'Courses')
+                @elseif ($section == 'Courses')
                     @php
                         $data = $courses;
                     @endphp
                 @else
                     @php
                         $data = $invoices;
-                    @endphp --}}
+                    @endphp
                 @endif
+                {{-- @php
+                $data = ['asdasd', 'asdsasadsa', 'asdsasadsa', 'asdsasadsa', 'asdsasadsa'];
+            @endphp --}}
                 @if (count($data) > 0)
                     <div class="card card-action mb-5">
                         <div class="card-alert"></div>
@@ -100,7 +105,7 @@
                                     <tr>
                                         <th scope="col" width="1%"> # </th>
 
-                                        {!! $section == 'Groups' ? '<th class="text-center">Serial</th>' : null !!}
+                                        {!! in_array($section, ['Groups', 'Courses', 'Invoices']) ? '<th class="text-center">Serial</th>' : null !!}
                                         {!! !in_array($section, ['Courses', 'Invoices']) ? '<th class="text-center">Name</th>' : null !!}
                                         {{-- Parents & Teachers --}}
                                         {!! in_array($section, ['Parents', 'Teachers']) ? '<th class="text-center">Username</th>' : null !!}
@@ -122,6 +127,8 @@
                                         {!! $section == 'Courses' ? '<th class="text-center">Hour Rate</th>' : null !!}
 
                                         {{-- Invoices --}}
+                                        {!! $section == 'Invoices' ? '<th class="text-center">Due Date</th>' : null !!}
+                                        {!! $section == 'Invoices' ? '<th class="text-center">Parent</th>' : null !!}
                                         {!! $section == 'Invoices' ? '<th class="text-center">Total Price</th>' : null !!}
 
                                         {!! in_array($section, ['Students', 'Courses', 'Invoices', 'Groups'])
@@ -138,14 +145,14 @@
                                             @endif
                                             @if (!in_array($section, ['Courses', 'Invoices']))
                                                 <td class="text-center">
-                                                    @if ($section == 'Students')
+                                                    @if ($section == 'Students' || $section == 'Groups')
                                                         {{ $item->name }}
                                                     @else
                                                         {{ $item->first_name }} {{ $item->last_name }}
                                                     @endif
-                                                @else
-                                                    {{ $item->serial }}
                                                 </td>
+                                            @else
+                                                <td class="text-center">{{ $item->serial }}</td>
                                             @endif
                                             @if (in_array($section, ['Parents', 'Teachers']))
                                                 <td class="text-center">
@@ -194,7 +201,7 @@
                                             @endif
                                             @if ($section == 'Courses')
                                                 <td class="text-center">
-                                                    {{ $item->student->name }}
+                                                    {{ $item->family_member->name }}
                                                 </td>
                                             @endif
                                             @if ($section == 'Courses')
@@ -214,10 +221,38 @@
                                             @endif
                                             @if ($section == 'Invoices')
                                                 <td class="text-center">
-                                                    {{ $item->price }}
+                                                    {{ $item->due_date }}
                                                 </td>
                                             @endif
-                                            @if (in_array($section, ['Students', 'Courses', 'Invoices', 'Groups']))
+                                            @if ($section == 'Invoices')
+                                                <td class="text-center">
+                                                    {{ $item->parent->first_name }} {{ $item->parent->last_name }}
+                                                </td>
+                                            @endif
+                                            @if ($section == 'Invoices')
+                                                <td class="text-center">
+                                                    {{ $item->price }} {{ $item->currency }}
+                                                </td>
+                                            @endif
+                                            @if (in_array($section, ['Groups', 'Invoices']))
+                                                <td class="text-center">
+                                                    @if ($item->status == 0)
+                                                        @if ($section != 'Invoices')
+                                                            <span class="badge bg-label-success"> Active
+                                                            </span>
+                                                        @else
+                                                            <span class="badge bg-label-danger">Not Paid</span>
+                                                        @endif
+                                                    @else
+                                                        @if ($section != 'Invoices')
+                                                            <span class="badge bg-label-danger">Inactive</span>
+                                                        @else
+                                                            '<span class="badge bg-label-success">Paid</span>'
+                                                        @endif
+                                                    @endif
+                                                </td>
+                                            @endif
+                                            @if (in_array($section, ['Students', 'Courses']))
                                                 <td class="text-center">
                                                     {{ $item->status }}
                                                 </td>
