@@ -36,15 +36,31 @@
                                         <td>{{ $counter++ }}</td>
                                         <td>
                                             <span class="badge bg-label-info">Parent</span><br>
-                                            <a href="{{ route('management.families.showy', $item->parent_id) }}" class="h6">
-                                                {{ parent_name($item->parent_id) }}
-                                            </a>
+                                            @if ($item->parent_id)
+                                                <a href="{{ route('management.families.showy', $item->parent_id) }}"
+                                                    class="h6">
+                                                    {{ parent_name($item->parent_id) }}
+                                                </a>
+                                            @else
+                                                <span>Deleted Parent</span>
+                                            @endif
 
-                                            <a href="{{ route('management.members.show', $item->student_id) }}" class="h6">
-                                                ({{ student_name($item->student_id) }})
-                                            </a>
+                                            @if ($item->student_id)
+                                                <a href="{{ route('management.members.show', $item->student_id) }}"
+                                                    class="h6">
+                                                    ({{ student_name($item->student_id) }})
+                                                </a>
+                                            @else
+                                                <span>Deleted Student</span>
+                                            @endif
+
+
                                         </td>
-                                        <td>{{ parent_tz($item->parent_id) }}</td>
+                                        <td>
+                                            @if ($item->parent_id)
+                                                {{ parent_tz($item->parent_id) }}
+                                            @endif
+                                        </td>
                                         <td data-status="{{ $item->id }}">
                                             @if ($item->class_status == '2')
                                                 <span class="badge bg-label-danger">Rejected</span>
@@ -59,16 +75,18 @@
                                             {{ date('h:i A', strtotime($item->created_at)) }}
                                         </td>
                                         <td>
-                                            <form
-                                                action="{{ route('management.trials.edit', ['user' => $item->parent_id, 'id' => $item->id]) }}"
-                                                method="post">
-                                                @csrf
-                                                <input name="data" value="{{ $item }}" id="data" hidden>
-                                                <button type="submit" class="btn btn-label-primary">
-                                                    <i class='bx bxs-edit'></i>
-                                                    <span class="ms-1">Complete</span>
-                                                </button>
-                                            </form>
+                                            @if ($item->parent_id)
+                                                <form
+                                                    action="{{ route('management.trials.edit', ['user' => $item->parent_id, 'id' => $item->id]) }}"
+                                                    method="post">
+                                                    @csrf
+                                                    <input name="data" value="{{ $item }}" id="data" hidden>
+                                                    <button type="submit" class="btn btn-label-primary">
+                                                        <i class='bx bxs-edit'></i>
+                                                        <span class="ms-1">Complete</span>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

@@ -176,56 +176,89 @@ class HomeController extends Controller
     public function search(Request $request)
     {
         $query = $request->input('query');
-        $parents = Student::select('first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id')
-            ->where('first_name', 'like', "%$query%")
-            ->orWhere('last_name', 'like', "%$query%")
-            ->orWhere('user_name', 'like', "%$query%")
-            ->orWhere('email', 'like', "%$query%")
-            ->orWhere('phone', 'like', "%$query%")
-            ->orWhere('alt_phone', 'like', "%$query%")
-            ->orWhere('timezone', 'like', "%$query%")
-            ->orWhere('currency', 'like', "%$query%")
-            ->orWhere('group_id', 'like', "%$query%")->get();
-        $students = FamilyMembers::select('name', 'age', 'gender', 'status')
-            ->where('name', 'like', "%$query%")
-            ->orWhere('gender', 'like', "%$query%")
-            ->orWhere('status', 'like', "%$query%")
-            ->get();
-        $teachers = Teacher::select('first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id')
-            ->where('first_name', 'like', "%$query%")
-            ->orWhere('last_name', 'like', "%$query%")
-            ->orWhere('user_name', 'like', "%$query%")
-            ->orWhere('email', 'like', "%$query%")
-            ->orWhere('phone', 'like', "%$query%")
-            ->orWhere('alt_phone', 'like', "%$query%")
-            ->orWhere('timezone', 'like', "%$query%")
-            ->orWhere('currency', 'like', "%$query%")
-            ->orWhere('group_id', 'like', "%$query%")
-            ->get();
-        $groups = Group::select('serial', 'name', 'status')
-            ->where('serial', 'like', "%$query%")
-            ->orWhere('name', 'like', "%$query%")
-            ->get();
-        $courses = MemberCourse::select('teacher_id', 'family_member_id', 'serial', 'start_date', 'member_courses.status')
-            ->with(['teacher' => function ($query) {
-                $query->select('id', 'first_name', 'last_name', 'hour_rate');
-            }, 'family_member' => function ($query) {
-                $query->select('id', 'name'); // Assuming 'name' is a column in the 'family_member' table
-            }])
-            ->leftJoin('family_members', 'family_members.id', '=', 'member_courses.family_member_id')
-            ->where('serial', 'like', "%$query%")
-            ->get();
+        $parents = [];
+        $students = [];
+        $teachers = [];
+        $groups = [];
+        $courses = [];
+        $invoices = [];
+        if ($query) {
+            $parents = Student::select('id', 'first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id', 'image')
+                ->where('first_name', 'like', "%$query%")
+                ->orWhere('last_name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(first_name, last_name)"), 'like', "%$query%");
+                })
+                ->orWhere('user_name', 'like', "%$query%")
+                ->orWhere('email', 'like', "%$query%")
+                ->orWhere('phone', 'like', "%$query%")
+                ->orWhere('alt_phone', 'like', "%$query%")
+                ->orWhere('timezone', 'like', "%$query%")
+                ->orWhere('currency', 'like', "%$query%")
+                ->orWhere('group_id', 'like', "%$query%")->get();
+            $students = FamilyMembers::select('id', 'name', 'age', 'gender', 'status', 'parent_id')
+                ->with(['parent' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'timezone');
+                }])
+                ->where('name', 'like', "%$query%")
+                ->orWhere('gender', 'like', "%$query%")
+                ->orWhere('status', 'like', "%$query%")
+                ->get();
 
-        $invoices = Invoice::select('invoices.serial', 'invoices.status', 'invoices.due_date', 'invoices.parent_id', 'invoices.price', 'invoices.currency')
-            ->with(['parent' => function ($query) {
-                $query->select('id', 'first_name', 'last_name');
-            }])
-            ->join('students', 'invoices.parent_id', '=', 'students.id')
-            ->where('invoices.serial', 'like', "%$query%")
-            ->orWhere('students.first_name', 'like', "%$query%")
-            ->orWhere('students.last_name', 'like', "%$query%")
-            ->get();
+            $teachers = Teacher::select('id', 'first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id', 'image')
+                ->where('first_name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(first_name, last_name)"), 'like', "%$query%");
+                })
+                ->orWhere('last_name', 'like', "%$query%")
+                ->orWhere('user_name', 'like', "%$query%")
+                ->orWhere('email', 'like', "%$query%")
+                ->orWhere('phone', 'like', "%$query%")
+                ->orWhere('alt_phone', 'like', "%$query%")
+                ->orWhere('timezone', 'like', "%$query%")
+                ->orWhere('currency', 'like', "%$query%")
+                ->orWhere('group_id', 'like', "%$query%")
+                ->get();
+            $groups = Group::select('serial', 'name', 'status', 'teacher_id', 't_hour_rate')
+                ->with(['teacher' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'currency');
+                }])
+                ->where('serial', 'like', "%$query%")
+                ->orWhere('name', 'like', "%$query%")
+                ->get();
+            $courses = MemberCourse::select('member_courses.id', 'member_courses.teacher_id', 'member_courses.family_member_id', 'member_courses.serial', 'member_courses.start_date', 'member_courses.status', 'member_courses.course_id')
+                ->with(['teacher' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'hour_rate');
+                }, 'family_member' => function ($query) {
+                    $query->select('id', 'name');
+                }])
+                ->leftJoin('family_members', 'family_members.id', '=', 'member_courses.family_member_id')
+                ->leftJoin('teachers', 'teachers.id', '=', 'member_courses.teacher_id')
+                ->where('member_courses.serial', 'like', "%$query%")
+                ->orWhere('family_members.name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(teachers.first_name, ' ', teachers.last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(teachers.first_name, teachers.last_name)"), 'like', "%$query%");
+                })
+                ->get();
 
+
+            $invoices = Invoice::select('invoices.serial', 'invoices.status', 'invoices.due_date', 'invoices.parent_id', 'invoices.price', 'invoices.currency', 'invoices.group_id', 'invoices.member_course_id')
+                ->with(['parent' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name');
+                }])
+                ->join('students', 'invoices.parent_id', '=', 'students.id')
+                ->where('invoices.serial', 'like', "%$query%")
+                ->orWhere('students.first_name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(students.first_name, ' ', students.last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(students.first_name, students.last_name)"), 'like', "%$query%");
+                })
+                ->orWhere('students.last_name', 'like', "%$query%")
+                ->get();
+        }
         $resource = $this->resource;
 
         return view('management.search', compact('resource', 'parents', 'students', 'teachers', 'groups', 'courses', 'invoices'));
