@@ -139,7 +139,7 @@ class RegisterController extends Controller
             ]
         );
         $message = "Assalam Alaikum *$user_firstName*\nYour Verification Code is _*$otp*_ valid for 5 minutes.\n\n$company_name support team";
-        return $this->whatsappSender($phone_number . "@c.us", $message, true, 'high');
+        return $this->whatsappSender($phone_number . "@c.us", $message, 'high', true);
     }
 
     public function verifyPhoneNumber(Request $request)
