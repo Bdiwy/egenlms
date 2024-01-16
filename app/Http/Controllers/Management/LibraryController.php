@@ -44,7 +44,7 @@ class LibraryController extends Controller
                 'kind'  => '0'
 
             ]);
-            session()->flash('success', 'Add Successfully');
+            session()->flash('success', 'Add Successfullyaa');
             return redirect()->back();
         }
 
@@ -58,9 +58,19 @@ class LibraryController extends Controller
                 "file"  => 'required',
                 "thumbnail" => 'required',
             ]);
-
-            $filename = $this->uploadFile($request->file, 'library');
+            if($request->type == 5)
+            {
+              $filename = $request->file;
+            }
+            else
+            {
+              $filename = $this->uploadFile($request->file, 'library');
+            }
             $thumbnail = $this->uploadFile($request->thumbnail, 'library');
+
+            // $filename = $this->uploadFile(request()->file('file'), 'library');
+            // $thumbnail = $this->uploadFile(request()->file('thumbnail'), 'library');
+        
 
             Libirary::create([
                 'name' => $request->name,
