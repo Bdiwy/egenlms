@@ -182,17 +182,19 @@
                                                 data-bs-toggle="dropdown" aria-expanded="false"><i
                                                     class="bx bx-dots-vertical-rounded"></i></button>
                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                <form
-                                                    action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
-                                                    style="" class="deletForm" method="POST">
-                                                    @csrf
-                                                    <li>
-                                                        <button class="ms-1 dropdown-item">
-                                                            <i class='bx bx-check-double me-2'></i>
-                                                            Activate Trial
-                                                        </button>
-                                                    </li>
-                                                </form>
+                                                @if ($item->class_status == 0)
+                                                    <form
+                                                        action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
+                                                        style="" class="deletForm" method="POST">
+                                                        @csrf
+                                                        <li>
+                                                            <button class="ms-1 dropdown-item">
+                                                                <i class='bx bx-check-double me-2'></i>
+                                                                Activate Trial
+                                                            </button>
+                                                        </li>
+                                                    </form>
+                                                @endif
                                                 <form
                                                     action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
                                                     style="" class="deletForm" method="POST">
