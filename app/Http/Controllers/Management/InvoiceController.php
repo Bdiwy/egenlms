@@ -138,6 +138,8 @@ class InvoiceController extends Controller
         $invoice->status = 0;
 
         $invoice->fees = $request->fees;
+        $invoice->percentage = $request->percentage;
+        $invoice->amount = $request->amount;
         $invoice->additional = $request->additional;
 
         $invoice->due_date = $request->due_date;
