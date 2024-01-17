@@ -215,7 +215,7 @@
                             <input type="hidden" name="countryCode" id="hiddenCountryCode">
                             <div class="d-flex justif-content-inline mt-4">
                                 <button type="submit" class="btn btn-primary mt-4 sbmit_btn">Submit</button>
-                                <div class="g-recaptcha ms-5" data-sitekey="6LeqjVIpAAAAAAHs7vb6ZlrlSAUKuxnZ3AQdZOYV">
+                                <div class="g-recaptcha ms-5" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
                                 </div>
 
                             </div>

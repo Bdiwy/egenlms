@@ -26,8 +26,8 @@ class StudentTrialController extends Controller
         $courses = Course::all();
         $children = FamilyMembers::where('parent_id', $user->id)->get();
 
-        $ip = $request->ip();
         $timezones = [];
+        $ip = $request->ip();
         $location = GeoIP::getLocation($ip);
         $country_timezones = Timezone::where('country_id', $user->country)->get();
         $timezones[] = $location['timezone'];
