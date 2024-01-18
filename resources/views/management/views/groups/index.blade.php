@@ -12,7 +12,7 @@
 @endsection
 @permission('show-students-list')
     @section('content')
-        <div class="">
+        <div>
             <div class="middle-content container-xxl p-0">
                 @include('management.components.header')
                 <div class="card mt-4">
@@ -68,7 +68,8 @@
                                                         <i class="bx bx-dots-vertical-rounded"></i>
                                                     </button>
                                                     <div class="dropdown-menu">
-                                                        <a href="{{ route('management.GroupDetailes', ['id' => $item->id]) }}" class="dropdown-item show-students">
+                                                        <a href="{{ route('management.GroupDetailes', ['id' => $item->id]) }}"
+                                                            class="dropdown-item show-students">
                                                             <i class="fa-regular fa-eye"></i> Show Groups
                                                         </a>
                                                         <a href="" class="dropdown-item show-students"
@@ -247,5 +248,15 @@
                 });
             });
         </script>
+    @endsection
+@else
+    @section('content')
+        @include('management.components.header')
+        <div class="middle-content container-xxl p-0 d-flex justify-content-center">
+            <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
+                <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
+                    More Info</span>
+            </div>
+        </div>
     @endsection
 @endpermission

@@ -5,10 +5,10 @@
 @endphp
 @extends('management.layouts.app')
 @permission('staff-members')
-@section('styles')
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-@endsection
-@section('title', 'Dashboard')
+    @section('styles')
+        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    @endsection
+    @section('title', 'Dashboard')
 
 @section('content')
     <div class="col-12">
@@ -33,7 +33,7 @@
                     </form>
                     @permission('add-members')
                         <a href="{{ route('management.admins.create') }}" class="btn btn-label-primary"><i
-                            class="bx bx-plus"></i>
+                                class="bx bx-plus"></i>
                             Add Member
                         </a>
                     @endpermission
@@ -53,7 +53,7 @@
                                 <th>Phone</th>
                                 <th>Role</th>
                                 @permission('staff-actions')
-                                <th>Actions</th>
+                                    <th>Actions</th>
                                 @endpermission
                             </tr>
                         </thead>
@@ -84,37 +84,39 @@
                                         @endif
                                     </td>
                                     @permission('staff-actions')
-                                    <td>
-                                        <div class="dropdown">
-                                            <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                                data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                @permission('show-member-permission')
-                                                    <a class="dropdown-item" href="{{route('management.admins.permission',$item->id)}}">
-                                                        <i class='bx bx-show'></i>
-                                                        Edit permissions</a>
-                                                @endpermission
-                                                @permission('edit-member-permission')
-                                                    <a class="dropdown-item" href="{{ route($resource['route'] . '.edit', $item->id) }}"><i
-                                                            class="bx bx-edit-alt me-1"></i>
-                                                        Edit</a>
-                                                @endpermission
-                                                <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                    style="" class="deletForm" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    @permission('delete-member')
-                                                    <a href="javascript:;" class="dropdown-item deleteStud">
-                                                        <i class="fa-regular fa-trash-can"></i>
-                                                        Delete 
-                                                    </a>
+                                        <td>
+                                            <div class="dropdown">
+                                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                                </button>
+                                                <div class="dropdown-menu">
+                                                    @permission('show-member-permission')
+                                                        <a class="dropdown-item"
+                                                            href="{{ route('management.admins.permission', $item->id) }}">
+                                                            <i class='bx bx-show'></i>
+                                                            Edit permissions</a>
                                                     @endpermission
-                                                </form>
+                                                    @permission('edit-member-permission')
+                                                        <a class="dropdown-item"
+                                                            href="{{ route($resource['route'] . '.edit', $item->id) }}"><i
+                                                                class="bx bx-edit-alt me-1"></i>
+                                                            Edit</a>
+                                                    @endpermission
+                                                    <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                        style="" class="deletForm" method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        @permission('delete-member')
+                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                                Delete
+                                                            </a>
+                                                        @endpermission
+                                                    </form>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>
                                     @endpermission
                                 </tr>
                             @endforeach
@@ -168,5 +170,15 @@
 
         });
     </script>
+@endsection
+@else
+@section('content')
+    @include('management.components.header')
+    <div class="middle-content container-xxl p-0 d-flex justify-content-center">
+        <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
+            <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
+                More Info</span>
+        </div>
+    </div>
 @endsection
 @endpermission

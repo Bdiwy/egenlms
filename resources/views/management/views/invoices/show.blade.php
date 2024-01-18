@@ -12,7 +12,6 @@
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-
 @endsection
 @permission('show-invoice')
 
@@ -106,23 +105,18 @@
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td class="">
-                                                @php
-                                                    $courses = App\Models\MemberCourse::select('id', 'serial')
-                                                        ->whereIn('id', $data->member_course_id)
-                                                        ->get();
-                                                @endphp
-                                                @foreach ($courses as $course)
+                                            <td>
+                                                @foreach ($member_courses as $course)
                                                     <a class="badge bg-label-info d-block mb-2"
-                                                        href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                        href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
                                                 @endforeach
                                             </td>
-                                            <td class="">1</td>
-                                            <td>{{ $data->price }} {{$data->currency}}</td>
+                                            <td>1</td>
+                                            <td>{{ $data->price }} {{ $data->currency }}</td>
                                             <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}
                                             </td>
                                             <td>{{ $data->additional }}</td>
-                                            <td>{{ $totalPrice }} {{$data->currency}}</td>
+                                            <td>{{ $totalPrice }} {{ $data->currency }}</td>
                                         </tr>
                                         <tr>
                                             <td colspan="4" class="align-top px-4 py-5">
@@ -164,9 +158,11 @@
                     <div class="col-xl-3 col-md-4 col-12 invoice-actions">
                         <div class="card">
                             <div class="card-body">
-                                <a class="btn btn-primary w-100 mb-3" href="{{route('management.invoices.download',$data->id)}}">Download</a>
+                                <a class="btn btn-primary w-100 mb-3"
+                                    href="{{ route('management.invoices.download', $data->id) }}">Download</a>
                                 @if ($data->status != 1)
-                                    <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-label-secondary  w-100 mb-3">
+                                    <a href="{{ route($resource['route'] . '.edit', $data->id) }}"
+                                        class="btn btn-label-secondary  w-100 mb-3">
                                         Edit
                                     </a>
 
@@ -179,8 +175,9 @@
 
 
                                     @permission('paid-invoice')
-                                        <a href="javascript:;" data-id="{{ $data->id }}" class="btn btn-label-secondary  w-100 mb-3 invoiceIDbtn"
-                                            data-bs-toggle="modal" data-bs-target="#editUser">
+                                        <a href="javascript:;" data-id="{{ $data->id }}"
+                                            class="btn btn-label-secondary  w-100 mb-3 invoiceIDbtn" data-bs-toggle="modal"
+                                            data-bs-target="#editUser">
                                             Mark as Paid
                                         </a>
                                     @endpermission

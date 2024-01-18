@@ -6,13 +6,13 @@
     <meta charset="utf-8" />
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-@php
+    @php
         $system_details = system_details();
     @endphp
     <title>{{ $system_details->company_name }}</title>
 
     <meta name="description" content="" />
-    <link rel="icon" type="image/x-icon" href="{{asset('storage/'.$system_details->logo)}}" />
+    <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $system_details->logo) }}" />
 
     <!-- Favicon -->
     {{--
@@ -170,74 +170,88 @@
 
 
                                                 <h4 class="mt-2 mb-4">Billing Details</h4>
-                                                <h4 class="mt-2 mb-4">Billing Details</h4>
-                                            @php
-                                                $persinta = $data->price * ($data->fees / 100);
-                                                $totalPrice = $data->price + $persinta + $data->additional;
-                                            @endphp
-                                            <div class="table-responsive">
-                                                <table class="table border-top m-0">
-                                                    <thead>
-                                                    <tr>
-                                                        <th>Course/s</th>
-                                                        <th>Qty</th>
-                                                        <th>Cost</th>
-                                                        <th>Fees</th>
-                                                        <th>Additional</th>
-                                                        <th>Price</th>
-                                                    </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                    <tr>
-                                                        <td class="">
-                                                            @php
-                                                                $courses = App\Models\MemberCourse::select('id', 'serial')
-                                                                    ->whereIn('id', $data->member_course_id)
-                                                                    ->get();
-                                                            @endphp
-                                                            @foreach ($courses as $course)
-                                                                <a class="badge bg-label-info d-block mb-2"
-                                                                   href="#">{{ $course->serial }}</a>
-                                                            @endforeach
-                                                        </td>
-                                                        <td class="">1</td>
-                                                        <td>{{ $data->price }} {{$data->currency}}</td>
-                                                        <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}</td>
-                                                        <td>{{ $data->additional }}</td>
-                                                        <td>{{ $totalPrice }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="4" class="align-top px-4 py-5">
-                                                            <p class="mb-2">
-                                                                <span class="me-1 fw-medium">Note:</span>
-                                                                <span>{{ $data->note ?? '--' }}</span>
-                                                            </p>
-                                                        </td>
-                                                        <td class="text-end px-4 py-5">
-                                                            <p class="mb-2">Subtotal:</p>
-                                                            <p class="mb-2">Additional:</p>
-                                                            <p class="mb-2">Fees:</p>
-                                                            <p class="mb-0">Total:</p>
-                                                        </td>
-                                                        <td class="px-4 py-5">
-                                                            <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->price }}</p>
-                                                            <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->additional }}</p>
-                                                            <p class="fw-medium mb-2">{{ $data->currency }} {{ $persinta }}</p>
-                                                            <p class="fw-medium mb-0">{{ $data->currency }} {{ $totalPrice }}</p>
-                                                        </td>
-                                                    </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
+                                                @php
+                                                    $persinta = $data->price * ($data->fees / 100);
+                                                    $totalPrice = $data->price + $persinta + $data->additional;
+                                                @endphp
+                                                @if ($courses)
+                                                    <div class="table-responsive">
+                                                        <table class="table border-top m-0">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Course/s</th>
+                                                                    <th>Qty</th>
+                                                                    <th>Cost</th>
+                                                                    <th>Fees</th>
+                                                                    <th>Additional</th>
+                                                                    <th>Price</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td>
+                                                                        @foreach ($courses as $course)
+                                                                            <a class="badge bg-label-info d-block mb-2"
+                                                                                href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                                        @endforeach
+                                                                    </td>
+                                                                    <td>1</td>
+                                                                    <td>{{ $data->price }} {{ $data->currency }}</td>
+                                                                    <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}
+                                                                    </td>
+                                                                    <td>{{ $data->additional }}</td>
+                                                                    <td>{{ $totalPrice }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="4" class="align-top px-4 py-5">
+                                                                        <p class="mb-2">
+                                                                            <span class="me-1 fw-medium">Note:</span>
+                                                                            <span>{{ $data->note ?? '--' }}</span>
+                                                                        </p>
+                                                                    </td>
+                                                                    <td class="text-end px-4 py-5">
+                                                                        <p class="mb-2">Subtotal:</p>
+                                                                        <p class="mb-2">Additional:</p>
+                                                                        <p class="mb-2">Fees:</p>
+                                                                        <p class="mb-0">Total:</p>
+                                                                    </td>
+                                                                    <td class="px-4 py-5">
+                                                                        <p class="fw-medium mb-2">
+                                                                            {{ $data->currency }}
+                                                                            {{ $data->price }}</p>
+                                                                        <p class="fw-medium mb-2">
+                                                                            {{ $data->currency }}
+                                                                            {{ $data->additional }}</p>
+                                                                        <p class="fw-medium mb-2">
+                                                                            {{ $data->currency }}
+                                                                            {{ $persinta }}</p>
+                                                                        <p class="fw-medium mb-0">
+                                                                            {{ $data->currency }}
+                                                                            {{ $totalPrice }}</p>
+                                                                    </td>
+                                                                </tr>
 
-                                            <div class="card-body">
-                                                <div class="row">
-                                                    <div class="col-12 text-center">
-                                                        {{-- <span class="fw-medium">Note:</span> --}}
-                                                        <span>Thank you for your trust in us and our business</span>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                @else
+                                                    <tr>
+                                                        <td>
+                                                            <div class="badge bg-label-danger">
+                                                                Error, missing data!
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                @endif
+
+                                                <div class="card-body">
+                                                    <div class="row">
+                                                        <div class="col-12 text-center">
+                                                            {{-- <span class="fw-medium">Note:</span> --}}
+                                                            <span>Thank you for your trust in us and our business</span>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
 
                                             </div>
@@ -256,16 +270,15 @@
                                                     </div>
                                                 </div>
                                                 @if ($data->status == '0')
+                                                    <div class="card mt-4">
+                                                        <div class="card-header">
+                                                            <h5 class="card-title">Payment method</h5>
+                                                        </div>
 
-                                                <div class="card mt-4">
-                                                    <div class="card-header">
-                                                        <h5 class="card-title">Payment method</h5>
+                                                        <div class="card-body mx-auto" style="width:100%">
+                                                            <div id="paypal-button-container"></div>
+                                                        </div>
                                                     </div>
-
-                                                    <div class="card-body mx-auto" style="width:100%">
-                                                        <div id="paypal-button-container"></div>
-                                                    </div>
-                                                </div>
                                                 @endif
                                             </div>
                                         </div>
@@ -312,17 +325,17 @@
     <script src="{{ asset('storage/assets/js/front-main.js') }}"></script>
     <script src="{{ asset('storage/assets/js/front-page-payment.js') }}"></script>
     @if ($data->status == '0')
-    @include('student.components.payment_files')
-    <script>
-        $('.template-customizer-core-css').each(function() {
-            var searchTerm = $(this).attr('href');
-            if (searchTerm.indexOf("dark") !== -1) {
-                $('.paypal-button-container.paypal-button-layout-vertical').css({
-                    backgroundColor: '#2b2c40!important'
-                });
-            }
-        })
-    </script>
+        @include('student.components.payment_files')
+        <script>
+            $('.template-customizer-core-css').each(function() {
+                var searchTerm = $(this).attr('href');
+                if (searchTerm.indexOf("dark") !== -1) {
+                    $('.paypal-button-container.paypal-button-layout-vertical').css({
+                        backgroundColor: '#2b2c40!important'
+                    });
+                }
+            })
+        </script>
     @endif
 
 </body>
