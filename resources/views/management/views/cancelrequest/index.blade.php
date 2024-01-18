@@ -57,7 +57,7 @@
                                 @foreach ($queues as $item)
                                     @php
                                         $session = App\Models\MemberCourseDetails::select('student_id', 'teacher_id', 'parent_id')->find($item->class_id);
-                                        
+
                                     @endphp
                                     <tr id="{{ $item->id }}">
                                         <td>{{ $counter++ }}</td>
@@ -65,36 +65,36 @@
                                             @if ($item->user_type == 1)
                                                 <span class="badge bg-label-info">Parent</span><br>
                                                 <a href="{{ route('management.families.showy', $item->user_id) }}"
-                                                     class="h6">
+                                                    class="h6">
                                                     {{ parent_name($item->user_id) }}
                                                 </a>
 
                                                 <a href="{{ route('management.members.show', $session->student_id) }}"
-                                                     class="h6">
+                                                    class="h6">
                                                     ({{ student_name($session->student_id) }})
                                                 </a>
                                             @elseif ($item->user_type == 2)
                                                 <span class="badge bg-label-warning">Teacher</span><br>
                                                 <a href="{{ route('management.teachers.showy', $item->user_id) }}"
-                                                     class="h6">{{ teacher_name($item->user_id) }}</a>
+                                                    class="h6">{{ teacher_name($item->user_id) }}</a>
                                             @endif
                                         </td>
                                         <td>
                                             @if ($item->user_type == 2)
                                                 <span class="badge bg-label-info">Parent</span><br>
                                                 <a href="{{ route('management.families.showy', $session->parent_id) }}"
-                                                     class="h6">
+                                                    class="h6">
                                                     {{ parent_name($session->parent_id) }}
                                                 </a>
 
                                                 <a href="{{ route('management.members.show', $session->student_id) }}"
-                                                     class="h6">
+                                                    class="h6">
                                                     ({{ student_name($session->student_id) }})
                                                 </a>
                                             @elseif ($item->user_type == 1)
                                                 <span class="badge bg-label-warning">Teacher</span><br>
                                                 <a href="{{ route('management.teachers.showy', $session->teacher_id) }}"
-                                                     class="h6">{{ teacher_name($session->teacher_id) }}</a>
+                                                    class="h6">{{ teacher_name($session->teacher_id) }}</a>
                                             @endif
                                         </td>
 
@@ -154,7 +154,7 @@
                         </table>
                     </div>
                     <div class="mt-4">
-                        {{$queues->links()}}
+                        {{ $queues->links() }}
                     </div>
                 </div>
             </div>
@@ -263,7 +263,7 @@
                 });
 
             });
-            
+
             $('.rejected').on('click', function(e) {
                 var queueID = $(this).data('id');
                 var typet = $(this).data('type');
@@ -288,7 +288,7 @@
                     beforeSend: function() {
                         $('.sbmit_btn_form_data').html(
                             `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                            );
+                        );
                     },
                     success: function(data) {
 
@@ -312,7 +312,7 @@
                         } else {
                             Swal.fire('Error', data.msg, 'error')
                         }
-                        
+
 
                     },
                     error: function(data) {
@@ -327,5 +327,15 @@
                 });
             });
         </script>
+    @endsection
+@else
+    @section('content')
+        @include('management.components.header')
+        <div class="middle-content container-xxl p-0 d-flex justify-content-center">
+            <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
+                <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
+                    More Info</span>
+            </div>
+        </div>
     @endsection
 @endpermission

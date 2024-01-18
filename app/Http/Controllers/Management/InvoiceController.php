@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
+use App\Models\Group;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\fmcToken;
@@ -73,8 +74,12 @@ class InvoiceController extends Controller
     {
         $data = Invoice::find($invoice_id);
         $student = Student::find($data->parent_id);
-        $data->member_course_id;
-        $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        if ($data->group_id) {
+            $course_id = $data->group_id;
+            $member_courses = Group::where('id', $course_id)->get();
+        } else {
+            $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.show', compact(
@@ -172,8 +177,11 @@ class InvoiceController extends Controller
         $student = Student::find($item->parent_id);
         $resource = $this->resource;
         $resource['action'] = 'Edit Invoice';
-        // $member_courses = MemberCourse::where([['parent_id', $$item->parent_id], ['has_invoice', '0']])->get();
-        $member_courses = MemberCourse::whereIn('id', $item->member_course_id)->get();
+        if ($item->group_id) {
+            $member_courses = Group::where('id', $item->group_id)->get();
+        } else {
+            $member_courses = MemberCourse::whereIn('id', $item->member_course_id)->get();
+        }
         $todayDate = Carbon::now()->format('Y-m-d');
         return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student'));
     }

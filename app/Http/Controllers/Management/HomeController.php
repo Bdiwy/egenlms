@@ -37,14 +37,21 @@ class HomeController extends Controller
     {
         $resource = $this->resource;
         $is_status = $request->input('status');
+        $is_trial = $request->input('trial');
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
 
 
-        if (is_null($is_status)) {
+        if (is_null($is_status) && is_null($is_trial)) {
             $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->orderBy('admin_time', 'ASC')->get();
+        } else if (!is_null($is_trial)) {
+            if ($is_trial == 0) {
+                $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
+            } else {
+                $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_trial]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
+            }
         } else {
             $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
         }

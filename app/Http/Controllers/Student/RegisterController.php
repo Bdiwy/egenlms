@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Student;
 
 use Carbon\Carbon;
 use App\Models\OTP;
+use App\Models\City;
 use GuzzleHttp\Client;
 use App\Models\Country;
 use App\Models\Student;
+use App\Models\Timezone;
 use Illuminate\Http\Request;
 use App\Models\passwordsUpdate;
+use Torann\GeoIP\Facades\GeoIP;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +29,7 @@ class RegisterController extends Controller
 
     public function register(Request $request)
     {
+
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
             return redirect()->back()->withErrors(['Invalid reCAPTCHA, Try Again']);
         }
@@ -44,18 +48,28 @@ class RegisterController extends Controller
                 return redirect()->back()->withErrors(['phone' => 'Phone number already exists'])->withInput();
             }
 
-            $country = Country::where('phone_code', $request->countryCode)->first();
+            $country = Country::select('id')->where('phone_code', $request->countryCode)->first();
+            $ip = $request->ip();
+            $location = GeoIP::getLocation($ip);
+            $ip_country = Country::select('id')->where('iso2', $location['iso_code'])->first();
+            if ($ip_country->id == $country->id) {
+                $timezone = $location['timezone'];
+            } else {
+                $timezone = Timezone::where('country_id', $country->id)->first()->name;
+            }
 
-            $inputs = $request->only(["first_name", "last_name", "email", "password"]);
-            $inputs['user_name'] = $request->email;
-            $phone = $request->countryCode . $request->phone;
-            $inputs['phone'] = $phone;
-            $inputs['status'] = 'Incomplete';
-            $inputs['country'] = $country->id;
-            $inputs['city'] = '10';
-            $inputs['timezone'] = 'Asia/Kolkata';
-            $inputs['timezone_diff'] = '-2';
-            $inputs['group_id'] = 'default';
+            $inputs                     = $request->only(["first_name", "last_name", "email", "password"]);
+            $phone                      = $request->countryCode . $request->phone;
+            $city                       = City::where('name', $location['city'])->first();
+
+            $inputs['user_name']        = $phone;
+            $inputs['phone']            = $phone;
+            $inputs['status']           = 'Incomplete';
+            $inputs['country']          = $country->id;
+            $inputs['city']             = $city ? $city->id : 24183;
+            $inputs['timezone']         = $timezone;
+            $inputs['timezone_diff']    = $this->getTimeDifference($timezone);
+            $inputs['group_id']         = 'default';
 
 
             $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
@@ -83,6 +97,27 @@ class RegisterController extends Controller
             throw $th;
             return redirect()->back()->withErrors(['error' => $th->getMessage()])->withInput();
         }
+    }
+
+
+    private function getTimeDifference($timezone)
+    {
+
+        $datetime1 = Carbon::now($timezone);
+        $datetime2 = Carbon::now(system_tz());
+
+        // Calculate timezone offsets
+        $offset1 = $datetime1->offset / 3600; // Convert seconds to hours
+        $offset2 = $datetime2->offset / 3600; // Convert seconds to hours
+
+        // Calculate the difference in hours, considering the timezone offsets
+        $diff = ($datetime1->timestamp - $datetime2->timestamp) / 3600;
+
+        // Add the timezone offsets to the difference
+        $diff += ($offset1 - $offset2);
+
+        // Output the difference
+        return $diff;
     }
 
     public function verificationForm()
