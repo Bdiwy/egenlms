@@ -43,7 +43,7 @@ class TrialController extends Controller
 
     public function getTrialRequests()
     {
-        $requests = MemberCourseDetails::where([['class_status', '0'],['type','2']])->get();
+        $requests = MemberCourseDetails::where([['class_status', '0'], ['type', '2']])->get();
         return view('management.views.trials.index', compact('requests'));
     }
 
@@ -223,7 +223,7 @@ class TrialController extends Controller
         $item->update($inputs);
 
         session()->flash('success', __('dashboard.updated'));
-        return redirect()->route('management.members.show', $parent_id);
+        return redirect()->route('management.members.show', $request->student_id);
     }
 
     public function showAllTrials()

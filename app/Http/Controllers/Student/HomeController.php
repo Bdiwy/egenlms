@@ -188,12 +188,21 @@ class HomeController extends Controller
     }
 
 
-    public function library()
+    public function library(Request $request)
     {
-        $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        $selectedCategory = $request->query('filter');
+
+        // Fetch posts based on the category if it's provided
+        if ($selectedCategory) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
+        } else {
+            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        }
+
         $categories = Libirary::where('type', 'category')->get();
 
-        return view('student.views.library', compact('posts', 'categories'));
+        return view('student.views.library', compact('posts', 'categories', 'selectedCategory'));
     }
     public function billing()
     {
@@ -311,7 +320,13 @@ class HomeController extends Controller
     {
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
-        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
         return view('student.views.payinvoice', compact('data', 'courses'));
     }
 
@@ -319,7 +334,13 @@ class HomeController extends Controller
     {
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
-        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
         $secdrft = $this->createStripeOrderSecetKey($data);
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft'));
     }

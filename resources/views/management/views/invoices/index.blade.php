@@ -107,40 +107,40 @@
                                                         <i class="fa-regular fa-eye"></i> Show
                                                     </a>
                                                     @if ($item->status != 1)
-                                                    <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-regular fa-pen-to-square"></i> Edit
-                                                    </a>
-                                                    
-                                                    @permission('add-invoice')
-                                                        <a href="javascript:;" data-id="{{ $item->id }}"
-                                                            data-token="{{ csrf_token() }}"
-                                                            class="dropdown-item reSendInvoiceNotifi">
-                                                            <i class="fa-regular fa-paper-plane"></i>
-                                                            Re-Send
+                                                        <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                            class="dropdown-item">
+                                                            <i class="fa-regular fa-pen-to-square"></i> Edit
                                                         </a>
-                                                    @endpermission
 
-
-                                                    @permission('paid-invoice')
-                                                        <a href="javascript:;" data-id="{{ $item->id }}"
-                                                            class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
-                                                            data-bs-target="#editUser">
-                                                            <i class="fa-solid fa-check"></i>
-                                                            Mark as Paid
-                                                        </a>
-                                                    @endpermission
-
-                                                    @permission('delete-invoice')
-                                                        <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                            style="" class="deletForm" method="POST">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a href="javascript:;" class="dropdown-item deleteStud">
-                                                                <i class="fa-regular fa-trash-can"></i> Delete
+                                                        @permission('add-invoice')
+                                                            <a href="javascript:;" data-id="{{ $item->id }}"
+                                                                data-token="{{ csrf_token() }}"
+                                                                class="dropdown-item reSendInvoiceNotifi">
+                                                                <i class="fa-regular fa-paper-plane"></i>
+                                                                Re-Send
                                                             </a>
-                                                        </form>
-                                                    @endpermission
+                                                        @endpermission
+
+
+                                                        @permission('paid-invoice')
+                                                            <a href="javascript:;" data-id="{{ $item->id }}"
+                                                                class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
+                                                                data-bs-target="#editUser">
+                                                                <i class="fa-solid fa-check"></i>
+                                                                Mark as Paid
+                                                            </a>
+                                                        @endpermission
+
+                                                        @permission('delete-invoice')
+                                                            <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                                style="" class="deletForm" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                    <i class="fa-regular fa-trash-can"></i> Delete
+                                                                </a>
+                                                            </form>
+                                                        @endpermission
                                                     @endif
                                                 </div>
                                             </div>
@@ -272,6 +272,16 @@
                         </form>
                     </div>
                 </div>
+            </div>
+        </div>
+    @endsection
+@else
+    @section('content')
+        @include('management.components.header')
+        <div class="middle-content container-xxl p-0 d-flex justify-content-center">
+            <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
+                <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
+                    More Info</span>
             </div>
         </div>
     @endsection
