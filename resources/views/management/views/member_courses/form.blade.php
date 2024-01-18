@@ -116,6 +116,9 @@
                     <option selected @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected @endif value="30"> 30 </option>
                     <option @if (getDurationChecked($i, $data_schedule) == '45' or old('schedule[{{ $i }}][duration]') == '45') selected @endif value="45"> 45 </option>
                     <option @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '60') selected @endif value="60"> 60 </option>
+                    <option @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '90') selected @endif value="60"> 90 </option>
+                    <option @if (getDurationChecked($i, $data_schedule) == '120' or old('schedule[{{ $i }}][duration]') == '120') selected @endif value="120"> 120 </option>
+                    <option @if (getDurationChecked($i, $data_schedule) == '150' or old('schedule[{{ $i }}][duration]') == '150') selected @endif value="150"> 150 </option>
                 </select>
 
             </div>
