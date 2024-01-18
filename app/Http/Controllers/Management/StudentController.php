@@ -22,6 +22,7 @@ use App\Models\Payment_mode;
 use Illuminate\Http\Request;
 
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use App\Exports\FamiliesExport;
 use App\Models\passwordsUpdate;
 use App\Models\FamilyOwnerStatus;
@@ -32,6 +33,7 @@ use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
+use Google\Service\Dfareporting\Resource\Countries;
 
 class StudentController extends Controller
 {
@@ -613,4 +615,43 @@ class StudentController extends Controller
             "msg"       => $de
         ]);
     }
+
+
+    public function editTimeZoneParent($id)
+    {
+      $resource = $this->resource;
+      $UserData = Student::FindOrFail($id);
+      $countries  = Country::all();
+      $data = $UserData;
+      return view('management.views.students.show_settingTimeZone', compact('resource', 'data', 'countries'));
+    }
+
+    public function updateTimeZoneParent(Request $request, $id)
+    {
+        $groupSessionsData = GroupSessions::select('student_date')->where('parent_id', $id)->get();
+        $memberCourseData = MemberCourseDetails::select('student_date')->where('parent_id', $id)->get();
+    
+        if ($groupSessionsData->count() > 0 || $memberCourseData->count() > 0) {
+            return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'Unable to update information, there are available sessions for the student.');
+        }
+    
+        try {
+            $UserData = Student::findOrFail($id);
+            DB::beginTransaction();
+    
+            $UserData->update([
+                'country' => $request->input('country'),
+                'city' => $request->input('city'),
+                'timezone' => $request->input('timezone'),
+                'timezone_diff' => $request->input('timezone_diff'),
+            ]);
+    
+            DB::commit();
+            return redirect()->route('management.editTimeZoneParent', $id)->with('success', 'Information updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
+        }
+    }
+    
 }
