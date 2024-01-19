@@ -626,26 +626,69 @@ class StudentController extends Controller
       return view('management.views.students.show_settingTimeZone', compact('resource', 'data', 'countries'));
     }
 
+    // public function updateTimeZoneParent(Request $request, $id)
+    // {
+    //     $groupSessionsData = GroupSessions::select('student_date')->where('parent_id', $id)->get();
+    //     $memberCourseData = MemberCourseDetails::select('student_date')->where('parent_id', $id)->get();
+    
+    //     if ($groupSessionsData->count() > 0 || $memberCourseData->count() > 0) {
+    //         return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'Unable to update information, there are available sessions for the student.');
+    //     }
+    
+    //     try {
+    //         $UserData = Student::findOrFail($id);
+    //         DB::beginTransaction();
+    
+    //         $UserData->update([
+    //             'country' => $request->input('country'),
+    //             'city' => $request->input('city'),
+    //             'timezone' => $request->input('timezone'),
+    //             'timezone_diff' => $request->input('timezone_diff'),
+    //         ]);
+    
+    //         DB::commit();
+    //         return redirect()->route('management.editTimeZoneParent', $id)->with('success', 'Information updated successfully.');
+    //     } catch (\Exception $e) {
+    //         DB::rollback();
+    //         return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
+    //     }
+    // }
+
     public function updateTimeZoneParent(Request $request, $id)
-    {
-        $groupSessionsData = GroupSessions::select('student_date')->where('parent_id', $id)->get();
-        $memberCourseData = MemberCourseDetails::select('student_date')->where('parent_id', $id)->get();
-    
-        if ($groupSessionsData->count() > 0 || $memberCourseData->count() > 0) {
-            return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'Unable to update information, there are available sessions for the student.');
-        }
-    
+    {    
         try {
             $UserData = Student::findOrFail($id);
             DB::beginTransaction();
-    
             $UserData->update([
                 'country' => $request->input('country'),
                 'city' => $request->input('city'),
                 'timezone' => $request->input('timezone'),
                 'timezone_diff' => $request->input('timezone_diff'),
             ]);
-    
+
+            $changeTimeZone = MemberCourseDetails::where('parent_id', $id)->get();
+
+            foreach ($changeTimeZone as $item) {
+                $oldTimeZoneDiff = $item->timezone_diff;
+                $newTimeZoneDiff = $request->input('timezone_diff');
+                $timeDiff = $newTimeZoneDiff - $oldTimeZoneDiff;
+
+                $item->admin_date;
+                $item->admin_time;
+                $item->teacher_date; 
+                $item->teacher_time; 
+
+                if (!empty($item->admin_time)) {
+                    $item->admin_time = Carbon::parse($item->admin_time)->addMinutes($timeDiff)->format('H:i:s');
+                }
+
+                if (!empty($item->teacher_time)) {
+                    $item->teacher_time = Carbon::parse($item->teacher_time)->addMinutes($timeDiff)->format('H:i:s');
+                }
+
+                $item->save();
+            }
+
             DB::commit();
             return redirect()->route('management.editTimeZoneParent', $id)->with('success', 'Information updated successfully.');
         } catch (\Exception $e) {
@@ -653,5 +696,6 @@ class StudentController extends Controller
             return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
         }
     }
+
     
 }
