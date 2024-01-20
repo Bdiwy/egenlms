@@ -18,7 +18,7 @@
                                 data-placeholder="Choose country">
                                 <option disabled selected>Choose country</option>
                                 @foreach ($countries as $country)
-                                    <option @if (isset($item) && $item->country == $country->id) selected @endif value="{{ $country->id }}">
+                                    <option @if (isset($data) && $data->country == $country->id) selected @endif value="{{ $country->id }}">
                                         {{ $country->name }}</option>
                                 @endforeach
                             </select>
@@ -31,9 +31,9 @@
                                 class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
                                 data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                                 <option disabled selected>Choose country first</option>
-                                @if (isset($item))
-                                    <option selected value="{{ $item->city }}">
-                                        {{ App\Models\City::where('id', $item->city)->first()->name }}
+                                @if (isset($data))
+                                    <option selected value="{{ $data->city }}">
+                                        {{ App\Models\City::where('id', $data->city)->first()->name }}
                                     </option>
                                 @endif
                             </select>
@@ -50,9 +50,9 @@
                                 class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
                                 data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                                 <option disabled selected>Choose country first</option>
-                                @if (isset($item))
-                                    <option selected value="{{ $item->timezone }}">
-                                        {{ $item->timezone }}</option>
+                                @if (isset($data))
+                                    <option selected value="{{ $data->timezone }}">
+                                        {{ $data->timezone }}</option>
                                 @endif
                             </select>
                         </div>
@@ -61,7 +61,7 @@
                         <div class="mb-0 fv-row">
                             <label class="fw-bolder mt-3" for="timezone_diff">Time Difference<b
                                     class="text-danger">*</b></label>
-                            {!! Form::text('timezone_diff', null, [
+                            {!! Form::text('timezone_diff', $data->timezone_diff, [
                                 'id' => 'timezone_diff',
                                 'placeholder' => 'Time difference',
                                 'readonly',

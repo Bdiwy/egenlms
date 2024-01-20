@@ -79,7 +79,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
     Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
     Route::get('students-category', 'StudentController@category')->name('students.category');
-    Route::get('editTimeZoneParent/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
+    Route::get('families/edit-timezone/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
 
     Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
