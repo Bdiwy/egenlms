@@ -260,6 +260,11 @@
                     href="{{ route('management.families.show_notifications', $data->id) }}"><i
                         class="bx bx-bell me-1"></i>Notifications</a>
             </li>
+            <li class="nav-item me-3">
+              <a class="nav-link {{ active_route('show-notifications') }}"
+                  href="{{ route('management.editTimeZoneParent', $data->id) }}"><i
+                      class="bx bx-bell me-1"></i>Setttinges</a>
+            </li>
             <li class="nav-item d-flex">
                 {{-- <a class="nav-link {{active_route('show-settings')}}" href="{{route('management.families.show_settings',$data->id)}}"><i class="bx bx-link-alt me-1"></i>Settings</a> --}}
 
