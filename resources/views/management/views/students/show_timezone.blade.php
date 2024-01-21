@@ -2,11 +2,8 @@
 @section('show_parent_content')
     <div class="card mb-4">
         <div class="card-header">
-            <h5>Setting Time Zone</h5>
-            <div class="col-md-6">
-                <h4 class="fw-bolder text-dark">Location information</h4>
-            </div>
-            <form action="{{ route('management.updateTimeZoneParent', $data->id) }}" method="POST">
+            <h5>Update Timezone</h5>
+            <form action="{{ route('management.updateTimeZoneParent', ['id' => $data->id]) }}" method="POST">
                 @csrf
                 <div class="row">
                     <div class="col-md-6">
@@ -18,7 +15,7 @@
                                 data-placeholder="Choose country">
                                 <option disabled selected>Choose country</option>
                                 @foreach ($countries as $country)
-                                    <option @if (isset($item) && $item->country == $country->id) selected @endif value="{{ $country->id }}">
+                                    <option @if (isset($data) && $data->country == $country->id) selected @endif value="{{ $country->id }}">
                                         {{ $country->name }}</option>
                                 @endforeach
                             </select>
@@ -31,16 +28,16 @@
                                 class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
                                 data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                                 <option disabled selected>Choose country first</option>
-                                @if (isset($item))
-                                    <option selected value="{{ $item->city }}">
-                                        {{ App\Models\City::where('id', $item->city)->first()->name }}
+                                @if (isset($data))
+                                    <option selected value="{{ $data->city }}">
+                                        {{ App\Models\City::where('id', $data->city)->first()->name }}
                                     </option>
                                 @endif
                             </select>
                         </div>
                     </div>
                 </div>
-
+                <input name='type' value="parent" hidden>
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-0 fv-row">
@@ -50,9 +47,9 @@
                                 class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
                                 data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                                 <option disabled selected>Choose country first</option>
-                                @if (isset($item))
-                                    <option selected value="{{ $item->timezone }}">
-                                        {{ $item->timezone }}</option>
+                                @if (isset($data))
+                                    <option selected value="{{ $data->timezone }}">
+                                        {{ $data->timezone }}</option>
                                 @endif
                             </select>
                         </div>
@@ -61,7 +58,7 @@
                         <div class="mb-0 fv-row">
                             <label class="fw-bolder mt-3" for="timezone_diff">Time Difference<b
                                     class="text-danger">*</b></label>
-                            {!! Form::text('timezone_diff', null, [
+                            {!! Form::text('timezone_diff', $data->timezone_diff, [
                                 'id' => 'timezone_diff',
                                 'placeholder' => 'Time difference',
                                 'readonly',
@@ -72,7 +69,7 @@
                 </div>
                 <div class="row mt-4">
                     <div class="col-md-12">
-                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
                     </div>
                 </div>
             </form>
