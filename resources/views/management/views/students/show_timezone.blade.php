@@ -2,11 +2,8 @@
 @section('show_parent_content')
     <div class="card mb-4">
         <div class="card-header">
-            <h5>Setting Time Zone</h5>
-            <div class="col-md-6">
-                <h4 class="fw-bolder text-dark">Location information</h4>
-            </div>
-            <form action="{{ route('management.updateTimeZoneParent', $data->id) }}" method="POST">
+            <h5>Update Timezone</h5>
+            <form action="{{ route('management.updateTimeZoneParent', ['id' => $data->id]) }}" method="POST">
                 @csrf
                 <div class="row">
                     <div class="col-md-6">
@@ -40,7 +37,7 @@
                         </div>
                     </div>
                 </div>
-
+                <input name='type' value="parent" hidden>
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-0 fv-row">
@@ -72,7 +69,7 @@
                 </div>
                 <div class="row mt-4">
                     <div class="col-md-12">
-                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
                     </div>
                 </div>
             </form>
