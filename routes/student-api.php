@@ -27,6 +27,13 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('me', [AuthController::class,'me']);
     Route::post('sign-up', 'register');
 
+
+    // Route::get('chatStudent', [AuthController::class, 'chatStudent']);
+    Route::get('chatStudent', [AuthController::class, 'chatStudent']);
+    Route::post('storeMessage', [AuthController::class, 'storeMessage']);
+    Route::put('changeStatusSeen/{id}', [AuthController::class, 'changeStatusSeen']);
+
+
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
         Route::get('student-home-page', 'homePage');
         // TimeTablePage

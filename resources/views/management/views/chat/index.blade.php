@@ -119,6 +119,7 @@
                                     <img class="user-avatar rounded-circle cursor-pointer"
                                         src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar" />
                                 </div>
+                                <a href="{{ route('management.createGroup') }}" type="button">Create Group</a>
                                 <div class="flex-grow-1 input-group input-group-merge rounded-pill ms-1">
                                     <span class="input-group-text" id="basic-addon-search31"><i
                                             class="bx bx-search fs-4"></i></span>
