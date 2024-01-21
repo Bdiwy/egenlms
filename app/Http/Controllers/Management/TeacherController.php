@@ -448,13 +448,13 @@ class TeacherController extends Controller
             return redirect()->back();
         }
 
-        $item = Teacher::find($id);
+        $teacher = Teacher::find($id);
         $inputs = $request->except('image');
 
 
         if ($request->image) {
-            if (strpos($item->image, '/uploads/') !== false) {
-                $image = str_replace(asset('') . 'storage/', '', $item->image);
+            if (strpos($teacher->image, '/uploads/') !== false) {
+                $image = str_replace(asset('') . 'storage/', '', $teacher->image);
                 Storage::disk('public')->delete($image);
             }
             $inputs['image'] = $this->uploadFile($request->image, 'users');
@@ -465,7 +465,8 @@ class TeacherController extends Controller
                 ['password'          => $inputs['password']]
             );
         }
-        $item->update($inputs);
+        return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
+        $teacher->update($inputs);
 
         session()->flash('success', "Update successfully");
         return redirect()->route($this->resource['route'] . '.show', $id);

@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use DateTimeZone;
+use Carbon\Carbon;
 use GuzzleHttp\Client;
 use App\Models\Invoice;
+use App\Models\Setting;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\fmcToken;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
@@ -14,8 +17,10 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\SystemNotify;
 use GuzzleHttp\Psr7\Request;
+use App\Models\GroupSessions;
 use App\Jobs\SendWhatsAppMessage;
 use App\Mail\ClassUpdatesStudents;
+use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -48,7 +53,7 @@ class Controller extends BaseController
             ->withToken($deviceTokens) // You can use also withTopic
             ->sendNotification();
     }
-/*
+    /*
     public function sendPrivate($endpoint, $method, $numbers, $message)
     {
         $URL_LINK = env('WHATSAPP_SERVER_URL');
@@ -153,7 +158,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $this->whatsappSender("$sendToGroup", "$message","low");
+                    $this->whatsappSender("$sendToGroup", "$message", "low");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -241,7 +246,6 @@ class Controller extends BaseController
         } elseif ($invoicey->classreminder == '3') {
             // whatsapp
             $this->whatsappSender("$sendToGroup", "$message");
-
         } elseif ($invoicey->classreminder == '4') {
             // email
             Mail::to($parentEmail)->queue(new ClassReminder($emailData));
@@ -327,7 +331,6 @@ class Controller extends BaseController
                 if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
                     $this->whatsappSender("$sendToGroup", "$whatsappMessage");
-
                 }
 
                 if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
@@ -348,14 +351,14 @@ class Controller extends BaseController
         }
     }
 
-    public function whatsappSender($groupID, $message, $priority='low',$mustPrivate = false)
+    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false)
     {
         try {
-            if(!$mustPrivate) {
+            if (!$mustPrivate) {
 
                 $isGroup = system_details()->send_group;
-                
-                if($isGroup == 1) {
+
+                if ($isGroup == 1) {
                     $sendTo = "send-group-message";
                 } else {
                     $sendTo = "send-message";
@@ -370,13 +373,143 @@ class Controller extends BaseController
             return false; // Job dispatch failed
         }
     }
-    
+
+    function updateTimeZone($id, $updated_country, $updated_city, $updated_timezone, $updated_timezone_diff, $type)
+    {
+        $system_tz = system_tz();
+        $now_datetime = Carbon::now()->format('Y-m-d');
+
+        switch ($type) {
+            case 'parent':
+                $user = Student::findOrFail($id);
+                $sessions = MemberCourseDetails::where('parent_id', $id)
+                    ->whereDate('admin_date', '>=', $now_datetime)
+                    ->get();
+                $sessions = $sessions->merge(GroupSessions::with(['member_course_session' => function ($query) {
+                    $query->select('id', 'teacher_id');
+                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::parse($now_datetime)->setTimezone($user->timezone))->get());
+                $route = 'management.editTimeZoneParent';
+                break;
+            case 'teacher':
+                $user = Teacher::findOrFail($id);
+                $sessions = MemberCourseDetails::where('teacher_id', $id)
+                    ->whereDate('teacher_date', '>=', Carbon::parse($now_datetime)->setTimezone($user->timezone))
+                    ->get();
+                $route = 'management.teachers.show';
+                $teacher_tz = teacher_tz($id);
+                break;
+            case 'admin':
+                $user = Setting::findOrFail($id);
+                $sessions = MemberCourseDetails::whereDate('admin_date', '>=', $now_datetime)
+                    ->get();
+                $route = 'management.home';
+                break;
+            default:
+                break;
+        }
+
+
+        DB::beginTransaction();
+
+        if ($type == 'parent' || $type == 'teacher') {
+            if ($user->timezone_diff == $updated_timezone_diff) {
+                $user->update([
+                    'country' => $updated_country,
+                    'city' => $updated_city,
+                    'timezone' => $updated_timezone,
+                ]);
+                return redirect()->route($route, $id)->with('success', 'Timezone difference is the same. User Timezone Updated Successfully');
+            }
+            $user->update([
+                'country' => $updated_country,
+                'city' => $updated_city,
+                'timezone' => $updated_timezone,
+                'timezone_diff' => $updated_timezone_diff,
+            ]);
+        } else {
+            $user->update([
+                'timezone' => $updated_timezone,
+            ]);
+        }
+
+        // return $sessions;
+
+        foreach ($sessions as $session) {
+
+            if ($type == 'parent') {
+                $session_datetime = $session->student_date . " " . $session->student_time;
+            } else if ($type == 'teacher') {
+                $session_datetime = $session->teacher_date . " " . $session->teacher_time;
+            } else {
+                $session_datetime = $session->admin_date . " " . $session->admin_time;
+            }
+
+            if ($type == 'student')
+                $newAdminTimeDate = convertTimeZone($session_datetime, $updated_timezone, $system_tz);
+            else if ($type == 'admin')
+                $newAdminTimeDate = convertTimeZone($session_datetime, $system_tz, $updated_timezone);
+
+            if ($type != 'admin') {
+                if (is_null($session->group_id) && $type == 'student') {
+                    $newTeacherTimeDate = convertTimeZone($session_datetime, $updated_timezone, teacher_tz($session->teacher_id));
+                } else if ($type == 'teacher') {
+                    $newTeacherTimeDate = convertTimeZone($session_datetime, $teacher_tz, $updated_timezone);
+                } else {
+                    $newTeacherTimeDate = convertTimeZone($session_datetime, $updated_timezone, teacher_tz($session->member_course_session->teacher_id));
+                }
+            }
+
+            if ($type == 'student') {
+                $result = checkAvailablitiyTeacher($session->teacher_id, $newTeacherTimeDate, $session->duration);
+                if (!$result[0]) {
+                    DB::rollback();
+                    return redirect()->route($route, $id)->with('danger', $result[1]);
+                }
+            }
+
+            if ($type == 'parent') {
+                if (is_null($session->teacher_id) && is_null($session->member_course_session->teacher_id)) {
+                    $updated_data = [
+                        'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
+                        'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                    ];
+                } else {
+                    $updated_data = [
+                        'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
+                        'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                        'teacher_date' => date('Y-m-d', strtotime($newTeacherTimeDate)),
+                        'teacher_time' => date('H:i', strtotime($newTeacherTimeDate)),
+                    ];
+                }
+            } else if ($type == 'teacher') {
+                $updated_data = [
+                    'teacher_date' => date('Y-m-d', strtotime($newTeacherTimeDate)),
+                    'teacher_time' => date('H:i', strtotime($newTeacherTimeDate)),
+                ];
+            } else {
+                $updated_data = [
+                    'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
+                    'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                ];
+            }
+
+            if (is_null($session->group_id) || $type == 'teacher') {
+                MemberCourseDetails::find($session->id)->update($updated_data);
+            } else {
+                $group_session = MemberCourseDetails::find($type != 'admin' ? $session->member_course_session->id : $session->id);
+                $group_session->update($updated_data);
+            }
+        }
+        DB::commit();
+        return redirect()->route($route, $id)->with('success', 'Information updated successfully.');
+    }
+
 
     # --------------------uploadFiles------------------
     public function uploadFile($file, $foldername)
     {
-        
-        $fileName =str_replace(' ','_', time() . '_' . $file->getClientOriginalName());
+
+        $fileName = str_replace(' ', '_', time() . '_' . $file->getClientOriginalName());
         $filePath = $file->storeAs($foldername, $fileName, 'public');
         // $file->move(public_path('storage/library'));
         return $filePath;
