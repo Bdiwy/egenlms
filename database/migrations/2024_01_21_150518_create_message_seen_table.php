@@ -17,8 +17,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('messaeg_id')->nullable();
             $table->foreign('messaeg_id')->references('id')->on('chat_message')->onDelete('cascade');
-            $table->unsignedBigInteger('parent_id')->nullable();
-            $table->foreign('parent_id')->references('id')->on('students')->onDelete('cascade');
+            $table->unsignedBigInteger('member_id')->nullable();
+            $table->foreign('member_id')->references('id')->on('chats_members')->onDelete('cascade');
             $table->enum('status', [1, 2])->default(2); // 1 seen , 2 don't seen
             $table->timestamps();
         });

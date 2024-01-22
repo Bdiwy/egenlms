@@ -5,9 +5,6 @@ namespace App\Http\Controllers\API\Student;
 use App\Models\Country;
 use App\Models\Student;
 use App\Models\NewRequest;
-use App\Models\ChatMessage;
-use App\Models\MessageSeen;
-use App\Models\ChatsMembers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -115,85 +112,4 @@ class AuthController extends ApiBaseController
       ]
     ]);
   }
-
-
-
-  
-
-  public function chatStudent()
-  {
-    $memberChat = ChatsMembers::select('user_id', 'is_admin', 'user_type', 'created_at')->get();
-
-    $result = [];
-    foreach ($memberChat as $member) {
-      $userData = [
-        'userID' => $member->user_id,
-        'isAdmin' => $member->is_admin,
-        'userType' => $member->user_type,
-        'createdAt' => $member->created_at->format('Y m d, H:m'),
-      ];
-
-      $result[] = $userData;
-    }
-    return response()->json($result);
-  }
-
-
-  public function storeMessage(Request $request)
-  {
-      try {
-          $userId = Auth::id();
-          if (!$userId) {
-              return response()->json(['error' => 'Unauthorized'], 401);
-          }
-  
-          $validatedData = $request->validate([
-              'chat_id' => 'required',
-              'type' => 'required',
-              'path' => 'nullable', 
-              'body' => 'nullable', 
-              'size' => 'nullable', 
-          ]);
-  
-          $contentData = [
-              'type' => $validatedData['type'],
-              'path' => $validatedData['path'] ?? null,
-              'body' => $validatedData['body'] ?? null,
-              'size' => $validatedData['size'] ?? null,
-          ];
-  
-          
-          $chatMessage = new ChatMessage();
-          $chatMessage->parent_id = $userId;
-          $chatMessage->chat_id = $validatedData['chat_id'];
-          $chatMessage->content = $contentData;
-          $chatMessage->created_at = now();
-          $chatMessage->save();
-
-          $statusMessage = new MessageSeen();
-          $statusMessage->parent_id = $userId;
-          $statusMessage->messaeg_id = $chatMessage->id;
-  
-          $statusMessage->save();
-  
-          return response()->json($chatMessage, 201);
-      } catch (\Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
-      }
-  }
-  
-  public function changeStatusSeen(Request $request, string $id)
-  {
-      try {
-          $status = MessageSeen::where('messaeg_id', $id)->firstOrFail();
-          $status->seen = 1;
-          $status->save();
-
-          return response()->json(['message' => 'Status updated successfully'], 200);
-      } catch (\Exception $e) {
-          return response()->json(['error' => $e->getMessage()], 500);
-      }
-  }
-
-
 }

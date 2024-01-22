@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('chat_message', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('parent_id')->nullable();
-            $table->foreign('parent_id')->references('id')->on('students')->onDelete('SET NULL');
+            $table->unsignedBigInteger('member_id')->nullable();
+            $table->foreign('member_id')->references('id')->on('chats_members')->onDelete('SET NULL');
             $table->unsignedBigInteger('chat_id')->nullable();
             $table->foreign('chat_id')->references('id')->on('chats')->onDelete('cascade');
             $table->json('content');

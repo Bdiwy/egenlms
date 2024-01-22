@@ -10,8 +10,9 @@ class MessageSeen extends Model
     use HasFactory;
     protected $table = 'message_seen';
     protected $fillable = [
+      'chat_id',
       'messaeg_id',
-      'parent_id',
+      'member_id',
       'seen',
     ];
 }
