@@ -286,7 +286,22 @@ class StudentController extends Controller
             'timezone' => 'required',
             'status' => 'required',
             'group_id' => 'nullable',
+            'course_type' => 'required',
         ]);
+
+        switch ($request->course_type) {
+            case '0':
+                $request->validate([
+                    'invoice_day' => 'required',
+                ]);
+                break;
+            case '1':
+                break;
+            case '2':
+                break;
+            default:
+                break;
+        }
 
         $inputs = $request->except('timezone_diff');
 
