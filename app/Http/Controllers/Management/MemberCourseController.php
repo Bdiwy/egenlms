@@ -318,36 +318,33 @@ class MemberCourseController extends Controller
             }
 
             if ($request->createInvoice == 1) {
-              if(!empty($parent->payment_method))
-              {
-                  // add invoice
-                  $prfix = substr(system_details()->company_name, 0, 2);
-                  $serialNumber = $prfix . random_int(10000, 99999);
-                  while (Invoice::where('serial', $serialNumber)->exists()) {
-                      $serialNumber = $prfix . random_int(10000, 99999);
-                  }
-                  $invoice = new Invoice();
-                  $invoice->serial = $serialNumber;
-                  $invoice->price = $total_member_course_price;
-                  $invoice->currency = $parent->currency;
-                  $invoice->status = 0;
-                  $invoice->due_date = date('Y-m-d', time());
-                  $invoice->getway = $parent->payment_method;
-                  $invoice->parent_id = $parent->id;
-                  $invoice->member_course_id = ["$member_course->id"];
-                  $invoice->save();
-                
-                  $member_course->has_invoice = $invoice->id;
-                  $member_course->save();
-                
-                  $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
-              }else{
-                session()->flash('danger', "Can't Send invoice becuase parent hasn't payment method");
+                if (!empty($parent->payment_method)) {
+                    // add invoice
+                    $prfix = substr(system_details()->company_name, 0, 2);
+                    $serialNumber = $prfix . random_int(10000, 99999);
+                    while (Invoice::where('serial', $serialNumber)->exists()) {
+                        $serialNumber = $prfix . random_int(10000, 99999);
+                    }
+                    $invoice = new Invoice();
+                    $invoice->serial = $serialNumber;
+                    $invoice->price = $total_member_course_price;
+                    $invoice->currency = $parent->currency;
+                    $invoice->status = 0;
+                    $invoice->due_date = date('Y-m-d', time());
+                    $invoice->getway = $parent->payment_method;
+                    $invoice->parent_id = $parent->id;
+                    $invoice->member_course_id = ["$member_course->id"];
+                    $invoice->save();
+
+                    $member_course->has_invoice = $invoice->id;
+                    $member_course->save();
+
+                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
+                } else {
+                    session()->flash('danger', "Can't Send invoice becuase parent hasn't payment method");
                     // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput(); 
-              }
-
-
+                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                }
             }
 
             DB::commit();
@@ -1467,13 +1464,23 @@ class MemberCourseController extends Controller
         // $member_course->delete();
         if (is_null($member_course->deleted_at)) {
             $member_course->delete();
+            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
 
             session()->flash('success', "Deleted successfully");
         } else {
             $member_course->forceDelete();
+            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
             session()->flash('success', "Force delete successfully");
         }
         // session()->flash('success', "Deleted successfully");
+        return back();
+    }
+
+    public function restore($id, $student_id, $member_course_id)
+    {
+        MemberCourse::withTrashed()->find($member_course_id)->restore();
+        MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
+        session()->flash('success', "Restore successfully");
         return back();
     }
 

@@ -43,7 +43,7 @@ class HomeController extends Controller
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
-
+        $teacher_data = $this->salaryCoursesData();
 
         if (!empty($request->input('date'))) {
             if (str_contains($request->input('date'), 'to')) {
@@ -88,7 +88,7 @@ class HomeController extends Controller
             ";
                 }
             }
-            return view('teacher.home', compact('data', 'today', 'today_search', 'de'));
+            return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
@@ -119,7 +119,6 @@ class HomeController extends Controller
             ";
             }
         }
-        $teacher_data = $this->salaryCoursesData();
         return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
     }
 
@@ -291,12 +290,30 @@ class HomeController extends Controller
         $counter = 1;
         return view('teacher.views.salary', compact('data', 'counter'));
     }
-    public function library()
+    public function library(Request $request)
     {
-        $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        $query = $request->query('query');
+        $selectedCategory = $request->query('filter');
+
+        if (!is_null($query) && is_null($selectedCategory)) {
+            $posts = Libirary::where('category_id', '!=', null)
+                ->when(!is_null($query), function ($queryBuilder) use ($query) {
+                    return $queryBuilder->where('name', 'LIKE', "%$query%");
+                })
+                ->paginate(100);
+        } else if (is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
+        } else if (!is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
+        } else {
+            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        }
+
         $categories = Libirary::where('type', 'category')->get();
 
-        return view('teacher.views.library', compact('posts', 'categories'));
+        return view('teacher.views.library', compact('posts', 'categories', 'query', 'selectedCategory'));
     }
     public function privacyPolicy()
     {
@@ -508,7 +525,7 @@ class HomeController extends Controller
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session->id == $request->class_id && $last_session->type!="2" ) {
+        if ($last_session->id == $request->class_id && $last_session->type != "2") {
             $this->renew_course($request->class_id);
         }
 
@@ -563,11 +580,11 @@ class HomeController extends Controller
 
         // edit this function to check parent notification channel and send the report via it
         $data = $this->whatsappSender("$sendToGroup", "$message");
-        
+
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session->id == $request->class_id) {
+        if ($last_session->id == $request->class_id && $last_session->type != "2") {
             $this->renew_course($request->class_id);
         }
 

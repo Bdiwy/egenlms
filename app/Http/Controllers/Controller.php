@@ -374,7 +374,7 @@ class Controller extends BaseController
         }
     }
 
-    function updateTimeZone($id, $updated_country, $updated_city, $updated_timezone, $updated_timezone_diff, $type)
+    function updateTimeZone($id, $updated_country, $updated_city, $updated_timezone, $updated_timezone_diff, $type, $pin_who = 'student')
     {
         $system_tz = system_tz();
         $now_datetime = Carbon::now()->format('Y-m-d');
