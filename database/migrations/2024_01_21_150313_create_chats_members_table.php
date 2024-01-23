@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('chat_id')->nullable();
             $table->foreign('chat_id')->references('id')->on('chats')->onDelete('cascade');
             $table->unsignedBigInteger('user_id');
-            $table->integer('is_admin')->default(0);
+            $table->integer('is_admin')->default(0); // 0 admin is group 1 not admin
             $table->enum('user_type', [0, 1, 2])->default(0); // 0 admin & 1 Teacher & 2 Student
             $table->timestamps();
         });
