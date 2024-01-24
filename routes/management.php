@@ -31,6 +31,7 @@ use App\Http\Controllers\Management\GroupController;
 use App\Http\Controllers\Management\StudentController;
 use App\Http\Controllers\Management\SettingsController;
 use App\Http\Controllers\Management\AutoreminderController;
+use App\Http\Controllers\Management\ChatController;
 use App\Http\Controllers\Management\FamilyMemberController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
@@ -128,6 +129,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # All Routs of Reports
     Route::get('chat', 'ChatController@index')->name('chat');
+    Route::get('CreateChat', [ChatController::class, 'createGroup'])->name('createGroup');
+    Route::post('storeGroup', [ChatController::class, 'storeGroup'])->name('storeGroup');
     Route::get('owner-reports', 'ReportsController@index')->name('reports.owner-report');
     Route::get('new-request', 'ReportsController@new_request')->name('new_request');
 

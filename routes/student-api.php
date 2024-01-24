@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\Student\AuthController;
+use App\Http\Controllers\API\Student\ChatController;
+use App\Http\Controllers\API\Student\HomeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,6 +27,18 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('student-refresh', 'refresh');
     Route::get('me', [AuthController::class,'me']);
     Route::post('sign-up', 'register');
+
+
+    // Route::get('chatStudent', [AuthController::class, 'chatStudent']);
+    Route::get('showGroup', [ChatController::class, 'showGroup']);
+    Route::get('chatStudent', [ChatController::class, 'chatStudent']);
+    Route::post('storeMessage', [ChatController::class, 'storeMessage']);
+    Route::put('changeStatusSeen/{id}', [ChatController::class, 'changeStatusSeen']);
+    
+    Route::get('unSeenMessage/{chatId}', [ChatController::class, 'unSeenMessage']);
+    Route::get('findMessageGroup/{id}', [ChatController::class, 'findMessageGroup']);
+
+
 
     Route::prefix('auth')->controller(HomeController::class)->group(function () {
         Route::get('student-home-page', 'homePage');
