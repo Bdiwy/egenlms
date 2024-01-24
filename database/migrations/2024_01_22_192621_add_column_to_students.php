@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->integer('course_type')->nullable()->default(null); // 0 => monthly | 1 => hours | 2 => subscription
+            $table->integer('course_type')->nullable()->default(1); // 0 => monthly | 1 => hours | 2 => subscription
             $table->integer('invoice_day')->unsigned()->nullable()->default(null)->between(1, 28);
         });
     }
