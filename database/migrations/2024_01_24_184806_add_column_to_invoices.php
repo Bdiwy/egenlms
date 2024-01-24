@@ -14,11 +14,11 @@ return new class extends Migration
     public function up()
     {
         Schema::table('invoices', function (Blueprint $table) {
-            $table->string('belong_to')
-                ->references('serial')
+            $table->string('belong_to')->nullable()->default(null);
+            $table->foreign('belong_to')
+                ->references('serial_number')
                 ->on('invoices')
-                ->nullable()
-                ->default(null);
+                ->onDelete('set null');
         });
     }
 
