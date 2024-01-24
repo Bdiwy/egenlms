@@ -75,7 +75,7 @@
                                             @if ($item->status == '1')
                                                 <a type="button" class="btn btn-label-primary enter_class"
                                                     data-session_id="{{ $item->id }}"
-                                                    href="{{ meating_link($item->teacher_id) }}">Enter</a>
+                                                    href="{{ $item->teacher_id }}">Enter</a>
                                                 <a type="button" class="btn btn-label-secondary cancel__btn"
                                                     data-bs-toggle="modal" data-bs-target="#modalTop"
                                                     data-class_date="{{ $item->student_date }}"

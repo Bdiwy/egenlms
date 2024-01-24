@@ -190,19 +190,28 @@ class HomeController extends Controller
 
     public function library(Request $request)
     {
+        $query = $request->query('query');
         $selectedCategory = $request->query('filter');
 
-        // Fetch posts based on the category if it's provided
-        if ($selectedCategory) {
+        if (!is_null($query) && is_null($selectedCategory)) {
+            $posts = Libirary::where('category_id', '!=', null)
+                ->when(!is_null($query), function ($queryBuilder) use ($query) {
+                    return $queryBuilder->where('name', 'LIKE', "%$query%");
+                })
+                ->paginate(100);
+        } else if (is_null($query) && !is_null($selectedCategory)) {
             $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
             $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
+        } else if (!is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
         } else {
             $posts = Libirary::where('category_id', '!=', null)->paginate(100);
         }
 
         $categories = Libirary::where('type', 'category')->get();
 
-        return view('student.views.library', compact('posts', 'categories', 'selectedCategory'));
+        return view('student.views.library', compact('posts', 'categories', 'selectedCategory', 'query'));
     }
     public function billing()
     {
