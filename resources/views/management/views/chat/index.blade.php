@@ -119,7 +119,6 @@
                                     <img class="user-avatar rounded-circle cursor-pointer"
                                         src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar" />
                                 </div>
-                                <a href="#" type="button" id="openCreatGroupModal"><i class="fa fa-ellipsis-v"></i></a>
                                 <div class="flex-grow-1 input-group input-group-merge rounded-pill ms-1">
                                     <span class="input-group-text" id="basic-addon-search31"><i
                                             class="bx bx-search fs-4"></i></span>
@@ -131,113 +130,6 @@
                                 data-overlay data-bs-toggle="sidebar" data-target="#app-chat-contacts"></i>
                         </div>
                         <hr class="container-m-nx mt-3 mb-0" />
-                        
-
-
-
-
-
-
-                        <div class="modal-onboarding modal fade animate__animated" id="creatGroupModal" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-xl" role="document">
-                                <div class="modal-content text-center">
-                                    <div class="modal-header border-0">
-                                    </div>
-                                    <div class="modal-body onboarding-horizontal p-0">
-                                        <div class="onboarding-media">
-                                            <img src="../../assets/img/illustrations/boy-verify-email-light.png" alt="boy-verify-email-light"
-                                                width="273" class="img-fluid" data-app-dark-img="illustrations/boy-verify-email-dark.png"
-                                                data-app-light-img="illustrations/boy-verify-email-light.png" />
-                                        </div>
-                                        <div class="onboarding-content mb-0">
-                                            <h4 class="onboarding-title text-body">Creat Group</h4>
-                                            {{-- <div class="onboarding-info">
-                                                In this example you can see a form where you can request some additional information
-                                                from the customer when they land on the app page.
-                                            </div> --}}
-                                            <form action="{{ route('management.storeGroup') }}" method="POST" enctype="multipart/form-data">
-                                                @csrf
-                                                <input type="hidden" name="admin_id" value="{{ Auth::user()->id }}">
-                                                <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <div class="mb-3">
-                                                            <label for="nameEx7" class="form-label">Group Name</label>
-                                                            <input class="form-control" type="text" name='name'/>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <div class="mb-3">
-                                                            <label for="nameEx7" class="form-label">Bio</label>
-                                                            <input class="form-control teacher_name_input" type="text" name='bio'
-                                                                tabindex="0" id="nameEx7" />
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <div class="mb-3">
-                                                            <label for="nameEx7" class="form-label">Image</label>
-                                                            <input type="file" name="image" id="image" class="form-control">
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-sm-6">
-                                                      <div class="mb-3">
-                                                          <label for="selectedOptions" class="form-label">Select Multiple Options (Staff)</label>
-                                                          <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staff[]" multiple>
-                                                              @foreach ($memberStaff as $iteam)
-                                                                  @if ($iteam->id != Auth::guard('web')->user()->id )
-                                                                  <option value="{{ $iteam->id }}">{{ $iteam->name }}</option>
-                                                                  @endif
-                                                              @endforeach
-                                                          </select>
-                                                      </div>
-                                                    </div>
-                                                  
-                                                  <div class="col-sm-6">
-                                                      <div class="mb-3">
-                                                          <label for="selectedOptions" class="form-label">Select Multiple Options (Teacher)</label>
-                                                          <select class="form-select user-type-selector" id="selectedOptionsTeacher" name="teachers[]" multiple>
-                                                              @foreach ($memberTeacher as $iteam)
-                                                                  <option value="{{ $iteam->id }}">{{ $iteam->first_name }} {{ $iteam->last_name }}</option>
-                                                              @endforeach
-                                                          </select>
-                                                      </div>
-                                                  </div>
-                                                  
-                                                  <div class="col-sm-6">
-                                                      <div class="mb-3">
-                                                          <label for="selectedOptions" class="form-label">Select Multiple Options (Student)</label>
-                                                          <select class="form-select user-type-selector" id="selectedOptionsStudent" name="students[]" multiple>
-                                                              @foreach ($memberStudent as $iteam)
-                                                                  <option value="{{ $iteam->id }}">{{ $iteam->name }}</option>
-                                                              @endforeach
-                                                          </select>
-                                                      </div>
-                                                  </div>
-                                                  
-                                                  
-                                                  
-                                                </div>
-                                                <div class="modal-footer border-0">
-                                                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                                                        Close
-                                                    </button>
-                                                    <button type="submit" class="btn btn-primary">Submit</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                
-                                </div>
-                            </div>
-                        </div>
-
-
-
-
-
-
-
-
                         <div class="sidebar-body">
                             <!-- Chats -->
                             <ul class="list-unstyled chat-contact-list pt-1" id="chat-list">
@@ -247,17 +139,14 @@
                                 <li class="chat-contact-list-item chat-list-item-0 d-none">
                                     <h6 class="text-muted mb-0">No Chats Found</h6>
                                 </li>
-                                {{-- @if($chat->is_admin == 0)
-                                { --}}
-                                  @foreach ($chat as $item)
-                                  <li class="chat-contact-list-item">
+                                <li class="chat-contact-list-item">
                                     <a class="d-flex align-items-center">
                                         <div class="flex-shrink-0 avatar avatar-online">
-                                            <img src="{{ asset($item->image) }}" alt="Avatar"
+                                            <img src="{{ asset('storage/assets/img/avatars/13.png') }}" alt="Avatar"
                                                 class="rounded-circle" />
                                         </div>
                                         <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">{{ $item->name }}</h6>
+                                            <h6 class="chat-contact-name text-truncate m-0">Waldemar Mannering</h6>
                                             <p class="chat-contact-status text-truncate mb-0 text-muted">
                                                 Refer friends. Get rewards.
                                             </p>
@@ -265,11 +154,7 @@
                                         <small class="text-muted mb-auto">5 Minutes</small>
                                     </a>
                                 </li>
-                                  @endforeach
-                                {{-- }
-                                @else
-                                @endif --}}
-                                {{-- <li class="chat-contact-list-item active">
+                                <li class="chat-contact-list-item active">
                                     <a class="d-flex align-items-center">
                                         <div class="flex-shrink-0 avatar avatar-offline">
                                             <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
@@ -297,7 +182,7 @@
                                         </div>
                                         <small class="text-muted mb-auto">1 Day</small>
                                     </a>
-                                </li> --}}
+                                </li>
                             </ul>
                             <!-- Contacts -->
                             <ul class="list-unstyled chat-contact-list mb-0" id="contact-list">
@@ -798,19 +683,6 @@
 
         <!-- Page JS -->
         <script src="{{ asset('storage/assets/js/app-chat.js') }}"></script>
-        <script>
-          document.addEventListener('DOMContentLoaded', function () {
-              var modalTrigger = document.getElementById('openCreatGroupModal');
-              var modal = new bootstrap.Modal(document.getElementById('creatGroupModal'));
-              modalTrigger.addEventListener('click', function () {
-                  modal.show();
-              });
-          });
-      </script>
-
-
-
-      
     @endsection
 @else
     @section('content')
