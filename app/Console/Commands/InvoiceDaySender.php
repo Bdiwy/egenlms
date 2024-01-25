@@ -28,9 +28,13 @@ class InvoiceDaySender extends Command
      */
     public function handle()
     {
+        $today = date('d');
         $invoices = Invoice::select('id', 'created_at', 'parent_id', 'reminder_at')
             ->with('parent')
             ->where(['status', '0'], ['belong_to', null])
+            ->whereHas('parent', function ($query) use ($today) {
+                $query->whereDate('invoice_day', $today);
+            })
             ->get();
     }
 }

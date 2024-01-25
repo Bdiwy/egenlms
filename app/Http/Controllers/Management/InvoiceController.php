@@ -138,11 +138,11 @@ class InvoiceController extends Controller
         foreach ($request->member_course_id as $key => $value) {
             $invoice = new Invoice();
             $course = MemberCourse::where('id', $value)->first();
-            if (!is_null($course)) {
+            if (!is_null($course)) {  // if course id is valid
                 $invoice->serial = $request->serial;
                 $invoice->belong_to = null;
-            } else {
-                $invoice->serial = 'None';  // ------> make serial nullable in table AND PUT SOME COMMENTS !!!!!!
+            } else {  // if user enters a custom item
+                $invoice->serial = null;
                 $invoice->belong_to = $request->serial;
             }
             $invoice->price = $request->price;
@@ -162,7 +162,12 @@ class InvoiceController extends Controller
             $invoice->save();
         }
 
-        MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $invoice->id]);
+        $memberCourses = MemberCourse::whereIn('id', $request->member_course_id)->get();
+
+        if ($memberCourses->isNotEmpty()) {
+            // At least one MemberCourse record is found
+            MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $invoice->id]);
+        }
 
         if ($request->has('sendMessage') and $request->sendMessage == '1') {
             $this->sendInvoiceNotificationByAllMethods($request->parent_id, $invoice->id);

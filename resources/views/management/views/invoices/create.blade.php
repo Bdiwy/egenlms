@@ -134,7 +134,9 @@
                                                 </div>
                                                 <div class="col-md-3 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Cost</p>
-                                                    <input type="number" name="price" class="form-control invoice-item-price mb-2" readonly />
+                                                    <input type="number" name="price"
+                                                        class="form-control invoice-item-price mb-2"
+                                                        @if ($student->course_type != '0') readonly @endif />
                                                     {{-- <div>
                                                         <span>Discount:</span>
                                                         <span class="discount me-2">0%</span>
@@ -184,7 +186,8 @@
                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                     {{-- <p class="mb-2 repeater-title">Price</p> --}}
                                     <p class="mb-0"><span class="totalPrice">00</span>
-                                        <small>{{ $student->currency }}</small></p>
+                                        <small>{{ $student->currency }}</small>
+                                    </p>
                                 </div>
                             </div>
 
@@ -299,6 +302,7 @@
             var select2_course_select = $('#select2_course_select');
             select2_course_select.select2({
                 tags: true,
+                maximumSelectionLength: 1,
                 createTag: function(params) {
                     return {
                         id: params.term,
@@ -352,7 +356,7 @@
                 $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
                 $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                100))));
+                    100))));
                 $('.Addes').html(valueaddi);
                 $('.subTotal').html(oldValueTotal)
 
@@ -381,7 +385,7 @@
                 $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
                 $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                100))));
+                    100))));
                 $('.Addes').html(valueaddi);
 
             });
@@ -403,7 +407,7 @@
                 $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
                 $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                100))));
+                    100))));
                 $('.Addes').html(valueaddi);
             });
 

@@ -23,7 +23,13 @@
                             @foreach ($total_invoice as $total_fee)
                                 <tr>
                                     <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
-                                    <td>{{ $total_fee->serial }}</td>
+                                    <td>
+                                        @if (!is_null($total_fee->serial))
+                                            {{ $total_fee->serial }}
+                                        @else
+                                            {{ $total_fee->belong_to }}
+                                        @endif
+                                    </td>
                                     <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
                                     <td>
                                         {!! $total_fee->status == '1'
@@ -53,16 +59,16 @@
                                                 </a>
 
                                                 <a href="#" data-bs-toggle="modal" data-bs-target="#copyLink"
-                                                    class="dropdown-item getcopy" data-serial="{{base64_encode($total_fee->serial)}}">
+                                                    class="dropdown-item getcopy"
+                                                    data-serial="{{ base64_encode($total_fee->serial) }}">
                                                     <i class="fa-regular fa-copy"></i> Copy link
                                                 </a>
 
                                                 @if ($total_fee->status != 1)
-
                                                     <a href="{{ route('management.invoices.edit', $total_fee->id) }}"
-                                                    class="dropdown-item">
-                                                    <i class="fa-regular fa-pen-to-square"></i> Edit
-                                                </a>
+                                                        class="dropdown-item">
+                                                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                                                    </a>
                                                     @permission('add-invoice')
                                                         <li>
                                                             <a href="javascript:;" data-id="{{ $total_fee->id }}"
@@ -242,11 +248,13 @@
                                 <div class="">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div class="h5 fw-bold">Paypal </div>
-                                        <button class="btn btn-primary copy-button" data-linkid="link1"><i class="fa-regular fa-copy me-2"></i> Copy</button>
+                                        <button class="btn btn-primary copy-button" data-linkid="link1"><i
+                                                class="fa-regular fa-copy me-2"></i> Copy</button>
 
                                     </div>
                                     <div class="">
-                                        <input type="text" class="form-control mt-2" name="" id="link1" value="https://example.com/link1">
+                                        <input type="text" class="form-control mt-2" name="" id="link1"
+                                            value="https://example.com/link1">
                                     </div>
                                 </div>
                             </li>
@@ -254,10 +262,12 @@
                                 <div class="">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div class="h5 fw-bold">Stripe </div>
-                                        <button class="btn btn-primary copy-button" data-linkid="link2"><i class="fa-regular fa-copy me-2"></i> Copy</button>
+                                        <button class="btn btn-primary copy-button" data-linkid="link2"><i
+                                                class="fa-regular fa-copy me-2"></i> Copy</button>
                                     </div>
                                     <div class="">
-                                        <input type="text" class="form-control mt-2" name="" id="link2" value="https://example.com/link2">
+                                        <input type="text" class="form-control mt-2" name="" id="link2"
+                                            value="https://example.com/link2">
 
                                     </div>
                                 </div>
@@ -329,17 +339,17 @@
 
                 });
 
-                $(".getcopy").on("click",function () {
+                $(".getcopy").on("click", function() {
                     var serial = $(this).data("serial");
-                    var Copylinkpaypal = "{{url('student/pay-invoices/paypal/')}}"+"/"+serial;
-                    var Copylinkstripe = "{{url('student/pay-invoices/online-payment/')}}"+"/"+serial;
+                    var Copylinkpaypal = "{{ url('student/pay-invoices/paypal/') }}" + "/" + serial;
+                    var Copylinkstripe = "{{ url('student/pay-invoices/online-payment/') }}" + "/" + serial;
                     $('#link1').val(Copylinkpaypal)
                     $('#link2').val(Copylinkstripe)
                 });
 
-                $(".copy-button").on("click",function () {
+                $(".copy-button").on("click", function() {
                     var linkId = $(this).data("linkid");
-                    var inputElement = $("#"+linkId);
+                    var inputElement = $("#" + linkId);
                     // Select the text in the input element
                     inputElement.select();
                     inputElement[0].setSelectionRange(0, 99999); /* For mobile devices */

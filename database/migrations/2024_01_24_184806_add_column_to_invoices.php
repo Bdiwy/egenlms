@@ -15,10 +15,7 @@ return new class extends Migration
     {
         Schema::table('invoices', function (Blueprint $table) {
             $table->string('belong_to')->nullable()->default(null);
-            $table->foreign('belong_to')
-                ->references('serial')
-                ->on('invoices')
-                ->onDelete('set null');
+            $table->string('serial')->nullable()->change();
         });
     }
 
