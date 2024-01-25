@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MemberCourseDetails extends Model
 {
-    use HasFactory,softDeletes,LogsActivity;
+    use HasFactory, LogsActivity, SoftDeletes;
     public $table = 'member_course_details';
     protected $guarded = [];
 
@@ -23,8 +23,8 @@ class MemberCourseDetails extends Model
     public function getCauser()
     {
         // Detect the guard name based on your conditions (e.g., user roles)
-        
-        
+
+
         if (Auth::guard('teacher')->check()) {
             return Auth::guard('teacher')->user();
         } elseif (Auth::guard('student')->check()) {
@@ -40,12 +40,11 @@ class MemberCourseDetails extends Model
     {
         CauserResolver::setCauser($this->getCauser());
         return LogOptions::defaults()
-        ->useLogName('Classes')
-        ->logOnly(["student_id","teacher_id","admin_date","student_date","teacher_date","admin_time","student_time","teacher_time","day","duration","status","class_status","accounting_statement","active_course_id","summary","homework","note","files","notify_at","started_at","ended_at","deleted_at"])
-        
-        ->logOnlyDirty(true)
-        ->dontSubmitEmptyLogs();
-    
+            ->useLogName('Classes')
+            ->logOnly(["student_id", "teacher_id", "admin_date", "student_date", "teacher_date", "admin_time", "student_time", "teacher_time", "day", "duration", "status", "class_status", "accounting_statement", "active_course_id", "summary", "homework", "note", "files", "notify_at", "started_at", "ended_at", "deleted_at"])
+
+            ->logOnlyDirty(true)
+            ->dontSubmitEmptyLogs();
     }
 
 
@@ -62,6 +61,15 @@ class MemberCourseDetails extends Model
     public function parent()
     {
         return $this->belongsTo(Student::class, 'parent_id');
+    }
+    public function group()
+    {
+        return $this->belongsTo(Group::class, 'group_id');
+    }
+
+    public function groupSessions()
+    {
+        return $this->hasMany(GroupSessions::class, 'session_id');
     }
 
     public function member_course()

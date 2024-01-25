@@ -154,41 +154,59 @@
                         </li>
                         <li class="mb-3">
                             <i class='bx bxl-paypal'></i><span class="fw-bold  "> Payment Method:</span>
-                            <span>{!! App\Models\Payment_mode::select('name')->where('code', $data->payment_method)->first()
-                                ? App\Models\Payment_mode::select('name')->where('code', $data->payment_method)->first()->name
+                            <span>{!! App\Models\Payment_mode::select('name')->where('id', $data->payment_method)->first()
+                                ? App\Models\Payment_mode::select('name')->where('id', $data->payment_method)->first()->name
                                 : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Invoice Type: </span>
                             <span>{!! $data->invoice_type == '1'
                                 ? '<span
-                                                                                                                                                class="badge bg-warning">Non-Recurring</span>'
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-warning">Non-Recurring</span>'
                                 : '<span
-                                                                                                                                                class="badge bg-success">Recurring</span>' !!}</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                                                
-                                                                                                                                            <span class="badge bg-danger">Not added</span>
-                                                                                                                                            '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    '
                                 : $data->hour_rate * $data->total_hour . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                                                                            <span class="badge bg-danger">Not added</span>
-                                                                                                                                            '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    '
                                 : $data->hour_rate . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-hourglass'></i><span class="fw-bold  "> Total Hours: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '<span class="badge bg-danger">Not
-                                                                                                                                                added</span>'
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        added</span>'
                                 : $data->total_hour . ' Hours/month' !!}</span>
+                        </li>
+                        <li class="mb-3">
+                            <i class="fa-solid fa-chalkboard-user"></i><span class="fw-bold  "> Course Type: </span>
+                            <span>
+                                @if (is_null($data->course_type))
+                                    <span class="badge bg-danger">Not added</span>
+                                @else
+                                    <span class="badge bg-secondary">
+                                        @if ($data->course_type == 0)
+                                            Monthly
+                                        @elseif($data->course_type == 1)
+                                            Hourse per Course
+                                        @else
+                                            Subscription
+                                        @endif
+                                    </span>
+                                @endif
+                            </span>
                         </li>
                     </ul>
                     <div class="d-flex justify-content-center pt-3">
@@ -259,6 +277,11 @@
                 <a class="nav-link {{ active_route('show-notifications') }}"
                     href="{{ route('management.families.show_notifications', $data->id) }}"><i
                         class="bx bx-bell me-1"></i>Notifications</a>
+            </li>
+            <li class="nav-item me-3">
+                <a class="nav-link {{ active_route('edit-timezone') }}"
+                    href="{{ route('management.editTimeZoneParent', $data->id) }}"><i
+                        class="bx bxs-cog me-1"></i>Settings</a>
             </li>
             <li class="nav-item d-flex">
                 {{-- <a class="nav-link {{active_route('show-settings')}}" href="{{route('management.families.show_settings',$data->id)}}"><i class="bx bx-link-alt me-1"></i>Settings</a> --}}
@@ -397,7 +420,7 @@
                             <label class="fw-bolder mt-3">Payment method<b class="text-danger"></b> </label>
                             <select name="payment_method" class="form-select form-select-solid" data-control="select2">
                                 @foreach ($payment_mode as $mode)
-                                    <option value="{{ $mode->code }}">{{ $mode->name }}</option>
+                                    <option value="{{ $mode->id }}">{{ $mode->name }}</option>
                                 @endforeach
                             </select>
                         @endif
@@ -576,7 +599,5 @@
             });
 
         });
-
-        
     </script>
 @endsection

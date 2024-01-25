@@ -155,10 +155,9 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-        $student = FamilyMembers::find($student_id);
         $request->validate([
             'start_date' => 'required|after:yesterday',
-            'suggested_total_hours' => 'required|numeric',
+            'suggested_total_hours' => 'numeric',
             'teacher_id' => 'required|numeric',
             'course_id' => 'required|numeric',
             'schedule' => 'required|array',
@@ -169,9 +168,24 @@ class MemberCourseController extends Controller
             $parent = Student::find($id);
             $parent_total_hours = $parent->total_hour; # total parent hours
             $parent_hour_rate = $parent->hour_rate; # total parent hours
+            $course_type = $parent->course_type;
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
-            $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
+            switch ($course_type) {
+                case "0":  // monthly
+                    $invoice_date = Carbon::now()->setDay($parent->invoice_day)->subDay(1);
+                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                        $invoice_date->addMonth(1);
+                    }
+                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $invoice_date->format('Y-m-d'));
+                    break;
+                case "1":  // hourse per course
+                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
+                    break;
+                case "2":  // subcription
+                    break;
+            }
+
             $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
             $arry_of_dates = [];
             $final_schedual = [];
@@ -188,7 +202,6 @@ class MemberCourseController extends Controller
             // return $request->schedule;
             foreach ($arry_of_dates as $index1 => $arry_of_date) {
                 foreach ($request->schedule as $index2 => $sched) {
-                    // return $sched['value'];
                     if (isset($sched['value'])) {
                         if (!$sched['time']) {
                             session()->flash('danger', 'someting went wrong times field on schedual is missing');
@@ -203,14 +216,14 @@ class MemberCourseController extends Controller
                             // return back()->withErrors('somting went wrong some duration field on schedual is missing')->withInput();
                         }
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
-                        if ($contains == true) {
-                            if ($request->suggested_total_hours != null && ($request->suggested_total_hours * 60) > $total_member_course_duration) {
-
+                        if ($contains) {
+                            if (($course_type == '1' && $request->suggested_total_hours != null && ($request->suggested_total_hours * 60) > $total_member_course_duration) || $course_type == '0') { // hours per course || monthly
+                                $total_member_course_duration += $sched['duration'];
                                 $final_schedual[$index1]['date'] = $arry_of_date['date'];
                                 $final_schedual[$index1]['name'] = $arry_of_date['name'];
                                 $final_schedual[$index1]['time'] = $sched['time'];
                                 $final_schedual[$index1]['duration'] = $sched['duration'];
-                                $total_member_course_duration += $sched['duration'];
+                            } else if ($course_type == '2') { // subscription
                             }
                         }
                     }
@@ -232,7 +245,7 @@ class MemberCourseController extends Controller
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
             }
             $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses;
-            if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses)) # check if selected hours is equal to total parent hours or not
+            if ($total_member_course_hours > $total_unused_hours_of_parent_member_courses && $course_type == '1') # check if selected hours is equal to total parent hours or not
             {
                 session()->flash('danger', 'number of hours of this course is greater than hours allocated to parent');
                 return back()->withInput();
@@ -289,11 +302,11 @@ class MemberCourseController extends Controller
 
 
                 if ($checkTeacher[0]) {
-                    # this is mean no classes found in this date and time according to teacher
+                    # this means no classes found in this date and time according to teacher
                     $classesinputs['parent_id']             = $id;
                     $classesinputs['student_id']            = $student_id;
                     $classesinputs['teacher_id']            = $teacher_id;
-                    $classesinputs['user_id']              = Auth::user()->id;
+                    $classesinputs['user_id']               = Auth::user()->id;
                     $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
                     $classesinputs['student_date']          = $student_time;
                     $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
@@ -318,28 +331,33 @@ class MemberCourseController extends Controller
             }
 
             if ($request->createInvoice == 1) {
-                // add invoice
-                $prfix = substr(system_details()->company_name, 0, 2);
-                $serialNumber = $prfix . random_int(10000, 99999);
-                while (Invoice::where('serial', $serialNumber)->exists()) {
-                    $serialNumber = $prfix . random_int(10000, 99999);
+                if (!empty($parent->payment_method)) {
+                    // add invoice
+                    $prfix = substr(system_details()->company_name, 0, 2);
+                    $serialNumbers = Invoice::pluck('serial')->toArray();
+                    do {
+                        $serialNumber = $prfix . random_int(10000, 99999);
+                    } while (in_array($serialNumber, $serialNumbers));
+                    $invoice = new Invoice();
+                    $invoice->serial = $serialNumber;
+                    $invoice->price = $total_member_course_price;
+                    $invoice->currency = $parent->currency;
+                    $invoice->status = 0;
+                    $invoice->due_date = date('Y-m-d', time());
+                    $invoice->getway = $parent->payment_method;
+                    $invoice->parent_id = $parent->id;
+                    $invoice->member_course_id = ["$member_course->id"];
+                    $invoice->save();
+
+                    $member_course->has_invoice = $invoice->id;
+                    $member_course->save();
+
+                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
+                } else {
+                    session()->flash('danger', "Can't Send invoice becuase parent hasn't payment method");
+                    // return redirect()->route('management.members.show', $student_id)->withInput();
+                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
                 }
-                $invoice = new Invoice();
-                $invoice->serial = $serialNumber;
-                $invoice->price = $total_member_course_price;
-                $invoice->currency = $parent->currency;
-                $invoice->status = 0;
-                $invoice->due_date = date('Y-m-d', time());
-                $invoice->getway = $parent->payment_method;
-                $invoice->parent_id = $parent->id;
-                $invoice->member_course_id = ["$member_course->id"];
-                $invoice->save();
-
-                $member_course->has_invoice = $invoice->id;
-                $member_course->save();
-
-                $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
-
             }
 
             DB::commit();
@@ -349,7 +367,6 @@ class MemberCourseController extends Controller
 
             DB::rollBack();
             // session()->flash('danger',$e);
-            return $e;
             // session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
@@ -1453,20 +1470,30 @@ class MemberCourseController extends Controller
 
     public function destroy($id, $student_id, $member_course_id)
     {
-        $member_course = MemberCourse::find($member_course_id);
-        foreach ($member_course->member_course_details as $member_course_detail) {
-            $member_course_detail->delete();
-        }
-        $member_course->delete();
-        // if (is_null($student->deleted_at)) {
-        //     $student->delete();
-
-        //     session()->flash('success', "Deleted successfully");
-        // } else {
-        //     $student->forceDelete();
-        //     session()->flash('success', "Force delete successfully");
+        $member_course = MemberCourse::withTrashed()->find($member_course_id);
+        // foreach ($member_course->member_course_details as $member_course_detail) {
+        //     $member_course_detail->delete();
         // }
-        session()->flash('success', "Deleted successfully");
+        // $member_course->delete();
+        if (is_null($member_course->deleted_at)) {
+            $member_course->delete();
+            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
+
+            session()->flash('success', "Deleted successfully");
+        } else {
+            $member_course->forceDelete();
+            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
+            session()->flash('success', "Force delete successfully");
+        }
+        // session()->flash('success', "Deleted successfully");
+        return back();
+    }
+
+    public function restore($id, $student_id, $member_course_id)
+    {
+        MemberCourse::withTrashed()->find($member_course_id)->restore();
+        MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
+        session()->flash('success', "Restore successfully");
         return back();
     }
 

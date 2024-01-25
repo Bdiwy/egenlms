@@ -44,7 +44,8 @@ class PaymentController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'code' => 'required|numeric|min:100|unique:payment_modes',
+            'key1' => 'required|string',
+            'key2' => 'nullable|string',
             'name' => 'required',
         ]);
 
@@ -67,7 +68,9 @@ class PaymentController extends Controller
     public function update(Request $request,$id)
     {
         $request->validate([
-            'code' => 'required|numeric|min:100|unique:payment_modes,code,'.$id,
+            // 'code' => 'required|numeric|min:100|unique:payment_modes,code,'.$id,
+            'key1' => 'required|string',
+            'key2' => 'nullable|string',
             'name' => 'required',
         ]);
 

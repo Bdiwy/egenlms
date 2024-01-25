@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
 use App\Models\Admin;
+use App\Models\Group;
 use App\Models\Trial;
+use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Shortcut;
@@ -12,6 +14,7 @@ use App\Models\Class_queue;
 use App\Models\MemberCourse;
 use App\Models\UserCategory;
 use Illuminate\Http\Request;
+use App\Models\FamilyMembers;
 use App\Models\Whatsapp_sender;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
@@ -34,14 +37,21 @@ class HomeController extends Controller
     {
         $resource = $this->resource;
         $is_status = $request->input('status');
+        $is_trial = $request->input('trial');
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
 
 
-        if (is_null($is_status)) {
+        if (is_null($is_status) && is_null($is_trial)) {
             $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->orderBy('admin_time', 'ASC')->get();
+        } else if (!is_null($is_trial)) {
+            if ($is_trial == 0) {
+                $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
+            } else {
+                $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_trial]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
+            }
         } else {
             $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
         }
@@ -73,10 +83,12 @@ class HomeController extends Controller
             if ($item->status == "10") {
                 $runningClasses += 1;
             }
+
             if ($item->status == "2") {
                 $waitingClasses += 1;
             }
-            if ($item->type == '1') {
+
+            if ($item->type == '1' or $item->type == '3') {
                 // is session
                 $totalClasses += 1;
                 if ($item->class_status == '2') {
@@ -101,7 +113,9 @@ class HomeController extends Controller
                 } elseif ($item->status == "8") {
                     $attendClasses += 1;
                 }
-            } else {
+            }
+
+            if ($item->type == '2') {
                 // is trial
                 $totalTrial += 1;
                 if ($item->status == "1") {
@@ -164,6 +178,97 @@ class HomeController extends Controller
 
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
         return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data'));
+    }
+
+    public function search(Request $request)
+    {
+        $query = $request->input('query');
+        $parents = [];
+        $students = [];
+        $teachers = [];
+        $groups = [];
+        $courses = [];
+        $invoices = [];
+        if ($query) {
+            $parents = Student::select('id', 'first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id', 'image')
+                ->where('first_name', 'like', "%$query%")
+                ->orWhere('last_name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(first_name, last_name)"), 'like', "%$query%");
+                })
+                ->orWhere('user_name', 'like', "%$query%")
+                ->orWhere('email', 'like', "%$query%")
+                ->orWhere('phone', 'like', "%$query%")
+                ->orWhere('alt_phone', 'like', "%$query%")
+                ->orWhere('timezone', 'like', "%$query%")
+                ->orWhere('currency', 'like', "%$query%")
+                ->orWhere('group_id', 'like', "%$query%")->get();
+            $students = FamilyMembers::select('id', 'name', 'age', 'gender', 'status', 'parent_id')
+                ->with(['parent' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'timezone');
+                }])
+                ->where('name', 'like', "%$query%")
+                ->orWhere('gender', 'like', "%$query%")
+                ->orWhere('status', 'like', "%$query%")
+                ->get();
+
+            $teachers = Teacher::select('id', 'first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id', 'image')
+                ->where('first_name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(first_name, last_name)"), 'like', "%$query%");
+                })
+                ->orWhere('last_name', 'like', "%$query%")
+                ->orWhere('user_name', 'like', "%$query%")
+                ->orWhere('email', 'like', "%$query%")
+                ->orWhere('phone', 'like', "%$query%")
+                ->orWhere('alt_phone', 'like', "%$query%")
+                ->orWhere('timezone', 'like', "%$query%")
+                ->orWhere('currency', 'like', "%$query%")
+                ->orWhere('group_id', 'like', "%$query%")
+                ->get();
+            $groups = Group::select('serial', 'name', 'status', 'teacher_id', 't_hour_rate')
+                ->with(['teacher' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'currency');
+                }])
+                ->where('serial', 'like', "%$query%")
+                ->orWhere('name', 'like', "%$query%")
+                ->get();
+            $courses = MemberCourse::select('member_courses.id', 'member_courses.teacher_id', 'member_courses.family_member_id', 'member_courses.serial', 'member_courses.start_date', 'member_courses.status', 'member_courses.course_id')
+                ->with(['teacher' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'hour_rate');
+                }, 'family_member' => function ($query) {
+                    $query->select('id', 'name');
+                }])
+                ->leftJoin('family_members', 'family_members.id', '=', 'member_courses.family_member_id')
+                ->leftJoin('teachers', 'teachers.id', '=', 'member_courses.teacher_id')
+                ->where('member_courses.serial', 'like', "%$query%")
+                ->orWhere('family_members.name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(teachers.first_name, ' ', teachers.last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(teachers.first_name, teachers.last_name)"), 'like', "%$query%");
+                })
+                ->get();
+
+
+            $invoices = Invoice::select('invoices.serial', 'invoices.status', 'invoices.due_date', 'invoices.parent_id', 'invoices.price', 'invoices.currency', 'invoices.group_id', 'invoices.member_course_id')
+                ->with(['parent' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name');
+                }])
+                ->join('students', 'invoices.parent_id', '=', 'students.id')
+                ->where('invoices.serial', 'like', "%$query%")
+                ->orWhere('students.first_name', 'like', "%$query%")
+                ->orWhere(function ($innerQuery) use ($query) {
+                    $innerQuery->where(DB::raw("CONCAT(students.first_name, ' ', students.last_name)"), 'like', "%$query%")
+                        ->orWhere(DB::raw("CONCAT(students.first_name, students.last_name)"), 'like', "%$query%");
+                })
+                ->orWhere('students.last_name', 'like', "%$query%")
+                ->get();
+        }
+        $resource = $this->resource;
+
+        return view('management.search', compact('resource', 'parents', 'students', 'teachers', 'groups', 'courses', 'invoices'));
     }
 
     public function getdata(Request $request)

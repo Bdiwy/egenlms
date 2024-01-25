@@ -45,7 +45,7 @@
                                             </div>
                                         @else
 
-                                            <div class="col-md-3">
+                                            <div class="{{$display}}">
                                                 <div class="form-group form-check" >
                                                     <input type="checkbox"
                                                         @php if ($item->permissions->contains('id',$permision->id)) {echo 'checked';} else {echo "";} @endphp

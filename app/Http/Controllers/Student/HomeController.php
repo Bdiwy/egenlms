@@ -3,23 +3,25 @@
 namespace App\Http\Controllers\Student;
 
 use Carbon\Carbon;
+use Stripe\Stripe;
+use App\Models\Group;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
-use App\Models\Libirary;
-use App\Models\Transaction;
 
+use App\Models\Libirary;
+use Stripe\PaymentIntent;
+use App\Models\Transaction;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use App\Models\Cancel_request;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
-use Stripe\PaymentIntent;
-use Stripe\Stripe;
 
 class HomeController extends Controller
 {
@@ -34,7 +36,7 @@ class HomeController extends Controller
     {
         return $this->id = Auth::guard('student')->user()->timezone;
     }
-    public function home(Request $request)
+    public function showTodaySessions(Request $request)
     {
         $parentid = $this->id();
         $st_timezone = Auth::guard('student')->user()->timezone;
@@ -46,11 +48,20 @@ class HomeController extends Controller
                 $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])
+                $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2'])
                     ->where('parent_id', $parentid)
                     ->where('student_date', '>=', $date1)
                     ->where('student_date', '<=', $date2)
                     ->get();
+                $group_sessions = GroupSessions::whereIn('class_status', ['1', '2'])
+                    ->where('parent_id', $parentid)->join('groups', 'group_sessions.group_id', '=', 'groups.id')
+                    ->select('group_sessions.*', 'groups.teacher_id as teacher_id', 'groups.course_id as active_course_id')
+                    ->get();
+                $group_sessions->map(function ($session) {
+                    $session['type'] = 3;
+                    return $session;
+                });
+                $sname = $normal_sessions->merge($group_sessions);
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
@@ -58,13 +69,43 @@ class HomeController extends Controller
 
                 $today = "['$date1']";
             }
-            return view('student.home', compact('sname', 'today', 'today_search'));
+            return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $group_sessions = GroupSessions::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $sname = $normal_sessions->merge($group_sessions);
 
-        return view('student.home', compact('sname', 'today', 'today_search'));
+        // return $sname;
+
+        return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
     }
+
+    public function home()
+    {
+        $parentid = $this->id();
+        $user = Auth::guard('student')->user();
+        $st_timezone = $user->timezone;
+        $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
+        $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
+        $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
+        $data = $this->getParentCoursesData($today_search);
+
+        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
+    }
+
+    private function getTeachersAndStudents($user_courses)
+    {
+        $teachersAndStudents = [];
+        foreach ($user_courses as $user_course) {
+            $teacher = Teacher::find($user_course->teacher_id);
+            $student = FamilyMembers::where("parent_id", $user_course->parent_id)->first();
+            $teachersAndStudents["$teacher->first_name $teacher->last_name"] = [explode(" ", $student->name)[0], $teacher->image];
+        }
+
+        return $teachersAndStudents;
+    }
+
     public function timetable()
     {
         $student = Auth::guard('student')->user();
@@ -85,7 +126,7 @@ class HomeController extends Controller
                                     'Course name' => $member_course->course->name,
                                     'Student name' => student_name($member_course->family_member_id),
                                     'Teacher name' => teacher_name($member_course->teacher_id),
-                                    'Class time' => date('h:i A',strtotime($sched->time)),
+                                    'Class time' => date('h:i A', strtotime($sched->time)),
                                     'Class duration' => $sched->duration,
                                 );
                                 $arry[$arry_of_day][] = $new_data;
@@ -147,12 +188,30 @@ class HomeController extends Controller
     }
 
 
-    public function library()
+    public function library(Request $request)
     {
-        $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        $query = $request->query('query');
+        $selectedCategory = $request->query('filter');
+
+        if (!is_null($query) && is_null($selectedCategory)) {
+            $posts = Libirary::where('category_id', '!=', null)
+                ->when(!is_null($query), function ($queryBuilder) use ($query) {
+                    return $queryBuilder->where('name', 'LIKE', "%$query%");
+                })
+                ->paginate(100);
+        } else if (is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
+        } else if (!is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
+        } else {
+            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        }
+
         $categories = Libirary::where('type', 'category')->get();
 
-        return view('student.views.library', compact('posts', 'categories'));
+        return view('student.views.library', compact('posts', 'categories', 'selectedCategory', 'query'));
     }
     public function billing()
     {
@@ -238,8 +297,8 @@ class HomeController extends Controller
                 "class_id"      => "required|numeric",
                 "type"          => "required",
             ]);
-            $session = MemberCourseDetails::select('type','teacher_id')->find($request->class_id);
-            if($session->type == "2") {
+            $session = MemberCourseDetails::select('type', 'teacher_id')->find($request->class_id);
+            if ($session->type == "2") {
                 return response()->json([
                     'msg'   => "Can't makeup for Trial session ",
                     'status' => 0
@@ -270,7 +329,13 @@ class HomeController extends Controller
     {
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
-        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
         return view('student.views.payinvoice', compact('data', 'courses'));
     }
 
@@ -278,27 +343,33 @@ class HomeController extends Controller
     {
         $invoice = base64_decode($request->id);
         $data = Invoice::with('parent')->where('serial', $invoice)->first();
-        $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
         $secdrft = $this->createStripeOrderSecetKey($data);
-        return view('student.views.paystripinvoice', compact('data', 'courses','secdrft'));
+        return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft'));
     }
 
     public function createStripeOrderSecetKey($invoice)
     {
         // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = stripe_account()['SECRET_KEY'];
+        $secretKey = payment_mesthods('stripe')[1];
 
         $stripe = new \Stripe\StripeClient($secretKey);
-        $fees = $invoice->price*($invoice->fees/100);
-        $total =$invoice->price+$invoice->additional+$fees;
+        $fees = $invoice->price * ($invoice->fees / 100);
+        $total = $invoice->price + $invoice->additional + $fees;
 
         $paymentIntent = $stripe->paymentIntents->create([
             'amount' => round($total) * 100,
             'currency' => $invoice->currency,
             // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
-//            'automatic_payment_methods' => [
-//                'enabled' => true,
-//            ],
+            //            'automatic_payment_methods' => [
+            //                'enabled' => true,
+            //            ],
             'payment_method_types' => ['card']
         ]);
 
@@ -308,12 +379,12 @@ class HomeController extends Controller
         return json_encode($output);
     }
 
-    public function confirm_strip(Request $request,$callback)
+    public function confirm_strip(Request $request, $callback)
     {
         //         $callback; # serial number of invoice
         //         $request;
         // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = stripe_account()['SECRET_KEY'];
+        $secretKey = payment_mesthods('stripe')[1];
 
         $invoice_serial = base64_decode($callback);
         $stripe = new \Stripe\StripeClient($secretKey);
@@ -325,7 +396,7 @@ class HomeController extends Controller
             if (!$invoice) {
                 session()->flash('danger', "Something is wrong, contact us");
                 // return redirect()->route('management.members.show', $student_id)->withInput();
-                return redirect()->route('student.payment.failed',$callback);
+                return redirect()->route('student.payment.failed', $callback);
             }
 
             DB::beginTransaction();
@@ -359,11 +430,11 @@ class HomeController extends Controller
                 return redirect()->route('student.payment.success');
             } else {
                 DB::rollBack();
-                return redirect()->route('student.payment.failed',$callback);
-
+                return redirect()->route('student.payment.failed', $callback);
             }
         }
     }
+
 
     public function paymentsuccess()
     {
@@ -371,7 +442,7 @@ class HomeController extends Controller
     }
     public function paymentfailed($serial)
     {
-        return view('student.views.paymentfailed',compact($serial));
+        return view('student.views.paymentfailed', compact($serial));
     }
 
 
@@ -439,6 +510,77 @@ class HomeController extends Controller
                 "msg"       => "Payment uncompleted"
             ]);
         }
+    }
+
+    private function getParentCoursesData($search_date)
+    {
+        $total_hours = 0;
+        $remaining_hours = 0;
+        $taken_hours = 0;
+
+        // getting normal sessions
+
+        $courses = MemberCourse::with('member_course_details')->where('parent_id', $this->id)->whereIn('status', ['1', '2'])->get(); // get all courses with their sessions
+        $trials = MemberCourseDetails::where('parent_id', $this->id)->where('type', '2')->whereIn('class_status', ['1', '2'])->get(); // get all trials with their sessions
+
+        $today_sessions = [];
+
+
+        foreach ($courses as $course) {
+            $total_hours += $course->total_hours;
+
+            foreach ($course->member_course_details as $session) {
+                if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+
+                    $remaining_hours += $session->duration / 60;
+                } else if ($session->status == 8 || $session->status == 4) { // (absent / taken)
+
+                    $taken_hours += $session->duration / 60;
+                }
+
+                if ($session->student_date == $search_date) {
+                    $today_sessions[] = $session;
+                }
+            }
+        }
+
+        foreach ($trials as $trial) {
+            if ($trial->student_date == $search_date) {
+                $today_sessions[] = $trial;
+            }
+        }
+
+
+        $groups_sessions = GroupSessions::where('parent_id', $this->id)->whereIn('class_status', [1, 2])
+            ->join('groups', 'group_sessions.group_id', '=', 'groups.id')
+            ->select('group_sessions.*', 'groups.total_hours as group_total_hours', 'groups.students as group_students', 'groups.teacher_id as teacher_id')
+            ->get(); // get all groups with their sessions
+
+        $done_groups = [];
+
+        $group_sessions = [];
+
+
+        foreach ($groups_sessions as $session) {
+            if (!in_array($session->group_id, $done_groups)) {
+                $parent_childs_in_group = FamilyMembers::where('parent_id', $this->id)->whereIn('id', json_decode($session->group_students))->select('id')->get();
+                $total_hours += $session->group_total_hours * count($parent_childs_in_group);
+                $done_groups[] = $session->group_id;
+            }
+
+            if ($session->status == 1 || $session->status == 2 || $session->status == 10) {  // (pending / waiting / running)
+
+                $remaining_hours += $session->duration / 60;
+            } else if ($session->status == 8 || $session->status == 4) { // (absent / taken)
+                $taken_hours += $session->duration / 60;
+            }
+
+            if ($session->student_date == $search_date) {
+                $group_sessions[] = $session;
+            }
+        }
+
+        return [$total_hours, $remaining_hours, $taken_hours, $today_sessions, $group_sessions];
     }
 
     public function error()

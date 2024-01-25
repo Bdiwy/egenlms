@@ -1,5 +1,4 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-
     <div class="app-brand demo">
         <a href="{{ route('teacher.home') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
@@ -7,7 +6,8 @@
                 <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:30px" alt="">
 
             </span>
-            <span class="app-brand-text demo menu-text fw-bolder ms-2">{{ system_details()->company_name }}</span>
+            <span
+                class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -66,7 +66,7 @@
         </li>
         @if (!empty(system_details()->teacherprivacy))
             <li class="menu-item {{ active_route('policy') }}">
-                <a href="{{route('teacher.privacy')}}" target="_blank" class="menu-link">
+                <a href="{{ route('teacher.privacy') }}" target="_blank" class="menu-link">
                     <i class="menu-icon fa-solid fa-triangle-exclamation fa-lg"></i>
                     <div style="padding-left: 5px">Policy</div>
                 </a>
@@ -74,10 +74,18 @@
         @endif
 
         <li class="menu-item">
-            <a href="{{ route('teacher.logout') }}" class="menu-link">
+
+            <a class="menu-link" href="{{ route('teacher.logout') }}"
+                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="menu-icon fa-solid fa-arrow-right-from-bracket"></i>
-                <div style="padding-left: 5px">Logout</div>
+                <div style="padding-left: 5px">Log Out</div>
             </a>
+
+
+            <form id="logout-form" action="{{ route('teacher.logout') }}" method="POST" style="display: none;">
+                @csrf
+                <input type="hidden" name="id" value="{{ Auth::guard('teacher')->user()->id }}">
+            </form>
         </li>
     </ul>
 

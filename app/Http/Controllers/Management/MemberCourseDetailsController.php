@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use App\Http\Controllers\Teacher\HomeController;
-
+use App\Models\GroupSessions;
 
 class MemberCourseDetailsController extends Controller
 {
@@ -57,8 +57,8 @@ class MemberCourseDetailsController extends Controller
                 'homework' => NULL,
                 'note' => NULL,
                 'files' => NULL,
-                's_start_at' =>Null,
-                't_start_at' =>Null,
+                's_start_at' => Null,
+                't_start_at' => Null,
             ]
         );
         // return redirect()->back();
@@ -140,9 +140,17 @@ class MemberCourseDetailsController extends Controller
 
                 ]);
                 $member_course_id = MemberCourseDetails::select('member_course_id', 'student_id', 'active_course_id', 'parent_id')->where('id', $request->class_id)->first();
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                $last_session = $total_course__sessions->last();
-
+                if ($member_course_id->group_id != null && $member_course_id->type == 3) {
+                    //sth
+                } else {
+                    if ($member_course_id->type != "2") {
+                        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
+                        $last_session = $total_course__sessions->last();
+                        if ($last_session->id == $request->class_id) {
+                            $this->renew_course($request->class_id);
+                        }
+                    }
+                }
 
                 $Student_Name = student_name($member_course_id->student_id);
                 $coursename = course_name($member_course_id->active_course_id);
@@ -152,11 +160,7 @@ class MemberCourseDetailsController extends Controller
                 if ($last_session->id == $request->class_id) {
                     $this->renew_course($request->class_id);
                 }
-                $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-                if ($data === '404') {
-                    $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-                } 
-
+                $data = $this->whatsappSender("$sendToGroup", "$message");
             }
             DB::commit();
             return response()->json([
@@ -182,8 +186,8 @@ class MemberCourseDetailsController extends Controller
             'class_status' => '5',
         ]);
         # 1-> Non-Recurring ## 2-> Recurring
-        $get_parent_details = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type')->where('id', $course_memebr_id->parent_id)->first();
-        $get_teacher_details = Student::select('id', 'timezone')->where('id', $course_memebr_id->teacher_id)->first();
+        $get_parent_details = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day')->find($course_memebr_id->parent_id)->first();
+        $get_teacher_details = Student::select('id', 'timezone')->find($course_memebr_id->teacher_id)->first();
         if ($get_parent_details->invoice_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
@@ -246,7 +250,22 @@ class MemberCourseDetailsController extends Controller
             }
 
             $startDate = Carbon::createFromFormat('Y-m-d', $new_course_will_started_at); # start date of course getting from user
-            $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
+            $course_type = $get_parent_details->course_type;
+
+            switch ($course_type) {
+                case "0":  // monthly
+                    $invoice_date = Carbon::now()->setDay($get_parent_details->invoice_day)->subDay(1);
+                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                        $invoice_date->addMonth(1);
+                    }
+                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $invoice_date->format('Y-m-d'));
+                    break;
+                case "1":  // hourse per course
+                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
+                    break;
+                case "2":  // subcription
+                    break;
+            }
             $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
             $arry_of_dates = [];
             $final_schedual = [];
@@ -264,15 +283,15 @@ class MemberCourseDetailsController extends Controller
             }
             foreach ($arry_of_dates as $index1 => $arry_of_date) {
                 foreach ($collection as $index2 => $sched) {
-                    // return $sched['value'];
                     $contains = str_contains($sched['value'], $arry_of_date['name']);
-                    if ($contains == true) {
-                        if (($his__schedual->total_hours * 60) > $total_member_course_duration) {
+                    if ($contains) {
+                        if (($course_type == '1' && ($his__schedual->total_hours * 60) > $total_member_course_duration) || $course_type == '0') { // hours per course
+                            $total_member_course_duration += $sched['duration'];
                             $final_schedual[$index1]['date'] = $arry_of_date['date'];
                             $final_schedual[$index1]['name'] = $arry_of_date['name'];
                             $final_schedual[$index1]['time'] = $sched['time'];
                             $final_schedual[$index1]['duration'] = $sched['duration'];
-                            $total_member_course_duration += $sched['duration'];
+                        } else if ($course_type == '2') { // subscription
                         }
                     }
                 }
@@ -364,9 +383,9 @@ class MemberCourseDetailsController extends Controller
             // default message
             if ($request->absent_by == "4") {
 
-                $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :".route('student.privacy')."\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
+                $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :" . route('student.privacy') . "\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
             } else {
-                $message = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$student_name* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" .system_details()->company_name . " Support team";
+                $message = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$student_name* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
             }
         }
 
@@ -407,10 +426,7 @@ class MemberCourseDetailsController extends Controller
 
         if ($request->sendMessage != '2') {
             // edit this function to check parent notification channal and send the report via it
-            $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-            if ($data === '404') {
-                $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-            } 
+            $data = $this->whatsappSender("$sendToGroup", "$message");
         }
 
         DB::commit();
@@ -461,10 +477,7 @@ class MemberCourseDetailsController extends Controller
         //     'message' => $message
         // ]);
 
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-        if ($data === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-        } 
+        $data = $this->whatsappSender("$sendToGroup", "$message", "high");
 
 
         // return redirect()->back();
@@ -680,14 +693,8 @@ class MemberCourseDetailsController extends Controller
                         "sendMessage"    => "required|numeric",
                     ]);
                     // send message two times for parent and teacher
-                    $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-                    $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-                    if ($data1 === '404') {
-                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-                    }
-                    if ($data2 === '404') {
-                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-                    } 
+                    $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
+                    $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
                 }
             }
 
@@ -761,14 +768,8 @@ class MemberCourseDetailsController extends Controller
                         "sendMessage"    => "required|numeric",
                     ]);
                     // send message two times for parent and teacher
-                    $data1 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-                    $data2 = $this->whatsappSender("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-                    if ($data1 === '404') {
-                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupParent", "$messageParent");
-                    }
-                    if ($data2 === '404') {
-                        $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroupTeacher", "$messageTeacher");
-                    } 
+                    $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
+                    $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
                 }
             }
             DB::commit();
@@ -1333,10 +1334,12 @@ class MemberCourseDetailsController extends Controller
     public function member_class_details($id)
     {
 
-        $data = MemberCourseDetails::where('id', $id)->first();
+        $data = MemberCourseDetails::with('groupSessions')->findOrFail($id);
+        // return $data;
         // return $data->activity_log ;
         $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         $queues = Class_queue::where('class_id', $id)->orderBy('id', 'ASC')->get();
+        // $attendStudent = GroupSessions::where(['attend', $id])->orderBy('id')->get();
         $counter = 1;
         return view('management.views.member_course_details.show_class_details', compact('data', 'timeline', 'queues', 'counter'));
     }

@@ -20,6 +20,7 @@
     </style>
 @endsection
 @section('content')
+
     <div class="col-12 mb-4">
         @include('management.components.header')
     </div>
@@ -50,24 +51,70 @@
                         <tbody>
                             @php
                                 $startTime = strtotime('23:45');
+                                $spans = ['saturday' => 1, 'sunday' => 1, 'monday' => 1, 'tuesday' => 1, 'wednesday' => 1, 'thursday' => 1, 'friday' => 1];
                             @endphp
                             @for ($i = 0; $i < 96; $i++)
                                 @php
                                     $hour = date('H:i', $startTime = strtotime('+15 minutes', $startTime));
-                                    $free = '<button data-bs-toggle="modal" data-bs-target="#addcouresModal" class="btn btn-block btn-label-primary"><i class="bx bx-plus"></i></button>';
                                 @endphp
                                 <tr>
 
-                                    <td class="text-nowrap text-center py-1 px-1"> {{ date('h:i A', strtotime($hour)) }}
+                                    <td class="text-nowrap text-center py-1 px-1">
+                                        {{ date('h:i A', strtotime($hour)) }}
                                     </td>
-                                    <td>{!! isset($teacher_schedule['0'][$hour]) ? $teacher_schedule['0'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['1'][$hour]) ? $teacher_schedule['1'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['2'][$hour]) ? $teacher_schedule['2'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['3'][$hour]) ? $teacher_schedule['3'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['4'][$hour]) ? $teacher_schedule['4'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['5'][$hour]) ? $teacher_schedule['5'][$hour] : $free !!}</td>
-                                    <td>{!! isset($teacher_schedule['6'][$hour]) ? $teacher_schedule['6'][$hour] : $free !!}</td>
 
+                                    @php
+                                        $counter = 0;
+                                    @endphp
+
+
+                                    @foreach ($spans as $key => $value)
+                                        @if ($value == 1)
+                                            @if (isset($teacher_schedule[$counter][$hour]))
+                                                @php
+                                                    $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
+                                                @endphp
+                                            @endif
+                                            <td class="text-center"
+                                                @if (isset($teacher_schedule[$counter][$hour])) rowspan="{{ $rowspan }}" @endif>
+                                                @if (isset($teacher_schedule[$counter][$hour]))
+                                                    <div class="dropdown d-inline-block d-flex align-items-stretch">
+                                                        <a class="btn btn-label-warning" href="javascript:;" type="button"
+                                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                                            {{ $teacher_schedule[$counter][$hour]['student_name'] }} <span
+                                                                class="badge ms-1 bg-label-info"> (
+                                                                {{ $teacher_schedule[$counter][$hour]['duration'] }}
+                                                                min)</span>
+                                                        </a>
+                                                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item"
+                                                                    href=" {{ route('management.members.show', $teacher_schedule[$counter][$hour]['student_id']) }}"><i
+                                                                        class="bx bx-show me-2"></i> Show
+                                                                    {{ $teacher_schedule[$counter][$hour]['student_name'] }}
+                                                                    Details </a>
+                                                            </li>
+                                                            <li><a class="dropdown-item"
+                                                                    href="{{ route('management.teacher.edit.schedual', $teacher_schedule[$counter][$hour]['course_id']) }}"><i
+                                                                        class="bx bxs-edit me-2"></i> Edit course</a></li>
+                                                        </ul>
+                                                    </div>
+                                                @endif
+                                            </td>
+
+                                            @if (isset($teacher_schedule[$counter][$hour]))
+                                                @php
+                                                    $spans[$key] += $rowspan - 1;
+                                                @endphp
+                                            @endif
+                                        @else
+                                            @php
+                                                $spans[$key] -= 1;
+                                            @endphp
+                                        @endif
+                                        @php
+                                            $counter += 1;
+                                        @endphp
+                                    @endforeach
                                 </tr>
                             @endfor
                         </tbody>
@@ -75,6 +122,7 @@
                 </div>
             </div>
         </div>
+
         <div class="modal fade" id="addcouresModal" tabindex="-1" aria-labelledby="addcouresModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-xl">
                 {{ Form::open([
@@ -100,6 +148,19 @@
             </div>
         </div>
     </div>
+    <button class="btn btn-label-primary"
+        style="position: fixed;
+            bottom: 60px;
+            right: 20px;
+            box-shadow: 1px 1px 25px;
+            border: none;
+            width: 60px;
+            height: 60px;
+            padding: 10px 20px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;"
+        data-bs-toggle="modal" data-bs-target="#addcouresModal"><i class='bx bx-plus-medical'></i></button>
 @endsection
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>

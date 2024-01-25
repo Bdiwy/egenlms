@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
+use App\Models\Group;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\fmcToken;
@@ -73,8 +74,12 @@ class InvoiceController extends Controller
     {
         $data = Invoice::find($invoice_id);
         $student = Student::find($data->parent_id);
-        $data->member_course_id;
-        $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        if ($data->group_id) {
+            $course_id = $data->group_id;
+            $member_courses = Group::where('id', $course_id)->get();
+        } else {
+            $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.show', compact(
@@ -111,13 +116,12 @@ class InvoiceController extends Controller
 
     public function store(Request $request)
     {
-        // return $request;
         $request->validate([
             'serial' => 'required',
             'due_date' => 'required',
             'parent_id' => 'required|numeric',
             'member_course_id' => 'required',
-            'price' => 'required',
+            'price' => 'nullable',
             'note' => 'nullable|string',
             'fees'      => 'required|numeric|min:0',
             'additional'        => 'required|numeric|min:0',
@@ -131,23 +135,39 @@ class InvoiceController extends Controller
 
         DB::beginTransaction();
 
-        $invoice = new Invoice();
-        $invoice->serial = $request->serial;
-        $invoice->price = $request->price;
-        $invoice->currency = $currency;
-        $invoice->status = 0;
+        foreach ($request->member_course_id as $key => $value) {
+            $invoice = new Invoice();
+            $course = MemberCourse::where('id', $value)->first();
+            if (!is_null($course)) {  // if course id is valid
+                $invoice->serial = $request->serial;
+                $invoice->belong_to = null;
+            } else {  // if user enters a custom item
+                $invoice->serial = null;
+                $invoice->belong_to = $request->serial;
+            }
+            $invoice->price = $request->price;
+            $invoice->currency = $currency;
+            $invoice->status = 0;
 
-        $invoice->fees = $request->fees;
-        $invoice->additional = $request->additional;
+            $invoice->fees = $request->fees;
+            $invoice->percentage = $request->percentage;
+            $invoice->amount = $request->amount;
+            $invoice->additional = $request->additional;
 
-        $invoice->due_date = $request->due_date;
-        $invoice->getway = $request->paymentMethod;
-        $invoice->parent_id = $request->parent_id;
-        $invoice->note = $request->note;
-        $invoice->member_course_id = $request->member_course_id;
-        $invoice->save();
+            $invoice->due_date = $request->due_date;
+            $invoice->getway = $request->paymentMethod;
+            $invoice->parent_id = $request->parent_id;
+            $invoice->note = $request->note;
+            $invoice->member_course_id = $request->member_course_id;
+            $invoice->save();
+        }
 
-        MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $invoice->id]);
+        $memberCourses = MemberCourse::whereIn('id', $request->member_course_id)->get();
+
+        if ($memberCourses->isNotEmpty()) {
+            // At least one MemberCourse record is found
+            MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $invoice->id]);
+        }
 
         if ($request->has('sendMessage') and $request->sendMessage == '1') {
             $this->sendInvoiceNotificationByAllMethods($request->parent_id, $invoice->id);
@@ -172,8 +192,11 @@ class InvoiceController extends Controller
         $student = Student::find($item->parent_id);
         $resource = $this->resource;
         $resource['action'] = 'Edit Invoice';
-        // $member_courses = MemberCourse::where([['parent_id', $$item->parent_id], ['has_invoice', '0']])->get();
-        $member_courses = MemberCourse::whereIn('id', $item->member_course_id)->get();
+        if ($item->group_id) {
+            $member_courses = Group::where('id', $item->group_id)->get();
+        } else {
+            $member_courses = MemberCourse::whereIn('id', $item->member_course_id)->get();
+        }
         $todayDate = Carbon::now()->format('Y-m-d');
         return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student'));
     }

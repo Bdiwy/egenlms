@@ -6,21 +6,22 @@
 
     </div>
     <div class="col-12">
-        <label class="fw-bolder mt-2">Code</label>
-        {!! Form::text('code', null, [ 'id' => 'code', 'placeholder' => 'Code', 'class' => 'form-control']) !!}
-    </div>
-
-    <div class="col-12">
         <label class="fw-bolder mt-2 col-12">Name</label>
         <div class="mb-10 fv-row col-12">
             {!! Form::text('name', null, [
-
                 'id' => 'name',
                 'placeholder' => 'Name',
                 'class' => 'form-control',
             ]) !!}
         </div>
 
+        <div class="col-12">
+          <label class="fw-bolder mt-2">Key 1 <small class="text-danger">*</small></label>
+          {!! Form::text('key1',null, ['id' => 'code', 'placeholder' => 'Client ID (Paypal) Or Publishable Key (Strip)', 'class' => 'form-control']) !!}
+          <label class="fw-bolder mt-2">Key 2</label>
+          {!! Form::text('key2', null,['id' => 'code', 'placeholder' => 'Secret Key', 'class' => 'form-control']) !!}
+
+      </div>
 
     </div>
     </div>

@@ -57,21 +57,42 @@
                                 @foreach ($data as $item)
                                     <tr>
                                         <td>{{ $counter++ }}</td>
-                                        <td>{{ $item->serial }}</td>
+                                        <td>
+                                            @if (!is_null($item->serial))
+                                                {{ $item->serial }}
+                                            @else
+                                                {{ $item->belong_to }}
+                                            @endif
+                                        </td>
                                         <td>{{ \Carbon\Carbon::parse($item->due_date)->format('d-m-Y') }}</td>
                                         <td><a href="{{ route('management.families.showy', $item->parent_id) }}"
                                                 title="View Parent Profile">{{ $item->parent ? $item->parent->first_name . ' ' . $item->parent->last_name : ' -- ' }}</a>
                                         </td>
                                         <td>
-                                            @php
-                                                $courses = App\Models\MemberCourse::select('id', 'serial')
-                                                    ->whereIn('id', $item->member_course_id)
-                                                    ->get();
-                                            @endphp
-                                            @foreach ($courses as $course)
-                                                <a class="badge bg-label-info d-block mb-2"
-                                                    href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
-                                            @endforeach
+                                            @if (!is_null($item->member_course_id) and is_null($item->group_id))
+                                                @php
+                                                    $courses = App\Models\MemberCourse::select('id', 'serial')
+                                                        ->whereIn('id', $item->member_course_id)
+                                                        ->get();
+                                                @endphp
+
+                                                @if (!$courses->isEmpty())
+                                                    @foreach ($courses as $course)
+                                                        <a class="badge bg-label-info d-block mb-2"
+                                                            href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                    @endforeach
+                                                @else
+                                                    <span class="badge bg-label-info d-block mb-2">None</span>
+                                                @endif
+                                            @elseif(is_null($item->member_course_id) and !is_null($item->group_id))
+                                                <a href="{{ route('management.groups.show', $item->group_id) }}">
+                                                    @php
+                                                        echo App\Models\Group::select('name')->find($item->group_id)->name;
+                                                    @endphp
+                                                </a>
+                                            @elseif(is_null($item->member_course_id) and is_null($item->group_id))
+                                                --
+                                            @endif
                                         </td>
                                         <td>
                                             @php
@@ -94,40 +115,40 @@
                                                         <i class="fa-regular fa-eye"></i> Show
                                                     </a>
                                                     @if ($item->status != 1)
-                                                    <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                                        class="dropdown-item">
-                                                        <i class="fa-regular fa-pen-to-square"></i> Edit
-                                                    </a>
-                                                    
-                                                    @permission('add-invoice')
-                                                        <a href="javascript:;" data-id="{{ $item->id }}"
-                                                            data-token="{{ csrf_token() }}"
-                                                            class="dropdown-item reSendInvoiceNotifi">
-                                                            <i class="fa-regular fa-paper-plane"></i>
-                                                            Re-Send
+                                                        <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                            class="dropdown-item">
+                                                            <i class="fa-regular fa-pen-to-square"></i> Edit
                                                         </a>
-                                                    @endpermission
 
-
-                                                    @permission('paid-invoice')
-                                                        <a href="javascript:;" data-id="{{ $item->id }}"
-                                                            class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
-                                                            data-bs-target="#editUser">
-                                                            <i class="fa-solid fa-check"></i>
-                                                            Mark as Paid
-                                                        </a>
-                                                    @endpermission
-
-                                                    @permission('delete-invoice')
-                                                        <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                            style="" class="deletForm" method="POST">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <a href="javascript:;" class="dropdown-item deleteStud">
-                                                                <i class="fa-regular fa-trash-can"></i> Delete
+                                                        @permission('add-invoice')
+                                                            <a href="javascript:;" data-id="{{ $item->id }}"
+                                                                data-token="{{ csrf_token() }}"
+                                                                class="dropdown-item reSendInvoiceNotifi">
+                                                                <i class="fa-regular fa-paper-plane"></i>
+                                                                Re-Send
                                                             </a>
-                                                        </form>
-                                                    @endpermission
+                                                        @endpermission
+
+
+                                                        @permission('paid-invoice')
+                                                            <a href="javascript:;" data-id="{{ $item->id }}"
+                                                                class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
+                                                                data-bs-target="#editUser">
+                                                                <i class="fa-solid fa-check"></i>
+                                                                Mark as Paid
+                                                            </a>
+                                                        @endpermission
+
+                                                        @permission('delete-invoice')
+                                                            <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                                style="" class="deletForm" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                    <i class="fa-regular fa-trash-can"></i> Delete
+                                                                </a>
+                                                            </form>
+                                                        @endpermission
                                                     @endif
                                                 </div>
                                             </div>
@@ -259,6 +280,16 @@
                         </form>
                     </div>
                 </div>
+            </div>
+        </div>
+    @endsection
+@else
+    @section('content')
+        @include('management.components.header')
+        <div class="middle-content container-xxl p-0 d-flex justify-content-center">
+            <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
+                <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
+                    More Info</span>
             </div>
         </div>
     @endsection

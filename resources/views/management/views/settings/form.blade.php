@@ -11,7 +11,6 @@
                 <div class="mb-10 fv-row col-12">
                     <input type="file" name="logo"
                         class="form-control {{ $errors->has('logo') ? ' is-invalid' : null }}">
-
                 </div>
             </div>
             <div class="col-12">
@@ -54,6 +53,15 @@
                         'placeholder' => 'info@companyname.com',
                         'class' => 'form-control' . ($errors->has('email_info') ? ' is-invalid' : null),
                     ]) !!}
+                </div>
+            </div>
+            <div class="col-12">
+                <label class="fw-bolder mt-3 form-label">Send message on whatsapp</label>
+                <div class="mb-10 fv-row col-12">
+                    <select name="send_group" class="form-control" id="">
+                        <option value="1" {{($item->send_group==1)?'selected':''}}>Send All Message To Group</option>
+                        <option value="2" {{($item->send_group==2)?'selected':''}}>Send All Message Private</option>
+                    </select>
                 </div>
             </div>
             <div class="col-12">
@@ -106,8 +114,8 @@
 
                 <label class="input-group-text bg-label-info" for="country_select">Select Country</label>
                 <select name="country" id="country_select"
-                    class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}"
-                    required data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
+                    class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}" required
+                    data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
                     data-placeholder="Choose country">
                     <option disabled selected>Choose country</option>
                     @foreach ($countries as $country)
@@ -120,16 +128,18 @@
 
             <label class="fw-bolder mt-3 form-label">City</label>
             <div class="input-group">
-            <label class="input-group-text bg-label-warning" for="city_select">Select City</label>
-            <select name="city" id="city_select" required class="form-select form-select-solid {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
-                <option disabled selected>Choose country first</option>
-                @if(isset($item))
-                    @if($item->city)
-                        @php $CurrentCity = App\Models\State::where('name',$item->city)->first() @endphp
+                <label class="input-group-text bg-label-warning" for="city_select">Select City</label>
+                <select name="city" id="city_select" required
+                    class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                    <option disabled selected>Choose country first</option>
+                    @if (isset($item))
+                        @if ($item->city)
+                            @php $CurrentCity = App\Models\State::where('name',$item->city)->first() @endphp
+                            <option selected value="{{ $CurrentCity->id }}">{{ $CurrentCity->name }}</option>
+                        @endif
                     @endif
-                    <option selected value="{{$CurrentCity->id}}">{{$CurrentCity->name}}</option>
-                @endif
-            </select>
+                </select>
             </div>
 
         </div>

@@ -10,9 +10,9 @@
 @section('content')
     <div class="col-12">
         <div class="card mb-4">
-            <div class="d-flex justify-content-between">
-                <h5 class="card-header">Class History</h5>
-                <div class="card-header dropdown">
+            <div class="card-header d-flex justify-content-between">
+                <h5 class="mb-0 ">Class History</h5>
+                <div class="dropdown">
                     <button type="button" class="btn btn-label-primary rounded-pill dropdown-toggle"
                         data-bs-toggle="dropdown" aria-expanded="false">
                         Actions
@@ -51,7 +51,7 @@
                         @if (date('Y-m-d', time()) == $data->admin_date and
                                 $data->admin_time <= Carbon\Carbon::parse(now())->format('H:i') and
                                 in_array($data->status, ['1', '2', '10']))
-                            <a class="dropdown-item"  data-session_id="{{ $data->id }}"
+                            <a class="dropdown-item" data-session_id="{{ $data->id }}"
                                 href="{{ meating_link($data->teacher_id) }}"><i class='bx bx-door-open'></i>
                                 Enter Class</a>
                             <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}"
@@ -73,15 +73,30 @@
                     <table class="table table-bordered table-hover">
                         <tbody class="table-border-bottom-0">
                             <tr>
+                                <th>Session Date</th>
+                                <td>{{ $data->admin_date }}</td>
+                                <th>Session Time</th>
+                                <td>{{ date('h:i A', strtotime($data->admin_time)) }}</td>
+                            </tr>
+                            <tr>
                                 <th>Student Name:</th>
-                                <td> <a href="{{route('management.members.show',$data->student_id)}}">{{ student_name($data->student_id) }}</a></td>
+                                <td>
+                                    @if ($data->type == '3')
+                                        <span class="badge bg-label-warning">Group</span>
+                                    @else
+                                        <a
+                                            href="{{ route('management.members.show', $data->student_id) }}">{{ student_name($data->student_id) }}</a>
+                                    @endif
+                                </td>
 
                                 <th>Class Duration: </th>
                                 <td><span class="badge bg-primary">{{ $data->duration }} m</span></td>
                             </tr>
                             <tr>
                                 <th>Teacher Name:</th>
-                                <td> <a href="{{route('management.teachers.showy',$data->teacher_id)}}">{{ teacher_name($data->teacher_id) }}</a></td>
+                                <td> <a
+                                        href="{{ route('management.teachers.showy', $data->teacher_id) }}">{{ teacher_name($data->teacher_id) }}</a>
+                                </td>
 
                                 <th>Class Sumary: </th>
                                 <td>{{ $data->summary ?? '--' }}</td>
@@ -98,8 +113,11 @@
                                 <td><span data-status="{{ $data->id }}">
                                         {!! getStatusBadge($data->status) !!}
                                         {!! !is_null($data->re_status)
-                                            ?getStatusBadge($data->re_status).'<a href="'.route('management.ClassHistory', $data->reschedual_from).'">(from)</a>'
-                                            :'' !!}
+                                            ? getStatusBadge($data->re_status) .
+                                                '<a href="' .
+                                                route('management.ClassHistory', $data->reschedual_from) .
+                                                '">(from)</a>'
+                                            : '' !!}
                                     </span></td>
 
                                 <th>Note: </th>
@@ -113,7 +131,7 @@
                                             @php $lastitem = end($newfiles); @endphp
                                             @foreach ($newfiles as $key => $file)
                                                 <a class="badge mb-1 bg-primary text-white"
-                                                    href="{{ asset('storage/' . $file) }}" >File
+                                                    href="{{ asset('storage/' . $file) }}">File
                                                     ({{ ++$key }})
                                                 </a>
                                                 @if ($lastitem != $file)
@@ -121,7 +139,7 @@
                                                 @endif
                                             @endforeach
                                         @else
-                                            <a class="" href="{{ asset('storage/' . $file) }}" >File
+                                            <a class="" href="{{ asset('storage/' . $file) }}">File
                                                 (1)</a>
                                         @endif
                                     @else
@@ -172,9 +190,11 @@
                                                         <span class="badge bg-label-primary">Normal</span>
                                                     @endif
                                                 </td>
-                                                <td>{{$queue->text}}</td>
-                                                <td>{!! $queue->status? admin_name($queue->status).' Close it':'<span class="badge bg-label-danger">Still open</span>' !!}</td>
-                                                <td>{{date('Y-m-d h:i A',strtotime($queue->created_at))}}</td>
+                                                <td>{{ $queue->text }}</td>
+                                                <td>{!! $queue->status
+                                                    ? admin_name($queue->status) . ' Close it'
+                                                    : '<span class="badge bg-label-danger">Still open</span>' !!}</td>
+                                                <td>{{ date('Y-m-d h:i A', strtotime($queue->created_at)) }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -188,6 +208,56 @@
                 </div>
             </div>
         </div>
+
+
+      @if(!is_null($data->group_id))
+
+        <div class="card mt-4">
+        <h5 class="card-header">Group Attendace</h5>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Student Name</th>
+                            <th>Attend</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                        @foreach ($data->groupSessions as $key => $item)
+                            <tr>
+                                <td>{{ ++$key }}</td>
+                                <td>{{ $item->student_date }}</td>
+                                <td>{{ $item->student_time }}</td>
+                                <td>{{ student_name($item->student_id) }}</td>
+                                <td>
+                                    @if ($item->attend == null)
+                                        <span class="badge bg-label-primary">--</span>
+                                    @elseif($item->attend == 0)
+                                      <span class="badge bg-label-danger">Absent</span>
+                                    @else
+                                      <span class="badge bg-label-success">Attend</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+    <br>
+      @endif
+
+
+
+
+
 
         <div class="card mb-4">
             <div class="card-header">
@@ -213,11 +283,10 @@
                                         </div>
                                         <p class="mb-2">
                                             @if ($timelines->causer_type == 'App\Models\Teacher')
-                                            <a href="{{route('management.teachers.showy',$data->teacher_id)}}">{{ teacher_name($timelines->causer_id) }}</a>
-
+                                                <a
+                                                    href="{{ route('management.teachers.showy', $data->teacher_id) }}">{{ teacher_name($timelines->causer_id) }}</a>
                                             @elseif ($timelines->causer_type == 'users')
-                                            {{ admin_name($timelines->causer_id) }}
-                                            
+                                                {{ admin_name($timelines->causer_id) }}
                                             @endif
                                             {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }}
                                         </p>

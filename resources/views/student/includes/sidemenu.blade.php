@@ -6,7 +6,8 @@
                 <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:30px" alt="">
 
             </span>
-            <span class="app-brand-text demo menu-text fw-bolder ms-2">{{ system_details()->company_name }}</span>
+            <span style="font-size:1.25rem"
+                class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -57,7 +58,7 @@
         </li>
         @if (!empty(system_details()->blog_link))
             <li class="menu-item {{ active_route('offers') }}">
-                <a href="{{system_details()->blog_link}}" class="menu-link">
+                <a href="{{ system_details()->blog_link }}" class="menu-link">
                     <i class="menu-icon fa-solid fa-quote-left fa-lg"></i>
                     <div style="padding-left: 5px">Blogs</div>
                 </a>
@@ -65,7 +66,7 @@
         @endif
         @if (!empty(system_details()->privacy))
             <li class="menu-item {{ active_route('policy') }}">
-                <a href="{{route('student.privacy')}}" class="menu-link">
+                <a href="{{ route('student.privacy') }}" class="menu-link">
                     <i class="menu-icon fa-solid fa-triangle-exclamation fa-lg"></i>
                     <div style="padding-left: 5px">Policy</div>
                 </a>

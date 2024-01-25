@@ -179,16 +179,30 @@
                                 <td>{{ $counter++ }}</td>
                                 <td>{{ date('Y-m-d', strtotime($item->admin_date)) }}</td>
                                 <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
-                                <td><a href="{{ route('management.members.show', $item->student->id) }}"
-                                                >{{ $item->student->name }}</a>
-                                            <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                <td>
+                                    @if ($item->type == '3')
+                                        {{-- it is group --}}
+                                        @php
+                                            $isGroup = true;   
+                                        @endphp
+                                        <span class="badge bg-label-warning">Group</span>
+                                    @else
+                                        @php
+                                            $isGroup = false;   
+                                        @endphp
+                                        <a href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
+                                        <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                    @endif
                                 </td>
-                                <td><a href="{{ route('management.teachers.showy', $item->teacher->id) }}"
-                                                >{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
-                                            <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                <td>
+                                    @if (!is_null($item->teacher))
+                                    <a
+                                        href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
+                                    <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                    @endif
                                 </td>
                                 <td>{{ $item->course_material->name }}
-                                            <p><small>({{ $item->duration }} mins)</small></p>
+                                    <p><small>({{ $item->duration }} mins)</small></p>
                                 </td>
                                 {{-- <td>
                                     {!! hours_left($item->member_course_id, $item->type) !!}
@@ -196,16 +210,16 @@
                                 </td> --}}
                                 <td>
                                     <a href="{{ route('management.ClassHistory', $item->id) }}"
-                                                data-status="{{ $item->id }}" >
-                                                {!! getStatusBadge($item->status) !!}<br>
-                                                {!! !is_null($item->re_status)
-                                                    ? getStatusBadge($item->re_status) .
-                                                        '<a href="' .
-                                                        route('management.ClassHistory', $item->reschedual_from) .
-                                                        '">(from)</a>'
-                                                    : '' !!}
-                                                <p><small> Show Details </small></p>
-                                            </a>
+                                        data-status="{{ $item->id }}">
+                                        {!! getStatusBadge($item->status) !!}<br>
+                                        {!! !is_null($item->re_status)
+                                            ? getStatusBadge($item->re_status) .
+                                                '<a href="' .
+                                                route('management.ClassHistory', $item->reschedual_from) .
+                                                '">(from)</a>'
+                                            : '' !!}
+                                        <p><small> Show Details </small></p>
+                                    </a>
                                 </td>
                                 <td>
                                     <div class="dropdown">
@@ -214,8 +228,7 @@
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <div class="dropdown-menu">
-                                                    @if ($haspermissionClassAction)
-
+                                            @if ($haspermissionClassAction)
                                                 <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}"
                                                     data-session_id="{{ $item->id }}" href="#">
                                                     <i class='bx bx-revision'></i>
@@ -230,8 +243,8 @@
                                                 </a>
 
                                                 <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
-                                                    data-bs-target="#markAsAttended" data-session_id="{{ $item->id }}"
-                                                    href="javascript:void(0);">
+                                                    data-bs-target="#markAsAttended"
+                                                    data-session_id="{{ $item->id }}" href="javascript:void(0);">
                                                     <i class='bx bx-check'></i>Attend Class
                                                 </a>
                                                 <a class="dropdown-item cancelMarkClass"
@@ -248,12 +261,13 @@
                                                     Absent Class
                                                 </a>
                                             @endif
-                                            <a class="dropdown-item" 
-                                                data-session_id="{{ $item->id }}"
+                                            @if (!is_null($item->teacher))
+                                            <a class="dropdown-item" data-session_id="{{ $item->id }}"
                                                 href="{{ meating_link($item->teacher_id) }}"><i
                                                     class='bx bx-door-open'></i>
                                                 Enter Class
                                             </a>
+                                            @endif
 
                                             <a class="dropdown-item sendTeacherLogin"
                                                 data-csrf_token="{{ csrf_token() }}"
@@ -262,6 +276,7 @@
                                                     class='bx bxs-send'></i>
                                                 Send Teacher Login
                                             </a>
+                                                    @if (!$isGroup)
 
                                             <a class="dropdown-item sendParentLogin"
                                                 data-csrf_token="{{ csrf_token() }}"
@@ -270,6 +285,8 @@
                                                     class='bx bxs-send'></i>
                                                 Send Student Login
                                             </a>
+                                            @endif
+
 
                                         </div>
                                     </div>
@@ -317,38 +334,38 @@
             noCalendar: true,
         })
 
-        function getcurrentHoursSessions(type,element) {
-                $.ajax({
-                    url: "{{ route('management.getdata') }}",
-                    method: 'GET',
-                    data: {
-                        type: type
-                    },
-                    beforeSend: function() {
-                        $('#'+element).html(
-                            '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
-                        );
-                    },
-                    success: function(response) {
-                        // Update the table with new data
-                        $('#'+element).html(response.data);
-                    },
-                    error: function(error) {
-                        console.error('Error fetching data:', error);
-                        $('#'+element).html('0');
+        function getcurrentHoursSessions(type, element) {
+            $.ajax({
+                url: "{{ route('management.getdata') }}",
+                method: 'GET',
+                data: {
+                    type: type
+                },
+                beforeSend: function() {
+                    $('#' + element).html(
+                        '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
+                    );
+                },
+                success: function(response) {
+                    // Update the table with new data
+                    $('#' + element).html(response.data);
+                },
+                error: function(error) {
+                    console.error('Error fetching data:', error);
+                    $('#' + element).html('0');
 
-                    }
-                });
-            }
+                }
+            });
+        }
 
         $('.waitingClassesSessions').on('click', function(e) {
-                getcurrentHoursSessions('2',"waitingClassesSessions")
-            });
-            $('.runningClassesSessions').on('click', function(e) {
-                getcurrentHoursSessions('3',"runningClassesSessions")
-            });
+            getcurrentHoursSessions('2', "waitingClassesSessions")
+        });
+        $('.runningClassesSessions').on('click', function(e) {
+            getcurrentHoursSessions('3', "runningClassesSessions")
+        });
 
-        
+
     })
 </script>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use Validator;
 use Carbon\Carbon;
+use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Course;
 use App\Models\Invoice;
@@ -70,17 +71,8 @@ class TeacherController extends Controller
                         foreach ($arry_of_days as $index => $arry_of_day) {
                             if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                                $new_data_v1 = '
-                                <div class="dropdown d-inline-block">
-                                    <a class="btn btn-label-warning" href="javascript:;" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        '. $member_course->family_member->name.' <span class="badge ms-1 bg-label-info"> (' . $sched->duration . ' min)</span>
-                                    </a>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" href="'. route('management.members.show', $member_course->family_member_id).'"><i class="bx bx-show me-2"></i> Show '. $member_course->family_member->name.' Details </a></li>
-                                        <li><a class="dropdown-item" href="'.route('management.teacher.edit.schedual', $member_course->id).'"><i class="bx bxs-edit me-2"></i> Edit course</a></li>
-                                    </ul>
-                                </div>';
-                                
+                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id];
+
 
                                 // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
 
@@ -107,7 +99,6 @@ class TeacherController extends Controller
                                     $newindex = day_name_fun($index) - 1;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
-                                
                             } else {
                             }
                         }
@@ -123,11 +114,35 @@ class TeacherController extends Controller
 
     public function index()
     {
-        $data['Active'] = Teacher::where('status','Active')->orderBy('id')->paginate(150);
+        $data['Active'] = Teacher::where('status', 'Active')->orderBy('id')->paginate(150);
         $resource = $this->resource;
         $titleOfTable =  "Active Teachers";
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
+    public function getRequests()
+    {
+        $teachers = Teacher::where('status', 'Unconfirmed')->get();
+        $resource = $this->resource;
+        return view('management.views.teachers.requests', compact('teachers', 'resource'));
+    }
+
+    public function updateScheduleForm($teacher_id)
+    {
+        $teacher_courses = MemberCourse::with(['family_member' => function ($query) {
+            $query->select('id', 'name');
+        }, 'parent' => function ($query) {
+            $query->select('id', 'first_name', 'last_name');
+        }])->select('parent_id', 'family_member_id')->where('teacher_id', $teacher_id)->get();
+
+        $parents_children_data = [];
+
+        foreach ($teacher_courses as $teacher_course) {
+            $parents_children_data["$teacher_course->parent_id"]["{$teacher_course->parent->first_name} {$teacher_course->parent->last_name}"][] = $teacher_course->family_member->name;
+        }
+
+        return view('management.views.teachers.update_schedule', compact('parents_children_data'));
     }
 
     public function teacherScope($id)
@@ -222,11 +237,11 @@ class TeacherController extends Controller
     public function deactivate($id)
     {
         $data = Teacher::findOrFail($id);
-        $class = MemberCourseDetails::where('teacher_id',$id)->count();
+        $class = MemberCourseDetails::where('teacher_id', $id)->count();
         if ($class > 0) {
             session()->flash("danger", "Can't <b>Deactivate</b> teacher, still have sessions");
             return redirect()->back();
-        } 
+        }
         $data->update(['status' => 'Deactive']);
         return redirect()->back();
     }
@@ -420,10 +435,10 @@ class TeacherController extends Controller
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
-            'zoom_email' => 'required',
+            'zoom_email' => 'nullable',
             'zoomPassword' => 'nullable',
-            'zoom_meeting_link' => 'required',
-            'group_id' => 'required',
+            'zoom_meeting_link' => 'nullable',
+            'group_id' => 'nullable',
 
         ];
 
@@ -433,13 +448,13 @@ class TeacherController extends Controller
             return redirect()->back();
         }
 
-        $item = Teacher::find($id);
+        $teacher = Teacher::find($id);
         $inputs = $request->except('image');
 
 
         if ($request->image) {
-            if (strpos($item->image, '/uploads/') !== false) {
-                $image = str_replace(asset('') . 'storage/', '', $item->image);
+            if (strpos($teacher->image, '/uploads/') !== false) {
+                $image = str_replace(asset('') . 'storage/', '', $teacher->image);
                 Storage::disk('public')->delete($image);
             }
             $inputs['image'] = $this->uploadFile($request->image, 'users');
@@ -450,7 +465,8 @@ class TeacherController extends Controller
                 ['password'          => $inputs['password']]
             );
         }
-        $item->update($inputs);
+        return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
+        $teacher->update($inputs);
 
         session()->flash('success', "Update successfully");
         return redirect()->route($this->resource['route'] . '.show', $id);
@@ -612,7 +628,6 @@ class TeacherController extends Controller
                 $classesinputs['active_course_id']      = $sourse__id_session->active_course_id;
                 $classesinputs['member_course_id']      = $memebr_course__id;
                 MemberCourseDetails::create($classesinputs);
-                
             } else {
                 return response()->json([
                     'msg' => "Teacher has session in this time",
@@ -790,7 +805,7 @@ class TeacherController extends Controller
             }
 
             // return $request->schedule;
-            
+
             foreach ($arry_of_dates as $index1 => $arry_of_date) {
                 foreach ($request->schedule as $index2 => $sched) {
                     $oldTime = $sched['time'];
@@ -826,7 +841,7 @@ class TeacherController extends Controller
                             session()->flash('danger', 'someting went wrong duration field on schedual is missing');
                             return back()->withInput();
                         }
-                        
+
 
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
                         if ($contains == true) {
@@ -838,7 +853,7 @@ class TeacherController extends Controller
                                 $final_schedual[$index1]['duration'] = $sched['duration'];
                                 $total_member_course_duration += $sched['duration'];
 
-                                
+
                                 // $filteredArr=[];
                             }
                         }
@@ -935,7 +950,7 @@ class TeacherController extends Controller
                 $system_tz  = system_tz(); # get system tz from DB
 
                 $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz,$teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
@@ -1010,7 +1025,7 @@ class TeacherController extends Controller
         }
     }
 
-    public function edit_schedual ($id) 
+    public function edit_schedual($id)
     {
         $resource = $this->resource;
         $memberCourse = MemberCourse::findOrFail($id);
@@ -1043,8 +1058,8 @@ class TeacherController extends Controller
         // return $memberCourse;
         $memberCourse->schedule;
         $scheduals = json_decode($memberCourse->schedule, true);
-        $filteredArray_new=[];
-        $filteredArr=[];
+        $filteredArray_new = [];
+        $filteredArr = [];
         foreach ($scheduals as $schedual) {
             $timeParts = explode(':', $schedual['time']);
 
@@ -1099,7 +1114,7 @@ class TeacherController extends Controller
             $parent = Student::find($id);
             $parent_total_hours = $parent->total_hour; # total parent hours
             $parent_hour_rate = $parent->hour_rate; # total parent hours
-            
+
             $parent_tz = $parent->timezone; # timezone of parent
             $teacher_tz = teacher_tz($request->teacher_id); # get tz from DB
             $system_tz  = system_tz();
@@ -1123,8 +1138,8 @@ class TeacherController extends Controller
             foreach ($arry_of_dates as $index1 => $arry_of_date) {
                 foreach ($request->schedule as $index2 => $sched) {
                     $oldTime = $sched['time'];
-                    
-                    
+
+
                     $new_sched_time = convertTimeByTimezone($sched['time'], $teacher_tz, $parent_tz);
                     // return $sched['value'];
                     $sched['time'] = $new_sched_time;

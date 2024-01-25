@@ -44,5 +44,4 @@ class FamilyMembers extends Model
     {
         return $this->hasMany(MemberCourseDetails::class, 'student_id');
     }
-
 }

@@ -66,7 +66,7 @@
                                 @foreach((array) Session::get('danger') as $alert)
                             <div class="alert alert-danger alert-dismissible" role="alert">
 
-                                {{$alert}} s
+                                {{$alert}}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                                 @endforeach

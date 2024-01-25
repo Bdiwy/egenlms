@@ -22,7 +22,7 @@ use Spatie\Activitylog\Facades\CauserResolver;
 
 class Teacher extends Authenticatable implements JWTSubject
 {
-    use HasFactory,LogsActivity, HasApiTokens;
+    use HasFactory, LogsActivity, HasApiTokens;
     use SoftDeletes;
     protected $guarded = [];
 
@@ -38,7 +38,7 @@ class Teacher extends Authenticatable implements JWTSubject
         CauserResolver::setCauser(Auth::user());
         return LogOptions::defaults()
             ->useLogName('Teacher')
-            ->logOnly(['first_name','last_name','user_name','email','phone','alt_phone','age','gender','status','country','city','timezone','hour_rate']) // Replace with the attributes you want to log
+            ->logOnly(['first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'age', 'gender', 'status', 'country', 'city', 'timezone', 'hour_rate']) // Replace with the attributes you want to log
             // ->performedOn(true)
             // ->causedBy(User::class)
             ->logOnlyDirty(true)
@@ -50,9 +50,10 @@ class Teacher extends Authenticatable implements JWTSubject
         ];*/
     }
 
-    public function setPasswordAttribute($password){
+    public function setPasswordAttribute($password)
+    {
 
-        if(!empty($password)){
+        if (!empty($password)) {
 
             $this->attributes['password'] = bcrypt($password);
         }
@@ -68,7 +69,17 @@ class Teacher extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(MemberCourseDetails::class, 'teacher_id');
     }
-    
+
+    public function password()
+    {
+        return $this->hasOne(passwordsUpdate::class, 'password');
+    }
+
+    public function groups()
+    {
+        return $this->hasMany(GroupSessions::class, 'teacher_id');
+    }
+
 
     public function teacher_salary()
     {
@@ -77,13 +88,13 @@ class Teacher extends Authenticatable implements JWTSubject
 
     public function tasks()
     {
-        return $this->morphMany(Task::class,'user');
+        return $this->morphMany(Task::class, 'user');
     }
 
 
     public function user_notification_settings()
     {
-        return $this->morphMany(UserSetting::class,'user');
+        return $this->morphMany(UserSetting::class, 'user');
     }
 
 
@@ -101,6 +112,4 @@ class Teacher extends Authenticatable implements JWTSubject
     {
         return [];
     }
-
-
 }

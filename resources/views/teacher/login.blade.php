@@ -1,48 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="light-style customizer-hide" dir="ltr" data-theme="theme-default"
-    data-template="vertical-menu-template-free">
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" dir="ltr" data-theme="theme-default"
+    data-assets-path="{{ asset('storage/assets') . '/' }}" data-template="vertical-menu-template-free">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-    <title>Login</title>
 
     <meta name="description" content="" />
+    @php
+        $system_details = system_details();
+        $companyName = $system_details->company_name;
+    @endphp
+    <title>{{ $companyName }}| Dashboard</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{asset('storage/assets/img/favicon/favicon.ico')}}" />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
-        rel="stylesheet" />
-
-    <!-- Icons. Uncomment required icon fonts -->
-    <link rel="stylesheet" href="{{asset('storage/assets/vendor/fonts/boxicons.css')}}" />
-
-    <!-- Core CSS -->
-    <link rel="stylesheet" href="{{asset('storage/assets/vendor/css/core.css')}}"
-        class="template-customizer-core-css" />
-    <link rel="stylesheet" href="{{asset('storage/assets/vendor/css/theme-default.css')}}"
-        class="template-customizer-theme-css" />
-    <link rel="stylesheet" href="{{asset('storage/assets/css/demo.css')}}" />
-
-    <!-- Vendors CSS -->
-    <link rel="stylesheet" href="{{asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css')}}" />
-
-    <!-- Page CSS -->
-    <!-- Page -->
-    <link rel="stylesheet" href="{{asset('storage/assets/vendor/css/pages/page-auth.css')}}" />
-    <!-- Helpers -->
-    <script src="{{asset('storage/assets/vendor/js/helpers.js')}}"></script>
-
-    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-    <script src="{{asset('storage/assets/js/config.js')}}"></script>
+    <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $system_details->logo) }}" />
+    @include('teacher.includes.styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-auth.css') }}">
 </head>
 
 <body>
@@ -58,26 +34,29 @@
                         <div class="app-brand justify-content-center">
                             <a href="javascript:;" class="app-brand-link gap-2">
                                 <span class="app-brand-logo demo">
-
+                                    <img src="{{ asset('storage/' . $system_details->logo) }}" width="30px"
+                                        alt="">
                                 </span>
-                                <span class="app-brand-text demo text-body fw-bolder text-uppercase">LMS</span>
+                                <span
+                                    class="app-brand-text demo text-body fw-bolder text-uppercase">{{ $system_details->company_name }}</span>
                             </a>
                         </div>
                         <!-- /Logo -->
-                        <h4 class="mb-2">Welcome to LMS! 👋</h4>
+                        <h4 class="mb-2">Welcome to {{ $system_details->company_name }}! 👋</h4>
                         <p class="mb-4">Please sign-in to your account and start the adventure</p>
 
                         <form method="POST" class="mb-3" action="{{ route('teacher.login') }}">
                             @csrf
-                            @if(Session::has('danger'))
-                            <div class="alert alert-danger mb-3" style="font-weight: bold"> {{ Session::get('danger') }}
-                            </div>
+                            @if (Session::has('danger'))
+                                <div class="alert alert-danger mb-3" style="font-weight: bold">
+                                    {{ Session::get('danger') }}
+                                </div>
                             @endif
                             <div class="mb-3">
                                 <label class="form-label">Email or username</label>
                                 <input class="form-control @error('email') is-invalid @enderror"
                                     placeholder="Enter your email or username" type="text" name="email"
-                                    autocomplete="off" value="{{old('email')}}" />
+                                    autocomplete="off" value="{{ old('email') }}" />
                             </div>
 
                             <div class="mb-3 form-password-toggle">
@@ -92,6 +71,8 @@
                                 </div>
                             </div>
 
+                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            </div>
 
 
                             <div class="mb-3">
@@ -102,13 +83,13 @@
 
 
                         </form>
-
                         <p class="text-center">
-                            {{--                        <span>New on our platform?</span>--}}
-                            {{--                        <a href="auth-register-basic.html">--}}
-                            {{--                            <span>Create an account</span>--}}
-                            {{--                        </a>--}}
+                            <span>New on our platform?</span>
+                            <a href="{{ route('register.formTeacher') }}">
+                                <span>Create an account</span>
+                            </a>
                         </p>
+
                     </div>
                 </div>
                 <!-- /Register -->
@@ -119,25 +100,14 @@
     <!-- / Content -->
 
 
-    <!-- Core JS -->
-    <!-- build:js assets/vendor/js/core.js -->
-    <script src="{{asset('storage/assets/vendor/libs/jquery/jquery.js')}}"></script>
-    <script src="{{asset('storage/assets/vendor/libs/popper/popper.js')}}"></script>
-    <script src="{{asset('storage/assets/vendor/js/bootstrap.js')}}"></script>
-    <script src="{{asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js')}}"></script>
+    <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+    @include('teacher.includes.scripts')
+    <!-- END GLOBAL MANDATORY SCRIPTS -->
 
-    <script src="{{asset('storage/assets/vendor/js/menu.js')}}"></script>
-    <!-- endbuild -->
+    <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
-    <!-- Vendors JS -->
-
-    <!-- Main JS -->
-    <script src="{{asset('storage/assets/js/main.js')}}"></script>
-
-    <!-- Page JS -->
-
-    <!-- Place this tag in your head or just before your close body tag. -->
-    <script async defer src="https://buttons.github.io/buttons.js"></script>
+    @yield('scripts')
 </body>
 
 </html>

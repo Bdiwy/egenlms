@@ -89,6 +89,12 @@ function parent_name($id)
     $teacher_name = Student::select('first_name', 'last_name')->where('id', $id)->first();
     return $teacher_name->first_name . ' ' . $teacher_name->last_name;
 }
+
+function reCAPTCHA_secret_key()
+{
+    return env('RECAPTCHA_SECRET_KEY');
+}
+
 function full_address($city, $country, $state = null)
 {
 
@@ -244,12 +250,14 @@ function hours_left($member_course_id, $type)
         $diff = $total_hours - $sessionsHours;
 
         if ($diff > ($total_hours / 2)) {
-            return '<div class="badge bg-primary">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
+            return '<div class="badge bg-label-primary">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
         } else {
-            return '<div class="badge bg-danger">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
+            return '<div class="badge bg-label-danger">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
         }
+    } else if ($type == "3") {
+        return '<div class="badge bg-label-warning"> Group </div>';
     } else {
-        return '<div class="badge bg-info"> Trial </div>';
+        return '<div class="badge bg-label-info"> Trial </div>';
     }
 
     // return $total_hours;
@@ -460,10 +468,21 @@ function getPaidTeacherReport($filter, $item, $from, $to)
     }
 }
 
-function stripe_account() {
-    return [
-        "PUBLISHABLE_KEY" => "",
-        "SECRET_KEY" => ""
+function payment_mesthods($type)
+{
+    if ($type == "paypal") {
+        $da = App\Models\Payment_mode::where('name', 'Paypal')->first();
+        if (is_null($da)) {
+            return false;
+        }
+        return $da->key1;
+    }
 
-    ];
+    if ($type == "stripe") {
+        $da = App\Models\Payment_mode::where('name', 'stripe')->first();
+        if (is_null($da)) {
+            return false;
+        }
+        return [$da->key1, $da->key2];
+    }
 }

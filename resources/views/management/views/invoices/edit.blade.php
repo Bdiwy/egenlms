@@ -122,8 +122,8 @@
                                             <div class="row w-100 m-0 p-3">
                                                 <div class="col-md-4 col-12 mb-md-0 mb-3 ps-md-0">
                                                     <p class="mb-2 repeater-title">Item</p>
-                                                    <select class="form-select item-details mb-2" multiple
-                                                        name="member_course_id[]" id="select2_course_select">
+                                                    <select class="form-select mb-2" multiple name="member_course_id[]"
+                                                        id="select2_course_select">
                                                         @foreach ($member_courses as $member_course)
                                                             <option data-price="{{ $member_course->price }}" selected
                                                                 value="{{ $member_course->id }}"
@@ -132,20 +132,6 @@
                                                                 {{ course_name($member_course->course_id) }}
                                                                 ({{ student_name($member_course->family_member_id) }})
                                                                 ({{ $member_course->price }} {{ $student->currency }})
-                                                            </option>
-                                                        @endforeach
-                                                        @php
-                                                            $coursesNo = MemberCourse::whereNotIn('id',$item->member_course_id)->where([['parent_id',$item->parent_id],['has_invoice','0']])->get();
-                                                        @endphp
-                                                           
-                                                            @foreach ($coursesNo as $coursesNoo)
-                                                            <option data-price="{{ $coursesNoo->price }}"
-                                                                value="{{ $coursesNoo->id }}"
-                                                                data-price='{{ $coursesNoo->price }}'>
-
-                                                                {{ course_name($coursesNoo->course_id) }}
-                                                                ({{ student_name($coursesNoo->family_member_id) }})
-                                                                ({{ $coursesNoo->price }} {{ $student->currency }})
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -182,10 +168,21 @@
                                                 <div class="col-md-1 col-12 pe-0">
                                                     <p class="mb-2 repeater-title">Price</p>
                                                     <p class="mb-0"><span class="totalPrice">00</span>
-                                                        <small>{{ $student->currency }}</small></p>
+                                                        <small>{{ $student->currency }}</small>
+                                                    </p>
                                                 </div>
                                             </div>
+                                            <div
+                                                class="d-flex flex-column align-items-center justify-content-between border-start p-2">
+                                                <i class="bx bx-x fs-4 text-muted cursor-pointer" data-repeater-delete></i>
+                                            </div>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button type="button" class="btn btn-primary" data-repeater-create>Add
+                                            Item</button>
                                     </div>
                                 </div>
                             </div>
@@ -208,12 +205,13 @@
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Additional:</span>
-                                            <span class="fw-medium">{{ $student->currency }} <span
-                                                    class="Addes"> {{$item->additional}}</span></span>
+                                            <span class="fw-medium">{{ $student->currency }} <span class="Addes">
+                                                    {{ $item->additional }}</span></span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Fees:</span>
-                                            <span class="fw-medium"> <span class="feess">({{$item->fees}}%) {{$persinta}}</span></span>
+                                            <span class="fw-medium"> <span class="feess">({{ $item->fees }}%)
+                                                    {{ $persinta }}</span></span>
                                         </div>
                                         <hr />
                                         <div class="d-flex justify-content-between">
@@ -246,7 +244,7 @@
                             </div>
                             <button type="submit" class="btn btn-primary d-grid w-100 mb-3">
                                 <span class="d-flex align-items-center justify-content-center text-nowrap">
-                                    <i class='bx-xs me-1 bx bx-edit'></i>Edit Invoice</span>
+                                    <i class='bx-xs me-1 bx bx-edit'></i>Submit</span>
                             </button>
                             <div class="d-flex justify-content-between mb-2">
                                 <label for="payment-terms" class="mb-0">Send Notification</label>
@@ -280,9 +278,11 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/jquery-repeater/jquery-repeater.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
-
+    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
 
     <script>
         $(function() {
@@ -296,7 +296,28 @@
             var toPrice = "{{ $totalPrice }}";
 
             var select2_course_select = $('#select2_course_select');
-            select2_course_select.select2();
+            select2_course_select.select2({
+                tags: true,
+                maximumSelectionLength: 1,
+                createTag: function(params) {
+                    return {
+                        id: params.term,
+                        text: params.term,
+                        newOption: true
+                    };
+                },
+                templateResult: function(data) {
+                    var $result = $("<span></span>");
+
+                    $result.text(data.text);
+
+                    if (data.newOption) {
+                        $result.append(" <em>(New)</em>");
+                    }
+
+                    return $result;
+                }
+            });
 
             var totalPrice = 0;
             $('#select2_course_select option:selected').each(function() {
@@ -332,7 +353,7 @@
                 $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
                 $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                100))));
+                    100))));
                 $('.Addes').html(valueaddi);
                 $('.subTotal').html(oldValueTotal)
 
@@ -361,7 +382,7 @@
                 $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
                 $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                100))));
+                    100))));
                 $('.Addes').html(valueaddi);
 
             });
@@ -383,7 +404,7 @@
                 $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
                 $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                100))));
+                    100))));
                 $('.Addes').html(valueaddi);
             });
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use Validator;
 use Carbon\Carbon;
+use App\Models\City;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\State;
@@ -11,6 +12,7 @@ use App\Models\Trial;
 use App\Models\Country;
 use App\Models\Invoice;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\Currency;
 use App\Models\Timezone;
 use Carbon\CarbonPeriod;
@@ -18,10 +20,11 @@ use App\Models\NewRequest;
 use Carbon\CarbonTimeZone;
 use App\Models\Stopstudent;
 use App\Models\MemberCourse;
+
 use App\Models\Payment_mode;
 use Illuminate\Http\Request;
-
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use App\Exports\FamiliesExport;
 use App\Models\passwordsUpdate;
 use App\Models\FamilyOwnerStatus;
@@ -32,6 +35,7 @@ use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
+use Google\Service\Dfareporting\Resource\Countries;
 
 class StudentController extends Controller
 {
@@ -81,7 +85,7 @@ class StudentController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Create Family';
         $status = FamilyOwnerStatus::all();
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
     }
@@ -108,7 +112,7 @@ class StudentController extends Controller
         $status = FamilyOwnerStatus::all();
         //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.formnewregester', compact(
             'status',
@@ -282,7 +286,22 @@ class StudentController extends Controller
             'timezone' => 'required',
             'status' => 'required',
             'group_id' => 'nullable',
+            'course_type' => 'required',
         ]);
+
+        switch ($request->course_type) {
+            case '0':
+                $request->validate([
+                    'invoice_day' => 'required',
+                ]);
+                break;
+            case '1':
+                break;
+            case '2':
+                break;
+            default:
+                break;
+        }
 
         $inputs = $request->except('timezone_diff');
 
@@ -327,7 +346,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
 
@@ -342,7 +361,7 @@ class StudentController extends Controller
     {
         $UserData = Student::where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
@@ -361,7 +380,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $staff_members = User::select('id', 'name')->get();
         $tasks = $UserData->tasks;
         $notes = $UserData->notes;
@@ -384,7 +403,7 @@ class StudentController extends Controller
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
 
@@ -415,7 +434,7 @@ class StudentController extends Controller
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
 
         $resource = $this->resource;
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
 
@@ -438,7 +457,7 @@ class StudentController extends Controller
         $status = FamilyOwnerStatus::all();
         //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
-        $payment_mode = Payment_mode::select('code', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.edit', compact('status', 'item', 'currency', 'payment_mode', 'countries', 'resource'));
     }
@@ -455,7 +474,7 @@ class StudentController extends Controller
             // 'city' => 'required',
             // 'country' => 'required',
             // 'timezone' => 'required',
-            'group_id' => 'required',
+            'group_id' => 'nullable',
 
         ]);
 
@@ -612,5 +631,25 @@ class StudentController extends Controller
             "status"    => '1',
             "msg"       => $de
         ]);
+    }
+
+
+    public function editTimeZoneParent($id)
+    {
+        $resource = $this->resource;
+        $data = Student::FindOrFail($id);
+        $countries  = Country::select('id', 'name')->get();
+        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries'));
+    }
+
+    public function updateTimeZoneParent(Request $request, $id)
+    {
+        try {
+            return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'parent');
+        } catch (\Exception $e) {
+            DB::rollback();
+            // return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
+            return redirect()->route('management.editTimeZoneParent', $id)->with('danger', "$e");
+        }
     }
 }

@@ -12,13 +12,14 @@ use Carbon\CarbonPeriod;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\GroupSessions;
 use App\Models\TeacherSalary;
 use App\Models\Cancel_request;
 use App\Models\Whatsapp_sender;
+use App\Models\Schedule_request;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
-use App\Models\Schedule_request;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -30,17 +31,19 @@ class HomeController extends Controller
     {
         return $this->id = Auth::guard('teacher')->user()->id;
     }
+
     public function timezone()
     {
-        return $this->id = Auth::guard('teacher')->user()->timezone;
+        return $this->timezone = Auth::guard('teacher')->user()->timezone;
     }
+
     public function index(Request $request)
     {
 
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
-
+        $teacher_data = $this->salaryCoursesData();
 
         if (!empty($request->input('date'))) {
             if (str_contains($request->input('date'), 'to')) {
@@ -85,7 +88,7 @@ class HomeController extends Controller
             ";
                 }
             }
-            return view('teacher.home', compact('data', 'today', 'today_search', 'de'));
+            return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
@@ -116,7 +119,57 @@ class HomeController extends Controller
             ";
             }
         }
-        return view('teacher.home', compact('data', 'today', 'today_search', 'de'));
+        return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
+    }
+
+    private function salaryCoursesData()
+    {
+        $month_sessions = MemberCourseDetails::where('member_course_details.teacher_id', $this->id)
+            ->whereIn('class_status', [1, 2])
+            ->whereMonth('teacher_date', Carbon::parse(now($this->timezone))->month)
+            ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
+            ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
+            ->get();
+        $estimated_salary = 0;
+        $salary_til_now = 0;
+        $fines = 0;
+
+        $t_hour_rate = Auth::guard('teacher')->user()->hour_rate;
+
+        $total_hours = 0;
+        $remaining_hours = 0;
+        $taken_hours = 0;
+
+
+        foreach ($month_sessions as $session) {
+            $duration = $session->duration / 60;
+            $total_hours += $duration;
+            if (in_array($session->status, [4, 8])) {
+                if (!is_null($session->group_id)) {
+                    $hour_rate = $session->hour_rate;
+                } else {
+                    $hour_rate = $t_hour_rate;
+                }
+                $taken_hours += $duration;
+                $salary_til_now += $hour_rate * $duration;
+            } else if (in_array($session->status, [1, 2, 10])) {
+                if (!is_null($session->group_id)) {
+                    $hour_rate = $session->hour_rate;
+                } else {
+                    $hour_rate = $t_hour_rate;
+                }
+                $remaining_hours += $duration;
+                $estimated_salary += $hour_rate * $duration;
+            } else if ($session->status == 3) {
+                if (!is_null($session->group_id)) {
+                    $hour_rate = $session->hour_rate;
+                } else {
+                    $hour_rate = $t_hour_rate;
+                }
+                $fines += $hour_rate * $duration;
+            }
+        }
+        return [$estimated_salary, $salary_til_now, $fines, $total_hours, $remaining_hours, $taken_hours];
     }
 
     public function timetable()
@@ -237,12 +290,30 @@ class HomeController extends Controller
         $counter = 1;
         return view('teacher.views.salary', compact('data', 'counter'));
     }
-    public function library()
+    public function library(Request $request)
     {
-        $posts = Libirary::where('category_id', '!=', null)->paginate(100);
-        $categories = Libirary::where('type','category')->get();
+        $query = $request->query('query');
+        $selectedCategory = $request->query('filter');
 
-        return view('teacher.views.library', compact('posts', 'categories'));
+        if (!is_null($query) && is_null($selectedCategory)) {
+            $posts = Libirary::where('category_id', '!=', null)
+                ->when(!is_null($query), function ($queryBuilder) use ($query) {
+                    return $queryBuilder->where('name', 'LIKE', "%$query%");
+                })
+                ->paginate(100);
+        } else if (is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
+        } else if (!is_null($query) && !is_null($selectedCategory)) {
+            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
+            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
+        } else {
+            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        }
+
+        $categories = Libirary::where('type', 'category')->get();
+
+        return view('teacher.views.library', compact('posts', 'categories', 'query', 'selectedCategory'));
     }
     public function privacyPolicy()
     {
@@ -451,12 +522,20 @@ class HomeController extends Controller
             'note' => $request->notes,
             'files' => $filename,
         ]);
-        $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
-        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-        $last_session = $total_course__sessions->last();
-        if ($last_session->id == $request->class_id) {
-            $this->renew_course($request->class_id);
+        $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->where('id', $request->class_id)->first();
+        if ($member_course_id->group_id != null && $member_course_id->type == 3) {
+            // sth
+        } else {
+            if ($member_course_id->type != "2") {
+                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
+                $last_session = $total_course__sessions->last();
+                if ($last_session->id == $request->class_id) {
+                    $this->renew_course($request->class_id);
+                }
+            }
         }
+
+
 
 
 
@@ -508,16 +587,12 @@ class HomeController extends Controller
         ]);
 
         // edit this function to check parent notification channel and send the report via it
-        $data = $this->whatsappSender("send-group-message", "POST", "$sendToGroup", "$message");
-        if ($data === '404') {
-            $this->whatsappSenderManagement("send-group-message", "POST", "$sendToGroup", "$message");
-        }
-
+        $data = $this->whatsappSender("$sendToGroup", "$message");
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
         $last_session = $total_course__sessions->last();
-        if ($last_session->id == $request->class_id) {
+        if ($last_session->id == $request->class_id && $last_session->type != "2") {
             $this->renew_course($request->class_id);
         }
 
@@ -764,7 +839,7 @@ class HomeController extends Controller
             $dataobject = $members_accept;
 
 
-/*
+            /*
             foreach ($dataobject as $item) {
                 $result = collect($item)->contains(function ($value, $key) use ($teacherID) {
                     return $key === $teacherID;
@@ -797,7 +872,6 @@ class HomeController extends Controller
                     // echo "Key '2' exist in the array.";
                     session()->flash('danger', 'Your acceptance is submitted before');
                     return redirect()->back();
-
                 }
             }
 
@@ -813,7 +887,6 @@ class HomeController extends Controller
                 session()->flash('danger', 'Error, try again later');
                 return redirect()->back();
             }
-
         }
     }
 }
