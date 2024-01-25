@@ -106,10 +106,17 @@
                                     <tbody>
                                         <tr>
                                             <td>
-                                                @foreach ($member_courses as $course)
-                                                    <a class="badge bg-label-info d-block mb-2"
-                                                        href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
-                                                @endforeach
+                                                @if ($data->parent->course_type == '0')
+                                                    @if (!is_null($data->serial))
+                                                        @foreach ($member_courses as $course)
+                                                            <a class="badge bg-label-info d-block mb-2"
+                                                                href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                        @endforeach
+                                                    @else
+                                                        {{ $data->belong_to }}
+                                                    @endif
+                                                @else
+                                                @endif
                                             </td>
                                             <td>1</td>
                                             <td>{{ $data->price }} {{ $data->currency }}</td>
