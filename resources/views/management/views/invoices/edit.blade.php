@@ -128,7 +128,6 @@
                                                             <option data-price="{{ $member_course->price }}" selected
                                                                 value="{{ $member_course->id }}"
                                                                 data-price='{{ $member_course->price }}'>
-
                                                                 {{ course_name($member_course->course_id) }}
                                                                 ({{ student_name($member_course->family_member_id) }})
                                                                 ({{ $member_course->price }} {{ $student->currency }})
@@ -282,7 +281,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js') }}"></script>
     <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
+    <script src="{{ asset('storage/assets/custom/app-invoice-add.js') }}"></script>
 
     <script>
         $(function() {

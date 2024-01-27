@@ -111,16 +111,17 @@
                             </div>
 
                             <hr class="mx-n4" />
+                            {{-- <span class="app-brand-text demo text-body text-capitalize fw-bold">Courses</span> --}}
 
                             <div class="source-item py-sm-3">
-                                <div class="mb-3" data-repeater-list="group-a">
-                                    <div class="repeater-wrapper pt-0 pt-md-4" data-repeater-item>
+                                <div class="mb-3">
+                                    <div class="repeater-wrapper pt-0 pt-md-4">
                                         <div class="d-flex border rounded position-relative pe-0">
                                             <div class="row w-100 m-0 p-3">
                                                 <div class="col-md-4 col-12 mb-md-0 mb-3 ps-md-0">
                                                     <p class="mb-2 repeater-title">Item</p>
-                                                    <select class="form-select item-details mb-2" multiple
-                                                        name="member_course_id[]" id="select2_course_select">
+                                                    <select class="form-select mb-2" multiple name="member_course_id[]"
+                                                        id="select2_course_select">
                                                         @foreach ($member_courses as $member_course)
                                                             <option data-price="{{ $member_course->price }}" selected
                                                                 value="{{ $member_course->id }}"
@@ -132,62 +133,127 @@
                                                         @endforeach
                                                     </select>
                                                 </div>
-                                                <div class="col-md-3 col-12 mb-md-0 mb-3">
+                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Cost</p>
                                                     <input type="number" name="price"
-                                                        class="form-control invoice-item-price mb-2"
-                                                        @if ($student->course_type != '0') readonly @endif />
-                                                    {{-- <div>
-                                                        <span>Discount:</span>
-                                                        <span class="discount me-2">0%</span>
-                                                        <span class="tax-1 me-2" data-bs-toggle="tooltip"
-                                                            data-bs-placement="top" title="Tax 1">0%</span>
-                                                        <span class="tax-2" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                            title="Tax 2">0%</span>
-                                                    </div> --}}
+                                                        class="form-control course-invoice-item-price"
+                                                        id="course-invoice-item-price" readonly />
                                                 </div>
 
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Fees</p>
                                                     <div class="input-group mb-3">
-                                                        <input type="number" id="paymentFees" name="fees" step="0.01"
-                                                            class="form-control" placeholder="00" aria-label="Username"
-                                                            value="0" min="0" aria-describedby="basic-addon1">
+                                                        <input type="number" id="course-invoice-item-fees" name="fees"
+                                                            step="0.01" class="form-control" placeholder="00" value="0"
+                                                            min="0" max="100" aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
-                                                    <input type="number" id="addFees" name="additional" step="0.01"
-                                                        class="form-control invoice-item-qty" value="0" />
+                                                    <input type="number" id="course-invoice-item-additional"
+                                                        name="additional" step="0.01" class="form-control"
+                                                        value="0" />
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                    <p class="mb-2 repeater-title">Disscount</p>
+                                                    <p class="mb-2 repeater-title">Discount</p>
                                                     <div class="input-group mb-3">
-                                                        <input type="number" id="percentage" name="percentage"
-                                                            step="0.01" class="form-control" placeholder="00"
-                                                            aria-label="Username" value="0" min="0"
+                                                        <input type="number" id="course-invoice-item-discount"
+                                                            name="discount" step="0.01" class="form-control"
+                                                            placeholder="00" value="0" min="0" max="100"
+                                                            aria-describedby="basic-addon1">
+                                                        <span class="input-group-text" id="basic-addon1">%</span>
+                                                    </div>
+                                                </div>
+                                                {{-- <div class="col-md-1 col-12 mb-md-0 mb-3">
+                                                    <p class="mb-2 repeater-title">Amount</p>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" id="amount" name="amount" step="0.01"
+                                                            class="form-control" placeholder="00" value="0"
+                                                            min="0" aria-describedby="basic-addon1">
+                                                    </div>
+                                                </div> --}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{-- <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                    <p class="mb-2 repeater-title">Price</p>
+                                    <p class="mb-0"><span class="totalPrice">00</span>
+                                        <small>{{ $student->currency }}</small>
+                                    </p>
+                                </div> --}}
+                            </div>
+
+                            <hr class="mx-n4" />
+                            {{-- <span class="app-brand-text demo text-body text-capitalize fw-bold">Custom Invoices</span> --}}
+                            <div class="source-item py-sm-3">
+                                <div class="mb-3" data-repeater-list="custom_invoices">
+                                    <div class="repeater-wrapper pt-0 pt-md-4" data-repeater-item>
+                                        <div class="d-flex border rounded position-relative pe-0 custom-invoice-item">
+                                            <div class="row w-100 m-0 p-3">
+                                                <div class="col-md-4 col-12 mb-md-0 mb-3 ps-md-0">
+                                                    <p class="mb-2 repeater-title">Item</p>
+                                                    <input type="text" name="item" class="form-control" required />
+                                                </div>
+                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                    <p class="mb-2 repeater-title">Cost</p>
+                                                    <input type="number" name="price"
+                                                        class="form-control custom-invoice-item-price" required />
+                                                </div>
+                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                    <p class="mb-2 repeater-title">Fees</p>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" name="fee" step="0.01"
+                                                            class="form-control custom-invoice-item-fees" placeholder="00"
+                                                            value="0" min="0" max="100"
                                                             aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                    <p class="mb-2 repeater-title">Additional</p>
+                                                    <input type="number" name="additional" step="0.01"
+                                                        class="form-control custom-invoice-item-additional" value="0" />
+                                                </div>
+                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                    <p class="mb-2 repeater-title">Discount</p>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" name="discount" step="0.01"
+                                                            class="form-control custom-invoice-item-discount" placeholder="00"
+                                                            value="0" min="0" max="100"
+                                                            aria-describedby="basic-addon1">
+                                                        <span class="input-group-text" id="basic-addon1">%</span>
+                                                    </div>
+                                                </div>
+                                                {{-- <div class="col-md-1 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Amount</p>
                                                     <div class="input-group mb-3">
                                                         <input type="number" id="amount" name="amount" step="0.01"
-                                                            class="form-control" placeholder="00" aria-label="Username"
-                                                            value="0" min="0" aria-describedby="basic-addon1">
+                                                            class="form-control" placeholder="00" value="0"
+                                                            min="0" aria-describedby="basic-addon1">
                                                     </div>
-                                                </div>
+                                                </div> --}}
+
+                                            </div>
+                                            <div
+                                                class="d-flex flex-column align-items-center justify-content-between border-start p-2">
+                                                <i class="bx bx-x fs-4 text-muted cursor-pointer" data-repeater-delete></i>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                    {{-- <p class="mb-2 repeater-title">Price</p> --}}
-                                    <p class="mb-0"><span class="totalPrice">00</span>
+                                <div class="col-md-2 col-12 mb-3">
+                                    <p class="mb-0">
+                                        <span id="custom-total-price">0</span>
                                         <small>{{ $student->currency }}</small>
                                     </p>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button type="button" id="add-item" class="btn btn-primary"
+                                            data-repeater-create>Add Item</button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -203,27 +269,29 @@
                                 <div class="col-md-6 d-flex justify-content-end">
                                     <div class="invoice-calculations">
                                         <div class="d-flex justify-content-between mb-2">
-                                            <span class="w-px-100">Subtotal:</span>
-                                            <span class="fw-medium">{{ $student->currency }} <span class="subTotal"></span>
+                                            <span class="w-px-100">Net Price:</span>
+                                            <span class="net-price"></span>
+                                            <span class="fw-medium">{{ $student->currency }}
                                             </span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Additional:</span>
-                                            <span class="fw-medium">{{ $student->currency }} <span
-                                                    class="Addes">0.0</span></span>
+                                            <span class="adds">0.0</span> <span
+                                                class="fw-medium">{{ $student->currency }}</span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Fees:</span>
-                                            <span class="fw-medium"> <span class="feess">00.00</span></span>
+                                            <span class="fw-medium"> <span class="fees">00.00</span></span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
-                                            <span class="w-px-100">Disscount:</span>
-                                            <span class="fw-medium"> <span class="percentage">00.00</span></span>
+                                            <span class="w-px-100">Discount:</span>
+                                            <span class="fw-medium"> <span class="discounts">00.00</span></span>
                                         </div>
                                         <hr />
                                         <div class="d-flex justify-content-between">
                                             <span class="w-px-100">Total:</span>
-                                            <span class="fw-medium">{{ $student->currency }} <span class="totalPrice"></span>
+                                            <span class="fw-medium">{{ $student->currency }} <span
+                                                    class="total_totalPrice"></span>
                                             </span>
                                         </div>
                                     </div>
@@ -285,167 +353,185 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/jquery-repeater/jquery-repeater.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
-
+    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js') }}"></script>
+    <script src="{{ asset('storage/assets/custom/app-invoice-add.js') }}"></script>
 
     <script>
-        $(function() {
-            'use strict';
+        'use strict';
+        var select2_course_select = $('#select2_course_select');
 
-            $('.students_form').on('submit', function(e) {
-                $('.sbmit_btn').html(
-                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                );
-            })
+        let totalCoursesPrice = 0;
+        let totalCoursesFees = 0;
+        let totalCoursesDiscount = 0;
+        let totalCoursesAdd = 0;
 
-            var select2_course_select = $('#select2_course_select');
-            select2_course_select.select2({
-                tags: true,
-                maximumSelectionLength: 1,
-                createTag: function(params) {
-                    return {
-                        id: params.term,
-                        text: params.term,
-                        newOption: true
-                    };
-                },
-                templateResult: function(data) {
-                    var $result = $("<span></span>");
+        let totalCustomPrice = 0;
+        let totalCustomFees = 0;
+        let totalCustomDiscount = 0;
+        let totalCustomAdd = 0;
 
-                    $result.text(data.text);
+        let totalPrice = 0;
 
-                    if (data.newOption) {
-                        $result.append(" <em>(New)</em>");
-                    }
+        function updateValues(totalCoursesPrice, totalCoursesFees, totalCoursesAdditionals, totalCoursesDiscount) {
 
-                    return $result;
-                }
+            // calculate custom items
+            let customItems = document.querySelectorAll(".custom-invoice-item");
+            let totalDiscountedCustomPrice = 0;
+
+            customItems.forEach((item) => {
+                const priceInput = item.querySelector(".custom-invoice-item-price");
+                const feesInput = item.querySelector(".custom-invoice-item-fees");
+                const additionalInput = item.querySelector(".custom-invoice-item-additional");
+                const discountInput = item.querySelector(".custom-invoice-item-discount");
+
+                const price = parseFloat(priceInput.value) || 0;
+                const fees = parseFloat(feesInput.value) || 0;
+                const additional = parseFloat(additionalInput.value) || 0;
+                const discount = parseFloat(discountInput.value) || 0;
+
+                // Calculate the total for each item
+                const itemTotal = price + (price * (fees / 100)) + additional;
+                const discountedItemTotal = itemTotal - (itemTotal * (discount / 100));
+
+                // Add the individual item total to the corresponding total variables
+                totalCustomPrice += price;
+                totalCustomFees += fees;
+                totalCustomAdd += additional;
+                totalCustomDiscount += discount;
+
+                // Add the discounted item total to the grand total
+                totalDiscountedCustomPrice += discountedItemTotal;
             });
 
-            var totalPrice = 0;
+            document.getElementById("custom-total-price").textContent = totalDiscountedCustomPrice.toFixed(2);
+
+            // Calculate total price
+            totalPrice = totalDiscountedCustomPrice + totalCoursesPrice + (totalCoursesPrice * (totalCoursesFees / 100)) +
+                parseFloat(totalCoursesAdditionals);
+            totalPrice -= totalCoursesPrice * (totalCoursesDiscount / 100);
+
+            $('.total_totalPrice').html('');
+            $('.total_totalPrice').html(totalPrice);
+
+            document.querySelector(".total_totalPrice").textContent = totalPrice.toFixed(2);
+        }
+
+        function calculateTotal() {
+            totalCoursesPrice = 0;
+            totalCoursesFees = 0;
+            totalCoursesDiscount = 0;
+            totalCoursesAdd = 0;
+
+            totalCustomPrice = 0;
+            totalCustomFees = 0;
+            totalCustomDiscount = 0;
+            totalCustomAdd = 0;
+
+            totalPrice = 0
+
             $('#select2_course_select option:selected').each(function() {
                 var dataValue = $(this).data("price");
-                totalPrice += dataValue;
+                totalCoursesPrice += dataValue;
             });
 
-            $('.invoice-item-price').val(totalPrice);
-            $('.totalPrice,.subTotal').html(totalPrice);
+            totalCoursesFees = document.getElementById("course-invoice-item-fees").value; // courses fees
+            totalCoursesDiscount = document.getElementById("course-invoice-item-discount").value; // courses discount
+            totalCoursesAdd = document.getElementById("course-invoice-item-additional").value; // courses additional
 
-            select2_course_select.on('change', function() {
-                totalPrice = 0;
-                $('#select2_course_select option:selected').each(function() {
-                    var dataValue = $(this).data("price");
-                    totalPrice += dataValue;
+            updateValues(totalCoursesPrice, totalCoursesFees, totalCoursesAdd, totalCoursesDiscount);
+        }
+
+        // Attach a "change" event listener to each input element
+        function attachChangeEventListeners() {
+            const customPriceInputs = document.querySelectorAll(
+                ".custom-invoice-item-price"
+            );
+            const customFeesInputs = document.querySelectorAll(
+                ".custom-invoice-item-fees"
+            );
+            const customAddInputs = document.querySelectorAll(
+                ".custom-invoice-item-additional"
+            );
+            const customDiscountInputs = document.querySelectorAll(
+                ".custom-invoice-item-discount"
+            );
+
+            customPriceInputs.forEach((input) => {
+                input.addEventListener("change", function() {
+                    calculateTotal();
+                    $('.course-invoice-item-price').val('');
+                    $('.course-invoice-item-price').val(totalCoursesPrice);
+                    $('.net-price').html('');
+                    $('.net-price').html(parseFloat(totalCustomPrice) + parseFloat(totalCoursesPrice));
                 });
 
-                $('.invoice-item-price').val('');
-                $('.invoice-item-price').val(totalPrice);
-                $('.totalPrice').html('');
-                $('.totalPrice').html(totalPrice);
-
-                var valueaddi = parseFloat($('#addFees').val());
-
-                var percentage = parseFloat($('#paymentFees').val());
-
-                var oldValueTotal = parseFloat($('.invoice-item-price').val());
-
-                var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
-
-                $('.totalPrice').html();
-                $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
-
-                $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                    100))));
-                $('.Addes').html(valueaddi);
-                $('.subTotal').html(oldValueTotal)
-
-
-
+            });
+            customFeesInputs.forEach((input) => {
+                input.addEventListener("change", function() {
+                    calculateTotal();
+                    $('.fees').html('(' + parseFloat(totalCoursesFees) + '%)' + '(' + parseFloat(
+                            totalCustomFees) +
+                        '%)');
+                });
+            });
+            customAddInputs.forEach((input) => {
+                input.addEventListener("change", function() {
+                    calculateTotal();
+                    $('.adds').html(parseFloat(totalCustomAdd) + parseFloat(totalCoursesAdd));
+                });
+            });
+            customDiscountInputs.forEach((input) => {
+                input.addEventListener("change", function() {
+                    calculateTotal();
+                    $('.discounts').html('(' + parseFloat(totalCoursesDiscount) + '%)' + '(' + parseFloat(
+                        totalCustomDiscount) + '%)');
+                });
 
             });
+        }
 
-            $('#addFees').on('change', function() {
-                // Additional Fees
-                var inputValue = $(this).val();
-
-                if (inputValue === "") {
-                    // Set the input value to "0"
-                    $(this).val("0");
-                }
-                var valueaddi = parseFloat($(this).val());
-
-                var percentage = parseFloat($('#paymentFees').val());
-
-                var oldValueTotal = parseFloat($('.invoice-item-price').val());
-
-                var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
-
-                $('.totalPrice').html();
-                $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
-
-                $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                    100))));
-                $('.Addes').html(valueaddi);
-
-            });
-            $('#paymentFees').on('change', function() {
-                var inputValue = $(this).val();
-
-                if (inputValue === "") {
-                    // Set the input value to "0"
-                    $(this).val("0");
-                }
-                var percentage = parseFloat($(this).val());
-                var valueaddi = parseFloat($('#addFees').val());
-
-                var oldValueTotal = parseFloat($('.invoice-item-price').val());
-
-                var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
-
-                $('.totalPrice').html();
-                $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
-
-                $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
-                    100))));
-                $('.Addes').html(valueaddi);
-            });
-
-
-
-            $('#percentage, #amount', ).on('change', function() {
-
-                calculateTotal();
-            });
-
-
-            function calculateTotal() {
-                // حساب إجمالي الفاتورة بناءً على القيم
-                var additionalFees = parseFloat($('#addFees').val()) || 0;
-                var feesPercentage = parseFloat($('#paymentFees').val()) || 0;
-                var feesValue = (totalPrice * feesPercentage) / 100;
-
-                var subTotal = totalPrice;
-                var additional = additionalFees;
-                var fees = feesValue;
-
-                var percentage = parseFloat($('#percentage').val()) || 0;
-                var totalBeforeDiscount = subTotal + additional + fees;
-                // خصم قيمة percentage
-                var discountAmount = (totalBeforeDiscount * percentage) / 100;
-                var totalAfterDiscount = totalBeforeDiscount - discountAmount;
-
-                // عرض القيم في العناصر المناسبة
-                $('.subTotal').text(subTotal.toFixed(2));
-                $('.Addes').text(additional.toFixed(2));
-                $('.feess').text('(' + feesPercentage + '%) ' + fees.toFixed(2));
-                $('.percentage').text('(' + percentage + '%) ' + discountAmount.toFixed(2));
-                $('.totalPrice').text(totalAfterDiscount.toFixed(2));
-                $('#amount').val(discountAmount);
-            }
-
+        select2_course_select.on('change', function() {
             calculateTotal();
-
+            $('.course-invoice-item-price').val('');
+            $('.course-invoice-item-price').val(totalCoursesPrice);
+            $('.net-price').html('');
+            $('.net-price').html(parseFloat(totalCustomPrice) + parseFloat(totalCoursesPrice));
         });
+
+        $('#course-invoice-item-fees').on('change', function() {
+            calculateTotal();
+            $('.fees').html('(' + totalCoursesFees + '%)' + '(' + totalCustomFees + '%)');
+        });
+
+        $('#course-invoice-item-additional').on('change', function() {
+            calculateTotal();
+            $('.adds').html(parseFloat(totalCustomAdd) + parseFloat(totalCoursesAdd));
+        });
+
+        $('#course-invoice-item-discount').on('change', function() {
+            calculateTotal();
+            $('.discounts').html('(' + totalCoursesDiscount + '%)' + '(' + totalCustomDiscount + '%)');
+        });
+
+        $('.students_form').on('submit', function(e) {
+            $('.sbmit_btn').html(
+                `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+            );
+        })
+
+        select2_course_select.select2({});
+
+        calculateTotal();
+        $('.net-price').html('');
+        $('.net-price').html(parseFloat(totalCustomPrice) + parseFloat(totalCoursesPrice));
+        $('.course-invoice-item-price').val('');
+        $('.course-invoice-item-price').val(totalCoursesPrice);
+        $('.fees').html('(' + totalCoursesFees + '%)' + '(' + totalCustomFees + '%)');
+        $('.adds').html(parseFloat(totalCustomAdd) + parseFloat(totalCoursesAdd));
+        $('.discounts').html('(' + totalCoursesDiscount + '%)' + '(' + totalCustomDiscount + '%)');
+
+        attachChangeEventListeners();
     </script>
 @endsection
