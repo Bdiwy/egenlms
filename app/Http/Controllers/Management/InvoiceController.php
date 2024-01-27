@@ -116,6 +116,7 @@ class InvoiceController extends Controller
 
     public function store(Request $request)
     {
+        // dd($request);
         $request->validate([
             'serial' => 'required',
             'due_date' => 'required',
@@ -135,24 +136,42 @@ class InvoiceController extends Controller
 
         DB::beginTransaction();
 
-        foreach ($request->member_course_id as $key => $value) {
+        $collective_invoice = new Invoice();
+        $collective_invoice->serial = $request->serial;
+        $collective_invoice->belong_to = null;
+        $collective_invoice->price = $request->price;
+        $collective_invoice->currency = $currency;
+        $collective_invoice->status = 0;
+
+        $collective_invoice->fees = $request->fees;
+        $collective_invoice->percentage = $request->discount;
+        $collective_invoice->amount = $request->amount;
+        $collective_invoice->additional = $request->additional;
+
+        $collective_invoice->due_date = $request->due_date;
+        $collective_invoice->getway = $request->paymentMethod;
+        $collective_invoice->parent_id = $request->parent_id;
+        $collective_invoice->note = $request->note;
+        $collective_invoice->member_course_id = $request->member_course_id;
+        $collective_invoice->save();
+
+        $price = 0;
+        $fees = 0;
+        $additional = 0;
+        $percentage = 0;
+
+        foreach ($request->custom_invoices as $index => $custom_invoice) {
             $invoice = new Invoice();
-            $course = MemberCourse::where('id', $value)->first();
-            if (!is_null($course)) {  // if course id is valid
-                $invoice->serial = $request->serial;
-                $invoice->belong_to = null;
-            } else {  // if user enters a custom item
-                $invoice->serial = null;
-                $invoice->belong_to = $request->serial;
-            }
-            $invoice->price = $request->price;
+            $invoice->serial = null;
+            $invoice->belong_to = $request->serial;
+            $invoice->price = $custom_invoice["price"];
             $invoice->currency = $currency;
             $invoice->status = 0;
 
-            $invoice->fees = $request->fees;
-            $invoice->percentage = $request->percentage;
-            $invoice->amount = $request->amount;
-            $invoice->additional = $request->additional;
+            $invoice->fees = $custom_invoice["fee"];
+            $invoice->percentage = $custom_invoice["discount"];
+            $invoice->amount = 1;
+            $invoice->additional = $custom_invoice["additional"];
 
             $invoice->due_date = $request->due_date;
             $invoice->getway = $request->paymentMethod;
@@ -160,17 +179,28 @@ class InvoiceController extends Controller
             $invoice->note = $request->note;
             $invoice->member_course_id = $request->member_course_id;
             $invoice->save();
+
+            $price += $custom_invoice["price"];
+            $fees += $custom_invoice["fee"];
+            $additional += $custom_invoice["additional"];
+            $percentage += $custom_invoice["discount"];
         }
 
-        $memberCourses = MemberCourse::whereIn('id', $request->member_course_id)->get();
+        $collective_invoice->price = $price;
+        $collective_invoice->fees = $fees;
+        $collective_invoice->additional = $additional;
+        $collective_invoice->percentage = $percentage;
+        $collective_invoice->save();
 
-        if ($memberCourses->isNotEmpty()) {
-            // At least one MemberCourse record is found
-            MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $invoice->id]);
-        }
+        // $memberCourses = MemberCourse::whereIn('id', $request->member_course_id)->get();
+
+        // if ($memberCourses->isNotEmpty()) {
+        //     // At least one MemberCourse record is found
+        //     MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $collective_invoice->id]);
+        // }
 
         if ($request->has('sendMessage') and $request->sendMessage == '1') {
-            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $invoice->id);
+            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id);
         }
 
         DB::commit();
