@@ -154,16 +154,13 @@
                                     </td>
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
-                                            @if (
-                                            Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
-                                                Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)
-                                                ) 
-                                                and $item->status == '1')
+                                            @if (Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
+                                                    Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)) and
+                                                    $item->status == '1')
                                                 <a type='button' class='btn btn-label-info enter_class refresh-link'
                                                     target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
-                                                    href='{{ meating_link($item->teacher_id) }}'><i
+                                                    href='{{ route('teacher.session.classRoom', [$item->id, '2']) }}'><i
                                                         class='bx bx-door-open me-1'></i> Enter</a>
-
                                                 <a type="button" class="btn btn-label-secondary cancel__btn"
                                                     data-bs-toggle="modal" data-bs-target="#modalTop"
                                                     data-class_date="{{ $item->teacher_date }}"
@@ -171,25 +168,36 @@
                                                     data-parent_id="{{ $item->parent_id }}"
                                                     data-class_id="{{ $item->id }}"><i class='bx bxs-user-x me-1'></i>
                                                     Cancel</a>
+                                            @else
+                                                @if ($item->status == '10' or $item->status == '2')
+                                                    <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                                        data-session_id='{{ $item->id }}' data-check='ture'
+                                                        href='{{ route('teacher.session.classRoom', [$item->id, '2']) }}'><i
+                                                            class='bx bx-door-open me-1'></i> Enter again</a>
+
+                                                    <button type="button" class="endclass btn btn-label-success"
+                                                        data-bs-toggle="modal" data-bs-target="#endclass"
+                                                        data-session_id='{{ $item->id }}'>
+                                                        <i class='bx bx-check me-1'></i> End class
+                                                    </button>
+                                                    <a type="button" class="btn btn-label-danger markasAbsent_teacher"
+                                                        data-bs-toggle="modal" data-bs-target="#markasAbsent_teacher"
+                                                        data-class_id="{{ $item->id }}">
+                                                        <i class='bx bxs-user-x me-1'></i> Absent
+                                                    </a>
+                                                @else
+                                                    <a type="button" class="btn btn-label-secondary cancel__btn"
+                                                        data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                        data-class_date="{{ $item->teacher_date }}"
+                                                        data-class_time="{{ $item->teacher_time }}"
+                                                        data-parent_id="{{ $item->parent_id }}"
+                                                        data-class_id="{{ $item->id }}"><i
+                                                            class='bx bxs-user-x me-1'></i>
+                                                        Cancel</a>
+                                                @endif
                                             @endif
 
-                                            @if ($item->status == '10' or $item->status == '2')
-                                                <a type='button' class='btn btn-label-info enter_class' target='_blank'
-                                                    data-session_id='{{ $item->id }}' data-check='ture'
-                                                    href='{{ meating_link($item->teacher_id) }}'><i
-                                                        class='bx bx-door-open me-1'></i> Enter again</a>
 
-                                                <button type="button" class="endclass btn btn-label-success"
-                                                    data-bs-toggle="modal" data-bs-target="#endclass"
-                                                    data-session_id='{{ $item->id }}'>
-                                                    <i class='bx bx-check me-1'></i> End class
-                                                </button>
-                                                <a type="button" class="btn btn-label-danger markasAbsent_teacher"
-                                                    data-bs-toggle="modal" data-bs-target="#markasAbsent_teacher"
-                                                    data-class_id="{{ $item->id }}">
-                                                    <i class='bx bxs-user-x me-1'></i> Absent
-                                                </a>
-                                            @endif
                                             @php $allowedValues = [3, 4, 5, 6, 7, 8, 9, 11]; @endphp
                                             @if (in_array($item->status, $allowedValues))
                                                 {!! getStatusBadge($item->status) !!}
