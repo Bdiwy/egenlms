@@ -71,7 +71,7 @@
                                 </div>
                             </div>
 
-                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="6LddKl4pAAAAACGpG0O9vYmuYuK2hs9-50Dr0KD8">
                             </div>
 
 

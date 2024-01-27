@@ -121,7 +121,7 @@
                             @error('register-error')
                                 <div class="mt-2">Error</div>
                             @enderror
-                            <div class="g-recaptcha mb-3 ms-5" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            <div class="g-recaptcha mb-3 ms-5" data-sitekey="6LddKl4pAAAAACGpG0O9vYmuYuK2hs9-50Dr0KD8">
                             </div>
 
                             <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Sign up</button>

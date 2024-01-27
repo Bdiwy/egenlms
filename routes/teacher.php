@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StartMeetingController;
 use App\Http\Controllers\Teacher\RegisterController;
 
 /*
@@ -60,6 +61,9 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::post('get-schedual', 'HomeController@get_schedual');
         Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
         Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+        
+        Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
+
 
         Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
         Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
