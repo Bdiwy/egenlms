@@ -66,9 +66,9 @@ class HomeController extends Controller
             }
             $de = '';
             foreach ($data as $item) {
-                $teacher_link = meating_link($item->teacher_id);
-                $startTime = Carbon::parse(now($this->timezone()))->timestamp;
-                $finishTime = Carbon::parse($item->teacher_time)->timestamp - 300000;
+                $teacher_link = route('teacher.session.classRoom',[$item->id,'2']);
+                $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
+                $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
                 $totalDuration = $finishTime - $startTime;
                 $newTime = $totalDuration * 1000;
@@ -77,7 +77,7 @@ class HomeController extends Controller
             <script>
             var ss_" . $item->id . " =  setInterval(() => {
                  $('.actions" . $item->id . "').prepend(`
-                    <a type='button' class='btn btn-label-success' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
+                    <a type='button' class='btn btn-label-info' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
                  `);
 
                     clearInterval(ss_" . $item->id . ");
@@ -97,8 +97,8 @@ class HomeController extends Controller
         ])->get();
         $de = '';
         foreach ($data as $item) {
-            $teacher_link = meating_link($item->teacher_id);
-            $startTime = Carbon::parse(now($this->timezone()))->timestamp;
+            $teacher_link = route('teacher.session.classRoom', [$item->id, '2']);
+            $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
             $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
             $totalDuration = $finishTime - $startTime;
@@ -108,7 +108,7 @@ class HomeController extends Controller
             <script>
             var ss_" . $item->id . " =  setInterval(() => {
                  $('.actions" . $item->id . "').prepend(`
-                    <a type='button' class='btn btn-label-success' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
+                    <a type='button' class='btn btn-label-info' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
                  `);
 
                     clearInterval(ss_" . $item->id . ");

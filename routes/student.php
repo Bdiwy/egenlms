@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StartMeetingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +46,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
             Route::get('library', 'HomeController@library')->name('library');
             Route::post('enter-class', 'HomeController@change_class_status');
             Route::get('billing', 'HomeController@billing')->name('billing');
+            Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
             Route::get('student-history/{id}', 'HomeController@history')->name('history');
             Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
             Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
