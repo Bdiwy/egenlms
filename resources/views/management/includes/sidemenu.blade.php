@@ -7,7 +7,8 @@
 
             </span>
 
-            <span class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2" style="font-size: 1.25rem">{{ system_details()->company_name }}</span>
+            <span class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2"
+                style="font-size: 1.25rem">{{ system_details()->company_name }}</span>
 
         </a>
 
@@ -28,7 +29,7 @@
                 </a>
             </li>
         @endpermission
-        {{-- 
+
         @permission('chat')
             <li class="menu-item {{ active_route('chat') }}">
                 <a class="menu-link" href="{{ route('management.chat') }}">
@@ -37,7 +38,6 @@
                 </a>
             </li>
         @endpermission
-         --}}
         @permission('new-requests')
             <li class="menu-item {{ active_route('new-requests') }}">
                 <a href="{{ route('management.new-requests.index') }}" class="menu-link ">

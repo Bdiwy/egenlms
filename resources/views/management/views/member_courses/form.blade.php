@@ -6,12 +6,14 @@
     $counter = 1;
 @endphp
 <div class="row">
-    <h4 class="fw-bolder text-center"> Schedule for Student : 
-      {{-- {{ $item->name }}  --}}
-      <a href="{{ route('management.members.show', ['id' => $item->id]) }}">{{ $item->name }}</a>
-      <a href="{{ route('management.families.showy', ['id' => $item->id]) }}">{{ $parent->first_name }}</a>
-      </h4>
-    <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> {{ $available_hours_count }}</span></h5>
+    <h4 class="fw-bolder text-center"> Schedule for Student :
+        <a href="{{ route('management.members.show', ['id' => $item->id]) }}">{{ $item->name }}</a>
+        <a href="{{ route('management.families.showy', ['id' => $parent->id]) }}">{{ $parent->first_name }}</a>
+    </h4>
+    @if ($parent->course_type == '2')
+        <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> {{ $available_hours_count }}</span>
+        </h5>
+    @endif
     <div class="col-md-6">
         @php
             if (isset($resource['action']) && $resource['action'] == 'Edit') {
@@ -19,15 +21,17 @@
                 $available_hours_count += $memberCourse->total_hours;
             }
         @endphp
-        <label class="fw-bolder">Total Hours</label>
-        {!! Form::number('suggested_total_hours', $hours_average, [
-            'id' => 'age',
-            'step' => '0.01',
-            'required',
-            'min' => '0',
-            'max' => $available_hours_count,
-            'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
-        ]) !!}
+        @if ($parent->course_type != 0)
+            <label class="fw-bolder">Total Hours</label>
+            {!! Form::number('suggested_total_hours', $hours_average, [
+                'id' => 'age',
+                'step' => '0.01',
+                'required',
+                'min' => '0',
+                'max' => $available_hours_count,
+                'class' => $errors->has('suggested_total_hours') ? 'form-control is-invalid' : 'form-control',
+            ]) !!}
+        @endif
 
         <label class="fw-bolder mt-3">Courses</label>
         <select name="course_id" required class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
@@ -68,7 +72,7 @@
             </div>
         </div>
 
-        @if (isset($resource['action']) && $resource['action'] != 'Edit')
+        @if (isset($resource['action']) && $resource['action'] != 'Edit' && $parent->course_type != 0)
             <div class="input-group mt-3">
                 <div class="input-group-text">
                     <input class="form-check-input" type="checkbox" name="createInvoice"
@@ -84,7 +88,8 @@
     </div>
 
     <div class="col-md-6">
-        <label class="fw-bolder">Select Schedule </label><span class="badge bg-primary ms-1 mb-1">Student Timezone</span>
+        <label class="fw-bolder">Select Schedule </label><span class="badge bg-primary ms-1 mb-1">Student
+            Timezone</span>
 
         {{-- {{ getDayNameChecked("$i",json_decode($memberCourse->schedule, true)) }} --}}
         {{-- @php var_dump(getDayNameChecked("$i",json_decode($memberCourse->schedule, true))) @endphp --}}

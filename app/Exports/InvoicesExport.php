@@ -17,17 +17,21 @@ class InvoicesExport implements FromCollection, WithHeadings
     public function collection()
     {
 
-        $data = Invoice::orderBy('id', 'DESC')->get();
+        $data = Invoice::with(['parent' => function ($query) {
+            $query->select('id', 'course_type', 'first_name', 'last_name');
+        }])->orderBy('id', 'DESC')->get();
         $new = [];
         $count = 1;
         foreach ($data as $item) {
-
-
-            $courses = MemberCourse::select('id', 'serial')
-                ->whereIn('id', $item->member_course_id)
-                ->get();
-            foreach ($courses as $course) {
-                $serialCourrse = $course->serial . ',';
+            if ($item->parent->course_type == 0) {
+                $serialCourrse = $item->belong_to;
+            } else {
+                $courses = MemberCourse::select('id', 'serial')
+                    ->whereIn('id', $item->member_course_id)
+                    ->get();
+                foreach ($courses as $course) {
+                    $serialCourrse = $course->serial . ',';
+                }
             }
 
             if ($item->status == 0) {
@@ -41,7 +45,7 @@ class InvoicesExport implements FromCollection, WithHeadings
             array_push($new, [
                 'id' => $count++,
                 'created_at' => Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A'),
-                'serial' => $item->serial,
+                'serial' => $item->serial ?? $item->belong_to,
                 'Due_Date' => $item->due_date,
                 'Parent' => $item->parent ? $item->parent->first_name . ' ' . $item->parent->last_name : ' -- ',
                 'Courses' => $serialCourrse,

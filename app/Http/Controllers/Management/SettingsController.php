@@ -22,32 +22,32 @@ class SettingsController extends Controller
     ];
     public function index()
     {
-        
     }
-    public function whatsapp(){
-        return view('management.views.'.$this->resource['view'].'.whatsapp');
+    public function whatsapp()
+    {
+        return view('management.views.' . $this->resource['view'] . '.whatsapp');
     }
     public function emails()
     {
         $data = EmailsContainer::orderBy('id')->get();
-        return view('management.views.'.$this->resource['view'].'.emails',compact('data'));
+        return view('management.views.' . $this->resource['view'] . '.emails', compact('data'));
     }
     public function emailsAdd(Request $request)
     {
         $request->validate([
-        'server' => 'required|string',
-        'email' => 'required|email',
-        'password' => 'required|string',
-        'port' => 'required|numeric',
-        
+            'server' => 'required|string',
+            'email' => 'required|email',
+            'password' => 'required|string',
+            'port' => 'required|numeric',
+
         ]);
         $inputs = $request->all();
-        
+
         EmailsContainer::create($inputs);
-        session()->flash('success','Store Email Successfully');
+        session()->flash('success', 'Store Email Successfully');
         return redirect()->back();
     }
-    public function emailsDestroy ($id)
+    public function emailsDestroy($id)
     {
         $state = EmailsContainer::findOrfail($id);
         $state->delete();
@@ -59,15 +59,16 @@ class SettingsController extends Controller
         $resource = $this->resource;
         $item = Setting::first();
 
-        return view('management.views.'.$this->resource['view'].'.backup', compact(
+        return view('management.views.' . $this->resource['view'] . '.backup', compact(
             'resource',
             'item',
         ));
     }
-    public function SocilaMedia(){
+    public function SocilaMedia()
+    {
         $resource = $this->resource;
         $item = Setting::first();
-        return view('management.views.'.$this->resource['view'].'.socialmedia', compact(
+        return view('management.views.' . $this->resource['view'] . '.socialmedia', compact(
             'resource',
             'item',
         ));
@@ -75,9 +76,9 @@ class SettingsController extends Controller
     public function notification()
     {
         $data = SystemNotify::first();
-        return view('management.views.'.$this->resource['view'].'.notification',compact('data'));
+        return view('management.views.' . $this->resource['view'] . '.notification', compact('data'));
     }
-    public function notificationupdate (Request $request)
+    public function notificationupdate(Request $request)
     {
         $item = SystemNotify::find($request->id);
 
@@ -107,13 +108,16 @@ class SettingsController extends Controller
     public function edit($id)
     {
         $resource = $this->resource;
-        
+
         $item = Setting::first();
-        $countries = Country::select('name','id')->get();
+        $countries = Country::select('name', 'id')->get();
         $timezones = Timezone::all();
 
-        return view('management.views.settings.index',compact(
-            'resource','item', 'countries', 'timezones'
+        return view('management.views.settings.index', compact(
+            'resource',
+            'item',
+            'countries',
+            'timezones'
         ));
     }
 
@@ -122,29 +126,31 @@ class SettingsController extends Controller
         // return $request;
         $bank = Setting::findOrfail($id);
         $innputs = $request->all();
-        if ($request->has('city')){
+        if ($request->has('city')) {
             $innputs['city'] = State::select('name')->find($request->city)->name;
         }
-        if ($request->has('country')){
+        if ($request->has('country')) {
             $innputs['country'] = Country::select('name')->find($request->country)->name;
         }
-        if($request->has('logo')) {
+        if ($request->has('logo')) {
             $filename = $this->uploadFile($request->logo, 'uploads');
-            $innputs['logo'] = $filename; 
+            $innputs['logo'] = $filename;
         }
-        
+
+        $this->updateTimezone($id, $request->country, $request->city, $request->timezone, null, 'admin');
+
         $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
         return redirect()->back();
     }
-    public function save_privacy(Request $request,$id)
+    public function save_privacy(Request $request, $id)
     {
         $bank = Setting::findOrfail($id);
         $bank->update($request->all());
         session()->flash('success', 'Update Successfully');
         return redirect()->route($this->resource['route'] . '.edit', $id);
     }
-    public function save_privacy_teacher(Request $request,$id)
+    public function save_privacy_teacher(Request $request, $id)
     {
         $bank = Setting::findOrfail($id);
         $bank->update($request->all());

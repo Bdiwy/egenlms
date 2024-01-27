@@ -1,44 +1,102 @@
 @php
     use App\Models\Admin;
-        $headers = [
-                $resource['header'] => $resource['route'].'.index',
-                $resource['action'] => '#',
-            ];
+    $headers = [
+        $resource['header'] => $resource['route'] . '.index',
+        $resource['action'] => '#',
+    ];
 @endphp
 @extends('management.layouts.app')
 
-@section('title', __('dashboard.'.$resource['title']))
+@section('title', __('dashboard.' . $resource['title']))
+
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+@endsection
 
 @permission('edit-families-details')
-@section('content')
+    @section('content')
+        <div class="layout-px-spacing">
+            <div class="middle-content container-xxl p-0">
+                @include('management.components.header')
+                <div class=" card mt-4  ">
+                    <div class="card-body">
 
-<div class="layout-px-spacing">
-    <div class="middle-content container-xxl p-0">
-    @include('management.components.header')
-        <div class=" card mt-4  ">
-            <div class="card-body">
-                
-                {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', $item->id], 'class' => 'students_form', 'files' => false)) }}
-              
-                <div class="box-body">
-                    @include('management.views.' .$resource['view']. '.form')
+                        {{ Form::model($item, ['method' => 'PATCH', 'route' => [$resource['route'] . '.update', $item->id], 'class' => 'students_form', 'files' => false]) }}
+
+                        <div class="box-body">
+                            @include('management.views.' . $resource['view'] . '.form')
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-4 sbmit_btn">Submit</button>
+                        {!! Form::close() !!}
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-primary mt-4 sbmit_btn">Submit</button>
-            {!!Form::close()!!}
             </div>
         </div>
-    </div>
-</div>
-@endsection
+    @endsection
 @endpermission
 @section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script>
-        $(function () {
+        $(function() {
             'use strict';
-            $('.students_form').on('submit',function (e) {
-                $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
+            $('.students_form').on('submit', function(e) {
+                $('.sbmit_btn').html(
+                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                );
             })
 
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Get radio buttons and corresponding forms
+            const radioButtons = document.querySelectorAll('input[name="course_type"]');
+            const monthlySubscriptionForm = document.getElementById('monthly_form');
+            const hoursPerCourseForm = document.getElementById('h_per_course_form');
+            const hoursSubscriptionForm = document.getElementById('h_sub_form');
+
+            // Add event listener to each radio button
+            radioButtons.forEach(function(radioButton) {
+                radioButton.addEventListener('change', function() {
+
+                    // Show the form corresponding to the selected radio button
+                    if (radioButton.value === '0') {
+                        monthlySubscriptionForm.hidden = false;
+                        hoursPerCourseForm.hidden = true;
+                        hoursSubscriptionForm.hidden = true;
+                    } else if (radioButton.value === '1') {
+                        hoursPerCourseForm.hidden = false;
+                        monthlySubscriptionForm.hidden = true;
+                        hoursSubscriptionForm.hidden = true;
+                    } else if (radioButton.value === '2') {
+                        monthlySubscriptionForm.hidden = true;
+                        hoursPerCourseForm.hidden = true;
+                        hoursSubscriptionForm.hidden = false;
+                    }
+                });
+            });
+        });
+    </script>
+    <script type="text/javascript">
+        var today = new Date();
+        var dd = String(today.getDate()).padStart(2, '0');
+        var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+        var yyyy = today.getFullYear();
+
+        // today = mm + '/' + dd + '/' + yyyy;
+        today = yyyy + '-' + mm + '-' + dd;
+        $(function() {
+            $('.basicFlatpickr').flatpickr({
+                minDate: new Date(yyyy, mm, 1),
+                maxDate: new Date(yyyy, mm, 28),
+                dateFormat: 'd',
+            });
         });
     </script>
 @endsection

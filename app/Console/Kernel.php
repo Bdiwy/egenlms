@@ -20,6 +20,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('teacher:daily_reminder')->dailyAt('0:00');
         $schedule->command('teacher:late_reminder')->cron('3,18,33,48 * * * *');
 
+        $schedule->command('invoice:daily_sender')->dailyAt('1:00');
         $schedule->command('invoice:reminder')->dailyAt('2:00');
         $schedule->command('database:backup')->dailyAt('5:00');
     }
