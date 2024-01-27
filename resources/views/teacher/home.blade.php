@@ -155,8 +155,10 @@
                                     <td class="actions{{ $item->id }}">
                                         @if ($today_search == $item->teacher_date)
                                             @if (
-                                                $item->teacher_time <= Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->format('H:i') and
-                                                    $item->status == '1')
+                                            Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
+                                                Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)
+                                                ) 
+                                                and $item->status == '1')
                                                 <a type='button' class='btn btn-label-info enter_class refresh-link'
                                                     target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
                                                     href='{{ meating_link($item->teacher_id) }}'><i

@@ -67,8 +67,8 @@ class HomeController extends Controller
             $de = '';
             foreach ($data as $item) {
                 $teacher_link = meating_link($item->teacher_id);
-                $startTime = Carbon::parse(now($this->timezone()))->timestamp;
-                $finishTime = Carbon::parse($item->teacher_time)->timestamp - 300000;
+                $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
+                $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
                 $totalDuration = $finishTime - $startTime;
                 $newTime = $totalDuration * 1000;
@@ -98,7 +98,7 @@ class HomeController extends Controller
         $de = '';
         foreach ($data as $item) {
             $teacher_link = meating_link($item->teacher_id);
-            $startTime = Carbon::parse(now($this->timezone()))->timestamp;
+            $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
             $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
             $totalDuration = $finishTime - $startTime;
