@@ -250,6 +250,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::get('members/{id}/member_course_details/create', 'MemberCourseDetailsController@create')->name('members.member_course_details.create');
         Route::post('members/{id}/member_course_details/store', 'MemberCourseDetailsController@store')->name('members.member_course_details.store');
         Route::get('members/{id}/member_courses/{member_course_id}/member_course_details/edit/{member_course_details_id}', 'MemberCourseDetailsController@edit')->name('members.member_course_details.edit');
+        Route::PUT('members/{id}/member_courses/restore/{member_course_details_id}', 'MemberCourseController@restore')->name('members.member_course.restore');
         Route::PATCH('members/{id}/member_courses/{member_course_id}/member_course_details/update/{member_course_details_id}', 'MemberCourseDetailsController@update')->name('members.member_course_details.update');
         Route::DELETE('members/{id}/member_course_details/delete/{member_course_details_id}', 'MemberCourseDetailsController@destroy')->name('members.member_course_details.destroy');
 

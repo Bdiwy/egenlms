@@ -122,8 +122,8 @@
                                             <div class="row w-100 m-0 p-3">
                                                 <div class="col-md-4 col-12 mb-md-0 mb-3 ps-md-0">
                                                     <p class="mb-2 repeater-title">Item</p>
-                                                    <select class="form-select item-details mb-2" multiple
-                                                        name="member_course_id[]" id="select2_course_select">
+                                                    <select class="form-select mb-2" multiple name="member_course_id[]"
+                                                        id="select2_course_select">
                                                         @foreach ($member_courses as $member_course)
                                                             <option data-price="{{ $member_course->price }}" selected
                                                                 value="{{ $member_course->id }}"
@@ -132,16 +132,6 @@
                                                                 {{ course_name($member_course->course_id) }}
                                                                 ({{ student_name($member_course->family_member_id) }})
                                                                 ({{ $member_course->price }} {{ $student->currency }})
-                                                            </option>
-                                                        @endforeach
-
-                                                        @foreach ($member_courses as $course)
-                                                            <option data-price="{{ $course->price }}"
-                                                                value="{{ $course->id }}" data-price='{{ $course->price }}'>
-
-                                                                {{ course_name($course->course_id) }}
-                                                                ({{ student_name($course->family_member_id) }})
-                                                                ({{ $course->price }} {{ $student->currency }})
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -182,7 +172,17 @@
                                                     </p>
                                                 </div>
                                             </div>
+                                            <div
+                                                class="d-flex flex-column align-items-center justify-content-between border-start p-2">
+                                                <i class="bx bx-x fs-4 text-muted cursor-pointer" data-repeater-delete></i>
+                                            </div>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button type="button" class="btn btn-primary" data-repeater-create>Add
+                                            Item</button>
                                     </div>
                                 </div>
                             </div>
@@ -278,9 +278,11 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/jquery-repeater/jquery-repeater.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
-
+    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/offcanvas-send-invoice.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/app-invoice-add.js') }}"></script>
 
     <script>
         $(function() {
@@ -294,7 +296,28 @@
             var toPrice = "{{ $totalPrice }}";
 
             var select2_course_select = $('#select2_course_select');
-            select2_course_select.select2();
+            select2_course_select.select2({
+                tags: true,
+                maximumSelectionLength: 1,
+                createTag: function(params) {
+                    return {
+                        id: params.term,
+                        text: params.term,
+                        newOption: true
+                    };
+                },
+                templateResult: function(data) {
+                    var $result = $("<span></span>");
+
+                    $result.text(data.text);
+
+                    if (data.newOption) {
+                        $result.append(" <em>(New)</em>");
+                    }
+
+                    return $result;
+                }
+            });
 
             var totalPrice = 0;
             $('#select2_course_select option:selected').each(function() {

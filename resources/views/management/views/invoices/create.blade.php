@@ -132,52 +132,64 @@
                                                         @endforeach
                                                     </select>
                                                 </div>
-                                                {{-- <div class="col-md-3 col-12 mb-md-0 mb-3">
+                                                <div class="col-md-3 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Cost</p>
-                                                    <input type="number" name="price" class="form-control invoice-item-price mb-2" readonly />
-                                                    <div>
+                                                    <input type="number" name="price"
+                                                        class="form-control invoice-item-price mb-2"
+                                                        @if ($student->course_type != '0') readonly @endif />
+                                                    {{-- <div>
                                                         <span>Discount:</span>
                                                         <span class="discount me-2">0%</span>
                                                         <span class="tax-1 me-2" data-bs-toggle="tooltip"
                                                             data-bs-placement="top" title="Tax 1">0%</span>
                                                         <span class="tax-2" data-bs-toggle="tooltip" data-bs-placement="top"
                                                             title="Tax 2">0%</span>
-                                                    </div>
-                                                </div> --}}
-                                                
+                                                    </div> --}}
+                                                </div>
+
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Fees</p>
                                                     <div class="input-group mb-3">
-                                                        <input type="number" id="paymentFees" name="fees" step="0.01" class="form-control" placeholder="00" aria-label="Username" value="0" min="0" aria-describedby="basic-addon1">
+                                                        <input type="number" id="paymentFees" name="fees" step="0.01"
+                                                            class="form-control" placeholder="00" aria-label="Username"
+                                                            value="0" min="0" aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
-                                                    <input type="number" id="addFees" name="additional" step="0.01" class="form-control invoice-item-qty" value="0" />
+                                                    <input type="number" id="addFees" name="additional" step="0.01"
+                                                        class="form-control invoice-item-qty" value="0" />
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                  <p class="mb-2 repeater-title">Disscount</p>
-                                                  <div class="input-group mb-3">
-                                                    <input type="number" id="percentage" name="percentage" step="0.01" class="form-control" placeholder="00" aria-label="Username" value="0" min="0" aria-describedby="basic-addon1">
-                                                    <span class="input-group-text" id="basic-addon1">%</span>
-                                                  </div>
+                                                    <p class="mb-2 repeater-title">Disscount</p>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" id="percentage" name="percentage"
+                                                            step="0.01" class="form-control" placeholder="00"
+                                                            aria-label="Username" value="0" min="0"
+                                                            aria-describedby="basic-addon1">
+                                                        <span class="input-group-text" id="basic-addon1">%</span>
+                                                    </div>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                  <p class="mb-2 repeater-title">Amount</p>
-                                                  <div class="input-group mb-3">
-                                                      <input type="number" id="amount" name="amount" step="0.01" class="form-control" placeholder="00" aria-label="Username" value="0" min="0" aria-describedby="basic-addon1">
-                                                  </div>
+                                                    <p class="mb-2 repeater-title">Amount</p>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" id="amount" name="amount" step="0.01"
+                                                            class="form-control" placeholder="00" aria-label="Username"
+                                                            value="0" min="0" aria-describedby="basic-addon1">
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                  {{-- <p class="mb-2 repeater-title">Price</p> --}}
-                                  <p class="mb-0"><span class="totalPrice">00</span> <small>{{$student->currency}}</small></p>
-                              </div>
-                            </div>                          
+                                    {{-- <p class="mb-2 repeater-title">Price</p> --}}
+                                    <p class="mb-0"><span class="totalPrice">00</span>
+                                        <small>{{ $student->currency }}</small>
+                                    </p>
+                                </div>
+                            </div>
 
                             <hr class="my-4 mx-n4" />
 
@@ -192,24 +204,27 @@
                                     <div class="invoice-calculations">
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Subtotal:</span>
-                                            <span class="fw-medium">{{$student->currency}} <span class="subTotal"></span> </span>
+                                            <span class="fw-medium">{{ $student->currency }} <span class="subTotal"></span>
+                                            </span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Additional:</span>
-                                            <span class="fw-medium">{{$student->currency}} <span class="Addes">0.0</span></span>
+                                            <span class="fw-medium">{{ $student->currency }} <span
+                                                    class="Addes">0.0</span></span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span class="w-px-100">Fees:</span>
                                             <span class="fw-medium"> <span class="feess">00.00</span></span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
-                                          <span class="w-px-100">Disscount:</span>
-                                          <span class="fw-medium"> <span class="percentage">00.00</span></span>
+                                            <span class="w-px-100">Disscount:</span>
+                                            <span class="fw-medium"> <span class="percentage">00.00</span></span>
                                         </div>
                                         <hr />
                                         <div class="d-flex justify-content-between">
                                             <span class="w-px-100">Total:</span>
-                                            <span class="fw-medium">{{$student->currency}} <span class="totalPrice"></span> </span>
+                                            <span class="fw-medium">{{ $student->currency }} <span class="totalPrice"></span>
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -228,9 +243,9 @@
                             <div>
                                 <p class="mb-2">Accept payments via</p>
                                 <select class="form-select mb-4" name="paymentMethod">
-                                    <option value="1" >Paypal</option>
-                                    <option value="2" >Stripe</option>
-                                    <option value="3" >Credit/Debit Card</option>
+                                    <option value="1">Paypal</option>
+                                    <option value="2">Stripe</option>
+                                    <option value="3">Credit/Debit Card</option>
                                 </select>
 
                             </div>
@@ -241,7 +256,8 @@
                             <div class="d-flex justify-content-between mb-2">
                                 <label for="payment-terms" class="mb-0">Send Notification</label>
                                 <label class="switch switch-primary me-0">
-                                    <input type="checkbox" class="switch-input" value="1" name="sendMessage" id="payment-terms" checked="" />
+                                    <input type="checkbox" class="switch-input" value="1" name="sendMessage"
+                                        id="payment-terms" checked="" />
                                     <span class="switch-toggle-slider">
                                         <span class="switch-on">
                                             <i class="bx bx-check"></i>
@@ -284,7 +300,28 @@
             })
 
             var select2_course_select = $('#select2_course_select');
-            select2_course_select.select2();
+            select2_course_select.select2({
+                tags: true,
+                maximumSelectionLength: 1,
+                createTag: function(params) {
+                    return {
+                        id: params.term,
+                        text: params.term,
+                        newOption: true
+                    };
+                },
+                templateResult: function(data) {
+                    var $result = $("<span></span>");
+
+                    $result.text(data.text);
+
+                    if (data.newOption) {
+                        $result.append(" <em>(New)</em>");
+                    }
+
+                    return $result;
+                }
+            });
 
             var totalPrice = 0;
             $('#select2_course_select option:selected').each(function() {
@@ -316,9 +353,10 @@
                 var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
 
                 $('.totalPrice').html();
-                $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
+                $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
-                $('.feess').html('('+percentage+'%)'+ parseFloat((oldValueTotal * (percentage / 100))));
+                $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
+                    100))));
                 $('.Addes').html(valueaddi);
                 $('.subTotal').html(oldValueTotal)
 
@@ -327,7 +365,7 @@
 
             });
 
-            $('#addFees').on('change',function(){
+            $('#addFees').on('change', function() {
                 // Additional Fees
                 var inputValue = $(this).val();
 
@@ -344,13 +382,14 @@
                 var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
 
                 $('.totalPrice').html();
-                $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
+                $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
-                $('.feess').html('('+percentage+'%)'+ parseFloat((oldValueTotal * (percentage / 100))));
+                $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
+                    100))));
                 $('.Addes').html(valueaddi);
 
             });
-            $('#paymentFees').on('change',function(){
+            $('#paymentFees').on('change', function() {
                 var inputValue = $(this).val();
 
                 if (inputValue === "") {
@@ -365,48 +404,48 @@
                 var percenPlus = oldValueTotal + (oldValueTotal * (percentage / 100));
 
                 $('.totalPrice').html();
-                $('.totalPrice').html(valueaddi+parseFloat(percenPlus));
+                $('.totalPrice').html(valueaddi + parseFloat(percenPlus));
 
-                $('.feess').html('('+percentage+'%)'+ parseFloat((oldValueTotal * (percentage / 100))));
+                $('.feess').html('(' + percentage + '%)' + parseFloat((oldValueTotal * (percentage /
+                    100))));
                 $('.Addes').html(valueaddi);
             });
-            
-          
-
-          $('#percentage, #amount',).on('change', function() {
-
-              calculateTotal();
-          });
 
 
-        function calculateTotal() {
-            // حساب إجمالي الفاتورة بناءً على القيم
-            var additionalFees = parseFloat($('#addFees').val()) || 0;
-            var feesPercentage = parseFloat($('#paymentFees').val()) || 0;
-            var feesValue = (totalPrice * feesPercentage) / 100;
-            
-            var subTotal = totalPrice;
-            var additional = additionalFees;
-            var fees = feesValue;
-            
-            var percentage = parseFloat($('#percentage').val()) || 0;
-            var totalBeforeDiscount = subTotal + additional + fees;
-            // خصم قيمة percentage
-              var discountAmount = (totalBeforeDiscount * percentage) / 100;
-              var totalAfterDiscount = totalBeforeDiscount - discountAmount;
 
-            // عرض القيم في العناصر المناسبة
-            $('.subTotal').text(subTotal.toFixed(2));
-            $('.Addes').text(additional.toFixed(2));
-            $('.feess').text('(' + feesPercentage + '%) ' + fees.toFixed(2));
-            $('.percentage').text('(' + percentage + '%) ' + discountAmount.toFixed(2));
-            $('.totalPrice').text(totalAfterDiscount.toFixed(2));
-            $('#amount').val(discountAmount);
-        }
+            $('#percentage, #amount', ).on('change', function() {
 
-        calculateTotal();
+                calculateTotal();
+            });
+
+
+            function calculateTotal() {
+                // حساب إجمالي الفاتورة بناءً على القيم
+                var additionalFees = parseFloat($('#addFees').val()) || 0;
+                var feesPercentage = parseFloat($('#paymentFees').val()) || 0;
+                var feesValue = (totalPrice * feesPercentage) / 100;
+
+                var subTotal = totalPrice;
+                var additional = additionalFees;
+                var fees = feesValue;
+
+                var percentage = parseFloat($('#percentage').val()) || 0;
+                var totalBeforeDiscount = subTotal + additional + fees;
+                // خصم قيمة percentage
+                var discountAmount = (totalBeforeDiscount * percentage) / 100;
+                var totalAfterDiscount = totalBeforeDiscount - discountAmount;
+
+                // عرض القيم في العناصر المناسبة
+                $('.subTotal').text(subTotal.toFixed(2));
+                $('.Addes').text(additional.toFixed(2));
+                $('.feess').text('(' + feesPercentage + '%) ' + fees.toFixed(2));
+                $('.percentage').text('(' + percentage + '%) ' + discountAmount.toFixed(2));
+                $('.totalPrice').text(totalAfterDiscount.toFixed(2));
+                $('#amount').val(discountAmount);
+            }
+
+            calculateTotal();
 
         });
-
     </script>
 @endsection
