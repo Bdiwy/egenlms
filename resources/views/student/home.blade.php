@@ -121,12 +121,12 @@
                                                     @if ($item->status == '1')
                                                         <a type="button" class="btn btn-label-primary w-27 enter_class"
                                                             data-session_id="{{ $item->id }}"
-                                                            href="{{ meating_link($item->teacher_id) }}">Enter</a>
+                                                            href="{{ route('student.session.classRoom', [$item->id, '1']) }}">Enter</a>
                                                     @endif
                                                     @if ($item->status == '2' or $item->status == '10')
                                                         <a type="button" class="btn btn-label-primary enter_class"
                                                             data-session_id="{{ $item->id }}"
-                                                            href="{{ meating_link($item->teacher_id) }}">Enter Again</a>
+                                                            href="{{ route('student.session.classRoom', [$item->id, '1']) }}">Enter Again</a>
                                                     @endif
                                                 @endif
                                             </td>
@@ -217,12 +217,12 @@
                                                 @if ($item->status == '1')
                                                     <a type="button" class="btn btn-label-primary w-27 enter_class"
                                                         data-session_id="{{ $item->id }}"
-                                                        href="{{ meating_link($item->teacher_id) }}">Enter</a>
+                                                        href="{{ route('student.session.classRoom', [$item->id, '1']) }}">Enter</a>
                                                 @endif
                                                 @if ($item->status == '2' or $item->status == '10')
                                                     <a type="button" class="btn btn-label-primary enter_class"
                                                         data-session_id="{{ $item->id }}"
-                                                        href="{{ meating_link($item->teacher_id) }}">Enter Again</a>
+                                                        href="{{ route('student.session.classRoom', [$item->id, '1']) }}">Enter Again</a>
                                                 @endif
                                             </td>
                                         </tr>

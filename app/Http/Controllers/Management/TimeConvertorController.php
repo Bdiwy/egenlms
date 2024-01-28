@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\management;
+namespace App\Http\Controllers\Management;
 
 use Carbon\Carbon;
 use App\Models\Timezone;
