@@ -95,7 +95,7 @@
                                         <tbody>
                                             <tr>
                                                 <td class="pe-3">Total Due:</td>
-                                                <td>{{ $student->currency }} <span class="totalPrice">0</span></td>
+                                                <td>{{ $student->currency }} <span class="total_totalPrice">0</span></td>
                                             </tr>
                                             <tr>
                                                 <td class="pe-3">Company name:</td>
@@ -392,8 +392,7 @@
                 const discount = parseFloat(discountInput.value) || 0;
 
                 // Calculate the total for each item
-                const itemTotal = price + (price * (fees / 100)) + additional;
-                const discountedItemTotal = itemTotal - (itemTotal * (discount / 100));
+                const itemTotal = (price * (1 + fees / 100 - discount / 100)) + additional;
 
                 // Add the individual item total to the corresponding total variables
                 totalCustomPrice += price;
@@ -402,20 +401,24 @@
                 totalCustomDiscount += discount;
 
                 // Add the discounted item total to the grand total
-                totalDiscountedCustomPrice += discountedItemTotal;
+                totalDiscountedCustomPrice += itemTotal;
             });
 
             document.getElementById("custom-total-price").textContent = totalDiscountedCustomPrice.toFixed(2);
 
             // Calculate total price
-            totalPrice = totalDiscountedCustomPrice + totalCoursesPrice + (totalCoursesPrice * (totalCoursesFees / 100)) +
+            totalPrice = totalDiscountedCustomPrice + (totalCoursesPrice * (1 + totalCoursesFees / 100 -
+                    totalCoursesDiscount / 100)) +
                 parseFloat(totalCoursesAdditionals);
-            totalPrice -= totalCoursesPrice * (totalCoursesDiscount / 100);
 
             $('.total_totalPrice').html('');
             $('.total_totalPrice').html(totalPrice);
 
-            document.querySelector(".total_totalPrice").textContent = totalPrice.toFixed(2);
+            var totalPriceElements = document.querySelectorAll(".total_totalPrice");
+
+            totalPriceElements.forEach(function(element) {
+                element.textContent = totalPrice.toFixed(2);
+            });
         }
 
         function calculateTotal() {

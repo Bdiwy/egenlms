@@ -38,7 +38,7 @@ class InvoiceController extends Controller
 
     public function index()
     {
-        $data = Invoice::orderBy('id', 'DESC')->paginate(100);
+        $data = Invoice::where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -72,7 +72,7 @@ class InvoiceController extends Controller
 
     public function show($invoice_id)
     {
-        $data = Invoice::find($invoice_id);
+        $data = Invoice::with('manual_invoices')->findOrFail($invoice_id);
         $student = Student::find($data->parent_id);
         if ($data->group_id) {
             $course_id = $data->group_id;
@@ -116,7 +116,6 @@ class InvoiceController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request);
         $request->validate([
             'serial' => 'required',
             'due_date' => 'required',
@@ -143,8 +142,8 @@ class InvoiceController extends Controller
         $collective_invoice->currency = $currency;
         $collective_invoice->status = 0;
 
-        $collective_invoice->fees = $request->fees;
-        $collective_invoice->percentage = $request->discount;
+        $collective_invoice->fees = $request->fees / 100;
+        $collective_invoice->percentage = $request->discount / 100;
         $collective_invoice->amount = $request->amount;
         $collective_invoice->additional = $request->additional;
 
@@ -155,11 +154,6 @@ class InvoiceController extends Controller
         $collective_invoice->member_course_id = $request->member_course_id;
         $collective_invoice->save();
 
-        $price = 0;
-        $fees = 0;
-        $additional = 0;
-        $percentage = 0;
-
         foreach ($request->custom_invoices as $index => $custom_invoice) {
             $invoice = new Invoice();
             $invoice->serial = null;
@@ -168,8 +162,8 @@ class InvoiceController extends Controller
             $invoice->currency = $currency;
             $invoice->status = 0;
 
-            $invoice->fees = $custom_invoice["fee"];
-            $invoice->percentage = $custom_invoice["discount"];
+            $invoice->fees = $custom_invoice["fee"] / 100;
+            $invoice->percentage = $custom_invoice["discount"] / 100;
             $invoice->amount = 1;
             $invoice->additional = $custom_invoice["additional"];
 
@@ -177,30 +171,13 @@ class InvoiceController extends Controller
             $invoice->getway = $request->paymentMethod;
             $invoice->parent_id = $request->parent_id;
             $invoice->note = $request->note;
-            $invoice->member_course_id = $request->member_course_id;
+            $invoice->member_course_id = $custom_invoice["item"];
             $invoice->save();
-
-            $price += $custom_invoice["price"];
-            $fees += $custom_invoice["fee"];
-            $additional += $custom_invoice["additional"];
-            $percentage += $custom_invoice["discount"];
         }
-
-        $collective_invoice->price = $price;
-        $collective_invoice->fees = $fees;
-        $collective_invoice->additional = $additional;
-        $collective_invoice->percentage = $percentage;
         $collective_invoice->save();
 
-        // $memberCourses = MemberCourse::whereIn('id', $request->member_course_id)->get();
-
-        // if ($memberCourses->isNotEmpty()) {
-        //     // At least one MemberCourse record is found
-        //     MemberCourse::whereIn('id', $request->member_course_id)->update(['has_invoice' => $collective_invoice->id]);
-        // }
-
         if ($request->has('sendMessage') and $request->sendMessage == '1') {
-            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id);
+            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
         }
 
         DB::commit();
@@ -216,9 +193,8 @@ class InvoiceController extends Controller
 
     public function edit($id)
     {
-
         $resource['action'] = 'Edit payment';
-        $item = Invoice::findOrFail($id);
+        $item = Invoice::with('manual_invoices')->findOrFail($id);
         $student = Student::find($item->parent_id);
         $resource = $this->resource;
         $resource['action'] = 'Edit Invoice';
@@ -236,8 +212,6 @@ class InvoiceController extends Controller
     {
         // return $request;
         $request->validate([
-            // 'serial' => 'required',
-            // 'due_date' => 'required',
             'parent_id' => 'required|numeric',
             'member_course_id' => 'required',
             'price' => 'required',
@@ -248,7 +222,6 @@ class InvoiceController extends Controller
 
         ]);
 
-
         $parent = Student::find($request->parent_id);
         $currency = $parent->currency;
 
@@ -258,20 +231,50 @@ class InvoiceController extends Controller
         $invoice->update([
             "price" => $request->price,
             "currency" => $currency,
-            "fees" => $request->fees,
+            "fees" => $request->fees / 100,
             "additional" => $request->additional,
             "due_date" => $request->due_date,
             "getway" => $request->paymentMethod,
             "parent_id" => $request->parent_id,
+            "percentage" => $request->discount,
             "note" => $request->note,
             "member_course_id" => $request->member_course_id,
         ]);
 
-
+        foreach ($request->custom_invoices as $custom_invoice) {
+            $invoice_instance = Invoice::find($custom_invoice["invoice_id"]);
+            if ($invoice_instance) {
+                $invoice_instance->update([
+                    "currency" => $currency,
+                    "member_course_id" => $custom_invoice["item"],
+                    "price" => $custom_invoice["price"],
+                    "fees" => $custom_invoice["fee"] / 100,
+                    "additional" => $custom_invoice["additional"],
+                    "parent_id" => $custom_invoice["discount"] / 100,
+                    "due_date" => $request->due_date,
+                    "getway" => $request->paymentMethod,
+                    "parent_id" => $request->parent_id,
+                ]);
+            } else {
+                $invoice_instance = new Invoice();
+                $invoice_instance->belong_to = $invoice->serial;
+                $invoice_instance->currency = $currency;
+                $invoice_instance->member_course_id = $custom_invoice["item"];
+                $invoice_instance->price = $custom_invoice["price"];
+                $invoice_instance->fees = $custom_invoice["fee"] / 100;
+                $invoice_instance->additional = $custom_invoice["additional"];
+                $invoice_instance->percentage = $custom_invoice["discount"] / 100;
+                $invoice_instance->due_date = $request->due_date;
+                $invoice_instance->getway = $request->paymentMethod;
+                $invoice_instance->parent_id = $request->parent_id;
+                $invoice_instance->amount = 1;
+                $invoice_instance->status = 0;
+                $invoice_instance->save();
+            }
+        }
 
         if ($request->has('sendMessage') and $request->sendMessage == '1') {
-            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $id);
-            // if ($datainvoice[])
+            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $id, null, $request->paymentMethod);
         }
 
         DB::commit();
@@ -288,7 +291,7 @@ class InvoiceController extends Controller
     {
         $invoice = Invoice::with('parent')->find($request->id);
         $parent_id = $invoice->parent->id;
-        $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id);
+        $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id, null, $invoice->paymentMethod);
         if ($dat) {
             return response()->json([
                 'msg' => 'Send Successfully',

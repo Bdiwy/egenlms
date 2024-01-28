@@ -366,7 +366,7 @@ class MemberCourseController extends Controller
         } catch (\Exception $e) {
 
             DB::rollBack();
-            // session()->flash('danger',$e);
+            session()->flash('danger', "$e");
             // session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();

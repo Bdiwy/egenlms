@@ -23,14 +23,20 @@ class InvoicesExport implements FromCollection, WithHeadings
         $new = [];
         $count = 1;
         foreach ($data as $item) {
-            if ($item->parent->course_type == 0) {
-                $serialCourrse = $item->belong_to;
+            if (is_null($item->serial)) {
+                $serialCourse = $item->belong_to;
             } else {
                 $courses = MemberCourse::select('id', 'serial')
                     ->whereIn('id', $item->member_course_id)
                     ->get();
-                foreach ($courses as $course) {
-                    $serialCourrse = $course->serial . ',';
+                $serialCourse = '';
+                foreach ($courses as $key => $course) {
+                    $serialCourse .= $course->serial;
+
+                    // Check if it's not the last element
+                    if ($key < count($courses) - 1) {
+                        $serialCourse .= ',';
+                    }
                 }
             }
 
@@ -39,23 +45,25 @@ class InvoicesExport implements FromCollection, WithHeadings
             } elseif ($item->status == 1) {
                 $stat = 'Paid';
             }
-            $persinta = $item->price * ($item->fees / 100) . ' ( ' . $item->fees . ' )';
-            $ffr = $item->price * ($item->fees / 100);
-            $total = $item->price + $ffr + $item->additional . ' ' . $item->currency;
+            $persinta = $item->price * $item->fees . ' ' . $item->currency . ' ( ' . $item->fees * 100 . '% )';
+            $discount = $item->price * $item->percentage . ' ' . $item->currency . ' ( ' . $item->percentage * 100 . '% )';
+            $ffr = $item->price * $item->fees;
+            $total = $item->price + $ffr + $item->additional - $item->price * $item->percentage . ' ' . $item->currency;
             array_push($new, [
                 'id' => $count++,
-                'created_at' => Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A'),
-                'serial' => $item->serial ?? $item->belong_to,
-                'Due_Date' => $item->due_date,
+                'Serial' => $item->serial ?? $item->belong_to,
                 'Parent' => $item->parent ? $item->parent->first_name . ' ' . $item->parent->last_name : ' -- ',
-                'Courses' => $serialCourrse,
+                'Courses' => $serialCourse,
 
-                'Cost' => $item->price,
-                "fees" =>  $persinta,
-                "Additional" => $item->additional,
+                'Cost' => $item->price . ' ' . $item->currency,
+                "Fees" =>  $persinta,
+                "Additional" => $item->additional . ' ' . $item->currency,
+                "Discount" => $discount,
                 "Total" => $total,
 
-                'status' => $stat,
+                'Status' => $stat,
+                'Due_Date' => $item->due_date,
+                'Created At' => Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A'),
             ]);
         }
 
@@ -69,16 +77,17 @@ class InvoicesExport implements FromCollection, WithHeadings
     {
         return [
             '#',
-            'Create Date',
             'Serial',
-            'Due Date',
             'Parent name',
             'Courses',
             'Cost',
             'Fees',
-            'Additional Fess',
+            'Additional Fees',
+            'Discount',
             'Total',
             'Status',
+            'Due Date',
+            'Create Date',
             // Add more headings as needed
         ];
     }

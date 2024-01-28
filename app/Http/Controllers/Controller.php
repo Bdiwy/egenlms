@@ -102,33 +102,62 @@ class Controller extends BaseController
         }
     }
 */
-    public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null)
+    public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null, $paymentType = null)
     {
         $parent = Student::find($parent_id);
-        $invoice = Invoice::find($invoice_id);
+        $invoice = Invoice::with('manual_invoices')->find($invoice_id);
 
         $sendToGroup = $parent->group_id;
         $currency = $parent->currency;
 
         $parentName = $parent->first_name . ' ' . $parent->last_name;
-        $persinta =  $invoice->price * ($invoice->fees / 100);
-        $feesR = !is_null($invoice->fees) ? "*Fees:* ($invoice->fees %) $persinta $currency\n" : "";
-        $additional = !is_null($invoice->additional) ? "*Additional Fees:* $invoice->additional $currency\n" : "";
-        if (is_null($type)) {
-            $message = "*Monthly Payment Request*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
-        } else {
-            $message = "*Payment Reminder*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $invoice->price $currency\n$feesR" . "$additional" . "*Total:* " . $invoice->price + $invoice->fees + $invoice->additional . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . route('student.pay_invoices', base64_encode($invoice->serial)) . "\n\n" . system_details()->company_name . " Support team";
+        $total_fees =  $invoice->price * ($invoice->fees / 100);
+        $total_adds = $invoice->additional;
+        $total_price = $invoice->price;
+        $total_discount = $invoice->percentage;
+        foreach ($invoice->manual_invoices as $custom_invoice) {
+            $total_fees +=  $custom_invoice->price * ($custom_invoice->fees);
+            $total_adds += $custom_invoice->additional;
+            $total_discount += $custom_invoice->price * $custom_invoice->percentage;
+            $total_price += $custom_invoice->price;
         }
+        $feesR = !is_null($total_fees) ? "*Fees:* $total_fees $currency\n" : "";
+        $additional = !is_null($total_adds) ? "*Additional Fees:* $total_adds $currency\n" : "";
+        if (is_null($type)) {
+            $header = "Payment Request";
+        } else {
+            $header = "Payment Reminder";
+        }
+
+        switch ($paymentType) { // 1 => paypal | 2 => stripe | null => check parent payment method (1 => paypal | 2 => stripe)
+            case 1:
+                $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
+                break;
+            case 2:
+                $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
+                break;
+            case null:
+                if ($parent->payment_method == 2) {
+                    $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
+                } else {
+                    $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
+                }
+                break;
+            default:
+                $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
+        }
+        $message =
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $total_price $currency\n$feesR" . "$additional" . "*Total:* " . $total_price + $total_fees + $total_adds - $total_discount . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
         $parentEmail = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
             "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
             "parent_name" => $parent->first_name . ' ' . $parent->last_name,
-            "persinta" => $invoice->price * ($invoice->fees / 100),
-            "price" => $invoice->price . " " . $currency,
-            "feesR" => !is_null($invoice->fees) ? "($invoice->fees %) $persinta $currency\n" : "",
-            "additional" => !is_null($invoice->additional) ? "$invoice->additional $currency\n" : "",
-            "total" => $invoice->price + $invoice->fees + $invoice->additional . " " . $currency,
+            "persinta" => $total_fees,
+            "price" => $total_price . " " . $currency,
+            "feesR" => !is_null($total_fees) ? "$total_fees $currency\n" : "",
+            "additional" => !is_null($total_adds) ? "$total_adds $currency\n" : "",
+            "total" => $total_price + $total_fees + $total_adds - $total_discount . " " . $currency,
             "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
         ];
 
@@ -158,7 +187,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $this->whatsappSender("$sendToGroup", "$message", "low");
+                    return $this->whatsappSender("$sendToGroup", "$message", "low");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
