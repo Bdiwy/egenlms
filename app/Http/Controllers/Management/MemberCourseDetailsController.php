@@ -139,7 +139,7 @@ class MemberCourseDetailsController extends Controller
                     'summary' => $request->summary
 
                 ]);
-                $member_course_id = MemberCourseDetails::select('member_course_id', 'student_id', 'active_course_id', 'parent_id')->where('id', $request->class_id)->first();
+                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id')->where('id', $request->class_id)->first();
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                     //sth
                 } else {
