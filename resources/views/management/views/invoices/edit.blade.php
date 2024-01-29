@@ -345,8 +345,8 @@
                                 <p class="mb-2">Accept payments via</p>
                                 <select class="form-select mb-4" name="paymentMethod">
                                     <option value="1" selected>Paypal</option>
-                                    <option value="2" disabled>Stripe</option>
-                                    <option value="3" disabled>Credit/Debit Card</option>
+                                    <option value="2">Stripe</option>
+                                    <option value="3">Credit/Debit Card</option>
                                 </select>
 
                             </div>

@@ -274,6 +274,7 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
+        // dd($request);
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
@@ -287,6 +288,9 @@ class StudentController extends Controller
             'status' => 'required',
             'group_id' => 'nullable',
             'course_type' => 'required',
+            'hour_rate' => 'required|numeric',
+            'total_hour' => 'required|numeric',
+            'fees' => 'nullable',
         ]);
 
         switch ($request->course_type) {

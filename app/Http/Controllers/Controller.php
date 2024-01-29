@@ -165,7 +165,7 @@ class Controller extends BaseController
         if ($invoicey->appnotifiy == '1') {
             // is push notification
             # 1=>student {||} 2=>teacher
-            $fcmToken = fmcToken::select('token')->where([['user_id', $parent], ['user_type', '1']])->first();
+            $fcmToken = fmcToken::select('token')->where([['user_id', $parent->id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
                 $this->sendNotification("Invoice", "Unpaid Invoice", $fcmToken->token);
             }
