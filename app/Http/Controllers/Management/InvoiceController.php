@@ -126,9 +126,8 @@ class InvoiceController extends Controller
             'fees'      => 'required|numeric|min:0',
             'additional'        => 'required|numeric|min:0',
             'paymentMethod'        => 'required|numeric',
-
+            'custom_invoices' => 'nullable',
         ]);
-
 
         $parent = Student::find($request->parent_id);
         $currency = $parent->currency;
@@ -142,10 +141,10 @@ class InvoiceController extends Controller
         $collective_invoice->currency = $currency;
         $collective_invoice->status = 0;
 
-        $collective_invoice->fees = $request->fees / 100;
-        $collective_invoice->percentage = $request->discount / 100;
+        $collective_invoice->fees = $request->fees / 100 ?? 0;
+        $collective_invoice->percentage = $request->discount / 100 ?? 0;
         $collective_invoice->amount = $request->amount;
-        $collective_invoice->additional = $request->additional;
+        $collective_invoice->additional = $request->additional ?? 0;
 
         $collective_invoice->due_date = $request->due_date;
         $collective_invoice->getway = $request->paymentMethod;
@@ -162,10 +161,10 @@ class InvoiceController extends Controller
             $invoice->currency = $currency;
             $invoice->status = 0;
 
-            $invoice->fees = $custom_invoice["fee"] / 100;
-            $invoice->percentage = $custom_invoice["discount"] / 100;
+            $invoice->fees = $custom_invoice["fee"] / 100 ?? 0;
+            $invoice->percentage = $custom_invoice["discount"] / 100 ?? 0;
             $invoice->amount = 1;
-            $invoice->additional = $custom_invoice["additional"];
+            $invoice->additional = $custom_invoice["additional"] ?? 0;
 
             $invoice->due_date = $request->due_date;
             $invoice->getway = $request->paymentMethod;
@@ -219,6 +218,7 @@ class InvoiceController extends Controller
             'fees'      => 'required|numeric|min:0',
             'additional'        => 'required|numeric|min:0',
             'paymentMethod'        => 'required|numeric',
+            'custom_invoices' => 'nullable',
 
         ]);
 
@@ -231,7 +231,7 @@ class InvoiceController extends Controller
         $invoice->update([
             "price" => $request->price,
             "currency" => $currency,
-            "fees" => $request->fees / 100,
+            "fees" => $request->fees / 100 ?? 0,
             "additional" => $request->additional,
             "due_date" => $request->due_date,
             "getway" => $request->paymentMethod,

@@ -17,7 +17,7 @@
 @permission('add-invoice')
 
     @section('content')
-        <form action="{{ route('management.invoices.store') }}" method="POST">
+        <form id="invoice-form" action="{{ route('management.invoices.store') }}" method="POST">
             <div class="row invoice-add">
                 @csrf
                 <!-- Invoice Add-->
@@ -205,7 +205,7 @@
                                                     <p class="mb-2 repeater-title">Fees</p>
                                                     <div class="input-group mb-3">
                                                         <input type="number" name="fee" step="0.01"
-                                                            class="form-control custom-invoice-item-fees" placeholder="00"
+                                                            class="form-control custom-invoice-item-fees" placeholder="0"
                                                             value="0" min="0" max="100"
                                                             aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
@@ -214,13 +214,14 @@
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
                                                     <input type="number" name="additional" step="0.01"
-                                                        class="form-control custom-invoice-item-additional" value="0" />
+                                                        class="form-control custom-invoice-item-additional"
+                                                        value="0"placeholder="0" />
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Discount</p>
                                                     <div class="input-group mb-3">
                                                         <input type="number" name="discount" step="0.01"
-                                                            class="form-control custom-invoice-item-discount" placeholder="00"
+                                                            class="form-control custom-invoice-item-discount" placeholder="0"
                                                             value="0" min="0" max="100"
                                                             aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
@@ -357,6 +358,18 @@
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js') }}"></script>
     <script src="{{ asset('storage/assets/custom/app-invoice-add.js') }}"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#invoice-form').on('keypress', function(e) {
+                // Check if the pressed key is Enter (key code 13)
+                if (e.which === 13) {
+                    e.preventDefault(); // Prevent form submission
+                    return false;
+                }
+            });
+        });
+    </script>
 
     <script>
         'use strict';
