@@ -46,7 +46,6 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
             Route::get('library', 'HomeController@library')->name('library');
             Route::post('enter-class', 'HomeController@change_class_status');
             Route::get('billing', 'HomeController@billing')->name('billing');
-            Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
             Route::get('student-history/{id}', 'HomeController@history')->name('history');
             Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
             Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
@@ -66,4 +65,6 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
 
     Route::get('payment-success', 'HomeController@paymentsuccess')->name('payment.success');
     Route::get('failed-transaction/{id}', 'HomeController@paymentfailed')->name('payment.failed');
+    Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
+
 });
