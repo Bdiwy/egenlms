@@ -155,7 +155,7 @@ class MemberCourseDetailsController extends Controller
                 $Student_Name = student_name($member_course_id->student_id);
                 $coursename = course_name($member_course_id->active_course_id);
                 $sendToGroup = Student::select('group_id')->find($member_course_id->parent_id)->group_id;
-                $message = "*DETAILS OF TODAY'S LESSON*\n\n*Student Name:* $Student_Name\n*Course:* $coursename\n*Lesson Summary:* $request->summary\n---------------\n*Homework Details:* $request->homework";
+                $message = "*DETAILS OF LESSON*\n\n*Student Name:* $Student_Name\n*Course:* $coursename\n*Lesson Summary:* $request->summary\n---------------\n*Homework Details:* $request->homework";
 
                 if ($last_session->id == $request->class_id) {
                     $this->renew_course($request->class_id);
@@ -525,14 +525,14 @@ class MemberCourseDetailsController extends Controller
                 $studentName = student_name($sourse__id_session->student_id);
                 $studentTime = date('h:i A', strtotime($sourse__id_session->student_time));
                 // ***
-                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
+                $messageParent = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
 
 
                 $teacherDate = Teacher::select('id', 'timezone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
                 $sendToGroupTeacher = $teacherDate->group_id;
                 $teacherTime = date('h:i A', strtotime($sourse__id_session->teacher_time));
 
-                $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$teacherTime* is marked as canceled it will be made up at the end-of-course\n\njazakallah khayrn";
+                $messageTeacher = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$teacherTime* is marked as canceled it will be made up at the end-of-course\n\njazakallah khayrn";
 
                 $last_session = $total_course__sessions->last();
                 $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
@@ -756,12 +756,12 @@ class MemberCourseDetailsController extends Controller
                 $studentTime = date('h:i A', strtotime($classDetails->student_time));
                 $oldTeacherTime = date('h:i A', strtotime($classDetails->teacher_time));
 
-                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Please be in time\n\njazakallah khayrn";
+                $messageParent = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Please be in time\n\njazakallah khayrn";
 
                 $teacherNewDate = date('Y-m-d', strtotime($teacher_time));
                 $teacherNewtime = date('h:i A', strtotime($teacher_time));
 
-                $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
+                $messageTeacher = "*DETAILS OF LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
                 if ($request->has('sendMessage') and $request->sendMessage == '1') {
                     $request->validate([

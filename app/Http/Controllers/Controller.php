@@ -115,12 +115,15 @@ class Controller extends BaseController
         $total_adds = $invoice->additional;
         $total_price = $invoice->price;
         $total_discount = $invoice->percentage;
-        foreach ($invoice->manual_invoices as $custom_invoice) {
-            $total_fees +=  $custom_invoice->price * ($custom_invoice->fees);
-            $total_adds += $custom_invoice->additional;
-            $total_discount += $custom_invoice->price * $custom_invoice->percentage;
-            $total_price += $custom_invoice->price;
+        if ($invoice->manual_invoices) {
+            foreach ($invoice->manual_invoices as $custom_invoice) {
+                $total_fees +=  $custom_invoice->price * ($custom_invoice->fees);
+                $total_adds += $custom_invoice->additional;
+                $total_discount += $custom_invoice->price * $custom_invoice->percentage;
+                $total_price += $custom_invoice->price;
+            }
         }
+
         $feesR = !is_null($total_fees) ? "*Fees:* $total_fees $currency\n" : "";
         $additional = !is_null($total_adds) ? "*Additional Fees:* $total_adds $currency\n" : "";
         if (is_null($type)) {
@@ -129,18 +132,18 @@ class Controller extends BaseController
             $header = "Payment Reminder";
         }
 
-        switch ($paymentType) { // 1 => paypal | 2 => stripe | null => check parent payment method (1 => paypal | 2 => stripe)
-            case 1:
+        switch ($paymentType) {
+            case 1:  // paypal
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 break;
-            case 2:
+            case 2: // stripe
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
-            case null:
-                if ($parent->payment_method == 2) {
-                    $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
-                } else {
+            case null: //check parent payment method (1 => paypal | 2 => stripe)
+                if ($parent->payment_method == 1) {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
+                } else {
+                    $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 }
                 break;
             default:
@@ -187,7 +190,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    return $this->whatsappSender("$sendToGroup", "$message", "low");
+                    $this->whatsappSender("$sendToGroup", "$message", "low");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -304,16 +307,16 @@ class Controller extends BaseController
             $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
         } elseif ($type == "3") {
             // teacher is cancel class
-            $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
+            $AppMessage = "Session has been canceled"; # cancel
 
             $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time\n\njazakallah khayrn";
 
             $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>$studentTime</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time<br>jazakallah khayrn";
         } elseif ($type == "4") {
             // teacher make session as absent
-            $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
-            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting " . $studentName . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-            $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
+            $AppMessage = "Session has been marked as absent by student"; # waiting
+            $whatsappMessage = "*DETAILS OF LESSON*\n\nSession has been marked as absent by student " . $studentName . " at " . $studentTime . " (student time))\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Session has been marked as absent by student " . $studentName . " at " . $studentTime . " (student time))\n\n" . system_details()->company_name . " Support team*";
         } elseif ($type == "5") {
             // teacher end the class
             $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting

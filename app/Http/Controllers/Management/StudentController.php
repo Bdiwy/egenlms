@@ -431,6 +431,7 @@ class StudentController extends Controller
                 $student->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
             }
         }
+        session()->flash('success', 'Notification settings updated successfully');
         return redirect()->back();
     }
     public function show_settings($id)
