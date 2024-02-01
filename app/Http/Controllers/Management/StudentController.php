@@ -252,13 +252,15 @@ class StudentController extends Controller
                     }
                 }
 
+                $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
+
                 Stopstudent::create([
                     'parent_id'         => $parent_id,
                     'student_id'        => $student->id,
                     'user_id'           => Auth::user()->id,
                     'courses_status'    => $course_status,
-                    'returned_at'       => $request->date,
-                    'note'              => $request->note
+                    'returned_at'       => $return_date,
+                    'note'              => $request->note,
                 ]);
             }
             DB::commit();
@@ -336,6 +338,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Active']);
+        Stopstudent::where('parent_id', $id)->update(['status' => false]);
         return redirect()->back();
     }
 
@@ -518,6 +521,27 @@ class StudentController extends Controller
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show', $id);
     }
+
+    public function returning(Request $request)
+    {
+        $from_date = $request->from_date;
+        $to_date = $request->to_date;
+        $returning = $this->getReturningStundents($from_date, $to_date)->with(['parent' => fn ($query) => $query->select('id', 'first_name', 'last_name'), 'student' => fn ($query) => $query->select('id', 'name')])->get();
+        return view('management.views.' . $this->resources . '.returning', compact('returning'));
+    }
+
+    public function update_returning(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|numeric',
+            'returned_at' => 'required|date',
+            'note' => 'nullable',
+        ]);
+        Stopstudent::findOrFail($request->id)->update($request->except('id'));
+        session()->flash('success', 'Updated Successfully');
+        return redirect()->back();
+    }
+
 
 
     public function add_task_data(Request $request, $id)

@@ -13,6 +13,7 @@ use App\Models\fmcToken;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Mail\ClassReminder;
+use App\Models\Stopstudent;
 use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\SystemNotify;
@@ -306,22 +307,22 @@ class Controller extends BaseController
             $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting " . $studentName . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
             $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
         } elseif ($type == "3") {
-            // teacher is cancel class
+            // teacher canceled class
             $AppMessage = "Session has been canceled"; # cancel
-
             $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time\n\njazakallah khayrn";
-
             $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>$studentTime</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time<br>jazakallah khayrn";
         } elseif ($type == "4") {
-            // teacher make session as absent
-            $AppMessage = "Session has been marked as absent by student"; # waiting
+            // teacher marked session as absent
+            $AppMessage = "Session has been marked as absent by student"; # absent student
             $whatsappMessage = "*DETAILS OF LESSON*\n\nSession has been marked as absent by student " . $studentName . " at " . $studentTime . " (student time))\n\n" . system_details()->company_name . " Support team*";
             $emailMessage = "Session has been marked as absent by student " . $studentName . " at " . $studentTime . " (student time))\n\n" . system_details()->company_name . " Support team*";
         } elseif ($type == "5") {
-            // teacher end the class
-            $AppMessage = "Hurry up, Teacher is waiting you in class room "; # waiting
-            $whatsappMessage = "Assalam Alaikum \n*Class reminder*\n\nTeacher " . $teacherName . " *is waiting " . $studentName . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-            $emailMessage = "Teacher " . $teacherName . " is waiting " . $studentName . "* in class room Please hurry and join the class";
+            // $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* $coursename\n*Lesson Summary:* $request->summary\n---------------\n*Homework Details:* $request->homework" . system_details()->company_name . " Support team*";
+
+            // teacher ended class
+            $AppMessage = "Class with teacher" . $teacherName . " has ended"; # end class
+            $whatsappMessage = "Assalam Alaikum \n*Class Update*\n\nClass with teacher " . $teacherName . " and student " . $studentName . " has ended*\n\n" . system_details()->company_name . " Support team*";
+            $emailMessage = "Assalam Alaikum \n*Class Update*\n\nClass with teacher " . $teacherName . " and student " . $studentName . " has ended*\n\n" . system_details()->company_name . " Support team*";
         } else {
             // nothing
             return false;
@@ -534,6 +535,20 @@ class Controller extends BaseController
         }
         DB::commit();
         return redirect()->route($route, $id)->with('success', 'Information updated successfully.');
+    }
+
+    static public function getReturningStundents($from_date = null, $to_date = null)
+    {
+        if (is_null($from_date) && is_null($to_date)) {
+            $from_date = Carbon::parse(now(system_tz()))->format('Y-m-d');
+            $to_date = Carbon::parse(now(system_tz()))->addDays(7)->format('Y-m-d');
+        }
+
+        $returning = Stopstudent::whereBetween('returned_at', [$from_date, $to_date])
+            ->orderBy('returned_at')
+            ->where('status', '1');
+
+        return $returning;
     }
 
 

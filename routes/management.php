@@ -68,11 +68,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
-
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
-
+    Route::get('returning', 'StudentController@returning')->name('returning-students');
     Route::get('teacher-requests', 'TeacherController@getRequests')->name('teacher-requests');
 
+    Route::PUT('update-returning', 'StudentController@update_returning')->name('update-returning');
     # Families
     Route::resource('families', 'StudentController');
     Route::get('families/create-student-from-request/{request_id}', 'StudentController@createStudentFromRequest')->name('families.create_student_from_request');

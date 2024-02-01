@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Shortcut;
 use App\Models\Class_queue;
+use App\Models\Stopstudent;
 use App\Models\MemberCourse;
 use App\Models\UserCategory;
 use Illuminate\Http\Request;
@@ -175,9 +176,11 @@ class HomeController extends Controller
             "waitingClasses" => $waitingClasses,
         ];
 
+        $returning = $this->getReturningStundents()->get();
+
 
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data'));
+        return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning'));
     }
 
     public function search(Request $request)

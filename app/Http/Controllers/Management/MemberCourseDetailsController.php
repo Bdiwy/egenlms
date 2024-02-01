@@ -157,9 +157,7 @@ class MemberCourseDetailsController extends Controller
                 $sendToGroup = Student::select('group_id')->find($member_course_id->parent_id)->group_id;
                 $message = "*DETAILS OF LESSON*\n\n*Student Name:* $Student_Name\n*Course:* $coursename\n*Lesson Summary:* $request->summary\n---------------\n*Homework Details:* $request->homework";
 
-                if ($last_session->id == $request->class_id) {
-                    $this->renew_course($request->class_id);
-                }
+                
                 $data = $this->whatsappSender("$sendToGroup", "$message");
             }
             DB::commit();
