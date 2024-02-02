@@ -16,27 +16,6 @@
             <div class="card">
                 <div class="card-header">
                     <h4>Total Request Cancel</h4>
-                    {{-- 
-                    <div class="d-flex justify-content-end">
-                        <div class="col-2">
-                            <select id="select2_level" class="select2 form-select form-conntrol">
-                                <option value="">Filter by Level</option>
-                                <option value="1">Urgent</option>
-                                <option value="2">Medium</option>
-                                <option value="3">Normal</option>
-                            </select>
-
-                        </div>
-                        <div class="col-2 ms-3">
-                            <select id="select2_status" class="select2 form-select form-conntrol">
-                                <option value="">Filter by Status</option>
-                                <option value="1">Open</option>
-                                <option value="2">In progress</option>
-                                <option value="3">Closed</option>
-                            </select>
-                        </div>
-                    </div>
-                     --}}
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -133,7 +112,7 @@
                                                         href="{{ route('management.ClassHistory', $item->class_id) }}">
                                                         <i class='bx bx-show'></i> View class
                                                     </a>
-                                                    @if ($item->status == '0')
+                                                    @if ($item->status != '1' && $item->status != '2')
                                                         <a class="dropdown-item approve" data-type="1"
                                                             data-csrf_token="{{ csrf_token() }}"
                                                             data-id="{{ $item->id }}" href="javascript:void(0);"><i

@@ -320,9 +320,8 @@ class HomeController extends ApiBaseController
 
                 $cairoDateTime = $londonDateTime->setTimezone(teacher_tz($id));
 
-                $date = date('Y-m-d',strtotime($cairoDateTime));
-                $time = date('H:i A',strtotime($cairoDateTime));
-
+                $date = date('Y-m-d', strtotime($cairoDateTime));
+                $time = date('H:i A', strtotime($cairoDateTime));
             }
 
             $dde = [
@@ -420,11 +419,19 @@ class HomeController extends ApiBaseController
             $data = array('errors' => $validation->errors());
             return response()->json($data, 422);
         }
+
+        $this->sendClassUpdateByAllMethods($request->class_id, "1", null, null, null, 0);  // student
+
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
-        $class_duration = MemberCourseDetails::find($request->class_id);
-        if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
-            $class_duration->update([
+        $session = MemberCourseDetails::find($request->class_id);
+        $total_course__sessions = MemberCourseDetails::where('member_course_id', $session->member_course_id)->orderBy('student_date', 'ASC')->get();
+        $last_session = $total_course__sessions->last();
+        if ($last_session->id == $request->class_id) {
+            $this->renew_course($request->class_id);
+        }
+        if ($session->status == '1' and is_null($session->t_start_at)) {
+            $session->update([
                 "status"    => '2',
                 "t_start_at"    => $today,
             ]);
@@ -433,8 +440,8 @@ class HomeController extends ApiBaseController
                 'msg'  => "successfully"
             ]);
         }
-        if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
-            $class_duration->update([
+        if ($session->status == '2' and is_null($session->t_start_at)) {
+            $session->update([
                 "status"    => '10',
                 "t_start_at"    => $today,
             ]);
@@ -617,7 +624,7 @@ class HomeController extends ApiBaseController
 
         // edit this function to check parent notification channel and send the report via it
         $data = $this->whatsappSender("$sendToGroup", "$message");
-        
+
         DB::commit();
         return response()->json([
             'msg' => 'Submited successfully',
@@ -649,13 +656,14 @@ class HomeController extends ApiBaseController
 
         $id = $request->id;
         $cancelr = Cancel_request::find($id);
+        $sessionID = $cancelr->class_id;
 
         if ($request->typo == '1') {
             // is approve
             if ($cancelr->type == '1') {
                 // it is Automakup
-                $sessionID = $cancelr->class_id;
-
+                $this->sendClassUpdateByAllMethods($sessionID, "7", null, null, null, 0);  // student
+                $this->sendClassUpdateByAllMethods($sessionID, "7", null, null, null, 1);  // student
                 if ($cancelr->user_type == '1') {
                     $cancelBy = '6';
                 } else if ($cancelr->user_type == '2') {
@@ -679,7 +687,8 @@ class HomeController extends ApiBaseController
                 ]);
             } elseif ($cancelr->type == '2') {
                 // it is rechedual
-                $sessionID = $cancelr->class_id;
+                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 0);  // student
+                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 1);  // teacher
 
                 if ($cancelr->user_type == '1') {
                     // student
@@ -727,6 +736,7 @@ class HomeController extends ApiBaseController
             }
         } else {
             // is rejected
+            $this->sendClassUpdateByAllMethods($sessionID, "8", null, null, null, 1);  // teacher
             $cancelr->update([
                 'status' => '2',
                 "message" => $request->message
@@ -917,7 +927,6 @@ class HomeController extends ApiBaseController
         // send message two times for parent and teacher
         $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
         $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
-        
     }
 
     public function setreschedualMethod($sessionID, $newdate, $newtime)

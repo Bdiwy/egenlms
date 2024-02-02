@@ -66,7 +66,7 @@ class HomeController extends Controller
             }
             $de = '';
             foreach ($data as $item) {
-                $teacher_link = route('teacher.session.classRoom',[$item->id,'2']);
+                $teacher_link = route('teacher.session.classRoom', [$item->id, '2']);
                 $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
                 $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
@@ -393,9 +393,6 @@ class HomeController extends Controller
             $time = date("H:i", strtotime($request->time));
             $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
 
-            $parent_tz = $this->timezone(); # get parent tz from DB
-            $system_tz = system_tz(); # get system tz from DB
-
             $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
             $duration = $class_duration->duration;
             $checkTeacher = checkAvailablitiyTeacher($this->id(), $teacher_time, $duration);
@@ -411,6 +408,9 @@ class HomeController extends Controller
                     "timezone" => $this->timezone(),
                     "user_type" => '2', # 1-> student # 2-> teacher
                 ]);
+
+                $this->sendClassUpdateByAllMethods($request->class_id, "9", null, null, null, 0);  // student
+
                 return response()->json([
                     'msg' => "Sent request successfully, You still have to be in the class on time until you receive a response from Admin ",
                     'status' => 1
@@ -446,11 +446,14 @@ class HomeController extends Controller
                 "user_type" => '2', # 1-> student # 2-> teacher
             ]);
 
+            $this->sendClassUpdateByAllMethods($request->class_id, "9", null, null, null, 0);  // student
+
             return response()->json([
                 'msg' => "Sent request successfully, You still have to be in the class on time until you receive a response from Admin ",
                 'status' => 1
             ]);
         }
+
         return response()->json([
             'msg' => "Bad entries",
             'status' => 0
@@ -463,8 +466,9 @@ class HomeController extends Controller
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
         $class_duration = MemberCourseDetails::find($request->class_id);
+        $this->sendClassUpdateByAllMethods($request->class_id, "1");
         if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
-            MemberCourseDetails::find($request->class_id)->update([
+            $class_duration->update([
                 "status"    => '2',
                 "t_start_at"    => $today,
             ]);
@@ -476,7 +480,7 @@ class HomeController extends Controller
         }
 
         if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
-            MemberCourseDetails::find($request->class_id)->update([
+            $class_duration->update([
                 "status"    => '10',
                 "t_start_at"    => $today,
 
@@ -522,6 +526,9 @@ class HomeController extends Controller
             'note' => $request->notes,
             'files' => $filename,
         ]);
+
+        $this->sendClassUpdateByAllMethods($request->class_id, "5");
+
         $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->where('id', $request->class_id)->first();
         if ($member_course_id->group_id != null && $member_course_id->type == 3) {
             // sth
@@ -534,9 +541,6 @@ class HomeController extends Controller
                 }
             }
         }
-
-
-
 
 
         DB::commit();
@@ -563,16 +567,6 @@ class HomeController extends Controller
             'video.max' => 'The video file size must not exceed 10 MB.',
         ]);
 
-        $familymember = MemberCourseDetails::select('parent_id', 'student_id')->where('id', $request->class_id)->first();
-        $familymemberData = FamilyMembers::select('name')->where('id', $familymember->student_id)->first();
-        $student_name = $familymemberData->name;
-
-        $parentData = Student::select('phone', 'group_id')->where('id', $familymember->parent_id)->first();
-        $sendToGroup = $parentData->group_id;
-        $sendTonumber = $parentData->phone;
-
-        $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :" . route('student.privacy') . "\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
-
         $filename = null;
 
         if ($request->hasFile('video')) {
@@ -586,8 +580,7 @@ class HomeController extends Controller
             'files' => $filename,
         ]);
 
-        // edit this function to check parent notification channel and send the report via it
-        $data = $this->whatsappSender("$sendToGroup", "$message");
+        $this->sendClassUpdateByAllMethods($request->class_id, "6");
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();

@@ -20,7 +20,6 @@
                     <h4>Returning Students</h4>
                 </div>
                 <div class="card-body">
-                    <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
@@ -84,14 +83,11 @@
 
                                                 </ul>
                                             </div>
-                                            @if ($item->parent_id)
-                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
-                    </div>
                 </div>
             </div>
 
