@@ -470,7 +470,7 @@ class Controller extends BaseController
         }
 
 
-        DB::beginTransaction();
+        
 
         if ($type == 'parent' || $type == 'teacher') {
             if ($user->timezone_diff == $updated_timezone_diff) {
@@ -561,8 +561,7 @@ class Controller extends BaseController
                 $group_session->update($updated_data);
             }
         }
-        DB::commit();
-        return redirect()->route($route, $id)->with('success', 'Information updated successfully.');
+        
     }
 
     static public function getReturningStundents($from_date = null, $to_date = null)
