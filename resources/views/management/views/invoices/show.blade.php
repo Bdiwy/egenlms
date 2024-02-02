@@ -6,12 +6,27 @@
         $resource['action'] => '#',
     ];
     $system_details = system_details();
+    $manual_invoices = $data->manual_invoices;
+    $totalPrice = 0;
+    $totalAdds = 0;
+    $totalFees = 0;
+    $totalDiscount = 0;
+
+    $totalCoursesPrice = 0;
+    $totalCoursesAdds = 0;
+    $totalCoursesDiscount = 0;
+    $totalCoursesFees = 0;
 
 @endphp
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-invoice.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <style>
+        .align-right {
+            text-align: right;
+        }
+    </style>
 @endsection
 @permission('show-invoice')
 
@@ -73,8 +88,17 @@
                                                     <td class="pe-3">Total Due:</td>
                                                     <td>{{ $data->currency }}
                                                         @php
-                                                            $persinta = $data->price * ($data->fees / 100);
-                                                            echo $totalPrice = $data->price + $persinta + $data->additional;
+                                                            $totalCoursePrice = $data->price * (1 + $data->fees - $data->percentage) + $data->additional;
+                                                            $totalCoursesPrice += $data->price;
+                                                            $totalCoursesFees += $data->fees;
+                                                            $totalCoursesAdds += $data->additional;
+                                                            $totalCoursesDiscount += $data->percentage;
+
+                                                            $totalPrice_After_TaxAndDiscount = 0;
+                                                            foreach ($manual_invoices as $invoice) {
+                                                                $totalPrice_After_TaxAndDiscount += $invoice->price * (1 + $invoice->fees - $invoice->percentage) + $invoice->additional;
+                                                            }
+                                                            echo $totalPrice_After_TaxAndDiscount + ($totalCoursesPrice * (1 + $totalCoursesFees - $totalCoursesDiscount) + $totalCoursesAdds);
                                                         @endphp
                                                     </td>
                                                 </tr>
@@ -100,31 +124,41 @@
                                             <th>Cost</th>
                                             <th>Fees</th>
                                             <th>Additional</th>
+                                            <th>Discount</th>
                                             <th>Price</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
                                             <td>
-                                                @if ($data->parent->course_type == '0')
-                                                    @if (!is_null($data->serial))
-                                                        @foreach ($member_courses as $course)
-                                                            <a class="badge bg-label-info d-block mb-2"
-                                                                href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
-                                                        @endforeach
-                                                    @else
-                                                        {{ $data->belong_to }}
-                                                    @endif
-                                                @else
-                                                @endif
+                                                @foreach ($member_courses as $course)
+                                                    <a class="badge bg-label-info d-block mb-2"
+                                                        href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                @endforeach
                                             </td>
                                             <td>1</td>
                                             <td>{{ $data->price }} {{ $data->currency }}</td>
-                                            <td>{{ $persinta = $data->price * ($data->fees / 100) . ' (' . $data->fees . ' %)' }}
+                                            <td>{{ $data->price * $data->fees . ' (' . $data->fees * 100 . ' %)' }}
                                             </td>
                                             <td>{{ $data->additional }}</td>
-                                            <td>{{ $totalPrice }} {{ $data->currency }}</td>
+                                            <td>{{ $data->price * $data->percentage . ' (' . $data->percentage * 100 . ' %)' }}
+                                            <td>{{ $totalCoursePrice }} {{ $data->currency }}</td>
                                         </tr>
+                                        @foreach ($data->manual_invoices as $invoice)
+                                            <tr>
+                                                <td>
+                                                    {{ $invoice->member_course_id }}
+                                                </td>
+                                                <td>1</td>
+                                                <td>{{ $invoice->price }} {{ $invoice->currency }}</td>
+                                                <td>{{ $invoice->price * $invoice->fees . ' (' . $invoice->fees * 100 . ' %)' }}
+                                                </td>
+                                                <td>{{ $invoice->additional }}</td>
+                                                <td>{{ $invoice->price * $invoice->percentage . ' (' . $invoice->percentage * 100 . ' %)' }}
+                                                <td>{{ $invoice->price * (1 + $invoice->fees - $invoice->percentage) + $invoice->additional }}
+                                                    {{ $invoice->currency }}</td>
+                                            </tr>
+                                        @endforeach
                                         <tr>
                                             <td colspan="4" class="align-top px-4 py-5">
                                                 <p class="mb-2">
@@ -132,17 +166,46 @@
                                                     <span>{{ $data->note ?? '--' }}</span>
                                                 </p>
                                             </td>
-                                            <td class="text-end px-4 py-5">
-                                                <p class="mb-2">Subtotal:</p>
+                                            <td class="text-end">
+                                                <p class="mb-2">Net Price:</p>
                                                 <p class="mb-2">Additional:</p>
+                                                <p class="mb-2">Discount:</p>
                                                 <p class="mb-2">Fees:</p>
                                                 <p class="mb-0">Total:</p>
                                             </td>
-                                            <td class="px-4 py-5">
-                                                <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->price }}</p>
-                                                <p class="fw-medium mb-2">{{ $data->currency }} {{ $data->additional }}</p>
-                                                <p class="fw-medium mb-2">{{ $data->currency }} {{ $persinta }}</p>
-                                                <p class="fw-medium mb-0">{{ $data->currency }} {{ $totalPrice }}</p>
+                                            <td>
+                                                @php
+                                                    $totalPrice = 0;
+                                                    $discountValue = 0;
+                                                    $feesValue = 0;
+                                                    foreach ($manual_invoices as $invoice) {
+                                                        $totalPrice += $invoice->price;
+                                                        $totalAdds += $invoice->additional;
+                                                        $totalFees += $invoice->fees;
+                                                        $totalDiscount += $invoice->percentage;
+                                                        $discountValue += $invoice->price * $invoice->percentage;
+                                                        $feesValue += $invoice->price * $invoice->fees;
+                                                    }
+                                                @endphp
+                                                <div class="py-3">
+                                                    <p class="fw-medium mb-2 align-right">
+                                                        {{ $totalPrice + $totalCoursesPrice }} {{ $data->currency }}</p>
+                                                    <p class="fw-medium mb-2 align-right">
+                                                        {{ $totalAdds + $totalCoursesAdds }} {{ $data->currency }}</p>
+                                                    <p class="fw-medium mb-2 align-right">
+                                                        {{ $discountValue + $totalCoursesDiscount * $totalCoursesPrice }}
+                                                        {{ $data->currency }}
+                                                    </p>
+                                                    <p class="fw-medium mb-2 align-right">
+                                                        {{ $feesValue + $totalCoursesFees * $totalCoursesPrice }}
+                                                        {{ $data->currency }}
+                                                    </p>
+                                                    <p class="fw-medium mb-0 align-right">
+                                                        {{ $totalPrice_After_TaxAndDiscount + ($totalCoursesPrice * (1 + $totalCoursesFees - $totalCoursesDiscount) + $totalCoursesAdds) }}
+                                                        {{ $data->currency }}
+                                                    </p>
+                                                </div>
+
                                             </td>
                                         </tr>
                                     </tbody>

@@ -6,23 +6,26 @@ use Carbon\Factory;
 use App\Models\User;
 use App\Models\Country;
 use App\Models\Invoice;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
+use App\Mail\InvoiceEmail;
 use App\Models\Permission;
 use Carbon\CarbonTimeZone;
 use App\Mail\ClassReminder;
 use App\Models\UserNotifay;
 use App\Models\UserSetting;
+use App\Models\MemberCourse;
 use App\Models\SystemNotify;
 use Illuminate\Http\Request;
 use App\Models\GroupSessions;
 use Illuminate\Support\Collection;
+
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
-
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -65,11 +68,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
-
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
-
+    Route::get('returning', 'StudentController@returning')->name('returning-students');
     Route::get('teacher-requests', 'TeacherController@getRequests')->name('teacher-requests');
 
+    Route::PUT('update-returning', 'StudentController@update_returning')->name('update-returning');
     # Families
     Route::resource('families', 'StudentController');
     Route::get('families/create-student-from-request/{request_id}', 'StudentController@createStudentFromRequest')->name('families.create_student_from_request');

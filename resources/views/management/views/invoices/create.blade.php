@@ -17,7 +17,7 @@
 @permission('add-invoice')
 
     @section('content')
-        <form action="{{ route('management.invoices.store') }}" method="POST">
+        <form id="invoice-form" action="{{ route('management.invoices.store') }}" method="POST">
             <div class="row invoice-add">
                 @csrf
                 <!-- Invoice Add-->
@@ -95,7 +95,7 @@
                                         <tbody>
                                             <tr>
                                                 <td class="pe-3">Total Due:</td>
-                                                <td>{{ $student->currency }} <span class="totalPrice">0</span></td>
+                                                <td>{{ $student->currency }} <span class="total_totalPrice">0</span></td>
                                             </tr>
                                             <tr>
                                                 <td class="pe-3">Company name:</td>
@@ -205,7 +205,7 @@
                                                     <p class="mb-2 repeater-title">Fees</p>
                                                     <div class="input-group mb-3">
                                                         <input type="number" name="fee" step="0.01"
-                                                            class="form-control custom-invoice-item-fees" placeholder="00"
+                                                            class="form-control custom-invoice-item-fees" placeholder="0"
                                                             value="0" min="0" max="100"
                                                             aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
@@ -214,13 +214,14 @@
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
                                                     <input type="number" name="additional" step="0.01"
-                                                        class="form-control custom-invoice-item-additional" value="0" />
+                                                        class="form-control custom-invoice-item-additional"
+                                                        value="0"placeholder="0" />
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Discount</p>
                                                     <div class="input-group mb-3">
                                                         <input type="number" name="discount" step="0.01"
-                                                            class="form-control custom-invoice-item-discount" placeholder="00"
+                                                            class="form-control custom-invoice-item-discount" placeholder="0"
                                                             value="0" min="0" max="100"
                                                             aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
@@ -359,6 +360,18 @@
     <script src="{{ asset('storage/assets/custom/app-invoice-add.js') }}"></script>
 
     <script>
+        $(document).ready(function() {
+            $('#invoice-form').on('keypress', function(e) {
+                // Check if the pressed key is Enter (key code 13)
+                if (e.which === 13) {
+                    e.preventDefault(); // Prevent form submission
+                    return false;
+                }
+            });
+        });
+    </script>
+
+    <script>
         'use strict';
         var select2_course_select = $('#select2_course_select');
 
@@ -392,8 +405,7 @@
                 const discount = parseFloat(discountInput.value) || 0;
 
                 // Calculate the total for each item
-                const itemTotal = price + (price * (fees / 100)) + additional;
-                const discountedItemTotal = itemTotal - (itemTotal * (discount / 100));
+                const itemTotal = (price * (1 + fees / 100 - discount / 100)) + additional;
 
                 // Add the individual item total to the corresponding total variables
                 totalCustomPrice += price;
@@ -402,20 +414,24 @@
                 totalCustomDiscount += discount;
 
                 // Add the discounted item total to the grand total
-                totalDiscountedCustomPrice += discountedItemTotal;
+                totalDiscountedCustomPrice += itemTotal;
             });
 
             document.getElementById("custom-total-price").textContent = totalDiscountedCustomPrice.toFixed(2);
 
             // Calculate total price
-            totalPrice = totalDiscountedCustomPrice + totalCoursesPrice + (totalCoursesPrice * (totalCoursesFees / 100)) +
+            totalPrice = totalDiscountedCustomPrice + (totalCoursesPrice * (1 + totalCoursesFees / 100 -
+                    totalCoursesDiscount / 100)) +
                 parseFloat(totalCoursesAdditionals);
-            totalPrice -= totalCoursesPrice * (totalCoursesDiscount / 100);
 
             $('.total_totalPrice').html('');
             $('.total_totalPrice').html(totalPrice);
 
-            document.querySelector(".total_totalPrice").textContent = totalPrice.toFixed(2);
+            var totalPriceElements = document.querySelectorAll(".total_totalPrice");
+
+            totalPriceElements.forEach(function(element) {
+                element.textContent = totalPrice.toFixed(2);
+            });
         }
 
         function calculateTotal() {

@@ -81,6 +81,11 @@ class MemberCourseDetails extends Model
         return $this->belongsTo(Course::class, 'active_course_id');
     }
 
+    public function returned_at()
+    {
+        return $this->belongsTo(Stopstudent::class, 'admin_date', 'returned_at');
+    }
+
     // public function additional_course()
     // {
     //     return $this->belongsTo(Course::class, 'additional_course_id');

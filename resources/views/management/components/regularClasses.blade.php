@@ -189,9 +189,9 @@
                         </div>
                     </div>
                 </a>
-                
+
                 @if (!isset($isfilter))
-                    <a href="home-trial?trial=9" class="click-to-go">
+                    <a href="returning" class="click-to-go">
 
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">
@@ -209,7 +209,7 @@
                         </div>
                     </a>
                 @endif
-                
+
             </div>
         </div>
     </div>

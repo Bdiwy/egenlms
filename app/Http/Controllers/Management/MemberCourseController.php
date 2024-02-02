@@ -174,7 +174,7 @@ class MemberCourseController extends Controller
             switch ($course_type) {
                 case "0":  // monthly
                     $invoice_date = Carbon::now()->setDay($parent->invoice_day)->subDay(1);
-                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                         $invoice_date->addMonth(1);
                     }
                     $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $invoice_date->format('Y-m-d'));
@@ -217,7 +217,7 @@ class MemberCourseController extends Controller
                         }
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
                         if ($contains) {
-                            if (($course_type == '1' && $request->suggested_total_hours != null && ($request->suggested_total_hours * 60) > $total_member_course_duration) || $course_type == '0') { // hours per course || monthly
+                            if (($course_type == '1' && $request->suggested_total_hours != null && ($request->suggested_total_hours * 60 > $total_member_course_duration)) || $course_type == '0') { // hours per course || monthly
                                 $total_member_course_duration += $sched['duration'];
                                 $final_schedual[$index1]['date'] = $arry_of_date['date'];
                                 $final_schedual[$index1]['name'] = $arry_of_date['name'];
@@ -366,7 +366,7 @@ class MemberCourseController extends Controller
         } catch (\Exception $e) {
 
             DB::rollBack();
-            // session()->flash('danger',$e);
+            session()->flash('danger', "$e");
             // session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
@@ -1014,7 +1014,7 @@ class MemberCourseController extends Controller
             DB::beginTransaction();
             $request->validate([
                 'start_date' => 'required',
-                'suggested_total_hours' => 'required|numeric',
+                'suggested_total_hours' => 'numeric',
                 'teacher_id' => 'required|numeric',
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',
@@ -1026,9 +1026,23 @@ class MemberCourseController extends Controller
             $parent = Student::find($id);
             $parent_total_hours = $parent->total_hour; # total parent hours
             $parent_hour_rate = $parent->hour_rate; # total parent hours
+            $course_type = $parent->course_type;
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
-            $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
+            switch ($course_type) {
+                case "0":  // monthly
+                    $invoice_date = Carbon::now()->setDay($parent->invoice_day)->subDay(1);
+                    while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                        $invoice_date->addMonth(1);
+                    }
+                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $invoice_date->format('Y-m-d'));
+                    break;
+                case "1":  // hourse per course
+                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
+                    break;
+                case "2":  // subcription
+                    break;
+            }
             $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
             $arry_of_dates = [];
             $final_schedual = [];
@@ -1060,14 +1074,14 @@ class MemberCourseController extends Controller
                             // return back()->withErrors('somting went wrong some duration field on schedual is missing')->withInput();
                         }
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
-                        if ($contains == true) {
-                            if ($courseHourse != '0' && $courseHourse > $total_member_course_duration) {
-
+                        if ($contains) {
+                            if (($course_type == '1' && $request->suggested_total_hours != null && ($request->suggested_total_hours * 60 > $total_member_course_duration)) || $course_type == '0') { // hours per course || monthly
+                                $total_member_course_duration += $sched['duration'];
                                 $final_schedual[$index1]['date'] = $arry_of_date['date'];
                                 $final_schedual[$index1]['name'] = $arry_of_date['name'];
                                 $final_schedual[$index1]['time'] = $sched['time'];
                                 $final_schedual[$index1]['duration'] = $sched['duration'];
-                                $total_member_course_duration += $sched['duration'];
+                            } else if ($course_type == '2') { // subscription
                             }
                         }
                     }
@@ -1093,7 +1107,7 @@ class MemberCourseController extends Controller
                 $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours; # get total of hours
             }
             $total_unused_hours_of_parent_member_courses = $parent_total_hours - $total_used_hours_of_parent_member_courses;
-            if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses)) # check if selected hours is equal to total parent hours or not
+            if (($total_member_course_hours > $total_unused_hours_of_parent_member_courses) && $course_type == 1) # check if selected hours is equal to total parent hours or not
             {
                 session()->flash('danger', 'number of hours of this course is greater than hours allocated to parent');
                 return back()->withInput();
@@ -1171,7 +1185,7 @@ class MemberCourseController extends Controller
 
 
             DB::commit();
-            session()->flash('success', "Edit Successfully");
+            session()->flash('success', "Updated Successfully");
             return redirect()->back();
         } catch (\Exception $e) {
             DB::rollBack();
