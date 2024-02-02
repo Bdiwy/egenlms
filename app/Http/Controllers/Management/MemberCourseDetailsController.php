@@ -119,7 +119,7 @@ class MemberCourseDetailsController extends Controller
                 $request->validate([
                     'class_id' => 'required|numeric',
                 ]);
-                $data = MemberCourseDetails::find($request->class_id)->update(['status' => '8']);
+                MemberCourseDetails::find($request->class_id)->update(['status' => '8']);
                 $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
                 $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
                 $last_session = $total_course__sessions->last();
@@ -133,7 +133,7 @@ class MemberCourseDetailsController extends Controller
                     'homework' => 'required|string',
                     'summary' => 'required|string',
                 ]);
-                $data = MemberCourseDetails::find($request->class_id)->update([
+                MemberCourseDetails::find($request->class_id)->update([
                     'status' => '8',
                     'homework' => $request->homework,
                     'summary' => $request->summary
@@ -152,15 +152,8 @@ class MemberCourseDetailsController extends Controller
                     }
                 }
 
-                $Student_Name = student_name($member_course_id->student_id);
-                $coursename = course_name($member_course_id->active_course_id);
-                $sendToGroup = Student::select('group_id')->find($member_course_id->parent_id)->group_id;
-                $message = "*DETAILS OF TODAY'S LESSON*\n\n*Student Name:* $Student_Name\n*Course:* $coursename\n*Lesson Summary:* $request->summary\n---------------\n*Homework Details:* $request->homework";
-
-                if ($last_session->id == $request->class_id) {
-                    $this->renew_course($request->class_id);
-                }
-                $data = $this->whatsappSender("$sendToGroup", "$message");
+                $this->sendClassUpdateByAllMethods($request->class_id, "5");
+                $this->sendClassUpdateByAllMethods($request->class_id, "5");
             }
             DB::commit();
             return response()->json([
@@ -375,33 +368,9 @@ class MemberCourseDetailsController extends Controller
             'absent_by' => 'required|numeric',
             'note' => 'nullable|string'
         ]);
-        $familymember = MemberCourseDetails::select('student_id')->where('id', $request->class_id)->first();
-        $familymemberData = FamilyMembers::select('name')->where('id', $familymember->student_id)->first();
-        $message = '';
-        $student_name = $familymemberData->name;
-        if ($request->sendMessage == '0') {
-            // default message
-            if ($request->absent_by == "4") {
 
-                $message = "*CLASS NOTIFICATION*\n*Student Name: $student_name*\n\nThe teacher has Marked the class for $student_name as an ABSENT Because our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :" . route('student.privacy') . "\n\n*Note:* If you have already informed our Admins in advance for this leave, please chat us.";
-            } else {
-                $message = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$student_name* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
-            }
-        }
-
-        if ($request->sendMessage == '1') {
-            // custtom message
-            $request->validate([
-                'message' => 'required|string',
-            ]);
-            $message = $request->message;
-        }
         if ($request->absent_by == "4") {
             $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
-            $parentData = Student::select('phone', 'group_id')->where('id', $parentId->parent_id)->first();
-            $sendToGroup = $parentData->group_id;
-            $sendTonumber = $parentData->phone;
-
             $member_course_id = $parentId->member_course_id;
             $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
             $last_session = $total_course__sessions->last();
@@ -410,23 +379,27 @@ class MemberCourseDetailsController extends Controller
             }
         }
 
-        if ($request->absent_by == "3") {
-            $parentId = MemberCourseDetails::select('teacher_id')->where('id', $request->class_id)->first();
-            $parentData = Teacher::select('phone', 'group_id')->where('id', $parentId->teacher_id)->first();
-            $sendToGroup = $parentData->group_id;
-            $sendTonumber = $parentData->phone;
-        }
-
         DB::beginTransaction();
 
-        $data = MemberCourseDetails::find($request->class_id)->update([
+        MemberCourseDetails::find($request->class_id)->update([
             'status' => $request->absent_by,
             'note'  => $request->note,
         ]);
 
-        if ($request->sendMessage != '2') {
-            // edit this function to check parent notification channal and send the report via it
-            $data = $this->whatsappSender("$sendToGroup", "$message");
+        if ($request->sendMessage == '1') {
+            $request->validate([
+                'message' => 'required|string',
+            ]);
+            $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
+            $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
+        } elseif ($request->sendMessage != '2') {
+            if ($request->absent_by == "4") {
+                $this->sendClassUpdateByAllMethods($request->class_id, "4");
+                $this->sendClassUpdateByAllMethods($request->class_id, "4");
+            } else {
+                $this->sendClassUpdateByAllMethods($request->class_id, "6");
+                $this->sendClassUpdateByAllMethods($request->class_id, "6");
+            }
         }
 
         DB::commit();
@@ -520,19 +493,8 @@ class MemberCourseDetailsController extends Controller
                 $total_course__sessions = MemberCourseDetails::select('id', 'admin_date', 'student_date', 'teacher_date', 'admin_time', 'student_time', 'teacher_time', 'day', 'active_course_id')->where('member_course_id', $memebr_course__id)->orderBy('student_date', 'ASC')->get();
 
                 $parentData = Student::select('id', 'timezone', 'phone', 'group_id')->where('id', $sourse__id_session->parent_id)->first();
-                $sendToGroupParent = $parentData->group_id;
-                $sendTonumberParent = $parentData->phone;
-                $studentName = student_name($sourse__id_session->student_id);
-                $studentTime = date('h:i A', strtotime($sourse__id_session->student_time));
-                // ***
-                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
-
 
                 $teacherDate = Teacher::select('id', 'timezone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
-                $sendToGroupTeacher = $teacherDate->group_id;
-                $teacherTime = date('h:i A', strtotime($sourse__id_session->teacher_time));
-
-                $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$teacherTime* is marked as canceled it will be made up at the end-of-course\n\njazakallah khayrn";
 
                 $last_session = $total_course__sessions->last();
                 $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
@@ -692,9 +654,8 @@ class MemberCourseDetailsController extends Controller
                     $request->validate([
                         "sendMessage"    => "required|numeric",
                     ]);
-                    // send message two times for parent and teacher
-                    $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
-                    $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+                    $this->sendClassUpdateByAllMethods($request->class_id, "7", null, null, null, 0);  // student
+                    $this->sendClassUpdateByAllMethods($request->class_id, "7", null, null, null, 1);  // teacher
                 }
             }
 
@@ -707,11 +668,7 @@ class MemberCourseDetailsController extends Controller
                 $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($request->class_id);
 
                 $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
-                $sendToGroupParent = $parentData->group_id;
-
                 $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
-                $sendToGroupTeacher = $teacherDate->group_id;
-
 
                 $date =  date("Y-m-d", strtotime($request->date));
                 $time =  date("H:i", strtotime($request->time));
@@ -752,24 +709,13 @@ class MemberCourseDetailsController extends Controller
                     ], 200);
                 }
 
-                $studentName = student_name($classDetails->student_id);
-                $studentTime = date('h:i A', strtotime($classDetails->student_time));
-                $oldTeacherTime = date('h:i A', strtotime($classDetails->teacher_time));
-
-                $messageParent = "*DETAILS OF TODAY'S LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be made up at *$date " . date('h:i A', strtotime($time)) . "* Please be in time\n\njazakallah khayrn";
-
-                $teacherNewDate = date('Y-m-d', strtotime($teacher_time));
-                $teacherNewtime = date('h:i A', strtotime($teacher_time));
-
-                $messageTeacher = "*DETAILS OF TODAY'S LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
-
                 if ($request->has('sendMessage') and $request->sendMessage == '1') {
                     $request->validate([
                         "sendMessage"    => "required|numeric",
                     ]);
                     // send message two times for parent and teacher
-                    $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
-                    $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+                    $this->sendClassUpdateByAllMethods($request->class_id, "3", null, null, null, 0);  // student
+                    $this->sendClassUpdateByAllMethods($request->class_id, "3", null, null, null, 1);  // teacher
                 }
             }
             DB::commit();

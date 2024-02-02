@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Shortcut;
 use App\Models\Class_queue;
+use App\Models\Stopstudent;
 use App\Models\MemberCourse;
 use App\Models\UserCategory;
 use Illuminate\Http\Request;
@@ -175,9 +176,11 @@ class HomeController extends Controller
             "waitingClasses" => $waitingClasses,
         ];
 
+        $returning = $this->getReturningStundents();
+
 
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data'));
+        return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning'));
     }
 
     public function search(Request $request)
@@ -276,6 +279,7 @@ class HomeController extends Controller
         // 1 => current hours
         // 2 => waiting classes
         // 3 => running classes
+        // 4 => returning today
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
 
         if ($request->type == "1") {
@@ -304,13 +308,17 @@ class HomeController extends Controller
         }
         if ($request->type == "4") {
             // Returned classes
-            $data = MemberCourseDetails::select('student_id')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
-            // foreach ($data as $item) {
-            //     $
-            // }
+            $count = 0;
+            $data = MemberCourseDetails::select('student_id', 'parent_id', 'admin_date')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
+            foreach ($data as $session) {
+                $stop = Stopstudent::where([['parent_id', $session->parent_id], ['student_id', $session->student_id]])->whereDate('returned_at', $session->admin_date)->first();
+                if ($stop)
+                    $count += 1;
+            }
+
             return response()->json([
                 "status" => 1,
-                // "data" => 
+                "data" => $count,
             ]);
         }
     }

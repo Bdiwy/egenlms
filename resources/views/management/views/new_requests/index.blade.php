@@ -179,7 +179,7 @@ $counter = 1
                             <th>Phone</th>
                             <th>Course</th>
                             <th>Note</th>
-                            <th>STatus</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>

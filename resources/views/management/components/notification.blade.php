@@ -6,8 +6,71 @@
     $requesty_classes = App\Models\Cancel_request::where('status', '0');
     $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'], ['type', '2']]);
     $teacher_requests = App\Models\Teacher::where('status', 'Unconfirmed');
+    $returning = App\Http\Controllers\Controller::getReturningStundents()->with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name')]);
 @endphp
 
+{{-- Returning --}}
+<li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
+        data-bs-auto-close="outside" aria-expanded="false">
+        <i class='bx bx-redo bx-sm'></i>
+
+        @if ($returning->count() > 0)
+            <span class="badge bg-danger rounded-pill badge-notifications">{{ $returning->count() }}</span>
+        @endif
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end py-0">
+        <li class="dropdown-menu-header border-bottom">
+            <div class="dropdown-header d-flex align-items-center py-3">
+                <h5 class="text-body mb-0 me-auto">Returning ({{ $returning->count() }})</h5>
+                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
+                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+            </div>
+        </li>
+        @foreach ($returning->limit(3)->get() as $reqy)
+            <li class="dropdown-notifications-list scrollable-container">
+                <ul class="list-group list-group-flush">
+                    <a href="{{ route('management.families.show', $reqy->parent_id) }}">
+                        <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="avatar">
+                                        <span class="avatar-initial rounded-circle bg-label-success">RE</span>
+                                        {{-- <img src="../../assets/img/avatars/2.png" alt class="w-px-40 h-auto rounded-circle" /> --}}
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ $reqy->parent->first_name }} {{ $reqy->parent->last_name }}
+                                    </h6>
+                                    <span class="badge bg-primary"></span>
+                                    <small class="text-muted">
+                                        @php
+                                            $today = \Carbon\Carbon::parse(now(system_tz()));
+                                            $returned_date = \Carbon\Carbon::parse($reqy->returned_at);
+                                            if ($returned_date->isSameDay($today)) {
+                                                echo $displayDate = 'Today';
+                                            } elseif ($returned_date->isNextDay($today)) {
+                                                echo $displayDate = 'Tomorrow';
+                                            } else {
+                                                echo $displayDate = $returned_date->format('Y-m-d');
+                                            }
+                                        @endphp
+                                    </small>
+                                </div>
+                            </div>
+                        </li>
+                    </a>
+                </ul>
+            </li>
+        @endforeach
+        <li class="dropdown-menu-footer border-top">
+            <a href="{{ route('management.returning-students') }}"
+                class="dropdown-item d-flex justify-content-center p-3">
+                View all requests
+            </a>
+        </li>
+    </ul>
+</li>
 {{-- New Trial Requests --}}
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"

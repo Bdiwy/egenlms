@@ -19,13 +19,13 @@ class Invoice extends Model
         'status_value'
     ];
 
-    public function getStatusValueAttribute(){
-        if($this->status==0){
+    public function getStatusValueAttribute()
+    {
+        if ($this->status == 0) {
             return '<span class="badge bg-label-danger">Not Paid</span>';
-        }elseif($this->status==1){
+        } elseif ($this->status == 1) {
             return '<span class="badge bg-label-success">Paid</span>';
         }
-
     }
 
     protected $casts = [
@@ -49,8 +49,15 @@ class Invoice extends Model
         return $this->belongsTo(FamilyMembers::class, 'family_member_id');
     }
 
+    // Relationship to get the parent of an invoice
+    public function belong_to()
+    {
+        return $this->belongsTo(Invoice::class, 'serial', 'belong_to');
+    }
 
-
-
-
+    // Relationship to get the children of a collective invoice
+    public function manual_invoices()
+    {
+        return $this->hasMany(Invoice::class, 'belong_to', 'serial');
+    }
 }

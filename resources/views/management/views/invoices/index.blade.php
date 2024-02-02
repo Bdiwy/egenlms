@@ -115,7 +115,7 @@
                                                         <i class="fa-regular fa-eye"></i> Show
                                                     </a>
                                                     @if ($item->status != 1)
-                                                        <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                        <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                             class="dropdown-item">
                                                             <i class="fa-regular fa-pen-to-square"></i> Edit
                                                         </a>

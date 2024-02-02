@@ -294,18 +294,57 @@
         </div>
     </div>
 
+
+
     <div id="monthly_form" class="row">
-        <div class="col-md-6">
-            <label class="fw-bolder mt-3">Invoice Day</label>
-            <div class="mb-10 fv-row col-12">
-                <div class='input-group date' id='datetimepicker6'>
-                    <input type='date'
-                        class="basicFlatpickr form-control {{ $errors->has('invoice_date') ? ' is-invalid' : null }}"
-                        name="invoice_day" placeholder="Date Time" value="{{ old('invoice_date') }}" />
-                </div>
+        <div class="col-md-3">
+            <div class="mb-0 fv-row">
+                <label class="fw-bolder mt-3">Invoice Day<b class="text-danger"></b></label>
+                {!! Form::number('invoice_day', null, [
+                    'id' => 'invoice_day',
+                    'type' => 'date',
+                    'placeholder' => 'Date Time',
+                    'value' => old('invoice_day'),
+                    'class' => 'basicFlatpickr form-control' . ($errors->has('invoice_day') ? ' is-invalid' : ''), // Fixed the class attribute
+                ]) !!}
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="mb-0 fv-row">
+                <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
+                {!! Form::number('fees', null, [
+                    'id' => 'fees',
+                    'step' => '0.01',
+                    'placeholder' => '0',
+                    'class' => 'form-control',
+                ]) !!}
             </div>
         </div>
     </div>
-    <div id="h_per_course_form" class="row" hidden></div>
-    <div id="h_sub_form" class="row" hidden></div>
+    <div id="h_per_course_form" class="row" hidden>
+        <div class="col-md-6">
+            <div class="mb-0 fv-row">
+                <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
+                {!! Form::number('fees', null, [
+                    'id' => 'fees',
+                    'step' => '0.01',
+                    'placeholder' => '0',
+                    'class' => 'form-control',
+                ]) !!}
+            </div>
+        </div>
+    </div>
+    <div id="h_sub_form" class="row" hidden>
+        <div class="col-md-6">
+            <div class="mb-0 fv-row">
+                <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
+                {!! Form::number('fees', null, [
+                    'id' => 'fees',
+                    'step' => '0.01',
+                    'placeholder' => '0',
+                    'class' => 'form-control',
+                ]) !!}
+            </div>
+        </div>
+    </div>
 </div>

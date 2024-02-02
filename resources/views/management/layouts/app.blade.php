@@ -12,12 +12,12 @@
         $system_details = system_details();
     @endphp
 
-    <title>{{$system_details->company_name}}| Dashboard</title>
+    <title>{{ $system_details->company_name }}| Dashboard</title>
 
     <meta name="description" content="dsas" />
 
     <!-- Favicon -->
-   <link rel="icon" type="image/x-icon" href="{{asset('storage/'.$system_details->logo)}}" />
+    <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $system_details->logo) }}" />
 
     @include('management.includes.styles')
 
@@ -86,7 +86,8 @@
                                     <div class="alert alert-info alert-dismissible" role="alert">
 
                                         Your login information still default information
-                                        <a href="{{ route('management.ownerchange', Auth::user()->id) }}"> click here</a>
+                                        <a href="{{ route('management.ownerchange', Auth::user()->id) }}"> click
+                                            here</a>
                                         to change it please
                                         <button type="button" class="btn-close" data-bs-dismiss="alert"
                                             aria-label="Close"></button>
@@ -155,5 +156,16 @@
     @yield('scripts')
 
 </body>
+<script>
+    function validateSearchForm() {
+        var queryInput = document.getElementsByName('query')[0];
+
+        if (queryInput.value.trim() === '') {
+            return false; // Prevent form submission
+        }
+
+        return true; // Allow form submission
+    }
+</script>
 
 </html>

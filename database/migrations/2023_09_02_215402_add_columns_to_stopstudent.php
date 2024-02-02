@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::table('stopstudents', function (Blueprint $table) {
             $table->after('note',function($table){
                 $table->string('courses_status')->nullable();
-                $table->date('returned_at')->nullable();
+                $table->date('returned_at')->nullable();  // system timezone
             });
         });
     }
