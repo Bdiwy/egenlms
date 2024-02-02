@@ -373,6 +373,7 @@ class HomeController extends ApiBaseController
         $user = Auth::guard('student-api')->user();
         $id = $user->id;
         $data = UserNotifay::where([['user_id', $id], ['user_type', '1']])->get();
+        $yy=[];
         foreach ($data as $reqy) {
             if ($reqy->type == '1' ) {
                 // is invoice
@@ -406,11 +407,11 @@ class HomeController extends ApiBaseController
                     "seen"  => $reqy->seen
                 ];
             }
-            array_push($data, $dde);
+            array_push($yy, $dde);
         }
 
         return response()->json([
-            'msg' => $data,
+            'msg' => $yy,
             'status' => 1
         ]);
     }

@@ -447,29 +447,41 @@ class TeacherController extends Controller
             session()->flash('danger', $validator->errors()->all()[0]);
             return redirect()->back();
         }
+        try {
+
+
+            DB::beginTransaction();
 
         $teacher = Teacher::find($id);
-        $inputs = $request->except('image');
 
+        $teacher->update(['first_name' => 'zalabya']);
+        $inputs = $request->all();
 
-        if ($request->image) {
-            if (strpos($teacher->image, '/uploads/') !== false) {
-                $image = str_replace(asset('') . 'storage/', '', $teacher->image);
-                Storage::disk('public')->delete($image);
-            }
-            $inputs['image'] = $this->uploadFile($request->image, 'users');
-        }
+        // if ($request->image) {
+        //     if (strpos($teacher->image, '/uploads/') !== false) {
+        //         $image = str_replace(asset('') . 'storage/', '', $teacher->image);
+        //         Storage::disk('public')->delete($image);
+        //     }
+        //     $inputs['image'] = $this->uploadFile($request->image, 'users');
+        // }
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(
                 ['user_id'     => $id, 'user_type'     => '2'],
                 ['password'          => $inputs['password']]
             );
         }
-        return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
-        $teacher->update($inputs);
-
-        session()->flash('success', "Update successfully");
-        return redirect()->route($this->resource['route'] . '.show', $id);
+        $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
+        
+            $teacher->update($inputs);   
+            DB::commit();
+            session()->flash('success', "Update successfully");
+            return redirect()->route($this->resource['route'] . '.show', $id);
+        
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Something is wrong");
+            return redirect()->back()->withInput();
+        }
     }
 
     public function on_vacation()

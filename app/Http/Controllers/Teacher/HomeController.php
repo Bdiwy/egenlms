@@ -66,7 +66,7 @@ class HomeController extends Controller
             }
             $de = '';
             foreach ($data as $item) {
-                $teacher_link = route('teacher.session.classRoom',[$item->id,'2']);
+                $teacher_link = route('teacher.session.classRoom',[base64_decode($item->id),'2']);
                 $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
                 $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
@@ -97,7 +97,7 @@ class HomeController extends Controller
         ])->get();
         $de = '';
         foreach ($data as $item) {
-            $teacher_link = route('teacher.session.classRoom', [$item->id, '2']);
+            $teacher_link = route('teacher.session.classRoom', [base64_decode($item->id), '2']);
             $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
             $finishTime = Carbon::parse($item->teacher_time)->timestamp;
 
@@ -522,9 +522,9 @@ class HomeController extends Controller
             'note' => $request->notes,
             'files' => $filename,
         ]);
-        $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->where('id', $request->class_id)->first();
+        $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id')->where('id', $request->class_id)->first();
         if ($member_course_id->group_id != null && $member_course_id->type == 3) {
-            // sth
+            //sth
         } else {
             if ($member_course_id->type != "2") {
                 $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
