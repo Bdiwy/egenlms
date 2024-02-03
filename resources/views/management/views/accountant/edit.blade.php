@@ -66,7 +66,7 @@
                             <input type="text" id="modalEditTaxID" value="{{$data->total}}" name="total"
                                 class="form-control modal-edit-tax-id" />
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div class="col-12">
                             <label class="form-label" for="modalEditUserPhone">CURRENCY</label>
                             <select id="modalEditUserStatus" name="currancy" class="form-select">
                                 @foreach ($currency as $curre)
@@ -74,14 +74,14 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-12 col-md-6">
+                        {{-- <div class="col-12 col-md-6">
                             <label class="form-label" for="modalEditUserStatus">GATEWAY</label>
                             <select id="modalEditUserStatus" name="getway" class="form-select">
                                 @foreach ($getway as $pay)
                                     <option {{($data->getway==$pay->name)?'selected':''}} value='{{ $pay->name }}'>{{ $pay->name }}</option>
                                 @endforeach
                             </select>
-                        </div>
+                        </div> --}}
                         <div class="col-12 text-end">
                             <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
                             <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
