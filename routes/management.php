@@ -260,7 +260,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
-        Route::post('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
+        Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
     });
