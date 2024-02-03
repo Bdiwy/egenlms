@@ -217,7 +217,7 @@ class HomeController extends Controller
     {
         $parentid = Auth::guard('student')->user()->id;
 
-        $total_invoice = Invoice::where('parent_id', $parentid)->get();
+        $total_invoice = Invoice::where([['parent_id', $parentid], ['serial', '!=', null]])->get();
         return view('student.views.billing', compact('total_invoice'));
     }
 
@@ -328,7 +328,7 @@ class HomeController extends Controller
     public function pay_paypal_invoice(Request $request)
     {
         $invoice = base64_decode($request->id);
-        $data = Invoice::with('parent')->where('serial', $invoice)->first();
+        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
         $courses = [];
         if ($data->group_id) {
             $courses = Group::where('id', $data->group_id)->get();
@@ -342,7 +342,7 @@ class HomeController extends Controller
     public function pay_strip_invoice(Request $request)
     {
         $invoice = base64_decode($request->id);
-        $data = Invoice::with('parent')->where('serial', $invoice)->first();
+        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
         $courses = [];
         if ($data->group_id) {
             $courses = Group::where('id', $data->group_id)->get();
