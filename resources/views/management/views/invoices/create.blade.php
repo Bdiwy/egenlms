@@ -314,7 +314,6 @@
                                 <select class="form-select mb-4" name="paymentMethod">
                                     <option value="1">Paypal</option>
                                     <option value="2">Stripe</option>
-                                    <option value="3">Credit/Debit Card</option>
                                 </select>
 
                             </div>

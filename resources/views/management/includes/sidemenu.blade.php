@@ -30,14 +30,14 @@
             </li>
         @endpermission
 
-        @permission('chat')
+        {{-- @permission('chat')
             <li class="menu-item {{ active_route('chat') }}">
                 <a class="menu-link" href="{{ route('management.chat') }}">
                     <i class="menu-icon fa-solid fa-comments fa-lg"></i>
                     <div> Chat </div>
                 </a>
             </li>
-        @endpermission
+        @endpermission --}}
         @permission('new-requests')
             <li class="menu-item {{ active_route('new-requests') }}">
                 <a href="{{ route('management.new-requests.index') }}" class="menu-link ">

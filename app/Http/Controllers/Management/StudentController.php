@@ -373,6 +373,7 @@ class StudentController extends Controller
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
         $total_invoice = Invoice::where('parent_id', $id)->get();
+        $deleted_invoices = Invoice::onlyTrashed()->where('parent_id', $id)->get();
 
         $data = $UserData;
 
@@ -380,7 +381,8 @@ class StudentController extends Controller
             'data',
             'payment_mode',
             'resource',
-            'total_invoice'
+            'total_invoice',
+            'deleted_invoices'
         ));
     }
     public function show_task_notes($id)

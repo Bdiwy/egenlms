@@ -50,9 +50,7 @@
         // today = mm + '/' + dd + '/' + yyyy;
         today = yyyy + '-' + mm + '-' + dd;
         $(function() {
-            $('.basicFlatpickr').flatpickr({
-                minDate: 'today',
-            });
+            $('.basicFlatpickr').flatpickr();
 
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,

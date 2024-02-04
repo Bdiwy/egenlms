@@ -68,7 +68,6 @@ class InvoiceDaySender extends Command
                         $invoice->currency = $currency;
                         $invoice->status = 0;
                         $invoice->due_date = date('Y-m-d', time());
-                        $invoice->getway = $course->parent->payment_method ?? 1;
                         $invoice->parent_id = $course->parent_id;
                         $invoice->save();
 

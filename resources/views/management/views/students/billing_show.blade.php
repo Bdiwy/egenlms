@@ -32,9 +32,11 @@
                                     </td>
                                     <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
                                     <td>
-                                        {!! $total_fee->status == '1'
+                                        {!! $total_fee->status_value !!}
+                                        {{-- {!! $total_fee->status == '1'
                                             ? '<span class="badge bg-success">Paid</span>'
-                                            : '<span class="badge bg-danger">UnPaid</span>' !!}</td>
+                                            : '<span class="badge bg-danger">UnPaid</span>' !!} --}}
+                                    </td>
                                     <td>
                                         <div class="dropdown">
                                             <button type="button"
@@ -113,6 +115,85 @@
                         </tbody>
                     </table>
                 </div>
+
+            </div>
+        </div>
+        <div class="card mt-4">
+
+            <div class="card-body">
+                <h5>Deleted Invoices</h5>
+                <div class="table-responsive mb-3">
+                    <table class="table datatable-invoice border-top">
+                        <thead>
+                            <tr>
+                                <th>Biller Name</th>
+                                <th>Serial</th>
+                                <th>Amount</th>
+                                <th>STATUS</th>
+                                <th>ACtions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($deleted_invoices as $total_fee)
+                                <tr>
+                                    <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
+                                    <td>
+                                        @if (!is_null($total_fee->serial))
+                                            {{ $total_fee->serial }}
+                                        @else
+                                            {{ $total_fee->belong_to }}
+                                        @endif
+                                    </td>
+                                    <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
+                                    <td>
+                                        {!! $total_fee->status_value !!}
+                                        {{-- {!! $total_fee->status == '1'
+                                            ? '<span class="badge bg-success">Paid</span>'
+                                            : '<span class="badge bg-danger">UnPaid</span>' !!} --}}
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button type="button"
+                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <a href="javascript:;" class="dropdown-item">
+                                                    
+                                                    <form action="{{ route('management.invoices.restore', $total_fee->id) }}"
+                                                        class="d-inline-block" method="POST">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <span class="deleteStud">
+                                                            <i class="fa-solid fa-rotate-right"></i> Restore
+                                                        </span>
+
+                                                    </form>
+                                                </a>
+
+                                                @permission('delete-invoice')
+                                                    <li>
+                                                        <form action="{{ route('management.invoices.destroy', $total_fee->id) }}"
+                                                            style="" class="" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                                Force Delete
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                @endpermission
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
         </div>
         <!-- /Invoice table -->
@@ -286,6 +367,31 @@
         <script>
             $(function() {
                 'use strict';
+
+                $('.deleteStud').on('click', function(e) {
+                    e.preventDefault();
+                    var form = $(this).parents('form');
+                    Swal.fire({
+                        html: `Are you sure ?`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, I am sure!",
+                        cancelButtonText: 'Nope, cancel it',
+                        customClass: {
+                            confirmButton: "btn btn-primary mr-2",
+                            cancelButton: "btn btn-danger ml-3"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+
+                });
+
+
+
                 $('.invoiceIDbtn').on('click', function() {
                     var id = $(this).data('id');
                     $('.invoiceID').val(id);

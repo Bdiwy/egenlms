@@ -195,16 +195,13 @@
                                                         </li>
                                                     </form>
                                                 @endif
-                                                <form
-                                                    action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
-                                                    style="" class="deletForm" method="POST">
-                                                    @csrf
+                                                
                                                     <li>
-                                                        <button class="ms-1 dropdown-item">
+                                                        <a href="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}" class="ms-1 dropdown-item">
                                                             <i class='bx bxs-edit me-2'></i> Edit Trial
-                                                        </button>
+                                                        </a>
                                                     </li>
-                                                </form>
+                                                
                                                 <form
                                                     action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
                                                     style="" class="deletForm" method="POST">

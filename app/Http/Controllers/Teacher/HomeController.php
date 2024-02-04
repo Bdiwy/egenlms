@@ -606,7 +606,6 @@ class HomeController extends Controller
         // }
 
     }
-
     public function enroll_session_request($id)
     {
         $id = base64_decode($id);

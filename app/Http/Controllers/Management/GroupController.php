@@ -250,7 +250,6 @@ class GroupController extends Controller
                 $invoice->currency = $parentProfile->currency;
                 $invoice->status = 0;
                 $invoice->due_date = date('Y-m-d', time());
-                $invoice->getway = $parentProfile->payment_method;
                 $invoice->parent_id = $parentProfile->id;
                 $invoice->group_id = $newGroup->id;
                 $invoice->save();
