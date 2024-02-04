@@ -101,8 +101,8 @@
                                                     $totalPrice += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
                                                 }
                                             @endphp
-                                            @if ($item->manual_invoices)
-                                                +{{ count($item->manual_invoices) }} items
+                                            @if ($counter > 0)
+                                                +{{ $counter }} items
                                             @endif
                                         </td>
                                         <td>

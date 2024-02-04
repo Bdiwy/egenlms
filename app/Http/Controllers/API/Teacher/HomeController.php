@@ -676,7 +676,6 @@ class HomeController extends ApiBaseController
             if ($cancelr->type == '1') {
                 // it is Automakup
                 $this->sendClassUpdateByAllMethods($sessionID, "7", null, null, null, 0);  // student
-                $this->sendClassUpdateByAllMethods($sessionID, "7", null, null, null, 1);  // student
                 if ($cancelr->user_type == '1') {
                     $cancelBy = '6';
                 } else if ($cancelr->user_type == '2') {
@@ -700,8 +699,6 @@ class HomeController extends ApiBaseController
                 ]);
             } elseif ($cancelr->type == '2') {
                 // it is rechedual
-                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 0);  // student
-                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 1);  // teacher
 
                 if ($cancelr->user_type == '1') {
                     // student
@@ -724,6 +721,8 @@ class HomeController extends ApiBaseController
                         strtotime("$student_time")
                     );
                 }
+
+                $this->sendClassUpdateByAllMethods($sessionID, "3", $newdate, $newtime, null, 0);  // student
 
                 MemberCourseDetails::find($sessionID)->update([
                     'status'            => $cancelBy,

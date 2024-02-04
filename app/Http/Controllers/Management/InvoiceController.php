@@ -197,7 +197,7 @@ class InvoiceController extends Controller
     public function edit($id)
     {
         $resource['action'] = 'Edit payment';
-         $item = Invoice::with('manual_invoices')->findOrFail($id);
+        $item = Invoice::with('manual_invoices')->findOrFail($id);
         $additional = $item->additional;
         $fees = $item->fees;
         $discount = $item->discount;
@@ -300,7 +300,7 @@ class InvoiceController extends Controller
     {
         $invoice = Invoice::with('parent')->find($request->id);
         $parent_id = $invoice->parent->id;
-        return $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id, null, $invoice->paymentMethod);
+        $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id, null, $invoice->paymentMethod);
         if ($dat) {
             return response()->json([
                 'msg' => 'Send Successfully',
