@@ -89,6 +89,12 @@
                                 <span>Create an account</span>
                             </a>
                         </p>
+                        <p class="text-center">
+                            <span>Forgot Password?</span>
+                            <a href="{{ route('teacher.forgotPassword') }}">
+                                <span>Reset it!</span>
+                            </a>
+                        </p>
 
                     </div>
                 </div>

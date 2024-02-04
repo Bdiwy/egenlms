@@ -22,6 +22,7 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('invoice:daily_sender')->dailyAt('1:00');
         $schedule->command('invoice:reminder')->dailyAt('2:00');
+        $schedule->command('reminder:make_up')->dailyAt('3:00');
         $schedule->command('database:backup')->dailyAt('5:00');
     }
 

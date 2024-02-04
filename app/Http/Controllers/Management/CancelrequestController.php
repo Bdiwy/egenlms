@@ -70,8 +70,7 @@ class CancelrequestController extends Controller
                 ]);
             } elseif ($cancelr->type == '2') {
                 // it is rechedual
-                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 0);  // student
-                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 1);  // teacher
+
 
                 if (
                     $cancelr->user_type == '1'
@@ -102,6 +101,9 @@ class CancelrequestController extends Controller
                         strtotime("$student_time")
                     );
                 }
+
+                $this->sendClassUpdateByAllMethods($sessionID, "3", $newdate, $newtime, null, 0);  // student
+                $this->sendClassUpdateByAllMethods($sessionID, "3", $newdate, $newtime, null, 1);  // teacher
 
                 MemberCourseDetails::find($sessionID)->update([
                     'status'            => $cancelBy,

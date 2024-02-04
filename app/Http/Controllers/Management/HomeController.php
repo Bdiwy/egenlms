@@ -20,6 +20,7 @@ use App\Models\Whatsapp_sender;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Constraint\Count;
 
@@ -39,22 +40,56 @@ class HomeController extends Controller
         $resource = $this->resource;
         $is_status = $request->input('status');
         $is_trial = $request->input('trial');
+        $is_helper = $request->input('helper');
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
 
+        $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->orderBy('admin_time', 'ASC')->get();
 
-        if (is_null($is_status) && is_null($is_trial)) {
-            $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->orderBy('admin_time', 'ASC')->get();
+        if (is_null($is_status) && is_null($is_trial) && is_null($is_helper)) {
+            $data = $const_data;
         } else if (!is_null($is_trial)) {
             if ($is_trial == 0) {
                 $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
             } else {
                 $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_trial]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
             }
-        } else {
-            $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
+        } elseif (!is_null($is_status)) {
+            if ($is_status == 0) {
+                $sessions = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
+                $data = [];
+                foreach ($sessions as $session) {
+                    $stop = Stopstudent::where([['parent_id', $session->parent_id], ['student_id', $session->student_id]])->whereDate('returned_at', $session->admin_date)->first();
+                    if ($stop) {
+                        $data[] = $session;
+                    }
+                }
+            } else {
+                $data = MemberCourseDetails::select('id', 'teacher_id', 'parent_id', 'student_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
+            }
+        } elseif (!is_null($is_helper)) {
+            $data = [];
+            switch ($is_helper) {
+                case 1:
+                    foreach ($const_data as $session) {
+                        $last_session = MemberCourseDetails::select('id')->where('member_course_id', $session->member_course_id)->orderBy('admin_date', 'desc')->first();
+                        if ($session->id == $last_session->id) {
+                            $data[] = $session;
+                        }
+                    }
+                    break;
+                case 2:
+                    $currentHour = Carbon::now();
+                    foreach ($const_data as $session) {
+                        $session_time = Carbon::parse($session->admin_time);
+                        if ($session_time->format('H') === $currentHour->format('H')) {
+                            $data[] = $session;
+                        }
+                    }
+                    break;
+            }
         }
         $totalClasses = 0;
         $pendingClasses = 0;
@@ -80,8 +115,8 @@ class HomeController extends Controller
         $runningTrial = 0;
         $makupTrial = 0;
         $unpaidClasses = 0;
-        foreach ($data as $item) {
-            if ($item->status == "10") {
+        foreach ($const_data as $item) {
+            if ($item->status == 10) {
                 $runningClasses += 1;
             }
 
@@ -180,7 +215,7 @@ class HomeController extends Controller
 
 
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning'));
+        return view('management.home', compact('flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'const_data'));
     }
 
     public function search(Request $request)
@@ -309,18 +344,52 @@ class HomeController extends Controller
         if ($request->type == "4") {
             // Returned classes
             $count = 0;
-            $data = MemberCourseDetails::select('student_id', 'parent_id', 'admin_date')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
+            $data = MemberCourseDetails::select('student_id', 'parent_id', 'admin_date', 'status')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today], ['type', '1']])->get();
             foreach ($data as $session) {
                 $stop = Stopstudent::where([['parent_id', $session->parent_id], ['student_id', $session->student_id]])->whereDate('returned_at', $session->admin_date)->first();
-                if ($stop)
+                if ($stop) {
                     $count += 1;
+                }
             }
 
             return response()->json([
                 "status" => 1,
-                "data" => $count,
+                "count" => $count,
             ]);
         }
+    }
+
+    public function getHelpersData(Request $request)
+    {
+        // $request->type [1 => last_session, 2 => current_hour]
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+        $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->whereIn('class_status', ['1', '2'])->where([['admin_date', $today]])->orderBy('admin_time', 'ASC')->get();
+        $count = 0;
+        switch ($request->type) {
+            case 1:
+                foreach ($const_data as $session) {
+                    $last_session = MemberCourseDetails::select('id')->where('member_course_id', $session->member_course_id)->orderBy('admin_date', 'desc')->first();
+                    if ($session->id == $last_session->id) {
+                        $count++;
+                    }
+                }
+                break;
+            case 2:
+                $currentHour = Carbon::now();
+                foreach ($const_data as $session) {
+                    $session_time = Carbon::parse($session->admin_time);
+                    if ($session_time->format('H') == $currentHour->format('H')) {
+                        $count++;
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+        return response()->json([
+            "status" => 1,
+            "count" => $count,
+        ]);
     }
 
     public function filterResult(Request $request)

@@ -347,7 +347,11 @@
                     },
                     success: function(response) {
                         // Update the table with new data
-                        $('#' + element).html(response.data);
+                        if (type == '4') {
+                            $('#' + element).html(response.count);
+                        } else {
+                            $('#' + element).html(response.data);
+                        }
                     },
                     error: function(error) {
                         console.error('Error fetching data:', error);
@@ -368,15 +372,50 @@
                 getcurrentHoursSessions('3', "runningClassesSessions")
             });
 
+
             var pendingClassess = 0;
             $('.pendingClassess').each(function() {
                 if ($(this).html() == "1" || $(this).html() == "0") {
                     pendingClassess++
                 }
             })
-            $('#lastTodaySessions').html(pendingClassess)
 
+            $('#lastTodaySessions').html(pendingClassess)
             getcurrentHoursSessions('4', "returnedTodayClasses")
+
+            function getHelpers(type, element) {
+                $.ajax({
+                    url: "{{ route('management.getHelperData') }}",
+                    method: 'GET',
+                    data: {
+                        type: type,
+                    },
+                    beforeSend: function() {
+                        $('#' + element).html(
+                            '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
+                        );
+                    },
+                    success: function(response) {
+                        // Update the table with new data
+                        $('#' + element).html(response.count);
+                    },
+                    error: function(error) {
+                        console.error('Error fetching data:', error);
+                        $('#' + element).html('0');
+
+                    }
+                });
+            }
+
+            $('.lastTodaySessions').on('click', function(e) {
+                getHelpers('1', "lastTodaySessions")
+            });
+            $('.currentHoursSessions').on('click', function(e) {
+                getHelpers('2', "currentHoursSessions")
+            });
+
+            getHelpers(1, 'lastTodaySessions');
+            getHelpers(2, 'currentHoursSessions');
 
             /*
             var currentPage = 1;

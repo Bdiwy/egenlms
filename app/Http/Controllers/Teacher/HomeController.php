@@ -410,7 +410,7 @@ class HomeController extends Controller
                     "user_type" => '2', # 1-> student # 2-> teacher
                 ]);
 
-                $this->sendClassUpdateByAllMethods($request->class_id, "9", null, null, null, 0);  // student
+                $this->sendClassUpdateByAllMethods($request->class_id, "9", $date, $time, null, 0);  // student
 
                 return response()->json([
                     'msg' => "Sent request successfully, You still have to be in the class on time until you receive a response from Admin ",

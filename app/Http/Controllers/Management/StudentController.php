@@ -351,13 +351,12 @@ class StudentController extends Controller
 
     public function show($id)
     {
-        $UserData = Student::with('familyMembers')->where('id', $id)->first();
+        $data = Student::withTrashed()->with('familyMembers')->find($id);
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
 
-        $data = $UserData;
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Parent']])->orderBy('id', 'DESC')->paginate(150);
 
 
@@ -590,7 +589,7 @@ class StudentController extends Controller
     public function restore($id)
     {
         $student = Student::withTrashed()->find($id)->restore();
-        session()->flash('success', "Restore successfully");
+        session()->flash('success', "Restored successfully");
         return redirect()->back();
     }
 

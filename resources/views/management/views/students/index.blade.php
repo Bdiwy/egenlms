@@ -135,19 +135,19 @@
 
                                             <td class="text-center">{{ $item->user_name }}</td>
                                             <td class="text-center">
-                                                {{ App\Models\Country::where('id', $item->country)->first()->name }}</td>
+                                                {{ App\Models\Country::find($item->country)->name }}</td>
                                             <td class="text-center">
                                                 {!! is_null($item->hour_rate)
                                                     ? '
-                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                    '
                                                     : $item->hour_rate . ' ' . $item->currency !!}
                                             </td>
                                             <td class="text-center">
                                                 {!! is_null($item->total_hour)
                                                     ? '
-                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                    '
                                                     : $item->total_hour . ' hours' !!}
                                             </td>
 
@@ -169,7 +169,7 @@
                                                                             class="d-inline-block" method="POST">
                                                                             @csrf
                                                                             @method('PUT')
-                                                                            <span class="text-success deleteStud">
+                                                                            <span class="text-success restoreStud">
                                                                                 <i class="fa-solid fa-rotate-right"></i>
                                                                                 Restore</span>
 
@@ -289,6 +289,27 @@
             var form = $(this).parents('form');
             Swal.fire({
                 html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+
+        $('.restoreStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Restore</strong> ?`,
                 icon: "question",
                 buttonsStyling: false,
                 showCancelButton: true,
