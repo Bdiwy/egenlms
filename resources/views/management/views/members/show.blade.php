@@ -426,6 +426,7 @@
                     </div>
                     </td>
                     </tr>
+                @else
                     @endif
                     @endforeach
                     </tbody>
@@ -439,11 +440,11 @@
             $deletedCourses = [];
             foreach ($data->courses as $deleted_course) {
                 if (!is_null($item->deleted_at)) {
-                    $deletedCourses[] = $deleted_course;
+                    array_push($deletedCourses, $deleted_course);
                 }
             }
         @endphp
-        @if ($deletedCourses)
+        @if (count($deletedCourses) > 0)
             <div class="col-md-12 mt-4">
                 <div class="card">
                     <div class="card-header">
@@ -466,7 +467,7 @@
                                     </tr>
                                 </thead>
                                 <tbody class="table-border-bottom-0">
-                                    @foreach ($deletedCourses as $item)
+                                    @foreach ($data->courses as $item)
                                         @if (!is_null($item->deleted_at))
                                             <tr>
                                                 <td>{{ $item->start_date }}</td>

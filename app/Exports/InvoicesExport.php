@@ -46,9 +46,9 @@ class InvoicesExport implements FromCollection, WithHeadings
                 $stat = 'Paid';
             }
             $persinta = $item->price * $item->fees . ' ' . $item->currency . ' ( ' . $item->fees * 100 . '% )';
-            $discount = $item->price * $item->percentage . ' ' . $item->currency . ' ( ' . $item->percentage * 100 . '% )';
+            $discount = $item->price * $item->discount . ' ' . $item->currency . ' ( ' . $item->discount * 100 . '% )';
             $ffr = $item->price * $item->fees;
-            $total = $item->price + $ffr + $item->additional - $item->price * $item->percentage . ' ' . $item->currency;
+            $total = $item->price + $ffr + $item->additional - $item->price * $item->discount . ' ' . $item->currency;
             array_push($new, [
                 'id' => $count++,
                 'Serial' => $item->serial ?? $item->belong_to,
