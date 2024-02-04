@@ -344,7 +344,6 @@ class MemberCourseController extends Controller
                     $invoice->currency = $parent->currency;
                     $invoice->status = 0;
                     $invoice->due_date = date('Y-m-d', time());
-                    $invoice->getway = $parent->payment_method;
                     $invoice->parent_id = $parent->id;
                     $invoice->member_course_id = ["$member_course->id"];
                     $invoice->save();

@@ -757,7 +757,6 @@ class Controller extends BaseController
                 $invoice->currency = $get_parent_details->currency;
                 $invoice->status = 0;
                 $invoice->due_date = date('Y-m-d', time());
-                $invoice->getway = $get_parent_details->payment_method;
                 $invoice->parent_id = $get_parent_details->id;
                 $invoice->member_course_id = ["$new_course->id"];
                 $invoice->save();

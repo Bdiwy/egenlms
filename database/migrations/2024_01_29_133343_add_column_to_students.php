@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->float('fees')->nullable();
+            $table->float('fees')->default(0);
         });
     }
 
