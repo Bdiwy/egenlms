@@ -457,7 +457,6 @@ class HomeController extends ApiBaseController
     public function approve_request(Request $request)
     {
         $student = Auth::guard('student-api')->user();
-        $parent_id = $student->id;
 
         $validation = Validator::make($request->all(), [
             'id' => 'required',
@@ -477,7 +476,6 @@ class HomeController extends ApiBaseController
             // is approve
             if ($cancelr->type == '1') {
                 // it is Automakup
-                $this->sendClassUpdateByAllMethods($sessionID, "7", null, null, null, 0);  // student
                 $this->sendClassUpdateByAllMethods($sessionID, "7", null, null, null, 1);  // teacher
                 if ($cancelr->user_type == '1') {
                     $cancelBy = '6';
@@ -503,8 +501,6 @@ class HomeController extends ApiBaseController
                 ]);
             } elseif ($cancelr->type == '2') {
                 // it is rechedual
-                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 0);  // student
-                $this->sendClassUpdateByAllMethods($sessionID, "3", null, null, null, 1);  // teacher
                 if ($cancelr->user_type == '1') {
                     // student
                     $cancelBy = '6';
@@ -526,6 +522,8 @@ class HomeController extends ApiBaseController
                         strtotime("$student_time")
                     );
                 }
+
+                $this->sendClassUpdateByAllMethods($sessionID, "3", $newdate, $newtime, null, 1);  // teacher
 
                 MemberCourseDetails::find($sessionID)->update([
                     'status'            => $cancelBy,

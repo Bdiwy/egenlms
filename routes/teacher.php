@@ -29,6 +29,8 @@ Route::prefix('teacher')->namespace('Teacher')->group(
     function () {
         Route::get('signin', 'LoginController@index')->name('teacher.login.form');
         Route::post('signin', 'LoginController@login')->name('teacher.login');
+        Route::get('forgot-password', 'LoginController@forgotPassword')->name('teacher.forgotPassword');
+        Route::post('update-password', 'LoginController@updatePassword')->name('teacher.updatePassword');
         Route::get('register', 'RegisterController@registerForm')->name('register.formTeacher');
         Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
     }
@@ -61,7 +63,7 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::post('get-schedual', 'HomeController@get_schedual');
         Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
         Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
-        
+
         Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 
 

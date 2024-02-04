@@ -236,7 +236,6 @@ class MemberCourseDetailsController extends Controller
         if ($request->type == 'teacher') {
             $parentData = Teacher::select('user_name', 'phone', 'group_id')->where('id', $request->id)->first();
             $sendToGroup = $parentData->group_id;
-            $sendTonumber = $parentData->phone;
             $username = $parentData->user_name;
             $password = passwordsUpdate::select('password')->where([['user_type', '2'], ['user_id', $request->id]])->first()->password;
             $linkDirect = route('teacher.login.form');
@@ -244,7 +243,6 @@ class MemberCourseDetailsController extends Controller
         if ($request->type == 'parent') {
             $parentData = Student::select('phone', 'user_name', 'group_id')->where('id', $request->id)->first();
             $sendToGroup = $parentData->group_id;
-            $sendTonumber = $parentData->phone;
             $username = $parentData->user_name;
             $password = passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $request->id]])->first()->password;
             $linkDirect = route('student.login.form');
@@ -296,7 +294,7 @@ class MemberCourseDetailsController extends Controller
             ]);
 
             if ($request->makupclass == '0') {
-                // auto make-up will applay
+                // auto make-up
 
                 $sourse__id_session = MemberCourseDetails::select('active_course_id', 'id', 'teacher_time', 'student_time', 'class_status', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->find($request->class_id);
                 $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
@@ -471,11 +469,11 @@ class MemberCourseDetailsController extends Controller
             }
 
             if ($request->makupclass == '1') {
+                // reschdual
                 $request->validate([
                     "date"          => "required|required|date|after_or_equal:today",
                     "time"          => "required|date_format:H:i",
                 ]);
-                // no make-up it is reschdual
                 $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($request->class_id);
 
                 $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
@@ -525,8 +523,8 @@ class MemberCourseDetailsController extends Controller
                         "sendMessage"    => "required|numeric",
                     ]);
                     // send message two times for parent and teacher
-                    $this->sendClassUpdateByAllMethods($request->class_id, "3", null, null, null, 0);  // student
-                    $this->sendClassUpdateByAllMethods($request->class_id, "3", null, null, null, 1);  // teacher
+                    $this->sendClassUpdateByAllMethods($request->class_id, "3", $date, $time, null, 0);  // student
+                    $this->sendClassUpdateByAllMethods($request->class_id, "3", $date, $time, null, 1);  // teacher
                 }
             }
             DB::commit();

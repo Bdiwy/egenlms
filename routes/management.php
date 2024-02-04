@@ -57,6 +57,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
+    Route::get('get-helper-data', 'HomeController@getHelpersData')->name('getHelperData');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
 

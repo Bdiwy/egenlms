@@ -52,6 +52,20 @@ class FamilyMemberController extends Controller
     return Excel::download(new StudentsExport(), 'Students.xlsx');
   }
 
+  public function oneScope($id)
+  {
+    if ($id == 'SoftDelete') {
+      $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
+      $titleOfTable = "Deleted Families";
+    } else {
+      $titleOfTable = $id . " Families";
+      $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
+    }
+    $resource = $this->resource;
+
+    return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+  }
+
   public function create($id)
   {
 
@@ -662,18 +676,18 @@ class FamilyMemberController extends Controller
         $file = $request->file('fileInput');
         $filename = $file->getClientOriginalName();
         $folderName = 'certificates';
-    
+
         // استخدام storeAs لتحديد اسم الفولدر واسم الصورة
         $path = $file->storeAs($folderName, $filename, 'public');
-    
+
         DB::beginTransaction();
         DB::table('certificates')->insert([
-            'family_member_id' => $request->input('family_member_id'),
-            'member_course_id' => $request->input('member_course_id'),
-            'description' => $request->input('description'),
-            'date_certificate' => $request->input('date_certificate'),
-            'type' => '2',
-            'image' => $path, // استخدام المسار الذي تم إرجاعه بواسطة storeAs
+          'family_member_id' => $request->input('family_member_id'),
+          'member_course_id' => $request->input('member_course_id'),
+          'description' => $request->input('description'),
+          'date_certificate' => $request->input('date_certificate'),
+          'type' => '2',
+          'image' => $path, // استخدام المسار الذي تم إرجاعه بواسطة storeAs
         ]);
         DB::commit();
         session()->flash('success', "Successfully Create Certificates");
@@ -689,39 +703,37 @@ class FamilyMemberController extends Controller
 
 
 
-public function certificates_student(Request $request)
-{
+  public function certificates_student(Request $request)
+  {
     // استرجاع جميع الشهادات المتعلقة بنفس الكورس
     $certificates = Certificates::where('member_course_id', $request->id)->get();
 
     $counter = 1;
     $de = '';
     foreach ($certificates as $certificate) {
-        $de .= "<tr>
+      $de .= "<tr>
             <td>" . $counter . "</td>
             <td>
                 Certificate " . $counter++ . "
             </td>
             <td>";
 
-        // افحص قيمة حقل type وقم بتوليد الزر وفقًا للقيمة المحددة
-        if ($certificate->type == 1) {
-          $de .= "<a href='" . route('management.pdf-exeport', ['id' => $certificate->id]) . "' class='btn btn-label-primary' ><i class='fa-regular fa-eye me-1'></i> Show</a>";
+      // افحص قيمة حقل type وقم بتوليد الزر وفقًا للقيمة المحددة
+      if ($certificate->type == 1) {
+        $de .= "<a href='" . route('management.pdf-exeport', ['id' => $certificate->id]) . "' class='btn btn-label-primary' ><i class='fa-regular fa-eye me-1'></i> Show</a>";
       } else {
-          // استخدم route() أو أي رابط آخر لعرض الصورة
-          // $de .= "<a href='" . route('management.image.show', ['id' => $certificate->id]) . "' class='btn btn-label-primary'><i class='fa-regular fa-eye me-1'></i> Show</a>";
-          $de .= "<a href='" . URL::asset('storage/'.$certificate->image) . "' class='btn btn-label-primary' target='_blank'><i class='fa-regular fa-eye me-1'></i> Show</a>";
+        // استخدم route() أو أي رابط آخر لعرض الصورة
+        // $de .= "<a href='" . route('management.image.show', ['id' => $certificate->id]) . "' class='btn btn-label-primary'><i class='fa-regular fa-eye me-1'></i> Show</a>";
+        $de .= "<a href='" . URL::asset('storage/' . $certificate->image) . "' class='btn btn-label-primary' target='_blank'><i class='fa-regular fa-eye me-1'></i> Show</a>";
       }
 
-        $de .= "</td>
+      $de .= "</td>
         </tr>";
     }
 
     return response()->json([
-        "status" => '1',
-        "msg" => $de
+      "status" => '1',
+      "msg" => $de
     ]);
-}
-
-
+  }
 }

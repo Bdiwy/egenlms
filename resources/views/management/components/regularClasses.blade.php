@@ -191,7 +191,7 @@
                 </a>
 
                 @if (!isset($isfilter))
-                    <a href="returning" class="click-to-go">
+                    <a href="home?status=0" class="click-to-go">
 
                         <div class="report-list-item rounded-2">
                             <div class="d-flex align-items-start">

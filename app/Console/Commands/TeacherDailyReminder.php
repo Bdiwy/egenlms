@@ -41,26 +41,36 @@ class TeacherDailyReminder extends Command
             $first_name = $teacher->first_name;
             $last_name = $teacher->last_name;
 
-            $sessions = MemberCourseDetails::select('student_id', 'teacher_date','teacher_time', 'duration')->with('student')
-                ->where([['teacher_id', $teacherID],['admin_date', $today]])
+            $sessions = MemberCourseDetails::select('student_id', 'teacher_date', 'teacher_time', 'duration', 'reschedual_from')->with('student')
+                ->where([['teacher_id', $teacherID], ['admin_date', $today]])
                 ->whereIn('class_status', ['1', '2'])
                 ->whereIn('status', ['1', '2', '10'])
-                ->orderBy('teacher_time','ASC');
+                ->orderBy('teacher_time', 'ASC');
 
             if ($sessions->count() > 0) {
 
-                $msg = "*SCHEDULE NOTIFICATION*\r\nAsalamo alikum *T-" . $first_name . ' ' . $last_name . "*\r\nYour classes today *" . $today . "*\r\n\r\n";
+                $msg = "*SCHEDULE NOTIFICATION*\r\nAsalamo alikum *T-" . $first_name . ' ' . $last_name . "*\r\n\nYour classes today *" . $today . ":*\r\n\r";
 
                 $countery = 1;
+                $make_ups = [];
                 foreach ($sessions->get() as $session) {
+                    if (!is_null($session->reschedual_from)) {
+                        $make_ups[] = $session;
+                    } else {
+                        $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n\n";
+                    }
+                }
+
+                $msg .= "*Make-up Sessions:*\n";
+                $countery = 1;
+                foreach ($make_ups as $session) {
                     $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
                 }
 
                 $msg .= "\r\nJazaka Allah khyran\r\n\r\n" . system_details()->company_name . " Support team";
 
 
-                $data = $send->whatsappSender("$teacher->group_id", "$msg","low");
-
+                $send->whatsappSender("$teacher->group_id", "$msg", "low");
             }
         }
     }
