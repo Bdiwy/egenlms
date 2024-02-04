@@ -485,11 +485,12 @@ class StudentController extends Controller
             // 'country' => 'required',
             // 'timezone' => 'required',
             'group_id' => 'nullable',
-
+            'fees' => 'nullable'
         ]);
 
         $item = Student::find($id);
         $inputs = $request->all();
+        $inputs['fees'] = $request->fees / 100;
 
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(

@@ -132,31 +132,32 @@
                                                         class="form-control course-invoice-item-price"
                                                         id="course-invoice-item-price" readonly />
                                                 </div>
-
+                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                    <p class="mb-2 repeater-title">Discount</p>
+                                                    <div class="input-group mb-3">
+                                                        <input type="number" id="course-invoice-item-discount" name="discount"
+                                                            step="0.01" class="form-control" placeholder="00"
+                                                            value="{{ $discount * 100 }}" min="0" max="100"
+                                                            aria-describedby="basic-addon1">
+                                                        <span class="input-group-text" id="basic-addon1">%</span>
+                                                    </div>
+                                                </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Fees</p>
                                                     <div class="input-group mb-3">
                                                         <input type="number" id="course-invoice-item-fees" name="fees"
-                                                            step="0.01" class="form-control" placeholder="00" value="0"
-                                                            min="0" max="100" aria-describedby="basic-addon1">
+                                                            step="0.01" class="form-control" placeholder="00"
+                                                            value="{{ $fees * 100 }}" min="0" max="100"
+                                                            aria-describedby="basic-addon1">
                                                         <span class="input-group-text" id="basic-addon1">%</span>
                                                     </div>
                                                 </div>
+
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Additional</p>
                                                     <input type="number" id="course-invoice-item-additional"
                                                         name="additional" step="0.01" class="form-control"
-                                                        value="0" />
-                                                </div>
-                                                <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                    <p class="mb-2 repeater-title">Discount</p>
-                                                    <div class="input-group mb-3">
-                                                        <input type="number" id="course-invoice-item-discount"
-                                                            name="discount" step="0.01" class="form-control"
-                                                            placeholder="00" value="0" min="0" max="100"
-                                                            aria-describedby="basic-addon1">
-                                                        <span class="input-group-text" id="basic-addon1">%</span>
-                                                    </div>
+                                                        value="{{ $additional }}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -185,6 +186,17 @@
                                                             class="form-control custom-invoice-item-price" required />
                                                     </div>
                                                     <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                        <p class="mb-2 repeater-title">Discount</p>
+                                                        <div class="input-group mb-3">
+                                                            <input type="number" name="discount" step="0.01"
+                                                                class="form-control custom-invoice-item-discount"
+                                                                placeholder="00" value="{{ $invoice->discount * 100 }}"
+                                                                min="0" max="100"
+                                                                aria-describedby="basic-addon1">
+                                                            <span class="input-group-text" id="basic-addon1">%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                         <p class="mb-2 repeater-title">Fees</p>
                                                         <div class="input-group mb-3">
                                                             <input type="number" name="fee" step="0.01"
@@ -194,24 +206,14 @@
                                                             <span class="input-group-text" id="basic-addon1">%</span>
                                                         </div>
                                                     </div>
+
+
                                                     <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                         <p class="mb-2 repeater-title">Additional</p>
                                                         <input type="number" name="additional" step="0.01"
                                                             class="form-control custom-invoice-item-additional"
                                                             value="{{ $invoice->additional }}" />
                                                     </div>
-                                                    <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                        <p class="mb-2 repeater-title">Discount</p>
-                                                        <div class="input-group mb-3">
-                                                            <input type="number" name="discount" step="0.01"
-                                                                class="form-control custom-invoice-item-discount"
-                                                                placeholder="00" value="{{ $invoice->percentage * 100 }}"
-                                                                min="0" max="100"
-                                                                aria-describedby="basic-addon1">
-                                                            <span class="input-group-text" id="basic-addon1">%</span>
-                                                        </div>
-                                                    </div>
-
                                                 </div>
                                                 <div
                                                     class="d-flex flex-column align-items-center justify-content-between border-start p-2">
@@ -233,6 +235,16 @@
                                                             class="form-control custom-invoice-item-price" required />
                                                     </div>
                                                     <div class="col-md-2 col-12 mb-md-0 mb-3">
+                                                        <p class="mb-2 repeater-title">Discount</p>
+                                                        <div class="input-group mb-3">
+                                                            <input type="number" name="discount" step="0.01"
+                                                                class="form-control custom-invoice-item-discount"
+                                                                placeholder="00" value="0" min="0"
+                                                                max="100" aria-describedby="basic-addon1">
+                                                            <span class="input-group-text" id="basic-addon1">%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2 col-12 mb-md-0 mb-3">
                                                         <p class="mb-2 repeater-title">Fees</p>
                                                         <div class="input-group mb-3">
                                                             <input type="number" name="fee" step="0.01"
@@ -248,16 +260,7 @@
                                                             class="form-control custom-invoice-item-additional"
                                                             value="0" />
                                                     </div>
-                                                    <div class="col-md-2 col-12 mb-md-0 mb-3">
-                                                        <p class="mb-2 repeater-title">Discount</p>
-                                                        <div class="input-group mb-3">
-                                                            <input type="number" name="discount" step="0.01"
-                                                                class="form-control custom-invoice-item-discount"
-                                                                placeholder="00" value="0" min="0"
-                                                                max="100" aria-describedby="basic-addon1">
-                                                            <span class="input-group-text" id="basic-addon1">%</span>
-                                                        </div>
-                                                    </div>
+
                                                     {{-- <div class="col-md-1 col-12 mb-md-0 mb-3">
                                                     <p class="mb-2 repeater-title">Amount</p>
                                                     <div class="input-group mb-3">
@@ -389,7 +392,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/cleavejs/cleave-phone.js') }}"></script>
-    <script src="{{ asset('storage/assets/custom/app-invoice-add.js') }}"></script>
+    <script src="{{ asset('assets/custom/app-invoice-add.js') }}"></script>
 
     <script>
         'use strict';
@@ -426,7 +429,7 @@
                 const discount = parseFloat(discountInput.value) || 0;
 
                 // Calculate the total for each item
-                const itemTotal = (price * (1 + fees / 100 - discount / 100)) + additional;
+                const itemTotal = price * (1 + fees / 100) * (1 - discount / 100) + additional;
 
                 // Add the individual item total to the corresponding total variables
                 totalCustomPrice += price;
@@ -441,9 +444,11 @@
             document.getElementById("custom-total-price").textContent = totalDiscountedCustomPrice.toFixed(2);
 
             // Calculate total price
-            totalPrice = totalDiscountedCustomPrice + (totalCoursesPrice * (1 + totalCoursesFees / 100 -
+            totalPrice = totalDiscountedCustomPrice + (totalCoursesPrice * (1 + totalCoursesFees / 100) * (1 -
                     totalCoursesDiscount / 100)) +
                 parseFloat(totalCoursesAdditionals);
+
+            console.log(totalDiscountedCustomPrice)
 
             $('.total_totalPrice').html('');
             $('.total_totalPrice').html(totalPrice);

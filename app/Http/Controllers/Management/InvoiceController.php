@@ -38,7 +38,7 @@ class InvoiceController extends Controller
 
     public function index()
     {
-        $data = Invoice::where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
+        $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -48,7 +48,7 @@ class InvoiceController extends Controller
     public function ShowParentInvoice($student_id)
     {
         $student = Student::find($student_id);
-        $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
+        return $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -143,8 +143,7 @@ class InvoiceController extends Controller
         $collective_invoice->status = 0;
 
         $collective_invoice->fees = $request->fees / 100 ?? 0;
-        $collective_invoice->percentage = $request->discount / 100 ?? 0;
-        $collective_invoice->amount = $request->amount;
+        $collective_invoice->discount = $request->discount / 100 ?? 0;
         $collective_invoice->additional = $request->additional ?? 0;
 
         $collective_invoice->due_date = $request->due_date;
@@ -168,8 +167,7 @@ class InvoiceController extends Controller
                 $invoice->status = 0;
 
                 $invoice->fees = $custom_invoice["fee"] / 100 ?? 0;
-                $invoice->percentage = $custom_invoice["discount"] / 100 ?? 0;
-                $invoice->amount = 1;
+                $invoice->discount = $custom_invoice["discount"] / 100 ?? 0;
                 $invoice->additional = $custom_invoice["additional"] ?? 0;
 
                 $invoice->due_date = $request->due_date;
@@ -199,7 +197,10 @@ class InvoiceController extends Controller
     public function edit($id)
     {
         $resource['action'] = 'Edit payment';
-        $item = Invoice::with('manual_invoices')->findOrFail($id);
+         $item = Invoice::with('manual_invoices')->findOrFail($id);
+        $additional = $item->additional;
+        $fees = $item->fees;
+        $discount = $item->discount;
         $student = Student::find($item->parent_id);
         $resource = $this->resource;
         $resource['action'] = 'Edit Invoice';
@@ -209,13 +210,13 @@ class InvoiceController extends Controller
             $member_courses = MemberCourse::whereIn('id', $item->member_course_id)->get();
         }
         $todayDate = Carbon::now()->format('Y-m-d');
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
     }
 
 
     public function update(Request $request, $id)
     {
-        // return $request;
+        return $request;
         $request->validate([
             'parent_id' => 'required|numeric',
             'member_course_id' => 'required',
@@ -242,7 +243,7 @@ class InvoiceController extends Controller
             "due_date" => $request->due_date,
             "getway" => $request->paymentMethod,
             "parent_id" => $request->parent_id,
-            "percentage" => $request->discount,
+            "discount" => $request->discount,
             "note" => $request->note,
             "member_course_id" => $request->member_course_id,
         ]);
@@ -270,7 +271,7 @@ class InvoiceController extends Controller
                     $invoice_instance->price = $custom_invoice["price"];
                     $invoice_instance->fees = $custom_invoice["fee"] / 100;
                     $invoice_instance->additional = $custom_invoice["additional"];
-                    $invoice_instance->percentage = $custom_invoice["discount"] / 100;
+                    $invoice_instance->discount = $custom_invoice["discount"] / 100;
                     $invoice_instance->due_date = $request->due_date;
                     $invoice_instance->parent_id = $request->parent_id;
                     $invoice_instance->amount = 1;

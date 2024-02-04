@@ -256,16 +256,18 @@
         <div class="d-grid gap-1 mt-3 d-flex">
             <div class="form-check form-check-success me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="0" id="monthly"
-                    checked />
+                    @if (old('course_type') == 0) checked @endif />
                 <label class="form-check-label" for="monthly">Monthly Subscription</label>
             </div>
             <div class="form-check form-check-warning me-3">
-                <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc" />
+                <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc"
+                    @if (old('course_type') == 1) checked @endif />
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
-                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub" />
-                <label class="form-check-label" for="h_sub">Hours Subscription</label>
+                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
+                    @if (old('course_type') == 2) checked @endif disabled />
+                <label class="form-check-label" for="h_sub">Hours Subscription<small> (soon) </small></label>
             </div>
         </div>
     </div>
@@ -294,10 +296,20 @@
         </div>
     </div>
 
+<div class="col-md-6">
+        <div class="mb-0 fv-row">
+            <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
+            {!! Form::number('fees', null, [
+                'id' => 'fees',
+                'step' => '0.01',
+                'placeholder' => '0',
+                'class' => 'form-control',
+            ]) !!}
+        </div>
+    </div>
 
-
-    <div id="monthly_form" class="row">
-        <div class="col-md-3">
+    <div id="monthly_form">
+        <div class="col-md-6">
             <div class="mb-0 fv-row">
                 <label class="fw-bolder mt-3">Invoice Day<b class="text-danger"></b></label>
                 {!! Form::number('invoice_day', null, [
@@ -309,42 +321,11 @@
                 ]) !!}
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="mb-0 fv-row">
-                <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
-                {!! Form::number('fees', null, [
-                    'id' => 'fees',
-                    'step' => '0.01',
-                    'placeholder' => '0',
-                    'class' => 'form-control',
-                ]) !!}
-            </div>
-        </div>
     </div>
-    <div id="h_per_course_form" class="row" hidden>
-        <div class="col-md-6">
-            <div class="mb-0 fv-row">
-                <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
-                {!! Form::number('fees', null, [
-                    'id' => 'fees',
-                    'step' => '0.01',
-                    'placeholder' => '0',
-                    'class' => 'form-control',
-                ]) !!}
-            </div>
-        </div>
+    <div id="h_per_course_form" class="row">
     </div>
     <div id="h_sub_form" class="row" hidden>
-        <div class="col-md-6">
-            <div class="mb-0 fv-row">
-                <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
-                {!! Form::number('fees', null, [
-                    'id' => 'fees',
-                    'step' => '0.01',
-                    'placeholder' => '0',
-                    'class' => 'form-control',
-                ]) !!}
-            </div>
-        </div>
     </div>
+
+    
 </div>
