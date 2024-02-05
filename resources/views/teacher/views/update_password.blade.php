@@ -12,7 +12,7 @@
         content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
 
-    <title>{{ $companyName }}| Dashboard</title>
+    <title> Dashboard</title>
 
     <meta name="description" content="" />
 
@@ -60,39 +60,34 @@
                             </a>
                         </div>
                         <!-- /Logo -->
-                        <h4 class="mb-2">Welcome to {{ $companyName ?? 'LMS' }}! 👋</h4>
-                        <p class="mb-4">Before letting you in, you must verify your phone number</p>
+                        <h4 class="mb-2">Password Reset</h4>
+                        <p class="mb-4">Enter your new password and confirm it
+                        </p>
 
-                        <form id="formVerification" class="mb-3" action="{{ route('teacher.verify.form') }}"
+                        <form id="form" class="mb-3" action="{{ route('teacher.updatePassword') }}"
                             method="POST">
-                            @if ($errors->any())
-                                <div class="alert alert-danger">
-                                    <ul>
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
+                            @if (Session::has('danger'))
+                                <div class="alert alert-danger mb-3" style="font-weight: bold">
+                                    {{ Session::get('danger') }}
                                 </div>
                             @endif
                             @csrf
                             <div class="col-md-12">
                                 <div class="mb-3">
-                                    <label for="code" class="form-label">Enter Code</label>
-                                    <input type="number" class="form-control" id="code" name="code"
-                                        placeholder="Verification Code" maxlength="6" required />
+                                    <label for="password" class="form-label">New Password</label>
+                                    <input type="text" class="form-control" id="password" name="password"
+                                        placeholder="Password" maxlength="6" required />
                                 </div>
                             </div>
-                            <p class="mb-4">Code has been sent to <span
-                                    class="fw-bolder">+{{ Auth::guard('teacher')->user()->phone }} </span> on whatsapp
-                                <br> valid
-                                for 5 minutes
-                            </p>
-
-                            <div class="d-flex justify-content-start align-items-center">
-                                <button class="mt-1 btn btn-label-success d-grid w-30" id="submit">Verify</button>
-                                <button class="mt-1 ms-2 btn btn-label-primary d-grid w-30" id="resendButton"
-                                    onclick="resend()" disabled>Resend (120s)</button>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="code" class="form-label">Confirm Password</label>
+                                    <input type="text" class="form-control" id="confirm-password"
+                                        name="confirm-password" placeholder="Confirm Password" maxlength="6"
+                                        required />
+                                </div>
                             </div>
+                            <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Submit</button>
                         </form>
                     </div>
                 </div>
@@ -104,132 +99,13 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     @include('teacher.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
-    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-
     <script>
-        const code = document.querySelector("#code");
-        const submit = document.querySelector("#submit");
-        const input = document.querySelector("#phone");
-
-        const iti = window.intlTelInput(input, {
-            separateDialCode: true,
-            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js",
+        $("#submit").on("click", function(e) {
+            e.preventDefault();
+            console.log("asdasdsa");
+            //$("#form").submit();
         });
-
-        $('#code').on("input", function() {
-            if (code.value.length > code.maxLength) code.value = code.value.slice(0, code.maxLength);
-        });
-
-        function handleChangeNumber() {
-            const input = document.querySelector("#phone");
-            var newPhone = document.getElementById('phone').value;
-            if (input.value.trim() != "") {
-                const number = iti.getNumber();
-                const countryData = iti.getSelectedCountryData();
-                $.ajax({
-                    url: "{{ route('teacher.verify.change') }}",
-                    type: 'get',
-                    data: {
-                        'phone': newPhone,
-                        'code': countryData.dialCode,
-                    },
-                    beforeSend: function() {
-                        $(this).html(
-                            `<div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div>`
-                        );
-                    },
-                    success: function(data) {
-                        if (data.status == 1) {
-                            Swal.fire({
-                                title: 'Success',
-                                text: data.msg,
-                                icon: 'success',
-                                padding: '2em'
-                            });
-                            setTimeout(function() { // wait for 5 secs(2)
-                                location.reload(); // then reload the page.(3)
-                            }, 2000);
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: data.msg,
-                                icon: 'error',
-                                padding: '2em'
-                            })
-                        }
-                    },
-                });
-            } else {
-                Swal.fire({
-                    title: 'Error',
-                    text: "Please Add a Valid Phone Number",
-                    icon: 'error',
-                    padding: '2em'
-                })
-            }
-        }
-
     </script>
-
-    <script>
-        let seconds = 120;
-        let timer;
-
-        function startTimer() {
-            timer = setInterval(function() {
-                document.getElementById('resendButton').innerText = 'Resend (' + seconds + 's)';
-                seconds--;
-
-                if (seconds < 0) {
-                    clearInterval(timer);
-                    document.getElementById('resendButton').disabled = false;
-                    document.getElementById('resendButton').innerText = 'Resend';
-                }
-            }, 1000);
-        }
-
-        function resend() {
-            $.ajax({
-                url: "{{ route('teacher.resend') }}",
-                type: 'get',
-
-                beforeSend: function() {
-                    $(this).html(
-                        `<div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div>`
-                    );
-                },
-                success: function(data) {
-                    if (data.status == 1) {
-                        Swal.fire({
-                            title: 'Success',
-                            text: data.msg,
-                            icon: 'success',
-                            padding: '2em'
-                        })
-                    } else if (data.status == 2) {
-                        Swal.fire({
-                            title: 'Error',
-                            text: data.msg,
-                            icon: 'error',
-                            padding: '2em'
-                        })
-                    } else {
-                        Swal.fire({
-                            title: 'Error',
-                            text: data.msg,
-                            icon: 'error',
-                            padding: '2em'
-                        })
-                    }
-                },
-            });
-        }
-
-        startTimer();
-    </script>
-
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @yield('scripts')
 

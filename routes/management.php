@@ -33,10 +33,10 @@ use App\Http\Controllers\Management\PdfController;
 use App\Http\Controllers\Management\GroupController;
 use App\Http\Controllers\Management\StudentController;
 use App\Http\Controllers\Management\SettingsController;
-use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\FamilyMemberController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
+use App\Mail\ResetPassword;
 
 Route::get('/admin', function () {
     return redirect('/management/home');

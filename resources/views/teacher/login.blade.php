@@ -91,7 +91,7 @@
                         </p>
                         <p class="text-center">
                             <span>Forgot Password?</span>
-                            <a href="{{ route('teacher.forgotPassword') }}">
+                            <a href="{{ route('teacher.forgotPasswordForm') }}">
                                 <span>Reset it!</span>
                             </a>
                         </p>
