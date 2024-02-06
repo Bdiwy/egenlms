@@ -24,6 +24,10 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(
     function () {
         Route::get('signin', 'LoginController@index')->name('login.form');
         Route::post('signin', 'LoginController@login')->name('login');
+        Route::get('forgot-password', 'LoginController@forgotPasswordForm')->name('forgotPasswordForm');
+        Route::post('forgot-password', 'LoginController@forgotPassword')->name('forgotPassword');
+        Route::get('update-password', 'LoginController@updatePasswordForm')->name('updatePasswordForm');
+        Route::post('update-password', 'LoginController@updatePassword')->name('updatePassword');
         Route::get('register', 'RegisterController@registerform')->name('register.form');
         Route::post('register', 'RegisterController@register')->name('register');
     }

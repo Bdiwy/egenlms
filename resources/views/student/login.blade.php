@@ -63,6 +63,11 @@
                                     {{ Session::get('danger') }}
                                 </div>
                             @endif
+                            @if (Session::has('success'))
+                                <div class="alert alert-success mb-3" style="font-weight: bold">
+                                    {{ Session::get('success') }}
+                                </div>
+                            @endif
                             <div class="mb-3">
                                 <label class="form-label">Email or username</label>
                                 <input class="form-control @error('email') is-invalid @enderror"
@@ -98,6 +103,12 @@
                             <span>New on our platform?</span>
                             <a href="{{ route('student.register.form') }}">
                                 <span>Create an account</span>
+                            </a>
+                        </p>
+                        <p class="text-center">
+                            <span>Forgot Password?</span>
+                            <a href="{{ route('student.forgotPasswordForm') }}">
+                                <span>Reset it!</span>
                             </a>
                         </p>
                     </div>

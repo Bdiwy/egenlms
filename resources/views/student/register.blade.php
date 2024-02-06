@@ -45,7 +45,7 @@
 
     <div class="container">
         <div class="authentication-wrapper authentication-basic container-p-y">
-            <div class="">
+            <div class="authentication-inner">
                 <!-- Register -->
                 <div class="card">
                     <div class="card-body">
