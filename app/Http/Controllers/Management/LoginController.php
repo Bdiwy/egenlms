@@ -3,8 +3,15 @@
 namespace App\Http\Controllers\Management;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ResetPassword;
+use App\Models\PasswordReset;
+use App\Models\passwordsUpdate;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Validator;
 
 class LoginController extends Controller
 {
@@ -20,7 +27,7 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        if (Auth::attempt(['username'=>$request->email, 'password'=>$request->password])){
+        if (Auth::attempt(['username'=>$request->email, 'password'=>$request->password], $request->remember)){
             Auth::guard('teacher')->logout();
             Auth::guard('student')->logout();
            return redirect()->intended();
@@ -30,10 +37,129 @@ class LoginController extends Controller
         return back()->withInput();
     }
 
+    public function forgotPasswordForm(Request $request)
+    {
+        if (Auth::check()) {
+            return redirect('management/home');
+        } else {
+            return view('management.views.password-reset.forgot_password');
+        }
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        if (!$request->has(['email'])) {
+            return redirect(route('management.login'));
+        }
+
+        $request->validate([
+            'email' => 'required|string',
+        ]);
+
+        $email = $request->email;
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('danger', 'Invalid Email, Try Again')->withInput();
+        } else {
+            $user = User::select('name')->where('email', $email)->first();
+            if (is_null($user)) { // check if user exists with this email
+                return redirect()->back()->with('danger', 'No user found with this email');
+            }
+            // generate token for email
+
+            do {
+                $token = Str::random(60);
+            } while (PasswordReset::where('token', $token)->exists());
+
+            $link = route("management.updatePasswordForm") . "?token=" . $token;
+            PasswordReset::updateOrCreate(
+                [
+                    'email' => $email,
+                ],
+                [
+                    'token' => $token
+                ]
+            );
+
+            // send email
+            $emailData = [
+                'name' => $user->name,
+                'link' => $link,
+            ];
+
+            Mail::to($email)->queue(new ResetPassword($emailData));
+            return view('management.views.password-reset.reset_msg', compact('email'));
+        }
+    }
+    public function updatePasswordForm(Request $request)
+    {
+        if (!$request->has(['token'])){
+            return redirect(route('management.login'))->with('danger', 'Invalid Token');
+        }
+
+        $token = $request->token;
+        $resetRequest = PasswordReset::select('updated_at')->where('token', $token)->first();
+        if (is_null($resetRequest)) {
+            return redirect(route('management.forgotPassword'))->with('danger', 'Invalid Token');
+        }
+        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+            return redirect(route('management.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
+        }
+        return view('management.views.password-reset.update_password', compact('token'));
+    }
+
+    public function updatePassword(Request $request)
+    {
+        if (!$request->has(['token'])){
+            return redirect(route('management.login'))->with('danger', 'Invalid Token');
+        }
+
+        $token = $request->token;
+        $resetRequest = PasswordReset::select('updated_at', 'email')->where('token', $token)->first();
+        if (is_null($resetRequest)) {
+            return redirect(route('management.forgotPassword'))->with('danger', 'Invalid Token');
+        }
+        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+            return redirect(route('management.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
+        }
+        $user = User::where('email', $resetRequest->email)->first(); // Execute the query and retrieve the result
+
+        if (is_null($user)) {
+            return redirect(route('management.login'))->with('danger', 'User not found, password reset failed');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'password' => 'required|min:6',
+        ]);
+
+        // Check if validation fails
+        if ($validator->fails()) {
+            return redirect()->back()->with('danger', 'Password must be at least 6 characters')->withInput();
+        }
+
+        $resetRequest->forceDelete();
+        $newPassword = $request->password;
+
+        // Update the password for the teacher
+        $user->update([
+            'password' => $newPassword,
+        ]);
+
+        // Update the password in passwordsUpdate table
+        passwordsUpdate::where([
+            ['user_id', $user->id],
+            ['user_type', '3']
+        ])->update([
+            'password' => $newPassword // Update password
+        ]);
+
+        return redirect(route('management.login'))->with('success', 'Password Updated Successfully');
+    }
+
     public function logout(Request $request)
     {
+        auth()->user()->update(['remember_token' => null]);
         Auth::logout();
-
         return redirect()->route('management.login');
     }
 
