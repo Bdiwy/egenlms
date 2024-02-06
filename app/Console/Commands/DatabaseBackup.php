@@ -36,5 +36,6 @@ class DatabaseBackup extends Command
         $output  = NULL;
 
         exec($command, $output, $returnVar);
+        
     }
 }
