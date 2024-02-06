@@ -22,7 +22,6 @@
     @include('teacher.includes.styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-auth.css') }}">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 
     <script>
@@ -66,28 +65,36 @@
 
                         <form id="form" class="mb-3" action="{{ route('teacher.updatePassword') }}"
                             method="POST">
-                            @if (Session::has('danger'))
+                            @if (Session::has('danger') )
                                 <div class="alert alert-danger mb-3" style="font-weight: bold">
                                     {{ Session::get('danger') }}
                                 </div>
                             @endif
                             @csrf
-                            <div class="col-md-12">
-                                <div class="mb-3">
-                                    <label for="password" class="form-label">New Password</label>
-                                    <input type="text" class="form-control" id="password" name="password"
-                                        placeholder="Password" maxlength="6" required />
+                                <div class="mb-3 form-password-toggle">
+                                    <div class="d-flex justify-content-between">
+                                        <label class="form-label" for="password">New Password</label>
+                                    </div>
+                                    <div class="input-group input-group-merge">
+                                        <input type="password" id="password" class="form-control" name="password"
+                                               placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                                               aria-describedby="password" value="{{old('password')}}" />
+                                        <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="mb-3">
-                                    <label for="code" class="form-label">Confirm Password</label>
-                                    <input type="text" class="form-control" id="confirm-password"
-                                        name="confirm-password" placeholder="Confirm Password" maxlength="6"
-                                        required />
+                                <input name="token" id="token" value="{{$token}}" type="hidden">
+                                <div class="mb-3 form-password-toggle">
+                                    <div class="d-flex justify-content-between">
+                                        <label class="form-label" for="confirm-password">Confirm Password</label>
+                                    </div>
+                                    <div class="input-group input-group-merge">
+                                        <input type="password" id="confirm-password" class="form-control" name="confirm-password"
+                                               placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                                               aria-describedby="confirm-password" />
+                                        <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
+                                    </div>
                                 </div>
-                            </div>
-                            <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Submit</button>
+                            <button class="mt-4 btn btn-primary d-grid w-100" id="submitBtn">Submit</button>
                         </form>
                     </div>
                 </div>
@@ -99,11 +106,26 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     @include('teacher.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script>
-        $("#submit").on("click", function(e) {
+        $("#submitBtn").on("click", function(e) {
             e.preventDefault();
-            console.log("asdasdsa");
-            //$("#form").submit();
+            var password = $("#password").val();
+            var confirmPassword = $("#confirm-password").val();
+
+            // Compare the values
+            if (password !== confirmPassword) {
+                // Passwords don't match, show an error message or handle it accordingly
+                Swal.fire({
+                    title: 'Error',
+                    text: "Passwords do not match. Please make sure to enter the same password in both fields.",
+                    icon: 'error',
+                    padding: '2em'
+                })
+                return;
+            }
+            document.getElementById('form').submit();
         });
     </script>
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->

@@ -14,6 +14,7 @@ use App\Models\passwordsUpdate;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Validator;
 
 class LoginController extends Controller
 {
@@ -42,7 +43,7 @@ class LoginController extends Controller
 
                 return redirect(url()->previous());
             } else {
-                session()->flash('danger', 'You account is <b>' . Auth::guard('teacher')->user()->status . "</b> Please contact us");
+                session()->flash('danger', 'Your account is <b>' . Auth::guard('teacher')->user()->status . "</b> Please contact us");
                 return redirect()->back();
             }
         }
@@ -109,8 +110,7 @@ class LoginController extends Controller
         } else {
             $user = Teacher::select('first_name')->where('email', $email)->first();
             if (is_null($user)) { // check if user exists with this email
-                session()->flash('danger', "asdsadsadasds");
-                return redirect()->back()->with('danger', 'No user found with this email');
+                return redirect()->back()->with('danger', 'No user found with this email')->withInput();
             }
             // generate token for email
 
@@ -141,12 +141,67 @@ class LoginController extends Controller
     }
     public function updatePasswordForm(Request $request)
     {
-        return view('teacher.views.update_password');
+        if (!$request->has(['token'])){
+            return redirect(route('teacher.login'))->with('danger', 'Invalid Token');
+        }
+
+        $token = $request->token;
+        $resetRequest = PasswordReset::select('updated_at')->where('token', $token)->first();
+        if (is_null($resetRequest)) {
+            return redirect(route('teacher.forgotPassword'))->with('danger', 'Invalid Token');
+        }
+        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+            return redirect(route('teacher.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
+        }
+        return view('teacher.views.update_password', compact('token'));
     }
 
     public function updatePassword(Request $request)
     {
-        return $request;
+        if (!$request->has(['token'])){
+            return redirect(route('teacher.login'))->with('danger', 'Invalid Token');
+        }
+
+        $token = $request->token;
+        $resetRequest = PasswordReset::select('updated_at', 'email')->where('token', $token)->first();
+        if (is_null($resetRequest)) {
+            return redirect(route('teacher.forgotPassword'))->with('danger', 'Invalid Token');
+        }
+        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+            return redirect(route('teacher.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
+        }
+        $teacher = Teacher::where('email', $resetRequest->email)->first(); // Execute the query and retrieve the result
+
+        if (is_null($teacher)) {
+            return redirect(route('teacher.login'))->with('danger', 'Teacher not found, password reset failed');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'password' => 'required|min:6',
+        ]);
+
+        // Check if validation fails
+        if ($validator->fails()) {
+            return redirect()->back()->with('danger', 'Password must be at least 6 characters')->withInput();
+        }
+
+        $resetRequest->forceDelete();
+        $newPassword = $request->password;
+
+        // Update the password for the teacher
+        $teacher->update([
+            'password' => $newPassword,
+        ]);
+
+        // Update the password in passwordsUpdate table
+        passwordsUpdate::where([
+            ['user_id', $teacher->id],
+            ['user_type', '2']
+        ])->update([
+            'password' => $newPassword // Update password
+        ]);
+
+        return redirect(route('teacher.login'))->with('success', 'Password Updated Successfully');
     }
 
     public function logout(Request $request)

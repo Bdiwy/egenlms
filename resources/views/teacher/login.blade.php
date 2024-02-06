@@ -52,6 +52,11 @@
                                     {{ Session::get('danger') }}
                                 </div>
                             @endif
+                            @if (Session::has('success'))
+                                <div class="alert alert-success mb-3" style="font-weight: bold">
+                                    {{ Session::get('success') }}
+                                </div>
+                            @endif
                             <div class="mb-3">
                                 <label class="form-label">Email or username</label>
                                 <input class="form-control @error('email') is-invalid @enderror"
@@ -78,10 +83,6 @@
                             <div class="mb-3">
                                 <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
                             </div>
-
-
-
-
                         </form>
                         <p class="text-center">
                             <span>New on our platform?</span>

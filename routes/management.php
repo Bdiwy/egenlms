@@ -42,9 +42,14 @@ Route::get('/admin', function () {
     return redirect('/management/home');
 })->name('admin');
 
-Route::get('management/signin', 'Management\LoginController@index')->name('management.login.form');
-Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
-
+Route::prefix('management')->namespace('Management')->name('management.')->group(function() {
+    Route::get('signin', 'LoginController@index')->name('login.form');
+    Route::post('signin', 'LoginController@login')->name('login');
+    Route::get('forgot-password', 'LoginController@forgotPasswordForm')->name('forgotPasswordForm');
+    Route::post('forgot-password', 'LoginController@forgotPassword')->name('forgotPassword');
+    Route::get('update-password', 'LoginController@updatePasswordForm')->name('updatePasswordForm');
+    Route::post('update-password', 'LoginController@updatePassword')->name('updatePassword');
+});
 
 
 Route::get('run', function () {
