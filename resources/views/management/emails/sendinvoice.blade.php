@@ -134,7 +134,7 @@
 
     <div class="footer">
       <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>
-      <p>&copy; 2023 {{$system->company_name}}. All rights reserved.</p>
+      <p>&copy; {{date('Y')}} {{$system->company_name}}. All rights reserved.</p>
     </div>
   </div>
 </body>

@@ -106,7 +106,7 @@
         Phone: <a href="https://web.whatsapp.com/send/?phone=201153198183" class="contact-link">+201153198183</a></p>
 
     <div class="footer">
-        <p>&copy; 2023 {{$system->company_name}}. All rights reserved.</p>
+        <p>&copy; {{date('Y')}} {{$system->company_name}}. All rights reserved.</p>
     </div>
 </div>
 </body>
