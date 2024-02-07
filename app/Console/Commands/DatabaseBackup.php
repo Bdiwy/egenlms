@@ -36,6 +36,8 @@ class DatabaseBackup extends Command
         $output  = NULL;
 
         exec($command, $output, $returnVar);
-        
+
+        $email = Setting::first()->backup_email;
+        Mail::to($email)->queue(new BackupEmail(public_path("\\DBbackup\\") .$filename));
     }
 }
