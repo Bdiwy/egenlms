@@ -55,10 +55,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    $email = Setting::first()->backup_email;
-    Mail::to($email)->queue(new BackupEmail(public_path("\\DBbackup\\backup-test.gz")));
+    return true;
 });
-
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page

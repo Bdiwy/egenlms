@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col-md-4">
 
-                <a href="{{ route('management.home') }}" class="click-to-go">
+                <a href="{{ route('management.home', $filter) }}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -20,7 +20,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=6" class="click-to-go">
+                <a href="home?status=6{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -37,7 +37,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=5" class="click-to-go">
+                <a href="home?status=5{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -54,7 +54,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=7" class="click-to-go">
+                <a href="home?status=7{{$filter}}" class="click-to-go">
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2"><i
@@ -71,7 +71,7 @@
                 </a>
             </div>
             <div class="col-md-4">
-                <a href="home?status=8" class="click-to-go">
+                <a href="home?status=8{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -88,7 +88,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=4" class="click-to-go">
+                <a href="home?status=4{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -105,7 +105,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=3" class="click-to-go">
+                <a href="home?status=3{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -122,7 +122,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=5" class="click-to-go">
+                <a href="home?status=5{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -141,7 +141,7 @@
 
             </div>
             <div class="col-md-4">
-                <a href="home?status=1" class="click-to-go">
+                <a href="home?status=1{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -157,8 +157,7 @@
                         </div>
                     </div>
                 </a>
-                <a href="home?status=9" class="click-to-go">
-
+                <a href="home?status=9{{$filter}}" class="click-to-go">
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2"><i
@@ -173,7 +172,7 @@
                         </div>
                     </div>
                 </a>
-                <a href="home?status=11" class="click-to-go">
+                <a href="home?status=11{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3 ">
                         <div class="d-flex align-items-start">
@@ -190,7 +189,7 @@
                     </div>
                 </a>
 
-                @if (!isset($isfilter))
+                @if (!$isfilter)
                     <a href="home?status=0" class="click-to-go">
 
                         <div class="report-list-item rounded-2">
