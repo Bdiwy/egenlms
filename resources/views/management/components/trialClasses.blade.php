@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col-md-6">
 
-                <a href="home?trial=0" class="click-to-go">
+                <a href="home?trial=0{{$filter}}" class="click-to-go">
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2"><i
@@ -18,7 +18,7 @@
                         </div>
                     </div>
                 </a>
-                <a href="home?trial=6" class="click-to-go">
+                <a href="home?trial=6{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -35,7 +35,7 @@
                     </div>
                 </a>
 
-                <a href="home?trial=5" class="click-to-go">
+                <a href="home?trial=5{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -53,7 +53,7 @@
                 </a>
 
 
-                <a href="home?trial=7" class="click-to-go">
+                <a href="home?trial=7{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -74,7 +74,7 @@
             </div>
             <div class="col-md-6">
 
-                <a href="home?trial=8" class="click-to-go">
+                <a href="home?trial=8{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -91,7 +91,7 @@
                     </div>
                 </a>
 
-                <a href="home?trial=1" class="click-to-go">
+                <a href="home?trial=1{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -108,7 +108,7 @@
                     </div>
                 </a>
 
-                <a href="home?trial=4" class="click-to-go">
+                <a href="home?trial=4{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
@@ -125,7 +125,7 @@
                     </div>
                 </a>
 
-                <a href="home?trial=3" class="click-to-go">
+                <a href="home?trial=3{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2">
                         <div class="d-flex align-items-start">

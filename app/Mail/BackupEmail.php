@@ -19,9 +19,12 @@ class BackupEmail extends Mailable
      *
      * @return void
      */
-    public function __construct()
+    private $dbFile;
+
+    public function __construct($dbFile)
     {
-        //
+        $this->dbFile = $dbFile;
+        $this->onQueue('high');
     }
 
     /**
@@ -48,7 +51,7 @@ class BackupEmail extends Mailable
     public function content()
     {
         return new Content(
-            view: 'view.name',
+            view: 'management.emails.dbbackup',
         );
     }
 
@@ -59,6 +62,8 @@ class BackupEmail extends Mailable
      */
     public function attachments()
     {
-        return [];
+        return [
+            $this->dbFile,
+        ];
     }
 }

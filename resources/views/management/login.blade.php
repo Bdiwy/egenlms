@@ -88,9 +88,16 @@
                                 </div>
                             </div>
 
-                            <label class="mb-3">
-                                <input type="checkbox" name="remember"> Remember Me
-                            </label>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-group form-check">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           name="remember"
+                                           id="remember">
+                                    <label class="form-check-label"
+                                           for="remember">Remeber me</label>
+                                </div>
+                            </div>
 
 
                             <div class="mb-3">

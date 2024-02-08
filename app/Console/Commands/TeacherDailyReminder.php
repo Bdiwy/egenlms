@@ -6,7 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\MemberCourseDetails;
 use App\Models\Teacher;
 use Carbon\Carbon;
+use FilesystemIterator;
 use Illuminate\Console\Command;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use UnexpectedValueException;
 
 class TeacherDailyReminder extends Command
 {
@@ -31,6 +35,23 @@ class TeacherDailyReminder extends Command
      */
     public function handle()
     {
+        // delete backup files
+        $path = public_path('DBbackup');
+        try {
+            $it = new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS);
+            $files = new RecursiveIteratorIterator($it,
+                RecursiveIteratorIterator::CHILD_FIRST);
+            foreach($files as $file) {
+                if ($file->isDir()){
+                    rmdir($file->getPathname());
+                } else {
+                    unlink($file->getPathname());
+                }
+            }
+        } catch (UnexpectedValueException) { // folder not found
+        }
+        //end deletion
+
         $tz = system_tz();
         $today = Carbon::parse(now($tz))->format('Y-m-d');
 

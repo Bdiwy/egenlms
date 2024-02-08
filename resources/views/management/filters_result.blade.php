@@ -6,13 +6,14 @@
     $haspermissionClassAction = false;
 @endphp
 @permission('class-action')
-    @php $haspermissionClassAction = true; @endphp
+@php $haspermissionClassAction = true; @endphp
 @endpermission
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/card-analytics.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet"
+          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
@@ -33,7 +34,7 @@
 
 @endsection
 @permission('dashboard')
-    @section('title', 'Dashboard')
+@section('title', 'Dashboard')
 
 
 @section('content')
@@ -82,7 +83,10 @@
         <div class="card">
             {{-- <div class="card-header"> </div> --}}
             <div class="card-body">
-                <form action="{{ route('management.filters.result') }}">
+                <form action="{{ route('management.filters.result', $parameter) }}">
+                    <input
+                        name="{{$type}}"
+                    value="{{$parameter}}" hidden>
                     <div class="row">
                         <div class="col-12">
                             <h5>Filtter classes</h5>
@@ -93,7 +97,7 @@
                                 <div class="input-group input-daterange" id="bs-datepicker-daterange">
                                     <span class="input-group-text">Range</span>
                                     <input type="date" name="date_range" value="{{ request()->date_range }}"
-                                        placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
+                                           placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                                 </div>
                             </div>
                         </div>
@@ -101,13 +105,11 @@
                         <div class="col-3 d-flex">
                             <div class="input-group">
                                 <input type="time" name="from_time" value="{{ request()->from_time }}"
-                                    class="form-control time-picker" placeholder="HH:MM">
+                                       class="form-control time-picker" placeholder="HH:MM">
                                 <input type="time" name="to_time" value="{{ request()->to_time }}"
-                                    class="form-control time-picker" placeholder="HH:MM">
+                                       class="form-control time-picker" placeholder="HH:MM">
                             </div>
                         </div>
-
-
 
 
                         <div class="group col-3">
@@ -116,7 +118,9 @@
                                 <option value="">Select Teacher</option>
 
                                 @foreach ($teachers as $teacher)
-                                    <option @if (request()->has('teacher_id') && request()->teacher_id == $teacher->id) selected @endif value="{{ $teacher->id }}">
+                                    <option
+                                        @if (request()->has('teacher_id') && request()->teacher_id == $teacher->id) selected
+                                        @endif value="{{ $teacher->id }}">
                                         {{ $teacher->first_name . ' ' . $teacher->last_name }}</option>
                                 @endforeach
                             </select>
@@ -127,11 +131,12 @@
                                 <option value="">Select Family</option>
 
                                 @foreach ($families as $family)
-                                    <option @if (request()->has('student_id') && request()->student_id == $family->id) selected @endif value="{{ $family->id }}">
+                                    <option
+                                        @if (request()->has('student_id') && request()->student_id == $family->id) selected
+                                        @endif value="{{ $family->id }}">
                                         {{ $family->first_name . ' ' . $family->last_name }}</option>
                                 @endforeach
                             </select>
-
 
 
                         </div>
@@ -161,144 +166,144 @@
             <div class="table-responsive text-nowrap">
                 <table class="table table-hover">
                     <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Class Date</th>
-                            <th>Class Time</th>
-                            <th>Student Name</th>
-                            <th>Teacher Name</th>
-                            <th>Course Details</th>
-                            {{-- <th>Left hours</th> --}}
-                            <th>Class Status</th>
-                            <th>Actions</th>
-                        </tr>
+                    <tr>
+                        <th>#</th>
+                        <th>Class Date</th>
+                        <th>Class Time</th>
+                        <th>Student Name</th>
+                        <th>Teacher Name</th>
+                        <th>Course Details</th>
+                        {{-- <th>Left hours</th> --}}
+                        <th>Class Status</th>
+                        <th>Actions</th>
+                    </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
-                        @forelse ($data as $item)
-                            <tr>
-                                <td>{{ $counter++ }}</td>
-                                <td>{{ date('Y-m-d', strtotime($item->admin_date)) }}</td>
-                                <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
-                                <td>
-                                    @if ($item->type == '3')
-                                        {{-- it is group --}}
-                                        @php
-                                            $isGroup = true;   
-                                        @endphp
-                                        <span class="badge bg-label-warning">Group</span>
-                                    @else
-                                        @php
-                                            $isGroup = false;   
-                                        @endphp
-                                        <a href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
-                                        <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if (!is_null($item->teacher))
+                    @forelse ($data as $item)
+                        <tr>
+                            <td>{{ $counter++ }}</td>
+                            <td>{{ date('Y-m-d', strtotime($item->admin_date)) }}</td>
+                            <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
+                            <td>
+                                @if ($item->type == '3')
+                                    {{-- it is group --}}
+                                    @php
+                                        $isGroup = true;
+                                    @endphp
+                                    <span class="badge bg-label-warning">Group</span>
+                                @else
+                                    @php
+                                        $isGroup = false;
+                                    @endphp
+                                    <a href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
+                                    <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                @endif
+                            </td>
+                            <td>
+                                @if (!is_null($item->teacher))
                                     <a
                                         href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
                                     <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
-                                    @endif
-                                </td>
-                                <td>{{ $item->course_material->name }}
-                                    <p><small>({{ $item->duration }} mins)</small></p>
-                                </td>
-                                {{-- <td>
-                                    {!! hours_left($item->member_course_id, $item->type) !!}
-                                    
-                                </td> --}}
-                                <td>
-                                    <a href="{{ route('management.ClassHistory', $item->id) }}"
-                                        data-status="{{ $item->id }}">
-                                        {!! getStatusBadge($item->status) !!}<br>
-                                        {!! !is_null($item->re_status)
-                                            ? getStatusBadge($item->re_status) .
-                                                '<a href="' .
-                                                route('management.ClassHistory', $item->reschedual_from) .
-                                                '">(from)</a>'
-                                            : '' !!}
-                                        <p><small> Show Details </small></p>
-                                    </a>
-                                </td>
-                                <td>
-                                    <div class="dropdown">
-                                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                @endif
+                            </td>
+                            <td>{{ $item->course_material->name }}
+                                <p><small>({{ $item->duration }} mins)</small></p>
+                            </td>
+                            {{-- <td>
+                                {!! hours_left($item->member_course_id, $item->type) !!}
+
+                            </td> --}}
+                            <td>
+                                <a href="{{ route('management.ClassHistory', $item->id) }}"
+                                   data-status="{{ $item->id }}">
+                                    {!! getStatusBadge($item->status) !!}<br>
+                                    {!! !is_null($item->re_status)
+                                        ? getStatusBadge($item->re_status) .
+                                            '<a href="' .
+                                            route('management.ClassHistory', $item->reschedual_from) .
+                                            '">(from)</a>'
+                                        : '' !!}
+                                    <p><small> Show Details </small></p>
+                                </a>
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bx bx-dots-vertical-rounded"></i>
-                                        </button>
-                                        <div class="dropdown-menu">
-                                            @if ($haspermissionClassAction)
-                                                <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}"
-                                                    data-session_id="{{ $item->id }}" href="#">
-                                                    <i class='bx bx-revision'></i>
-                                                    Reverse Action
-                                                </a>
+                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                    </button>
+                                    <div class="dropdown-menu">
+                                        @if ($haspermissionClassAction)
+                                            <a class="dropdown-item reverseClass" data-csrf_token="{{ csrf_token() }}"
+                                               data-session_id="{{ $item->id }}" href="#">
+                                                <i class='bx bx-revision'></i>
+                                                Reverse Action
+                                            </a>
 
-                                                <a class="dropdown-item add-queue" data-bs-toggle="modal"
-                                                    data-bs-target="#addQueueAction" data-session_id="{{ $item->id }}"
-                                                    href="javascript:void(0);">
-                                                    <i class='bx bx-plus'></i>
-                                                    Add Queue
-                                                </a>
+                                            <a class="dropdown-item add-queue" data-bs-toggle="modal"
+                                               data-bs-target="#addQueueAction" data-session_id="{{ $item->id }}"
+                                               href="javascript:void(0);">
+                                                <i class='bx bx-plus'></i>
+                                                Add Queue
+                                            </a>
 
-                                                <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
-                                                    data-bs-target="#markAsAttended"
-                                                    data-session_id="{{ $item->id }}" href="javascript:void(0);">
-                                                    <i class='bx bx-check'></i>Attend Class
-                                                </a>
-                                                <a class="dropdown-item cancelMarkClass"
-                                                    data-class_date="{{ $item->student_date }}"
-                                                    data-class_time="{{ $item->student_time }}" data-bs-toggle="modal"
-                                                    data-bs-target="#cancelClass" data-session_id="{{ $item->id }}"
-                                                    href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                    Cancel Class
-                                                </a>
+                                            <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
+                                               data-bs-target="#markAsAttended"
+                                               data-session_id="{{ $item->id }}" href="javascript:void(0);">
+                                                <i class='bx bx-check'></i>Attend Class
+                                            </a>
+                                            <a class="dropdown-item cancelMarkClass"
+                                               data-class_date="{{ $item->student_date }}"
+                                               data-class_time="{{ $item->student_time }}" data-bs-toggle="modal"
+                                               data-bs-target="#cancelClass" data-session_id="{{ $item->id }}"
+                                               href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                Cancel Class
+                                            </a>
 
-                                                <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
-                                                    data-bs-target="#markAsabsent" data-session_id="{{ $item->id }}"
-                                                    href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                                                    Absent Class
-                                                </a>
-                                            @endif
-                                            @if (!is_null($item->teacher))
+                                            <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
+                                               data-bs-target="#markAsabsent" data-session_id="{{ $item->id }}"
+                                               href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                                Absent Class
+                                            </a>
+                                        @endif
+                                        @if (!is_null($item->teacher))
                                             <a class="dropdown-item" data-session_id="{{ $item->id }}"
-                                                href="{{ meating_link($item->teacher_id) }}"><i
+                                               href="{{ meating_link($item->teacher_id) }}"><i
                                                     class='bx bx-door-open'></i>
                                                 Enter Class
                                             </a>
-                                            @endif
+                                        @endif
 
-                                            <a class="dropdown-item sendTeacherLogin"
-                                                data-csrf_token="{{ csrf_token() }}"
-                                                data-user_id="{{ $item->teacher_id }}"
-                                                data-session_id="{{ $item->id }}" href="javascript:void(0);"><i
-                                                    class='bx bxs-send'></i>
-                                                Send Teacher Login
-                                            </a>
-                                                    @if (!$isGroup)
+                                        <a class="dropdown-item sendTeacherLogin"
+                                           data-csrf_token="{{ csrf_token() }}"
+                                           data-user_id="{{ $item->teacher_id }}"
+                                           data-session_id="{{ $item->id }}" href="javascript:void(0);"><i
+                                                class='bx bxs-send'></i>
+                                            Send Teacher Login
+                                        </a>
+                                        @if (!$isGroup)
 
                                             <a class="dropdown-item sendParentLogin"
-                                                data-csrf_token="{{ csrf_token() }}"
-                                                data-user_id="{{ $item->parent_id }}"
-                                                data-session_id="{{ $item->id }}" href="javascript:void(0);"><i
+                                               data-csrf_token="{{ csrf_token() }}"
+                                               data-user_id="{{ $item->parent_id }}"
+                                               data-session_id="{{ $item->id }}" href="javascript:void(0);"><i
                                                     class='bx bxs-send'></i>
                                                 Send Student Login
                                             </a>
-                                            @endif
+                                        @endif
 
 
-                                        </div>
                                     </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8">
-                                    <div class="alert alert-danger">No session today</div>
-                                </td>
-                            </tr>
-                        @endforelse
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8">
+                                <div class="alert alert-danger">No session today</div>
+                            </td>
+                        </tr>
+                    @endforelse
                     </tbody>
                 </table>
 
@@ -310,65 +315,63 @@
 @endsection
 @endpermission
 @section('scripts')
-<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
-<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-<script src="{{ asset('assets/js/moment.js') }}"></script>
-<script src="{{ asset('assets/js/homepage.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('assets/js/moment.js') }}"></script>
+    <script src="{{ asset('assets/js/homepage.js') }}"></script>
 
 
-<script>
-    $(function() {
+    <script>
+        $(function () {
 
-        $('.basicFlatpickr').flatpickr({
-            mode: 'range',
-            defaultDate: {!! $flatpicker !!}
+            $('.basicFlatpickr').flatpickr({
+                mode: 'range',
+                defaultDate: {!! $flatpicker !!}
 
-        })
+            })
 
-        $('.time-picker').flatpickr({
-            enableTime: true,
-            noCalendar: true,
-        })
+            $('.time-picker').flatpickr({
+                enableTime: true,
+                noCalendar: true,
+            })
 
-        function getcurrentHoursSessions(type, element) {
-            $.ajax({
-                url: "{{ route('management.getdata') }}",
-                method: 'GET',
-                data: {
-                    type: type
-                },
-                beforeSend: function() {
-                    $('#' + element).html(
-                        '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
-                    );
-                },
-                success: function(response) {
-                    // Update the table with new data
-                    $('#' + element).html(response.data);
-                },
-                error: function(error) {
-                    console.error('Error fetching data:', error);
-                    $('#' + element).html('0');
+            function getcurrentHoursSessions(type, element) {
+                $.ajax({
+                    url: "{{ route('management.getdata') }}",
+                    method: 'GET',
+                    data: {
+                        type: type
+                    },
+                    beforeSend: function () {
+                        $('#' + element).html(
+                            '<span style="width: 10px;height:10px" class="spinner-border loader-sm"></span>'
+                        );
+                    },
+                    success: function (response) {
+                        // Update the table with new data
+                        $('#' + element).html(response.data);
+                    },
+                    error: function (error) {
+                        console.error('Error fetching data:', error);
+                        $('#' + element).html('0');
 
-                }
+                    }
+                });
+            }
+
+            $('.waitingClassesSessions').on('click', function (e) {
+                getcurrentHoursSessions('2', "waitingClassesSessions")
             });
-        }
-
-        $('.waitingClassesSessions').on('click', function(e) {
-            getcurrentHoursSessions('2', "waitingClassesSessions")
-        });
-        $('.runningClassesSessions').on('click', function(e) {
-            getcurrentHoursSessions('3', "runningClassesSessions")
-        });
+            $('.runningClassesSessions').on('click', function (e) {
+                getcurrentHoursSessions('3', "runningClassesSessions")
+            });
 
 
-    })
-</script>
-
-
+        })
+    </script>
 
 @endsection

@@ -544,7 +544,7 @@ class FamilyMemberController extends Controller
 
     $resource['action'] = 'Show';
 
-    $trials = MemberCourseDetails::Where([['student_id', $data->id], ['type', '2']])->get();
+    $trials = MemberCourseDetails::withTrashed()->where([['student_id', $data->id], ['type', '2']])->get();
 
     // $certificates = Certificates::where('member_course_id', $data->id)->get();
 
@@ -649,7 +649,7 @@ class FamilyMemberController extends Controller
   public function create_certificate(Request $request)
   {
     try {
-      // dd($request);  
+      // dd($request);
       DB::beginTransaction();
       DB::table('certificates')->insert([
         'family_member_id' => $request->input('family_member_id'),
