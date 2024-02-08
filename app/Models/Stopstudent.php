@@ -13,4 +13,14 @@ class Stopstudent extends Model
     protected $casts = [
         'courses_status' => 'array',
     ];
+
+    public function parent()
+    {
+        return $this->belongsTo(Student::class, 'parent_id');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(FamilyMembers::class, 'student_id');
+    }
 }

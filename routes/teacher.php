@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StartMeetingController;
 use App\Http\Controllers\Teacher\RegisterController;
 
 /*
@@ -28,6 +29,10 @@ Route::prefix('teacher')->namespace('Teacher')->group(
     function () {
         Route::get('signin', 'LoginController@index')->name('teacher.login.form');
         Route::post('signin', 'LoginController@login')->name('teacher.login');
+        Route::get('forgot-password', 'LoginController@forgotPasswordForm')->name('teacher.forgotPasswordForm');
+        Route::post('forgot-password', 'LoginController@forgotPassword')->name('teacher.forgotPassword');
+        Route::get('update-password', 'LoginController@updatePasswordForm')->name('teacher.updatePasswordForm');
+        Route::post('update-password', 'LoginController@updatePassword')->name('teacher.updatePassword');
         Route::get('register', 'RegisterController@registerForm')->name('register.formTeacher');
         Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
     }
@@ -60,6 +65,9 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::post('get-schedual', 'HomeController@get_schedual');
         Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
         Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
+
+        Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
+
 
         Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
         Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');

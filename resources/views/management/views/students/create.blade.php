@@ -13,6 +13,11 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <style>
+        .flatpickr-months,.flatpickr-weekdays {
+            display: none;
+        }
+    </style>
 @endsection
 
 @permission('add-families')
@@ -94,7 +99,8 @@
             $('.basicFlatpickr').flatpickr({
                 minDate: new Date(yyyy, mm, 1),
                 maxDate: new Date(yyyy, mm, 28),
-                dateFormat: 'd',
+                // dateFormat: 'd',
+                dateFormat: "d",
             });
         });
     </script>

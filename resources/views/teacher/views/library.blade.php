@@ -7,6 +7,9 @@
 @endsection
 
 @section('content')
+@php
+        $fullLink = '';
+    @endphp
     <div class="app-academy">
         <form action="" method="GET" id="search_form">
 
@@ -60,10 +63,18 @@
                 <div class="card-body">
                     <div class="row gy-4 mb-4">
                         @foreach ($posts as $post)
+                        @php
+                                        if ($post->kind == '5') {
+                                            // link
+                                            $fullLink = $post->file;
+                                        } else {
+                                            $fullLink = asset('storage/' . $post->file);
+                                        }
+                                    @endphp
                             <div class="col-sm-6 col-lg-4">
                                 <div class="card p-2 h-100 shadow-none border">
                                     <div class="rounded-2 text-center mb-3">
-                                        <a href="{{ asset('storage/' . $post->file) }}" target="_blank"><img
+                                        <a href="{{$fullLink}}" target="_blank"><img
                                                 class="img-fluid" src="{{ asset('storage/' . $post->thumbnail) }}"
                                                 alt="file" /></a>
                                     </div>
@@ -72,17 +83,17 @@
                                             <span
                                                 class="badge bg-label-primary">{{ category_library($post->category_id) }}</span>
                                         </div>
-                                        <a href="{{ asset('storage/' . $post->file) }}" class="h5"
+                                        <a href="{{$fullLink}}" class="h5"
                                             target="_blank">{{ $post->name }}</a>
                                         <p class="mt-2">Introductory course for Angular and framework basics in web
                                             development.</p>
                                         <div class="d-flex flex-column flex-md-row gap-2 text-nowrap pe-xl-3 pe-xxl-0">
                                             <a class="app-academy-md-50 btn btn-label-secondary me-md-2 d-flex align-items-center"
-                                                href="{{ asset('storage/' . $post->file) }}" download="">
+                                                href="{{$fullLink}}" download="">
                                                 <i class="bx bx-download align-middle me-2"></i><span>Download</span>
                                             </a>
                                             <a class="app-academy-md-50 btn btn-label-primary d-flex align-items-center"
-                                                href="{{ asset('storage/' . $post->file) }}" target="_blank">
+                                                href="{{$fullLink}}" target="_blank">
                                                 <span class="me-2">Open</span><i class="bx bx-book-open"></i>
                                             </a>
                                         </div>

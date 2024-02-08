@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StartMeetingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,6 +24,10 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(
     function () {
         Route::get('signin', 'LoginController@index')->name('login.form');
         Route::post('signin', 'LoginController@login')->name('login');
+        Route::get('forgot-password', 'LoginController@forgotPasswordForm')->name('forgotPasswordForm');
+        Route::post('forgot-password', 'LoginController@forgotPassword')->name('forgotPassword');
+        Route::get('update-password', 'LoginController@updatePasswordForm')->name('updatePasswordForm');
+        Route::post('update-password', 'LoginController@updatePassword')->name('updatePassword');
         Route::get('register', 'RegisterController@registerform')->name('register.form');
         Route::post('register', 'RegisterController@register')->name('register');
     }
@@ -64,4 +69,6 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
 
     Route::get('payment-success', 'HomeController@paymentsuccess')->name('payment.success');
     Route::get('failed-transaction/{id}', 'HomeController@paymentfailed')->name('payment.failed');
+    Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
+
 });

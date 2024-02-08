@@ -1,28 +1,33 @@
 <?php
 
+use App\Mail\BackupEmail;
+use App\Models\Setting;
 use Carbon\Carbon;
 use App\Models\OTP;
 use Carbon\Factory;
 use App\Models\User;
 use App\Models\Country;
 use App\Models\Invoice;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
 use Nette\Utils\DateTime;
+use App\Mail\InvoiceEmail;
 use App\Models\Permission;
 use Carbon\CarbonTimeZone;
 use App\Mail\ClassReminder;
 use App\Models\UserNotifay;
 use App\Models\UserSetting;
+use App\Models\MemberCourse;
 use App\Models\SystemNotify;
 use Illuminate\Http\Request;
 use App\Models\GroupSessions;
 use Illuminate\Support\Collection;
+
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
-
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
@@ -30,30 +35,35 @@ use App\Http\Controllers\Management\PdfController;
 use App\Http\Controllers\Management\GroupController;
 use App\Http\Controllers\Management\StudentController;
 use App\Http\Controllers\Management\SettingsController;
-use App\Http\Controllers\Management\AutoreminderController;
 use App\Http\Controllers\Management\FamilyMemberController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
+use App\Mail\ResetPassword;
 
 Route::get('/admin', function () {
     return redirect('/management/home');
 })->name('admin');
 
-Route::get('management/signin', 'Management\LoginController@index')->name('management.login.form');
-Route::post('management/signin', 'Management\LoginController@login')->name('management.login');
-
+Route::prefix('management')->namespace('Management')->name('management.')->group(function () {
+    Route::get('signin', 'LoginController@index')->name('login.form');
+    Route::post('signin', 'LoginController@login')->name('login');
+    Route::get('forgot-password', 'LoginController@forgotPasswordForm')->name('forgotPasswordForm');
+    Route::post('forgot-password', 'LoginController@forgotPassword')->name('forgotPassword');
+    Route::get('update-password', 'LoginController@updatePasswordForm')->name('updatePasswordForm');
+    Route::post('update-password', 'LoginController@updatePassword')->name('updatePassword');
+});
 
 
 Route::get('run', function () {
-    return true;
+    return view('management.views.profile.index');
 });
-
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
+    Route::get('get-helper-data', 'HomeController@getHelpersData')->name('getHelperData');
     Route::get('filters-result', 'HomeController@filterResult')->name('filters.result');
     Route::get('home-trial', 'HomeController@trial')->name('home.trial');
 
@@ -65,11 +75,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
-
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
-
+    Route::get('returning', 'StudentController@returning')->name('returning-students');
     Route::get('teacher-requests', 'TeacherController@getRequests')->name('teacher-requests');
 
+    Route::PUT('update-returning', 'StudentController@update_returning')->name('update-returning');
     # Families
     Route::resource('families', 'StudentController');
     Route::get('families/create-student-from-request/{request_id}', 'StudentController@createStudentFromRequest')->name('families.create_student_from_request');
@@ -124,8 +134,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // Route::get('family-category','CategoryController@create')->name('families_category');
 
 
-
-
     # All Routs of Reports
     Route::get('chat', 'ChatController@index')->name('chat');
     Route::get('owner-reports', 'ReportsController@index')->name('reports.owner-report');
@@ -139,7 +147,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('time-convertor', 'TimeConvertorController@index')->name('time-convertor');
     Route::get('get-timeConvertor', 'TimeConvertorController@convert');
     Route::DELETE('delete-timeConvertor/{id}', 'TimeConvertorController@destroy')->name('delete_timeConvertor');
-
 
 
     Route::get('accountant/agenda', 'AgendaController@show_income')->name('agenda.income');
@@ -189,7 +196,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('pdf/{id}', [PdfController::class, 'index'])->name('pdf-exeport');
     Route::get('image/{id}',)->name('image.show');
     // Route::get('pdf', [PdfController::class, 'index'])->name('pdf-exeport');
-
 
 
     Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
@@ -243,8 +249,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::PATCH('members/{id}/member_courses/activateupdate/{member_course_id}', 'MemberCourseController@updateActivatecourse')->name('members.member_courses.updateActivatecourse');
 
 
-
-
         Route::get('members/{id}/member_course_details/show/{member_course_details_id}', 'MemberCourseDetailsController@show')->name('members.member_course_details.show');
         Route::get('members/{id}/member_course_details/{member_course_id}', 'MemberCourseDetailsController@index')->name('members.member_course_details.index');
         Route::get('members/{id}/member_course_details/create', 'MemberCourseDetailsController@create')->name('members.member_course_details.create');
@@ -257,8 +261,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
-        Route::post('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
+        Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
+        Route::PUT('trials/restore/{id}', 'TrialController@restore')->name('trials.restore');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
     });
 
@@ -275,7 +280,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // public holiday
     Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
     Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
-
 
 
     # All Family Member Courses Route
@@ -297,6 +301,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
     Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
     Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
+    Route::PUT('invoices/{id}/restore', 'InvoiceController@restore')->name('invoices.restore');
 
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
@@ -330,8 +335,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('library', 'LibraryController');
 
 
-
-
     #Bank route
     Route::resource('banks', 'BankController');
 
@@ -343,7 +346,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('admins', 'AdminController');
     Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');
     Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');
-
 
 
     // add_teacher_courses
@@ -393,9 +395,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::patch('teacher/update-edit-course/{parent_id}/{student_id}/{course_id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
 
 
-
-
-
     Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
 
 
@@ -411,6 +410,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system/notification/store', 'SettingsController@notificationupdate')->name('notificationupdate');
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
+
+    # Profile
+    Route::get('profile', 'ProfileController@index')->name('profile.index');
 
     # Groups
     Route::resource('groups', GroupController::class);

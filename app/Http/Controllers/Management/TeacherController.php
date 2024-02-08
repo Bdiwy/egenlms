@@ -71,7 +71,7 @@ class TeacherController extends Controller
                         foreach ($arry_of_days as $index => $arry_of_day) {
                             if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id];
+                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
 
                                 // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
@@ -447,29 +447,41 @@ class TeacherController extends Controller
             session()->flash('danger', $validator->errors()->all()[0]);
             return redirect()->back();
         }
+        try {
+
+
+            DB::beginTransaction();
 
         $teacher = Teacher::find($id);
-        $inputs = $request->except('image');
 
+        $teacher->update(['first_name' => 'zalabya']);
+        $inputs = $request->all();
 
-        if ($request->image) {
-            if (strpos($teacher->image, '/uploads/') !== false) {
-                $image = str_replace(asset('') . 'storage/', '', $teacher->image);
-                Storage::disk('public')->delete($image);
-            }
-            $inputs['image'] = $this->uploadFile($request->image, 'users');
-        }
+        // if ($request->image) {
+        //     if (strpos($teacher->image, '/uploads/') !== false) {
+        //         $image = str_replace(asset('') . 'storage/', '', $teacher->image);
+        //         Storage::disk('public')->delete($image);
+        //     }
+        //     $inputs['image'] = $this->uploadFile($request->image, 'users');
+        // }
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(
                 ['user_id'     => $id, 'user_type'     => '2'],
                 ['password'          => $inputs['password']]
             );
         }
-        return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
-        $teacher->update($inputs);
+        $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
 
-        session()->flash('success', "Update successfully");
-        return redirect()->route($this->resource['route'] . '.show', $id);
+            $teacher->update($inputs);
+            DB::commit();
+            session()->flash('success', "Update successfully");
+            return redirect()->route($this->resource['route'] . '.show', $id);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Something is wrong");
+            return redirect()->back()->withInput();
+        }
     }
 
     public function on_vacation()
@@ -1002,7 +1014,6 @@ class TeacherController extends Controller
                 $invoice->currency = $parent->currency;
                 $invoice->status = 0;
                 $invoice->due_date = date('Y-m-d', time());
-                $invoice->getway = $parent->payment_method;
                 $invoice->parent_id = $parent->id;
                 $invoice->member_course_id = ["$member_course->id"];
                 $invoice->save();
@@ -1270,7 +1281,7 @@ class TeacherController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
 
 
                 if ($checkTeacher[0]) {

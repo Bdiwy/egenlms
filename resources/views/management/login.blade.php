@@ -64,6 +64,11 @@
                                     {{ Session::get('danger') }}
                                 </div>
                             @endif
+                            @if (Session::has('success'))
+                                <div class="alert alert-success mb-3" style="font-weight: bold">
+                                    {{ Session::get('success') }}
+                                </div>
+                            @endif
                             <div class="mb-3">
                                 <label class="form-label">Username</label>
                                 <input class="form-control @error('email') is-invalid @enderror"
@@ -83,22 +88,28 @@
                                 </div>
                             </div>
 
+                            <div class="col-md-6 mb-4">
+                                <div class="form-group form-check">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           name="remember"
+                                           id="remember">
+                                    <label class="form-check-label"
+                                           for="remember">Remeber me</label>
+                                </div>
+                            </div>
 
 
                             <div class="mb-3">
                                 <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
                             </div>
-
-
-
-
                         </form>
 
                         <p class="text-center">
-                            {{--                        <span>New on our platform?</span> --}}
-                            {{--                        <a href="auth-register-basic.html"> --}}
-                            {{--                            <span>Create an account</span> --}}
-                            {{--                        </a> --}}
+                            <span>Forgot Password?</span>
+                            <a href="{{ route('management.forgotPasswordForm') }}">
+                                <span>Reset it!</span>
+                            </a>
                         </p>
                     </div>
                 </div>

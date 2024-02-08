@@ -93,12 +93,20 @@
                                             @elseif(is_null($item->member_course_id) and is_null($item->group_id))
                                                 --
                                             @endif
+                                            @php
+                                                $counter = 0;
+                                                $totalPrice = $item->price * (1 - $item->discount) * (1 + $item->fees) + $item->additional;
+                                                foreach ($item->manual_invoices as $invoice) {
+                                                    $counter += 1;
+                                                    $totalPrice += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                                }
+                                            @endphp
+                                            @if ($counter > 0)
+                                                +{{ $counter }} items
+                                            @endif
                                         </td>
                                         <td>
-                                            @php
-                                                $persinta = $item->price * ($item->fees / 100);
-                                                echo $item->price + $persinta + $item->additional . ' ' . $item->currency;
-                                            @endphp
+                                            {{ $totalPrice . ' ' . $item->currency }}
                                         </td>
 
                                         <td>{!! $item->status_value !!}</td>
@@ -115,7 +123,7 @@
                                                         <i class="fa-regular fa-eye"></i> Show
                                                     </a>
                                                     @if ($item->status != 1)
-                                                        <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                        <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
                                                             class="dropdown-item">
                                                             <i class="fa-regular fa-pen-to-square"></i> Edit
                                                         </a>

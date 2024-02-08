@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Mail\ResetPassword;
+use App\Models\PasswordReset;
+use App\Models\passwordsUpdate;
+use App\Models\Student;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Session;
 use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Validator;
 
 class LoginController extends Controller
 {
@@ -32,7 +39,7 @@ class LoginController extends Controller
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
             return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
         }
-        if (Auth::guard('student')->attempt(['user_name' => $request->email, 'password' => $request->password])) {
+        if (Auth::guard('student')->attempt(['user_name' => $request->email, 'password' => $request->password], $request->remember)) {
             if (Auth::guard('student')->user()->status == 'Active') {
 
                 return redirect(url()->previous());
@@ -74,9 +81,136 @@ class LoginController extends Controller
         }
     }
 
+    public function forgotPasswordForm(Request $request)
+    {
+        if (Auth::guard('student')->check()) {
+            return redirect('student/home');
+        } else {
+            return view('student.views.forgot_password');
+        }
+    }
+
+    public function forgotPassword(Request $request)
+    {
+        if (!$request->has(['email', 'g-recaptcha-response'])) {
+            return redirect(route('student.login'));
+        }
+
+        $request->validate([
+            'email' => 'required|string',
+        ]);
+
+        if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
+            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
+        }
+
+        $email = $request->email;
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->back()->with('danger', 'Invalid Email, Try Again')->withInput();
+        } else {
+            $user = Student::select('first_name')->where('email', $email)->first();
+            if (is_null($user)) { // check if user exists with this email
+                return redirect()->back()->with('danger', 'No user found with this email');
+            }
+            // generate token for email
+
+            do {
+                $token = Str::random(60);
+            } while (PasswordReset::where('token', $token)->exists());
+
+            $link = route("student.updatePasswordForm") . "?token=" . $token;
+            PasswordReset::updateOrCreate(
+                [
+                    'email' => $email,
+                ],
+                [
+                    'token' => $token
+                ]
+            );
+
+            // send email
+            $emailData = [
+                'name' => $user->first_name,
+                'link' => $link,
+            ];
+
+            Mail::to($email)->queue(new ResetPassword($emailData));
+
+            return view('student.views.reset_msg', compact('email'));
+        }
+    }
+    public function updatePasswordForm(Request $request)
+    {
+        if (!$request->has(['token'])){
+            return redirect(route('student.login'))->with('danger', 'Invalid Token');
+        }
+
+        $token = $request->token;
+        $resetRequest = PasswordReset::select('updated_at')->where('token', $token)->first();
+        if (is_null($resetRequest)) {
+            return redirect(route('student.forgotPassword'))->with('danger', 'Invalid Token');
+        }
+        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+            return redirect(route('student.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
+        }
+        return view('student.views.update_password', compact('token'));
+    }
+
+    public function updatePassword(Request $request)
+    {
+        if (!$request->has(['token'])){
+            return redirect(route('student.login'))->with('danger', 'Invalid Token');
+        }
+
+        $token = $request->token;
+        $resetRequest = PasswordReset::select('updated_at', 'email')->where('token', $token)->first();
+        if (is_null($resetRequest)) {
+            return redirect(route('student.forgotPassword'))->with('danger', 'Invalid Token');
+        }
+        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+            return redirect(route('student.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
+        }
+        $student = Student::where('email', $resetRequest->email)->first(); // Execute the query and retrieve the result
+
+        if (is_null($student)) {
+            return redirect(route('student.login'))->with('danger', 'Student not found, password reset failed');
+        }
+
+        $validator = Validator::make($request->all(), [
+            'password' => 'required|min:6',
+        ]);
+
+        // Check if validation fails
+        if ($validator->fails()) {
+            return redirect()->back()->with('danger', 'Password must be at least 6 characters')->withInput();
+        }
+
+        $resetRequest->forceDelete();
+        $newPassword = $request->password;
+
+        // Update the password for the teacher
+        $student->update([
+            'password' => $newPassword,
+        ]);
+
+        // Update the password in passwordsUpdate table
+        passwordsUpdate::where([
+            ['user_id', $student->id],
+            ['user_type', '1']
+        ])->update([
+            'password' => $newPassword // Update password
+        ]);
+
+        return redirect(route('student.login'))->with('success', 'Password Updated Successfully');
+    }
+
     public function logout()
     {
-        Auth::guard('student')->logout();
+        $user = Auth::guard('student');
+        $user->user()->update(['remember_token' => null]);
+
+        $user->logout();
 
         return redirect(route('student.login'));
     }

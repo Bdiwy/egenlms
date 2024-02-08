@@ -30,14 +30,14 @@
             </li>
         @endpermission
 
-        @permission('chat')
+        {{-- @permission('chat')
             <li class="menu-item {{ active_route('chat') }}">
                 <a class="menu-link" href="{{ route('management.chat') }}">
                     <i class="menu-icon fa-solid fa-comments fa-lg"></i>
                     <div> Chat </div>
                 </a>
             </li>
-        @endpermission
+        @endpermission --}}
         @permission('new-requests')
             <li class="menu-item {{ active_route('new-requests') }}">
                 <a href="{{ route('management.new-requests.index') }}" class="menu-link ">
@@ -91,7 +91,7 @@
                         --}}
                     {{-- @endpermission --}}
                     @permission('add-families')
-                        <li class="menu-item {{ active_route('students-category') }}">
+                        <li class="menu-item {{ active_route('create-family') }}">
                             <a class="menu-link" href="{{ route('management.create.family') }}">
                                 <div> Add new Family </div>
                             </a>
@@ -233,12 +233,12 @@
                 <div> Groups </div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ active_route('groups/', true) }}">
+                <li class="menu-item {{ active_route('groups', true) }}">
                     <a class="menu-link" href="{{ route('management.groups.index') }}">
                         <div>Show Groups</div>
                     </a>
                 </li>
-                <li class="menu-item {{ active_route('ups/create', true) }}">
+                <li class="menu-item {{ active_route('groups/create', true) }}">
                     <a class="menu-link" href="{{ route('management.groups.create') }}">
                         <div>Add new Group</div>
                     </a>

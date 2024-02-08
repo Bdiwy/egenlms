@@ -49,7 +49,7 @@
                                                     ->get();
                                             @endphp
                                             @foreach ($courses as $course)
-                                                <a class="badge bg-info d-block mb-2"
+                                                <a class="badge bg-label-info d-block mb-2"
                                                     href="{{ route('student.course_details', $course->id) }}">{{ $course->serial }}</a>
                                             @endforeach
                                         @else
@@ -59,14 +59,24 @@
                                                 <div class="badge bg-label-warning">--</div>
                                             @endif
                                         @endif
-
+                                        @php
+                                            $counter = 0;
+                                            $totalPrice = $item->price * (1 - $item->discount) * (1 + $item->fees) + $item->additional;
+                                            foreach ($item->manual_invoices as $invoice) {
+                                                $counter += 1;
+                                                $totalPrice += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                            }
+                                        @endphp
+                                        @if ($item->manual_invoices)
+                                            +{{ count($item->manual_invoices) }} items
+                                        @endif
                                     </td>
-                                    <td> {{ $item->price . ' ' . $item->currency }} </td>
+                                    <td> {{ $totalPrice . ' ' . $item->currency }} </td>
                                     <td>
                                         {!! $item->status == '1'
                                             ? '<span class="badge bg-success">Paid</span>'
                                             : '<span
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-danger">UnPaid</span>' !!}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-danger">UnPaid</span>' !!}
                                     </td>
                                     <td>
                                         @if ($item->status != '1')

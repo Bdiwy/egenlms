@@ -252,13 +252,15 @@ class StudentController extends Controller
                     }
                 }
 
+                $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
+
                 Stopstudent::create([
                     'parent_id'         => $parent_id,
                     'student_id'        => $student->id,
                     'user_id'           => Auth::user()->id,
                     'courses_status'    => $course_status,
-                    'returned_at'       => $request->date,
-                    'note'              => $request->note
+                    'returned_at'       => $return_date,
+                    'note'              => $request->note,
                 ]);
             }
             DB::commit();
@@ -274,6 +276,7 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
+        // dd($request);
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
@@ -287,6 +290,9 @@ class StudentController extends Controller
             'status' => 'required',
             'group_id' => 'nullable',
             'course_type' => 'required',
+            'hour_rate' => 'required|numeric',
+            'total_hour' => 'required|numeric',
+            'fees' => 'nullable',
         ]);
 
         switch ($request->course_type) {
@@ -332,6 +338,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Active']);
+        Stopstudent::where('parent_id', $id)->update(['status' => false]);
         return redirect()->back();
     }
 
@@ -344,13 +351,12 @@ class StudentController extends Controller
 
     public function show($id)
     {
-        $UserData = Student::with('familyMembers')->where('id', $id)->first();
+        $data = Student::withTrashed()->with('familyMembers')->find($id);
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
 
-        $data = $UserData;
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Parent']])->orderBy('id', 'DESC')->paginate(150);
 
 
@@ -366,6 +372,7 @@ class StudentController extends Controller
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
         $total_invoice = Invoice::where('parent_id', $id)->get();
+        $deleted_invoices = Invoice::onlyTrashed()->where('parent_id', $id)->get();
 
         $data = $UserData;
 
@@ -373,7 +380,8 @@ class StudentController extends Controller
             'data',
             'payment_mode',
             'resource',
-            'total_invoice'
+            'total_invoice',
+            'deleted_invoices'
         ));
     }
     public function show_task_notes($id)
@@ -427,6 +435,7 @@ class StudentController extends Controller
                 $student->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
             }
         }
+        session()->flash('success', 'Notification settings updated successfully');
         return redirect()->back();
     }
     public function show_settings($id)
@@ -475,11 +484,12 @@ class StudentController extends Controller
             // 'country' => 'required',
             // 'timezone' => 'required',
             'group_id' => 'nullable',
-
+            'fees' => 'nullable'
         ]);
 
         $item = Student::find($id);
         $inputs = $request->all();
+        $inputs['fees'] = $request->fees / 100;
 
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(
@@ -513,6 +523,27 @@ class StudentController extends Controller
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show', $id);
     }
+
+    public function returning(Request $request)
+    {
+        $from_date = $request->from_date;
+        $to_date = $request->to_date;
+        $returning = $this->getReturningStundents($from_date, $to_date)->with(['parent' => fn ($query) => $query->select('id', 'first_name', 'last_name'), 'student' => fn ($query) => $query->select('id', 'name')])->get();
+        return view('management.views.' . $this->resources . '.returning', compact('returning'));
+    }
+
+    public function update_returning(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|numeric',
+            'returned_at' => 'required|date',
+            'note' => 'nullable',
+        ]);
+        Stopstudent::findOrFail($request->id)->update($request->except('id'));
+        session()->flash('success', 'Updated Successfully');
+        return redirect()->back();
+    }
+
 
 
     public function add_task_data(Request $request, $id)
@@ -558,7 +589,7 @@ class StudentController extends Controller
     public function restore($id)
     {
         $student = Student::withTrashed()->find($id)->restore();
-        session()->flash('success', "Restore successfully");
+        session()->flash('success', "Restored successfully");
         return redirect()->back();
     }
 

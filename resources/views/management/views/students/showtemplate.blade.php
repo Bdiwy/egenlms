@@ -454,7 +454,7 @@
                             be <b>Suspended</b>
                             in cases where there are no outstanding invoices.
                             If there are outstanding invoices, the account will be <b>suspended with accrued debt</b>.</p>
-                        <label for=""> Returned date</label>
+                        <label for=""> Returned date <small>(student time)</small></label>
                         <input type="date" class="form-control basicFlatpickr" required name="date">
                         <label for="" class="mt-2"> Note<b class="text-danger">*</b></label>
                         <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>

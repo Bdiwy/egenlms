@@ -6,30 +6,29 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
-    {
-        Schema::table('invoices', function (Blueprint $table) {
-          $table->after('fees',function ($table) {
-            $table->longText('percentage')->nullable();
-            $table->longText('amount')->nullable();
-          });
-        });
-    }
+  /**
+   * Run the migrations.
+   *
+   * @return void
+   */
+  public function up()
+  {
+    Schema::table('invoices', function (Blueprint $table) {
+      $table->after('fees', function ($table) {
+        $table->float('discount')->default(0);
+      });
+    });
+  }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        Schema::table('invoices', function (Blueprint $table) {
-            //
-        });
-    }
+  /**
+   * Reverse the migrations.
+   *
+   * @return void
+   */
+  public function down()
+  {
+    Schema::table('invoices', function (Blueprint $table) {
+      //
+    });
+  }
 };
