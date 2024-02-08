@@ -90,10 +90,10 @@
                         <form action="{{ route('management.home') }}">
                             <input
                                 name="{{$type}}"
-                            value="{{$parameter}}" hidden>
+                                value="{{$parameter}}" hidden>
                             <div class="row">
                                 <div class="col-12">
-                                    <h5>Filtter classes</h5>
+                                    <h5>Filter classes</h5>
                                 </div>
                                 <div class="col-3">
 
@@ -185,7 +185,12 @@
                             @forelse ($data as $item)
                                 <tr>
                                     <td>{{ $counter++ }}</td>
-                                    <td>{{ date('h:i a', strtotime($item->admin_time)) }}</td>
+                                    <td>
+                                        <div>@if($isfilter)
+                                                {{date('Y-m-d', strtotime($item->admin_date))}}
+                                            @endif</div>
+                                        <div>{{ date('h:i a', strtotime($item->admin_time)) }}</div>
+                                    </td>
                                     <td>
                                         @if ($item->type == '3')
                                             {{-- it is group --}}
@@ -199,14 +204,22 @@
                                             @endphp
                                             <a
                                                 href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
-                                            <p><small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                            <p>
+                                            <div class="small">@if($isfilter)
+                                                    {{date('Y-m-d', strtotime($item->student_date))}}
+                                                @endif</div>
+                                            <small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
                                         @endif
                                     </td>
                                     <td>
                                         @if (!is_null($item->teacher))
                                             <a
                                                 href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
-                                            <p><small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                            <p>
+                                            <div class="small">@if($isfilter)
+                                                    {{date('Y-m-d', strtotime($item->teacher_date))}}
+                                                @endif</div>
+                                            <small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
                                         @endif
                                     </td>
                                     <td>{{ $item->course_material->name }}

@@ -55,7 +55,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    return true;
+    return view('management.views.profile.index');
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -263,6 +263,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
         Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
+        Route::PUT('trials/restore/{id}', 'TrialController@restore')->name('trials.restore');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
     });
 
@@ -409,6 +410,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system/notification/store', 'SettingsController@notificationupdate')->name('notificationupdate');
     Route::post('system-privacy/{id}', 'SettingsController@save_privacy')->name('privacy.form');
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
+
+    # Profile
+    Route::get('profile', 'ProfileController@index')->name('profile.index');
 
     # Groups
     Route::resource('groups', GroupController::class);

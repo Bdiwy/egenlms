@@ -23,7 +23,7 @@ class ResetPassword extends Mailable
     public function __construct($emailData)
     {
         $this->emailData = $emailData;
-        $this->onQueue('high');
+        $this->onQueue('veryhigh');
     }
 
     /**

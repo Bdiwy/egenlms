@@ -84,7 +84,7 @@ class TrialController extends Controller
             $duration = $request['duration'];
             $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
             if ($checkTeacher[0]) {
-                # this is mean no classes found in this date and time according to teacher 
+                # this is mean no classes found in this date and time according to teacher
                 $trailinputs['parent_id']             = $parent_details->parent_id;
                 $trailinputs['student_id']            = $id;
                 $trailinputs['teacher_id']            = $teacher_id;
@@ -98,7 +98,7 @@ class TrialController extends Controller
                 $trailinputs['duration']              = $duration;
                 $trailinputs['active_course_id']      = $request->active_course_id;
                 $trailinputs['status']                = 1;
-                $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
+                $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial
                 $trailinputs['class_status']          = 1; # Status of payment (course status)
                 $trailinputs['accounting_statement']  = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                 MemberCourseDetails::create($trailinputs);
@@ -263,16 +263,27 @@ class TrialController extends Controller
         return $data;
     }
 
+    public function restore(Request $request, $id, $trial_id)
+    {
+        MemberCourseDetails::withTrashed()->find($trial_id)->restore();
+        session()->flash('success', 'Restored Successfully');
+        return redirect()->back();
+    }
     public function delete(Request $request, $id, $trial_id)
     {
         //  $trial_id;
-        $trial = MemberCourseDetails::find($trial_id);
+        $trial = MemberCourseDetails::withTrashed()->find($trial_id);
         if ($trial->status === "4" or $trial->status === "8" or $trial->status === "3") {
-            session()->flash('danger', "Can't delete trial ");
+            session()->flash('danger', "Can't delete trial");
             return redirect()->back();
         } else {
-            $trial->delete();
-            session()->flash('success', 'Deleted Successfuly');
+            if (!is_null($trial->deleted_at)) {
+                $trial->forceDelete();
+                session()->flash('success', 'Force Deleted Successfuly');
+            } else {
+                $trial->delete();
+                session()->flash('success', 'Deleted Successfuly');
+            }
             return redirect()->back();
         }
     }

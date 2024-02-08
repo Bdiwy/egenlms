@@ -4,7 +4,6 @@
             <div class="col-md-4">
 
                 <a href="{{ route('management.home', $filter) }}" class="click-to-go">
-
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
                             <div class="report-list-icon shadow-sm me-2">
@@ -122,7 +121,7 @@
                     </div>
                 </a>
 
-                <a href="home?status=5{{$filter}}" class="click-to-go">
+                <a href="home?status=12{{$filter}}" class="click-to-go">
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">

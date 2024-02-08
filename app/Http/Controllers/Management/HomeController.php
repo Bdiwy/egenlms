@@ -50,7 +50,7 @@ class HomeController extends Controller
         $parameter = '';
         $type = '';
         $filter = '';
-        $filter_decription = '';
+        $isfilter = false;
 
         if ($request->has('date_range')) {
             $isfilter = true;
@@ -63,8 +63,8 @@ class HomeController extends Controller
                 $from_date = $array_of_dates[0];
                 $to_date = $array_of_dates[1];
             }
+            $flatpicker = "['" . $from_date . "','" . $to_date . "']";
             $filter = "&date_range=$from_date+to+$to_date&from_time={$request->from_time}&to_time={$request->to_time}&teacher_id={$request->teacher_id}&student_id={$request->student_id}";
-            $filter_decription = "$from_date to $to_date";
             $const_data = MemberCourseDetails::when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
                 return $query->whereBetween('admin_date', [$from_date, $to_date]);
             })
@@ -80,16 +80,17 @@ class HomeController extends Controller
                 ->when($request->filled('teacher_id'), function ($query) use ($request) {
                     return $query->where('teacher_id', $request->teacher_id);
                 })
-                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
+                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time','teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
                 ->with('teacher', 'student', 'course_material')
-                ->orderBy('admin_date')->orderBy('admin_time');
+                ->orderBy('admin_date');
         } else {
-            $isfilter = false;
-            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]])->orderBy('admin_time', 'ASC');
+            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
+        $final_data = $const_data->whereIn('class_status', ['1', '2'])->orderBy('admin_time', 'ASC')->get();
+
         if (is_null($is_status) && is_null($is_trial) && is_null($is_helper)) {
-            $data = $const_data->whereIn('class_status', ['1', '2'])->get();
+            $data = $const_data->whereIn('class_status', ['1', '2'])->orderBy('admin_time', 'ASC')->get();
         } else if (!is_null($is_trial)) {
             $parameter = $is_trial;
             $type = 'trial';
@@ -105,7 +106,7 @@ class HomeController extends Controller
             $type = 'status';
             switch ($is_status) {
                 case 0:
-                    $sessions = $const_data->whereIn('class_status', ['1', '2'])
+                    $sessions = $const_data->orderBy('admin_time', 'ASC')->whereIn('class_status', ['1', '2'])
                         ->where([['type', '1']])->get();
                     $data = [];
                     foreach ($sessions as $session) {
@@ -115,11 +116,11 @@ class HomeController extends Controller
                         }
                     }
                     break;
-                case 5:
+                case 12:
                     $data = $const_data->where('class_status', '2')->orderBy('admin_time', 'ASC')->get();
                     break;
                 case 9:
-                    $data = $const_data->whereIn('class_status', ['1', '2'])->where([['re_status', '9']])->orderBy('admin_time', 'ASC')->get();
+                    $data = $const_data->whereIn('class_status', ['1', '2'])->whereIn('status', ['5', '6', '7'])->orderBy('admin_time', 'ASC')->get();
                     break;
                 case 11:
                     $data = $const_data->whereIn('class_status', ['1', '2'])->where([['re_status', '11']])->orderBy('admin_time', 'ASC')->get();
@@ -175,11 +176,7 @@ class HomeController extends Controller
         $runningTrial = 0;
         $makupTrial = 0;
         $unpaidClasses = 0;
-        if ($isfilter) {
-            $final_data = $data; // if filter
-        } else {
-            $final_data = $const_data;
-        }
+
         foreach ($final_data as $item) {
             if ($item->status == 10) {
                 $runningClasses += 1;
@@ -198,7 +195,7 @@ class HomeController extends Controller
                 if ($item->re_status == "11") {
                     $makupClasses += 1;
                 }
-                if ($item->re_status == "9") {
+                if (in_array($item->status, ['5', '6', '7'])) {
                     $reschedualClasses += 1;
                 }
 
@@ -222,6 +219,11 @@ class HomeController extends Controller
             if ($item->type == '2') {
                 // is trial
                 $totalTrial += 1;
+
+                if (in_array($item->re_status, ['5', '6', '7'])) {
+                    $reschedualTrial += 1;
+                }
+
                 if ($item->status == "1") {
                     $pendingTrial += 1;
                 } elseif ($item->status == "3") {
@@ -236,8 +238,6 @@ class HomeController extends Controller
                     $aCancelTrial += 1;
                 } elseif ($item->status == "8") {
                     $attendTrial += 1;
-                } elseif ($item->status == "9") {
-                    $reschedualTrial += 1;
                 } elseif ($item->status == "10") {
                     $runningTrial += 1;
                 } elseif ($item->status == "11") {
@@ -268,8 +268,7 @@ class HomeController extends Controller
             "sAbsentTrial" => $sAbsentTrial,
             "aCancelTrial" => $aCancelTrial,
             "tAbsentTrial" => $tAbsentTrial,
-
-            // "reschedualTrial"=>$reschedualTrial,
+            "reschedualTrial" => $reschedualTrial,
             // "runningTrial"=>$runningTrial,
             // "makupTrial"=>$makupTrial,
 
@@ -281,7 +280,7 @@ class HomeController extends Controller
         $returning = $this->getReturningStundents();
 
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'const_data', 'parameter', 'type', 'filter', 'from_date', 'to_date'));
+        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'parameter', 'type', 'filter'));
     }
 
     public function search(Request $request)
