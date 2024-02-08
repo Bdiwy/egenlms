@@ -272,7 +272,7 @@
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-3">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger"></b></label>
             {!! Form::number('hour_rate', null, [
@@ -283,7 +283,7 @@
             ]) !!}
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-3">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Total of hours<b class="text-danger"></b> </label><small> (per
                 month)</small>
@@ -327,5 +327,5 @@
     <div id="h_sub_form" class="row" hidden>
     </div>
 
-    
+
 </div>

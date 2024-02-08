@@ -2,7 +2,7 @@
     <div class="report-list">
         <div class="row">
             <div class="col-md-12">
-                @if (!isset($isfilter))
+                @if (!$isfilter)
                     <a href="home?helper=1" class="click-to-go">
 
                         <div class="report-list-item rounded-2 mb-3">
@@ -40,7 +40,7 @@
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
-                            <a href="home?helper=2" class="click-to-go">
+                            <a href="home?helper=2{{$filter}}" class="click-to-go">
                                 <div class="report-list-icon shadow-sm me-2">
                                     <i class="fa-regular fa-clock fa-xl text-primary"></i>
                                 </div>
@@ -48,7 +48,7 @@
 
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
-                                    <a href="home?helper=2" class="click-to-go">
+                                    <a href="home?helper=2{{$filter}}" class="click-to-go">
                                         <span>Current Hour</span>
                                     </a>
 

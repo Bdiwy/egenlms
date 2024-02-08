@@ -335,7 +335,7 @@ function meating_link($id)
 }
 function meating_link_from_session($id)
 {
-    $clas = MemberCourseDetails::select('teacher_id')->where('id', $id)->first()->teacher_id;
+    $clas = MemberCourseDetails::select('teacher_id')->find($id)->teacher_id;
     $teacher_name = Teacher::select('zoom_meeting_link')->where('id', $clas)->first();
     return $teacher_name->zoom_meeting_link;
 }

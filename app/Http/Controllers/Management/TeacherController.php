@@ -71,7 +71,7 @@ class TeacherController extends Controller
                         foreach ($arry_of_days as $index => $arry_of_day) {
                             if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id];
+                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
 
                                 // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
@@ -471,12 +471,12 @@ class TeacherController extends Controller
             );
         }
         $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
-        
-            $teacher->update($inputs);   
+
+            $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");
             return redirect()->route($this->resource['route'] . '.show', $id);
-        
+
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Something is wrong");
@@ -1281,7 +1281,7 @@ class TeacherController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
 
 
                 if ($checkTeacher[0]) {

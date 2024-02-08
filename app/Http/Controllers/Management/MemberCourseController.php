@@ -1008,7 +1008,7 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
-        // return $request;
+//         return $request;
         try {
             DB::beginTransaction();
             $request->validate([
@@ -1252,7 +1252,7 @@ class MemberCourseController extends Controller
                                 return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
                                 // return '5';
                             }
-                        } 
+                        }
                         // else {
                         //     // return 'false 1';
                         //     // $this->updateIfChanges($request, $id, $student_id, $member_course_id);
@@ -1278,7 +1278,7 @@ class MemberCourseController extends Controller
                 return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
             } elseif ($member_course->teacher_id != $request->teacher_id) {
                 return $this->updateIfChanges($request, $id, $student_id, $member_course_id);
-                
+
             } else {
                 $inputs['family_member_id'] = $student_id;
                 $inputs['teacher_id'] = $request['teacher_id'];
@@ -1298,7 +1298,7 @@ class MemberCourseController extends Controller
             return redirect()->back();
         }
     }
-    
+
 
     public function updateIfChanges($request, $id, $student_id, $member_course_id, $old__status = null)
     {

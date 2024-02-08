@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use DateTimeZone;
 use Carbon\Carbon;
+use FilesystemIterator;
 use GuzzleHttp\Client;
 use App\Models\Invoice;
 use App\Models\Setting;
@@ -32,6 +33,9 @@ use GGInnovative\Larafirebase\Facades\Larafirebase;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use UnexpectedValueException;
 
 
 class Controller extends BaseController
@@ -776,6 +780,23 @@ class Controller extends BaseController
                 // is 2 => Combined
 
             }
+        }
+    }
+
+    # --------------------DeleteDirectoryContent------------------
+    public function removeDirContent(string $dir): void {
+        try {
+            $it = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
+            $files = new RecursiveIteratorIterator($it,
+                RecursiveIteratorIterator::CHILD_FIRST);
+            foreach($files as $file) {
+                if ($file->isDir()){
+                    rmdir($file->getPathname());
+                } else {
+                    unlink($file->getPathname());
+                }
+            }
+        } catch (UnexpectedValueException) {
         }
     }
 

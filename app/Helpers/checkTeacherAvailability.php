@@ -63,16 +63,14 @@ function checkAvailablitiyTeacherOnUpdate($teacher_id, $newClassStartTime, $dura
         $existStartTime = date('Y-m-d H:i:s', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time"));
         $endExistTime = date('Y-m-d H:i:s', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time") + ($tecTrials->duration * 60));
 
-        if ((($existStartTime >= $endTime) && ($existStartTime >= $newTime))
-            ||
-            (($endExistTime <= $endTime) && ($endExistTime <= $newTime))
-        ) {
+        $newTimeUnix = strtotime($newTime);
+        $endTimeUnix = strtotime($endTime);
+        $existStartTimeUnix = strtotime($existStartTime);
+        $endExistTimeUnix = strtotime($endExistTime);
 
-            # no lapping found.
-            if ($i == $teacherSessions) {
-                return [true, "No lapping"];
-            }
-        } else {
+        if (($newTimeUnix > $existStartTimeUnix && $newTimeUnix < $endExistTimeUnix) ||
+            ($endTimeUnix > $existStartTimeUnix && $endTimeUnix < $endExistTimeUnix)) {
+            // echo "الوقت محجوز بالفعل.";
             if ($tecTrials->type == '1') {
                 $type = "Class";
                 $message = "Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
@@ -84,8 +82,32 @@ function checkAvailablitiyTeacherOnUpdate($teacher_id, $newClassStartTime, $dura
                 $message = "Teacher is not available he has $type session at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) </a>";
             }
             return [false, "$message"];
-            
             $i++;
+        } else {
+            // التحقق إذا كان هناك تداخل بين الفترتين
+            if (($newTimeUnix < $existStartTimeUnix && $endTimeUnix > $endExistTimeUnix) ||
+                ($newTimeUnix > $existStartTimeUnix && $endTimeUnix < $endExistTimeUnix) ||
+                ($newTimeUnix < $existStartTimeUnix && $endTimeUnix > $existStartTimeUnix) ||
+                ($newTimeUnix < $endExistTimeUnix && $endTimeUnix > $endExistTimeUnix)) {
+                // echo "الوقت محجوز بالفعل.";
+                if ($tecTrials->type == '1') {
+                    $type = "Class";
+                    $message = "Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
+                } else if ($tecTrials->type == '2') {
+                    $type = "Trial";
+                    $message = "Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
+                } else if ($tecTrials->type == '3') {
+                    $type = "Group";
+                    $message = "Teacher is not available he has $type session at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) </a>";
+                }
+                return [false, "$message"];
+                $i++;
+            } else {
+                // echo "الوقت غير محجوز ويمكن حجزه.";
+                if ($i == $teacherSessions) {
+                    return [true,"No lapping"];
+                }
+            }
         }
     }
     return [true, "No lapping"];
@@ -122,13 +144,13 @@ function overlappingClasses($teacher_id, $newClassStartTime, $duration)
             // echo "الوقت محجوز بالفعل.";
             if ($tecTrials->type == '1') {
                 $type = "Class";
-                $message = "TT Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
+                $message = "Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
             } else if ($tecTrials->type == '2') {
                 $type = "Trial";
-                $message = "TT Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
+                $message = "Teacher is not available he has $type at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
             } else if ($tecTrials->type == '3') {
                 $type = "Group";
-                $message = "TT Teacher is not available he has $type session at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) </a>";
+                $message = "Teacher is not available he has $type session at " . date('l h:i a', strtotime($newTime)) . " (in teacher timezone) </a>";
             }
             return [false, "$message"];
             $i++;
