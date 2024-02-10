@@ -85,7 +85,7 @@
                                            for="remember">Remeber me</label>
                                 </div>
                             </div>
-                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
                             </div>
 
 

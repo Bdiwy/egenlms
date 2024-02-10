@@ -84,7 +84,7 @@
                             @error('register-error')
                                 <div class="mt-2">Error</div>
                             @enderror
-                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="6Lfxd00pAAAAAAfqQmsGkI26-SxI0GhtQTNFL255">
+                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
                             </div>
 
                             <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Submit</button>
