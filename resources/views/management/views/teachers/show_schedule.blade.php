@@ -139,9 +139,9 @@
                                         <td class="text-center"
                                             @if (isset($teacher_schedule[$counter][$hour])) rowspan="{{ $rowspan }}" @endif>
                                             @if (isset($teacher_schedule[$counter][$hour]))
-                                                <div class="dropdown d-inline-block d-flex align-items-stretch">
-                                                    <a class="btn btn-label-{{$class}}" href="javascript:;"
-                                                       type="button"
+                                                <div class="dropdown d-inline-block d-flex align-items-stretch" >
+                                                    <a class="btn btn-label-{{$class}} ms-3" href="javascript:;"
+                                                       type="button" @if($i == 95 and $rowspan > 1) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;" @endif
                                                        data-bs-toggle="dropdown" aria-expanded="false">
                                                         {{ $teacher_schedule[$counter][$hour]['student_name'] }} <span
                                                             class="badge ms-1 bg-{{$class}}"> (
@@ -170,11 +170,11 @@
                                         @endif
                                     @else
                                         @php
-                                            $spans[$key] -= 1;
+                                            $spans[$key]--;
                                         @endphp
                                     @endif
                                     @php
-                                        $counter += 1;
+                                        $counter++;
                                     @endphp
                                 @endforeach
                             </tr>
