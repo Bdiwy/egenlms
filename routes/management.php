@@ -55,7 +55,34 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    return view('management.views.profile.index');
+
+    $tz = system_tz();
+    $today = Carbon::parse(now($tz));
+    $newTime = $today->copy()->subMinutes(3);
+    $time = $newTime->format('H:i:00');
+
+    $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')->with('teacher','student')
+        ->whereDate('admin_date', $today->toDateString())
+        ->whereIn('class_status', ['1', '2'])
+        ->whereTime('admin_time', $time)
+        ->where([['teacher_reminder_at', null], ['t_start_at',null]])
+        ->get();
+
+    $send = new Controller();
+
+    foreach ($sessions as $session) {
+        $teacherName = $session->teacher->first_name . ' ' . $session->teacher->last_name;
+        $teacherPhone = $session->teacher->phone;
+        $teacherGroup = $session->teacher->group_id;
+        $studentName = $session->student->name;
+
+        $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to log in to your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
+
+        $data = $send->whatsappSender("$teacherGroup", "$msg",'high');
+
+        // Update teacher_reminder_at only if the message is successfully sent
+        MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $today->format('Y-m-d H:i')]);
+    }
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
