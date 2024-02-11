@@ -1,5 +1,5 @@
     <script
-        src="https://www.paypal.com/sdk/js?client-id={{env('PAYPAL_CLEINT_ID')}}&currency={{ $data->currency }}">
+        src="https://www.paypal.com/sdk/js?client-id={{payment_mesthods('paypal')}}&currency={{ $data->currency }}">
     </script>
     <script>
         var total = {{ $data->price }};
