@@ -600,7 +600,7 @@ class Controller extends BaseController
         ]);
         # 1-> Non-Recurring ## 2-> Recurring
         $get_parent_details = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id)->first();
-        $get_teacher_details = Student::select('id', 'timezone')->find($course_memebr_id->teacher_id)->first();
+        $get_teacher_details = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id)->first();
         if ($get_parent_details->invoice_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);

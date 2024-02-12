@@ -52,6 +52,7 @@ class TeacherDailyReminder extends Command
         }
         //end deletion
 
+
         $tz = system_tz();
         $today = Carbon::parse(now($tz))->format('Y-m-d');
 
@@ -81,15 +82,15 @@ class TeacherDailyReminder extends Command
                         $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n\n";
                     }
                 }
-
-                $msg .= "*Make-up Sessions:*\n";
-                $countery = 1;
-                foreach ($make_ups as $session) {
-                    $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
+                if (count($make_ups) > 0) {
+                    $msg .= "*Make-up Sessions:*\n";
+                    $countery = 1;
+                    foreach ($make_ups as $session) {
+                        $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
+                    }
                 }
 
                 $msg .= "\r\nJazaka Allah khyran\r\n\r\n" . system_details()->company_name . " Support team";
-
 
                 $send->whatsappSender("$teacher->group_id", "$msg", "low");
             }

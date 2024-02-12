@@ -55,11 +55,27 @@
     </script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            // Get radio buttons and corresponding forms
-            const radioButtons = document.querySelectorAll('input[name="course_type"]');
             const monthlySubscriptionForm = document.getElementById('monthly_form');
             const hoursPerCourseForm = document.getElementById('h_per_course_form');
             const hoursSubscriptionForm = document.getElementById('h_sub_form');
+            const courseType= {{$item->course_type}};
+
+            if (courseType === 0) {
+                monthlySubscriptionForm.hidden = false;
+                hoursPerCourseForm.hidden = true;
+                hoursSubscriptionForm.hidden = true;
+            } else if (courseType === 1) {
+                hoursPerCourseForm.hidden = false;
+                monthlySubscriptionForm.hidden = true;
+                hoursSubscriptionForm.hidden = true;
+            } else if (courseType === 2) {
+                hoursSubscriptionForm.hidden = false;
+                monthlySubscriptionForm.hidden = true;
+                hoursPerCourseForm.hidden = true;
+            }
+
+            // Get radio buttons and corresponding forms
+            const radioButtons = document.querySelectorAll('input[name="course_type"]');
 
             // Add event listener to each radio button
             radioButtons.forEach(function(radioButton) {
