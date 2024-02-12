@@ -303,7 +303,7 @@
                                     @endif
                                 </div>
                                 {{-- if has file like invoice --}}
-                                {{--                             
+                                {{--
                         <div class="d-flex">
                             <a href="javascript:void(0)" class="me-3">
                                 <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
@@ -378,7 +378,7 @@
                 icon: "question",
                 buttonsStyling: false,
                 showCancelButton: true,
-                confirmButtonText: "Yes, Change Stauts!",
+                confirmButtonText: "Yes, Change Status!",
                 cancelButtonText: 'Nope, cancel it',
                 customClass: {
                     confirmButton: "btn btn-primary mr-2",

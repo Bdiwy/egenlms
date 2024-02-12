@@ -256,17 +256,17 @@
         <div class="d-grid gap-1 mt-3 d-flex">
             <div class="form-check form-check-success me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="0" id="monthly"
-                    @if (old('course_type') == 0) checked @endif />
+                    @if (old('course_type') == 0 or $item->course_type == 0) checked @endif />
                 <label class="form-check-label" for="monthly">Monthly Subscription</label>
             </div>
             <div class="form-check form-check-warning me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc"
-                    @if (old('course_type') == 1) checked @endif />
+                    @if (old('course_type') == 1 or $item->course_type == 1) checked @endif />
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
                 <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
-                    @if (old('course_type') == 2) checked @endif disabled />
+                    @if (old('course_type') == 2  or $item->course_type == 2) checked @endif disabled />
                 <label class="form-check-label" for="h_sub">Hours Subscription<small> (soon) </small></label>
             </div>
         </div>

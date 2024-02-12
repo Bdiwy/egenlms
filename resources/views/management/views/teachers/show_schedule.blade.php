@@ -54,38 +54,39 @@
             @endforeach
         @endforeach
 
-
+        <div class="mb-3 d-flex justify-content-evenly">
+            <div class="badge bg-label-dark justify-content-center">
+                <div class="ms-2 mt-3 mb-3 me-2">
+                    Teacher: <b style="font-size: medium">{{$data->first_name}}</b>
+                </div>
+            </div>
+            <div class="badge bg-label-dark justify-content-center">
+                <div class="ms-2 mt-3 mb-3 me-2">
+                    <b style="font-size: medium">{{$sessions_counter}}</b> sessions per week
+                </div>
+            </div>
+            <div class="badge bg-label-dark justify-content-center">
+                <div class="ms-2 mt-3 mb-3 me-2">
+                    <b style="font-size: medium">{{$student_counter}}</b> different students
+                </div>
+            </div>
+            <div class="badge bg-label-dark justify-content-center">
+                <div class="ms-3 mt-3 mb-3 me-3">
+                    <b style="font-size: small">Courses Statuses: </b>
+                    <span class="badge ms-4 bg-success"
+                          style="display: inline-block; width: 2px; height:3px;"></span>
+                    <span class="me-2" style="font-size: small">Active</span>
+                    <span class="badge ms-1 bg-warning"
+                          style="display: inline-block; width: 2px; height:3px;"></span>
+                    <span class="me-2" style="font-size: small">Active & Unpaid</span>
+                    <span class="badge ms-1 bg-danger"
+                          style="display: inline-block; width: 2px; height:3px;"></span>
+                    <span style="font-size: small">Inactive</span>
+                </div>
+            </div>
+        </div>
         <div class="card">
             <div class="card-bady">
-                <div class="ms-3 mt-3 mb-3 badge bg-label-dark justify-content-center">
-                    <div class="ms-2 mt-3 mb-3 me-2">
-                        Teacher: <b style="font-size: medium">{{$data->first_name}}</b>
-                    </div>
-                </div>
-                <div class="ms-3 mt-3 mb-3 badge bg-label-dark justify-content-center">
-                    <div class="ms-2 mt-3 mb-3 me-2">
-                        <b style="font-size: medium">{{$sessions_counter}}</b> sessions per week
-                    </div>
-                </div>
-                <div class="ms-3 mt-3 mb-3 badge bg-label-dark justify-content-center">
-                    <div class="ms-2 mt-3 mb-3 me-2">
-                        <b style="font-size: medium">{{$student_counter}}</b> different students
-                    </div>
-                </div>
-                <div class="ms-3 mt-3 mb-3 badge bg-label-dark justify-content-center">
-                    <div class="ms-3 mt-3 mb-3 me-3">
-                        <b style="font-size: small">Courses Statuses: </b>
-                        <span class="badge ms-4 bg-success"
-                              style="display: inline-block; width: 2px; height:3px;"></span>
-                        <span class="me-2" style="font-size: small">Active</span>
-                        <span class="badge ms-1 bg-warning"
-                              style="display: inline-block; width: 2px; height:3px;"></span>
-                        <span class="me-2" style="font-size: small">Active & Unpaid</span>
-                        <span class="badge ms-1 bg-danger"
-                              style="display: inline-block; width: 2px; height:3px;"></span>
-                        <span style="font-size: small">Inactive</span>
-                    </div>
-                </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-bordered">
                         <thead>
@@ -100,7 +101,9 @@
                         <tbody>
                         @php
                             $startTime = strtotime('23:45');
-                            $spans = ['saturday' => 1, 'sunday' => 1, 'monday' => 1, 'tuesday' => 1, 'wednesday' => 1, 'thursday' => 1, 'friday' => 1];
+                            $previous_days = [];
+                            $left_rowspans = 0;
+                            $spans = ['Saturday' => 1, 'Sunday' => 1, 'Monday' => 1, 'Tuesday' => 1, 'Wednesday' => 1, 'Thursday' => 1, 'Friday' => 1];
                         @endphp
                         @for ($i = 0; $i < 96; $i++)
                             @php
@@ -119,31 +122,63 @@
 
                                 @foreach ($spans as $key => $value)
                                     @if ($value == 1)
-                                        @if (isset($teacher_schedule[$counter][$hour]))
-                                            @php
-                                                $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
-                                                $course_status = $teacher_schedule[$counter][$hour]['course_status'];
-                                                switch ($course_status) {
-                                                    case '1':
-                                                        $class = 'success';
+                                        @php
+                                            $start_check_hour = strtotime("00:00");
+                                            if($i == 0) {
+                                                for ($j = 89; $j <= 95; $j++) {
+                                                    $hour_query = date('H:i', $start_check_hour = strtotime('-15 minutes', $start_check_hour));
+                                                    if (isset($teacher_schedule[($counter+6)%7][$hour_query])) {
+                                                        $hour_rowspan = $teacher_schedule[($counter+6)%7][$hour_query]['duration'] / 15;
+                                                        $from_time = Carbon::parse($hour_query);
+                                                        $to_time = Carbon::parse("23:45");
+                                                        $diff_rowspans = ($from_time->diffInMinutes($to_time) / 15) + 1;
+                                                        $left_rowspans = $hour_rowspan-$diff_rowspans;
+                                                        $course_status = $teacher_schedule[($counter+6)%7][$hour_query]['course_status'];
+                                                        switch ($course_status) {
+                                                            case '0':
+                                                                $class = 'danger';
+                                                                break;
+                                                            case '1':
+                                                                $class = 'success';
+                                                                break;
+                                                            case '2':
+                                                                $class = 'warning';
+                                                                break;
+                                                        }
                                                         break;
-                                                    case '2':
-                                                        $class = 'warning';
-                                                        break;
-                                                    case '0':
-                                                        $class = 'danger';
-                                                        break;
+                                                    }
+                                                    $left_rowspans = 0;
                                                 }
-                                            @endphp
-                                        @endif
-                                        <td class="text-center"
-                                            @if (isset($teacher_schedule[$counter][$hour])) rowspan="{{ $rowspan }}" @endif>
-                                            @if (isset($teacher_schedule[$counter][$hour]))
-                                                <div class="dropdown d-inline-block d-flex align-items-stretch" >
-                                                    <a class="btn btn-label-{{$class}} ms-3" href="javascript:;"
-                                                       type="button" @if($i == 95 and $rowspan > 1) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;" @endif
+                                            } else {
+                                                if (isset($teacher_schedule[$counter][$hour])) {
+                                                    $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
+                                                    $course_status = $teacher_schedule[$counter][$hour]['course_status'];
+                                                    switch ($course_status) {
+                                                        case '0':
+                                                            $class = 'danger';
+                                                            break;
+                                                        case '1':
+                                                            $class = 'success';
+                                                            break;
+                                                        case '2':
+                                                            $class = 'warning';
+                                                            break;
+                                                    }
+                                                }
+                                            }
+                                        @endphp
+                                        @if(isset($teacher_schedule[$counter][$hour]))
+                                            <td class="text-center"
+                                                rowspan="{{ $rowspan }}"
+                                            >
+                                                <div class="dropdown d-block w-100 h-100">
+                                                    <a class="btn btn-label-{{$class}} d-block w-100 h-100" href="javascript:;"
+                                                       type="button"
+                                                       @if($i + $rowspan > 95) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
+                                                       @endif
                                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                                        {{ $teacher_schedule[$counter][$hour]['student_name'] }} <span
+                                                        {{ $teacher_schedule[$counter][$hour]['student_name'] }}
+                                                        <span
                                                             class="badge ms-1 bg-{{$class}}"> (
                                                                 {{ $teacher_schedule[$counter][$hour]['duration'] }}
                                                                 min)</span>
@@ -157,15 +192,51 @@
                                                         </li>
                                                         <li><a class="dropdown-item"
                                                                href="{{ route('management.teacher.edit.schedual', $teacher_schedule[$counter][$hour]['course_id']) }}"><i
+                                                                    class="bx bxs-edit me-2"></i> Edit course</a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </td>
+                                        @elseif ($left_rowspans > 0)
+                                            <td class="text-center"
+                                                rowspan="{{ $left_rowspans }}"
+                                            >
+                                                <div class="dropdown d-block w-100 h-100">
+                                                    <a class="btn btn-label-{{$class}} d-block w-100 h-100" href="javascript:;"
+                                                       type="button"
+                                                       style="border-top-left-radius: 0; border-top-right-radius: 0;"
+                                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                                        {{ $teacher_schedule[($counter+6)%7][$hour_query]['student_name'] }}
+                                                        <span
+                                                            class="badge ms-1 bg-{{$class}}"> (
+                                                            {{ $teacher_schedule[($counter+6)%7][$hour_query]['duration'] }}
+                                                            min)</span>
+                                                    </a>
+                                                    <ul class="dropdown-menu">
+                                                        <li><a class="dropdown-item"
+                                                               href=" {{ route('management.members.show', $teacher_schedule[($counter+6)%7][$hour_query]['student_id']) }}"><i
+                                                                    class="bx bx-show me-2"></i> Show
+                                                                {{ $teacher_schedule[($counter+6)%7][$hour_query]['student_name'] }}
+                                                                Details </a>
+                                                        </li>
+                                                        <li><a class="dropdown-item"
+                                                               href="{{ route('management.teacher.edit.schedual', $teacher_schedule[($counter+6)%7][$hour_query]['course_id']) }}"><i
                                                                     class="bx bxs-edit me-2"></i> Edit course</a></li>
                                                     </ul>
                                                 </div>
-                                            @endif
-                                        </td>
+                                            </td>
+                                        @else
+                                            <td class="text-center">
+                                            </td>
+                                        @endif
 
                                         @if (isset($teacher_schedule[$counter][$hour]))
                                             @php
                                                 $spans[$key] += $rowspan - 1;
+                                            @endphp
+                                        @elseif($left_rowspans > 0)
+                                            @php
+                                                $spans[$key] += $left_rowspans - 1;
                                             @endphp
                                         @endif
                                     @else
