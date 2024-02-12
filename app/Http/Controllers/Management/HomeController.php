@@ -87,18 +87,18 @@ class HomeController extends Controller
             $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
-        $final_data = $const_data->whereIn('class_status', ['1', '2'])->orderBy('admin_time', 'ASC')->get();
+        $final_data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
 
         if (is_null($is_status) && is_null($is_trial) && is_null($is_helper)) {
-            $data = $const_data->whereIn('class_status', ['1', '2'])->orderBy('admin_time', 'ASC')->get();
+            $data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
         } else if (!is_null($is_trial)) {
             $parameter = $is_trial;
             $type = 'trial';
             if ($is_trial == 0) {
-                $data = $const_data->whereIn('class_status', ['1', '2'])
+                $data = $const_data->whereIn('class_status', ['1', '2', '5'])
                     ->where('type', '2')->orderBy('admin_time', 'ASC')->get();
             } else {
-                $data = $const_data->whereIn('class_status', ['1', '2'])
+                $data = $const_data->whereIn('class_status', ['1', '2', '5'])
                     ->where([['status', $is_trial]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
             }
         } elseif (!is_null($is_status)) {
@@ -106,7 +106,7 @@ class HomeController extends Controller
             $type = 'status';
             switch ($is_status) {
                 case 0:
-                    $sessions = $const_data->orderBy('admin_time', 'ASC')->whereIn('class_status', ['1', '2'])
+                    $sessions = $const_data->orderBy('admin_time', 'ASC')->whereIn('class_status', ['1', '2', '5'])
                         ->where([['type', '1']])->get();
                     $data = [];
                     foreach ($sessions as $session) {
@@ -120,13 +120,13 @@ class HomeController extends Controller
                     $data = $const_data->where('class_status', '2')->orderBy('admin_time', 'ASC')->get();
                     break;
                 case 9:
-                    $data = $const_data->whereIn('class_status', ['1', '2'])->whereIn('status', ['5', '6', '7'])->orderBy('admin_time', 'ASC')->get();
+                    $data = $const_data->whereIn('class_status', ['1', '2', '5'])->whereIn('status', ['5', '6', '7'])->orderBy('admin_time', 'ASC')->get();
                     break;
                 case 11:
-                    $data = $const_data->whereIn('class_status', ['1', '2'])->where([['re_status', '11']])->orderBy('admin_time', 'ASC')->get();
+                    $data = $const_data->whereIn('class_status', ['1', '2', '5'])->where([['re_status', '11']])->orderBy('admin_time', 'ASC')->get();
                     break;
                 default:
-                    $data = $const_data->whereIn('class_status', ['1', '2'])->where([['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
+                    $data = $const_data->whereIn('class_status', ['1', '2', '5'])->where([['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
             }
         } elseif (!is_null($is_helper)) {
             $data = [];
