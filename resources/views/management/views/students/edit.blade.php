@@ -59,7 +59,7 @@
             const hoursPerCourseForm = document.getElementById('h_per_course_form');
             const hoursSubscriptionForm = document.getElementById('h_sub_form');
             const courseType= {{$item->course_type}};
-
+            console.log(courseType)
             if (courseType === 0) {
                 monthlySubscriptionForm.hidden = false;
                 hoursPerCourseForm.hidden = true;

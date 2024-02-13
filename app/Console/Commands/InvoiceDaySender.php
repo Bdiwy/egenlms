@@ -212,7 +212,7 @@ class InvoiceDaySender extends Command
                         $invoice->save();
 
                         $parentName = $parent->first_name . ' ' . $parent->last_name;
-                        $total_fees =  $price * $parent->fees;
+                        $total_fees =  $price * $parent->fees / 100;
                         $feesR = !is_null($total_fees) ? "*Fees:* $total_fees $currency\n" : "";
 
                         $header = "Payment Reminder";

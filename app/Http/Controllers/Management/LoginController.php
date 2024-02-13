@@ -7,6 +7,7 @@ use App\Mail\ResetPassword;
 use App\Models\PasswordReset;
 use App\Models\passwordsUpdate;
 use App\Models\User;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -27,6 +28,9 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
+        if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
+            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
+        }
         if (Auth::attempt(['username'=>$request->email, 'password'=>$request->password], $request->remember)){
             Auth::guard('teacher')->logout();
             Auth::guard('student')->logout();
@@ -55,6 +59,10 @@ class LoginController extends Controller
         $request->validate([
             'email' => 'required|string',
         ]);
+
+        if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
+            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
+        }
 
         $email = $request->email;
 
@@ -155,6 +163,34 @@ class LoginController extends Controller
 
         return redirect(route('management.login'))->with('success', 'Password Updated Successfully');
     }
+
+    private function verify_reCAPTCHA($token)
+    {
+        // Your reCAPTCHA secret key
+        $secretKey = reCAPTCHA_secret_key();
+
+        // Make a request to the reCAPTCHA verification API
+        $client = new Client();
+        $response = $client->post('https://www.google.com/recaptcha/api/siteverify', [
+            'form_params' => [
+                'secret'   => $secretKey,
+                'response' => $token,
+            ],
+        ]);
+
+        // Decode the API response
+        $body = json_decode($response->getBody());
+
+        // Check if the reCAPTCHA verification was successful
+        if ($body->success) {
+            // The user is not a bot, proceed with your logic
+            return true;
+        } else {
+            // The reCAPTCHA verification failed, handle accordingly
+            return false;
+        }
+    }
+
 
     public function logout(Request $request)
     {

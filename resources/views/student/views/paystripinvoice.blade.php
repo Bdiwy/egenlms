@@ -181,8 +181,16 @@
 
                                                 <h4 class="mt-2 mb-4">Billing Details</h4>
                                                 @php
-                                                    $persinta = $data->price * $data->fees;
-                                                    $totalPrice = $data->price + $persinta + $data->additional;
+                                                    $totalCoursePrice = $data->price * (1 - $data->discount) * (1 + $data->fees) + $data->additional;
+                                                    $totalCoursesPrice += $data->price;
+                                                    $totalCoursesFees += $data->fees;
+                                                    $totalCoursesAdds += $data->additional;
+                                                    $totalCoursesDiscount += $data->discount;
+
+                                                    $totalPrice_After_TaxAndDiscount = 0;
+                                                    foreach ($manual_invoices as $invoice) {
+                                                        $totalPrice_After_TaxAndDiscount += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                                    }
                                                 @endphp
                                                 <div>
                                                     <table class="table border-top m-0">
@@ -199,14 +207,9 @@
                                                         <tbody>
                                                             <tr>
                                                                 <td class="">
-                                                                    @php
-                                                                        $courses = App\Models\MemberCourse::select('id', 'serial')
-                                                                            ->whereIn('id', $data->member_course_id)
-                                                                            ->get();
-                                                                    @endphp
                                                                     @foreach ($courses as $course)
                                                                         <a class="badge bg-label-info d-block mb-2"
-                                                                            href="#">{{ $course->serial }}</a>
+                                                                           href="{{ route($data->group_id ? 'management.GroupDetailes' : 'management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
                                                                     @endforeach
                                                                 </td>
                                                                 <td>{{ $data->price }} {{ $data->currency }}</td>
