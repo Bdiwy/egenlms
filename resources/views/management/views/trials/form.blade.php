@@ -74,7 +74,7 @@
                     name="date" type="date"
                     @if (isset($item) && $item->class_status == 0) value="{{ $item->student_date }}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
 
-            </div>  
+            </div>
             <div class="col-md-6">
                 <label class="fw-bolder mt-3">Time </label><small> (Student time)</small>
                 <input class="form-control timeFlatpickr {{ $errors->has('time') ? ' is-invalid' : null }}"
@@ -82,9 +82,6 @@
                     @if (isset($item) && $item->class_status == 0) value="{{ $item->student_time }}" @else value="{{ old('time') ? old('time') : date('h:i', time()) }}" @endif>
 
             </div>
-
-
-
         </div>
     </div>
 </div>
