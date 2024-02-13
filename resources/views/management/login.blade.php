@@ -99,6 +99,7 @@
                                 </div>
                             </div>
 
+                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}"></div>
 
                             <div class="mb-3">
                                 <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
@@ -121,7 +122,7 @@
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
     @include('management.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
-
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @yield('scripts')
 

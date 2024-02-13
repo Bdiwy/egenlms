@@ -344,7 +344,6 @@ class MemberCourseDetailsController extends Controller
                 }
 
                 $this->sendClassUpdateByAllMethods($request->class_id, "5");
-                $this->sendClassUpdateByAllMethods($request->class_id, "5");
             }
             DB::commit();
             return response()->json([
@@ -392,15 +391,16 @@ class MemberCourseDetailsController extends Controller
             $request->validate([
                 'message' => 'required|string',
             ]);
-            $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
-            $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
+            if ($request->absent_by == "4") {
+                $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
+            } else {
+                $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message, 1);
+            }
         } elseif ($request->sendMessage != '2') {
             if ($request->absent_by == "4") {
                 $this->sendClassUpdateByAllMethods($request->class_id, "4");
-                $this->sendClassUpdateByAllMethods($request->class_id, "4");
             } else {
-                $this->sendClassUpdateByAllMethods($request->class_id, "6");
-                $this->sendClassUpdateByAllMethods($request->class_id, "6");
+                $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
             }
         }
 

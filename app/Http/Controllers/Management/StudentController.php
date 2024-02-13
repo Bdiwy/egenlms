@@ -489,7 +489,10 @@ class StudentController extends Controller
 
         $item = Student::find($id);
         $inputs = $request->all();
-        $inputs['fees'] = $request->fees / 100;
+
+        if ($inputs['course_type'] != "0") {
+            $inputs['invoice_day'] = null;
+        }
 
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(
