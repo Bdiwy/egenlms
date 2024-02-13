@@ -484,7 +484,7 @@ class StudentController extends Controller
             // 'country' => 'required',
             // 'timezone' => 'required',
             'group_id' => 'nullable',
-            'fees' => 'required|min:0'
+            'fees' => 'required|numeric|min:0'
         ]);
 
         $item = Student::find($id);
