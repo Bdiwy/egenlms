@@ -246,7 +246,7 @@ function hours_left($member_course_id, $type)
             }
             $sessionsHours = $takenAbsent / 60; #get
 
-            $total_hours = $classes[0]->member_course->total_hours;
+            $total_hours = $classes[0]->member_course->total_hours ?? 0;
 
             $diff = $total_hours - $sessionsHours;
 

@@ -214,8 +214,8 @@
                                                                 </td>
                                                                 <td>{{ $data->price }} {{ $data->currency }}</td>
                                                                 <td>{{ $data->price * $data->discount . ' (' . $data->discount * 100 . ' %)' }}
-                                                                <td>{{ $data->price * (1 - $data->discount) * $data->fees . ' (' . $data->fees * 100 . ' %)' }}
                                                                 </td>
+                                                                <td>{{ $data->price * (1 - $data->discount) * $data->fees . ' (' . $data->fees * 100 . ' %)' }}
                                                                 </td>
                                                                 <td>{{ $data->additional }}</td>
                                                                 <td>{{ $totalCoursePrice }} {{ $data->currency }}

@@ -80,7 +80,7 @@ class HomeController extends Controller
                 ->when($request->filled('teacher_id'), function ($query) use ($request) {
                     return $query->where('teacher_id', $request->teacher_id);
                 })
-                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time','teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
+                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
         } else {
@@ -358,15 +358,18 @@ class HomeController extends Controller
             $invoices = Invoice::select('invoices.serial', 'invoices.status', 'invoices.due_date', 'invoices.parent_id', 'invoices.price', 'invoices.currency', 'invoices.group_id', 'invoices.member_course_id')
                 ->with(['parent' => function ($query) {
                     $query->select('id', 'first_name', 'last_name');
-                }])
+                }, 'manual_invoices'])
                 ->join('students', 'invoices.parent_id', '=', 'students.id')
-                ->where('invoices.serial', 'like', "%$query%")
-                ->orWhere('students.first_name', 'like', "%$query%")
-                ->orWhere(function ($innerQuery) use ($query) {
-                    $innerQuery->where(DB::raw("CONCAT(students.first_name, ' ', students.last_name)"), 'like', "%$query%")
-                        ->orWhere(DB::raw("CONCAT(students.first_name, students.last_name)"), 'like', "%$query%");
+                ->where(function ($innerQuery) use ($query) {
+                    $innerQuery->where('invoices.serial', 'like', "%$query%")
+                        ->orWhere('students.first_name', 'like', "%$query%")
+                        ->orWhere(function ($innerInnerQuery) use ($query) {
+                            $innerInnerQuery->where(DB::raw("CONCAT(students.first_name, ' ', students.last_name)"), 'like', "%$query%")
+                                ->orWhere(DB::raw("CONCAT(students.first_name, students.last_name)"), 'like', "%$query%");
+                        })
+                        ->orWhere('students.last_name', 'like', "%$query%");
                 })
-                ->orWhere('students.last_name', 'like', "%$query%")
+                ->whereNotNull('invoices.serial')
                 ->get();
         }
         $resource = $this->resource;
