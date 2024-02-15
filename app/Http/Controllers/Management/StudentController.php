@@ -292,7 +292,7 @@ class StudentController extends Controller
             'course_type' => 'required',
             'hour_rate' => 'required|numeric',
             'total_hour' => 'required|numeric',
-            'fees' => 'nullable',
+            'fees' => 'required|min:0',
         ]);
 
         switch ($request->course_type) {
@@ -318,7 +318,7 @@ class StudentController extends Controller
         $selectTz = $newTz->toOffsetName();
 
         $inputs['timezone_diff'] = $selectTz;
-
+        // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
 
 
@@ -484,7 +484,7 @@ class StudentController extends Controller
             // 'country' => 'required',
             // 'timezone' => 'required',
             'group_id' => 'nullable',
-            'fees' => 'nullable'
+            'fees' => 'required|numeric|min:0'
         ]);
 
         $item = Student::find($id);
