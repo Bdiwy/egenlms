@@ -271,28 +271,45 @@
                                                         {{ $item->price }} {{ $item->currency }}
                                                     </td>
                                                     <td>
-                                                        @if (is_null($item->member_course_id) and !is_null($item->group_id))
-                                                            <a
-                                                                href="{{ route('management.groups.show', $item->group_id) }}">
-                                                                @php
-                                                                    echo App\Models\Group::select('name')->find($item->group_id)->name;
-                                                                @endphp
-                                                            </a>
-                                                        @endif
-
                                                         @if (!is_null($item->member_course_id) and is_null($item->group_id))
                                                             @php
                                                                 $courses = App\Models\MemberCourse::select('id', 'serial')
                                                                     ->whereIn('id', $item->member_course_id)
                                                                     ->get();
                                                             @endphp
-                                                            @foreach ($courses as $course)
-                                                                <a class="badge bg-label-info d-block mb-2"
-                                                                    href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
-                                                            @endforeach
+
+                                                            @if (!$courses->isEmpty())
+                                                                @foreach ($courses as $course)
+                                                                    <a class="badge bg-label-info d-block mb-2"
+                                                                       href="{{ route('management.CourseHistory', $course->id) }}">{{ $course->serial }}</a>
+                                                                @endforeach
+                                                            @else
+                                                                <span class="badge bg-label-info d-block mb-2">None</span>
+                                                            @endif
+                                                        @elseif(is_null($item->member_course_id) and !is_null($item->group_id))
+                                                            <a href="{{ route('management.groups.show', $item->group_id) }}">
+                                                                @php
+                                                                    echo App\Models\Group::select('name')->find($item->group_id)->name;
+                                                                @endphp
+                                                            </a>
+                                                        @elseif(is_null($item->member_course_id) and is_null($item->group_id))
                                                         @endif
-                                                        @if (is_null($item->member_course_id) and is_null($item->group_id))
-                                                            --
+                                                        @php
+                                                            $counter = 0;
+                                                            $totalPrice = $item->price * (1 - $item->discount) * (1 + $item->fees) + $item->additional;
+                                                            foreach ($item->manual_invoices as $invoice) {
+                                                                $counter += 1;
+                                                                $totalPrice += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                                            }
+                                                        @endphp
+                                                        @if ($counter > 0)
+                                                            @if(!is_null($item->member_course_id) and !is_null($item->group_id))
+                                                                +
+                                                            @endif {{ $counter }} @if($counter > 1)
+                                                                items
+                                                            @else
+                                                                item
+                                                            @endif
                                                         @endif
                                                     </td>
                                                 @endif

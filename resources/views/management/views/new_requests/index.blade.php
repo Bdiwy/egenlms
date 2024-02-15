@@ -346,8 +346,8 @@ $('.deleteStud').on('click', function(e) {
         confirmButtonText: "Yes, Delete!",
         cancelButtonText: 'Nope, cancel it',
         customClass: {
-            confirmButton: "btn btn-primary mr-2",
-            cancelButton: "btn btn-danger ml-3"
+            confirmButton: "btn btn-primary me-2",
+            cancelButton: "btn btn-danger ms-3"
         }
     }).then((result) => {
         if (result.isConfirmed) {
