@@ -214,7 +214,7 @@
                                     <td>
                                         @if (!is_null($item->teacher))
                                             <a
-                                                href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->first_name }}</a>
+                                                href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->last_name }}</a>
                                             <p>
                                             <div class="small">@if($isfilter)
                                                     {{date('Y-m-d', strtotime($item->teacher_date))}}

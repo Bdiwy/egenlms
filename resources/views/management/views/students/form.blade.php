@@ -312,7 +312,7 @@
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Automatic Fees</label>
         <div class="input-group mb-0 fv-row">
-            {!! Form::number('fees', isset($item->fees) ? $item->fees * 100 : null, [
+            {!! Form::number('fees', isset($item->fees) ? $item->fees : 0, [
                 'id' => 'fees',
                 'step' => '0.01',
                 'placeholder' => '0',
