@@ -10,7 +10,7 @@
         <a href="{{ route('management.members.show', ['id' => $item->id]) }}">{{ $item->name }}</a>
         <a href="{{ route('management.families.showy', ['id' => $parent->id]) }}">{{ $parent->first_name }}</a>
     </h4>
-    @if ($parent->course_type == '2')
+    @if ($parent->course_type != '0')
         <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> {{ $available_hours_count }}</span>
         </h5>
     @endif
