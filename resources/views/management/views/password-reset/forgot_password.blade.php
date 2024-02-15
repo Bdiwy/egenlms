@@ -77,7 +77,7 @@
                             <div class="mb-3">
                                 <label for="email" class="form-label">Email</label>
                                 <input type="text" class="form-control" id="email" name="email"
-                                       placeholder="manager@egensolve.com" required value="{{ old('email') }}"/>
+                                       placeholder="email@example.com" required value="{{ old('email') }}"/>
                             </div>
                         </div>
 
@@ -85,6 +85,12 @@
 
                         <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Submit</button>
                     </form>
+                    <p class="text-center">
+                            <span>Remember Your Password?</span>
+                            <a href="{{ route('management.login.form') }}">
+                                <span>Login </span>
+                            </a>
+                        </p>
                 </div>
             </div>
             <!-- /Register -->
