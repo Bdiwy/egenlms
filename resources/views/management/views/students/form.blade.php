@@ -79,7 +79,7 @@
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Parent gender</label><small> [optional]</small>
         <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
-            data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
+                data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
             <option disabled selected>Choose gender</option>
             <option @if (isset($item) && $item->gender == 'male') selected @endif value="male">Male</option>
             <option @if (isset($item) && $item->gender == 'female') selected @endif value="female">Female</option>
@@ -91,11 +91,12 @@
         <div class="col-md-6">
             <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
             <select name="status" id="status"
-                class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
-                data-control="select2" data-hide-search="true" data-placeholder="Choose status">
+                    class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose status">
                 {{--            <option disabled selected>Select status</option> --}}
                 @foreach ($status as $stat)
-                    <option @if (isset($item) && $stat->name == $item->status) selected @endif value="{{ $stat->name }}">
+                    <option @if (isset($item) && $stat->name == $item->status) selected
+                            @endif value="{{ $stat->name }}">
                         {{ $stat->name }}
                     </option>
                 @endforeach
@@ -127,12 +128,14 @@
             <div class="mb-10 fv-row">
                 <label class="fw-bolder" for="country_select">Parent Country<b class="text-danger">*</b></label>
                 <select name="country" id="country_select"
-                    class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}" required
-                    data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
-                    data-placeholder="Choose country">
+                        class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}"
+                        required
+                        data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
+                        data-placeholder="Choose country">
                     <option disabled selected>Choose country</option>
                     @foreach ($countries as $country)
-                        <option @if (isset($item) && $item->country == $country->id) selected @endif value="{{ $country->id }}">
+                        <option @if (isset($item) && $item->country == $country->id) selected
+                                @endif value="{{ $country->id }}">
                             {{ $country->name }}</option>
                     @endforeach
 
@@ -143,8 +146,8 @@
             <div class="mb-10 fv-row">
                 <label class="fw-bolder" for="city_select">Parent city<b class="text-danger">*</b></label>
                 <select name="city" id="city_select" required
-                    class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
-                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                        class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
+                        data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                     <option disabled selected>Choose country first</option>
                     @if (isset($item))
                         <option selected value="{{ $item->city }}">
@@ -161,8 +164,8 @@
             <div class="mb-0 fv-row">
                 <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From UTC)</small>
                 <select name="timezone" id="timezone_select" data-token="{{ csrf_token() }}" required
-                    class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
-                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                        class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
+                        data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                     <option disabled selected>Choose country first</option>
                     @if (isset($item))
                         <option selected value="{{ $item->timezone }}">{{ $item->timezone }}</option>
@@ -200,7 +203,8 @@
             <label class="fw-bolder" for="country_select">Invoice Type<b class="text-danger"></b></label>
             <select name="invoice_type" class="form-select form-select-solid" data-control="select2">
                 <option @if (isset($item) && $item->invoice_type == '2') selected @endif value="2">Recurring</option>
-                <option @if (isset($item) && $item->invoice_type == '1') selected @endif value="1">Non-Recurring</option>
+                <option @if (isset($item) && $item->invoice_type == '1') selected @endif value="1">Non-Recurring
+                </option>
             </select>
         </div>
     </div>
@@ -210,8 +214,11 @@
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="country_select">Invoice Payment Type<b class="text-danger"></b></label>
             <select name="invoice_payment_type" class="form-select form-select-solid" data-control="select2">
-                <option @if (isset($item) && $item->invoice_payment_type == '1') selected @endif value="1">For Every Student</option>
-                <option @if (isset($item) && $item->invoice_payment_type == '2') selected @endif value="2">Manual</option>
+                <option @if (isset($item) && $item->invoice_payment_type == '1') selected @endif value="1">For Every
+                    Student
+                </option>
+                <option @if (isset($item) && $item->invoice_payment_type == '2') selected @endif value="2">Manual
+                </option>
             </select>
         </div>
     </div>
@@ -222,7 +229,8 @@
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>
             <select name="payment_method" class="form-select form-select-solid" data-control="select2">
                 @foreach ($payment_mode as $mode)
-                    <option @if (isset($item) && $item->payment_method == $mode->id) selected @endif value="{{ $mode->id }}">
+                    <option @if (isset($item) && $item->payment_method == $mode->id) selected
+                            @endif value="{{ $mode->id }}">
                         {{ $mode->name }}</option>
                 @endforeach
             </select>
@@ -232,10 +240,12 @@
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Currency<b class="text-danger"></b></label>
             <select name="currency" id="currancy_select" class="form-select form-select-solid"
-                data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 @foreach ($currency as $cur)
-                    <option @if (isset($item) && $item->currency == $cur->code) selected @endif value='{{ $cur->code }}'>
-                        {{ $cur->name }} - {{ $cur->symbol }} ({{ $cur->symbol_native }})</option>\
+                    <option @if (isset($item) && $item->currency == $cur->code) selected
+                            @endif value='{{ $cur->code }}'>
+                        {{ $cur->name }} - {{ $cur->symbol }} ({{ $cur->symbol_native }})
+                    </option>\
                 @endforeach
             </select>
         </div>
@@ -256,17 +266,20 @@
         <div class="d-grid gap-1 mt-3 d-flex">
             <div class="form-check form-check-success me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="0" id="monthly"
-                    @if (old('course_type') == 0) checked @endif />
+                       @if (old('course_type') == 0 or (isset($item) and $item->course_type == 0)) checked
+                    @endif />
                 <label class="form-check-label" for="monthly">Monthly Subscription</label>
             </div>
             <div class="form-check form-check-warning me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc"
-                    @if (old('course_type') == 1) checked @endif />
+                       @if (old('course_type') == 1 or (isset($item) and $item->course_type == 1)) checked
+                    @endif />
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
-                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
-                    @if (old('course_type') == 2) checked @endif disabled />
+                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub" disabled
+                       @if (old('course_type') == 2 or (isset($item) and $item->course_type == 2)) checked
+                    @endif />
                 <label class="form-check-label" for="h_sub">Hours Subscription<small> (soon) </small></label>
             </div>
         </div>
@@ -274,7 +287,7 @@
 
     <div class="col-md-3">
         <div class="mb-0 fv-row">
-            <label class="fw-bolder mt-3">Hour rate<b class="text-danger"></b></label>
+            <label class="fw-bolder mt-3">Hour rate<b class="text-danger">*</b></label>
             {!! Form::number('hour_rate', null, [
                 'id' => 'hour_rate',
                 'step' => '0.01',
@@ -285,7 +298,7 @@
     </div>
     <div class="col-md-3">
         <div class="mb-0 fv-row">
-            <label class="fw-bolder mt-3">Total of hours<b class="text-danger"></b> </label><small> (per
+            <label class="fw-bolder mt-3">Total of hours<b class="text-danger">*</b> </label><small> (per
                 month)</small>
             {!! Form::number('total_hour', null, [
                 'id' => 'total_hour',
@@ -296,15 +309,16 @@
         </div>
     </div>
 
-<div class="col-md-6">
-        <div class="mb-0 fv-row">
-            <label class="fw-bolder mt-3">Automatic Fees<b class="text-danger"></b></label>
-            {!! Form::number('fees', null, [
+    <div class="col-md-6">
+        <label class="fw-bolder mt-3">Automatic Fees</label>
+        <div class="input-group mb-0 fv-row">
+            {!! Form::number('fees', isset($item->fees) ? $item->fees : 0, [
                 'id' => 'fees',
                 'step' => '0.01',
                 'placeholder' => '0',
-                'class' => 'form-control',
+                'class' => 'form-control input-group-merge',
             ]) !!}
+            <span class="input-group-text">%</span>
         </div>
     </div>
 

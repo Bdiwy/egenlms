@@ -77,8 +77,10 @@ class InvoiceController extends Controller
         if ($data->group_id) {
             $course_id = $data->group_id;
             $member_courses = Group::where('id', $course_id)->get();
-        } else {
+        } else if (isset($data->member_course_id)) {
             $member_courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        } else {
+            $member_courses = [];
         }
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
@@ -206,8 +208,10 @@ class InvoiceController extends Controller
         $resource['action'] = 'Edit Invoice';
         if ($item->group_id) {
             $member_courses = Group::where('id', $item->group_id)->get();
-        } else {
+        } else if (is_array($item->member_course_id)) {
             $member_courses = MemberCourse::whereIn('id', $item->member_course_id)->get();
+        } else {
+            $member_courses = [];
         }
         $todayDate = Carbon::now()->format('Y-m-d');
         return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
@@ -216,10 +220,9 @@ class InvoiceController extends Controller
 
     public function update(Request $request, $id)
     {
-        return $request;
         $request->validate([
             'parent_id' => 'required|numeric',
-            'member_course_id' => 'required',
+            'member_course_id' => 'nullable',
             'price' => 'required',
             'note' => 'nullable|string',
             'fees'      => 'required|numeric|min:0',
@@ -241,7 +244,6 @@ class InvoiceController extends Controller
             "fees" => $request->fees / 100 ?? 0,
             "additional" => $request->additional,
             "due_date" => $request->due_date,
-            "getway" => $request->paymentMethod,
             "parent_id" => $request->parent_id,
             "discount" => $request->discount,
             "note" => $request->note,
@@ -260,7 +262,6 @@ class InvoiceController extends Controller
                         "additional" => $custom_invoice["additional"],
                         "parent_id" => $custom_invoice["discount"] / 100,
                         "due_date" => $request->due_date,
-                        "getway" => $request->paymentMethod,
                         "parent_id" => $request->parent_id,
                     ]);
                 } else {
@@ -274,7 +275,6 @@ class InvoiceController extends Controller
                     $invoice_instance->discount = $custom_invoice["discount"] / 100;
                     $invoice_instance->due_date = $request->due_date;
                     $invoice_instance->parent_id = $request->parent_id;
-                    $invoice_instance->amount = 1;
                     $invoice_instance->status = 0;
                     $invoice_instance->save();
                 }

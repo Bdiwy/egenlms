@@ -356,13 +356,14 @@ class HomeController extends Controller
 
     public function createStripeOrderSecetKey($invoice)
     {
-        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+//        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
         $secretKey = payment_mesthods('stripe')[1];
 
         $stripe = new \Stripe\StripeClient($secretKey);
-        $fees = $invoice->price * ($invoice->fees / 100);
-        $total = $invoice->price + $invoice->additional + $fees;
-
+        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        foreach ($invoice->manual_invoices as $invoice) {
+            $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        }
         $paymentIntent = $stripe->paymentIntents->create([
             'amount' => round($total) * 100,
             'currency' => $invoice->currency,

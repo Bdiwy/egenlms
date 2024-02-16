@@ -246,14 +246,16 @@ function hours_left($member_course_id, $type)
             }
             $sessionsHours = $takenAbsent / 60; #get
 
-            $total_hours = $classes[0]->member_course->total_hours;
+            $total_hours = $classes[0]->member_course->total_hours??0;
 
             $diff = $total_hours - $sessionsHours;
 
             if ($diff > ($total_hours / 2)) {
                 return '<div class="badge bg-label-primary">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
-            } else {
+            } else if ($diff > 0) {
                 return '<div class="badge bg-label-warning">' . $diff . ' H (<span class="pendingClassess">' . $countPending . '</span>)</div>';
+            } else {
+                return '<div class="badge bg-label-danger">' . 0 . ' H</div>';
             }
         } else {
             return '<div class="badge bg-label-danger">' . 0 . ' H</div>';

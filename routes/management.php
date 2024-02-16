@@ -55,7 +55,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    return view('management.views.profile.index');
+    return true;
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -413,6 +413,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Profile
     Route::get('profile', 'ProfileController@index')->name('profile.index');
+    Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
+    Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
 
     # Groups
     Route::resource('groups', GroupController::class);
