@@ -29,7 +29,7 @@ class StartMeetingController extends Controller
             $teacher_link = $session->teacher_url;
         }
 
-        if ($user_type == '1') {
+        if ($user_type == '1' or $user_type == '3') {
             // is student
             return $student_link;
         }
@@ -46,7 +46,7 @@ class StartMeetingController extends Controller
                 $link = $this->startMeeting($sessionId,'2');
                 return Redirect::to($link);
                 // return $link;
-            } else {
+            } else if ($userType == '1' or $userType == '3') {
                 $link = $this->startMeeting($sessionId,'1');
                 return Redirect::to($link);
             }
