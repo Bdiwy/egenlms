@@ -29,18 +29,6 @@ class TrialController extends Controller
         'header' => "trials"
     ];
 
-    public function create($id)
-    {
-        $parent_id = $id; # this child id not parent
-        $resource['action'] = 'Create';
-        $resource = $this->resource;
-        $familyMembers = FamilyMembers::where('id', $parent_id)->select('name', 'id', 'parent_id')->get();
-        $teachers = Teacher::select("first_name", 'last_name', 'id')->where('status', 'Active')->get();
-        $courses = Course::select('name', 'id')->get();
-        $previousTrial = MemberCourseDetails::where([['student_id', $id], ['type', '2']])->count();
-        return view('management.views.' . $this->resources . '.create', compact('courses', 'resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial'));
-    }
-
     public function getTrialRequests()
     {
         $requests = MemberCourseDetails::where([['class_status', '0'], ['type', '2']])->get();
@@ -68,13 +56,13 @@ class TrialController extends Controller
                 'accounting_statement' => 'required|numeric', # 1-> paid ** 2-> paid if contaunio ** 3-> free
             ]);
 
-            $date =  date("Y-m-d", strtotime($request['date'])); # student date
-            $start_time =  date("H:i", strtotime($request['time'])); # student time
+            $date = date("Y-m-d", strtotime($request['date'])); # student date
+            $start_time = date("H:i", strtotime($request['time'])); # student time
             $parent_details = FamilyMembers::select('parent_id')->where('id', $id)->first();
 
             $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
             $parent_tz = parent_tz($parent_details->parent_id); # get parent tz from DB
-            $system_tz  = system_tz(); # get system tz from DB
+            $system_tz = system_tz(); # get system tz from DB
 
             $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
             $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
@@ -85,22 +73,22 @@ class TrialController extends Controller
             $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher
-                $trailinputs['parent_id']             = $parent_details->parent_id;
-                $trailinputs['student_id']            = $id;
-                $trailinputs['teacher_id']            = $teacher_id;
-                $trailinputs['user_id']               = Auth::user()->id;
-                $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
-                $trailinputs['student_date']          = $date;
-                $trailinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
-                $trailinputs['admin_time']            = date('H:i', strtotime($system_time));
-                $trailinputs['student_time']          = $start_time;
-                $trailinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
-                $trailinputs['duration']              = $duration;
-                $trailinputs['active_course_id']      = $request->active_course_id;
-                $trailinputs['status']                = 1;
-                $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial
-                $trailinputs['class_status']          = 1; # Status of payment (course status)
-                $trailinputs['accounting_statement']  = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $trailinputs['parent_id'] = $parent_details->parent_id;
+                $trailinputs['student_id'] = $id;
+                $trailinputs['teacher_id'] = $teacher_id;
+                $trailinputs['user_id'] = Auth::user()->id;
+                $trailinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $trailinputs['student_date'] = $date;
+                $trailinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $trailinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $trailinputs['student_time'] = $start_time;
+                $trailinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $trailinputs['duration'] = $duration;
+                $trailinputs['active_course_id'] = $request->active_course_id;
+                $trailinputs['status'] = 1;
+                $trailinputs['type'] = 2; # 1 => Class || 2 => Trial
+                $trailinputs['class_status'] = 1; # Status of payment (course status)
+                $trailinputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                 MemberCourseDetails::create($trailinputs);
             } else {
                 # this is mean classes found in this date and time according to teacher
@@ -116,11 +104,23 @@ class TrialController extends Controller
         } catch (\Exception $e) {
 
             DB::rollBack();
-            session()->flash('danger', "$e");
-            // session()->flash('danger', "Something is wrong try again");
+//            session()->flash('danger', "$e");
+            session()->flash('danger', "Something is wrong try again");
             return redirect()->back();
             // return redirect()->route('management.families.showy', $$parent_details->parent_id);
         }
+    }
+
+    public function create($id)
+    {
+        $parent_id = $id; # this child id not parent
+        $resource['action'] = 'Create';
+        $resource = $this->resource;
+        $familyMembers = FamilyMembers::where('id', $parent_id)->select('name', 'id', 'parent_id')->get();
+        $teachers = Teacher::select("first_name", 'last_name', 'id')->where('status', 'Active')->get();
+        $courses = Course::select('name', 'id')->get();
+        $previousTrial = MemberCourseDetails::where([['student_id', $id], ['type', '2']])->count();
+        return view('management.views.' . $this->resources . '.create', compact('courses', 'resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial'));
     }
 
     public function show($id)
@@ -166,7 +166,7 @@ class TrialController extends Controller
     {
         $item = MemberCourseDetails::find($id);
         $parent_id = $parent_id;
-        $familyMembers  = FamilyMembers::where('parent_id', $parent_id)->get();
+        $familyMembers = FamilyMembers::where('parent_id', $parent_id)->get();
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $teachers = Teacher::select("first_name", 'last_name', 'id')->where('status', 'Active')->get();
@@ -192,31 +192,31 @@ class TrialController extends Controller
             return redirect()->back()->withInputs();
         }
 
-        $date =  date("Y-m-d", strtotime($request->date)); # student date
-        $start_time =  date("H:i", strtotime($request->time)); # student time
+        $date = date("Y-m-d", strtotime($request->date)); # student date
+        $start_time = date("H:i", strtotime($request->time)); # student time
 
         $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
         $parent_tz = parent_tz($parent_id); # get parent tz from DB
-        $system_tz  = system_tz(); # get system tz from DB
+        $system_tz = system_tz(); # get system tz from DB
 
         $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
         $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
         $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
         $inputs = [];
-        $inputs['student_id']            = $request->student_id;
-        $inputs['teacher_id']            = $request->teacher_id;
-        $inputs['user_id']               = Auth::user()->id;
-        $inputs['admin_date']            = date('Y-m-d', strtotime($system_time));
-        $inputs['student_date']          = $date;
-        $inputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
-        $inputs['admin_time']            = date('H:i', strtotime($system_time));
-        $inputs['student_time']          = $start_time;
-        $inputs['teacher_time']          = date('H:i', strtotime($teacher_time));
-        $inputs['duration']              = $request->duration;
-        $inputs['active_course_id']      = $request->active_course_id;
-        $inputs['class_status']          = 1;
-        $inputs['accounting_statement']  = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+        $inputs['student_id'] = $request->student_id;
+        $inputs['teacher_id'] = $request->teacher_id;
+        $inputs['user_id'] = Auth::user()->id;
+        $inputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+        $inputs['student_date'] = $date;
+        $inputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+        $inputs['admin_time'] = date('H:i', strtotime($system_time));
+        $inputs['student_time'] = $start_time;
+        $inputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+        $inputs['duration'] = $request->duration;
+        $inputs['active_course_id'] = $request->active_course_id;
+        $inputs['class_status'] = 1;
+        $inputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
 
         $item = MemberCourseDetails::find($id);
 
@@ -269,6 +269,7 @@ class TrialController extends Controller
         session()->flash('success', 'Restored Successfully');
         return redirect()->back();
     }
+
     public function delete(Request $request, $id, $trial_id)
     {
         //  $trial_id;
