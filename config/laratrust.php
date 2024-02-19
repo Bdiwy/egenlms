@@ -78,7 +78,7 @@ return [
     // 'role_guards' => [
     //     'admin', // For the Admin model
     // ],
-    
+
     // 'permission_guards' => [
     //     'admin', // For the Admin model
     // ],
@@ -274,7 +274,7 @@ return [
         | Turn this value to false if you don't want to use Laratrust admin panel
         |
         */
-        'register' => false,
+        'register' => true,
 
         /*
         |--------------------------------------------------------------------------
@@ -305,7 +305,7 @@ return [
         | These middleware will get attached onto each Laratrust panel route.
         |
         */
-        'middleware' => ['admin'],
+        'middleware' => ['web'],
 
         /*
         |--------------------------------------------------------------------------

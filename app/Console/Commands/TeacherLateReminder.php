@@ -49,7 +49,6 @@ class TeacherLateReminder extends Command
 
             foreach ($sessions as $session) {
                 $teacherName = $session->teacher->first_name . ' ' . $session->teacher->last_name;
-                $teacherPhone = $session->teacher->phone;
                 $teacherGroup = $session->teacher->group_id;
                 $studentName = $session->student->name;
 

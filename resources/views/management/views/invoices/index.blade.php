@@ -27,6 +27,43 @@
                         <div class="row">
                             <div class="col-6 h5">{{ $titleOfTable }}</div>
                             <div class="col-6 text-end">
+                                <button
+                                    class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                    @permission('show-suspended-student')
+                                    <li>
+                                        <a href="{{ route('management.invoices.status', 'Unpaid') }}"
+                                           class=" dropdown-item">
+                                            <i class="fa-solid fa-circle-exclamation"></i> Unpaid Invoices
+                                            ({{ \App\Models\Invoice::where([['status', '0'], ['belong_to', null]])->count() }}
+                                            )
+                                        </a>
+                                    </li>
+                                    @endpermission
+                                    @permission('show-deactivated-student')
+                                    <li>
+                                        <a class="dropdown-item"
+                                           href="{{ route('management.invoices.status', 'Paid') }}">
+                                            <i class='bx bxs-check-circle'></i> Paid Invoices
+                                            ({{ \App\Models\Invoice::where([['status', '1'], ['belong_to', null]])->count() }}
+                                            )
+                                        </a>
+                                    </li>
+                                    @endpermission
+                                    @permission('show-deleted-student')
+                                    <li>
+                                        <a class="dropdown-item"
+                                           href="{{ route('management.invoices.status', 'SoftDelete') }}">
+                                            <i class="fa-regular fa-trash-can"></i> Deleted Invoices
+                                            ({{ \App\Models\Invoice::onlyTrashed()->count() }})
+                                        </a>
+                                    </li>
+                                    @endpermission
+                                </ul>
                                 @role('owner')
                                 <a href="{{ route('management.export_invoices') }}" type="button"
                                    class="btn btn-label-primary">
@@ -123,45 +160,81 @@
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <div class="dropdown-menu">
-                                            <a href="{{ route($resource['route'] . '.show', $item->id) }}"
-                                               class="dropdown-item">
-                                                <i class="fa-regular fa-eye"></i> Show
-                                            </a>
-                                            @if ($item->status != 1)
-                                                <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
-                                                   class="dropdown-item">
-                                                    <i class="fa-regular fa-pen-to-square"></i> Edit
-                                                </a>
+                                            @if ($titleOfTable == 'Deleted Invoices')
+                                                <li>
+                                                    <a href="javascript:;" class="dropdown-item">
+                                                        <form
+                                                            action="{{ route('management.invoices.restore', $item->id) }}"
+                                                            class="d-inline-block" method="POST">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <span class="text-success restoreStud">
+                                                                                <i class="fa-solid fa-rotate-right"></i>
+                                                                                Restore</span>
 
-                                                @permission('add-invoice')
-                                                <a href="javascript:;" data-id="{{ $item->id }}"
-                                                   data-token="{{ csrf_token() }}"
-                                                   class="dropdown-item reSendInvoiceNotifi">
-                                                    <i class="fa-regular fa-paper-plane"></i>
-                                                    Re-Send
-                                                </a>
-                                                @endpermission
-
-
-                                                @permission('paid-invoice')
-                                                <a href="javascript:;" data-id="{{ $item->id }}"
-                                                   class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
-                                                   data-bs-target="#editUser">
-                                                    <i class="fa-solid fa-check"></i>
-                                                    Mark as Paid
-                                                </a>
-                                                @endpermission
-
-                                                @permission('delete-invoice')
-                                                <form action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                      style="" class="deletForm" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <a href="javascript:;" class="dropdown-item deleteStud">
-                                                        <i class="fa-regular fa-trash-can"></i> Delete
+                                                        </form>
                                                     </a>
-                                                </form>
+                                                </li>
+                                                @permission('delete-invoice')
+                                                <li>
+                                                    <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                       class="dropdown-item">
+                                                        <form
+                                                            action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                            class="d-inline-block" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <span class="text-danger deleteStud">
+                                                                                <i class="fa-regular fa-trash-can"></i>
+
+                                                                                Force Delete</span>
+
+                                                        </form>
+                                                    </a>
+                                                </li>
                                                 @endpermission
+                                            @else
+                                                <a href="{{ route($resource['route'] . '.show', $item->id) }}"
+                                                   class="dropdown-item">
+                                                    <i class="fa-regular fa-eye"></i> Show
+                                                </a>
+                                                @if ($item->status != 1)
+                                                    <a href="{{ route($resource['route'] . '.edit', $item->id) }}"
+                                                       class="dropdown-item">
+                                                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                                                    </a>
+
+                                                    @permission('add-invoice')
+                                                    <a href="javascript:;" data-id="{{ $item->id }}"
+                                                       data-token="{{ csrf_token() }}"
+                                                       class="dropdown-item reSendInvoiceNotifi">
+                                                        <i class="fa-regular fa-paper-plane"></i>
+                                                        Re-Send
+                                                    </a>
+                                                    @endpermission
+
+
+                                                    @permission('paid-invoice')
+                                                    <a href="javascript:;" data-id="{{ $item->id }}"
+                                                       class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
+                                                       data-bs-target="#editUser">
+                                                        <i class="fa-solid fa-check"></i>
+                                                        Mark as Paid
+                                                    </a>
+                                                    @endpermission
+
+                                                    @permission('delete-invoice')
+                                                    <form
+                                                        action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                        style="" class="deletForm" method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <a href="javascript:;" class="dropdown-item deleteStud">
+                                                            <i class="fa-regular fa-trash-can"></i> Delete
+                                                        </a>
+                                                    </form>
+                                                    @endpermission
+                                                @endif
                                             @endif
                                         </div>
                                     </div>

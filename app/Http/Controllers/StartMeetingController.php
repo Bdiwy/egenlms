@@ -43,15 +43,15 @@ class StartMeetingController extends Controller
         if (!is_null(env('ONLINEMEETINGS')) && env('ONLINEMEETINGS') == "on") {
             if ($userType == '2') {
                 // is teacher
-                $link = $this->startMeeting($sessionId,'2');
+                $link = $this->startMeeting(base64_decode($sessionId),'2');
                 return Redirect::to($link);
                 // return $link;
             } else if ($userType == '1' or $userType == '3') {
-                $link = $this->startMeeting($sessionId,'1');
+                $link = $this->startMeeting(base64_decode($sessionId),'1');
                 return Redirect::to($link);
             }
         } else {
-            $link = meating_link_from_session($sessionId);
+            $link = meating_link_from_session(base64_decode($sessionId));
             return Redirect::to($link);
         }
     }

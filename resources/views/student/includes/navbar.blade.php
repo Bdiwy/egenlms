@@ -90,7 +90,7 @@
                             <span class="align-middle">Log Out</span>
                         </a>
 
-                        <form id="logout-form" action="{{ route('student.logout') }}" method="POST"
+                        <form id="logout-form" action="{{ route('student.logout') }}" method="GET"
                             style="display: none;">
                             @csrf
                             <input type="hidden" name="id" value="{{ Auth::guard('student')->user()->id }}">

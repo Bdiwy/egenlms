@@ -152,7 +152,7 @@
                     @if (isset($item))
                         <option selected value="{{ $item->city }}">
                             @if ($item->city)
-                                {{ App\Models\City::where('id', $item->city)->first()->name }}
+                                {{ App\Models\City::find('id', $item->city)->name }}
                             @endif
 
                         </option>
