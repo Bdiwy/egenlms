@@ -155,7 +155,7 @@
                             {{ $itom->name }}</option>
                     @endforeach
                 </select>
-                {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control'. )) !!} --}}
+                {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
 
             </div>
         </div>

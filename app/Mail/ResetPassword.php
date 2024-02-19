@@ -34,7 +34,7 @@ class ResetPassword extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Class Reminder"),
+            from: new Address(env('RESET_PASSWORD', 'no-reply@egensolve.com'), "Reset Password"),
             subject: 'Reset Password',
         );
     }
