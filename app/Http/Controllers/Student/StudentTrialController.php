@@ -69,17 +69,17 @@ class StudentTrialController extends Controller
                     'parent_id' => $parent_details->id,
                     'status' => "Active",
                 ]);
-                $trailinputs['student_id']            = $student->id;
+                $trailinputs['student_id'] = $student->id;
             } else if ($request->request_type == '2') {  //choose student
                 $request->validate([
                     'student_id' => 'required|string',
                 ]);
-                $trailinputs['student_id']            = $request->student_id;
+                $trailinputs['student_id'] = $request->student_id;
             }
 
             // Create Carbon instances
             $selectedDateTime = Carbon::parse("$request->date $request->time");
-            $minDateTime = Carbon::now()->addHours(24);
+            $minDateTime = Carbon::now(parent_tz($parent_details->id))->addHours(24);
 
             // Check if the selected date and time are at least 24 hours from now
             if ($selectedDateTime->lessThanOrEqualTo($minDateTime)) {
@@ -89,12 +89,11 @@ class StudentTrialController extends Controller
             }
 
 
-
-            $date =  date("Y-m-d", strtotime($request['date'])); # student date
-            $start_time =  date("H:i", strtotime($request['time'])); # student time
+            $date = date("Y-m-d", strtotime($request['date'])); # student date
+            $start_time = date("H:i", strtotime($request['time'])); # student time
 
             $parent_tz = parent_tz($parent_details->id); # get parent tz from DB
-            $system_tz  = system_tz(); # get system tz from DB
+            $system_tz = system_tz(); # get system tz from DB
 
             $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
@@ -102,20 +101,20 @@ class StudentTrialController extends Controller
             $teacher_id = $request['teacher_id'];
             $duration = $request['duration'];
 
-            $trailinputs['parent_id']             = $parent_details->id;
-            $trailinputs['teacher_id']            = $teacher_id;
-            $trailinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
-            $trailinputs['student_date']          = $date;
-            $trailinputs['teacher_date']          = null;
-            $trailinputs['admin_time']            = date('H:i', strtotime($system_time));
-            $trailinputs['student_time']          = $start_time;
-            $trailinputs['teacher_time']          = null;
-            $trailinputs['duration']              = $duration;
-            $trailinputs['status']                = 1;
-            $trailinputs['type']                  = 2; # 1 => Class || 2 => Trial 
-            $trailinputs['class_status']          = 0; # Status of payment (course status)
-            $trailinputs['active_course_id']      = $request->course; # Status of payment (course status)
-            $trailinputs['accounting_statement']  = 2; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+            $trailinputs['parent_id'] = $parent_details->id;
+            $trailinputs['teacher_id'] = $teacher_id;
+            $trailinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+            $trailinputs['student_date'] = $date;
+            $trailinputs['teacher_date'] = null;
+            $trailinputs['admin_time'] = date('H:i', strtotime($system_time));
+            $trailinputs['student_time'] = $start_time;
+            $trailinputs['teacher_time'] = null;
+            $trailinputs['duration'] = $duration;
+            $trailinputs['status'] = 1;
+            $trailinputs['type'] = 2; # 1 => Class || 2 => Trial
+            $trailinputs['class_status'] = 0; # Status of payment (course status)
+            $trailinputs['active_course_id'] = $request->course; # Status of payment (course status)
+            $trailinputs['accounting_statement'] = 2; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
             MemberCourseDetails::create($trailinputs);
             Student::find(Auth::guard('student')->user()->id)->update(['timezone' => $request->timezone]);
 
