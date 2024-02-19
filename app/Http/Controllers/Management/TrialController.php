@@ -165,7 +165,6 @@ class TrialController extends Controller
     public function edit($parent_id, $id, Request $request)
     {
         $item = MemberCourseDetails::find($id);
-        $parent_id = $parent_id;
         $familyMembers = FamilyMembers::where('parent_id', $parent_id)->get();
         $resource = $this->resource;
         $resource['action'] = 'Edit';
@@ -222,7 +221,7 @@ class TrialController extends Controller
 
         $item->update($inputs);
 
-        session()->flash('success', __('dashboard.updated'));
+        session()->flash('success', 'Trial Updated Successfully');
         return redirect()->route('management.members.show', $request->student_id);
     }
 

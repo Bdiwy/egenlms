@@ -715,7 +715,7 @@ class MemberCourseDetailsController extends Controller
                     ]);
                     // send message two times for parent and teacher
                     $this->sendClassUpdateByAllMethods($request->class_id, "3", $date, $time, null, 0);  // student
-                    $this->sendClassUpdateByAllMethods($request->class_id, "3", $date, $time, null, 1);  // teacher
+                    $this->sendClassUpdateByAllMethods($request->class_id, "3", $newClass->teacher_date, $newClass->teacher_time, null, 1);  // teacher
                 }
             }
             DB::commit();

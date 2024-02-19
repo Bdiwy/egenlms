@@ -29,7 +29,7 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
-            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
+            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again')->withInput();
         }
         if (Auth::attempt(['username'=>$request->email, 'password'=>$request->password], $request->remember)){
             Auth::guard('teacher')->logout();

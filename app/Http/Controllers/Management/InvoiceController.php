@@ -54,6 +54,25 @@ class InvoiceController extends Controller
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
+    public function oneScope($id)
+    {
+        if ($id == 'SoftDelete') {
+            $data = Invoice::onlyTrashed()->orderBy('id')->where("belong_to", null)->paginate(50);
+            $titleOfTable = "Deleted Invoices";
+        } else {
+            $titleOfTable = $id . " Invoices";
+            if ($id == "Paid") {
+                $status = 1;
+            } elseif ($id == "Unpaid") {
+                $status = 0;
+            }
+            $data = Invoice::where([['status', $status], ["belong_to", null]])->orderBy('id')->paginate(50);
+        }
+        $resource = $this->resource;
+
+        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+
     public function export_transaction()
     {
         return Excel::download(new InvoicesExport(), 'Invoices.xlsx');
