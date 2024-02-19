@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\City;
 use Carbon\Carbon;
 
 use App\Models\State;
@@ -98,7 +99,7 @@ function reCAPTCHA_secret_key()
 function full_address($city, $country, $state = null)
 {
 
-    $address = State::select('name')->where('id', $city)->first()->name . ' , ' . Country::select('name')->where('id', $country)->first()->name;
+    $address = City::select('name')->find($city)->name . ' , ' . Country::select('name')->find($country)->name;
     return $address;
 }
 

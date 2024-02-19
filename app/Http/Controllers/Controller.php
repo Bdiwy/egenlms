@@ -42,6 +42,20 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    static public function getReturningStundents($from_date = null, $to_date = null)
+    {
+        if (is_null($from_date) && is_null($to_date)) {
+            $from_date = Carbon::parse(now(system_tz()))->format('Y-m-d');
+            $to_date = Carbon::parse(now(system_tz()))->addDays(7)->format('Y-m-d');
+        }
+
+        $returning = Stopstudent::whereBetween('returned_at', [$from_date, $to_date])
+            ->orderBy('returned_at')
+            ->where('status', '1');
+
+        return $returning;
+    }
+
     public function sendNotificationWithData($title, $body, $data, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
@@ -52,14 +66,6 @@ class Controller extends BaseController
             ->sendNotification();
     }
 
-    public function sendNotification($title, $body, $deviceTokens)
-    {
-        return Larafirebase::withTitle($title)
-            ->withBody($body)
-            // ->withImage('https://firebase.google.com/images/social.png')
-            ->withToken($deviceTokens) // You can use also withTopic
-            ->sendNotification();
-    }
     /*
     public function sendPrivate($endpoint, $method, $numbers, $message)
     {
@@ -109,6 +115,16 @@ class Controller extends BaseController
         }
     }
 */
+
+    public function sendNotification($title, $body, $deviceTokens)
+    {
+        return Larafirebase::withTitle($title)
+            ->withBody($body)
+            // ->withImage('https://firebase.google.com/images/social.png')
+            ->withToken($deviceTokens) // You can use also withTopic
+            ->sendNotification();
+    }
+
     public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null, $paymentType = null)
     {
         $parent = Student::find($parent_id);
@@ -119,13 +135,13 @@ class Controller extends BaseController
 
         $parentName = $parent->first_name . ' ' . $parent->last_name;
         $total_discount = $invoice->price * $invoice->discount;
-        $total_fees =  $invoice->price * (1 - $invoice->discount) * $invoice->fees;
+        $total_fees = $invoice->price * (1 - $invoice->discount) * $invoice->fees;
         $total_adds = $invoice->additional;
         $total_price = $invoice->price;
         $total_custom = 0;
         if ($invoice->manual_invoices) {
             foreach ($invoice->manual_invoices as $custom_invoice) {
-                $total_fees +=  $custom_invoice->price * (1 - $custom_invoice->discount) * $custom_invoice->fees;
+                $total_fees += $custom_invoice->price * (1 - $custom_invoice->discount) * $custom_invoice->fees;
                 $total_adds += $custom_invoice->additional;
                 $total_discount += $custom_invoice->price * $custom_invoice->discount;
                 $total_price += $custom_invoice->price;
@@ -160,7 +176,7 @@ class Controller extends BaseController
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" .  "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -218,6 +234,29 @@ class Controller extends BaseController
             // email
             Mail::to($email)->queue(new InvoiceEmail($emailData));
             return true;
+        }
+    }
+
+    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false)
+    {
+        try {
+            if (!$mustPrivate) {
+
+                $isGroup = system_details()->send_group;
+
+                if ($isGroup == 1) {
+                    $sendTo = "send-group-message";
+                } else {
+                    $sendTo = "send-message";
+                }
+            } else {
+                $sendTo = "send-message";
+            }
+            dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
+            return true; // Job dispatch succeeded
+        } catch (\Exception $e) {
+            // Log or handle the exception if needed
+            return false; // Job dispatch failed
         }
     }
 
@@ -321,8 +360,8 @@ class Controller extends BaseController
             if ($type == "1") {
                 // waiting
                 $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
-                $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-                $emailMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+                $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
+                $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
             } elseif ($type == "3") {
                 // canceled class / cancel request approved
                 $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
@@ -369,7 +408,6 @@ class Controller extends BaseController
         }
 
 
-
         $emailData = [
             "parentName" => $parentName,
             "studentName" => $studentName,
@@ -387,7 +425,7 @@ class Controller extends BaseController
             }
             UserNotifay::create([
                 "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
-                "user_type" =>  $reciever == 0 ? 1 : 2,
+                "user_type" => $reciever == 0 ? 1 : 2,
                 "type" => 3,
                 "seen" => "0",
                 "text" => $AppMessage,
@@ -396,7 +434,7 @@ class Controller extends BaseController
 
         if ($invoicey->class_updates == '1') {
             // as parent profile
-            $settingsOFUser = UserSetting::where([['user_type',  $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+            $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
                 'user_id',
                 $reciever == 0 ? $parent_id : $teacher_id
             ]])->get();
@@ -421,29 +459,6 @@ class Controller extends BaseController
             // email
             Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
             return true;
-        }
-    }
-
-    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false)
-    {
-        try {
-            if (!$mustPrivate) {
-
-                $isGroup = system_details()->send_group;
-
-                if ($isGroup == 1) {
-                    $sendTo = "send-group-message";
-                } else {
-                    $sendTo = "send-message";
-                }
-            } else {
-                $sendTo = "send-message";
-            }
-            dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
-            return true; // Job dispatch succeeded
-        } catch (\Exception $e) {
-            // Log or handle the exception if needed
-            return false; // Job dispatch failed
         }
     }
 
@@ -482,8 +497,6 @@ class Controller extends BaseController
         }
 
 
-
-
         if ($type == 'parent' || $type == 'teacher') {
             if ($user->timezone_diff == $updated_timezone_diff) {
                 $user->update([
@@ -517,13 +530,13 @@ class Controller extends BaseController
                 $session_datetime = $session->admin_date . " " . $session->admin_time;
             }
 
-            if ($type == 'student')
+            if ($type == 'parent')
                 $newAdminTimeDate = convertTimeZone($session_datetime, $updated_timezone, $system_tz);
             else if ($type == 'admin')
                 $newAdminTimeDate = convertTimeZone($session_datetime, $system_tz, $updated_timezone);
 
             if ($type != 'admin') {
-                if (is_null($session->group_id) && $type == 'student') {
+                if (is_null($session->group_id) && $type == 'parent') {
                     $newTeacherTimeDate = convertTimeZone($session_datetime, $updated_timezone, teacher_tz($session->teacher_id));
                 } else if ($type == 'teacher') {
                     $newTeacherTimeDate = convertTimeZone($session_datetime, $teacher_tz, $updated_timezone);
@@ -532,7 +545,7 @@ class Controller extends BaseController
                 }
             }
 
-            if ($type == 'student') {
+            if ($type == 'parent') {
                 $result = checkAvailablitiyTeacher($session->teacher_id, $newTeacherTimeDate, $session->duration);
                 if (!$result[0]) {
                     DB::rollback();
@@ -544,12 +557,12 @@ class Controller extends BaseController
                 if (is_null($session->teacher_id) && is_null($session->member_course_session->teacher_id)) {
                     $updated_data = [
                         'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
-                        'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                        'admin_time' => date('H:i', strtotime($newAdminTimeDate)),
                     ];
                 } else {
                     $updated_data = [
                         'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
-                        'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                        'admin_time' => date('H:i', strtotime($newAdminTimeDate)),
                         'teacher_date' => date('Y-m-d', strtotime($newTeacherTimeDate)),
                         'teacher_time' => date('H:i', strtotime($newTeacherTimeDate)),
                     ];
@@ -562,7 +575,7 @@ class Controller extends BaseController
             } else {
                 $updated_data = [
                     'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
-                    'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                    'admin_time' => date('H:i', strtotime($newAdminTimeDate)),
                 ];
             }
 
@@ -573,20 +586,6 @@ class Controller extends BaseController
                 $group_session->update($updated_data);
             }
         }
-    }
-
-    static public function getReturningStundents($from_date = null, $to_date = null)
-    {
-        if (is_null($from_date) && is_null($to_date)) {
-            $from_date = Carbon::parse(now(system_tz()))->format('Y-m-d');
-            $to_date = Carbon::parse(now(system_tz()))->addDays(7)->format('Y-m-d');
-        }
-
-        $returning = Stopstudent::whereBetween('returned_at', [$from_date, $to_date])
-            ->orderBy('returned_at')
-            ->where('status', '1');
-
-        return $returning;
     }
 
     public function renew_course($class_id)
@@ -679,7 +678,7 @@ class Controller extends BaseController
                 case "2":  // subcription
                     break;
             }
-            $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
+            $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
             $arry_of_dates = [];
             $final_schedual = [];
             $total_member_course_duration = 0;
@@ -709,12 +708,12 @@ class Controller extends BaseController
                 }
             }
             $teacher_tz = $get_teacher_details->timezone; # get tz from DB
-            $parent_tz  = $get_parent_details->timezone; # get parent tz from DB
-            $system_tz  = system_tz(); # get system tz from DB
+            $parent_tz = $get_parent_details->timezone; # get parent tz from DB
+            $system_tz = system_tz(); # get system tz from DB
             foreach ($final_schedual as $schedual_item) {
 
-                $date =  date("Y-m-d", strtotime($schedual_item['date']));
-                $time =  date("H:i", strtotime($schedual_item['time']));
+                $date = date("Y-m-d", strtotime($schedual_item['date']));
+                $time = date("H:i", strtotime($schedual_item['time']));
 
                 $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
                 $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
@@ -727,23 +726,23 @@ class Controller extends BaseController
 
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['parent_id']             = $get_parent_details->id;
-                    $classesinputs['student_id']            = $course_memebr_id->student_id;
-                    $classesinputs['teacher_id']            = $teacher_id;
-                    $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date']          = $student_time;
-                    $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time']          = $student_time;
-                    $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day']                   = day_code($schedual_item['name']);
-                    $classesinputs['duration']              = $duration;
-                    $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
-                    $classesinputs['class_status']          = 2; # Status of payment (course status)
-                    $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id']      = $his__schedual->course_id;
-                    $classesinputs['member_course_id']      = $new_course->id;
+                    $classesinputs['parent_id'] = $get_parent_details->id;
+                    $classesinputs['student_id'] = $course_memebr_id->student_id;
+                    $classesinputs['teacher_id'] = $teacher_id;
+                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                    $classesinputs['student_date'] = $student_time;
+                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                    $classesinputs['student_time'] = $student_time;
+                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                    $classesinputs['day'] = day_code($schedual_item['name']);
+                    $classesinputs['duration'] = $duration;
+                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                    $classesinputs['class_status'] = 2; # Status of payment (course status)
+                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                    $classesinputs['active_course_id'] = $his__schedual->course_id;
+                    $classesinputs['member_course_id'] = $new_course->id;
                     MemberCourseDetails::create($classesinputs);
                 } else {
                     # this is mean classes found in this date and time according to teacher
@@ -784,13 +783,14 @@ class Controller extends BaseController
     }
 
     # --------------------DeleteDirectoryContent------------------
-    public function removeDirContent(string $dir): void {
+    public function removeDirContent(string $dir): void
+    {
         try {
             $it = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
             $files = new RecursiveIteratorIterator($it,
                 RecursiveIteratorIterator::CHILD_FIRST);
-            foreach($files as $file) {
-                if ($file->isDir()){
+            foreach ($files as $file) {
+                if ($file->isDir()) {
                     rmdir($file->getPathname());
                 } else {
                     unlink($file->getPathname());
@@ -815,9 +815,9 @@ class Controller extends BaseController
     public function successResponse($data, $message = NULL)
     {
         $response = array(
-            'status'  => TRUE,
+            'status' => TRUE,
             'message' => $message,
-            'data'    => $data
+            'data' => $data
         );
         return response()->json($response, 200);
     }
@@ -839,9 +839,9 @@ class Controller extends BaseController
     public function errorResponse($errors, $data = NULL)
     {
         $response = array(
-            'status'  => FALSE,
+            'status' => FALSE,
             'message' => $errors,
-            'data'    => $data
+            'data' => $data
         );
         return response()->json($response);
     }

@@ -35,7 +35,7 @@
                             <div class="col-6 text-end">
                                 <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fa-solid fa-sort me-2"></i> <span> Filtter</span>
+                                    <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     @permission('show-active-student')
@@ -82,8 +82,6 @@
                                     class="my-2 btn btn-label-primary">
                                     <i class="fa-solid fa-plus me-2"></i> Create
                                 </a>
-
-
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -214,7 +212,7 @@
                                                                     </a>
                                                                 </li>
                                                             @endpermission
-                                                            {{-- 
+                                                            {{--
 
                                             @permission('show-families-invoices')
                                             <li>

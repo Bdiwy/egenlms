@@ -305,6 +305,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
     Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
     Route::PUT('invoices/{id}/restore', 'InvoiceController@restore')->name('invoices.restore');
+    Route::get('invoices/status/{id}', 'InvoiceController@oneScope')->name('invoices.status');
 
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
