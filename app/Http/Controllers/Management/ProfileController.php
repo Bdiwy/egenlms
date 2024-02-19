@@ -23,7 +23,6 @@ class ProfileController extends Controller
     }
     public function update(Request $request)
     {
-        return $request;
         $request->validate([
             'name' => 'required|min:6',
             'username' => 'required|min:6',
@@ -36,6 +35,7 @@ class ProfileController extends Controller
             $inputs = $request->all();
         }
         $user = Auth::user();
+        $user->update($inputs);
         session()->flash('success', 'Profile Updated Successfully!');
         return view('management.views.profile.index', compact('user'));
     }
