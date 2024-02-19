@@ -290,7 +290,7 @@
                                                 @endif
                                                 @if (!is_null($item->teacher))
                                                     <a class="dropdown-item" data-session_id="{{ $item->id }}"
-                                                       href="{{ meating_link($item->teacher_id) }}"><i
+                                                       href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
                                                             class='bx bx-door-open'></i>
                                                         Enter Class</a>
                                                 @endif

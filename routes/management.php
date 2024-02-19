@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
 use App\Models\Setting;
 use Carbon\Carbon;
@@ -288,6 +289,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
     Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
+
+    Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 
     // Route::get('get-course-schedule/{id}',[MemberCourseController::class,'getCourseSchedule'])->name('getCourseSchedule');
     // management/get-member-courses-by-parent

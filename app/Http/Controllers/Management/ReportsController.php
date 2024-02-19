@@ -922,20 +922,40 @@ class ReportsController extends Controller
         // dd($this->statistics['classQueue']);
     }
 
-    public function index(Request $request){
+    public function index(Request $request)
+    {
+        $is_status = $request->input('status');
+        $is_trial = $request->input('trial');
+        $is_helper = $request->input('helper');
+
+        $type = '';
+        $filter = '';
+        $isfilter = false;
+
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $array_of_dates = explode(' to ', $request->date_range);
-        $count_of_array_of_dates= count($array_of_dates);
-        if($count_of_array_of_dates == 1){
+        $count_of_array_of_dates = count($array_of_dates);
+        if ($count_of_array_of_dates == 1) {
             $from_date = explode(' to ', $request->date_range)[0];
-            $to_date = $from_date ;
-        }else{
+            $to_date = $from_date;
+        } else {
             $from_date = explode(' to ', $request->date_range)[0];
             $to_date = explode(' to ', $request->date_range)[1];
         }
-
+        if ($request->has('date_range')) {
+            $isfilter = true;
+            $filter = "&date_range=$from_date+to+$to_date&from_time={$request->from_time}&to_time={$request->to_time}&teacher_id={$request->teacher_id}&student_id={$request->student_id}";
+        }
+        if (is_null($is_status) && is_null($is_trial) && is_null($is_helper)) {
+        } else if (!is_null($is_trial)) {
+            $type = 'trial';
+        } elseif (!is_null($is_status)) {
+            $type = 'status';
+        } elseif (!is_null($is_helper)) {
+            $type = 'helper';
+        }
         $stat = $this->statistics;
-        return view('management.views.reports.owner',compact('stat'));
+        return view('management.views.reports.owner', compact('stat', 'filter', 'isfilter'));
     }
 
     public function new_request(){
