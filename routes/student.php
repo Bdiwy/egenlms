@@ -20,7 +20,7 @@ Route::get('/student', function () {
     return redirect('/student/signin');
 });
 
-Route::get('student/privacy', [HomeController::class, 'privacyPolicy'])->name('privacy');
+Route::get('student/privacy', [HomeController::class, 'privacyPolicy'])->name('student.privacy');
 
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(
