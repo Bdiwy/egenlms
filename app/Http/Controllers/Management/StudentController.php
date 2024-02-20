@@ -371,7 +371,7 @@ class StudentController extends Controller
         $resource['action'] = 'Show';
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
-        $total_invoice = Invoice::where('parent_id', $id)->get();
+        $total_invoice = Invoice::with('manual_invoices')->where([['parent_id', $id], ['belong_to', null]])->get();
         $deleted_invoices = Invoice::onlyTrashed()->where('parent_id', $id)->get();
 
         $data = $UserData;

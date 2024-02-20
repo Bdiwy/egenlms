@@ -363,7 +363,7 @@ class InvoiceController extends Controller
 
             DB::beginTransaction();
 
-            $payment = Invoice::withTrashed()->findOrfail($id);
+            $payment = Invoice::withTrashed()->with('manual_invoices')->findOrfail($id);
             if (is_array($payment->member_course_id)) {
                 MemberCourse::whereIn('id',  $payment->member_course_id)->update(['has_invoice' => '0']);
             } else {
@@ -374,6 +374,7 @@ class InvoiceController extends Controller
                 $payment->delete();
             } else {
                 $payment->forceDelete();
+                Invoice::where('belong_to', $payment->serial)->forceDelete();
             }
 
             DB::commit();
