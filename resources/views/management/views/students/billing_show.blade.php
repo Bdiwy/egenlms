@@ -162,7 +162,7 @@
                                                 <a href="javascript:;" class="dropdown-item">
                                                     
                                                     <form action="{{ route('management.invoices.restore', $total_fee->id) }}"
-                                                        class="d-inline-block" method="POST">
+                                                        class="d-block" method="POST">
                                                         @csrf
                                                         @method('PUT')
                                                         <span class="deleteStud">
@@ -175,7 +175,7 @@
                                                 @permission('delete-invoice')
                                                     <li>
                                                         <form action="{{ route('management.invoices.destroy', $total_fee->id) }}"
-                                                            style="" class="" method="POST">
+                                                            style="" class="d-block" method="POST">
                                                             @csrf
                                                             @method('DELETE')
                                                             <a href="javascript:;" class="dropdown-item deleteStud">
