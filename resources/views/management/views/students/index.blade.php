@@ -137,15 +137,15 @@
                                             <td class="text-center">
                                                 {!! is_null($item->hour_rate)
                                                     ? '
-                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                    '
                                                     : $item->hour_rate . ' ' . $item->currency !!}
                                             </td>
                                             <td class="text-center">
                                                 {!! is_null($item->total_hour)
                                                     ? '
-                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                    '
                                                     : $item->total_hour . ' hours' !!}
                                             </td>
 
@@ -164,10 +164,10 @@
                                                                     <a href="javascript:;" class="dropdown-item">
                                                                         <form
                                                                             action="{{ route('management.members.restore', $item->id) }}"
-                                                                            class="d-inline-block" method="POST">
+                                                                            class="d-block" method="POST">
                                                                             @csrf
                                                                             @method('PUT')
-                                                                            <span class="text-success restoreStud">
+                                                                            <span class="text-success d-block restoreStud">
                                                                                 <i class="fa-solid fa-rotate-right"></i>
                                                                                 Restore</span>
 
@@ -177,14 +177,14 @@
                                                             @endpermission
                                                             @permission('force-delete-families')
                                                                 <li>
-                                                                    <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                                    <a href="javascript:;"
                                                                         class="dropdown-item">
                                                                         <form
                                                                             action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                                            class="d-inline-block" method="POST">
+                                                                            class="d-block" method="POST">
                                                                             @csrf
                                                                             @method('DELETE')
-                                                                            <span class="text-danger deleteStud">
+                                                                            <span class="d-block text-danger deleteStud">
                                                                                 <i class="fa-regular fa-trash-can"></i>
 
                                                                                 Force Delete</span>

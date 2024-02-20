@@ -53,18 +53,18 @@ class TeacherDailyReminder extends Command
         //end deletion
 
 
-        $tz = system_tz();
-        $today = Carbon::parse(now($tz))->format('Y-m-d');
+        // $tz = system_tz();
 
-        $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone')->where('status', 'Active')->get();
+        $teachers = Teacher::select('id', 'first_name', 'last_name','timezone', 'group_id', 'phone')->where('status', 'Active')->get();
         $send = new Controller;
         foreach ($teachers as $teacher) {
+            $today = Carbon::parse(now($teacher->timezone))->format('Y-m-d');
             $teacherID = $teacher->id;
             $first_name = $teacher->first_name;
             $last_name = $teacher->last_name;
 
             $sessions = MemberCourseDetails::select('student_id', 'teacher_date', 'teacher_time', 'duration', 'reschedual_from')->with('student')
-                ->where([['teacher_id', $teacherID], ['admin_date', $today]])
+                ->where([['teacher_id', $teacherID], ['teacher_date', $today]])
                 ->whereIn('class_status', ['1', '2'])
                 ->whereIn('status', ['1', '2', '10'])
                 ->orderBy('teacher_time', 'ASC');
