@@ -127,83 +127,79 @@
         </div>
     </div>
     <div class="card mt-4">
-
-        <div class="card-body">
-            <h5>Deleted Invoices</h5>
-            <div class="table-responsive mb-3">
-                <table class="table datatable-invoice border-top">
-                    <thead>
-                    <tr>
-                        <th>Biller Name</th>
-                        <th>Serial</th>
-                        <th>Amount</th>
-                        <th>STATUS</th>
-                        <th>ACtions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($deleted_invoices as $deleted_invoice)
-                        <tr>
-                            <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
-                            <td>
-                                @if (!is_null($deleted_invoice->serial))
-                                    {{ $deleted_invoice->serial }}
-                                @else
-                                    {{ $deleted_invoice->belong_to }}
-                                @endif
-                            </td>
-                            <td>{{ $deleted_invoice->price }} {{ $deleted_invoice->currency }}</td>
-                            <td>
-                                {!! $deleted_invoice->status_value !!}
-                                {{-- {!! $deleted_invoice->status == '1'
-                                    ? '<span class="badge bg-success">Paid</span>'
-                                    : '<span class="badge bg-danger">UnPaid</span>' !!} --}}
-                            </td>
-                            <td>
-                                <div class="dropdown">
-                                    <button type="button"
-                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        <a href="javascript:;" class="dropdown-item">
-
-                                            <form
-                                                action="{{ route('management.invoices.restore', $deleted_invoice->id) }}"
-                                                class="d-inline-block" method="POST">
-                                                @csrf
-                                                @method('PUT')
-                                                <span class="restoreStud">
+            <div class="card-body">
+                <h5>Deleted Invoices</h5>
+                <div class="table-responsive mb-3">
+                    <table class="table datatable-invoice border-top">
+                        <thead>
+                            <tr>
+                                <th>Biller Name</th>
+                                <th>Serial</th>
+                                <th>Amount</th>
+                                <th>STATUS</th>
+                                <th>ACtions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($deleted_invoices as $total_fee)
+                                <tr>
+                                    <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
+                                    <td>
+                                        @if (!is_null($total_fee->serial))
+                                            {{ $total_fee->serial }}
+                                        @else
+                                            {{ $total_fee->belong_to }}
+                                        @endif
+                                    </td>
+                                    <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
+                                    <td>
+                                        {!! $total_fee->status_value !!}
+                                        {{-- {!! $total_fee->status == '1'
+                                            ? '<span class="badge bg-success">Paid</span>'
+                                            : '<span class="badge bg-danger">UnPaid</span>' !!} --}}
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button type="button"
+                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <a href="javascript:;" class="dropdown-item">
+                                                    
+                                                    <form action="{{ route('management.invoices.restore', $total_fee->id) }}"
+                                                        class="d-block" method="POST">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <span class="deleteStud">
                                                             <i class="fa-solid fa-rotate-right"></i> Restore
                                                         </span>
 
-                                            </form>
-                                        </a>
-
-                                        @permission('delete-invoice')
-                                        <li>
-                                            <form
-                                                action="{{ route('management.invoices.destroy', $deleted_invoice->id) }}"
-                                                style="" class="" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                <a href="javascript:;" class="dropdown-item deleteStud">
-                                                    <i class="fa-regular fa-trash-can"></i>
-                                                    Force Delete
+                                                    </form>
                                                 </a>
-                                            </form>
-                                        </li>
-                                        @endpermission
-                                    </ul>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
 
+                                                @permission('delete-invoice')
+                                                    <li>
+                                                        <form action="{{ route('management.invoices.destroy', $total_fee->id) }}"
+                                                            style="" class="d-block" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                                Force Delete
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                @endpermission
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
         </div>
     </div>
     <!-- /Invoice table -->
