@@ -151,7 +151,15 @@
                                             {{ $total_fee->belong_to }}
                                         @endif
                                     </td>
-                                    <td>{{ $total_fee->price }} {{ $total_fee->currency }}</td>
+                                    @php
+                                $counter = 0;
+                                $totalPrice = $total_fee->price * (1 - $total_fee->discount) * (1 + $total_fee->fees) + $total_fee->additional;
+                                foreach ($total_fee->manual_invoices as $manual_invoice) {
+                                    $counter += 1;
+                                    $totalPrice += $manual_invoice->price * (1 - $manual_invoice->discount) * (1 + $manual_invoice->fees) + $manual_invoice->additional;
+                                }
+                            @endphp
+                            <td>{{ $totalPrice }} {{ $total_fee->currency }}</td>
                                     <td>
                                         {!! $total_fee->status_value !!}
                                         {{-- {!! $total_fee->status == '1'
