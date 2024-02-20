@@ -22,7 +22,7 @@ Route::get('/teacher', function () {
     return redirect('/teacher/signin');
 });
 
-Route::get('teacher/privacy', [HomeController::class, 'privacyPolicy'])->name('privacy');
+Route::get('teacher/privacy', [HomeController::class, 'privacyPolicy'])->name('teacher.privacy');
 
 
 // Route::get('teacher/signin', 'Teacher\LoginController@index')->name('teacher.login.form');
