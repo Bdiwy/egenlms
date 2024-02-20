@@ -138,9 +138,8 @@
                                         }
                                     @endphp
                                     @if ($counter > 0)
-                                        @if(!is_null($item->member_course_id) and !is_null($item->group_id))
-                                            +
-                                        @endif {{ $counter }} @if($counter > 1)
+                                        +{{ $counter }}
+                                        @if($counter > 1)
                                             items
                                         @else
                                             item

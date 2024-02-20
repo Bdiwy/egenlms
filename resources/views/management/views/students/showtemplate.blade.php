@@ -266,7 +266,7 @@
                 <a class="nav-link {{ active_route('show-billing') }}"
                    href="{{ route('management.families.show_billing', $data->id) }}"><i class="bx bx-lock-alt me-1"></i>
                     Billing & Plans
-                    @php $invovvy = App\Models\Invoice::where([['parent_id',$data->id],['status','0']])->count(); @endphp
+                    @php $invovvy = App\Models\Invoice::where([['parent_id',$data->id],['status','0'], ['belong_to', null]])->count(); @endphp
                     {!! $invovvy > 0 ? "<span class='badge bg-danger ms-1'>$invovvy</span>" : '' !!}
                 </a>
             </li>
