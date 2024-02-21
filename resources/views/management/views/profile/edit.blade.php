@@ -14,7 +14,7 @@
 @section('content')
     <!-- Account -->
     <div class="card">
-        <form action="{{route('management.profile.update')}}" method="POST">
+        <form action="{{route('management.profile.update')}}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
                 <div class="d-flex align-items-start align-items-sm-center gap-4">
@@ -24,6 +24,12 @@
                         class="d-block rounded"
                         style="width: 70px; height: 70px;"
                         id="uploadedAvatar"/>
+                    <input
+                        type="text"
+                        id="onlineImage"
+                        name="onlineImage"
+                        hidden
+                    />
                     <div class="button-wrapper">
                         <label for="upload" class="btn btn-primary me-2 mb-4" tabindex="0">
                             <span class="d-none d-sm-block">Upload new photo</span>
@@ -34,7 +40,6 @@
                                 name="image"
                                 class="account-file-input"
                                 hidden
-                                onchange="updateImagePreview(event)"
                                 accept="image/png, image/jpeg"/>
                         </label>
                         <button type="button" class="btn btn-label-secondary account-image-reset mb-4"
@@ -42,71 +47,20 @@
                             <i class="bx bx-reset d-block d-sm-none"></i>
                             <span class="d-none d-sm-block">Reset</span>
                         </button>
-
                         <p class="text-muted mb-0">Allowed JPG, GIF or PNG. Max size of 1MB</p>
                     </div>
                 </div>
             </div>
-            <hr class="my-0"/>
-            <div class="card-body">
-                <div class="row">
-                    <div class="mb-3 col-md-6">
-                        <label for="firstName" class="form-label">Name</label>
-                        <input
-                            class="form-control"
-                            type="text"
-                            id="name"
-                            name="name"
-                            required
-                            value="{{$user->name}}"
-                            autofocus/>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label for="firstName" class="form-label">Username</label>
-                        <input
-                            class="form-control"
-                            type="text"
-                            id="username"
-                            name="username"
-                            required
-                            value="{{$user->username}}"
-                            autofocus/>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label for="email" class="form-label">E-mail</label>
-                        <input
-                            class="form-control"
-                            type="text"
-                            id="email"
-                            name="email"
-                            required
-                            value="{{$user->email}}"
-                            placeholder="john.doe@example.com"/>
-                    </div>
-                    <div class="mb-3 col-md-6">
-                        <label class="form-label" for="phoneNumber">Phone Number</label>
-                        <div class="input-group input-group-merge">
-                            <input
-                                type="text"
-                                id="phoneNumber"
-                                name="phone"
-                                required
-                                class="form-control"
-                                value="{{$user->phone}}"
-                                placeholder="0123456789"/>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-2">
-                    <button type="submit" class="btn btn-primary me-2">Save changes</button>
-                    <button type="reset" class="btn btn-label-secondary" onclick="discard()">Discard</button>
-                </div>
+            {{ Form::model($user, ['method' => 'GET', 'route' => [$resource['route'] . '.index'], 'class' => 'ms-0 me-0', 'files' => true, 'password' => $password]) }}
+
+            @include('management.views.' . $resource['view'] . '.form')
+            <div class="mb-4 ms-2">
+                <button type="submit" class="btn btn-primary me-2">Save changes</button>
+                <button type="reset" class="btn btn-label-secondary" onclick="discard()">Discard</button>
             </div>
+            {!! Form::close() !!}
         </form>
     </div>
-
-    <!-- /Account -->
-
 @endsection
 
 @section('scripts')
@@ -129,15 +83,20 @@
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    history.back();
+                    location.assign("{{route('management.profile.index')}}");
                 }
             });
         }
 
+        $("#upload").on('change', function (e) {
+            updateImagePreview(e);
+            onlineImage.value = ''; // Clear the current value (necessary for security reasons)
+        });
+
         function updateImagePreview(event) {
-            const fileInput = event.target;
-            const file = fileInput.files[0];
-            const uploadedAvatar = document.getElementById('uploadedAvatar');
+            let fileInput = event.target;
+            let file = fileInput.files[0];
+            let uploadedAvatar = document.getElementById('uploadedAvatar');
             if (file) {
                 if (file.size > 1024 * 1024) {
                     Swal.fire({
@@ -161,9 +120,13 @@
         }
 
         function resetImagePreview() {
-            const uploadedAvatar = document.getElementById('uploadedAvatar');
-            console.log("{{$user->image}}");
-            uploadedAvatar.src = "{{$user->image}}";
+            let uploadedAvatar = document.getElementById('uploadedAvatar');
+            let onlineImage = document.getElementById('onlineImage');
+            $("#upload").val('');
+            uploadedAvatar.src = "https://ui-avatars.com/api/?name={{$user->name}}&background=random&rounded=true&bold=true&uppercase=true";
+            onlineImage.value = ''; // Clear the current value (necessary for security reasons)
+            onlineImage.files = null; // Clear the files property as well
+            onlineImage.value = "https://ui-avatars.com/api/?name={{$user->name}}&background=random&rounded=true&bold=true&uppercase=true";
         }
     </script>
 @endsection

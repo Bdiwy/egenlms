@@ -57,6 +57,10 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
             Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
             Route::post('cancel-request-form', 'HomeController@Cancel_request');
             Route::get('logout', 'LoginController@logout')->name('logout');
+            # Profile
+            Route::get('profile', 'ProfileController@index')->name('profile.index');
+            Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
+            Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
         });
     });
 });

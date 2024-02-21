@@ -75,6 +75,10 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
         Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
 
+        # Profile
+        Route::get('profile', 'ProfileController@index')->name('profile.index');
+        Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
+        Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
 
         Route::post('logout', 'LoginController@logout')->name('logout');
     });

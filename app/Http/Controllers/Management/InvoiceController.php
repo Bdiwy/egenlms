@@ -13,6 +13,7 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
+use Exception;
 use Illuminate\Http\Request;
 use App\Exports\InvoicesExport;
 use App\Models\passwordsUpdate;
@@ -40,7 +41,7 @@ class InvoiceController extends Controller
     {
         $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
-        $titleOfTable =  $resource['title'];
+        $titleOfTable = $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
@@ -50,7 +51,7 @@ class InvoiceController extends Controller
         $student = Student::find($student_id);
         return $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
         $resource = $this->resource;
-        $titleOfTable =  $resource['title'];
+        $titleOfTable = $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
@@ -102,7 +103,7 @@ class InvoiceController extends Controller
             $member_courses = [];
         }
         $resource = $this->resource;
-        $titleOfTable =  $resource['title'];
+        $titleOfTable = $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.show', compact(
             'data',
             'student',
@@ -145,9 +146,9 @@ class InvoiceController extends Controller
             'member_course_id' => 'nullable',
             'price' => 'nullable',
             'note' => 'nullable|string',
-            'fees'      => 'nullable|numeric|min:0',
-            'additional'        => 'nullable|numeric|min:0',
-            'paymentMethod'        => 'required|numeric',
+            'fees' => 'nullable|numeric|min:0',
+            'additional' => 'nullable|numeric|min:0',
+            'paymentMethod' => 'required|numeric',
             'custom_invoices' => 'nullable',
         ]);
 
@@ -214,6 +215,85 @@ class InvoiceController extends Controller
         return redirect()->back();
     }
 
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'parent_id' => 'required|numeric',
+            'member_course_id' => 'nullable',
+            'price' => 'required',
+            'note' => 'nullable|string',
+            'fees' => 'required|numeric|min:0',
+            'additional' => 'required|numeric|min:0',
+            'paymentMethod' => 'required|numeric',
+            'custom_invoices' => 'nullable',
+
+        ]);
+
+        $parent = Student::find($request->parent_id);
+        $currency = $parent->currency;
+        try {
+            DB::beginTransaction();
+
+            $invoice = Invoice::find($id);
+            $invoice->update([
+                "price" => $request->price,
+                "currency" => $currency,
+                "fees" => $request->fees / 100 ?? 0,
+                "additional" => $request->additional,
+                "due_date" => $request->due_date,
+                "parent_id" => $request->parent_id,
+                "discount" => $request->discount,
+                "note" => $request->note,
+                "member_course_id" => $request->member_course_id,
+            ]);
+
+            if ($request->custom_invoices) {
+                foreach ($request->custom_invoices as $custom_invoice) {
+                    $invoice_instance = Invoice::find($custom_invoice["invoice_id"]);
+                    if ($invoice_instance) {
+                        $invoice_instance->update([
+                            "currency" => $currency,
+                            "member_course_id" => $custom_invoice["item"],
+                            "price" => $custom_invoice["price"],
+                            "fees" => $custom_invoice["fee"] / 100,
+                            "additional" => $custom_invoice["additional"],
+                            "parent_id" => $custom_invoice["discount"] / 100,
+                            "due_date" => $request->due_date,
+                            "parent_id" => $request->parent_id,
+                        ]);
+                    } else {
+                        $invoice_instance = new Invoice();
+                        $invoice_instance->belong_to = $invoice->serial;
+                        $invoice_instance->currency = $currency;
+                        $invoice_instance->member_course_id = $custom_invoice["item"];
+                        $invoice_instance->price = $custom_invoice["price"];
+                        $invoice_instance->fees = $custom_invoice["fee"] / 100;
+                        $invoice_instance->additional = $custom_invoice["additional"];
+                        $invoice_instance->discount = $custom_invoice["discount"] / 100;
+                        $invoice_instance->due_date = $request->due_date;
+                        $invoice_instance->parent_id = $request->parent_id;
+                        $invoice_instance->status = 0;
+                        $invoice_instance->save();
+                    }
+                }
+            }
+
+
+            if ($request->has('sendMessage') and $request->sendMessage == '1') {
+                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $id, null, $request->paymentMethod);
+            }
+
+            DB::commit();
+
+            session()->flash('success', 'Edit invoice Successfully');
+            return redirect()->route($this->resource['route'] . '.index');
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Something is wrong try again');
+            return redirect()->back();
+        }
+    }
 
     public function edit($id)
     {
@@ -234,85 +314,6 @@ class InvoiceController extends Controller
         }
         $todayDate = Carbon::now()->format('Y-m-d');
         return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
-    }
-
-
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'parent_id' => 'required|numeric',
-            'member_course_id' => 'nullable',
-            'price' => 'required',
-            'note' => 'nullable|string',
-            'fees'      => 'required|numeric|min:0',
-            'additional'        => 'required|numeric|min:0',
-            'paymentMethod'        => 'required|numeric',
-            'custom_invoices' => 'nullable',
-
-        ]);
-
-        $parent = Student::find($request->parent_id);
-        $currency = $parent->currency;
-
-        DB::beginTransaction();
-
-        $invoice = Invoice::find($id);
-        $invoice->update([
-            "price" => $request->price,
-            "currency" => $currency,
-            "fees" => $request->fees / 100 ?? 0,
-            "additional" => $request->additional,
-            "due_date" => $request->due_date,
-            "parent_id" => $request->parent_id,
-            "discount" => $request->discount,
-            "note" => $request->note,
-            "member_course_id" => $request->member_course_id,
-        ]);
-
-        if ($request->custom_invoices) {
-            foreach ($request->custom_invoices as $custom_invoice) {
-                $invoice_instance = Invoice::find($custom_invoice["invoice_id"]);
-                if ($invoice_instance) {
-                    $invoice_instance->update([
-                        "currency" => $currency,
-                        "member_course_id" => $custom_invoice["item"],
-                        "price" => $custom_invoice["price"],
-                        "fees" => $custom_invoice["fee"] / 100,
-                        "additional" => $custom_invoice["additional"],
-                        "parent_id" => $custom_invoice["discount"] / 100,
-                        "due_date" => $request->due_date,
-                        "parent_id" => $request->parent_id,
-                    ]);
-                } else {
-                    $invoice_instance = new Invoice();
-                    $invoice_instance->belong_to = $invoice->serial;
-                    $invoice_instance->currency = $currency;
-                    $invoice_instance->member_course_id = $custom_invoice["item"];
-                    $invoice_instance->price = $custom_invoice["price"];
-                    $invoice_instance->fees = $custom_invoice["fee"] / 100;
-                    $invoice_instance->additional = $custom_invoice["additional"];
-                    $invoice_instance->discount = $custom_invoice["discount"] / 100;
-                    $invoice_instance->due_date = $request->due_date;
-                    $invoice_instance->parent_id = $request->parent_id;
-                    $invoice_instance->status = 0;
-                    $invoice_instance->save();
-                }
-            }
-        }
-
-
-        if ($request->has('sendMessage') and $request->sendMessage == '1') {
-            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $id, null, $request->paymentMethod);
-        }
-
-        DB::commit();
-
-        session()->flash('success', 'Edit invoice Successfully');
-        return redirect()->route($this->resource['route'] . '.index');
-
-        DB::rollBack();
-        session()->flash('danger', 'Something is wrong try again');
-        return redirect()->back();
     }
 
     public function resend(Request $request)
@@ -341,6 +342,7 @@ class InvoiceController extends Controller
         session()->flash('success', 'Update Invoice Status Successfully');
         return redirect()->back();
     }
+
     public function restore(Request $request, $id)
     {
         try {
@@ -357,6 +359,7 @@ class InvoiceController extends Controller
             return redirect()->back();
         }
     }
+
     public function destroy($id)
     {
         try {
@@ -365,9 +368,9 @@ class InvoiceController extends Controller
 
             $payment = Invoice::withTrashed()->with('manual_invoices')->findOrfail($id);
             if (is_array($payment->member_course_id)) {
-                MemberCourse::whereIn('id',  $payment->member_course_id)->update(['has_invoice' => '0']);
+                MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
             } else {
-                MemberCourse::whereIn('id',  [$payment->member_course_id])->update(['has_invoice' => '0']);
+                MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
             }
 
             if (is_null($payment->deleted_at)) {
