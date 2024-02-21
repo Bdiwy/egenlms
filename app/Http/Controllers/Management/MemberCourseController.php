@@ -363,8 +363,6 @@ class MemberCourseController extends Controller
 
     public function create(Request $request, $id, $family_member_id)
     {
-
-
         $resource = $this->resource;
         $parent_id = $id;
         $resource['action'] = 'Create Member Course';
@@ -384,8 +382,9 @@ class MemberCourseController extends Controller
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
         }
         $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
+        $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
         // return$hours_average;
-        return view('management.views.' . $this->resource['view'] . '.create', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count'));
+        return view('management.views.' . $this->resource['view'] . '.create', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'total_courses_hour_count'));
     }
 
     public function store_free_course(Request $request, $id, $student_id)
@@ -876,7 +875,7 @@ class MemberCourseController extends Controller
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',
             ]);
-            $course_member = MemberCourse::find($member_course_id);
+            $course_member = MemberCourse::with('invoice')->find($member_course_id);
             MemberCourseDetails::where([['member_course_id', $member_course_id], ['status', '1']])->forceDelete();
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
             $courseHourse = ($request->suggested_total_hours * 60) - $usedHours;
@@ -1047,6 +1046,16 @@ class MemberCourseController extends Controller
                     session()->flash('danger', "$checkTeacher[1]");
                     // return redirect()->route('management.members.show', $student_id)->withInput();
                     return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                }
+            }
+
+            if (!is_null($course_member->invoice) and $course_member->invoice != 0 and $course_member->invoice->status == 0) {
+                if ($course_type == 0) {
+                    
+                } else if ($course_type == 1) {
+
+                } else if ($course_type == 2) {
+
                 }
             }
 

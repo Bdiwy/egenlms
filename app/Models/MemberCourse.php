@@ -79,4 +79,9 @@ class MemberCourse extends Model
     {
         return $this->hasMany(MemberCourseDetails::class, 'member_course_id');
     }
+
+    public function invoice()
+    {
+        return $this->belongsTo(Invoice::class, 'has_invoice', 'id');
+    }
 }

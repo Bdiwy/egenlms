@@ -1072,23 +1072,14 @@ class MemberCourseDetailsController extends Controller
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
-        $member_course_detail = MemberCourseDetails::find($member_course_details_id);
-        $member_course = MemberCourse::find($course_member_id);
+        $member_course_detail = MemberCourseDetails::with('member_course')->find($member_course_details_id);
+        $member_course = $member_course_detail->member_course;
         $member_course_rate = $member_course->price / $member_course->total_hours;
-        $member_course->total_hours = $member_course->total_hours - ($member_course_detail->duration / 60);
-        $member_course->save();
-        $member_course->price = $member_course_rate * $member_course->total_hours;
+        $member_course->total_hours -= $member_course_detail->duration / 60;
+        $member_course->price -= $member_course_rate * $member_course_detail->duration / 60;
         $member_course->save();
         $member_course_detail->delete();
 
-        // if (is_null($student->deleted_at)) {
-        //     $student->delete();
-
-        // session()->flash('success', "Deleted successfully");
-        // } else {
-        //     $student->forceDelete();
-        //     session()->flash('success', "Force delete successfully");
-        // }
         session()->flash('success', "Deleted successfully");
         return back();
     }
