@@ -44,7 +44,7 @@
                                     <td>
                                         <select name="invoice" id="" class="form-control">
                                             <option value="0" {{ $data->invoice == '0' ? 'selected' : '' }}>Off</option>
-                                            <option value="1" {{ $data->invoice == '1' ? 'selected' : '' }}>As Parent
+                                            <option value="1" {{ $data->invoice == '1' ? 'selected' : '' }}>As
                                                 Profile
                                             </option>
                                             <option value="2" {{ $data->invoice == '2' ? 'selected' : '' }} disabled>System Chat
@@ -62,7 +62,7 @@
                                             <option value="0" {{ $data->classreminder == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->classreminder == '1' ? 'selected' : '' }}>As
-                                                Parent
+                                                
                                                 Profile</option>
                                             <option value="2" {{ $data->classreminder == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
@@ -83,9 +83,7 @@
                                         <select name="class_updates" id="" class="form-control">
                                             <option value="0" {{ $data->class_updates == '0' ? 'selected' : '' }}>Off
                                             </option>
-                                            <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As
-                                                Parent
-                                                Profile</option>
+                                            <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As Profile</option>
                                             <option value="2" {{ $data->class_updates == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
                                             </option>
@@ -105,7 +103,7 @@
                                             <option value="0" {{ $data->course_updates == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->course_updates == '1' ? 'selected' : '' }}>As
-                                                Parent
+                                            
                                                 Profile</option>
                                             <option value="2" {{ $data->course_updates == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
@@ -125,7 +123,7 @@
                                             <option value="0" {{ $data->family_status == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->family_status == '1' ? 'selected' : '' }}>As
-                                                Parent
+                                            
                                                 Profile</option>
                                             <option value="2" {{ $data->family_status == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
@@ -143,7 +141,7 @@
                                     <td>
                                         <select name="salaries" id="" class="form-control">
                                             <option value="0" {{ $data->salaries == '0' ? 'selected' : '' }}>Off</option>
-                                            <option value="1" {{ $data->salaries == '1' ? 'selected' : '' }}>As Parent
+                                            <option value="1" {{ $data->salaries == '1' ? 'selected' : '' }}>As
                                                 Profile
                                             </option>
                                             <option value="2" {{ $data->salaries == '2' ? 'selected' : '' }} disabled>System Chat
