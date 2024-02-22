@@ -72,7 +72,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('inprogress-queues', 'QueuesController@inprogress');
     Route::post('reverse-queues', 'QueuesController@reversequeues');
     Route::post('close-queues', 'QueuesController@closequeues');
-    Route::post('delete-queues', 'QueuesController@deletequeues');
+    Route::post('send-whatsapp-msg', 'HomeController@sendWhatsappMessage');
+
+    Route::post('send-wa-message', 'QueuesController@deletequeues');
 
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');

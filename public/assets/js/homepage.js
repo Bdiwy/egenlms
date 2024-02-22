@@ -1,6 +1,6 @@
 $(function () {
     'use strict';
-    
+
     // add form to database ajax
     function saveWithAjax(route, form, element, input ) {
         var formData = new FormData($('#' + form)[0]);
@@ -14,9 +14,9 @@ $(function () {
             contentType: false,
             cache: false,
             beforeSend: function () {
-                
+
                 $('.sbmit_btn_form_data').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
-            
+
             }, // before
             success: function (data) {
                 if (data.status == "1") {
@@ -28,8 +28,8 @@ $(function () {
                     })
                     $('.' + input).val('');
                     $('.' + element).html('');
-                    $('.sbmit_btn_form_data').html(`Save changes`); 
-                    
+                    $('.sbmit_btn_form_data').html(`Save changes`);
+
                     $('.modalCancel').click();
                     var session_class_id = $('.class_id_form_add_queue').val();
                     var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
@@ -44,6 +44,7 @@ $(function () {
 
 
                 } else {
+                    console.log("Error")
                     Swal.fire({
                         title: 'Error',
                         text: data.msg,
@@ -73,7 +74,7 @@ $(function () {
 
             }
         }); // ajax
-        
+
     }
 
     $('.basicFlatpickr').flatpickr();
@@ -86,7 +87,7 @@ $(function () {
         noCalendar: true,
     });
 
-    
+
     $('.reverseClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
@@ -105,7 +106,7 @@ $(function () {
         }).then((result) => {
             if (result.isConfirmed) {
                 var routey = "/management/reverseActions";
-                
+
                 $.ajax({
                     url: link + routey,
                     type: 'post',
@@ -114,7 +115,7 @@ $(function () {
                         _token: csrf_token,
                     },
                     success: function (data) {
-                        
+
                         if (data.status == 1) {
                             Swal.fire(
                                 'Successfully',
@@ -156,6 +157,19 @@ $(function () {
         saveWithAjax('/management/addqueueActions', 'add_queue_form', 'textqueue', 'textqueue');
     })
     // End add queue
+
+    $('.sendWhatsappMessage').on('click', function (e) {
+        e.preventDefault();
+        var session_class_id = $(this).data('session_id');
+        // alert(session_class_id);
+        $('.class_id_form_wa_message').val(session_class_id);
+
+    });
+
+    $('#sendWhatsappMessage_form').on('submit', function(e) {
+        e.preventDefault();
+        saveWithAjax('/management/send-whatsapp-msg', 'sendWhatsappMessage_form', 'textqueue', 'textqueue');
+    });
 
 
     // mark session as attended
@@ -267,7 +281,7 @@ $(function () {
             }
         });
     });
-    
+
 
     $(".sendParentLogin").on('click', function name(e) {
         e.preventDefault();

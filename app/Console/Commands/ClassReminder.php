@@ -45,12 +45,10 @@ class ClassReminder extends Command implements ShouldQueue
         ->whereTime('admin_time', '=', $nowafter)
         ->get();
 
-    
+
         $send = new Controller;
         foreach ($sessions as $session) {
-
-            $send->sendClassReminderByAllMethods($session->id);
-
+            $send->sendClassReminderByAllMethods($session->id, 1);
         }
     }
 }
