@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\Redirect;
@@ -40,6 +41,18 @@ class StartMeetingController extends Controller
 
     public function runMeeting ($sessionId,$userType)
     {
+        $session_id = base64_decode($sessionId);
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
+        $session = MemberCourseDetails::select('id', 'status')->find($session_id);
+        $data = null;
+        if ($userType == 1) {
+            $data = ["status" => '10', "s_start_at" => $today];
+        } else if ($userType == 2) {
+            $data = ["status"    => '10', "t_start_at"    => $today];
+        }
+        if ($session->status == '2' and !is_null($data)) {
+            $session->update($data);
+        }
         if (!is_null(env('ONLINEMEETINGS')) && env('ONLINEMEETINGS') == "on") {
             if ($userType == '2') {
                 // is teacher

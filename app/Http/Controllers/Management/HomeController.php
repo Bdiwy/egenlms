@@ -14,6 +14,7 @@ use App\Models\Class_queue;
 use App\Models\Stopstudent;
 use App\Models\MemberCourse;
 use App\Models\UserCategory;
+use Exception;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\Whatsapp_sender;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Constraint\Count;
+use Validator;
 
 class HomeController extends Controller
 {
@@ -693,6 +695,49 @@ class HomeController extends Controller
         return view('management.filters_result', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'parameter', 'type'));
     }
 
+    public function sendWhatsappMessage(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'class_id' => "required|numeric",
+            'wa_message' => "required|string"
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                "status" => 0,
+                "msg" => "Failed, Check for missing inputs!"
+            ]);
+        }
+
+        $session = MemberCourseDetails::with('parent', 'teacher')->find($request->class_id);
+        if (is_null($session)) {
+            return response()->json([
+                "status" => 0,
+                "msg" => "Invalid Session Id, try again later"
+            ]);
+        }
+        if (is_null($request->send_student) and is_null($request->send_teacher)) {
+            return response()->json([
+                "status" => 0,
+                "msg" => "Select at least 1 reciever (Student, Teacher or both)"
+            ]);
+        }
+        $data = null;
+        if ($request->send_student == 'on') {
+            $data = $this->whatsappSender($session->parent->group_id, "$request->wa_message", "veryhigh");
+        }
+        if ($request->send_teacher == 'on') {
+            $data = $this->whatsappSender($session->teacher->group_id, "$request->wa_message", "veryhigh");
+        }
+
+        if (!is_null($data)) {
+            return response()->json([
+                'msg' => "Sent successfully",
+                'status' => 1
+            ], 200);
+        }
+    }
+
     public function trial(Request $request)
     {
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
@@ -790,7 +835,7 @@ class HomeController extends Controller
             DB::commit();
             session()->flash('success', "Sent successfully");
             return back();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', 'Error');
             // session()->flash('danger', "Try again later");

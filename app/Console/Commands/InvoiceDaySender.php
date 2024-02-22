@@ -12,6 +12,7 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
@@ -114,63 +115,63 @@ class InvoiceDaySender extends Command
                             if ($nextValue !== null) {
                                 // return "Next value after '$searchValue' is: $nextValue";
                                 $next_schedual__day = day_code($nextValue);
-                                $specificDate = Carbon::create($last_session__date)->copy()->addDay(1); // Replace with your desired date
-                                $targetDay = $next_schedual__day;
-                                $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 6) % 7;
-                                $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
-                                $new_date_of_makup = $firstSundayAfter->toDateString();
-                                $new_course_will_started_at = date('Y-m-d', strtotime("$new_date_of_makup"));
-                                $new_course->start_date = $new_course_will_started_at;
+                                $specificDate = Carbon::create($last_session__date)->copy()->addDay(); // Replace with your desired date
                             } else {
                                 // return "No value found after '$searchValue' ". end($collection)['value'];
                                 $next_schedual__day = day_code(reset($collection)['value']);
                                 $specificDate = Carbon::create($last_session__date)->copy()->addDays(2); // Replace with your desired date
-                                $targetDay = $next_schedual__day;
-                                $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 6) % 7;
-                                $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
-                                $new_date_of_makup = $firstSundayAfter->toDateString();
-                                $new_course_will_started_at = date('Y-m-d', strtotime("$new_date_of_makup"));
-                                $new_course->start_date = $new_course_will_started_at;
                             }
+
+                            $targetDay = $next_schedual__day;
+                            $daysToAdd = ($targetDay - $specificDate->dayOfWeek + 6) % 7;
+                            $firstSundayAfter = $specificDate->copy()->addDays($daysToAdd);
+                            $new_date_of_makup = $firstSundayAfter->toDateString();
+                            $new_course_will_started_at = date('Y-m-d', strtotime("$new_date_of_makup"));
+                            $new_course->start_date = $new_course_will_started_at;
 
                             $startDate = Carbon::createFromFormat('Y-m-d', $new_course_will_started_at); # start date of course getting from user
-                            $invoice_date = Carbon::now()->setDay($parent->invoice_day)->subDay(1);
-                            if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                            $total_course_duration = 0;
+                            $currentDate = $startDate->copy();
+                            $dates = [];
+                            $counter = 0;
+                            $invoice_date = Carbon::now()->setDay($parent->invoice_day);
+                            while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                                 $invoice_date->addMonth(1);
                             }
-                            $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $invoice_date->format('Y-m-d'));
-                            $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
-                            $arry_of_dates = [];
-                            $final_schedual = [];
-                            foreach ($dates as $index => $date) {
-                                $first_section = explode(
-                                    ',',
-                                    $date
-                                );
-                                $date = explode(' ', $first_section[0]);
-                                $arry_of_dates[$index]['date'] = $date[0]; # get all dates in this period like 2023-07-30,2023-07-31
-                                $arry_of_dates[$index]['name'] = $date[1]; # get all day name in this period like Sun,Mon
 
-                            }
-                            foreach ($arry_of_dates as $index1 => $arry_of_date) {
-                                foreach ($collection as $index2 => $sched) {
-                                    $contains = str_contains($sched['value'], $arry_of_date['name']);
-                                    if ($contains == true) {
-                                        $final_schedual[$index1]['date'] = $arry_of_date['date'];
-                                        $final_schedual[$index1]['name'] = $arry_of_date['name'];
-                                        $final_schedual[$index1]['time'] = $sched['time'];
-                                        $final_schedual[$index1]['duration'] = $sched['duration'];
+                            while ($currentDate != $invoice_date) {
+                                foreach ($course->schedule as $item) {
+                                    // Check if the value is present and matches the current day's English day name
+                                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
+                                        if (!$item['time']) {
+                                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
+                                            return back()->withInput();
+                                        }
+
+                                        if (!$item['duration']) {
+                                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
+                                            return back()->withInput();
+                                        }
+
+                                        $total_course_duration += $item['duration'];
+                                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                                        $dates[$counter]['time'] = $item['time'];
+                                        $dates[$counter]['duration'] = $item['duration'];
+                                        $counter++;
                                     }
                                 }
+                                $currentDate->addDay();
                             }
+
                             $teacher_id = $course->teacher_id;
                             $teacher_tz = teacher_tz($teacher_id); # get tz from DB
-                            $parent_tz  = $parent->timezone; # get parent tz from DB
-                            $system_tz  = system_tz(); # get system tz from DB
-                            foreach ($final_schedual as $schedual_item) {
+                            $parent_tz = $parent->timezone; # get parent tz from DB
+                            $system_tz = system_tz(); # get system tz from DB
+                            foreach ($dates as $schedual_item) {
 
-                                $date =  date("Y-m-d", strtotime($schedual_item['date']));
-                                $time =  date("H:i", strtotime($schedual_item['time']));
+                                $date = date("Y-m-d", strtotime($schedual_item['date']));
+                                $time = date("H:i", strtotime($schedual_item['time']));
 
                                 $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
                                 $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
@@ -182,23 +183,23 @@ class InvoiceDaySender extends Command
 
                                 if ($checkTeacher[0]) {
                                     # this is mean no classes found in this date and time according to teacher
-                                    $classesinputs['parent_id']             = $parent->id;
-                                    $classesinputs['student_id']            = $course->family_member_id;
-                                    $classesinputs['teacher_id']            = $teacher_id;
-                                    $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
-                                    $classesinputs['student_date']          = $student_time;
-                                    $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
-                                    $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
-                                    $classesinputs['student_time']          = $student_time;
-                                    $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
-                                    $classesinputs['day']                   = day_code($schedual_item['name']);
-                                    $classesinputs['duration']              = $duration;
-                                    $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
-                                    $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
-                                    $classesinputs['class_status']          = 2; # Status of payment (course status)
-                                    $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                                    $classesinputs['active_course_id']      = $course->course_id;
-                                    $classesinputs['member_course_id']      = $new_course->id;
+                                    $classesinputs['parent_id'] = $parent->id;
+                                    $classesinputs['student_id'] = $course->family_member_id;
+                                    $classesinputs['teacher_id'] = $teacher_id;
+                                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                                    $classesinputs['student_date'] = $student_time;
+                                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                                    $classesinputs['student_time'] = $student_time;
+                                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                                    $classesinputs['day'] = day_code($schedual_item['name']);
+                                    $classesinputs['duration'] = $duration;
+                                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                                    $classesinputs['class_status'] = 2; # Status of payment (course status)
+                                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                                    $classesinputs['active_course_id'] = $course->course_id;
+                                    $classesinputs['member_course_id'] = $new_course->id;
                                     MemberCourseDetails::create($classesinputs);
                                 }
                             }
@@ -212,7 +213,7 @@ class InvoiceDaySender extends Command
                         $invoice->save();
 
                         $parentName = $parent->first_name . ' ' . $parent->last_name;
-                        $total_fees =  $price * $parent->fees / 100;
+                        $total_fees = $price * $parent->fees / 100;
                         $feesR = !is_null($total_fees) ? "*Fees:* $total_fees $currency\n" : "";
 
                         $header = "Payment Reminder";
@@ -289,10 +290,10 @@ class InvoiceDaySender extends Command
                     }
                 }
                 DB::commit();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollback();
                 // save exception
-            };
+            }
         }
     }
 }
