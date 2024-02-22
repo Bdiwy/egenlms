@@ -9,6 +9,7 @@
     <link rel="stylesheet"
           href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
 @permission('edit-course')
@@ -40,6 +41,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
         $(function () {
             'use strict';
@@ -47,6 +49,8 @@
             $('.students_form').on('submit', function (e) {
                 $('.sbmit_btn').html(`<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`);
             })
+
+            $('.select2').select2({});
 
             $('.basicFlatpickr').flatpickr();
 

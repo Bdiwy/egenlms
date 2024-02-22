@@ -9,9 +9,30 @@
     <h4 class="fw-bolder text-center"> Schedule for Student :
         <a href="{{ route('management.members.show', ['id' => $item->id]) }}">{{ $item->name }}</a>
         <a href="{{ route('management.families.showy', ['id' => $parent->id]) }}">{{ $parent->first_name }}</a>
+        <div><span style="font-size: medium;">
+            @if (is_null($parent->course_type))
+                    <span class="badge bg-danger">Not added</span>
+                @else
+                    <span class="badge bg-secondary">
+                    @if ($parent->course_type == 0)
+                            Monthly
+                        @elseif($parent->course_type == 1)
+                            Hourse per Course
+                        @else
+                            Subscription
+                        @endif
+                </span>
+                @endif
+        </span></div>
+
     </h4>
-    @if ($parent->course_type != '0')
-        <h5 class="text-center">Available Hours Count <span class="badge bg-primary"> {{ $available_hours_count }}</span>
+    @if ($parent->course_type == '0' or $parent->course_type == '2')
+        <h5 class="text-center">Available Hours Count <span
+                class="badge bg-primary"> {{ $available_hours_count }}</span>
+        </h5>
+    @elseif($parent->course_type == '1')
+        <h5 class="text-center">Courses Hours Count <span
+                class="badge bg-primary"> {{ $total_courses_hour_count }}</span>
         </h5>
     @endif
     <div class="col-md-6">
@@ -28,33 +49,36 @@
                 'step' => '0.01',
                 'required',
                 'min' => '0',
-                'max' => $available_hours_count,
                 'class' => $errors->has('suggested_total_hours') ? 'form-control is-invalid' : 'form-control',
             ]) !!}
         @endif
 
         <label class="fw-bolder mt-3">Courses</label>
-        <select name="course_id" required class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
+        <select name="course_id" required
+                class="form-select select2 {{ $errors->has('course_id') ? ' is-invalid' : null }}">
             <option selected disabled>Choose Courses</option>
             @foreach ($courses as $course)
                 <option value="{{ $course->id }}"
-                    @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->course_id == $course->id)
-                        selected @endif
+                        @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->course_id == $course->id)
+                            selected @endif
                     @endif
                     {{ old('course_id') == $course->id ? 'selected' : '' }}
-                    >{{ $course->name }}</option>
+                >{{ $course->name }}</option>
             @endforeach
         </select>
 
         <label class="fw-bolder mt-3">Teacher</label>
-        <select name="teacher_id" required class="form-select {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
+        <select name="teacher_id" required
+                class="form-select select2 {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
             <option selected disabled>Choose teacher</option>
             @foreach ($teachers as $teacher)
                 <option value="{{ $teacher->id }}"
-                    @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->teacher_id == $teacher->id)
-                        selected @endif
-                @else {{ old('teacher_id') == $teacher->id ? 'selected' : '' }} @endif
-                    > {{ $teacher->first_name }} {{ $teacher->last_name }}</option>
+                        @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->teacher_id == $teacher->id)
+                            selected @endif
+                @else
+                    {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}
+                    @endif
+                > {{ $teacher->first_name }} {{ $teacher->last_name }}</option>
             @endforeach
         </select>
 
@@ -63,12 +87,12 @@
         <div class="mb-10 fv-row col-12">
             <div class='input-group date' id='datetimepicker6'>
                 <input type='date'
-                    class="basicFlatpickr form-control {{ $errors->has('start_date') ? ' is-invalid' : null }}"
-                    required name="start_date" placeholder="Date Time"
-                    @if (isset($resource['action']) && $resource['action'] == 'Edit') value="{{ $memberCourse->start_date }}"
-                    @else
-                        value="{{ old('start_date') }}" @endif
-                    class="form-control" />
+                       class="basicFlatpickr form-control {{ $errors->has('start_date') ? ' is-invalid' : null }}"
+                       required name="start_date" placeholder="Date Time"
+                       @if (isset($resource['action']) && $resource['action'] == 'Edit') value="{{ $memberCourse->start_date }}"
+                       @else
+                           value="{{ old('start_date') }}" @endif
+                       class="form-control"/>
             </div>
         </div>
 
@@ -76,7 +100,7 @@
             <div class="input-group mt-3">
                 <div class="input-group-text">
                     <input class="form-check-input" type="checkbox" name="createInvoice"
-                        {{ !is_null(old('createInvoice')) ? 'checked' : '' }} value="1" id="flexCreateInvoice">
+                           {{ !is_null(old('createInvoice')) ? 'checked' : '' }} value="1" id="flexCreateInvoice">
                     <label class="form-check-label mt-1 ms-2" for="flexCreateInvoice">
                         Create Invoice
                     </label>
@@ -107,23 +131,44 @@
             <div class="input-group mb-4">
                 <div class="input-group-text">
                     <input class="form-check-input" type="checkbox" name="schedule[{{ $i }}][value]"
-                        {{ getDayNameChecked("$i", $data_schedule) }} value="{{ day_name($i, 'short') }}"
-                        id="flexCheckDefault{{ $i }}" aria-label="Checkbox for following text input">
+                           {{ getDayNameChecked("$i", $data_schedule) }} value="{{ day_name($i, 'short') }}"
+                           id="flexCheckDefault{{ $i }}" aria-label="Checkbox for following text input">
                     <label for="flexCheckDefault{{ $i }}" class="mt-1 ms-2"> {{ day_name($i) }} </label>
                 </div>
                 <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]"
-                    @if ($edit) value="{{ getTimeChecked($i, $data_schedule) }}"
-                    @else
-                    value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
+                       @if ($edit) value="{{ getTimeChecked($i, $data_schedule) }}"
+                       @else
+                           value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
 
                 <select name="schedule[{{ $i }}][duration]" required class="form-control">
-                    <option @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected @endif value="15"> 15 </option>
-                    <option selected @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected @endif value="30"> 30 </option>
-                    <option @if (getDurationChecked($i, $data_schedule) == '45' or old('schedule[{{ $i }}][duration]') == '45') selected @endif value="45"> 45 </option>
-                    <option @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '60') selected @endif value="60"> 60 </option>
-                    <option @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '90') selected @endif value="60"> 90 </option>
-                    <option @if (getDurationChecked($i, $data_schedule) == '120' or old('schedule[{{ $i }}][duration]') == '120') selected @endif value="120"> 120 </option>
-                    <option @if (getDurationChecked($i, $data_schedule) == '150' or old('schedule[{{ $i }}][duration]') == '150') selected @endif value="150"> 150 </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected
+                        @endif value="15"> 15
+                    </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected
+                        @endif value="30"> 30
+                    </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '45' or old('schedule[{{ $i }}][duration]') == '45') selected
+                        @endif value="45"> 45
+                    </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '60') selected
+                        @endif value="60"> 60
+                    </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '90' or old('schedule[{{ $i }}][duration]') == '90') selected
+                        @endif value="90"> 90
+                    </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '120' or old('schedule[{{ $i }}][duration]') == '120') selected
+                        @endif value="120"> 120
+                    </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '150' or old('schedule[{{ $i }}][duration]') == '150') selected
+                        @endif value="150"> 150
+                    </option>
                 </select>
 
             </div>
@@ -139,34 +184,34 @@
             <div class="widget-content widget-content-area br-8">
                 <table class="table table-striped">
                     <thead>
-                        <tr>
-                            <th scope="col" width="5%"> # </th>
-                            <th class="text-center">Day</th>
-                            <th class="text-center">Date </th>
-                            <th class="text-center">Time <span class="badge bg-primary">student timezone</span></th>
-                            <th class="text-center">Duration</th>
-                            <th class="text-center">Status</th>
-                            {{-- <th class="text-center">Type</th> --}}
-                            {{-- <th class="text-center">Additional course</th> --}}
-                            {{-- <th class="text-center">Settings</th> --}}
-                        </tr>
-                        <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
+                    <tr>
+                        <th scope="col" width="5%"> #</th>
+                        <th class="text-center">Day</th>
+                        <th class="text-center">Date</th>
+                        <th class="text-center">Time <span class="badge bg-primary">student timezone</span></th>
+                        <th class="text-center">Duration</th>
+                        <th class="text-center">Status</th>
+                        {{-- <th class="text-center">Type</th> --}}
+                        {{-- <th class="text-center">Additional course</th> --}}
+                        {{-- <th class="text-center">Settings</th> --}}
+                    </tr>
+                    <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                     </thead>
                     <tbody>
-                        @foreach ($memberCourse->member_course_details as $details_item)
-                            <tr>
-                                <td>{{ $counter++ }}</td>
-                                <td class="text-center">{{ day_name($details_item->day) }}</td>
-                                <td class="text-center">
-                                    {{ $details_item->student_date }}
-                                </td>
-                                <td class="text-center">{{ date('h:i A', strtotime($details_item->student_time)) }}
-                                </td>
-                                <td class="text-center">{{ $details_item->duration }} min</td>
-                                <td class="text-center">{!! getStatusBadge($details_item->status) !!}</td>
-                                {{-- <td class="text-center">{{ $details_item->type }}</td> --}}
-                            </tr>
-                        @endforeach
+                    @foreach ($memberCourse->member_course_details as $details_item)
+                        <tr>
+                            <td>{{ $counter++ }}</td>
+                            <td class="text-center">{{ day_name($details_item->day) }}</td>
+                            <td class="text-center">
+                                {{ $details_item->student_date }}
+                            </td>
+                            <td class="text-center">{{ date('h:i A', strtotime($details_item->student_time)) }}
+                            </td>
+                            <td class="text-center">{{ $details_item->duration }} min</td>
+                            <td class="text-center">{!! getStatusBadge($details_item->status) !!}</td>
+                            {{-- <td class="text-center">{{ $details_item->type }}</td> --}}
+                        </tr>
+                    @endforeach
                     </tbody>
                 </table>
             </div>

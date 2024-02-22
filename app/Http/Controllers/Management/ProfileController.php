@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use App\Http\Controllers\Controller;
+use App\Models\passwordsUpdate;
 use Illuminate\Http\Request;
 use App\Models\Country;
 use App\Models\Language;
@@ -10,37 +11,60 @@ use Auth;
 
 class ProfileController extends Controller
 {
+
+    private $resources = 'profile';
+    private $resource = [
+        'route' => 'management.profile',
+        'view' => "profile",
+        'icon' => "user-secret",
+        'title' => "Profile",
+        'action' => "",
+        'header' => "Profile"
+    ];
+
     public function index(Request $request)
     {
         $user = Auth::user();
-        return view('management.views.profile.index', compact('user'));
+        $resource = $this->resource;
+        $resource['action'] = 'index';
+        $password = passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 3]])->first()->password;
+        return view('management.views.profile.index', compact('user', 'resource', 'password'));
     }
 
     public function edit(Request $request)
     {
         $user = Auth::user();
-        return view('management.views.profile.edit', compact('user'));
+        $resource = $this->resource;
+        $resource['action'] = 'edit';
+        $password = passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 3]])->first()->password;
+        return view('management.views.profile.edit', compact('user', 'resource', 'password'));
     }
+
     public function update(Request $request)
     {
         $request->validate([
             'name' => 'required|min:6',
-            'username' => 'required|min:6',
             'email' => 'required|email',
-            'phone' => 'required|numeric'
+            'password' => 'required|string',
+            'image' => 'nullable|file',
+            'onlineImage' => 'nullable|string'
         ]);
-        if (is_null($request->image)){
-            $inputs = $request->except('image');
-        } else {
-            $inputs = $request->all();
+
+        $inputs = $request->except('image', 'onlineImage');
+
+        if (!is_null($request->image) && $request->hasFile('image') && $request->file('image')->isValid()) {
+            $path = asset("storage/".$this->uploadFile($request->file('image'), 'uploads/users'));
+            $inputs['image'] = $path;
+        }else if (!is_null($request->onlineImage) && $request->has('onlineImage')) {
+            $inputs['image'] = $request->onlineImage;
         }
+
         $user = Auth::user();
         $user->update($inputs);
+        $resource = $this->resource;
+        $resource['action'] = 'index';
+        $password = passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 3]])->first()->password;
         session()->flash('success', 'Profile Updated Successfully!');
-        return view('management.views.profile.index', compact('user'));
-    }
-
-    public function updateProfilePhoto() {
-
+        return view('management.views.profile.index', compact('user', 'resource', 'password'));
     }
 }
