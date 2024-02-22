@@ -35,22 +35,22 @@ class TeacherDailyReminder extends Command
      */
     public function handle()
     {
-        // delete backup files
-        $path = public_path('DBbackup');
-        try {
-            $it = new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS);
-            $files = new RecursiveIteratorIterator($it,
-                RecursiveIteratorIterator::CHILD_FIRST);
-            foreach($files as $file) {
-                if ($file->isDir()){
-                    rmdir($file->getPathname());
-                } else {
-                    unlink($file->getPathname());
-                }
-            }
-        } catch (UnexpectedValueException) { // folder not found
-        }
-        //end deletion
+        // // delete backup files
+        // $path = public_path('DBbackup');
+        // try {
+        //     $it = new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS);
+        //     $files = new RecursiveIteratorIterator($it,
+        //         RecursiveIteratorIterator::CHILD_FIRST);
+        //     foreach($files as $file) {
+        //         if ($file->isDir()){
+        //             rmdir($file->getPathname());
+        //         } else {
+        //             unlink($file->getPathname());
+        //         }
+        //     }
+        // } catch (UnexpectedValueException) { // folder not found
+        // }
+        // //end deletion
 
 
         // $tz = system_tz();
