@@ -95,7 +95,7 @@
                                                 class="form-control {{ $errors->has('language') ? ' is-invalid' : null }} select2 w-50"
                                                 data-size="5" >
                                                 @foreach ($languages as $language)
-                                                    <option 
+                                                    <option
                                                     {{(old('language')==$language->id)?'selected':''}}
                                                     value="{{ $language->id }}">{{ $language->name }}
                                                         ({{ $language->name_native }})
@@ -118,7 +118,7 @@
                                                 class="form-control {{ $errors->has('student_id') ? ' is-invalid' : null }} select2 w-50"
                                                 data-size="5">
                                                 @foreach ($children as $child)
-                                                    <option 
+                                                    <option
                                                     {{(old('student_id')==$child->id)?'selected':''}}
                                                     value="{{ $child->id }}">{{ $child->name }}</option>
                                                 @endforeach
@@ -162,9 +162,6 @@
                                         <div class="form-label" for="duration"> Choose Duration (mins) </div>
                                         <select class="form-select" id="duration" name="duration" required>
                                             <option {{(old('duration')=="30")?'selected':''}} value="30">30</option>
-                                            <option {{(old('duration')=="15")?'selected':''}} value="15">15</option>
-                                            <option {{(old('duration')=="45")?'selected':''}} value="45">45</option>
-                                            <option {{(old('duration')=="60")?'selected':''}} value="60">60</option>
                                         </select>
                                     </div>
 

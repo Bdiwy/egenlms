@@ -53,35 +53,40 @@
                 @endif
             @endforeach
         @endforeach
-
-        <div class="mb-3 d-flex justify-content-evenly">
-            <div class="badge bg-label-dark justify-content-center">
-                <div class="ms-2 mt-3 mb-3 me-2">
-                    Teacher: <b style="font-size: medium">{{$data->first_name}}</b>
+        <div class="badge bg-label-dark mb-3 d-flex justify-content-evenly">
+            <div class="mb-2 mt-2 justify-content-evenly">
+                <div class="badge bg-label-dark justify-content-center ms-5"
+                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    <div class="ms-2 mt-3 mb-3 me-2">
+                        Teacher: <b style="font-size: medium">{{$data->first_name}}</b>
+                    </div>
                 </div>
-            </div>
-            <div class="badge bg-label-dark justify-content-center">
-                <div class="ms-2 mt-3 mb-3 me-2">
-                    <b style="font-size: medium">{{$sessions_counter}}</b> sessions per week
+                <div class="badge bg-label-dark justify-content-center ms-5"
+                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    <div class="ms-2 mt-3 mb-3 me-2">
+                        <b style="font-size: medium">{{$sessions_counter}}</b> sessions per week
+                    </div>
                 </div>
-            </div>
-            <div class="badge bg-label-dark justify-content-center">
-                <div class="ms-2 mt-3 mb-3 me-2">
-                    <b style="font-size: medium">{{$student_counter}}</b> different students
+                <div class="badge bg-label-dark justify-content-center ms-5"
+                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    <div class="ms-2 mt-3 mb-3 me-2">
+                        <b style="font-size: medium">{{$student_counter}}</b> different students
+                    </div>
                 </div>
-            </div>
-            <div class="badge bg-label-dark justify-content-center">
-                <div class="ms-3 mt-3 mb-3 me-3">
-                    <b style="font-size: small">Courses Statuses: </b>
-                    <span class="badge ms-4 bg-success"
-                          style="display: inline-block; width: 2px; height:3px;"></span>
-                    <span class="me-2" style="font-size: small">Active</span>
-                    <span class="badge ms-1 bg-warning"
-                          style="display: inline-block; width: 2px; height:3px;"></span>
-                    <span class="me-2" style="font-size: small">Active & Unpaid</span>
-                    <span class="badge ms-1 bg-danger"
-                          style="display: inline-block; width: 2px; height:3px;"></span>
-                    <span style="font-size: small">Inactive</span>
+                <div class="badge bg-label-dark justify-content-center ms-5 me-2"
+                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    <div class="ms-3 mt-3 mb-3 me-3">
+                        <b style="font-size: small">Courses Statuses: </b>
+                        <span class="badge ms-4 bg-success"
+                              style="display: inline-block; width: 2px; height:3px;"></span>
+                        <span class="me-2" style="font-size: small">Active</span>
+                        <span class="badge ms-1 bg-warning"
+                              style="display: inline-block; width: 2px; height:3px;"></span>
+                        <span class="me-2" style="font-size: small">Active & Unpaid</span>
+                        <span class="badge ms-1 bg-danger"
+                              style="display: inline-block; width: 2px; height:3px;"></span>
+                        <span style="font-size: small">Inactive</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -172,7 +177,8 @@
                                                 rowspan="{{ $rowspan }}"
                                             >
                                                 <div class="dropdown d-block w-100 h-100">
-                                                    <a class="btn btn-label-{{$class}} d-block w-100 h-100" href="javascript:;"
+                                                    <a class="btn btn-label-{{$class}} d-block w-100 h-100"
+                                                       href="javascript:"
                                                        type="button"
                                                        @if($i + $rowspan > 95) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
                                                        @endif
@@ -202,7 +208,8 @@
                                                 rowspan="{{ $left_rowspans }}"
                                             >
                                                 <div class="dropdown d-block w-100 h-100">
-                                                    <a class="btn btn-label-{{$class}} d-block w-100 h-100" href="javascript:;"
+                                                    <a class="btn btn-label-{{$class}} d-block w-100 h-100"
+                                                       href="javascript:"
                                                        type="button"
                                                        style="border-top-left-radius: 0; border-top-right-radius: 0;"
                                                        data-bs-toggle="dropdown" aria-expanded="false">
