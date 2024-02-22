@@ -17,7 +17,8 @@
                         <option value="3">Normal</option>
                     </select>
                     <label for="" class="fw-bold mt-3">Write quick queue</label>
-                    <textarea name="text" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
+                    <textarea name="text" class="form-control textqueue" id="" placeholder="Write quick queue"
+                              rows="3"></textarea>
                     <small id="textErrors" class="textqueue text-danger"></small>
                 </div>
                 <div class="modal-footer">
@@ -46,7 +47,7 @@
                     <div class="input-group mb-3">
                         <div class="input-group-text">
                             <input class="form-check-input chkBestSellercolo" checked type="radio" name="markAsAttend"
-                                value="0" id="flexCheckDefault">
+                                   value="0" id="flexCheckDefault">
                             <label for="flexCheckDefault" class="mt-1 ms-2"> Mark Attend <small>(No class details will
                                     send)</small> </label>
                         </div>
@@ -54,7 +55,7 @@
                     <div class="input-group mb-2">
                         <div class="input-group-text">
                             <input class="form-check-input chkBestSeller" type="radio" name="markAsAttend"
-                                value="1" id="flexCheckDefault1">
+                                   value="1" id="flexCheckDefault1">
                             <label for="flexCheckDefault1" class="mt-1 ms-2"> Mark Attend <small>(with class
                                     details)</small> </label>
                         </div>
@@ -62,12 +63,14 @@
                     <div class="markatt_e" style="display: none;">
                         <div class="">
                             <label class="fw-bolder mt-3">Summary</label>
-                            <textarea name="summary" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
+                            <textarea name="summary" class="form-control textqueue" id=""
+                                      placeholder="Write quick queue" rows="3"></textarea>
                             <small id="summaryErrors" class="textqueue text-danger"></small>
                         </div>
                         <div class="">
                             <label class="fw-bolder mt-3">Homework</label>
-                            <textarea name="homework" class="form-control textqueue" id="" placeholder="Write quick queue" rows="3"></textarea>
+                            <textarea name="homework" class="form-control textqueue" id=""
+                                      placeholder="Write quick queue" rows="3"></textarea>
                             <small id="homeworkErrors" class="textqueue text-danger"></small>
                         </div>
 
@@ -76,7 +79,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary modalCancel"
-                        data-bs-dismiss="modal">Close</button>
+                            data-bs-dismiss="modal">Close
+                    </button>
                     <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
                 </div>
             </div>
@@ -85,6 +89,56 @@
 </div>
 {{-- End Model of mark as attended --}}
 
+{{-- Model of send whatsapp message --}}
+<div class="modal fade" id="sendWhatsappMessage" tabindex="-1" aria-labelledby="sendWhatsappMessageLabel"
+     aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="#" method="POST" id="sendWhatsappMessage_form">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="sendWhatsappMessageLabel">Send Whatsapp Message</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="fw-bolder mt-3">Message</label>
+                        <textarea name="wa_message" class="form-control textqueue" id="wa_message"
+                                  placeholder="Write quick queue" rows="4"></textarea>
+                        <small id="wa_message_errors" class="textqueue text-danger"></small>
+                    </div>
+                    <input type="hidden" name="class_id" class="class_id_form_wa_message">
+                    <div class="d-flex mt-4">
+                        <div class="input-group mb-3">
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="checkbox" name="send_teacher"
+                                       id="flexCheckDefault">
+                                <label for="flexCheckDefault" class="mt-1 ms-2"> Teacher
+                                </label>
+                            </div>
+                        </div>
+                        <div class="input-group mb-3">
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="checkbox" name="send_student"
+                                       id="flexCheckDefault1">
+                                <label for="flexCheckDefault1" class="mt-1 ms-2"> Student </label>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modalCancel"
+                            data-bs-dismiss="modal">Close
+                    </button>
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{{-- End Model of send whatsapp message --}}
 
 
 {{-- Model of mark as absent --}}
@@ -107,25 +161,25 @@
                     <div class="">
                         <label class="fw-bolder mt-3">Note</label>
                         <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom message"
-                            rows="3"></textarea>
+                                  rows="3"></textarea>
                         <small id="noteErrors" class="textqueue text-danger"></small>
                     </div>
                     <div class="mb-3 mt-3 d-flex justify-content-between">
                         <div class="input-group-text">
                             <input class="form-check-input chkBestSellercolomessage" checked type="radio"
-                                name="sendMessage" value="2" id="flexCheckDefault650">
+                                   name="sendMessage" value="2" id="flexCheckDefault650">
                             <label for="flexCheckDefault650" class="mt-1 ms-2"> Don't send </label>
                         </div>
                         <div class="input-group-text">
                             <input class="form-check-input chkBestSellercolomessage" checked type="radio"
-                                name="sendMessage" value="0" id="flexCheckDefault3">
+                                   name="sendMessage" value="0" id="flexCheckDefault3">
                             <label for="flexCheckDefault3" class="mt-1 ms-2"> Send <b>Default</b> Message </label>
                         </div>
                         {{-- </div>
           <div class="input-group mb-2"> --}}
                         <div class="input-group-text">
                             <input class="form-check-input chkBestSellercolomessage" type="radio"
-                                name="sendMessage" value="1" id="flexCheckDefault4">
+                                   name="sendMessage" value="1" id="flexCheckDefault4">
                             <label for="flexCheckDefault4" class="mt-1 ms-2"> Send <b>Custom</b> Message </label>
                         </div>
                     </div>
@@ -133,8 +187,9 @@
                     <div class="markabsent_e" style="display: none;">
                         <div class="">
                             <label class="fw-bolder mt-3">Custom Message</label>
-                            <textarea name="message" class="form-control textqueue" id="" placeholder="Write custom message"
-                                rows="3"></textarea>
+                            <textarea name="message" class="form-control textqueue" id=""
+                                      placeholder="Write custom message"
+                                      rows="3"></textarea>
                             <small id="messageErrors" class="textqueue text-danger"></small>
                         </div>
 
@@ -144,7 +199,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary modalCancel"
-                        data-bs-dismiss="modal">Close</button>
+                            data-bs-dismiss="modal">Close
+                    </button>
                     <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
                 </div>
             </div>
@@ -152,7 +208,6 @@
     </div>
 </div>
 {{-- End Model of mark as absent --}}
-
 
 
 {{-- Model of Edit sessions  make it in future as feature
@@ -182,23 +237,23 @@
                     <input class="form-check-input chkBestSellercolomessage" checked type="radio" name="sendMessage" value="0" id="flexCheckDefault3">
                     <label for="flexCheckDefault3" class="mt-1 ms-2"> Send <b>Default</b> Message </label>
                 </div>
-          
+
                 <div class="input-group-text">
                     <input class="form-check-input chkBestSellercolomessage" type="radio" name="sendMessage" value="1" id="flexCheckDefault4">
                     <label for="flexCheckDefault4" class="mt-1 ms-2"> Send <b>Custom</b> Message </label>
                 </div>
           </div>
-          
+
           <div class="markabsent_e" style="display: none;">
               <div class="">
                   <label class="fw-bolder mt-3">Custom Message</label>
                   <textarea name="message" class="form-control textqueue" id="" placeholder="Write custom message" rows="3"></textarea>
                   <small id="messageErrors" class="textqueue text-danger"></small>
               </div>
-              
+
 
           </div>
-          
+
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -232,23 +287,23 @@
                     <div class="">
                         <label class="fw-bolder mt-3">Note</label>
                         <textarea name="note" class="form-control textqueue" id="" placeholder="Write custom note"
-                            rows="3"></textarea>
+                                  rows="3"></textarea>
                         <small id="messageErrors" class="textqueue text-danger"></small>
                     </div>
                     <div class="input-group-text mt-3">
                         <input class="form-check-input" checked type="checkbox"
-                            name="sendMessage" value="1" id="flexCheckDefault450">
+                               name="sendMessage" value="1" id="flexCheckDefault450">
                         <label for="flexCheckDefault450" class="mt-1 ms-2">Send Notification</label>
                     </div>
                     <div class="mb-3 mt-3 d-flex justify-content-between">
                         <div class="input-group-text">
                             <input class="form-check-input markClassAbsentBtnRadio__class" checked type="radio"
-                                name="makupclass" value="0" id="flexCheckDefault5">
+                                   name="makupclass" value="0" id="flexCheckDefault5">
                             <label for="flexCheckDefault5" class="mt-1 ms-2"> Auto makeup class </label>
                         </div>
                         <div class="input-group-text">
                             <input class="form-check-input markClassAbsentBtnRadio__class" type="radio"
-                                name="makupclass" value="1" id="flexCheckDefault6">
+                                   name="makupclass" value="1" id="flexCheckDefault6">
                             <label for="flexCheckDefault6" class="mt-1 ms-2"> Reschedual class to anther time </label>
                         </div>
 
@@ -259,9 +314,9 @@
                             <label class="fw-bolder mt-3">Select new date and time </label><span
                                 class="ms-2 badge bg-primary"> (student timezone) </span>
                             <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date"
-                                id="reschadualData">
+                                   id="reschadualData">
                             <input type="time" name="time" class="form-control flatbicker__reschedual"
-                                id="reschadualTime">
+                                   id="reschadualTime">
                             <small id="dateErrors" class="textqueue text-danger"></small><br>
                             <small id="timeErrors" class="textqueue text-danger"></small>
                         </div>
@@ -272,7 +327,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary modalCancel"
-                        data-bs-dismiss="modal">Close</button>
+                            data-bs-dismiss="modal">Close
+                    </button>
                     <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
                 </div>
             </div>

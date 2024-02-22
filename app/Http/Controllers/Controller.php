@@ -276,7 +276,7 @@ class Controller extends BaseController
         $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
 
         if ($type == 1) {
-            $appNotification = "You have class after 2 hours";
+            $appNotification = "You have class in 2 hours";
             $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
         } elseif ($type == 11) {
             $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");

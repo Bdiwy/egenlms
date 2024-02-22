@@ -1123,7 +1123,6 @@ class MemberCourseDetailsController extends Controller
         // return $request;
         $sliderDelete = Activity::where('id', $request->id)->get()->first();
 
-
         $val = $sliderDelete->changes();
 
         $de = '<table class="table table-striped table-bordered table-hover table-responsive ">

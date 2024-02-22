@@ -247,69 +247,80 @@
                                         </a>
                                     </td>
                                     <td>
-                                        <div class="dropdown">
-                                            <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
-                                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                @if ($haspermissionClassAction)
-                                                    <a class="dropdown-item reverseClass"
-                                                       data-csrf_token="{{ csrf_token() }}"
-                                                       data-session_id="{{ $item->id }}" href="#">
-                                                        <i class='bx bx-revision'></i>
-                                                        Reverse Action
-                                                    </a>
+                                        <div class="d-flex align-items-center">
+                                            @if (!is_null($item->teacher))
+                                                <a class="btn btn-primary me-2" data-session_id="{{ $item->id }}"
+                                                   href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
+                                                        class='bx bx-door-open'></i>
+                                                    Enter Class</a>
+                                            @endif
+                                            <div class="dropdown">
+                                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                                </button>
+                                                <div class="dropdown-menu">
+                                                    @if ($haspermissionClassAction)
+                                                        <a class="dropdown-item reverseClass"
+                                                           data-csrf_token="{{ csrf_token() }}"
+                                                           data-session_id="{{ $item->id }}" href="#">
+                                                            <i class='bx bx-revision'></i>
+                                                            Reverse Action
+                                                        </a>
 
-                                                    <a class="dropdown-item add-queue" data-bs-toggle="modal"
-                                                       data-bs-target="#addQueueAction"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);">
-                                                        <i class='bx bx-plus'></i>
-                                                        Add Queue
-                                                    </a>
-                                                    <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
-                                                       data-bs-target="#markAsAttended"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);"><i class='bx bx-check'></i>
-                                                        Attend Class</a>
+                                                        <a class="dropdown-item add-queue" data-bs-toggle="modal"
+                                                           data-bs-target="#addQueueAction"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);">
+                                                            <i class='bx bx-plus'></i>
+                                                            Add Queue
+                                                        </a>
+                                                        <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
+                                                           data-bs-target="#markAsAttended"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                            Attend Class</a>
 
-                                                    <a class="dropdown-item cancelMarkClass"
-                                                       data-class_date="{{ $item->student_date }}"
-                                                       data-class_time="{{ $item->student_time }}"
-                                                       data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                        Cancel Class</a>
+                                                        <a class="dropdown-item cancelMarkClass"
+                                                           data-class_date="{{ $item->student_date }}"
+                                                           data-class_time="{{ $item->student_time }}"
+                                                           data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                            Cancel Class</a>
 
-                                                    <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
-                                                       data-bs-target="#markAsabsent"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                                                        Absent Class</a>
-                                                @endif
-                                                @if (!is_null($item->teacher))
-                                                    <a class="dropdown-item" data-session_id="{{ $item->id }}"
-                                                       href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
-                                                            class='bx bx-door-open'></i>
-                                                        Enter Class</a>
-                                                @endif
-                                                <a class="dropdown-item sendTeacherLogin"
-                                                   data-csrf_token="{{ csrf_token() }}"
-                                                   data-user_id="{{ $item->teacher_id }}"
-                                                   data-session_id="{{ $item->id }}"
-                                                   href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                    Send Teacher Login</a>
-                                                @if ($isGroup === false)
-                                                    <a class="dropdown-item sendParentLogin"
-                                                       data-csrf_token="{{ csrf_token() }}"
-                                                       data-user_id="{{ $item->parent_id }}"
+                                                        <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
+                                                           data-bs-target="#markAsabsent"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                                            Absent Class</a>
+                                                    @endif
+                                                    <a class="dropdown-item sendWhatsappMessage"
+                                                       data-bs-toggle="modal"
+                                                       data-bs-target="#sendWhatsappMessage"
+                                                       data-teacher_id="{{ $item->teacher_id }}"
+                                                       data-parent_id="{{ $item->parent_id }}"
                                                        data-session_id="{{ $item->id }}"
                                                        href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                        Send Student Login</a>
-                                                @endif
+                                                        Send WA Message</a>
+                                                    <a class="dropdown-item sendTeacherLogin"
+                                                       data-csrf_token="{{ csrf_token() }}"
+                                                       data-user_id="{{ $item->teacher_id }}"
+                                                       data-session_id="{{ $item->id }}"
+                                                       href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                        Send Teacher Login</a>
+                                                    @if ($isGroup === false)
+                                                        <a class="dropdown-item sendParentLogin"
+                                                           data-csrf_token="{{ csrf_token() }}"
+                                                           data-user_id="{{ $item->parent_id }}"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                            Send Student Login</a>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
+
                                     </td>
                                 </tr>
                             @empty
