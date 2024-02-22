@@ -29,8 +29,8 @@ class OnmeetingController extends Controller
     public function __construct($sessionDetails)
     {
         $this->url = "https://onmeeting.co/v2";
-        $this->email = "qurantalent0@gmail.com";
-        $this->password = "Mahmed.1234";
+        $this->email = env('onMeetingUserEmail');
+        $this->password = env('onMeetungUserPassword');
         $this->token = "";
         $this->sessionDetails = $sessionDetails;
     }
