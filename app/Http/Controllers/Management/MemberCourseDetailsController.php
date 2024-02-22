@@ -1107,6 +1107,17 @@ class MemberCourseDetailsController extends Controller
         return view('management.views.member_course_details.show_course_details', compact('data'));
     }
 
+    public function delete_session(Request $request) {
+        $session = MemberCourseDetails::select('id', 'status')->find($request->session_id);
+        if (!in_array($session->status, ['4', '8'])) {
+            $session->forceDelete();
+            session()->flash('success', "Session Deleted Successfully");
+        } else {
+            session()->flash('danger', "Can't Delete This Session");
+        }
+        return redirect()->route('management.CourseHistory', $request->member_course_id);
+    }
+
     public function history_getdetails(Request $request)
     {
         // return $request;
