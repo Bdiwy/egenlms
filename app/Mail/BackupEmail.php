@@ -24,7 +24,7 @@ class BackupEmail extends Mailable
     public function __construct($dbFile)
     {
         $this->dbFile = $dbFile;
-        $this->onQueue('high');
+        $this->onQueue('default');
     }
 
     /**

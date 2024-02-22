@@ -23,6 +23,8 @@ class InvoiceEmail extends Mailable
     public function __construct($emailData)
     {
         $this->emailData = $emailData;
+        $this->onQueue('default');
+
     }
 
     /**

@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Mail\BackupEmail;
 use Carbon\Carbon;
+use App\Models\Setting;
+use App\Mail\BackupEmail;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Mail;
 
 class DatabaseBackup extends Command
 {
