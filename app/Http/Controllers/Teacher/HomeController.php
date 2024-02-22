@@ -467,8 +467,9 @@ class HomeController extends Controller
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
         $class_duration = MemberCourseDetails::find($request->class_id);
-        $this->sendClassUpdateByAllMethods($request->class_id, "1");
         if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
+            $this->sendClassUpdateByAllMethods($request->class_id, "1");
+            
             $class_duration->update([
                 "status"    => '2',
                 "t_start_at"    => $today,

@@ -165,6 +165,8 @@ class HomeController extends Controller
 
         $class_duration = MemberCourseDetails::find($request->class_id);
         if ($class_duration->status == '1' and is_null($class_duration->s_start_at)) {
+            $this->sendClassUpdateByAllMethods($request->class_id, "1",null,null,null,1);
+
             MemberCourseDetails::find($request->class_id)->update([
                 "status"    => '2',
                 "s_start_at"    => $today,

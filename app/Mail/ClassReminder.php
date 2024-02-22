@@ -24,6 +24,8 @@ class ClassReminder extends Mailable
     public function __construct($emailData)
     {
         $this->emailData = $emailData;
+        $this->onQueue('low');
+
     }
 
     /**
