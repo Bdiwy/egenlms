@@ -213,6 +213,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members/{user}/edit/{id}', 'FamilyMemberController@edit')->name('members.edit');
     //    Route::get('family/trials/{id}', 'TrialController@show')->name('trials.show');
     Route::DELETE('members/delete/{id}', 'FamilyMemberController@destroy')->name('members.destroy');
+    Route::DELETE('delete-session/{member_course_details_id}', 'MemberCourseDetailsController@delete_session')->name('members.member_course_details.delete_session');
 
 
     # for family members and trails of one family parent

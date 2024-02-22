@@ -158,6 +158,10 @@
                         @endif value="60"> 60
                     </option>
                     <option
+                        @if (getDurationChecked($i, $data_schedule) == '75' or old('schedule[{{ $i }}][duration]') == '75') selected
+                        @endif value="75"> 75
+                    </option>
+                    <option
                         @if (getDurationChecked($i, $data_schedule) == '90' or old('schedule[{{ $i }}][duration]') == '90') selected
                         @endif value="90"> 90
                     </option>

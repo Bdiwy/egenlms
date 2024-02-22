@@ -52,7 +52,6 @@
                     <option value="30" @if ((isset($item) && $item->duration == '30') || old('duration') == '30') selected @endif>30</option>
                     <option value="45" @if ((isset($item) && $item->duration == '45') || old('duration') == '45') selected @endif>45</option>
                     <option value="60" @if ((isset($item) && $item->duration == '60') || old('duration') == '60') selected @endif>60</option>
-
                 </select>
 
 
