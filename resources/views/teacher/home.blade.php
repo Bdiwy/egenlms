@@ -2,7 +2,7 @@
 @php
     $user = Auth::guard('teacher')->user();
 @endphp
-    
+
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
@@ -408,7 +408,7 @@
                                                     data-class_id="` + session_class_id + `">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                 </a>
-                                                
+
                                                 `);
 
 
