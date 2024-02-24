@@ -198,7 +198,6 @@ class TeacherController extends Controller
 
             $teacher = Teacher::find($id);
 
-            $teacher->update(['first_name' => 'zalabya']);
             $inputs = $request->all();
 
             // if ($request->image) {
@@ -801,15 +800,15 @@ class TeacherController extends Controller
             $student_id = $request['student_id'];
             $parent_id = $request['parent_id'];
             $course_type = $parent->course_type;
-            $max_course_duration = $request->suggested_total_hours;
+            $max_course_duration = $request->suggested_total_hours * 60;
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
-            $currentDate = $startDate->copy();
+            $currentDate = $startDate->copy()->startOfDay();
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
+                $invoice_date = Carbon::now()->setDay($parent->invoice_day)->startOfDay();
                 while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
@@ -848,7 +847,7 @@ class TeacherController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate != $invoice_date;
+                    $condition = $currentDate->notEqualTo($invoice_date);
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {

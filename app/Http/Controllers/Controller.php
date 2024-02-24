@@ -678,7 +678,7 @@ class Controller extends BaseController
                 while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate != $invoice_date;
+                $condition = $currentDate->notEqualTo($invoice_date);
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
 
@@ -714,7 +714,7 @@ class Controller extends BaseController
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate != $invoice_date;
+                    $condition = $currentDate->notEqualTo($invoice_date);
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
