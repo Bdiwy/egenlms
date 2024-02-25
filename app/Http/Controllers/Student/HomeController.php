@@ -22,20 +22,14 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Stripe\StripeClient;
 
 class HomeController extends Controller
 {
 
     private $id;
     private $timezone;
-    public function id()
-    {
-        return $this->id = Auth::guard('student')->user()->id;
-    }
-    public function timezone()
-    {
-        return $this->id = Auth::guard('student')->user()->timezone;
-    }
+
     public function showTodaySessions(Request $request)
     {
         $parentid = $this->id();
@@ -81,6 +75,11 @@ class HomeController extends Controller
         return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
     }
 
+    public function id()
+    {
+        return $this->id = Auth::guard('student')->user()->id;
+    }
+
     public function home()
     {
         $parentid = $this->id();
@@ -104,415 +103,6 @@ class HomeController extends Controller
         }
 
         return $teachersAndStudents;
-    }
-
-    public function timetable()
-    {
-        $student = Auth::guard('student')->user();
-        $arry_of_days = collect(['Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null]);
-        $arry = array('Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null);
-        // return $arry_of_days;
-        if ($student->member_course) {
-            $member_courses = $student->member_course;
-            foreach ($member_courses as $member_course) {
-                $schedule = $member_course->schedule;
-                $schedule = json_decode($schedule);
-                if ($schedule) {
-                    foreach ($schedule as $sched) {
-                        foreach ($arry_of_days->keys() as $index => $arry_of_day) {
-                            // return $arry_of_day;
-                            if ($sched->value == $arry_of_day) {
-                                $new_data = array(
-                                    'Course name' => $member_course->course->name,
-                                    'Student name' => student_name($member_course->family_member_id),
-                                    'Teacher name' => teacher_name($member_course->teacher_id),
-                                    'Class time' => date('h:i A', strtotime($sched->time)),
-                                    'Class duration' => $sched->duration,
-                                );
-                                $arry[$arry_of_day][] = $new_data;
-                                // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
-                            } else {
-                            }
-                        }
-                    }
-                }
-            }
-            $member_courses = $arry;
-
-            // $member_courses = MemberCourseResource::collection($member_courses);
-
-        } else {
-            $member_courses = null;
-        }
-        // return $arry;
-
-        //  $data = array('courses' => $member_courses);
-        $data = array_filter($member_courses, function ($value) {
-            return $value !== null;
-        });
-        // return response()->json($data, 200);
-        return view('student.views.timetable', compact('data'));
-    }
-    public function studentslist()
-    {
-        $data = FamilyMembers::where('parent_id', $this->id())->get();
-        return view('student.views.studentslist', compact('data'));
-    }
-
-    public function change_class_status(Request $request)
-    {
-        $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
-
-        $class_duration = MemberCourseDetails::find($request->class_id);
-        if ($class_duration->status == '1' and is_null($class_duration->s_start_at)) {
-            $this->sendClassUpdateByAllMethods($request->class_id, "1",null,null,null,1);
-
-            MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '2',
-                "s_start_at"    => $today,
-            ]);
-            return response()->json([
-                'status' => '2',
-                'link_class'  => meating_link_from_session($request->class_id)
-
-            ]);
-        }
-
-        if ($class_duration->status == '2' and is_null($class_duration->s_start_at)) {
-            MemberCourseDetails::find($request->class_id)->update([
-                "status"    => '10',
-                "s_start_at"    => $today,
-            ]);
-            return response()->json([
-                'status' => '10'
-            ]);
-        }
-    }
-
-
-    public function library(Request $request)
-    {
-        $query = $request->query('query');
-        $selectedCategory = $request->query('filter');
-
-        if (!is_null($query) && is_null($selectedCategory)) {
-            $posts = Libirary::where('category_id', '!=', null)
-                ->when(!is_null($query), function ($queryBuilder) use ($query) {
-                    return $queryBuilder->where('name', 'LIKE', "%$query%");
-                })
-                ->paginate(100);
-        } else if (is_null($query) && !is_null($selectedCategory)) {
-            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
-            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
-        } else if (!is_null($query) && !is_null($selectedCategory)) {
-            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
-            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
-        } else {
-            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
-        }
-
-        $categories = Libirary::where('type', 'category')->get();
-
-        return view('student.views.library', compact('posts', 'categories', 'selectedCategory', 'query'));
-    }
-    public function billing()
-    {
-        $parentid = Auth::guard('student')->user()->id;
-
-        $total_invoice = Invoice::where([['parent_id', $parentid], ['serial', '!=', null]])->get();
-        return view('student.views.billing', compact('total_invoice'));
-    }
-
-    public function history($id)
-    {
-        $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note')->where('student_id', $id)->orderBy('student_date', 'DESC')->paginate(30);
-
-        return view('student.views.history', compact('data', 'sname'));
-    }
-    public function course_details($id)
-    {
-        // $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
-
-        return view('student.views.history_course', compact('data'));
-    }
-    public function privacyPolicy()
-    {
-        return view('student.views.privacy');
-    }
-
-
-    public function Cancel_request(Request $request)
-    {
-
-        if ($request->type == '0') {
-            // is reschedual
-            $request->validate([
-                "class_id"      => "required|numeric",
-                "teacher_id"      => "required|numeric",
-                "date"          => "required|required|date|after_or_equal:today",
-                "time"          => "required|date_format:H:i",
-                "type"          => "required",
-            ]);
-            $date =  date("Y-m-d", strtotime($request->date));
-            $time =  date("H:i", strtotime($request->time));
-            $teacherDate = Teacher::select('timezone')->find($request->teacher_id);
-            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
-
-
-            $teacher_tz = $teacherDate->timezone; # get tz from DB
-            $parent_tz  = $this->timezone(); # get parent tz from DB
-            $system_tz  = system_tz(); # get system tz from DB
-
-            $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-            $duration = $class_duration->duration;
-            $checkTeacher = checkAvailablitiyTeacher($request->teacher_id, $teacher_time, $duration);
-            if ($checkTeacher[0]) {
-                Cancel_request::create([
-                    "class_id"  => $request->class_id,
-                    "user_id"   => $this->id(),
-                    "to_user" => $request->teacher_id,
-                    "status"    => '0',
-                    "type"  => '2', # 2->is reschedual ## 1-> makup
-                    "date"  => $request->date,
-                    "time"  => $request->time,
-                    "timezone"  => $this->timezone(),
-                    "user_type" => '1',  # 1-> student # 2-> teacher
-                ]);
-                return response()->json([
-                    'msg'   => "Sent request successfully",
-                    'status' => 1
-                ]);
-            } else {
-                return response()->json([
-                    'msg' => "Teacher has session in this time",
-                    'status' => 0
-                ], 200);
-            }
-        }
-
-        if ($request->type == '1') {
-            // is makup
-            $request->validate([
-                "class_id"      => "required|numeric",
-                "type"          => "required",
-            ]);
-            $session = MemberCourseDetails::select('type', 'teacher_id')->find($request->class_id);
-            if ($session->type == "2") {
-                return response()->json([
-                    'msg'   => "Can't makeup for Trial session ",
-                    'status' => 0
-                ]);
-            }
-            Cancel_request::create([
-                "class_id"  => $request->class_id,
-                "user_id"   => $this->id(),
-                "to_user" => $session->teacher_id,
-                "status"    => '0',
-                "type"  => '1', # 2->is reschedual ## 1-> makup
-                "timezone"  => $this->timezone(),
-                "user_type" => '1',  # 1-> student # 2-> teacher
-            ]);
-
-            return response()->json([
-                'msg'   => "Sent request successfully",
-                'status' => 1
-            ]);
-        }
-        return response()->json([
-            'msg'   => "Bad entries",
-            'status' => 0
-        ]);
-    }
-
-    public function pay_paypal_invoice(Request $request)
-    {
-        $invoice = base64_decode($request->id);
-        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
-        $courses = [];
-        if ($data->group_id) {
-            $courses = Group::where('id', $data->group_id)->get();
-        } else {
-            if ($data->member_course_id)
-                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
-        }
-        return view('student.views.payinvoice', compact('data', 'courses'));
-    }
-
-    public function pay_strip_invoice(Request $request)
-    {
-        $invoice = base64_decode($request->id);
-        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
-        $courses = [];
-        if ($data->group_id) {
-            $courses = Group::where('id', $data->group_id)->get();
-        } else {
-            if ($data->member_course_id)
-                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
-        }
-        $secdrft = $this->createStripeOrderSecetKey($data);
-        return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft'));
-    }
-
-    public function createStripeOrderSecetKey($invoice)
-    {
-//        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = payment_mesthods('stripe')[1];
-
-        $stripe = new \Stripe\StripeClient($secretKey);
-        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
-        foreach ($invoice->manual_invoices as $invoice) {
-            $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
-        }
-        $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => round($total) * 100,
-            'currency' => $invoice->currency,
-            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
-            //            'automatic_payment_methods' => [
-            //                'enabled' => true,
-            //            ],
-            'payment_method_types' => ['card']
-        ]);
-
-        $output = [
-            'clientSecret' => $paymentIntent->client_secret,
-        ];
-        return json_encode($output);
-    }
-
-    public function confirm_strip(Request $request, $callback)
-    {
-        //         $callback; # serial number of invoice
-        //         $request;
-        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = payment_mesthods('stripe')[1];
-
-        $invoice_serial = base64_decode($callback);
-        $stripe = new \Stripe\StripeClient($secretKey);
-
-        $payment = $stripe->paymentIntents->retrieve($request->payment_intent, []);
-
-        if ($payment->id === $request->payment_intent and $payment->status === "succeeded") {
-            $invoice = Invoice::where('serial', $invoice_serial)->first();
-            if (!$invoice) {
-                session()->flash('danger', "Something is wrong, contact us");
-                // return redirect()->route('management.members.show', $student_id)->withInput();
-                return redirect()->route('student.payment.failed', $callback);
-            }
-
-            DB::beginTransaction();
-            Invoice::where('serial', $invoice_serial)->update([
-                'status' => '1'
-            ]);
-            MemberCourse::where('has_invoice', $invoice->id)->update([
-                'status' => '1'
-            ]);
-            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
-                'class_status' => '1'
-            ]);
-
-            $depart = Transaction::create([
-                "head"  => 'Invoice',
-                "description"   => "Invoice from student dashboard via strip",
-                "basic" => $payment->amount,
-                "additional"    => 0,
-                "taxes" => 0,
-                "total" => $payment->amount,
-                "currancy"  => ucwords($payment->currency),
-                "getway"    => 'Strip',
-                "transaction_id"    => $payment->id,
-                "type"  => '1',
-                "invoice_id" => $invoice->id
-            ]);
-
-            if ($depart) {
-
-                DB::commit();
-                return redirect()->route('student.payment.success');
-            } else {
-                DB::rollBack();
-                return redirect()->route('student.payment.failed', $callback);
-            }
-        }
-    }
-
-
-    public function paymentsuccess()
-    {
-        return view('student.views.paymentsuccess');
-    }
-    public function paymentfailed($serial)
-    {
-        return view('student.views.paymentfailed', compact($serial));
-    }
-
-
-    public function success(Request $request)
-    {
-        if ($request->orderStatus == 'COMPLETED') {
-            $invoice = Invoice::where('serial', $request->serial)->first();
-            if (!$invoice) {
-                return response()->json([
-                    "status"    => '0',
-                    "msg"       => 'Something is wrong please refresh page and try again'
-                ]);
-            }
-            $request->validate([
-                'amount'            => ["required"],
-                'currency'          => ["required"],
-                'orderStatus'       => ["required"],
-                'payee_address'     => ["required"],
-                'transactionId'     => ["required"],
-            ]);
-
-
-            DB::beginTransaction();
-            Invoice::where('serial', $request->serial)->update([
-                'status' => '1'
-            ]);
-            MemberCourse::where('has_invoice', $invoice->id)->update([
-                'status' => '1'
-            ]);
-            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
-                'class_status' => '1'
-            ]);
-
-            $depart = Transaction::create([
-                "head"  => 'Invoice',
-                "description"   => "Paypal Invoice from student dashboard",
-                "basic" => $request->amount,
-                "additional"    => 0,
-                "taxes" => 0,
-                "total" => $request->amount,
-                "currancy"  => $request->currency,
-                "getway"    => 'Paypal',
-                "transaction_id"    => $request->transactionId,
-                "type"  => '1',
-                "invoice_id" => $invoice->id
-            ]);
-
-            if ($depart) {
-
-                DB::commit();
-                return response()->json([
-                    "status"    => '1',
-                    "msg"       => 'Payment Successfully',
-                ]);
-            } else {
-                DB::rollBack();
-                return response()->json([
-                    "status"    => '0',
-                    "msg"       => 'Something is wrong please refresh page and try again'
-                ]);
-            }
-        } else {
-            return response()->json([
-                "status"    => '0',
-                "msg"       => "Payment uncompleted"
-            ]);
-        }
     }
 
     private function getParentCoursesData($search_date)
@@ -584,6 +174,427 @@ class HomeController extends Controller
         }
 
         return [$total_hours, $remaining_hours, $taken_hours, $today_sessions, $group_sessions];
+    }
+
+    public function timetable()
+    {
+        $student = Auth::guard('student')->user();
+        $arry_of_days = collect(['Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null]);
+        $arry = array('Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null);
+        // return $arry_of_days;
+        if ($student->member_course) {
+            $member_courses = $student->member_course;
+            foreach ($member_courses as $member_course) {
+                $schedule = $member_course->schedule;
+                $schedule = json_decode($schedule);
+                if ($schedule) {
+                    foreach ($schedule as $sched) {
+                        foreach ($arry_of_days->keys() as $index => $arry_of_day) {
+                            // return $arry_of_day;
+                            if ($sched->value == $arry_of_day) {
+                                $new_data = array(
+                                    'Course name' => $member_course->course->name,
+                                    'Student name' => student_name($member_course->family_member_id),
+                                    'Teacher name' => teacher_name($member_course->teacher_id),
+                                    'Class time' => date('h:i A', strtotime($sched->time)),
+                                    'Class duration' => $sched->duration,
+                                );
+                                $arry[$arry_of_day][] = $new_data;
+                                // $arry[$arry_of_day]['data']['ourse_name'] = $member_course->course->name;
+                            } else {
+                            }
+                        }
+                    }
+                }
+            }
+            $member_courses = $arry;
+
+            // $member_courses = MemberCourseResource::collection($member_courses);
+
+        } else {
+            $member_courses = null;
+        }
+        // return $arry;
+
+        //  $data = array('courses' => $member_courses);
+        $data = array_filter($member_courses, function ($value) {
+            return $value !== null;
+        });
+        // return response()->json($data, 200);
+        return view('student.views.timetable', compact('data'));
+    }
+
+    public function studentslist()
+    {
+        $data = FamilyMembers::where('parent_id', $this->id())->get();
+        return view('student.views.studentslist', compact('data'));
+    }
+
+    public function change_class_status(Request $request)
+    {
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
+
+        $class_duration = MemberCourseDetails::find($request->class_id);
+        if ($class_duration->status == '1' and is_null($class_duration->s_start_at)) {
+            $this->sendClassUpdateByAllMethods($request->class_id, "1", null, null, null, 1);
+
+            MemberCourseDetails::find($request->class_id)->update([
+                "status" => '2',
+                "s_start_at" => $today,
+            ]);
+            return response()->json([
+                'status' => '2',
+                'link_class' => meating_link_from_session($request->class_id)
+
+            ]);
+        }
+
+        if ($class_duration->status == '2' and is_null($class_duration->s_start_at)) {
+            MemberCourseDetails::find($request->class_id)->update([
+                "status" => '10',
+                "s_start_at" => $today,
+            ]);
+            return response()->json([
+                'status' => '10'
+            ]);
+        }
+    }
+
+
+    public function library(Request $request)
+    {
+        $request->validate([
+            'query' => 'nullable|string',
+            'query' => 'nullable|string'
+        ]);
+        $query = $request->query('query');
+        $selectedCategory = $request->query('filter');
+
+        if (!is_null($selectedCategory)) {
+            if ($selectedCategory == 0) {
+                if (!is_null($query)) {
+                    $posts = Libirary::where('name', 'LIKE', "%$query%")->paginate(100);
+                } else {
+                    $posts = Libirary::whereNotNull('category_id')->paginate(100);
+                }
+            } else {
+                if (!is_null($query)) {
+                    $posts = Libirary::where([['category_id', $selectedCategory], ['name', 'LIKE', "%$query%"]])->paginate(100);
+                } else {
+                    $posts = Libirary::where('category_id', $selectedCategory)->paginate(100);
+                }
+            }
+        }
+
+        $categories = Libirary::whereNull('category_id')->get();
+
+        return view('student.views.library', compact('posts', 'categories', 'selectedCategory', 'query'));
+    }
+
+    public function billing()
+    {
+        $parentid = Auth::guard('student')->user()->id;
+
+        $total_invoice = Invoice::where([['parent_id', $parentid], ['serial', '!=', null]])->get();
+        return view('student.views.billing', compact('total_invoice'));
+    }
+
+    public function history($id)
+    {
+        $sname = student_name($id);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note')->where('student_id', $id)->orderBy('student_date', 'DESC')->paginate(30);
+
+        return view('student.views.history', compact('data', 'sname'));
+    }
+
+    public function course_details($id)
+    {
+        // $sname = student_name($id);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
+
+        return view('student.views.history_course', compact('data'));
+    }
+
+    public function privacyPolicy()
+    {
+        return view('student.views.privacy');
+    }
+
+
+    public function Cancel_request(Request $request)
+    {
+
+        if ($request->type == '0') {
+            // is reschedual
+            $request->validate([
+                "class_id" => "required|numeric",
+                "teacher_id" => "required|numeric",
+                "date" => "required|required|date|after_or_equal:today",
+                "time" => "required|date_format:H:i",
+                "type" => "required",
+            ]);
+            $date = date("Y-m-d", strtotime($request->date));
+            $time = date("H:i", strtotime($request->time));
+            $teacherDate = Teacher::select('timezone')->find($request->teacher_id);
+            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
+
+
+            $teacher_tz = $teacherDate->timezone; # get tz from DB
+            $parent_tz = $this->timezone(); # get parent tz from DB
+            $system_tz = system_tz(); # get system tz from DB
+
+            $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+            $duration = $class_duration->duration;
+            $checkTeacher = checkAvailablitiyTeacher($request->teacher_id, $teacher_time, $duration);
+            if ($checkTeacher[0]) {
+                Cancel_request::create([
+                    "class_id" => $request->class_id,
+                    "user_id" => $this->id(),
+                    "to_user" => $request->teacher_id,
+                    "status" => '0',
+                    "type" => '2', # 2->is reschedual ## 1-> makup
+                    "date" => $request->date,
+                    "time" => $request->time,
+                    "timezone" => $this->timezone(),
+                    "user_type" => '1',  # 1-> student # 2-> teacher
+                ]);
+                return response()->json([
+                    'msg' => "Sent request successfully",
+                    'status' => 1
+                ]);
+            } else {
+                return response()->json([
+                    'msg' => "Teacher has session in this time",
+                    'status' => 0
+                ], 200);
+            }
+        }
+
+        if ($request->type == '1') {
+            // is makup
+            $request->validate([
+                "class_id" => "required|numeric",
+                "type" => "required",
+            ]);
+            $session = MemberCourseDetails::select('type', 'teacher_id')->find($request->class_id);
+            if ($session->type == "2") {
+                return response()->json([
+                    'msg' => "Can't makeup for Trial session ",
+                    'status' => 0
+                ]);
+            }
+            Cancel_request::create([
+                "class_id" => $request->class_id,
+                "user_id" => $this->id(),
+                "to_user" => $session->teacher_id,
+                "status" => '0',
+                "type" => '1', # 2->is reschedual ## 1-> makup
+                "timezone" => $this->timezone(),
+                "user_type" => '1',  # 1-> student # 2-> teacher
+            ]);
+
+            return response()->json([
+                'msg' => "Sent request successfully",
+                'status' => 1
+            ]);
+        }
+        return response()->json([
+            'msg' => "Bad entries",
+            'status' => 0
+        ]);
+    }
+
+    public function timezone()
+    {
+        return $this->id = Auth::guard('student')->user()->timezone;
+    }
+
+    public function pay_paypal_invoice(Request $request)
+    {
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
+        return view('student.views.payinvoice', compact('data', 'courses'));
+    }
+
+    public function pay_strip_invoice(Request $request)
+    {
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
+        $secdrft = $this->createStripeOrderSecetKey($data);
+        return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft'));
+    }
+
+    public function createStripeOrderSecetKey($invoice)
+    {
+//        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = payment_mesthods('stripe')[1];
+
+        $stripe = new StripeClient($secretKey);
+        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        foreach ($invoice->manual_invoices as $invoice) {
+            $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        }
+        $paymentIntent = $stripe->paymentIntents->create([
+            'amount' => round($total) * 100,
+            'currency' => $invoice->currency,
+            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+            //            'automatic_payment_methods' => [
+            //                'enabled' => true,
+            //            ],
+            'payment_method_types' => ['card']
+        ]);
+
+        $output = [
+            'clientSecret' => $paymentIntent->client_secret,
+        ];
+        return json_encode($output);
+    }
+
+    public function confirm_strip(Request $request, $callback)
+    {
+        //         $callback; # serial number of invoice
+        //         $request;
+        // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = payment_mesthods('stripe')[1];
+
+        $invoice_serial = base64_decode($callback);
+        $stripe = new StripeClient($secretKey);
+
+        $payment = $stripe->paymentIntents->retrieve($request->payment_intent, []);
+
+        if ($payment->id === $request->payment_intent and $payment->status === "succeeded") {
+            $invoice = Invoice::where('serial', $invoice_serial)->first();
+            if (!$invoice) {
+                session()->flash('danger', "Something is wrong, contact us");
+                // return redirect()->route('management.members.show', $student_id)->withInput();
+                return redirect()->route('student.payment.failed', $callback);
+            }
+
+            DB::beginTransaction();
+            Invoice::where('serial', $invoice_serial)->update([
+                'status' => '1'
+            ]);
+            MemberCourse::where('has_invoice', $invoice->id)->update([
+                'status' => '1'
+            ]);
+            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                'class_status' => '1'
+            ]);
+
+            $depart = Transaction::create([
+                "head" => 'Invoice',
+                "description" => "Invoice from student dashboard via strip",
+                "basic" => $payment->amount,
+                "additional" => 0,
+                "taxes" => 0,
+                "total" => $payment->amount,
+                "currancy" => ucwords($payment->currency),
+                "getway" => 'Strip',
+                "transaction_id" => $payment->id,
+                "type" => '1',
+                "invoice_id" => $invoice->id
+            ]);
+
+            if ($depart) {
+
+                DB::commit();
+                return redirect()->route('student.payment.success');
+            } else {
+                DB::rollBack();
+                return redirect()->route('student.payment.failed', $callback);
+            }
+        }
+    }
+
+    public function paymentsuccess()
+    {
+        return view('student.views.paymentsuccess');
+    }
+
+    public function paymentfailed($serial)
+    {
+        return view('student.views.paymentfailed', compact($serial));
+    }
+
+    public function success(Request $request)
+    {
+        if ($request->orderStatus == 'COMPLETED') {
+            $invoice = Invoice::where('serial', $request->serial)->first();
+            if (!$invoice) {
+                return response()->json([
+                    "status" => '0',
+                    "msg" => 'Something is wrong please refresh page and try again'
+                ]);
+            }
+            $request->validate([
+                'amount' => ["required"],
+                'currency' => ["required"],
+                'orderStatus' => ["required"],
+                'payee_address' => ["required"],
+                'transactionId' => ["required"],
+            ]);
+
+
+            DB::beginTransaction();
+            Invoice::where('serial', $request->serial)->update([
+                'status' => '1'
+            ]);
+            MemberCourse::where('has_invoice', $invoice->id)->update([
+                'status' => '1'
+            ]);
+            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                'class_status' => '1'
+            ]);
+
+            $depart = Transaction::create([
+                "head" => 'Invoice',
+                "description" => "Paypal Invoice from student dashboard",
+                "basic" => $request->amount,
+                "additional" => 0,
+                "taxes" => 0,
+                "total" => $request->amount,
+                "currancy" => $request->currency,
+                "getway" => 'Paypal',
+                "transaction_id" => $request->transactionId,
+                "type" => '1',
+                "invoice_id" => $invoice->id
+            ]);
+
+            if ($depart) {
+
+                DB::commit();
+                return response()->json([
+                    "status" => '1',
+                    "msg" => 'Payment Successfully',
+                ]);
+            } else {
+                DB::rollBack();
+                return response()->json([
+                    "status" => '0',
+                    "msg" => 'Something is wrong please refresh page and try again'
+                ]);
+            }
+        } else {
+            return response()->json([
+                "status" => '0',
+                "msg" => "Payment uncompleted"
+            ]);
+        }
     }
 
     public function error()
