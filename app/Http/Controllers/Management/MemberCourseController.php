@@ -1059,9 +1059,11 @@ class MemberCourseController extends Controller
             }
         }
         $memberCourse->member_course_details;
+        $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count'));
     }
 
     /*
@@ -1376,8 +1378,9 @@ class MemberCourseController extends Controller
         return back();
     }
 
-    public function free_course($id)
+    public function free_course($id,$parentID)
     {
+        // return $id;
         // $member_course = MemberCourse::find($id);
         $item = FamilyMembers::find($id);
         $courses = Course::select('id', 'name')->get();

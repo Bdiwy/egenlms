@@ -204,22 +204,22 @@
                                             @endphp
                                             <a
                                                 href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
-                                            <p>
-                                            <div class="small">@if($isfilter)
+                                            <div class="small">
+                                                @if($isfilter)
                                                     {{date('Y-m-d', strtotime($item->student_date))}}
-                                                @endif</div>
-                                            <small>{{ date('h:i a', strtotime($item->student_time)) }}</small></p>
+                                                @endif
+                                            </div>
+                                            <small>{{ date('h:i a', strtotime($item->student_time)) }}</small>
                                         @endif
                                     </td>
                                     <td>
                                         @if (!is_null($item->teacher))
                                             <a
                                                 href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->last_name }}</a>
-                                            <p>
                                             <div class="small">@if($isfilter)
                                                     {{date('Y-m-d', strtotime($item->teacher_date))}}
                                                 @endif</div>
-                                            <small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small></p>
+                                            <small>{{ date('h:i a', strtotime($item->teacher_time)) }}</small>
                                         @endif
                                     </td>
                                     <td>{{ $item->course_material->name }}
