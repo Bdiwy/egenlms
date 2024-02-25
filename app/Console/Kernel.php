@@ -10,20 +10,20 @@ class Kernel extends ConsoleKernel
     /**
      * Define the application's command schedule.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
+     * @param Schedule $schedule
      * @return void
      */
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('class:reminder')->everyFiveMinutes();
-        $schedule->command('teacher:daily_reminder')->dailyAt('0:00');
-        $schedule->command('teacher:late_reminder')->cron('3,18,33,48 * * * *');
+        $schedule->command('class:reminder')->everyFiveMinutes()->appendOutputTo(storage_path('logs/class_reminder.log'));
+        $schedule->command('teacher:daily_reminder')->dailyAt('0:00')->appendOutputTo(storage_path('logs/teacher_daily_reminder.log'));
+        $schedule->command('teacher:late_reminder')->cron('3,18,33,48 * * * *')->appendOutputTo(storage_path('logs/teacher_late_reminder.log'));
 
-        $schedule->command('invoice:daily_sender')->dailyAt('1:00');
-        $schedule->command('invoice:reminder')->dailyAt('2:00');
-        $schedule->command('reminder:make_up')->dailyAt('3:00');
-        $schedule->command('database:backup')->dailyAt('5:00');
+        $schedule->command('invoice:daily_sender')->dailyAt('1:00')->appendOutputTo(storage_path('logs/invoice_daily_sender.log'));
+        $schedule->command('invoice:reminder')->dailyAt('2:00')->appendOutputTo(storage_path('logs/invoice_reminder.log'));
+        $schedule->command('reminder:make_up')->dailyAt('3:00')->appendOutputTo(storage_path('logs/reminder_make_up.log'));
+        $schedule->command('database:backup')->dailyAt('5:00')->appendOutputTo(storage_path('logs/db_backup.log'));
     }
 
     /**
