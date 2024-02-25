@@ -303,26 +303,30 @@ class HomeController extends Controller
 
     public function library(Request $request)
     {
+        $request->validate([
+            'query' => 'nullable|string',
+            'query' => 'nullable|string'
+        ]);
         $query = $request->query('query');
         $selectedCategory = $request->query('filter');
 
-        if (!is_null($query) && is_null($selectedCategory)) {
-            $posts = Libirary::where('category_id', '!=', null)
-                ->when(!is_null($query), function ($queryBuilder) use ($query) {
-                    return $queryBuilder->where('name', 'LIKE', "%$query%");
-                })
-                ->paginate(100);
-        } else if (is_null($query) && !is_null($selectedCategory)) {
-            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
-            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
-        } else if (!is_null($query) && !is_null($selectedCategory)) {
-            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
-            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
-        } else {
-            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+        if (!is_null($selectedCategory)) {
+            if ($selectedCategory == 0) {
+                if (!is_null($query)) {
+                    $posts = Libirary::where('name', 'LIKE', "%$query%")->paginate(100);
+                } else {
+                    $posts = Libirary::whereNotNull('category_id')->paginate(100);
+                }
+            } else {
+                if (!is_null($query)) {
+                    $posts = Libirary::where([['category_id', $selectedCategory], ['name', 'LIKE', "%$query%"]])->paginate(100);
+                } else {
+                    $posts = Libirary::where('category_id', $selectedCategory)->paginate(100);
+                }
+            }
         }
 
-        $categories = Libirary::where('type', 'category')->get();
+        $categories = Libirary::whereNull('category_id')->get();
 
         return view('teacher.views.library', compact('posts', 'categories', 'query', 'selectedCategory'));
     }
