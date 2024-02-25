@@ -248,14 +248,14 @@
                                     </td>
                                     <td>
                                         <div class="d-flex align-items-center">
-                                            @if (!is_null($item->teacher))
-                                                <a class="btn btn-primary me-2" data-session_id="{{ $item->id }}"
+                                            @if (!is_null($item->teacher) and in_array($item->status, [1, 2, 10]))
+                                                <a class="btn btn-label-success me-2" data-session_id="{{ $item->id }}"
                                                    href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
                                                         class='bx bx-door-open'></i>
-                                                    Enter Class</a>
+                                                    </a>
                                             @endif
                                             <div class="dropdown">
-                                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                                <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                                         data-bs-toggle="dropdown" aria-expanded="false">
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
