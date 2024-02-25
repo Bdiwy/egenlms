@@ -691,7 +691,7 @@ class Controller extends BaseController
                 return redirect()->back()->withInput();
             }
             while ($condition) {
-                foreach ($old_course->schedule as $item) {
+                foreach (json_decode($old_course->schedule, true) as $item) {
                     // Check if the value is present and matches the current day's English day name
                     if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
                         if (!$item['time']) {
