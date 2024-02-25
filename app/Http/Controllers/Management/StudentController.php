@@ -327,7 +327,7 @@ class StudentController extends Controller
                 'user_id'     => $newUser->id,
                 'user_type'     => '1'
             ],
-            ['password'          => $inputs['password']]
+            ['password'          => $request->password]
         );
 
         session()->flash('success', 'New Family added');
@@ -497,7 +497,7 @@ class StudentController extends Controller
         if ($request->has('password') && !empty($request->password)) {
             passwordsUpdate::updateOrCreate(
                 ['user_id'     => $id, 'user_type'     => '1'],
-                ['password'          => $inputs['password']]
+                ['password'          => $request->password]
             );
         }
         $item->update($inputs);
