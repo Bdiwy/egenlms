@@ -79,7 +79,7 @@
                                         <ul class="dropdown-menu dropdown-menu-end">
 
                                             <li>
-                                                <a href="{{ route('management.members.member_courses.free_course', [$data->parent_id, $data->id]) }}"
+                                                <a href="{{ route('management.members.member_courses.free_course', [$data->id, $data->parent_id]) }}"
                                                    class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
                                                     Course</a>
                                             </li>
