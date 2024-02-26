@@ -78,7 +78,7 @@
                                             @if ($item->parent_id)
                                                 <form
                                                     action="{{ route('management.trials.edit', ['user' => $item->parent_id, 'id' => $item->id]) }}"
-                                                    method="post">
+                                                    method="POST">
                                                     @csrf
                                                     <input name="data" value="{{ $item }}" id="data" hidden>
                                                     <button type="submit" class="btn btn-label-primary">

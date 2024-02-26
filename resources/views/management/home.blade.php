@@ -229,11 +229,6 @@
                                         {!! hours_left($item->member_course_id, $item->type) !!}
                                     </td>
                                     <td>
-                                        {{-- <a href="{{ route('management.ClassHistory', $item->id) }}"
-                                    data-status="{{ $item->id }}">
-                                    {!! getStatusBadge($item->status) !!}
-                                    <p><small> Show Details </small></p>
-                                </a> --}}
                                         <a href="{{ route('management.ClassHistory', $item->id) }}"
                                            data-status="{{ $item->id }}">
                                             {!! getStatusBadge($item->status) !!}<br>

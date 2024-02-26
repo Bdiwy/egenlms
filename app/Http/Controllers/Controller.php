@@ -601,7 +601,7 @@ class Controller extends BaseController
         ]);
         # 1-> Non-Recurring ## 2-> Recurring
         $parent = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id)->first();
-        $teacher = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id)->first();
+        $teacher = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id);
         $teacher_tz = $teacher->timezone; # get tz from DB
         $parent_tz = $parent->timezone; # get parent tz from DB
         $system_tz = system_tz(); # get system tz from DB
@@ -746,7 +746,6 @@ class Controller extends BaseController
                 $duration = $schedual_item['duration'];
                 $teacher_id = $teacher->id;
                 $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-
 
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher

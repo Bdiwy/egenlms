@@ -85,7 +85,6 @@ class MemberCourseDetailsController extends Controller
             'duration' => 'required|numeric',
             'date' => 'required|date|after:yesterday',
         ]);
-        $student = FamilyMembers::find($student_id);
         $parent = Student::find($user_id);
         $member_course = MemberCourse::find($course_member_id);
         $parent_total_hours = $parent->total_hour;
@@ -100,14 +99,9 @@ class MemberCourseDetailsController extends Controller
         $schedual_item['time'] = $request->time;
         $schedual_item['day'] = $new_name;
         $schedual_item['duration'] = $request->duration;
-        $arry_of_dates = [];
-        $final_schedual = [];
-        $total_member_course_duration = 0;
         $total_old_member_course_duration = 0;
-        $total_member_course_price = 0;
 
         $total_member_course_duration = $request->duration;
-        $today = Carbon::now()->format('Y-m-d');
         foreach ($member_course->member_course_details as $member_course_detail) {
 
 

@@ -43,9 +43,9 @@
 
 <body>
 
-<div class="container">
+<div>
     <div class="authentication-wrapper authentication-basic container-p-y">
-        <div class="authentication-inner" style="max-width: 50%;">
+        <div class="authentication-inner" style="max-width: 600px;">
             <!-- Register -->
             <div class="card">
                 <div class="card-body">
@@ -121,7 +121,7 @@
                         @error('register-error')
                         <div class="mt-2">Error</div>
                         @enderror
-                        <div class="g-recaptcha mb-3" style="margin-left: 25%;"
+                        <div class="g-recaptcha mb-3" style="margin-left: 6rem;"
                              data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
                         </div>
 
