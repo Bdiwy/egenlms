@@ -36,7 +36,7 @@
 
     <div class="container">
         <div class="authentication-wrapper authentication-basic container-p-y">
-            <div class="authentication-inner">
+            <div class="authentication-inner" style="max-width: 450px;">
                 <!-- Register -->
                 <div class="card">
                     <div class="card-body">
@@ -96,7 +96,7 @@
                                            for="remember">Remeber me</label>
                                 </div>
                             </div>
-                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}"></div>
+                            <div class="g-recaptcha mb-3" style="margin-left: 3rem;" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}"></div>
                             <div class="mb-3">
                                 <button class="btn btn-primary d-grid w-100" type="submit" id="sign-in">Sign
                                     in</button>
