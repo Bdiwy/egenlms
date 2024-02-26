@@ -217,8 +217,6 @@ class MemberCourseController extends Controller
             $inputs['price'] = $total_member_course_price;
             $inputs['start_date'] = $request['start_date'];
             $inputs['family_member_id'] = $student_id;
-            $inputs['teacher_id'] = $request['teacher_id'];
-            $inputs['course_id'] = $request['course_id'];
             $inputs['parent_id'] = $parent->id;
             $inputs['status'] = 0;
             $member_course = MemberCourse::create($inputs);

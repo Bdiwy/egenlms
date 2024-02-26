@@ -137,7 +137,7 @@ class HomeController extends Controller
             switch ($is_helper) {
                 case 1:
                     foreach ($const_data as $session) {
-                        $last_session = MemberCourseDetails::select('id')->where('member_course_id', $session->member_course_id)->orderBy('admin_date', 'desc')->first();
+                        $last_session = MemberCourseDetails::with('teacher')->select('id')->where('member_course_id', $session->member_course_id)->orderBy('admin_date', 'desc')->first();
                         if ($session->id == $last_session->id) {
                             $data[] = $session;
                         }
