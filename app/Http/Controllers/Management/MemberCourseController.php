@@ -248,7 +248,7 @@ class MemberCourseController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                return $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
 
 
                 if ($checkTeacher[0]) {
