@@ -1,3 +1,5 @@
+@php use App\Models\Invoice; @endphp
+@php use Carbon\Carbon; @endphp
 @extends('management.layouts.app')
 @php
     $counter = 1;
@@ -33,36 +35,37 @@
                                     <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-
-                                    @permission('show-suspended-student')
+                                    <li>
+                                        <a href="{{ route('management.invoices.status', 'All') }}"
+                                           class=" dropdown-item">
+                                            <i class='bx bx-money-withdraw'></i> All Invoices
+                                            ({{ Invoice::where('belong_to', null)->count() }}
+                                            )
+                                        </a>
+                                    </li>
                                     <li>
                                         <a href="{{ route('management.invoices.status', 'Unpaid') }}"
                                            class=" dropdown-item">
                                             <i class="fa-solid fa-circle-exclamation"></i> Unpaid Invoices
-                                            ({{ \App\Models\Invoice::where([['status', '0'], ['belong_to', null]])->count() }}
+                                            ({{ Invoice::where([['status', '0'], ['belong_to', null]])->count() }}
                                             )
                                         </a>
                                     </li>
-                                    @endpermission
-                                    @permission('show-deactivated-student')
                                     <li>
                                         <a class="dropdown-item"
                                            href="{{ route('management.invoices.status', 'Paid') }}">
                                             <i class='bx bxs-check-circle'></i> Paid Invoices
-                                            ({{ \App\Models\Invoice::where([['status', '1'], ['belong_to', null]])->count() }}
+                                            ({{ Invoice::where([['status', '1'], ['belong_to', null]])->count() }}
                                             )
                                         </a>
                                     </li>
-                                    @endpermission
-                                    @permission('show-deleted-student')
                                     <li>
                                         <a class="dropdown-item"
                                            href="{{ route('management.invoices.status', 'SoftDelete') }}">
                                             <i class="fa-regular fa-trash-can"></i> Deleted Invoices
-                                            ({{ \App\Models\Invoice::onlyTrashed()->count() }})
+                                            ({{ Invoice::onlyTrashed()->count() }})
                                         </a>
                                     </li>
-                                    @endpermission
                                 </ul>
                                 @role('owner')
                                 <a href="{{ route('management.export_invoices') }}" type="button"
@@ -101,7 +104,7 @@
                                         {{ $item->belong_to }}
                                     @endif
                                 </td>
-                                <td>{{ \Carbon\Carbon::parse($item->due_date)->format('d-m-Y') }}</td>
+                                <td>{{ Carbon::parse($item->due_date)->format('d-m-Y') }}</td>
                                 <td><a href="{{ route('management.families.showy', $item->parent_id) }}"
                                        title="View Parent Profile">{{ $item->parent ? $item->parent->first_name . ' ' . $item->parent->last_name : ' -- ' }}</a>
                                 </td>
@@ -121,12 +124,14 @@
                                         @else
                                             <span class="badge bg-label-info d-block mb-2">None</span>
                                         @endif
+                                        +
                                     @elseif(is_null($item->member_course_id) and !is_null($item->group_id))
                                         <a href="{{ route('management.groups.show', $item->group_id) }}">
                                             @php
                                                 echo App\Models\Group::select('name')->find($item->group_id)->name;
                                             @endphp
                                         </a>
+                                        +
                                     @elseif(is_null($item->member_course_id) and is_null($item->group_id))
                                     @endif
                                     @php
@@ -138,7 +143,7 @@
                                         }
                                     @endphp
                                     @if ($counter > 0)
-                                        +{{ $counter }}
+                                        {{ $counter }}
                                         @if($counter > 1)
                                             items
                                         @else
@@ -164,10 +169,10 @@
                                                     <a href="javascript:;" class="dropdown-item">
                                                         <form
                                                             action="{{ route('management.invoices.restore', $item->id) }}"
-                                                            class="d-inline-block" method="POST">
+                                                            class="d-block" method="POST">
                                                             @csrf
                                                             @method('PUT')
-                                                            <span class="text-success restoreStud">
+                                                            <span class="d-block text-success restoreStud">
                                                                                 <i class="fa-solid fa-rotate-right"></i>
                                                                                 Restore</span>
 
@@ -176,14 +181,14 @@
                                                 </li>
                                                 @permission('delete-invoice')
                                                 <li>
-                                                    <a href="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                    <a href="javascript:"
                                                        class="dropdown-item">
                                                         <form
                                                             action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                            class="d-inline-block" method="POST">
+                                                            class="d-block" method="POST">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <span class="text-danger deleteStud">
+                                                            <span class="d-block text-danger deleteStud">
                                                                                 <i class="fa-regular fa-trash-can"></i>
 
                                                                                 Force Delete</span>
@@ -204,7 +209,7 @@
                                                     </a>
 
                                                     @permission('add-invoice')
-                                                    <a href="javascript:;" data-id="{{ $item->id }}"
+                                                    <a href="javascript:" data-id="{{ $item->id }}"
                                                        data-token="{{ csrf_token() }}"
                                                        class="dropdown-item reSendInvoiceNotifi">
                                                         <i class="fa-regular fa-paper-plane"></i>
@@ -214,7 +219,7 @@
 
 
                                                     @permission('paid-invoice')
-                                                    <a href="javascript:;" data-id="{{ $item->id }}"
+                                                    <a href="javascript:" data-id="{{ $item->id }}"
                                                        class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
                                                        data-bs-target="#editUser">
                                                         <i class="fa-solid fa-check"></i>
@@ -223,15 +228,18 @@
                                                     @endpermission
 
                                                     @permission('delete-invoice')
-                                                    <form
-                                                        action="{{ route($resource['route'] . '.destroy', $item->id) }}"
-                                                        style="" class="deletForm" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                                            <i class="fa-regular fa-trash-can"></i> Delete
-                                                        </a>
-                                                    </form>
+                                                    <a href="javascript:" class="dropdown-item">
+                                                        <form
+                                                            action="{{ route($resource['route'] . '.destroy', $item->id) }}"
+                                                            style="" class="d-block deletForm" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <span class="d-block deleteStud">
+                                                                 <i class="fa-regular fa-trash-can"></i> Delete
+                                                            </span>
+                                                        </form>
+                                                    </a>
+
                                                     @endpermission
                                                 @endif
                                             @endif
@@ -284,7 +292,7 @@
                                 @endforeach
                             </select>
 
-                            <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#addhead">
+                            <a href="javascript:" data-bs-toggle="modal" data-bs-target="#addhead">
                                 Add new head
                             </a>
                         </div>
@@ -395,6 +403,28 @@
                     buttonsStyling: false,
                     showCancelButton: true,
                     confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+
+            });
+
+            $('.restoreStud').on('click', function (e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Restore</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Restore!",
                     cancelButtonText: 'Nope, cancel it',
                     customClass: {
                         confirmButton: "btn btn-primary mr-2",
