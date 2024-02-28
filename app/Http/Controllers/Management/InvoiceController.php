@@ -62,12 +62,16 @@ class InvoiceController extends Controller
             $titleOfTable = "Deleted Invoices";
         } else {
             $titleOfTable = $id . " Invoices";
-            if ($id == "Paid") {
-                $status = 1;
-            } elseif ($id == "Unpaid") {
-                $status = 0;
+            if ($id == "All") {
+                $data = Invoice::where("belong_to", null)->orderBy('id')->paginate(50);
+            } else {
+                if ($id == "Paid") {
+                    $status = 1;
+                } elseif ($id == "Unpaid") {
+                    $status = 0;
+                }
+                $data = Invoice::where([['status', $status], ["belong_to", null]])->orderBy('id')->paginate(50);
             }
-            $data = Invoice::where([['status', $status], ["belong_to", null]])->orderBy('id')->paginate(50);
         }
         $resource = $this->resource;
 
@@ -248,33 +252,20 @@ class InvoiceController extends Controller
             ]);
 
             if ($request->custom_invoices) {
+                $invoice->manual_invoices()->forceDelete();
                 foreach ($request->custom_invoices as $custom_invoice) {
-                    $invoice_instance = Invoice::find($custom_invoice["invoice_id"]);
-                    if ($invoice_instance) {
-                        $invoice_instance->update([
-                            "currency" => $currency,
-                            "member_course_id" => $custom_invoice["item"],
-                            "price" => $custom_invoice["price"],
-                            "fees" => $custom_invoice["fee"] / 100,
-                            "additional" => $custom_invoice["additional"],
-                            "parent_id" => $custom_invoice["discount"] / 100,
-                            "due_date" => $request->due_date,
-                            "parent_id" => $request->parent_id,
-                        ]);
-                    } else {
-                        $invoice_instance = new Invoice();
-                        $invoice_instance->belong_to = $invoice->serial;
-                        $invoice_instance->currency = $currency;
-                        $invoice_instance->member_course_id = $custom_invoice["item"];
-                        $invoice_instance->price = $custom_invoice["price"];
-                        $invoice_instance->fees = $custom_invoice["fee"] / 100;
-                        $invoice_instance->additional = $custom_invoice["additional"];
-                        $invoice_instance->discount = $custom_invoice["discount"] / 100;
-                        $invoice_instance->due_date = $request->due_date;
-                        $invoice_instance->parent_id = $request->parent_id;
-                        $invoice_instance->status = 0;
-                        $invoice_instance->save();
-                    }
+                    $invoice_instance = new Invoice();
+                    $invoice_instance->belong_to = $invoice->serial;
+                    $invoice_instance->currency = $currency;
+                    $invoice_instance->member_course_id = $custom_invoice["item"];
+                    $invoice_instance->price = $custom_invoice["price"] ?? 0;
+                    $invoice_instance->fees = $custom_invoice["fee"] / 100;
+                    $invoice_instance->additional = $custom_invoice["additional"] ?? 0;
+                    $invoice_instance->discount = $custom_invoice["discount"] / 100;
+                    $invoice_instance->due_date = $request->due_date;
+                    $invoice_instance->status = 0;
+                    $invoice_instance->parent_id = $parent->id;
+                    $invoice_instance->save();
                 }
             }
 
@@ -290,12 +281,14 @@ class InvoiceController extends Controller
 
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Something is wrong try again');
+            session()->flash('danger', $e->getMessage());
+//            session()->flash('danger', 'Something is wrong try again');
             return redirect()->back();
         }
     }
 
-    public function edit($id)
+    public
+    function edit($id)
     {
         $resource['action'] = 'Edit payment';
         $item = Invoice::with('manual_invoices')->findOrFail($id);
@@ -316,7 +309,8 @@ class InvoiceController extends Controller
         return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
     }
 
-    public function resend(Request $request)
+    public
+    function resend(Request $request)
     {
         $invoice = Invoice::with('parent')->find($request->id);
         $parent_id = $invoice->parent->id;
@@ -335,7 +329,8 @@ class InvoiceController extends Controller
     }
 
 
-    public function changeStatus(Request $request, $id)
+    public
+    function changeStatus(Request $request, $id)
     {
         $invoice = Invoice::findOrfail($id);
         $invoice->update(['status' => 1]);
@@ -343,7 +338,8 @@ class InvoiceController extends Controller
         return redirect()->back();
     }
 
-    public function restore(Request $request, $id)
+    public
+    function restore(Request $request, $id)
     {
         try {
             DB::beginTransaction();
@@ -353,14 +349,15 @@ class InvoiceController extends Controller
             DB::commit();
             session()->flash('success', "Restore successfully");
             return redirect()->back();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', 'Something wrong try again later');
             return redirect()->back();
         }
     }
 
-    public function destroy($id)
+    public
+    function destroy($id)
     {
         try {
 
@@ -383,7 +380,7 @@ class InvoiceController extends Controller
             DB::commit();
             session()->flash('success', 'Delete Payment Successful');
             return redirect()->back();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
 
             DB::rollBack();
             session()->flash('danger', 'Something wrong try again later');
