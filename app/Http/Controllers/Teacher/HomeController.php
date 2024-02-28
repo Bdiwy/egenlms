@@ -360,12 +360,17 @@ class HomeController extends Controller
 
     public function salary_details($id)
     {
-
-        $teacher_salaries = TeacherSalary::select('from_date', 'to_date')->where('id', base64_decode($id))->first();
+        $teacher_salaries = TeacherSalary::with('teacher')->select('from_date', 'to_date', 'teacher_id')->find(base64_decode($id));
 
         $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')
             ->where('teacher_date', '>=', $teacher_salaries->from_date)
             ->where('teacher_date', '<=', $teacher_salaries->to_date)
+            ->where(function ($query) {
+                $query->where([['status', '=', 4]])
+                    ->orWhere([['status', '=', 3]])
+                    ->orWhere([['status', '=', 8]]);
+            })
+            ->where('teacher_id', $teacher_salaries->teacher->id)
             ->orderBy('teacher_date', 'ASC')
             ->get();
 
