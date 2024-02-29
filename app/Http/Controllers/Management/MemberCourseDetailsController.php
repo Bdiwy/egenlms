@@ -1081,7 +1081,7 @@ class MemberCourseDetailsController extends Controller
     public function member_class_details($id)
     {
 
-        $data = MemberCourseDetails::with('groupSessions')->findOrFail($id);
+        $data = MemberCourseDetails::withTrashed()->with('groupSessions')->findOrFail($id);
         // return $data;
         // return $data->activity_log ;
         $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
@@ -1094,7 +1094,7 @@ class MemberCourseDetailsController extends Controller
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();
-        $data = MemberCourse::with(['member_course_details' => function ($query) {
+        $data = MemberCourse::withTrashed()->with(['member_course_details' => function ($query) {
             $query->orderBy('student_date', 'ASC'); // Replace 'column_name' with the actual column you want to order by
         }])->where('id', $id)->first();
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);

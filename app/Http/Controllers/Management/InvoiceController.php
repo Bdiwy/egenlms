@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\Payment_mode;
 use Carbon\Carbon;
 use App\Models\Group;
 use App\Models\Invoice;
@@ -175,6 +176,7 @@ class InvoiceController extends Controller
         $collective_invoice->due_date = $request->due_date;
         $collective_invoice->parent_id = $request->parent_id;
         $collective_invoice->note = $request->note;
+        $collective_invoice->gateway = $request->paymentMethod;
         $collective_invoice->member_course_id = $request->member_course_id;
         $collective_invoice->save();
 
@@ -198,6 +200,7 @@ class InvoiceController extends Controller
 
                 $invoice->due_date = $request->due_date;
                 $invoice->parent_id = $request->parent_id;
+                $invoice->gateway = $request->paymentMethod;
                 $invoice->note = $request->note;
                 $invoice->member_course_id = $custom_invoice["item"];
                 $invoice->save();
@@ -230,7 +233,6 @@ class InvoiceController extends Controller
             'additional' => 'required|numeric|min:0',
             'paymentMethod' => 'required|numeric',
             'custom_invoices' => 'nullable',
-
         ]);
 
         $parent = Student::find($request->parent_id);
@@ -247,6 +249,7 @@ class InvoiceController extends Controller
                 "due_date" => $request->due_date,
                 "parent_id" => $request->parent_id,
                 "discount" => $request->discount,
+                "gateway" => $request->paymentMethod,
                 "note" => $request->note,
                 "member_course_id" => $request->member_course_id,
             ]);
@@ -263,6 +266,7 @@ class InvoiceController extends Controller
                     $invoice_instance->additional = $custom_invoice["additional"] ?? 0;
                     $invoice_instance->discount = $custom_invoice["discount"] / 100;
                     $invoice_instance->due_date = $request->due_date;
+                    $invoice_instance->gateway = $request->paymentMethod;
                     $invoice_instance->status = 0;
                     $invoice_instance->parent_id = $parent->id;
                     $invoice_instance->save();

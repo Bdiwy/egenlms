@@ -29,8 +29,8 @@
                                     <div class="form-check form-check-danger ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="0"
                                                id="monthly"
-                                               @if (true) checked
-                                            @endif />
+                                               checked
+                                        />
                                         <label class="form-check-label" for="monthly">Inactive</label>
                                     </div>
                                 </li>
@@ -38,7 +38,7 @@
                                     <div class="form-check form-check-warning ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="2"
                                                id="hpc"
-                                               @if (true) checked @endif />
+                                               checked/>
                                         <label class="form-check-label" for="hpc">Active & Unpaid</label>
                                     </div>
                                 </li>
@@ -46,7 +46,7 @@
                                     <div class="form-check form-check-success ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="1"
                                                id="hpc"
-                                               @if (true) checked @endif />
+                                               checked/>
                                         <label class="form-check-label" for="hpc">Active</label>
                                     </div>
                                 </li>
@@ -54,15 +54,15 @@
                                     <div class="form-check form-check-secondary ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="3"
                                                id="hpc"
-                                               @if (true) checked @endif />
+                                               checked/>
                                         <label class="form-check-label" for="hpc">Suspended</label>
                                     </div>
                                 </li>
                                 <li>
-                                    <div class="form-check form-check-primary ms-3 mt-2 me-2">
+                                    <div class="form-check form-check-info ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="4"
                                                id="h_sub"
-                                               @if (true) checked @endif />
+                                               checked/>
                                         <label class="form-check-label" for="h_sub">In Debt</label>
                                     </div>
                                 </li>
@@ -70,7 +70,7 @@
                                     <div class="form-check form-check-primary ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="5"
                                                id="h_sub"
-                                               @if (true) checked @endif />
+                                               checked/>
                                         <label class="form-check-label" for="h_sub">Completed</label>
                                     </div>
                                 </li>
