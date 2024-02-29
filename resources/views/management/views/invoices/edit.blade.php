@@ -2,6 +2,7 @@
     use App\Models\Country;
     use App\Models\Invoice;
     use App\Models\MemberCourse;
+    use App\Models\Payment_mode;
     $headers = [
         $resource['header'] => $resource['route'] . '.index',
         $resource['action'] => '#',
@@ -347,9 +348,9 @@
                             <div>
                                 <p class="mb-2">Accept payments via</p>
                                 <select class="form-select mb-4" name="paymentMethod">
-                                    <option value="1" selected>Paypal</option>
-                                    <option value="2">Stripe</option>
-                                    <option value="3">Credit/Debit Card</option>
+                                    @foreach(Payment_mode::select('id', 'name')->get() as $payment_method)
+                                        <option value="{{$payment_method->id}}" @if($payment_method->id == $invoice->gateway) selected @endif>{{$payment_method->name}}</option>
+                                    @endforeach
                                 </select>
 
                             </div>
