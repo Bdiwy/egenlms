@@ -47,8 +47,8 @@ class PaymentController extends Controller
             'key1' => 'required|string',
             'key2' => 'nullable|string',
             'name' => 'required',
+            'payment_method' => 'required|numeric|min:1|max:2',
         ]);
-
         Payment_mode::create($request->all());
         session()->flash('success','Store Payment Successfully');
         return redirect()->route($this->resource['route'].'.index');
@@ -72,6 +72,7 @@ class PaymentController extends Controller
             'key1' => 'required|string',
             'key2' => 'nullable|string',
             'name' => 'required',
+            'payment_method' => 'required|numeric|min:1|max:2',
         ]);
 
         $payment = Payment_mode::find($id);
@@ -84,7 +85,7 @@ class PaymentController extends Controller
     public function destroy($id)
     {
         $payment = Payment_mode::findOrfail($id);
-        $invoices = Invoice::where('getway', $payment->name)->count();
+        $invoices = Invoice::where('gateway', $payment->name)->count();
         if ($invoices > 0) {
             session()->flash('danger', 'There are invoices in this method');
             return redirect()->route('management.payments.index');

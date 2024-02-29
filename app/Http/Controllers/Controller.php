@@ -600,7 +600,7 @@ class Controller extends BaseController
             'class_status' => '5',
         ]);
         # 1-> Non-Recurring ## 2-> Recurring
-        $parent = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id)->first();
+        $parent = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id);
         $teacher = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id);
         $teacher_tz = $teacher->timezone; # get tz from DB
         $parent_tz = $parent->timezone; # get parent tz from DB
