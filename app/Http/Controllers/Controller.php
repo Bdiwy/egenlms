@@ -668,7 +668,7 @@ class Controller extends BaseController
             $course_type = $parent->course_type;
             $max_course_duration = $old_course->total_hours * 60;
 
-            $startDate = Carbon::now($parent_tz); # start date of course getting from user
+            $startDate = Carbon::parse($course_memebr_id->student_date)->addDay(); # start date of course getting from user
             $total_course_duration = 0;
             $currentDate = $startDate->copy();
             $dates = [];
@@ -777,24 +777,36 @@ class Controller extends BaseController
 
             if ($parent->invoice_payment_type == '1') {
                 //For Every Student
-
                 $prfix = substr(system_details()->company_name, 0, 2);
                 $serialNumber = $prfix . random_int(10000, 99999);
                 while (Invoice::where('serial', $serialNumber)->exists()) {
                     $serialNumber = $prfix . random_int(10000, 99999);
                 }
-                $invoice = new Invoice();
-                $invoice->serial = $serialNumber;
-                $total_fees = $new_course->price * $parent->fees;
-                $invoice->price = $new_course->price;
-                $invoice->discount = $total_fees;
-                $invoice->currency = $parent->currency;
-                $invoice->fees = $parent->fees;
-                $invoice->status = 0;
-                $invoice->due_date = date('Y-m-d', time());
-                $invoice->parent_id = $parent->id;
-                $invoice->member_course_id = ["$new_course->id"];
-                $invoice->save();
+                if (!is_null($old_course->invoice)) {
+                    if ($old_course->invoice != 0) {
+                        $new_invoice = $old_course->invoice->replicate();
+                        $new_invoice->serial = $serialNumber;
+                        $new_invoice->status = 0;
+                        $new_invoice->member_course_id = ["$new_course->id"];
+                        $new_invoice->due_date = date('Y-m-d', time());
+                        $new_invoice->save();
+                        $new_course->has_invoice = $new_invoice->id;
+                        $new_course->save();
+                    } else {
+                        $invoice = new Invoice();
+                        $invoice->serial = $serialNumber;
+                        $invoice->price = $new_course->price;
+                        $invoice->additional = 0;
+                        $invoice->discount = 0;
+                        $invoice->currency = $parent->currency;
+                        $invoice->fees = $parent->fees / 100;
+                        $invoice->status = 0;
+                        $invoice->due_date = date('Y-m-d', time());
+                        $invoice->parent_id = $parent->id;
+                        $invoice->member_course_id = ["$new_course->id"];
+                        $invoice->save();
+                    }
+                }
 
                 $new_course->has_invoice = $invoice->id;
                 $new_course->save();
