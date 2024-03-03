@@ -1,9 +1,11 @@
 @php
-    $coursesNoInvoices_notify = App\Models\MemberCourse::where('has_invoice', '0');
+    use Carbon\Carbon;$coursesNoInvoices_notify = App\Models\MemberCourse::where('has_invoice', '0');
     $inactive_unpaid_course_notify = App\Models\MemberCourse::where('status', '2');
     $request___notify = App\Models\Schedule_request::where('status', '1');
     $queues___notify = App\Models\Class_queue::where('status', '0');
-    $requesty_classes = App\Models\Cancel_request::where('status', '0');
+    $requesty_classes = App\Models\Cancel_request::where('status', '0')->whereHas('memberCourseDetails', function ($query) {
+        $query->whereNull('deleted_at');
+    });
     $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'], ['type', '2']]);
     $teacher_requests = App\Models\Teacher::where('status', 'Unconfirmed');
     $returning = App\Http\Controllers\Controller::getReturningStundents()->with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name')]);
@@ -12,7 +14,7 @@
 {{-- Returning --}}
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class='bx bx-redo bx-sm'></i>
 
         @if ($returning->count() > 0)
@@ -24,7 +26,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Returning ({{ $returning->count() }})</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         @foreach ($returning->limit(3)->get() as $reqy)
@@ -45,8 +47,8 @@
                                     <span class="badge bg-primary"></span>
                                     <small class="text-muted">
                                         @php
-                                            $today = \Carbon\Carbon::parse(now(system_tz()));
-                                            $returned_date = \Carbon\Carbon::parse($reqy->returned_at);
+                                            $today = Carbon::parse(now(system_tz()));
+                                            $returned_date = Carbon::parse($reqy->returned_at);
                                             if ($returned_date->isSameDay($today)) {
                                                 echo $displayDate = 'Today';
                                             } elseif ($returned_date->isNextDay($today)) {
@@ -65,7 +67,7 @@
         @endforeach
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.returning-students') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all requests
             </a>
         </li>
@@ -74,7 +76,7 @@
 {{-- New Trial Requests --}}
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class='bx bx-bookmark-plus bx-sm'></i>
 
         @if ($trial_requests->count() > 0)
@@ -86,7 +88,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Trial requests ({{ $trial_requests->count() }})</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         @foreach ($trial_requests->limit(3)->get() as $reqy)
@@ -120,7 +122,7 @@
         @endforeach
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.total-trial-requests') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all requests
             </a>
         </li>
@@ -130,7 +132,7 @@
 {{-- New Teacher Requests --}}
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class="fa-solid fa-chalkboard-user"></i>
 
         @if ($teacher_requests->count() > 0)
@@ -142,7 +144,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Teacher requests ({{ $teacher_requests->count() }})</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         @foreach ($teacher_requests->limit(3)->get() as $reqy)
@@ -168,7 +170,7 @@
         @endforeach
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.teacher-requests') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all requests
             </a>
         </li>
@@ -177,7 +179,7 @@
 
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class='bx bx-briefcase-alt-2 bx-sm'></i>
 
         @if ($requesty_classes->count() > 0)
@@ -189,48 +191,51 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Cancel request ({{ $requesty_classes->count() }})</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         @foreach ($requesty_classes->limit(3)->get() as $reqy)
-            <li class="dropdown-notifications-list scrollable-container">
-                <ul class="list-group list-group-flush">
-                    <a href="{{ route('management.total-cancel-request') }}">
-                        <li class="list-group-item list-group-item-action dropdown-notifications-item">
-                            <div class="d-flex">
-                                <div class="flex-shrink-0 me-3">
-                                    <div class="avatar">
-                                        <span class="avatar-initial rounded-circle bg-label-danger">CQ</span>
-                                        {{-- <img src="../../assets/img/avatars/2.png" alt class="w-px-40 h-auto rounded-circle" /> --}}
+            @php
+                $ssy = App\Models\MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first();
+            @endphp
+            @if (!is_null($ssy))
+                <li class="dropdown-notifications-list scrollable-container">
+                    <ul class="list-group list-group-flush">
+                        <a href="{{ route('management.total-cancel-request') }}">
+                            <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0 me-3">
+                                        <div class="avatar">
+                                            <span class="avatar-initial rounded-circle bg-label-danger">CQ</span>
+                                            {{-- <img src="../../assets/img/avatars/2.png" alt class="w-px-40 h-auto rounded-circle" /> --}}
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">New Cancel request</h6>
+                                        <p class="mb-0">Session with ({{student_name($ssy->student_id)}})</p>
+                                        <p class="mb-0">
+                                            @if ($reqy->status == '0')
+                                                <span class="badge bg-primary">PENDING</span>
+                                            @elseif($reqy->status == '1')
+                                                <span class="badge bg-success">Accepted</span>
+                                            @elseif($reqy->status == '2')
+                                                <span class="badge bg-danger">rejected</span>
+                                            @endif
+                                        </p>
+                                        <div>{{ $reqy->message }}</div>
+                                        <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
                                     </div>
                                 </div>
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">New Cancel request</h6>
-                                    {{-- @php
-                             $ssy = App\Models\MemberCourseDetails::select('student_id')->where('id',$reqy->class_id)->first()->student_id;
-                            @endphp --}}
-                                    {{-- <p class="mb-0">Session with ({{student_name($ssy)}})</p> --}}
-                                    <p class="mb-0">
-                                        @if ($reqy->status == '0')
-                                            <span class="badge bg-primary">PENDING</span>
-                                        @elseif($reqy->status == '1')
-                                            <span class="badge bg-success">Accepted</span>
-                                        @elseif($reqy->status == '2')
-                                            <span class="badge bg-danger">rejected</span>
-                                            <div>{{ $reqy->message }}</div>
-                                        @endif
-                                    </p>
-                                    <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
-                                </div>
-                            </div>
-                        </li>
-                    </a>
-                </ul>
-            </li>
+                            </li>
+                        </a>
+                    </ul>
+                </li>
+            @endif
         @endforeach
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.total-cancel-request') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all requests
             </a>
         </li>
@@ -238,10 +243,9 @@
 </li>
 
 
-
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         {{-- <i class="fa-solid fa-file-invoice-dollar fa-lg"></i> --}}
         <i class='bx bx-universal-access bx-sm'></i>
         @if ($request___notify->count() > 0)
@@ -253,7 +257,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Open Schedule Request</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -286,7 +290,7 @@
         </li>
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.trial_response') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all course
             </a>
         </li>
@@ -294,11 +298,9 @@
 </li>
 
 
-
-
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class='bx bx-money-withdraw bx-sm'></i>
         {{-- <i class="fa-solid fa-file-invoice-dollar fa-lg"></i> --}}
         @if ($inactive_unpaid_course_notify->count() > 0)
@@ -311,7 +313,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Active&unpaid Courses</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -344,7 +346,7 @@
         </li>
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.family_member_courses.index') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all course
             </a>
         </li>
@@ -353,7 +355,7 @@
 
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class="fa-regular fa-circle-question fa-lg"></i>
         @if ($coursesNoInvoices_notify->count() > 0)
             <span
@@ -365,7 +367,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Courses no invoice</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -397,7 +399,7 @@
         </li>
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.family_member_courses.index') }}"
-                class="dropdown-item d-flex justify-content-center p-3">
+               class="dropdown-item d-flex justify-content-center p-3">
                 View all course
             </a>
         </li>
@@ -406,7 +408,7 @@
 
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
-        data-bs-auto-close="outside" aria-expanded="false">
+       data-bs-auto-close="outside" aria-expanded="false">
         <i class="bx bx-bell bx-sm"></i>
         @if ($queues___notify->count() > 0)
             <span class="badge bg-danger rounded-pill badge-notifications">{{ $queues___notify->count() }}</span>
@@ -417,7 +419,7 @@
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Total Queues ({{ $queues___notify->count() }})</h5>
                 <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -433,7 +435,7 @@
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <h6 class="mb-1">{{ \Str::limit($queue___notify->text, 20) }}</h6>
+                                    <h6 class="mb-1">{{ Str::limit($queue___notify->text, 20) }}</h6>
                                     <p class="mb-0">
                                         @if ($queue___notify->level == '1')
                                             <span class="badge bg-label-danger">Urgent</span>

@@ -379,7 +379,7 @@
         // Don’t submit any personally identifiable information in requests made with this key.
         // Sign in to see your own test API key embedded in code samples.
         // const stripe = Stripe("pk_test_51NrHu1AYMkjVOl3O2CIVK8k8meUB0RI7SU1P6WAhSMpTiLfJ1jgCMruQWdD5AaNSyCymEYLkTSmn6CQz6DEr2aes00mJ9B64Gs");
-        const stripeAccountUser = "{{ payment_mesthods('stripe')[0] }}";
+        const stripeAccountUser = "{{ payment_mesthods(2)[0] }}";
         const stripe = Stripe(stripeAccountUser);
 
         // The items the customer wants to buy
