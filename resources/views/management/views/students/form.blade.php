@@ -303,6 +303,7 @@
             {!! Form::number('total_hour', null, [
                 'id' => 'total_hour',
                 'placeholder' => 'Total Hours',
+                'step' => '.01',
                 'class' => 'form-control',
             ]) !!}
 

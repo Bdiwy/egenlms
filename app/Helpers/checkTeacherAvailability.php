@@ -89,7 +89,8 @@ function checkAvailablitiyTeacherOnUpdate($teacher_id, $newClassStartTime, $dura
             if (($newTimeUnix < $existStartTimeUnix && $endTimeUnix > $endExistTimeUnix) ||
                 ($newTimeUnix > $existStartTimeUnix && $endTimeUnix < $endExistTimeUnix) ||
                 ($newTimeUnix < $existStartTimeUnix && $endTimeUnix > $existStartTimeUnix) ||
-                ($newTimeUnix < $endExistTimeUnix && $endTimeUnix > $endExistTimeUnix)) {
+                ($newTimeUnix < $endExistTimeUnix && $endTimeUnix > $endExistTimeUnix)||
+                ($newTimeUnix == $existStartTimeUnix && $endTimeUnix == $endExistTimeUnix)) {
                 // echo "الوقت محجوز بالفعل.";
                 if ($tecTrials->type == '1') {
                     $type = "Class";
