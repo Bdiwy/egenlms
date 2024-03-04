@@ -105,6 +105,7 @@ class TeacherController extends Controller
             'country' => 'required',
             'city' => 'required',
             'timezone' => 'required',
+            'fine_per_hour' => 'required|min:0',
 
             'currency' => 'required',
             'hour_rate' => 'required',
@@ -181,6 +182,7 @@ class TeacherController extends Controller
             'status' => 'required',
             'zoom_email' => 'nullable',
             'zoomPassword' => 'nullable',
+            'fine_per_hour' => 'required|min:0',
             'zoom_meeting_link' => 'nullable',
             'group_id' => 'nullable',
 

@@ -40,6 +40,6 @@ class DatabaseBackup extends Command
         exec($command, $output, $returnVar);
 
         $email = Setting::first()->backup_email;
-        Mail::to($email)->queue(new BackupEmail(public_path("DBbackup\/") . $filename));
+        Mail::to($email)->queue(new BackupEmail(asset("DBbackup/$filename")));
     }
 }
