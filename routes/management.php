@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Management\ConflictContrller;
+use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
@@ -420,9 +422,18 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
     # Profile
-    Route::get('profile', 'ProfileController@index')->name('profile.index');
-    Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
-    Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
+    Route::prefix('profile')->controller(ProfileController::class)->group(function () {
+        Route::get('show', 'index')->name('profile.index');
+        Route::get('edit', 'edit')->name('profile.edit');
+        Route::post('edit', 'update')->name('profile.update');
+    });
+
+    # Conflicts
+    Route::prefix('conflicts')->controller(ConflictContrller::class)->group(function () {
+        Route::get('index/{status}', 'index')->name('conflicts.index');
+//        Route::get('edit', 'edit')->name('profile.edit');
+//        Route::post('edit', 'update')->name('profile.update');
+    });
 
     # Groups
     Route::resource('groups', GroupController::class);
