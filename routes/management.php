@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
 use App\Models\Setting;
@@ -58,54 +59,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 Route::get('run', function () {
     return true;
 });
-
-function getNextTransitionDate($timezone)
-{
-    // Get the current date
-    $currentDate = Carbon::now();
-
-    // Get the transition dates
-    $transitions = timezone_transitions_get(timezone_open($timezone));
-
-    // Filter out the transitions that are in the future and are DST changes
-    $futureTransitions = array_filter($transitions, function ($transition) use ($currentDate) {
-        return $transition['ts'] > $currentDate->timestamp && $transition['isdst'];
-    });
-
-    // Sort the future transitions by timestamp
-    usort($futureTransitions, function ($a, $b) {
-        return $a['ts'] - $b['ts'];
-    });
-
-    // Get the next transition date
-    $nextTransition = reset($futureTransitions);
-
-    // Output the next transition date
-    if ($nextTransition) {
-        return Carbon::createFromTimestamp($nextTransition['ts'], $timezone)->startOfDay();
-    }
-
-    return false;
-}
-
-function isDaylightSavingTime($timezone)
-{
-    // Get the current date in the specified timezone
-    $currentDate = Carbon::now($timezone);
-
-    // Get the transition dates for daylight saving time
-    $transitions = timezone_transitions_get(timezone_open($timezone));
-
-    foreach ($transitions as $transition) {
-        // Check if the current date is between the start and end of daylight saving time
-        if ($currentDate->between(Carbon::createFromTimestamp($transition['ts']), Carbon::createFromTimestamp($transition['ts_end']))) {
-            return true; // It's daylight saving time
-        }
-    }
-
-    return false; // It's standard time
-}
-
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
