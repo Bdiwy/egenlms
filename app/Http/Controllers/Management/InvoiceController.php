@@ -319,17 +319,17 @@ class InvoiceController extends Controller
         $invoice = Invoice::with('parent')->find($request->id);
         $parent_id = $invoice->parent->id;
         $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id, null, $invoice->paymentMethod);
-        if ($dat) {
+        // if ($dat) {
             return response()->json([
                 'msg' => 'Send Successfully',
                 'status' => 1
             ]);
-        } else {
-            return response()->json([
-                'msg' => 'Something wrong, try again later',
-                'status' => 0
-            ]);
-        }
+        // } else {
+        //     return response()->json([
+        //         'msg' => 'Something wrong, try again later',
+        //         'status' => 0
+        //     ]);
+        // }
     }
 
 
