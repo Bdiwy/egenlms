@@ -271,19 +271,17 @@ class HomeController extends Controller
         $query = $request->query('query');
         $selectedCategory = $request->query('filter');
 
-        if (!is_null($selectedCategory)) {
-            if ($selectedCategory == 0) {
-                if (!is_null($query)) {
-                    $posts = Libirary::where('name', 'LIKE', "%$query%")->paginate(100);
-                } else {
-                    $posts = Libirary::whereNotNull('category_id')->paginate(100);
-                }
+        if ($selectedCategory == 0) {
+            if (!is_null($query)) {
+                $posts = Libirary::where('name', 'LIKE', "%$query%")->paginate(100);
             } else {
-                if (!is_null($query)) {
-                    $posts = Libirary::where([['category_id', $selectedCategory], ['name', 'LIKE', "%$query%"]])->paginate(100);
-                } else {
-                    $posts = Libirary::where('category_id', $selectedCategory)->paginate(100);
-                }
+                $posts = Libirary::whereNotNull('category_id')->paginate(100);
+            }
+        } else {
+            if (!is_null($query)) {
+                $posts = Libirary::where([['category_id', $selectedCategory], ['name', 'LIKE', "%$query%"]])->paginate(100);
+            } else {
+                $posts = Libirary::where('category_id', $selectedCategory)->paginate(100);
             }
         }
 
@@ -443,7 +441,7 @@ class HomeController extends Controller
     public function createStripeOrderSecetKey($invoice)
     {
 //        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = payment_mesthods('stripe')[1];
+        $secretKey = payment_mesthods(2)[1];
 
         $stripe = new StripeClient($secretKey);
         $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;

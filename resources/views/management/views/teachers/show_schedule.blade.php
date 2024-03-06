@@ -113,18 +113,12 @@
                         @for ($i = 0; $i < 96; $i++)
                             @php
                                 $hour = date('H:i', $startTime = strtotime('+15 minutes', $startTime));
+                                $counter = 0;
                             @endphp
                             <tr>
-
                                 <td class="text-nowrap text-center py-1 px-1">
                                     {{ date('h:i A', strtotime($hour)) }}
                                 </td>
-
-                                @php
-                                    $counter = 0;
-                                @endphp
-
-
                                 @foreach ($spans as $key => $value)
                                     @if ($value == 1)
                                         @php

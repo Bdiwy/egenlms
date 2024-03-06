@@ -70,8 +70,8 @@ return [
     */
 
     'timezone' => 'Africa/Cairo',
-    // 'timezone' => 'Asia/Riyadh',
-    //    'timezone' => 'UTC',
+//     'timezone' => 'Asia/Riyadh',
+//        'timezone' => 'UTC',
 
     /*
     |--------------------------------------------------------------------------
