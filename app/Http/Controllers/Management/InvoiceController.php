@@ -165,13 +165,13 @@ class InvoiceController extends Controller
         $collective_invoice = new Invoice();
         $collective_invoice->serial = $request->serial;
         $collective_invoice->belong_to = null;
-        $collective_invoice->price = $request->price;
+        $collective_invoice->price = round($request->price, 1);
         $collective_invoice->currency = $currency;
         $collective_invoice->status = 0;
 
-        $collective_invoice->fees = $request->fees / 100 ?? 0;
-        $collective_invoice->discount = $request->discount / 100 ?? 0;
-        $collective_invoice->additional = $request->additional ?? 0;
+        $collective_invoice->fees = round($request->fees , 1)/ 100 ?? 0;
+        $collective_invoice->discount = round($request->discount, 1) / 100 ?? 0;
+        $collective_invoice->additional = round($request->additional, 1) ?? 0;
 
         $collective_invoice->due_date = $request->due_date;
         $collective_invoice->parent_id = $request->parent_id;
@@ -194,8 +194,8 @@ class InvoiceController extends Controller
                 $invoice->currency = $currency;
                 $invoice->status = 0;
 
-                $invoice->fees = $custom_invoice["fee"] / 100 ?? 0;
-                $invoice->discount = $custom_invoice["discount"] / 100 ?? 0;
+                $invoice->fees = round($custom_invoice["fee"], 1) / 100 ?? 0;
+                $invoice->discount = round($custom_invoice["discount"], 1) / 100 ?? 0;
                 $invoice->additional = $custom_invoice["additional"] ?? 0;
 
                 $invoice->due_date = $request->due_date;
@@ -244,8 +244,8 @@ class InvoiceController extends Controller
             $invoice->update([
                 "price" => $request->price,
                 "currency" => $currency,
-                "fees" => $request->fees / 100 ?? 0,
-                "additional" => $request->additional,
+                "fees" => round($request->fees, 1) / 100 ?? 0,
+                "additional" => round($request->additional, 1),
                 "due_date" => $request->due_date,
                 "parent_id" => $request->parent_id,
                 "discount" => $request->discount,
@@ -261,10 +261,10 @@ class InvoiceController extends Controller
                     $invoice_instance->belong_to = $invoice->serial;
                     $invoice_instance->currency = $currency;
                     $invoice_instance->member_course_id = $custom_invoice["item"];
-                    $invoice_instance->price = $custom_invoice["price"] ?? 0;
-                    $invoice_instance->fees = $custom_invoice["fee"] / 100;
-                    $invoice_instance->additional = $custom_invoice["additional"] ?? 0;
-                    $invoice_instance->discount = $custom_invoice["discount"] / 100;
+                    $invoice_instance->price = round($custom_invoice["price"], 1) ?? 0;
+                    $invoice_instance->fees = round($custom_invoice["fee"], 1) / 100;
+                    $invoice_instance->additional = round($custom_invoice["additional"], 1) ?? 0;
+                    $invoice_instance->discount = round($custom_invoice["discount"], 1) / 100;
                     $invoice_instance->due_date = $request->due_date;
                     $invoice_instance->gateway = $request->paymentMethod;
                     $invoice_instance->status = 0;

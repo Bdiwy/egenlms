@@ -151,13 +151,13 @@ class HomeController extends Controller
             $total_hours += $duration;
             if (in_array($session->status, [4, 8])) {
                 if (!is_null($session->group_id)) {
-                    $hour_rate = $session->hour_rate;
+                    $hour_rate = $session->parent->hour_rate;
                 } else {
                     $hour_rate = $t_hour_rate;
                 }
-                if ($session->account_statement == 1) {
+                if ($session->accounting_statement == 1) {
                     $salary_til_now += $hour_rate * $duration;
-                } else if ($session->account_statement == 2) {
+                } else if ($session->accounting_statement == 2) {
                     $courses = MemberCourse::where([['parent_id', $session->parent_id], ['student_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
                     if ($courses->count() > 0) {
                         $salary_til_now += $hour_rate * $duration;
