@@ -430,8 +430,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Conflicts
     Route::prefix('conflicts')->controller(ConflictContrller::class)->group(function () {
-        Route::get('index/{status}', 'index')->name('conflicts.index');
-//        Route::get('edit', 'edit')->name('profile.edit');
+        Route::get('index/{status?}', 'index')->name('conflicts.index');
+        Route::post('resolve', 'resolve')->name('conflicts.resolve');
 //        Route::post('edit', 'update')->name('profile.update');
     });
 

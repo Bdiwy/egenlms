@@ -1,14 +1,15 @@
 @php
     $manual_invoices = $data->manual_invoices;
-    $totalPrice = 0;
-    $totalAdds = 0;
-    $totalFees = 0;
-    $totalDiscount = 0;
 
-    $totalCoursesPrice = 0;
-    $totalCoursesAdds = 0;
-    $totalCoursesDiscount = 0;
-    $totalCoursesFees = 0;
+    $coursePrice = $data->price;
+    $courseAdds = $data->additional;
+    $courseFees = $data->fees;
+    $courseDiscount = $data->discount;
+
+    $total_net_price = $coursePrice;
+    $totalAdds = $courseAdds;
+    $totalFees = $courseFees;
+    $totalDiscount = $courseDiscount;
 @endphp
 
     <!DOCTYPE html>
@@ -188,19 +189,17 @@
 
                                             <h4 class="mt-2 mb-4">Billing Details</h4>
                                             @php
-                                                $totalCoursePrice = $data->price * (1 - $data->discount) * (1 + $data->fees) + $data->additional;
-                                                $totalCoursesPrice += $data->price;
-                                                $totalCoursesFees += $data->fees;
-                                                $totalCoursesAdds += $data->additional;
-                                                $totalCoursesDiscount += $data->discount;
-
-                                                $totalPrice_After_TaxAndDiscount = 0;
+                                                $final_total_price = $data->price * (1 - $data->discount) * (1 + $data->fees) + $data->additional;
                                                 foreach ($manual_invoices as $invoice) {
-                                                    $totalPrice_After_TaxAndDiscount += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                                    $final_total_price += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                                    $total_net_price += $invoice->price;
+                                                    $totalAdds += $invoice->additional;
+                                                    $totalFees += $invoice->fees;
+                                                    $totalDiscount += $invoice->discount;
                                                 }
                                             @endphp
                                             @if ($courses)
-                                                <div>
+                                                <div class="table-responsive">
                                                     <table class="table border-top m-0">
                                                         <thead>
                                                         <tr>
@@ -227,7 +226,7 @@
                                                                 <td>{{ $data->price * (1 - $data->discount) * $data->fees . ' (' . $data->fees * 100 . ' %)' }}
                                                             </td>
                                                             <td>{{ $data->additional }}</td>
-                                                            <td>{{ $totalCoursePrice }} {{ $data->currency }}
+                                                            <td>{{ $data->price * (1 - $data->discount) * (1 + $data->fees) + $data->additional }} {{ $data->currency }}
                                                             </td>
                                                         </tr>
                                                         @foreach ($manual_invoices as $invoice)
@@ -260,35 +259,32 @@
                                                             </td>
                                                             <td class="px-4 py-5">
                                                                 @php
-                                                                    $totalPrice = 0;
                                                                     $discountValue = $data->price * $data->discount;
                                                                     $feesValue = $data->price * (1 - $data->discount) * $data->fees;
                                                                     foreach ($manual_invoices as $invoice) {
-                                                                        $totalPrice += $invoice->price;
                                                                         $feesValue += $invoice->price * (1 - $invoice->discount) * $invoice->fees;
                                                                         $discountValue += $invoice->price * $invoice->discount;
-                                                                        $totalAdds += $invoice->additional;
                                                                     }
                                                                 @endphp
                                                                 <div class="py-3">
                                                                     <p class="fw-medium mb-2 align-right">
-                                                                        {{ $totalPrice + $totalCoursesPrice }}
+                                                                        {{ round($total_net_price, 1) }}
                                                                         {{ $data->currency }}</p>
                                                                     <p class="fw-medium mb-2 align-right">
                                                                         +
-                                                                        {{ $feesValue }}
+                                                                        {{ round($feesValue, 1) }}
                                                                         {{ $data->currency }}
                                                                     </p>
                                                                     <p class="fw-medium mb-2 align-right">
                                                                         -
-                                                                        {{ $discountValue }}
+                                                                        {{ round($discountValue, 1) }}
                                                                         {{ $data->currency }}
                                                                     </p>
                                                                     <p class="fw-medium mb-2 align-right">
-                                                                        {{ $totalAdds + $totalCoursesAdds }}
+                                                                        {{ round($totalAdds, 1) }}
                                                                         {{ $data->currency }}</p>
                                                                     <p class="fw-medium mb-0 align-right">
-                                                                        {{ $totalPrice_After_TaxAndDiscount + $totalCoursePrice }}
+                                                                        {{ round($final_total_price, 1) }}
                                                                         {{ $data->currency }}
                                                                     </p>
                                                                 </div>
@@ -329,7 +325,7 @@
                                                 <p>Total amount of invoice</p>
                                                 <div class="d-flex align-items-center">
                                                     <h1 class="text-heading display-3">{{ $data->currency }}
-                                                        {{ $totalPrice_After_TaxAndDiscount + $totalCoursePrice }}
+                                                        {{ $final_total_price }}
                                                     </h1>
                                                     <sub>/month</sub>
                                                 </div>

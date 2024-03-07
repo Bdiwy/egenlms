@@ -130,7 +130,7 @@ class HomeController extends Controller
                     $taken_hours += $session->duration / 60;
                 }
                 $student_date = Carbon::parse($session->student_date);
-                if ($student_date->eq($search_date)) {
+                if ($student_date->format('Y-m-d') == $search_date->format('Y-m-d')) {
                     $today_sessions[] = $session;
                 }
             }
