@@ -84,7 +84,7 @@ class FamilyMemberController extends Controller
   {
     $data = FamilyMembers::findOrFail($id);
     $data->update(['status' => 'Active']);
-
+    Stopstudent::where(['student_id'=> $id , 'status'=>'1'])->update(['status' => '2']);
     session()->flash('success', "Stop successfully");
     return redirect()->back();
   }
