@@ -120,7 +120,9 @@ class RegisterController extends Controller
       );
 
       $this->sendCode($request->countryCode . $request->phone, $teacher->id, $teacher->first_name);
-
+      $dataSender = "New Teacher registeration\n\nName: *$teacher->first_name* ";
+    
+      $this->whatsappSender([system_details()->group_id], $dataSender);
       Auth::guard('teacher')->login($teacher);
 
       return redirect(route('teacher.verify'));

@@ -149,11 +149,12 @@ class MemberCourseController extends Controller
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate->notEqualTo($invoice_date);
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
@@ -188,7 +189,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->notEqualTo($invoice_date);
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
@@ -375,11 +376,12 @@ class MemberCourseController extends Controller
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate != $invoice_date;
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
 
@@ -415,7 +417,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate != $invoice_date;
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
@@ -642,11 +644,12 @@ class MemberCourseController extends Controller
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate->notEqualTo($invoice_date);
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $courseHourse;
 
@@ -682,7 +685,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->notEqualTo($invoice_date);
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $courseHourse;
                 } else if ($course_type == "2") {
@@ -831,11 +834,12 @@ class MemberCourseController extends Controller
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate->notEqualTo($invoice_date);
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $courseHourse;
 
@@ -871,7 +875,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->notEqualTo($invoice_date);
+                    $condition = $currentDate->format('Y-m-d') == $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $courseHourse;
                 } else if ($course_type == "2") {

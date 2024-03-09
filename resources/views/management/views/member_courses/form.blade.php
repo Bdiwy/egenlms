@@ -26,11 +26,11 @@
         </span></div>
 
     </h4>
-    @if ($parent->course_type == '0' or $parent->course_type == '2')
+    @if ( $parent->course_type == '2')
         <h5 class="text-center">Available Hours Count <span
                 class="badge bg-primary"> {{ $available_hours_count }}</span>
         </h5>
-    @elseif($parent->course_type == '1')
+    @elseif($parent->course_type == '0' or $parent->course_type == '1')
         <h5 class="text-center">Courses Hours Count <span
                 class="badge bg-primary"> {{ $total_courses_hour_count }}</span>
         </h5>
@@ -42,7 +42,7 @@
                 $available_hours_count += $memberCourse->total_hours;
             }
         @endphp
-        @if ($parent->course_type != 0)
+        @if ($parent->course_type == 1)
             <label class="fw-bolder">Total Hours</label>
             {!! Form::number('suggested_total_hours', $hours_average, [
                 'id' => 'age',
