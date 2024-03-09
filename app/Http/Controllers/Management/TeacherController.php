@@ -945,8 +945,8 @@ class TeacherController extends Controller
                 $parent_tz = $parent->timezone; # get parent tz from DB
                 $system_tz = system_tz(); # get system tz from DB
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz); # get teacher time from student time (helper function in  public_helper.php)
                 // $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
@@ -962,10 +962,10 @@ class TeacherController extends Controller
                     $classesinputs['teacher_id'] = $teacher_id;
                     $classesinputs['user_id'] = Auth::user()->id;
                     $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = $student_time;
-                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                    $classesinputs['student_date'] = $student_time;
                     $classesinputs['student_time'] = $student_time;
+                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
                     $classesinputs['day'] = day_code($schedual_item['name']);
                     $classesinputs['duration'] = $duration;
@@ -1235,8 +1235,8 @@ class TeacherController extends Controller
                 $date = date("Y-m-d", strtotime($schedual_item['date']));
                 $time = date("H:i", strtotime($schedual_item['time']));
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz); # get teacher time from student time (helper function in  public_helper.php)
                 $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
                 $duration = $schedual_item['duration'];

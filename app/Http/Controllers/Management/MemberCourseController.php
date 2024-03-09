@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\Conflicts;
 use DateTime;
 use Exception;
 use Validator;
@@ -489,10 +490,10 @@ class MemberCourseController extends Controller
                     $classesinputs['teacher_id'] = $teacher_id;
                     $classesinputs['user_id'] = Auth::user()->id;
                     $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = $student_time;
+                    $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
                     $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time'] = $student_time;
+                    $classesinputs['student_time'] = date('H:i', strtotime($student_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
                     $classesinputs['day'] = day_code($schedual_item['name']);
                     $classesinputs['duration'] = $duration;
@@ -767,10 +768,10 @@ class MemberCourseController extends Controller
                     $classesinputs['teacher_id'] = $teacher_id;
                     $classesinputs['user_id'] = Auth::user()->id;
                     $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = $student_time;
+                    $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
                     $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time'] = $student_time;
+                    $classesinputs['student_time'] = date('H:i', strtotime($student_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
                     $classesinputs['day'] = day_code($schedual_item['name']);
                     $classesinputs['duration'] = $duration;
@@ -814,6 +815,12 @@ class MemberCourseController extends Controller
                 'schedule' => 'required|array',
             ]);
             $course_member = MemberCourse::with('invoice')->find($member_course_id);
+            $conflict = Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->first();
+            if ($conflict) {
+                //TODO: Allow Edit
+                session()->flash('danger', 'This course has a conflict, please solve it first.');
+                return redirect()->back()->withInput();
+            }
             MemberCourseDetails::where([['member_course_id', $member_course_id], ['status', '1']])->forceDelete();
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
             $courseHourse = ($request->suggested_total_hours * 60) - $usedHours;
@@ -912,14 +919,16 @@ class MemberCourseController extends Controller
             $course_member->schedule = $filteredArray;
             $course_member->save();
             // create sessions in member course details
+
+            $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
+            $parent_tz = $parent->timezone; # get parent tz from DB
+            $system_tz = system_tz(); # get system tz from DB
+
             foreach ($dates as $schedual_item) {
 
                 $date = date("Y-m-d", strtotime($schedual_item['date']));
                 $time = date("H:i", strtotime($schedual_item['time']));
 
-                $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
-                $parent_tz = $parent->timezone; # get parent tz from DB
-                $system_tz = system_tz(); # get system tz from DB
 
                 $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
                 $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
@@ -937,10 +946,10 @@ class MemberCourseController extends Controller
                     $classesinputs['teacher_id'] = $teacher_id;
                     $classesinputs['user_id'] = Auth::user()->id;
                     $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = $student_time;
+                    $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
                     $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time'] = $student_time;
+                    $classesinputs['student_time'] = date('H:i', strtotime($student_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
                     $classesinputs['day'] = day_code($schedual_item['name']);
                     $classesinputs['duration'] = $duration;

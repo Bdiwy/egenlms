@@ -478,7 +478,7 @@ class Controller extends BaseController
                     ->get();
                 $sessions = $sessions->merge(GroupSessions::with(['member_course_session' => function ($query) {
                     $query->select('id', 'teacher_id');
-                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::parse($now_datetime)->setTimezone($user->timezone))->get());
+                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::now($user->timezone)->format('Y-m-d'))->get());
                 $route = 'management.editTimeZoneParent';
                 break;
             case 'teacher':
@@ -589,6 +589,8 @@ class Controller extends BaseController
                 $group_session->update($updated_data);
             }
         }
+
+        return redirect()->route($route, $id)->with('success', 'User Timezone Updated Successfully');
     }
 
     public function renew_course($class_id)

@@ -58,9 +58,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', function () {
-    return true;
-});
+Route::get('run', [TestController::class, 'index']);
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
@@ -411,6 +409,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Settings
     Route::resource('system-information', SettingsController::class);
     Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
+    Route::get('system/timezone', 'TimezoneController@show')->name('timezone');
+    Route::post('system/update-timezone', 'TimezoneController@updateCountryTimezone')->name('update_timezone');
+    Route::get('system/timezone-updater-example', 'TimezoneController@transitionDateWithExample')->name('timezone-example');
     Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');
     Route::post('system/emails/save', 'SettingsController@emailsAdd')->name('add.emails');
     Route::DELETE('system/emails/destroy/{id}', 'SettingsController@emailsDestroy')->name('destroy.emails');
