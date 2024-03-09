@@ -325,7 +325,7 @@
                                                 <p>Total amount of invoice</p>
                                                 <div class="d-flex align-items-center">
                                                     <h1 class="text-heading display-3">{{ $data->currency }}
-                                                        {{ $final_total_price }}
+                                                        {{ round($final_total_price, 1) }}
                                                     </h1>
                                                     <sub>/month</sub>
                                                 </div>

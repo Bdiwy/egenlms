@@ -765,6 +765,18 @@ class TeacherController extends Controller
         $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2', '3'])->sum('total_hours');
         $available_hours_count = $parent_total_hours - $parent_member_courses;
 
+
+        if ($parent->course_type == '2') {
+            $available_hours_count = '<h5 class="text-center">Available Hours Count<span class="badge bg-primary">'.$available_hours_count.'</span></h5>';
+            $hours=true;
+              
+        } elseif ($parent->course_type == '0' or $parent->course_type == '1') {
+            $available_hours_count = '<h5 class="text-center">Courses Hours Count <span class="badge bg-primary">'. $parent_member_courses.'</span></h5>';
+            $hours=false;
+        }
+        
+
+
         $children = '';
         foreach ($childs as $child) {
             $children .= "<option value='" . $child->id . "'>" . $child->name . "</option>";
@@ -775,6 +787,7 @@ class TeacherController extends Controller
             return response()->json([
                 'status' => 1,
                 'msg' => [
+                    'hours'=> $hours,
                     'children' => $children,
                     'available_hours_count' => $available_hours_count
                 ]
@@ -810,11 +823,12 @@ class TeacherController extends Controller
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day)->startOfDay();
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate != $invoice_date;
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
 
@@ -849,7 +863,7 @@ class TeacherController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->notEqualTo($invoice_date);
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
@@ -1106,11 +1120,12 @@ class TeacherController extends Controller
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate != $invoice_date;
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $courseHourse;
 
@@ -1146,7 +1161,7 @@ class TeacherController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate != $invoice_date;
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $courseHourse;
                 } else if ($course_type == "2") {

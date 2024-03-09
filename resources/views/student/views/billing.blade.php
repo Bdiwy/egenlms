@@ -2,7 +2,7 @@
 
 @php
     use Carbon\Carbon;
-    $counter = 1;
+    $Tablecounter = 1;
 @endphp
 
 @section('styles')
@@ -11,7 +11,14 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
-
+@php
+    $is_strip_found = App\Models\Payment_mode::where('payment_method', '2')->first();   
+    if (is_null($is_strip_found)) {
+        $strip_links = false;
+    } else {
+        $strip_links = true;
+    }
+@endphp
 @section('content')
     <div class="col-12">
         <!-- Hoverable Table rows -->
@@ -37,7 +44,7 @@
                         <tbody class="table-border-bottom-0">
                             @foreach ($total_invoice as $item)
                                 <tr>
-                                    <td>{{ $counter++ }}</td>
+                                    <td>{{ $Tablecounter++ }}</td>
                                     <td> {{ $item->serial }} </td>
                                     <td> {{ date('d M, o ', strtotime($item->created_at)) }} </td>
                                     <td>{{ date('d M, o ', strtotime($item->due_date)) }}</td>
@@ -49,7 +56,7 @@
                                                     ->get();
                                             @endphp
                                             @foreach ($courses as $course)
-                                                <a class="badge bg-label-info d-block mb-2"
+                                                <a class="badge bg-label-info d-block mb-1"
                                                     href="{{ route('student.course_details', $course->id) }}">{{ $course->serial }}</a>
                                             @endforeach
                                         @else
@@ -61,13 +68,17 @@
                                         @endif
                                         @php
                                             $counter = 0;
-                                            $totalPrice = $item->price * (1 - $item->discount) * (1 + $item->fees) + $item->additional;
+                                            $totalPrice =
+                                                $item->price * (1 - $item->discount) * (1 + $item->fees) +
+                                                $item->additional;
                                             foreach ($item->manual_invoices as $invoice) {
                                                 $counter += 1;
-                                                $totalPrice += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+                                                $totalPrice +=
+                                                    $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) +
+                                                    $invoice->additional;
                                             }
                                         @endphp
-                                        @if ($item->manual_invoices)
+                                        @if (count($item->manual_invoices)>0)
                                             +{{ count($item->manual_invoices) }} items
                                         @endif
                                     </td>
@@ -76,12 +87,31 @@
                                         {!! $item->status == '1'
                                             ? '<span class="badge bg-success">Paid</span>'
                                             : '<span
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-danger">UnPaid</span>' !!}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                class="badge bg-danger">UnPaid</span>' !!}
                                     </td>
                                     <td>
-                                        @if ($item->status != '1')
-                                            <a href="{{ route('student.pay_invoices', base64_encode($item->serial)) }}"
-                                                type="button" class="btn rounded-pill btn-label-primary">Pay Now</a>
+                                        @if ($item->status == '1')
+                                            <div class="dropdown">
+                                                <button class="btn btn-label-primary rounded-pill dropdown-toggle"
+                                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    Pay Now
+                                                </button>
+                                                <ul class="dropdown-menu">
+
+                                                    <li>
+                                                        @if($strip_links)
+                                                        <a class="dropdown-item"
+                                                            href="{{ route('student.pay_strip_invoices', base64_encode($item->serial)) }}"><i
+                                                                class="fa-regular fa-credit-card me-1"></i>
+                                                            Using Card</a></li>
+                                                            @endif
+                                                    <li><a class="dropdown-item"
+                                                            href="{{ route('student.pay_invoices', base64_encode($item->serial)) }}"><i
+                                                                class="fa-brands fa-paypal me-3"></i>Using
+                                                            Paypal</a></li>
+
+                                                </ul>
+                                            </div>
                                         @endif
 
                                     </td>

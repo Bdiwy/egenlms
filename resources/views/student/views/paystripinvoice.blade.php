@@ -97,10 +97,10 @@
                                                 <div class="col-md-6 mb-md-0 mb-4">
                                                     <div class="d-flex svg-illustration mb-4 gap-2">
                                                             <span class="app-brand-logo demo">
-                                                                <img src="{{ asset('storage/' . $system_info->logo) }}"
+                                                                <img src="{{ asset('storage/' . $system_details->logo) }}"
                                                                      style="width:100px" alt="">
                                                                 <span
-                                                                    class="app-brand-text demo text-body fw-bold">{{ $system_info->company_name }}</span>
+                                                                    class="app-brand-text demo text-body fw-bold">{{ $system_details->company_name }}</span>
                                                             </span>
                                                     </div>
                                                 </div>
@@ -155,14 +155,14 @@
                                                     <h6 class="pb-2 mb-0">Billing To:</h6>
 
                                                     <p class="mb-1"><i class="fa-solid fa-location-dot"></i>
-                                                        {{ $system_info->address }}</p>
+                                                        {{ $system_details->address }}</p>
                                                     <p class="mb-1"><i class="fa-solid fa-phone"></i>
-                                                        {{ $system_info->phone }} </p>
+                                                        {{ $system_details->phone }} </p>
                                                     <p class="mb-1"><i class="fa-brands fa-whatsapp"></i>
-                                                        {{ $system_info->whatsapp }}
+                                                        {{ $system_details->whatsapp }}
                                                     </p>
                                                     <p class="mb-1"><i class="fa-regular fa-envelope"></i>
-                                                        {{ $system_info->email_info }}</p>
+                                                        {{ $system_details->email_info }}</p>
                                                 </div>
                                                 <div class="col-md-6 col-sm-5 col-12 mb-sm-0 mb-4">
                                                     <h6 class="pb-2 mb-0">Invoice To:</h6>
@@ -305,9 +305,9 @@
                                                 <p>Total amount of invoice</p>
                                                 <div class="d-flex align-items-center">
                                                     <h1 class="text-heading display-3">{{ $data->currency }}
-                                                        {{ $totalPrice }}</h1>
+                                                        {{ round($final_total_price, 1) }}</h1>
                                                     <sub>/month</sub>
-                                                </div>
+                                                </div>.
                                             </div>
 
                                             @if ($data->status == '0')

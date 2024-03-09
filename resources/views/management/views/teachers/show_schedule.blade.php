@@ -123,7 +123,7 @@
                                     @if ($value == 1)
                                         @php
                                             $start_check_hour = strtotime("00:00");
-                                            if($i == 0) {
+                                            if($i == 0 and !isset($teacher_schedule[$counter][$hour])) {
                                                 for ($j = 89; $j <= 95; $j++) {
                                                     $hour_query = date('H:i', $start_check_hour = strtotime('-15 minutes', $start_check_hour));
                                                     if (isset($teacher_schedule[($counter+6)%7][$hour_query])) {
@@ -340,6 +340,10 @@
                             // $('#available_hours_count').attr('max', data.msg.available_hours_count);
                             $('.available_hours_count').html(data.msg.available_hours_count);
                             $('#student_id').html(data.msg.children);
+                            console.log(data.msg.hours);
+                            if (data.msg.hours) {
+                                $('#Hours_Coures').removeClass('d-none');
+                            }
 
                         }
                     },
