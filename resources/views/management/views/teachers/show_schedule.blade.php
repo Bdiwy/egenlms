@@ -340,6 +340,10 @@
                             // $('#available_hours_count').attr('max', data.msg.available_hours_count);
                             $('.available_hours_count').html(data.msg.available_hours_count);
                             $('#student_id').html(data.msg.children);
+                            console.log(data.msg.hours);
+                            if (data.msg.hours) {
+                                $('#Hours_Coures').removeClass('d-none');
+                            }
 
                         }
                     },

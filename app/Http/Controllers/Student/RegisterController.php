@@ -87,7 +87,8 @@ class RegisterController extends Controller
             );
 
             $this->sendCode($request->countryCode . $request->phone, $newUser->id, $newUser->first_name);
-
+            $dataSender = "New Student registeration\n\nName: *$newUser->first_name* ";
+            $this->whatsappSender([system_details()->group_id], $dataSender);
             // session()->flash('success', 'Account Created Successfully');
 
             Auth::guard('student')->login($newUser);
