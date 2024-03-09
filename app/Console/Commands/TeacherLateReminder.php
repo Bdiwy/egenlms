@@ -40,6 +40,7 @@ class TeacherLateReminder extends Command
         $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')->with('teacher', 'student')
             ->whereDate('admin_date', $today->toDateString())
             ->whereIn('class_status', ['1', '2'])
+            ->whereIn('status', ['1', '2'])
             ->whereTime('admin_time', $time)
             ->where([['teacher_reminder_at', null], ['t_start_at', null]])
             ->get();
