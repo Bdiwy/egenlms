@@ -32,153 +32,166 @@ class ConflictContrller extends Controller
 
     public function resolve(Request $request)
     {
-//        return $request;
         $request->validate([
             "conflict_id" => 'required|numeric|min:1',
             "conflicting_course_day" => 'required|numeric|min:0|max:6',
             "existing_course_day" => 'required|numeric|min:0|max:6',
             "conflicting_course_time" => 'required',
-            "existing_course_time" => 'required'
+            "existing_course_time" => 'required',
+            "resolve_type" => 'required|numeric|min:0|max:1'
         ]);
 
         $conflict = Conflicts::find($request->conflict_id);
 
         if ($request->conflicting_course_day == $request->existing_course_day) {
             if ($request->conflicting_course_time == $request->existing_course_time) {
-                session()->flash('danger', "Please Provide A Different Time");
+                session()->flash('danger', "Please Provide 2 Different Times");
                 return redirect()->back();
             }
-            $conflicting_schedule = json_decode($conflict->conflicting_member_course->schedule, true);
-            $change_detected = true;
-            foreach ($conflicting_schedule as $schedule_day) {
-                if (day_code($schedule_day['value']) == $conflict->day) {
-                    $duration = $schedule_day['duration'];
-                }
-                if (day_code($schedule_day['value']) == $request->conflicting_course_day and $schedule_day['time'] == $request->conflicting_course_time) {
-                    $change_detected = false;
-                }
-            }
-            if ($change_detected) {
-                $conflicting_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->conflicting_course_time, $duration, $conflict->conflicting_member_course->student_id, $request->conflicting_course_day);
-
-                if (!$conflicting_result[0]) {
-                    session()->flash('danger', $conflicting_result[1]);
-                    return redirect()->back();
-                }
-                $this->updateCourses($conflict->conflicting_member_course_id, '2024-3-6', $request->conflicting_course_day, $$request->conflicting_course_time);
-            }
-
-
-            $change_detected = true;
-            $existing_schedule = json_decode($conflict->existing_member_course->schedule, true);
-            foreach ($existing_schedule as $schedule_day) {
-                if (day_code($schedule_day['value']) == $conflict->day) {
-                    $duration = $schedule_day['duration'];
-                }
-                if (day_code($schedule_day['value']) == $request->conflicting_course_day and $schedule_day['time'] == $request->conflicting_course_time) {
-                    $change_detected = false;
-                }
-            }
-
-            if ($change_detected) {
-                $existing_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->existing_course_time, $duration, $conflict->existing_member_course->student_id, $request->existing_course_day);
-
-                if (!$existing_result[0]) {
-                    session()->flash('danger', $existing_result[1]);
-                    return redirect()->back();
-                }
-
-                $this->updateCourses($conflict->existing_member_course_id, '2024-3-6', $request->existing_course_day, $$request->existing_course_time);
-            }
-
-
-            session()->flash('success', "Conflict Resolved Successfully");
-            return redirect()->back();
-        } else {
-            $conflicting_schedule = json_decode($conflict->conflicting_member_course->schedule, true);
-            $change_detected = true;
-            foreach ($conflicting_schedule as $schedule_day) {
-                if (day_code($schedule_day['value']) == $conflict->day) {
-                    $duration = $schedule_day['duration'];
-                }
-                if (day_code($schedule_day['value']) == $request->conflicting_course_day and $schedule_day['time'] == $request->conflicting_course_time) {
-                    $change_detected = false;
-                }
-            }
-            if ($change_detected) {
-                $conflicting_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->conflicting_course_time, $duration, $conflict->conflicting_member_course->student_id, $request->conflicting_course_day);
-
-                if (!$conflicting_result[0]) {
-                    session()->flash('danger', $conflicting_result[1]);
-                    return redirect()->back();
-                }
-                return $this->updateCourses($conflict->conflicting_member_course_id, '2024-3-6', $request->conflicting_course_day, $request->conflicting_course_time);
-            }
-
-
-            $change_detected = true;
-            $existing_schedule = json_decode($conflict->existing_member_course->schedule, true);
-            foreach ($existing_schedule as $schedule_day) {
-                if (day_code($schedule_day['value']) == $conflict->day) {
-                    $duration = $schedule_day['duration'];
-                }
-                if (day_code($schedule_day['value']) == $request->conflicting_course_day and $schedule_day['time'] == $request->conflicting_course_time) {
-                    $change_detected = false;
-                }
-            }
-
-            if ($change_detected) {
-                $existing_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->existing_course_time, $duration, $conflict->existing_member_course->student_id, $request->existing_course_day);
-
-                if (!$existing_result[0]) {
-                    session()->flash('danger', $existing_result[1]);
-                    return redirect()->back();
-                }
-
-                $this->updateCourses($conflict->existing_member_course_id, '2024-3-6', $request->existing_course_day, $$request->existing_course_time);
-            }
-
-
-            session()->flash('success', "Conflict Resolved Successfully");
-            return redirect()->back();
         }
+        $conflicting_schedule = json_decode($conflict->conflicting_member_course->schedule, true);
+        $change_detected = true;
+        foreach ($conflicting_schedule as $schedule_day) {
+            if (day_code($schedule_day['value']) == $conflict->day) {
+                $duration = $schedule_day['duration'];
+            }
+            if (day_code($schedule_day['value']) == $request->conflicting_course_day and $schedule_day['time'] == $request->conflicting_course_time) {
+                $change_detected = false;
+            }
+        }
+        if ($change_detected) {
+            $conflicting_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->conflicting_course_time, $duration, $conflict->conflicting_member_course->student_id, $request->conflicting_course_day);
+
+            if (!$conflicting_result[0]) {
+                session()->flash('danger', $conflicting_result[1]);
+                return redirect()->back();
+            }
+
+            if ($request->resolve_type == 0) {
+                $start_date = Carbon::now(system_tz());
+            } else {
+                $start_date = Carbon::parse($conflict->conflict_date, 'UTC');
+            }
+            $this->updateCourses($conflict->conflicting_member_course_id, $start_date, $conflict->day, $request->conflicting_course_day, $conflict->teacher_time, $request->conflicting_course_time);
+        }
+
+
+        $change_detected = true;
+        $existing_schedule = json_decode($conflict->existing_member_course->schedule, true);
+        foreach ($existing_schedule as $schedule_day) {
+            if (day_code($schedule_day['value']) == $conflict->day) {
+                $duration = $schedule_day['duration'];
+            }
+            if (day_code($schedule_day['value']) == $request->conflicting_course_day and $schedule_day['time'] == $request->conflicting_course_time) {
+                $change_detected = false;
+            }
+        }
+
+        if ($change_detected) {
+            $existing_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->existing_course_time, $duration, $conflict->existing_member_course->student_id, $request->existing_course_day);
+
+            if (!$existing_result[0]) {
+                session()->flash('danger', $existing_result[1]);
+                return redirect()->back();
+            }
+
+            if ($request->resolve_type == 0) {
+                $start_date = Carbon::now(system_tz());
+            } else {
+                $start_date = Carbon::parse($conflict->conflict_date, 'UTC');
+            }
+
+            $this->updateCourses($conflict->existing_member_course_id, $start_date, $conflict->day, $request->existing_course_day, $conflict->teacher_time, $request->existing_course_time);
+        }
+
+        $conflict->update([
+            "status" => 1,
+        ]);
+
+        session()->flash('success', "Conflict Resolved Successfully");
+        return redirect()->back();
     }
 
-    private function updateCourses($course_id, $start_date, $oldDay, $newDay, $newTime)
+    private function updateCourses($course_id, $start_date, $oldDay, $newDay, $oldTime, $newTime)
     {
         $course = MemberCourse::find($course_id);
-        $schedule = json_decode($course->schedule, true);
-        foreach ($schedule as $schedule_day) {
-            if (day_code($schedule_day['value']) == $newDay) {
-                $schedule_day['time'] = $newTime;
-                break;
-            }
-        }
-
-        $newSchedule = json_encode($schedule);
-        $course->schedule = $newSchedule;
-        $course->save();
-
         $parent = $course->parent;
         $parent_tz = $parent->timezone;
         $teacher = $course->teacher;
         $teacher_tz = $teacher->timezone;
+        $newSchedule = json_decode($course->schedule, true);
 
-        $time = Carbon::parse($newTime, $teacher_tz)->addDays($newDay - $oldDay);
-        $teacher_date = $time->format('Y-m-d');
-        $student_time = convertTimezone($time->format('H:i'), $teacher_tz, $parent_tz);
-        $student_date = convertTimezone($time->format('Y-m-d'), $teacher_tz, $parent_tz);
-        $admin_time = convertTimezone($time->format('H:i'), $teacher_tz, system_tz());
-        $admin_date = convertTimezone($time->format('Y-m-d'), $teacher_tz, system_tz());
+        $teacher_time = Carbon::parse($oldTime, 'UTC');
+        $stundent_time = $teacher_time->copy()->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
 
-        MemberCourseDetails::where([['parent_id', $parent->id], ['teacher_id', $teacher->id], ['status', 1], ['day', $oldDay]])->update([
-            'day' => $newDay,
-            'teacher_time' => $time->format('H:i'),
-            'student_time' => $student_time,
-            'admin_time' => $admin_time,
-            'teacher_date' => $teacher_date,
-            'student_date' => $student_date,
-            'admin_date' => $admin_date,
-        ]);
+        // check/get student day
+        $day_diff = $teacher_time->diffInDays($stundent_time);
+        if ($day_diff == 1) {
+            $oldDay = ($oldDay + 8) % 7;
+        } else if ($day_diff == -1) {
+            $oldDay = ($oldDay + 6) % 7;
+        }
+
+        // update course schedule
+        $teacher_time = Carbon::parse($newTime, 'UTC');
+        $new_stundent_time = $teacher_time->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
+        foreach ($newSchedule as &$schedule_day) {
+            if (day_code($schedule_day['value']) == $oldDay) {
+                $schedule_day['time'] = $new_stundent_time->format('H:i');
+                if ($oldDay != $newDay) {
+                    $schedule_day['value'] = day_name($newDay, 'short');
+                }
+                break;
+            }
+        }
+        unset($schedule_day); // Unset the reference to avoid any unintended modifications later
+        $course->schedule = json_encode($newSchedule);
+        $course->save();
+
+        $sessions = MemberCourseDetails::where([['parent_id', $parent->id], ['teacher_id', $teacher->id], ['status', 1], ['day', $oldDay]])->whereDate('student_date', '>=', $start_date)->get();
+
+        foreach ($sessions as $session) {
+            $day_diff = $newDay - $oldDay;
+            $teacher_date = Carbon::parse($session->teacher_date, $teacher_tz)->addDays($day_diff)->format('Y-m-d');
+            $student_date = Carbon::parse($session->student_date, $parent_tz)->addDays($day_diff)->format('Y-m-d');
+            $admin_date = Carbon::parse($session->admin_date, $parent_tz)->addDays($day_diff)->format('Y-m-d');
+            $admin_time = convertTimezone($teacher_time->format('H:i'), $teacher_tz, system_tz());
+            $session->update([
+                'day' => $newDay,
+                'teacher_time' => $teacher_time->format('H:i'),
+                'student_time' => $new_stundent_time->format('H:i'),
+                'admin_time' => $admin_time,
+                'teacher_date' => $teacher_date,
+                'student_date' => $student_date,
+                'admin_date' => $admin_date,
+            ]);
+        }
+    }
+
+    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
+    {
+        // Get the time difference from $tz1 to $tz2
+        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
+
+        // Get the time difference from $tz2 to $tz1
+        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
+
+        // Return the maximum absolute difference
+        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
+    }
+
+    private function getDifferenceInHours($tz1, $tz2)
+    {
+        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
+        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
+        return $tz1_time->diffInHours($tz2_time);
+    }
+
+    private function getCurrentTimeInTimezone($timezone)
+    {
+        $local = Carbon::now($timezone);
+        $local_offset = $local->getOffset() / 3600;
+        $local->addHours($local_offset);
+        return $local;
     }
 }
