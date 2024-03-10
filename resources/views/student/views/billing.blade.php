@@ -90,7 +90,7 @@
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 class="badge bg-danger">UnPaid</span>' !!}
                                     </td>
                                     <td>
-                                        @if ($item->status == '1')
+                                        @if ($item->status != '1')
                                             <div class="dropdown">
                                                 <button class="btn btn-label-primary rounded-pill dropdown-toggle"
                                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">

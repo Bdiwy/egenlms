@@ -58,7 +58,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', [TestController::class, 'index']);
+Route::get('run', function() {
+    return true;
+});
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
