@@ -789,7 +789,7 @@ class TeacherController extends Controller
                 'msg' => [
                     'hours'=> $hours,
                     'children' => $children,
-                    'available_hours_count' => $available_hours_count
+                    'available_hours_count' => $available_hours_count,
                 ]
             ]);
         } else {
@@ -802,7 +802,7 @@ class TeacherController extends Controller
 //         return $request;
         $request->validate([
             'start_date' => 'required',
-            'suggested_total_hours' => 'required|numeric',
+            'suggested_total_hours' => 'nullable|numeric', // TODO:fix
             'parent_id' => 'required|numeric',
             'student_id' => 'required|numeric',
             'course_id' => 'required|numeric',
@@ -1097,7 +1097,7 @@ class TeacherController extends Controller
             DB::beginTransaction();
             $request->validate([
                 'start_date' => 'required',
-                'suggested_total_hours' => 'required|numeric',
+                'suggested_total_hours' => 'nullable|numeric', // TODO:fix
                 'teacher_id' => 'required|numeric',
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',

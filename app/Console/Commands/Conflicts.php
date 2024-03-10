@@ -32,9 +32,8 @@ class Conflicts extends Command
     {
         $timezones = Student::distinct()->pluck('timezone');
         $timezones_with_possible_conflicts = [];
-        $timezones_with_possible_conflicts[] = "Europe/London";
         foreach ($timezones as $timezone) {
-            $today = $this->getCurrentTimeInTimezone($timezone);
+            $today = $this->getCurrentTimeInTimezone($timezone)->startOfDay();
             $transitionDate = $this->getNextTransitionDate($timezone);
             if ($transitionDate !== false && $transitionDate->between($today, $today->copy()->addWeek(), true)) {
                 $timezones_with_possible_conflicts[] = $timezone;
