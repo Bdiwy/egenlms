@@ -577,7 +577,7 @@ class HomeController extends ApiBaseController
         $messageParent = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
 
 
-        $teacherDate = Teacher::select('id', 'timezone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
+        $teacherDate = Teacher::select('id', 'timezone','phone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
         $sendToGroupTeacher = $teacherDate->group_id;
         $teacherTime = date('h:i A', strtotime($sourse__id_session->teacher_time));
 
@@ -738,8 +738,8 @@ class HomeController extends ApiBaseController
 
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
-        $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+        $data1 = $this->whatsappSender(["$sendToGroupParent","$sendTonumberParent"], "$messageParent");
+        $data2 = $this->whatsappSender(["$sendToGroupTeacher","$sendToGroupTeacher"], "$messageTeacher");
     }
 
     public function setreschedualMethod($sessionID, $newdate, $newtime)
@@ -750,8 +750,9 @@ class HomeController extends ApiBaseController
         $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
         $sendToGroupParent = $parentData->group_id;
 
-        $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+        $teacherDate = Teacher::select('timezone', 'phone','group_id')->find($classDetails->teacher_id);
         $sendToGroupTeacher = $teacherDate->group_id;
+        $sendToPhoneTeacher = $teacherDate->group_id;
 
 
         $date =  date("Y-m-d", strtotime($newdate));
@@ -805,6 +806,6 @@ class HomeController extends ApiBaseController
 
         // send message two times for parent and teacher
         $this->sendClassUpdateByAllMethodsToStudent($sessionID, '3', $date, $time);
-        $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+        $data2 = $this->whatsappSender(["$sendToGroupTeacher","$sendToPhoneTeacher"], "$messageTeacher");
     }
 }
