@@ -61,7 +61,8 @@
                             <div
                                 class="d-flex justify-content-between align-items-start border-end pb-3 pb-sm-0 card-widget-3">
                                 <div>
-                                    <h3 class="mb-1">{{ $stat['totalDeactiveFamilies'] }}</h3>
+                                    {{-- @dd($stat) --}}
+                                    <h3 class="mb-1">{{ $stat['totalSuspendedFamilies'] }}</h3>
                                     <p class="mb-0">Total Stopped Families</p>
                                 </div>
                                 <span class="badge bg-label-secondary rounded p-2 me-sm-4">
@@ -72,7 +73,7 @@
                         <div class="col-sm-6 col-lg-3">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div>
-                                    <h3 class="mb-1">{{ $stat['totalDeactiveStudents'] }}</h3>
+                                    <h3 class="mb-1">{{ $stat['Stopstudent'] }}</h3>
                                     <p class="mb-0">Total Stopped Students</p>
                                 </div>
                                 <span class="badge bg-label-secondary rounded p-2">
@@ -264,8 +265,8 @@
                                             <div
                                                 class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                                 <div class="d-flex flex-column">
-                                                    <span>Stopped</span>
-                                                    <h5 class="mb-0">1000</h5>
+                                                    <span>Students Stopped</span>
+                                                    <h5 class="mb-0">{{$stat['Stopstudent']}}</h5>
                                                 </div>
                                             </div>
                                         </div>
@@ -279,25 +280,12 @@
                                                 class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                                 <div class="d-flex flex-column">
                                                     <span>Returned</span>
-                                                    <h5 class="mb-0">150</h5>
+                                                    <h5 class="mb-0">{{$stat['totalreturnedStudents']}}</h5>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="report-list-item rounded-2 mb-3">
-                                        <div class="d-flex align-items-start">
-                                            <div class="report-list-icon shadow-sm me-2"><i
-                                                    class="fa-solid fa-users text-warning fa-xl"></i>
-                                            </div>
-                                            <div
-                                                class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
-                                                <div class="d-flex flex-column">
-                                                    <span>Suspended</span>
-                                                    <h5 class="mb-0">150</h5>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -517,11 +505,13 @@
 
 
     <script>
-        $(function() {
+        $(document).ready(function() {
 
             $('.basicFlatpickr').flatpickr({
                 mode: 'range',
+                defaultDate: {!! $flatpicker !!}
             })
+            
         })
     </script>
 @endsection

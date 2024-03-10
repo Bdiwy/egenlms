@@ -161,8 +161,9 @@ class CancelrequestController extends Controller
         $messageParent = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
 
 
-        $teacherDate = Teacher::select('id', 'timezone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
+        $teacherDate = Teacher::select('id', 'timezone','phone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
         $sendToGroupTeacher = $teacherDate->group_id;
+        $sendToPhoneTeacher = $teacherDate->phone;
         $teacherTime = date('h:i A', strtotime($sourse__id_session->teacher_time));
 
         $messageTeacher = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$teacherTime* is marked as canceled it will be made up at the end-of-course\n\njazakallah khayrn";
@@ -322,8 +323,8 @@ class CancelrequestController extends Controller
 
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
-        $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+        $data1 = $this->whatsappSender(["$sendToGroupParent","$sendTonumberParent"], "$messageParent");
+        $data2 = $this->whatsappSender(["$sendToGroupTeacher","$sendToPhoneTeacher"], "$messageTeacher");
     }
 
     public function setreschedualMethod($sessionID, $newdate, $newtime)
@@ -331,11 +332,13 @@ class CancelrequestController extends Controller
         // no make-up it is reschdual
         $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($sessionID);
 
-        $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
+        $parentData = Student::select('timezone', 'phone','group_id')->find($classDetails->parent_id);
         $sendToGroupParent = $parentData->group_id;
+        $sendTonumberParent = $parentData->phone;
 
-        $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+        $teacherDate = Teacher::select('timezone', 'phone','group_id')->find($classDetails->teacher_id);
         $sendToGroupTeacher = $teacherDate->group_id;
+        $sendToPhoneTeacher = $teacherDate->phone;
 
 
         $date = date("Y-m-d", strtotime($newdate));
@@ -389,7 +392,7 @@ class CancelrequestController extends Controller
         $messageTeacher = "*DETAILS OF LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender("$sendToGroupParent", "$messageParent");
-        $data2 = $this->whatsappSender("$sendToGroupTeacher", "$messageTeacher");
+        $data1 = $this->whatsappSender(["$sendToGroupParent","$sendTonumberParent"], "$messageParent");
+        $data2 = $this->whatsappSender(["$sendToGroupTeacher","$sendToPhoneTeacher"], "$messageTeacher");
     }
 }
