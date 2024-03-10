@@ -251,7 +251,7 @@ class Controller extends BaseController
                     $groupID = $groupID[0];
                 } else {
                     $sendTo = "send-message";
-                    $groupID = $groupID[1];
+                    $groupID = $groupID[1]."@c.us";
                 }
             } else {
                 $sendTo = "send-message";
