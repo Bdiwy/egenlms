@@ -56,6 +56,7 @@ class InvoiceDaySender extends Command
                         // create new invoice
                         $price = $course->parent->hour_rate * $course->parent->total_hour;
                         $sendToGroup = $course->parent->group_id;
+                        $sendToPhone = $course->parent->group_id;
                         $currency = $course->parent->currency;
 
                         $prfix = substr(system_details()->company_name, 0, 2);
@@ -266,7 +267,7 @@ class InvoiceDaySender extends Command
                             foreach ($settingsOFUser as $userSetting) {
                                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                                     // parent want invoice to whatsapp
-                                    return $this->whatsappSender("$sendToGroup", "$message", "low");
+                                    return $this->whatsappSender([$sendToGroup,$sendToPhone], "$message", "low");
                                 }
 
                                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -281,7 +282,7 @@ class InvoiceDaySender extends Command
                             // system chat
                         } elseif ($invoicey->invoice == '3') {
                             // whatsapp
-                            $this->whatsappSender("$sendToGroup", "$message");
+                            $this->whatsappSender([$sendToGroup,$sendToPhone], "$message");
                         } elseif ($invoicey->invoice == '4') {
                             // email
                             Mail::to($parentEmail)->queue(new InvoiceEmail($emailData));

@@ -50,11 +50,12 @@ class TeacherLateReminder extends Command
             foreach ($sessions as $session) {
                 $teacherName = $session->teacher->first_name . ' ' . $session->teacher->last_name;
                 $teacherGroup = $session->teacher->group_id;
+                $teacherPhone = $session->teacher->phone;
                 $studentName = $session->student->name;
 
                 $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to log in to your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
 
-                $data = $send->whatsappSender("$teacherGroup", "$msg", 'high');
+                $data = $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
 
                 // Update teacher_reminder_at only if the message is successfully sent
                 MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $today->format('Y-m-d H:i')]);
