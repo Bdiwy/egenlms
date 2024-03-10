@@ -132,6 +132,7 @@ class Controller extends BaseController
         $invoice = Invoice::with('manual_invoices')->find($invoice_id);
 
         $sendToGroup = $parent->group_id;
+        $sendToPhone = $parent->phone;
         $currency = $parent->currency;
 
         $parentName = $parent->first_name . ' ' . $parent->last_name;
@@ -217,7 +218,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $this->whatsappSender("$sendToGroup", "$message", "low");
+                    $this->whatsappSender([$sendToGroup,$sendToPhone], "$message", "low");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -230,7 +231,7 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->invoice == '3') {
             // whatsapp
-            $this->whatsappSender("$sendToGroup", "$message");
+            $this->whatsappSender([$sendToGroup,$sendToPhone], "$message");
         } elseif ($invoicey->invoice == '4') {
             // email
             Mail::to($email)->queue(new InvoiceEmail($emailData));
@@ -274,6 +275,7 @@ class Controller extends BaseController
         $teacher_id = $session->teacher_id;
         $parent_id = $session->parent->id;
         $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
+        $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
         $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
         $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
 
@@ -320,7 +322,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
                     // user want invoice to whatsapp
-                    $this->whatsappSender("$sendToGroup", "$message");
+                    $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$message");
                 }
 
                 if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
@@ -333,7 +335,7 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->classreminder == '3') {
             // whatsapp
-            $this->whatsappSender("$sendToGroup", "$message");
+            $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$message");
         } elseif ($invoicey->classreminder == '4') {
             // email
             Mail::to($email)->queue(new ClassReminder($emailData));
@@ -353,6 +355,7 @@ class Controller extends BaseController
         $teacherTime = date('h:i A', strtotime($session->teacher_time));
         $parent_id = $session->parent->id;
         $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
+        $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
         $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
         $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
 
@@ -444,7 +447,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $this->whatsappSender("$sendToGroup", "$whatsappMessage");
+                    $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$whatsappMessage");
                 }
 
                 if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
@@ -457,7 +460,7 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->class_updates == '3') {
             // whatsapp
-            $this->whatsappSender("$sendToGroup", "$whatsappMessage");
+            $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$whatsappMessage");
         } elseif ($invoicey->class_updates == '4') {
             // email
             Mail::to($email)->queue(new ClassUpdatesStudents($emailData));

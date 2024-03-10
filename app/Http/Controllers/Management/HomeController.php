@@ -725,10 +725,13 @@ class HomeController extends Controller
         }
         $data = null;
         if ($request->send_student == 'on') {
-            $data = $this->whatsappSender($session->parent->group_id, "$request->wa_message", "veryhigh");
+            $data = $this->whatsappSender([$session->parent->group_id,$session->parent->phone],
+            "$request->wa_message", "veryhigh");
         }
         if ($request->send_teacher == 'on') {
-            $data = $this->whatsappSender($session->teacher->group_id, "$request->wa_message", "veryhigh");
+            $data = $this->whatsappSender([$session->teacher->group_id,$session->teacher->phone],
+            "$request->wa_message",
+            "veryhigh");
         }
 
         if (!is_null($data)) {
