@@ -67,6 +67,7 @@ class HomeController extends Controller
             }
             $flatpicker = "['" . $from_date . "','" . $to_date . "']";
             $filter = "&date_range=$from_date+to+$to_date&from_time={$request->from_time}&to_time={$request->to_time}&teacher_id={$request->teacher_id}&student_id={$request->student_id}";
+            
             $const_data = MemberCourseDetails::when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
                 return $query->whereBetween('admin_date', [$from_date, $to_date]);
             })
@@ -85,7 +86,7 @@ class HomeController extends Controller
                 ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
-        } else {
+            } else {
             $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
