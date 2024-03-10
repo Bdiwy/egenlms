@@ -167,7 +167,7 @@ class Controller extends BaseController
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
             case null: //check parent payment method (1 => paypal | 2 => stripe)
-                if ($parent->payment_method == 1) {
+                if ($parent->payment_method == '1') {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 } else {
                     $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
@@ -247,8 +247,10 @@ class Controller extends BaseController
 
                 if ($isGroup == 1) {
                     $sendTo = "send-group-message";
+                    $groupID = $groupID[0];
                 } else {
                     $sendTo = "send-message";
+                    $groupID = $groupID[1];
                 }
             } else {
                 $sendTo = "send-message";
@@ -476,7 +478,7 @@ class Controller extends BaseController
                     ->get();
                 $sessions = $sessions->merge(GroupSessions::with(['member_course_session' => function ($query) {
                     $query->select('id', 'teacher_id');
-                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::parse($now_datetime)->setTimezone($user->timezone))->get());
+                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::now($user->timezone)->format('Y-m-d'))->get());
                 $route = 'management.editTimeZoneParent';
                 break;
             case 'teacher':
@@ -587,6 +589,8 @@ class Controller extends BaseController
                 $group_session->update($updated_data);
             }
         }
+
+        return redirect()->route($route, $id)->with('success', 'User Timezone Updated Successfully');
     }
 
     public function renew_course($class_id)
@@ -674,11 +678,12 @@ class Controller extends BaseController
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                $condition = $currentDate->notEqualTo($invoice_date);
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
 
@@ -714,7 +719,7 @@ class Controller extends BaseController
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->notEqualTo($invoice_date);
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {

@@ -117,7 +117,7 @@
                                             <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
 
                                             <td class="actions{{ $item->id }}">
-                                                @if ($today_search == $item->student_date)
+                                                @if ($today_search->format('Y-m-d') == $item->student_date)
                                                     @if ($item->status == '1')
                                                         <a type="button" class="btn btn-label-primary w-27 enter_class"
                                                             data-session_id="{{ $item->id }}"

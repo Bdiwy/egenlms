@@ -1,4 +1,6 @@
-@php use App\Models\Invoice; @endphp
+@php use App\Models\Invoice;
+    use App\Models\MemberCourse;
+@endphp
 @php use Carbon\Carbon; @endphp
 @php use App\Models\Conflicts; @endphp
 @extends('management.layouts.app')
@@ -8,8 +10,13 @@
 @endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet"
+          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
 @endsection
-@permission('view-invoices-list')
 @section('content')
     <div class="col-12">
 
@@ -37,19 +44,17 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a href="{{ route('management.conflicts.index', '3') }}"
+                                        <a href="{{ route('management.conflicts.index') }}"
                                            class=" dropdown-item">
                                             <i class='bx bx-money-withdraw'></i> All Conflicts
-                                            ({{ Conflicts::all()->count() }}
-                                            )
+                                            ({{ Conflicts::all()->count() }})
                                         </a>
                                     </li>
                                     <li>
                                         <a href="{{ route('management.conflicts.index', '0') }}"
                                            class=" dropdown-item">
                                             <i class="fa-solid fa-circle-exclamation"></i> Unresolved Conflicts
-                                            ({{ Conflicts::where('status', 0)->count() }}
-                                            )
+                                            ({{ Conflicts::where('status', 0)->count() }})
                                         </a>
                                     </li>
                                     <li>
@@ -123,32 +128,25 @@
                                             <i class="bx bx-dots-vertical-rounded"></i>
                                         </button>
                                         <div class="dropdown-menu">
-                                            <a href="javascript:" data-course_data="{{ $item }}"
-                                               class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
+                                            <a href="javascript:"
+                                               data-token="{{csrf_token()}}"
+                                               data-item="{{$item}}"
+                                               data-time="{{Carbon::parse($item->teacher_time)->format('H:i')}}"
+                                               class="dropdown-item conflictbtn" data-bs-toggle="modal"
                                                data-bs-target="#showDetails">
                                                 <i class="fa-regular fa-eye"></i>
                                                 Show Details
                                             </a>
-                                            @if ($item->status != 1)
-                                                <a href="javascript:" data-id="{{ $item->id }}"
-                                                   class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
-                                                   data-bs-target="#editUser">
-                                                    <i class="fa-solid fa-check"></i>
-                                                    Mark as Paid
-                                                </a>
-
-                                                <a href="javascript:" class="dropdown-item">
-                                                    <form
-                                                        action="#"
-                                                        style="" class="d-block deletForm" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <span class="d-block deleteStud">
-                                                                 <i class="fa-regular fa-trash-can"></i> Delete
+                                            <a href="javascript:" class="dropdown-item" style="pointer-events: none">
+                                                <form
+                                                    style="" class="d-block deletForm" method="POST">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <span class="d-block ignoreStud">
+                                                                 <i class="fa-regular fa-trash-can"></i> Ignore
                                                             </span>
-                                                    </form>
-                                                </a>
-                                            @endif
+                                                </form>
+                                            </a>
                                         </div>
                                     </div>
                                 </td>
@@ -165,50 +163,88 @@
     </div>
 
     <div class="modal fade" id="showDetails" tabindex="-1" aria-hidden="true">
-        <div>
-            <div class="d-flex">
-                <div class="modal-dialog modal-lg modal-simple modal-edit-user">
-                    <div class="modal-content p-3 p-md-5">
-                        <div class="modal-body">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-dialog modal-lg modal-simple modal-edit-user">
-                    <div class="modal-content p-3 p-md-5">
-                        <div class="modal-body">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-dialog modal-lg modal-simple modal-edit-user">
-                <div class="modal-content p-3 p-md-5">
-                    <div class="modal-body">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--/ Edit User Modal -->
-    <div class="modal fade" id="addhead" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-simple modal-edit-user">
             <div class="modal-content p-3 p-md-5">
+                <span
+                    class="badge bg-warning">Teacher Timezone</span>
                 <div class="modal-body">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="text-center mb-4">
-                        <h3>New Type</h3>
-                    </div>
-                    <form id="addheadForm" action="{{ route('management.head.storehead') }}" method="POST"
-                          class="row g-3">
+                    <form action="{{route('management.conflicts.resolve')}}" method="POST">
                         @csrf
-                        <div class="col-12">
-                            <label class="form-label" for="modaladdheadFirstName">TYPE</label>
-                            <input type="text" name="name" class="form-control" placeholder="Type name"/>
+                        <input type="hidden" name="conflict_id" id="conflict_id">
+                        <table class="table table-striped" id="showDetailsTable">
+                            <thead>
+                            <tr>
+                                <th scope="col" width="5%"> #</th>
+                                <th class="" scope="col">Day</th>
+                                <th class="" scope="col">Time</th>
+                                <th class="" scope="col">Serial</th>
+                            </tr>
+                            <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>1st Course <span class="badge bg-warning">Conflicting</span></td>
+                                <td>
+                                    <select class="basicFlatpickr form-control course_day"
+                                            name="conflicting_course_day">
+                                        @for($i=0; $i<7; $i++)
+                                            <option value="{{$i}}">{{day_name($i)}}</option>
+                                        @endfor
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class='input-group date' id='datetimepicker6'>
+                                        <input
+                                            class="basicFlatpickr form-control course_time"
+                                            name="conflicting_course_time"
+                                            required placeholder="Date Time"/>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a class="badge bg-label-info d-block mb-2"
+                                       id="conflictingCourse"></a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2nd Course <span class="badge bg-secondary">Existing</span></td>
+                                <td>
+                                    <select class="basicFlatpickr form-control course_day" name="existing_course_day">
+                                        @for($i=0; $i<7; $i++)
+                                            <option value="{{$i}}">{{day_name($i)}}</option>
+                                        @endfor
+                                    </select>
+                                </td>
+                                <td>
+                                    <div class='input-group date' id='datetimepicker6'>
+                                        <input
+                                            class="basicFlatpickr form-control course_time" name="existing_course_time"
+                                            required placeholder="Time"/>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a class="badge bg-label-info d-block mb-2"
+                                       id="existingCourse"></a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 5%; margin-bottom: 5%;">
+                            <span class="text-uppercase">Choose Start Date</span>
+                            <div class="d-grid gap-1 mt-3 d-flex">
+                                <div class="form-check form-check-success me-3">
+                                    <input name="resolve_type" class="form-check-input" type="radio" checked value="0"/>
+                                    <label class="form-check-label" for="monthly">Immediately</label>
+                                </div>
+                                <div class="form-check form-check-warning me-3">
+                                    <input name="resolve_type" class="form-check-input" type="radio" value="1"/>
+                                    <label class="form-check-label" for="hpc">From Conflict Date<small
+                                            id="conflict_date"></small></label>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-12 text-end">
-                            <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
-                            <button type="reset" class="btn btn-label-secondary" data-bs-dismiss="modal"
-                                    aria-label="Close">
-                                Cancel
+                        <div class="d-flex align-items-center justify-content-center">
+                            <button class="btn btn-label-success" id="resolveBtn">
+                                Resolve
                             </button>
                         </div>
                     </form>
@@ -217,119 +253,135 @@
         </div>
     </div>
 @endsection
-@else
-    @section('content')
-        @include('management.components.header')
-        <div class="middle-content container-xxl p-0 d-flex justify-content-center">
-            <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
-                <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
-                    More Info</span>
-            </div>
-        </div>
-    @endsection
-    @endpermission
-    @section('scripts')
-        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+@section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
 
+    <script>
+        $('.basicFlatpickr').flatpickr({
+            enableTime: true,
+            noCalendar: true,
+        });
 
-        <script>
-            // const button = document.getElementById('kt_docs_sweetalert_html');
-            $('.deleteStud').on('click', function (e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Delete</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Delete!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary mr-2",
-                        cancelButton: "btn btn-danger ml-3"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
+        $('.conflictbtn').on('click', function () {
+            // console.log($(this).data());
+            const item = $(this).data()['item'];
 
+            $('#conflict_id').val(item['id']);
+            $('.course_time').val(formatTime(item['teacher_time']));
+            // Loop over each option and check if its value matches the day
+            $('.course_day option').each(function () {
+                if ($(this).val() == item['day']) {
+                    $(this).prop('selected', true); // Set the selected attribute
+                } else {
+                    $(this).prop('selected', false); // Remove the selected attribute if not matched
+                }
             });
 
-            $('.restoreStud').on('click', function (e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Restore</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Restore!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary mr-2",
-                        cancelButton: "btn btn-danger ml-3"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
+            $('#conflict_date').html(' (' + formatDate(item['conflict_date']) + ')');
 
+            $('#conflictingCourse').attr('href', link + '/management/member-course-details/' + item['conflicting_member_course_id']);
+            $('#conflictingCourse').html(item['conflicting_member_course']['serial']);
+            $('#existingCourse').attr('href', link + '/management/member-course-details/' + item['existing_member_course_id']);
+            $('#existingCourse').html(item['existing_member_course']['serial']);
+        });
+
+        function formatTime(dateString) {
+            // Create a new Date object from the input string
+            const date = new Date(dateString);
+
+            // Get hours and minutes from the date object
+            const hours = date.getHours();
+            const minutes = date.getMinutes();
+
+            // Format hours and minutes with leading zeros if necessary
+            const formattedHours = hours < 10 ? "0" + hours : hours;
+            const formattedMinutes = minutes < 10 ? "0" + minutes : minutes;
+
+            // Formatted time in H:I format
+            return `${formattedHours}:${formattedMinutes}`;
+        }
+
+        function formatDate(dateString) {
+            // Create a new Date object from the input string
+            const date = new Date(dateString);
+
+            // Extract year, month, and day components
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is zero-based
+            const day = String(date.getDate()).padStart(2, '0');
+
+            // Construct the formatted date string in Y-m-d format
+            return `${year}-${month}-${day}`;
+        }
+
+        $('#resolveBtn').on('click', function (e) {
+            e.preventDefault();
+            Swal.fire({
+                html: `Are you sure you want to <strong>Resolve</strong> the editted course?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes !",
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = $(this).parents('form');
+                    form.submit();
+                }
+            });
+        })
+
+        $('.ignoreStud').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Ignore</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
             });
 
-            $('.invoiceIDbtn').on('click', function () {
-                var id = $(this).data('id');
-                $('.invoiceID').val(id);
-            })
+        });
 
-            $('.reSendInvoiceNotifi').on('click', function (e) {
-                e.preventDefault();
-                var id = $(this).data('id');
-                var token = $(this).data('token');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Resend notification</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes !",
-                    cancelButtonText: 'Cancel',
-                    customClass: {
-                        confirmButton: "btn btn-primary mr-2",
-                        cancelButton: "btn btn-danger ml-3"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: link + "/management/invoices-resend",
-                            type: 'post',
-                            data: {
-                                id: id,
-                                _token: token
-                            },
-                            beforeSend: function () {
-
-                            },
-                            success: function (data) {
-                                if (data.status == '1') {
-                                    Swal.fire(
-                                        'Successfully',
-                                        data.msg,
-                                        'success'
-                                    );
-                                } else {
-                                    Swal.fire(
-                                        'Error',
-                                        data.msg,
-                                        'error'
-                                    )
-                                }
-                            }
-                        })
-                    }
-                });
-
+        $('.restoreStud').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Restore</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Restore!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
             });
-        </script>
-    @endsection
+
+        });
+    </script>
+@endsection

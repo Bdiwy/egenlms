@@ -26,7 +26,6 @@ class TestController extends Controller
                 $timezones_with_possible_conflicts[] = $timezone;
             }
         }
-
         if (count($timezones_with_possible_conflicts) > 0) {
             $teachers = Teacher::select('id')->get();
             $conflicts = [];
@@ -40,31 +39,38 @@ class TestController extends Controller
                         $day_code = day_code($day->value);
                         $time = $day->time;
                         $duration = $day->duration;
-                        $carbonTime = Carbon::parse($time, 'UTC');
-                        $teacher_time = $carbonTime;
+                        $student_time = Carbon::parse($time, 'UTC');
+                        $teacher_time = $student_time->copy()->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
+
+                        // check/get teacher day
+                        $day_diff = $student_time->diffInDays($teacher_time);
+                        if ($day_diff == 1) {
+                            $day_code = ($day_code + 8) % 7;
+                        } else if ($day_diff == -1) {
+                            $day_code = ($day_code + 6) % 7;
+                        }
+
                         // Check if the parent timezone observes DST
                         if (in_array($parent_tz, $timezones_with_possible_conflicts)) {
                             if ($this->isDaylightSavingTime($parent_tz)) {
                                 // Add 1 hour if DST is observed
                                 $teacher_time->addHour();
-                                if (!$teacher_time->isSameDay($carbonTime)) {
+                                if (!$teacher_time->isSameDay($student_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz)))) {
                                     $day_code = ($day_code + 8) % 7; //get tomorrow
                                 }
                             } else {
                                 // Subtract 1 hour if DST is not observed
                                 $teacher_time->subHour();
-                                if (!$teacher_time->isSameDay($carbonTime)) {
+                                if (!$teacher_time->isSameDay($student_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz)))) {
                                     $day_code = ($day_code + 6) % 7; //get yesterday
                                 }
                             }
                         }
 
-                        $teacher_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
-
                         // New schedule entry
                         $newEntry = [
                             "day" => $day_code,
-                            "time" => $teacher_time, // Format the adjusted time
+                            "time" => $teacher_time,
                             "duration" => $duration,
                             "course_id" => $course->id,
                         ];
@@ -146,7 +152,7 @@ class TestController extends Controller
 
     private function isDaylightSavingTime($timezone)
     {
-        $currentDate = Carbon::parse('2024-3-10', 'UTC');
+        $currentDate = $this->getCurrentTimeInTimezone($timezone);
 
         // Get the transition dates for daylight saving time
         $transitions = array_chunk(timezone_transitions_get(timezone_open($timezone)), 2);
@@ -171,6 +177,18 @@ class TestController extends Controller
     }
 
     private function getTimezoneDiff($tz1, $tz2 = 'UTC')
+    {
+        // Get the time difference from $tz1 to $tz2
+        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
+
+        // Get the time difference from $tz2 to $tz1
+        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
+
+        // Return the maximum absolute difference
+        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
+    }
+
+    private function getDifferenceInHours($tz1, $tz2)
     {
         $tz1_time = $this->getCurrentTimeInTimezone($tz1);
         $tz2_time = $this->getCurrentTimeInTimezone($tz2);

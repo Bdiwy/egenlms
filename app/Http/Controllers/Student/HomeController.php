@@ -130,7 +130,7 @@ class HomeController extends Controller
                     $taken_hours += $session->duration / 60;
                 }
                 $student_date = Carbon::parse($session->student_date);
-                if ($student_date->eq($search_date)) {
+                if ($student_date->format('Y-m-d') == $search_date->format('Y-m-d')) {
                     $today_sessions[] = $session;
                 }
             }
@@ -469,7 +469,7 @@ class HomeController extends Controller
         //         $callback; # serial number of invoice
         //         $request;
         // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = payment_mesthods('stripe')[1];
+        $secretKey = payment_mesthods(2)[1];
 
         $invoice_serial = base64_decode($callback);
         $stripe = new StripeClient($secretKey);

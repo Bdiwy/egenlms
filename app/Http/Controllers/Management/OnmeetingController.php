@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Http\Controllers\Controller;
-use App\Models\MemberCourseDetails;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
 
 class OnmeetingController extends Controller
 {
@@ -46,17 +47,46 @@ class OnmeetingController extends Controller
         if ($res['status']) {
             $rooms = $res["results"]['data'];
             foreach ($rooms as $room) {
-                if ($room['active'] == 1 && $room['type'] == "m" && ($room['status'] == 0 || $room['status'] == 2)) {
+                $dd = $room['lock_time'];
+                if (is_null($dd)) {
+                    $diffInMinutes = '17';
+                } else {
+                    $datetime = Carbon::parse($dd);
+                    $now = Carbon::now();
+                    $diffInMinutes = $datetime->diffInMinutes($now);
+                }
+
+                if ($room['active'] == 1 && $room['type'] == "y" && ($room['status'] == 0 || ($room['status'] == 2 && $diffInMinutes > '16'))) {
                     // > (0 not-started , 2 waiting , 1 running)
                     return $this->room_code = $room['room_code'];
-                    
                 }
             }
             foreach ($rooms as $room) {
-                if ($room['active'] == 1 && $room['type'] == "d" && ($room['status'] == 0 || $room['status'] == 2)) {
+                $dd = $room['lock_time'];
+                if (is_null($dd)) {
+                    $diffInMinutes = '17';
+                } else {
+                    $datetime = Carbon::parse($dd);
+                    $now = Carbon::now();
+                    $diffInMinutes = $datetime->diffInMinutes($now);
+                }
+                if ($room['active'] == 1 && $room['type'] == "m" && ($room['status'] == 0 || ($room['status'] == 2 && $diffInMinutes > '16'))) {
                     // > (0 not-started , 2 waiting , 1 running)
                     return $this->room_code = $room['room_code'];
-                    
+                }
+            }
+            foreach ($rooms as $room) {
+                $dd = $room['lock_time'];
+                if (is_null($dd)) {
+                    $diffInMinutes = '17';
+                } else {
+                    $datetime = Carbon::parse($dd);
+                    $now = Carbon::now();
+                    $diffInMinutes = $datetime->diffInMinutes($now);
+                }
+                if ($room['active'] == 1 && $room['type'] == "d" && ($room['status'] == 0 || ($room['status'] == 2 && $diffInMinutes > '16'))) {
+                    // > (0 not-started , 2 waiting , 1 running)
+                    return $this->room_code = $room['room_code'];
                 }
             }
         }
@@ -104,7 +134,7 @@ class OnmeetingController extends Controller
         if ($lessonData) {
             $this->meeting_no = $lessonData->meeting_no;
             return true;
-        } 
+        }
         return false;
     }
 
