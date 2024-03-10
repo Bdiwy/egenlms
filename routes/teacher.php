@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Teacher\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartMeetingController;
@@ -20,6 +21,9 @@ use App\Http\Controllers\Teacher\RegisterController;
 Route::get('/teacher', function () {
     return redirect('/teacher/signin');
 });
+
+Route::get('teacher/privacy', [HomeController::class, 'privacyPolicy'])->name('teacher.privacy');
+
 
 // Route::get('teacher/signin', 'Teacher\LoginController@index')->name('teacher.login.form');
 // Route::post('teacher/signin', 'Teacher\LoginController@login')->name('teacher.login');
@@ -64,7 +68,6 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
         Route::post('get-schedual', 'HomeController@get_schedual');
         Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
-        Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
 
         Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 
@@ -72,6 +75,10 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::get('enroll-session-request/{id}', 'HomeController@enroll_session_request')->name('enroll_session_request');
         Route::post('enroll-session-request-store', 'HomeController@enroll_session_request_store')->name('enroll_session_request.store');
 
+        # Profile
+        Route::get('profile', 'ProfileController@index')->name('profile.index');
+        Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
+        Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
 
         Route::post('logout', 'LoginController@logout')->name('logout');
     });

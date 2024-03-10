@@ -39,7 +39,6 @@
                                     'step' => '0.01',
                                     'required',
                                     'min' => '0',
-                                    'max' => $available_hours_count,
                                     'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
                                 ]) !!}
 
@@ -49,7 +48,7 @@
                                     <option selected disabled>Choose Courses</option>
                                     @foreach ($courses as $course)
                                         <option value="{{ $course->id }}"
-                                            @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->course_id == $course->id) 
+                                            @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->course_id == $course->id)
                         selected @endif
                                             @endif
                                             {{ old('course_id') == $course->id ? 'selected' : '' }}
@@ -131,7 +130,7 @@
                                         <input type="time" class="timeFlatpickr form-control"
                                             name="schedule[{{ $i }}][time]"
                                             @if ($edit) value="{{ getTimeChecked($i, $data_schedule) }}"
-                    @else 
+                    @else
                     value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
 
                                         <select name="schedule[{{ $i }}][duration]" required

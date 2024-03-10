@@ -11,6 +11,7 @@ class Payment_mode extends Model
     protected $fillable = [
         'key1',
         'key2',
-        'name'
+        'name',
+        'payment_method'
     ];
 }

@@ -1,7 +1,11 @@
 
 <div class="row">
     <h4 class="fw-bolder text-center"> Add new Course </h4>
-    <h5 class="text-center">Available Hours Count <span class="badge bg-primary available_hours_count"> 0</span></h5>
+
+    <div class="available_hours_count">
+
+    </div>
+
     <div class="col-md-6">
         
         <label class="fw-bolder">Select Parent</label>
@@ -20,15 +24,18 @@
             <option disabled selected> Select child </option>
             
         </select>
-        <label class="fw-bolder mt-3">Total Hours</label>
-        {!! Form::number('suggested_total_hours', '0', [
-            'step' => '0.01',
-            'id' =>'available_hours_count',
-            'required',
-            'min' => '0',
-            // 'max' => '1',
-            'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
-        ]) !!}
+        <div class="d-none" id="Hours_Coures">
+
+            <label class="fw-bolder mt-3 ">Total Hours</label>
+            {!! Form::number('suggested_total_hours', '0', [
+                'step' => '0.01',
+                'id' =>'available_hours_count',
+                'required',
+                'min' => '0',
+                // 'max' => '1',
+                'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
+                ]) !!}
+                </div>
 
         <label class="fw-bolder mt-3">Courses</label>
         <select name="course_id" required class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">

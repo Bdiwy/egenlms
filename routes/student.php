@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Student\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartMeetingController;
@@ -18,6 +19,8 @@ use App\Http\Controllers\StartMeetingController;
 Route::get('/student', function () {
     return redirect('/student/signin');
 });
+
+Route::get('student/privacy', [HomeController::class, 'privacyPolicy'])->name('student.privacy');
 
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(
@@ -52,9 +55,12 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
             Route::get('billing', 'HomeController@billing')->name('billing');
             Route::get('student-history/{id}', 'HomeController@history')->name('history');
             Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
-            Route::get('privacy', 'HomeController@privacyPolicy')->name('privacy');
             Route::post('cancel-request-form', 'HomeController@Cancel_request');
-            Route::post('logout', 'LoginController@logout')->name('logout');
+            Route::get('logout', 'LoginController@logout')->name('logout');
+            # Profile
+            Route::get('profile', 'ProfileController@index')->name('profile.index');
+            Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
+            Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
         });
     });
 });

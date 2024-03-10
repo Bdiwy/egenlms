@@ -37,16 +37,15 @@ type="text/css">
 
 @endpermission
 @section('scripts')
-<script>
-$(function() {
-    'use strict';
+    <script>
+        $(function () {
+            'use strict';
+            $('.students_form').on('submit', function (e) {
+                $('.sbmit_btn').html(
+                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                );
+            })
 
-    $('.students_form').on('submit', function(e) {
-        $('.sbmit_btn').html(
-            `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-        );
-    })
-
-});
-</script>
+        });
+    </script>
 @endsection

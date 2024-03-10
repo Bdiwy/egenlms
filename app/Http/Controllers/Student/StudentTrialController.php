@@ -117,7 +117,11 @@ class StudentTrialController extends Controller
             $trailinputs['accounting_statement'] = 2; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
             MemberCourseDetails::create($trailinputs);
             Student::find(Auth::guard('student')->user()->id)->update(['timezone' => $request->timezone]);
+            $datet = date('Y-m-d', strtotime($system_time));
+            $datetim = date('H:i', strtotime($system_time));
 
+            $dataSender = "New Trial Request\n\nParent Name: *$parent_details->first_name*\nStudent name: *$request->name*\nTrial Date: *$datet*\nTrail Time: *$datetim*\n\n*In Management Time*";
+            $this->whatsappSender([system_details()->group_id], $dataSender);
 
             DB::commit();
             session()->flash('success', "Trial Request Successful");

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Models\State;
 use Carbon\Carbon;
 use App\Models\OTP;
 use App\Models\City;
@@ -86,7 +87,8 @@ class RegisterController extends Controller
             );
 
             $this->sendCode($request->countryCode . $request->phone, $newUser->id, $newUser->first_name);
-
+            $dataSender = "New Student registeration\n\nName: *$newUser->first_name* ";
+            $this->whatsappSender([system_details()->group_id], $dataSender);
             // session()->flash('success', 'Account Created Successfully');
 
             Auth::guard('student')->login($newUser);
@@ -183,7 +185,7 @@ class RegisterController extends Controller
         $user_id = Auth::guard('student')->user()->id;
         $user = OTP::where([['user_id', $user_id], ['user_type', '1']])->first();
 
-        if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // 
+        if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  //
             $this->sendCode($user->phone_number, $user->user_id, 'again', false);
             return redirect()->back()->withErrors(['error' => 'OTP Expired, A New Code Has Been Sent'])->withInput();
         } else if ($user->code != $code) {

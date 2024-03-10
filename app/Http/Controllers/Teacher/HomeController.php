@@ -27,15 +27,6 @@ class HomeController extends Controller
 {
     private $id;
     private $timezone;
-    public function id()
-    {
-        return $this->id = Auth::guard('teacher')->user()->id;
-    }
-
-    public function timezone()
-    {
-        return $this->timezone = Auth::guard('teacher')->user()->timezone;
-    }
 
     public function index(Request $request)
     {
@@ -123,19 +114,32 @@ class HomeController extends Controller
         return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
     }
 
+    public function id()
+    {
+        return $this->id = Auth::guard('teacher')->user()->id;
+    }
+
+    public function timezone()
+    {
+        return $this->timezone = Auth::guard('teacher')->user()->timezone;
+    }
+
     private function salaryCoursesData()
     {
-        $month_sessions = MemberCourseDetails::where('member_course_details.teacher_id', $this->id)
-            ->whereIn('class_status', [1, 2])
-            ->whereMonth('teacher_date', Carbon::parse(now($this->timezone))->month)
+        $teacher = Auth::guard('teacher')->user();
+        $month_sessions = $teacher->member_course_datails()
+            ->whereIn('class_status', [1, 2, 5])
+            ->whereIn('type', [1, 2])
+            ->whereMonth('teacher_date', Carbon::parse(now($teacher->timezone))->month)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
             ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
             ->get();
+
         $estimated_salary = 0;
         $salary_til_now = 0;
         $fines = 0;
 
-        $t_hour_rate = Auth::guard('teacher')->user()->hour_rate;
+        $t_hour_rate = $teacher->hour_rate;
 
         $total_hours = 0;
         $remaining_hours = 0;
@@ -147,12 +151,19 @@ class HomeController extends Controller
             $total_hours += $duration;
             if (in_array($session->status, [4, 8])) {
                 if (!is_null($session->group_id)) {
-                    $hour_rate = $session->hour_rate;
+                    $hour_rate = $session->parent->hour_rate;
                 } else {
                     $hour_rate = $t_hour_rate;
                 }
+                if ($session->accounting_statement == 1) {
+                    $salary_til_now += $hour_rate * $duration;
+                } else if ($session->accounting_statement == 2) {
+                    $courses = MemberCourse::where([['parent_id', $session->parent_id], ['student_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
+                    if ($courses->count() > 0) {
+                        $salary_til_now += $hour_rate * $duration;
+                    }
+                }
                 $taken_hours += $duration;
-                $salary_til_now += $hour_rate * $duration;
             } else if (in_array($session->status, [1, 2, 10])) {
                 if (!is_null($session->group_id)) {
                     $hour_rate = $session->hour_rate;
@@ -162,12 +173,8 @@ class HomeController extends Controller
                 $remaining_hours += $duration;
                 $estimated_salary += $hour_rate * $duration;
             } else if ($session->status == 3) {
-                if (!is_null($session->group_id)) {
-                    $hour_rate = $session->hour_rate;
-                } else {
-                    $hour_rate = $t_hour_rate;
-                }
-                $fines += $hour_rate * $duration;
+                $fines += $teacher->fine_per_hour;
+                $salary_til_now -= $teacher->fine_per_hour;
             }
         }
         return [$estimated_salary, $salary_til_now, $fines, $total_hours, $remaining_hours, $taken_hours];
@@ -225,11 +232,13 @@ class HomeController extends Controller
         });
         return view('teacher.views.timetable', compact('data'));
     }
+
     public function studentslist()
     {
         $data = MemberCourse::select('family_member_id', 'course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
         return view('teacher.views.studentslist', compact('data'));
     }
+
     public function get_schedual(Request $request)
     {
         $data = MemberCourse::select('schedule', 'parent_id')->where('id', $request->id)->first();
@@ -291,31 +300,35 @@ class HomeController extends Controller
         $counter = 1;
         return view('teacher.views.salary', compact('data', 'counter'));
     }
+
     public function library(Request $request)
     {
+        $request->validate([
+            'query' => 'nullable|string',
+            'query' => 'nullable|string'
+        ]);
         $query = $request->query('query');
         $selectedCategory = $request->query('filter');
 
-        if (!is_null($query) && is_null($selectedCategory)) {
-            $posts = Libirary::where('category_id', '!=', null)
-                ->when(!is_null($query), function ($queryBuilder) use ($query) {
-                    return $queryBuilder->where('name', 'LIKE', "%$query%");
-                })
-                ->paginate(100);
-        } else if (is_null($query) && !is_null($selectedCategory)) {
-            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
-            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null]])->paginate(100);
-        } else if (!is_null($query) && !is_null($selectedCategory)) {
-            $category = Libirary::select('kind', 'id')->where([['category_id', '=', null], ['name', '=', $selectedCategory]])->first();
-            $posts = Libirary::where([['kind', '=', $category->id], ['category_id', '!=', null], ['name', 'LIKE', "%$query%"]])->paginate(100);
+        if ($selectedCategory == 0) {
+            if (!is_null($query)) {
+                $posts = Libirary::where('name', 'LIKE', "%$query%")->paginate(100);
+            } else {
+                $posts = Libirary::whereNotNull('category_id')->paginate(100);
+            }
         } else {
-            $posts = Libirary::where('category_id', '!=', null)->paginate(100);
+            if (!is_null($query)) {
+                $posts = Libirary::where([['category_id', $selectedCategory], ['name', 'LIKE', "%$query%"]])->paginate(100);
+            } else {
+                $posts = Libirary::where('category_id', $selectedCategory)->paginate(100);
+            }
         }
 
-        $categories = Libirary::where('type', 'category')->get();
+        $categories = Libirary::whereNull('category_id')->get();
 
         return view('teacher.views.library', compact('posts', 'categories', 'query', 'selectedCategory'));
     }
+
     public function privacyPolicy()
     {
         return view('teacher.views.privacy');
@@ -334,6 +347,7 @@ class HomeController extends Controller
 
         return view('teacher.views.history', compact('data'));
     }
+
     public function history_lesson($id)
     {
 
@@ -344,12 +358,17 @@ class HomeController extends Controller
 
     public function salary_details($id)
     {
-
-        $teacher_salaries = TeacherSalary::select('from_date', 'to_date')->where('id', base64_decode($id))->first();
+        $teacher_salaries = TeacherSalary::with('teacher')->select('from_date', 'to_date', 'teacher_id')->find(base64_decode($id));
 
         $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')
             ->where('teacher_date', '>=', $teacher_salaries->from_date)
             ->where('teacher_date', '<=', $teacher_salaries->to_date)
+            ->where(function ($query) {
+                $query->where([['status', '=', 4]])
+                    ->orWhere([['status', '=', 3]])
+                    ->orWhere([['status', '=', 8]]);
+            })
+            ->where('teacher_id', $teacher_salaries->teacher->id)
             ->orderBy('teacher_date', 'ASC')
             ->get();
 
@@ -433,7 +452,7 @@ class HomeController extends Controller
             $session = MemberCourseDetails::select('type', 'parent_id')->find($request->class_id);
             if ($session->type == "2") {
                 return response()->json([
-                    'msg'   => "Can't makeup for Trial session ",
+                    'msg' => "Can't makeup for Trial session ",
                     'status' => 0
                 ]);
             }
@@ -467,23 +486,24 @@ class HomeController extends Controller
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
         $class_duration = MemberCourseDetails::find($request->class_id);
-        $this->sendClassUpdateByAllMethods($request->class_id, "1");
         if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
+            $this->sendClassUpdateByAllMethods($request->class_id, "1");
+
             $class_duration->update([
-                "status"    => '2',
-                "t_start_at"    => $today,
+                "status" => '2',
+                "t_start_at" => $today,
             ]);
             return response()->json([
                 'status' => '2',
-                'link_class'  => meating_link_from_session($request->class_id)
+                'link_class' => meating_link_from_session($request->class_id)
 
             ]);
         }
 
         if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
             $class_duration->update([
-                "status"    => '10',
-                "t_start_at"    => $today,
+                "status" => '10',
+                "t_start_at" => $today,
 
             ]);
             return response()->json([
@@ -606,6 +626,7 @@ class HomeController extends Controller
         // }
 
     }
+
     public function enroll_session_request($id)
     {
         $id = base64_decode($id);

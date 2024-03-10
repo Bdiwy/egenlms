@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Management\ConflictContrller;
+use App\Http\Controllers\Management\ProfileController;
+use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
 use App\Models\Setting;
@@ -55,9 +58,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', function () {
-    return true;
-});
+Route::get('run', [TestController::class, 'index']);
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
@@ -72,7 +73,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('inprogress-queues', 'QueuesController@inprogress');
     Route::post('reverse-queues', 'QueuesController@reversequeues');
     Route::post('close-queues', 'QueuesController@closequeues');
-    Route::post('delete-queues', 'QueuesController@deletequeues');
+    Route::post('send-whatsapp-msg', 'HomeController@sendWhatsappMessage');
+
+    Route::post('send-wa-message', 'QueuesController@deletequeues');
 
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
@@ -213,6 +216,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('family/members/{user}/edit/{id}', 'FamilyMemberController@edit')->name('members.edit');
     //    Route::get('family/trials/{id}', 'TrialController@show')->name('trials.show');
     Route::DELETE('members/delete/{id}', 'FamilyMemberController@destroy')->name('members.destroy');
+    Route::DELETE('delete-session/{member_course_details_id}', 'MemberCourseDetailsController@delete_session')->name('members.member_course_details.delete_session');
 
 
     # for family members and trails of one family parent
@@ -262,7 +266,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         # trials routes
         Route::get('trials/create', 'TrialController@create')->name('trials.create');
         Route::post('trials/store', 'TrialController@store')->name('trials.store');
-        Route::get('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
+        Route::post('trials/edit/{id}', 'TrialController@edit')->name('trials.edit');
         Route::PATCH('trials/update/{id}', 'TrialController@update')->name('trials.update');
         Route::PUT('trials/restore/{id}', 'TrialController@restore')->name('trials.restore');
         Route::DELETE('trials/delete/{id}', 'TrialController@delete')->name('trials.delete');
@@ -305,6 +309,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
     Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
     Route::PUT('invoices/{id}/restore', 'InvoiceController@restore')->name('invoices.restore');
+    Route::get('invoices/status/{id}', 'InvoiceController@oneScope')->name('invoices.status');
 
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
@@ -404,6 +409,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Settings
     Route::resource('system-information', SettingsController::class);
     Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
+    Route::get('system/timezone', 'TimezoneController@show')->name('timezone');
+    Route::post('system/update-timezone', 'TimezoneController@updateCountryTimezone')->name('update_timezone');
+    Route::get('system/timezone-updater-example', 'TimezoneController@transitionDateWithExample')->name('timezone-example');
     Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');
     Route::post('system/emails/save', 'SettingsController@emailsAdd')->name('add.emails');
     Route::DELETE('system/emails/destroy/{id}', 'SettingsController@emailsDestroy')->name('destroy.emails');
@@ -415,9 +423,18 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system-privacy-teacher/{id}', 'SettingsController@save_privacy_teacher')->name('privacy.formteacher');
 
     # Profile
-    Route::get('profile', 'ProfileController@index')->name('profile.index');
-    Route::get('profile-edit', 'ProfileController@edit')->name('profile.edit');
-    Route::post('profile-edit', 'ProfileController@update')->name('profile.update');
+    Route::prefix('profile')->controller(ProfileController::class)->group(function () {
+        Route::get('show', 'index')->name('profile.index');
+        Route::get('edit', 'edit')->name('profile.edit');
+        Route::post('edit', 'update')->name('profile.update');
+    });
+
+    # Conflicts
+    Route::prefix('conflicts')->controller(ConflictContrller::class)->group(function () {
+        Route::get('index/{status?}', 'index')->name('conflicts.index');
+        Route::post('resolve', 'resolve')->name('conflicts.resolve');
+//        Route::post('edit', 'update')->name('profile.update');
+    });
 
     # Groups
     Route::resource('groups', GroupController::class);

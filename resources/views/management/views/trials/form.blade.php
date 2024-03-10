@@ -52,7 +52,6 @@
                     <option value="30" @if ((isset($item) && $item->duration == '30') || old('duration') == '30') selected @endif>30</option>
                     <option value="45" @if ((isset($item) && $item->duration == '45') || old('duration') == '45') selected @endif>45</option>
                     <option value="60" @if ((isset($item) && $item->duration == '60') || old('duration') == '60') selected @endif>60</option>
-
                 </select>
 
 
@@ -72,14 +71,14 @@
                 <label class="fw-bolder mt-3">Date </label><small> (Student date)</small>
                 <input class="form-control basicFlatpickr {{ $errors->has('date') ? ' is-invalid' : null }}"
                     name="date" type="date"
-                    @if (isset($item) && $item->class_status == 0) value="{{ $item->student_date }}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
+                    @if ((isset($item) && $item->class_status == 0) || $resource['action'] == "Edit") value="{{ $item->student_date }}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
 
             </div>
             <div class="col-md-6">
                 <label class="fw-bolder mt-3">Time </label><small> (Student time)</small>
                 <input class="form-control timeFlatpickr {{ $errors->has('time') ? ' is-invalid' : null }}"
                     type="time" name="time"
-                    @if (isset($item) && $item->class_status == 0) value="{{ $item->student_time }}" @else value="{{ old('time') ? old('time') : date('h:i', time()) }}" @endif>
+                    @if ((isset($item) && $item->class_status == 0) || $resource['action'] == "Edit") value="{{ $item->student_time }}" @else value="{{ old('time') ? old('time') : date('h:i', time()) }}" @endif>
 
             </div>
         </div>

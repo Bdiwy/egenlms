@@ -79,7 +79,7 @@
                                         <ul class="dropdown-menu dropdown-menu-end">
 
                                             <li>
-                                                <a href="{{ route('management.members.member_courses.free_course', [$data->parent_id, $data->id]) }}"
+                                                <a href="{{ route('management.members.member_courses.free_course', [$data->id, $data->parent_id]) }}"
                                                    class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
                                                     Course</a>
                                             </li>
@@ -94,14 +94,14 @@
                                                 <li>
                                                     {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }}
                                     --}}
-                                                    <a href="javascript:;" data-bs-toggle="modal"
+                                                    <a href="javascript:" data-bs-toggle="modal"
                                                        data-bs-target="#suspend"
                                                        class="dropdown-item"><i class="fa-regular fa-circle-pause"></i>
                                                         Suspend</a>
                                                 </li>
 
                                                 <li>
-                                                    <a href="javascript:;" data-bs-toggle="modal" data-bs-target="#stop"
+                                                    <a href="javascript:" data-bs-toggle="modal" data-bs-target="#stop"
                                                        class="dropdown-item">
                                                         <i class="fa-solid fa-ban"></i> Stop
                                                     </a>
@@ -114,7 +114,7 @@
                                                           method="post">
                                                         @csrf
                                                         @method('PUT')
-                                                        <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                        <a href="javascript:" class="dropdown-item activateStud"><i
                                                                 class="fa-regular fa-circle-check"></i> Activate</a>
                                                     </form>
                                                 </li>
@@ -126,7 +126,7 @@
                                                           method="POST">
                                                         @csrf
                                                         @method('PUT')
-                                                        <a href="javascript:;" class="dropdown-item activateStud"><i
+                                                        <a href="javascript:" class="dropdown-item activateStud"><i
                                                                 class="fa-regular fa-circle-check"></i> Activate</a>
 
                                                     </form>
@@ -211,10 +211,16 @@
                                             @endif
 
                                             <li>
-                                                <a href="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
-                                                   class="ms-1 dropdown-item">
-                                                    <i class='bx bxs-edit me-2'></i> Edit Trial
-                                                </a>
+                                                <form
+                                                    action="{{ route('management.trials.edit', ['user' => $data->parent_id, 'id' => $item->id]) }}"
+                                                    method="POST">
+                                                    @csrf
+                                                    <li>
+                                                        <button class="ms-1 dropdown-item">
+                                                            <i class='bx bxs-edit me-2'></i> Edit Trial
+                                                        </button>
+                                                    </li>
+                                                </form>
                                             </li>
 
                                             <form
@@ -296,7 +302,7 @@
                                                     style="" class="deletForm" method="POST">
                                                     @csrf
                                                     @method('PUT')
-                                                    <a href="javascript:;" class="dropdown-item restoreStud">
+                                                    <a href="javascript:" class="dropdown-item restoreStud">
                                                         <i class="fa-solid fa-rotate-right"></i>
                                                         Restore
                                                     </a>
@@ -519,7 +525,7 @@
                                                             style="" class="deletForm" method="POST">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <a href="javascript:;" class="dropdown-item deleteStud">
+                                                            <a href="javascript:" class="dropdown-item deleteStud">
                                                                 <i class="fa-regular fa-trash-can"></i>
                                                                 Delete
                                                             </a>
@@ -677,7 +683,7 @@
                                                         style="" class="deletForm" method="POST">
                                                         @csrf
                                                         @method('PUT')
-                                                        <a href="javascript:;" class="dropdown-item restoreStud">
+                                                        <a href="javascript:" class="dropdown-item restoreStud">
                                                             <i class="fa-solid fa-rotate-right"></i>
                                                             Restore
                                                         </a>
@@ -689,7 +695,7 @@
                                                         style="" class="deletForm" method="POST">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
+                                                        <a href="javascript:" class="dropdown-item deleteStud">
                                                             <i class="fa-regular fa-trash-can"></i>
                                                             Delete
                                                         </a>

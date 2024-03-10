@@ -70,8 +70,8 @@ return [
     */
 
     'timezone' => 'Africa/Cairo',
-    // 'timezone' => 'Asia/Riyadh',
-    //    'timezone' => 'UTC',
+//     'timezone' => 'Asia/Riyadh',
+//        'timezone' => 'UTC',
 
     /*
     |--------------------------------------------------------------------------
@@ -187,8 +187,6 @@ return [
         Illuminate\Translation\TranslationServiceProvider::class,
         Illuminate\Validation\ValidationServiceProvider::class,
         Illuminate\View\ViewServiceProvider::class,
-        Collective\Html\HtmlServiceProvider::class,
-
         /*
          * Package Service Providers...
          */

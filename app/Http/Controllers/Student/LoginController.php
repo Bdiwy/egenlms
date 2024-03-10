@@ -6,6 +6,8 @@ use App\Mail\ResetPassword;
 use App\Models\PasswordReset;
 use App\Models\passwordsUpdate;
 use App\Models\Student;
+use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Session;
@@ -20,7 +22,7 @@ class LoginController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -32,12 +34,11 @@ class LoginController extends Controller
     }
 
 
-
     public function login(Request $request)
     {
 
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
-            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
+            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again')->withInput();
         }
         if (Auth::guard('student')->attempt(['user_name' => $request->email, 'password' => $request->password], $request->remember)) {
             if (Auth::guard('student')->user()->status == 'Active') {
@@ -63,7 +64,7 @@ class LoginController extends Controller
         $client = new Client();
         $response = $client->post('https://www.google.com/recaptcha/api/siteverify', [
             'form_params' => [
-                'secret'   => $secretKey,
+                'secret' => $secretKey,
                 'response' => $token,
             ],
         ]);
@@ -79,6 +80,16 @@ class LoginController extends Controller
             // The reCAPTCHA verification failed, handle accordingly
             return false;
         }
+    }
+
+    public function logout()
+    {
+        $user = Auth::guard('student');
+        $user->user()->update(['remember_token' => null]);
+
+        $user->logout();
+
+        return redirect(route('student.login'));
     }
 
     public function forgotPasswordForm(Request $request)
@@ -140,9 +151,10 @@ class LoginController extends Controller
             return view('student.views.reset_msg', compact('email'));
         }
     }
+
     public function updatePasswordForm(Request $request)
     {
-        if (!$request->has(['token'])){
+        if (!$request->has(['token'])) {
             return redirect(route('student.login'))->with('danger', 'Invalid Token');
         }
 
@@ -151,7 +163,7 @@ class LoginController extends Controller
         if (is_null($resetRequest)) {
             return redirect(route('student.forgotPassword'))->with('danger', 'Invalid Token');
         }
-        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+        if ($resetRequest->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // validate token for 5 mins
             return redirect(route('student.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
         }
         return view('student.views.update_password', compact('token'));
@@ -159,16 +171,16 @@ class LoginController extends Controller
 
     public function updatePassword(Request $request)
     {
-        if (!$request->has(['token'])){
+        if (!$request->has(['token'])) {
             return redirect(route('student.login'))->with('danger', 'Invalid Token');
         }
 
         $token = $request->token;
-        $resetRequest = PasswordReset::select('updated_at', 'email')->where('token', $token)->first();
+        $resetRequest = PasswordReset::select('id', 'updated_at', 'email')->where('token', $token)->first();
         if (is_null($resetRequest)) {
             return redirect(route('student.forgotPassword'))->with('danger', 'Invalid Token');
         }
-        if ($resetRequest->updated_at->addMinutes(5) < \Illuminate\Support\Carbon::now(system_tz())) {  // validate token for 5 mins
+        if ($resetRequest->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // validate token for 5 mins
             return redirect(route('student.forgotPassword'))->with('danger', 'Outdated Token, Try Again');
         }
         $student = Student::where('email', $resetRequest->email)->first(); // Execute the query and retrieve the result
@@ -194,24 +206,15 @@ class LoginController extends Controller
             'password' => $newPassword,
         ]);
 
-        // Update the password in passwordsUpdate table
-        passwordsUpdate::where([
-            ['user_id', $student->id],
-            ['user_type', '1']
-        ])->update([
-            'password' => $newPassword // Update password
-        ]);
+        // Update the password in passwordsUpdate table, if not found create it
+        passwordsUpdate::updateOrCreate(
+            [
+                'user_id' => $student->id,
+                'user_type' => '1'
+            ],
+            ['password' => $newPassword]
+        );
 
         return redirect(route('student.login'))->with('success', 'Password Updated Successfully');
-    }
-
-    public function logout()
-    {
-        $user = Auth::guard('student');
-        $user->user()->update(['remember_token' => null]);
-
-        $user->logout();
-
-        return redirect(route('student.login'));
     }
 }

@@ -1,8 +1,8 @@
     <script
-        src="https://www.paypal.com/sdk/js?client-id={{payment_mesthods('paypal')}}&currency={{ $data->currency }}">
+        src="https://www.paypal.com/sdk/js?client-id={{payment_mesthods(1)}}&currency={{ $data->currency }}">
     </script>
     <script>
-        var total = {{ $data->price }};
+        var total = {{ $final_total_price }};
         paypal.Buttons({
 
             style: {

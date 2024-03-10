@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\City;
 use Carbon\Carbon;
 
 use App\Models\State;
@@ -98,7 +99,7 @@ function reCAPTCHA_secret_key()
 function full_address($city, $country, $state = null)
 {
 
-    $address = State::select('name')->where('id', $city)->first()->name . ' , ' . Country::select('name')->where('id', $country)->first()->name;
+    $address = City::select('name')->find($city)->name . ' , ' . Country::select('name')->find($country)->name;
     return $address;
 }
 
@@ -476,16 +477,16 @@ function getPaidTeacherReport($filter, $item, $from, $to)
 
 function payment_mesthods($type)
 {
-    if ($type == "paypal") {
-        $da = App\Models\Payment_mode::where('name', 'Paypal')->first();
+    if ($type == 1) {
+        $da = App\Models\Payment_mode::where('payment_method', '1')->first();
         if (is_null($da)) {
             return false;
         }
         return $da->key1;
     }
 
-    if ($type == "stripe") {
-        $da = App\Models\Payment_mode::where('name', 'stripe')->first();
+    if ($type == 2) {
+        $da = App\Models\Payment_mode::where('payment_method', '2')->first();
         if (is_null($da)) {
             return false;
         }

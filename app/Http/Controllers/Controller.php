@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use DateTimeZone;
 use Carbon\Carbon;
+use Exception;
 use FilesystemIterator;
 use GuzzleHttp\Client;
 use App\Models\Invoice;
@@ -42,6 +43,20 @@ class Controller extends BaseController
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    static public function getReturningStundents($from_date = null, $to_date = null)
+    {
+        if (is_null($from_date) && is_null($to_date)) {
+            $from_date = Carbon::parse(now(system_tz()))->format('Y-m-d');
+            $to_date = Carbon::parse(now(system_tz()))->addDays(7)->format('Y-m-d');
+        }
+
+        $returning = Stopstudent::whereBetween('returned_at', [$from_date, $to_date])
+            ->orderBy('returned_at')
+            ->where('status', '1');
+
+        return $returning;
+    }
+
     public function sendNotificationWithData($title, $body, $data, $deviceTokens)
     {
         return Larafirebase::withTitle($title)
@@ -52,14 +67,6 @@ class Controller extends BaseController
             ->sendNotification();
     }
 
-    public function sendNotification($title, $body, $deviceTokens)
-    {
-        return Larafirebase::withTitle($title)
-            ->withBody($body)
-            // ->withImage('https://firebase.google.com/images/social.png')
-            ->withToken($deviceTokens) // You can use also withTopic
-            ->sendNotification();
-    }
     /*
     public function sendPrivate($endpoint, $method, $numbers, $message)
     {
@@ -109,6 +116,16 @@ class Controller extends BaseController
         }
     }
 */
+
+    public function sendNotification($title, $body, $deviceTokens)
+    {
+        return Larafirebase::withTitle($title)
+            ->withBody($body)
+            // ->withImage('https://firebase.google.com/images/social.png')
+            ->withToken($deviceTokens) // You can use also withTopic
+            ->sendNotification();
+    }
+
     public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null, $paymentType = null)
     {
         $parent = Student::find($parent_id);
@@ -119,13 +136,13 @@ class Controller extends BaseController
 
         $parentName = $parent->first_name . ' ' . $parent->last_name;
         $total_discount = $invoice->price * $invoice->discount;
-        $total_fees =  $invoice->price * (1 - $invoice->discount) * $invoice->fees;
+        $total_fees = $invoice->price * (1 - $invoice->discount) * $invoice->fees;
         $total_adds = $invoice->additional;
         $total_price = $invoice->price;
         $total_custom = 0;
         if ($invoice->manual_invoices) {
             foreach ($invoice->manual_invoices as $custom_invoice) {
-                $total_fees +=  $custom_invoice->price * (1 - $custom_invoice->discount) * $custom_invoice->fees;
+                $total_fees += $custom_invoice->price * (1 - $custom_invoice->discount) * $custom_invoice->fees;
                 $total_adds += $custom_invoice->additional;
                 $total_discount += $custom_invoice->price * $custom_invoice->discount;
                 $total_price += $custom_invoice->price;
@@ -150,7 +167,7 @@ class Controller extends BaseController
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
             case null: //check parent payment method (1 => paypal | 2 => stripe)
-                if ($parent->payment_method == 1) {
+                if ($parent->payment_method == '1') {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 } else {
                     $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
@@ -160,7 +177,7 @@ class Controller extends BaseController
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" .  "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -221,6 +238,31 @@ class Controller extends BaseController
         }
     }
 
+    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false)
+    {
+        try {
+            if (!$mustPrivate) {
+
+                $isGroup = system_details()->send_group;
+
+                if ($isGroup == 1) {
+                    $sendTo = "send-group-message";
+                    $groupID = $groupID[0];
+                } else {
+                    $sendTo = "send-message";
+                    $groupID = $groupID[1];
+                }
+            } else {
+                $sendTo = "send-message";
+            }
+            dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
+            return true; // Job dispatch succeeded
+        } catch (Exception $e) {
+            // Log or handle the exception if needed
+            return false; // Job dispatch failed
+        }
+    }
+
     public function sendClassReminderByAllMethods($session_id, $type = 1, $reciever = 0)
     {
         // type [1 => pending, 11 => make-up]
@@ -236,7 +278,7 @@ class Controller extends BaseController
         $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
 
         if ($type == 1) {
-            $appNotification = "You have class after 2 hours";
+            $appNotification = "You have class in 2 hours";
             $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
         } elseif ($type == 11) {
             $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
@@ -321,8 +363,8 @@ class Controller extends BaseController
             if ($type == "1") {
                 // waiting
                 $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
-                $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
-                $emailMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class*\n\n" . system_details()->company_name . " Support team*";
+                $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
+                $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
             } elseif ($type == "3") {
                 // canceled class / cancel request approved
                 $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
@@ -352,7 +394,7 @@ class Controller extends BaseController
                 // rejected cancel request
                 $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
                 $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
-                $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.jazakallah khayrn\n\n" . system_details()->company_name . " Support team";;
+                $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.jazakallah khayrn\n\n" . system_details()->company_name . " Support team";
             } elseif ($type == "9") {
                 // cancel request
                 $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
@@ -367,7 +409,6 @@ class Controller extends BaseController
             $AppMessage = $customMessage;
             $emailMessage = $customMessage;
         }
-
 
 
         $emailData = [
@@ -387,7 +428,7 @@ class Controller extends BaseController
             }
             UserNotifay::create([
                 "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
-                "user_type" =>  $reciever == 0 ? 1 : 2,
+                "user_type" => $reciever == 0 ? 1 : 2,
                 "type" => 3,
                 "seen" => "0",
                 "text" => $AppMessage,
@@ -396,7 +437,7 @@ class Controller extends BaseController
 
         if ($invoicey->class_updates == '1') {
             // as parent profile
-            $settingsOFUser = UserSetting::where([['user_type',  $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+            $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
                 'user_id',
                 $reciever == 0 ? $parent_id : $teacher_id
             ]])->get();
@@ -424,29 +465,6 @@ class Controller extends BaseController
         }
     }
 
-    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false)
-    {
-        try {
-            if (!$mustPrivate) {
-
-                $isGroup = system_details()->send_group;
-
-                if ($isGroup == 1) {
-                    $sendTo = "send-group-message";
-                } else {
-                    $sendTo = "send-message";
-                }
-            } else {
-                $sendTo = "send-message";
-            }
-            dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
-            return true; // Job dispatch succeeded
-        } catch (\Exception $e) {
-            // Log or handle the exception if needed
-            return false; // Job dispatch failed
-        }
-    }
-
     function updateTimeZone($id, $updated_country, $updated_city, $updated_timezone, $updated_timezone_diff, $type, $pin_who = 'student')
     {
         $system_tz = system_tz();
@@ -460,7 +478,7 @@ class Controller extends BaseController
                     ->get();
                 $sessions = $sessions->merge(GroupSessions::with(['member_course_session' => function ($query) {
                     $query->select('id', 'teacher_id');
-                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::parse($now_datetime)->setTimezone($user->timezone))->get());
+                }])->where('parent_id', $id)->whereDate('student_date', '>=', Carbon::now($user->timezone)->format('Y-m-d'))->get());
                 $route = 'management.editTimeZoneParent';
                 break;
             case 'teacher':
@@ -480,8 +498,6 @@ class Controller extends BaseController
             default:
                 break;
         }
-
-
 
 
         if ($type == 'parent' || $type == 'teacher') {
@@ -517,13 +533,13 @@ class Controller extends BaseController
                 $session_datetime = $session->admin_date . " " . $session->admin_time;
             }
 
-            if ($type == 'student')
+            if ($type == 'parent')
                 $newAdminTimeDate = convertTimeZone($session_datetime, $updated_timezone, $system_tz);
             else if ($type == 'admin')
                 $newAdminTimeDate = convertTimeZone($session_datetime, $system_tz, $updated_timezone);
 
             if ($type != 'admin') {
-                if (is_null($session->group_id) && $type == 'student') {
+                if (is_null($session->group_id) && $type == 'parent') {
                     $newTeacherTimeDate = convertTimeZone($session_datetime, $updated_timezone, teacher_tz($session->teacher_id));
                 } else if ($type == 'teacher') {
                     $newTeacherTimeDate = convertTimeZone($session_datetime, $teacher_tz, $updated_timezone);
@@ -532,7 +548,7 @@ class Controller extends BaseController
                 }
             }
 
-            if ($type == 'student') {
+            if ($type == 'parent') {
                 $result = checkAvailablitiyTeacher($session->teacher_id, $newTeacherTimeDate, $session->duration);
                 if (!$result[0]) {
                     DB::rollback();
@@ -544,12 +560,12 @@ class Controller extends BaseController
                 if (is_null($session->teacher_id) && is_null($session->member_course_session->teacher_id)) {
                     $updated_data = [
                         'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
-                        'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                        'admin_time' => date('H:i', strtotime($newAdminTimeDate)),
                     ];
                 } else {
                     $updated_data = [
                         'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
-                        'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                        'admin_time' => date('H:i', strtotime($newAdminTimeDate)),
                         'teacher_date' => date('Y-m-d', strtotime($newTeacherTimeDate)),
                         'teacher_time' => date('H:i', strtotime($newTeacherTimeDate)),
                     ];
@@ -562,7 +578,7 @@ class Controller extends BaseController
             } else {
                 $updated_data = [
                     'admin_date' => date('Y-m-d', strtotime($newAdminTimeDate)),
-                    'admin_time' =>  date('H:i', strtotime($newAdminTimeDate)),
+                    'admin_time' => date('H:i', strtotime($newAdminTimeDate)),
                 ];
             }
 
@@ -573,42 +589,35 @@ class Controller extends BaseController
                 $group_session->update($updated_data);
             }
         }
-    }
 
-    static public function getReturningStundents($from_date = null, $to_date = null)
-    {
-        if (is_null($from_date) && is_null($to_date)) {
-            $from_date = Carbon::parse(now(system_tz()))->format('Y-m-d');
-            $to_date = Carbon::parse(now(system_tz()))->addDays(7)->format('Y-m-d');
-        }
-
-        $returning = Stopstudent::whereBetween('returned_at', [$from_date, $to_date])
-            ->orderBy('returned_at')
-            ->where('status', '1');
-
-        return $returning;
+        return redirect()->route($route, $id)->with('success', 'User Timezone Updated Successfully');
     }
 
     public function renew_course($class_id)
     {
-        $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'teacher_id', 'parent_id')->where('id', $class_id)->first();
-        MemberCourse::find($course_memebr_id->member_course_id)->update([
+        $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'teacher_id', 'parent_id')->find($class_id);
+        $old_course = MemberCourse::find($course_memebr_id->member_course_id);
+        $old_course->update([
             'status' => '5',
         ]);
         MemberCourseDetails::where('member_course_id', $course_memebr_id->member_course_id)->update([
             'class_status' => '5',
         ]);
         # 1-> Non-Recurring ## 2-> Recurring
-        $get_parent_details = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id)->first();
-        $get_teacher_details = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id)->first();
-        if ($get_parent_details->invoice_type == '2') {
+        $parent = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id);
+        $teacher = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id);
+        $teacher_tz = $teacher->timezone; # get tz from DB
+        $parent_tz = $parent->timezone; # get parent tz from DB
+        $system_tz = system_tz(); # get system tz from DB
+
+        if ($parent->invoice_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
             while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
-            $new_course = MemberCourse::find($course_memebr_id->member_course_id)->replicate();
+            $new_course = $old_course->replicate();
             $new_course->serial = $serialNumber__course;
             // $new_course->start_date = 'j';
             $new_course->status = '2';
@@ -618,14 +627,13 @@ class Controller extends BaseController
             $last_session = $course_memebr_id;  # last session in previous course
             $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
             $last_session__date = $last_session->student_date; # date of last session
-            $his__schedual = MemberCourse::select('course_id', 'total_hours', 'schedule')->where('id', $course_memebr_id->member_course_id)->first();
+//            $his__schedual = MemberCourse::select('course_id', 'total_hours', 'schedule')->where('id', $course_memebr_id->member_course_id)->first();
             $searchValue = $last_session__day;
-            $collection = json_decode($his__schedual->schedule, true);
+            $collection = json_decode($old_course->schedule, true);
 
             $nextValue = null;
             $found = false;
-            $nextTime = '';
-            $nextDuration = '';
+
             foreach ($collection as $item) {
                 if ($found) {
                     $nextValue = $item['value'];
@@ -661,89 +669,108 @@ class Controller extends BaseController
                 $new_course_will_started_at = date('Y-m-d', strtotime("$new_date_of_makup"));
                 $new_course->start_date = $new_course_will_started_at;
             }
+            $course_type = $parent->course_type;
+            $max_course_duration = $old_course->total_hours * 60;
 
-            $startDate = Carbon::createFromFormat('Y-m-d', $new_course_will_started_at); # start date of course getting from user
-            $course_type = $get_parent_details->course_type;
+            $startDate = Carbon::parse($course_memebr_id->student_date)->addDay(); # start date of course getting from user
+            $total_course_duration = 0;
+            $currentDate = $startDate->copy();
+            $dates = [];
+            $counter = 0;
+            if ($course_type == "0") {
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth(1);
+                }
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+            } else if ($course_type == "1") {
+                $condition = $total_course_duration < $max_course_duration;
 
-            switch ($course_type) {
-                case "0":  // monthly
-                    $invoice_date = Carbon::now()->setDay($get_parent_details->invoice_day)->subDay(1);
-                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                        $invoice_date->addMonth(1);
-                    }
-                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $invoice_date->format('Y-m-d'));
-                    break;
-                case "1":  // hourse per course
-                    $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d')); # add one month on date given
-                    break;
-                case "2":  // subcription
-                    break;
+            } else if ($course_type == "2") {
+                // subscription
+                session()->flash('info', 'Subscription coming soon');
+                return redirect()->back()->withInput();
+            } else {
+                session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
+                return redirect()->back()->withInput();
             }
-            $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
-            $arry_of_dates = [];
-            $final_schedual = [];
-            $total_member_course_duration = 0;
-            foreach ($dates as $index => $date) {
-                $first_section = explode(
-                    ',',
-                    $date
-                );
-                $date = explode(' ', $first_section[0]);
-                $arry_of_dates[$index]['date'] = $date[0]; # get all dates in this period like 2023-07-30,2023-07-31
-                $arry_of_dates[$index]['name'] = $date[1]; # get all day name in this period like Sun,Mon
-
-            }
-            foreach ($arry_of_dates as $index1 => $arry_of_date) {
-                foreach ($collection as $index2 => $sched) {
-                    $contains = str_contains($sched['value'], $arry_of_date['name']);
-                    if ($contains) {
-                        if (($course_type == '1' && ($his__schedual->total_hours * 60) > $total_member_course_duration) || $course_type == '0') { // hours per course
-                            $total_member_course_duration += $sched['duration'];
-                            $final_schedual[$index1]['date'] = $arry_of_date['date'];
-                            $final_schedual[$index1]['name'] = $arry_of_date['name'];
-                            $final_schedual[$index1]['time'] = $sched['time'];
-                            $final_schedual[$index1]['duration'] = $sched['duration'];
-                        } else if ($course_type == '2') { // subscription
+            while ($condition) {
+                foreach (json_decode($old_course->schedule, true) as $item) {
+                    // Check if the value is present and matches the current day's English day name
+                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
+                        if (!$item['time']) {
+                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
+                            return back()->withInput();
                         }
+
+                        if (!$item['duration']) {
+                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
+                            return back()->withInput();
+                        }
+
+                        $total_course_duration += $item['duration'];
+                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                        $dates[$counter]['time'] = $item['time'];
+                        $dates[$counter]['duration'] = $item['duration'];
+                        $counter++;
                     }
                 }
+                $currentDate->addDay();
+                if ($course_type == "0") {
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                } else if ($course_type == "1") {
+                    $condition = $total_course_duration < $max_course_duration;
+                } else if ($course_type == "2") {
+                    // subscription
+                }
             }
-            $teacher_tz = $get_teacher_details->timezone; # get tz from DB
-            $parent_tz  = $get_parent_details->timezone; # get parent tz from DB
-            $system_tz  = system_tz(); # get system tz from DB
-            foreach ($final_schedual as $schedual_item) {
 
-                $date =  date("Y-m-d", strtotime($schedual_item['date']));
-                $time =  date("H:i", strtotime($schedual_item['time']));
+            $total_member_course_hours = $total_course_duration / 60;
+            if ($course_type == "0") {
+                $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+            } else if ($course_type == "1") {
+                $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
+            } else if ($course_type == "2") {
+                // subscription
+            }
+
+            $new_course->price = $total_member_course_price;
+            $new_course->save();
+
+            foreach ($dates as $schedual_item) {
+
+                $date = date("Y-m-d", strtotime($schedual_item['date']));
+                $time = date("H:i", strtotime($schedual_item['time']));
 
                 $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
                 $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
                 $duration = $schedual_item['duration'];
-                $teacher_id = $get_teacher_details->id;
+                $teacher_id = $teacher->id;
                 $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-
 
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['parent_id']             = $get_parent_details->id;
-                    $classesinputs['student_id']            = $course_memebr_id->student_id;
-                    $classesinputs['teacher_id']            = $teacher_id;
-                    $classesinputs['admin_date']            = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date']          = $student_time;
-                    $classesinputs['teacher_date']          = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time']            = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time']          = $student_time;
-                    $classesinputs['teacher_time']          = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day']                   = day_code($schedual_item['name']);
-                    $classesinputs['duration']              = $duration;
-                    $classesinputs['status']                = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type']                  = 1; # 1 => Class || 2 => Trial
-                    $classesinputs['class_status']          = 2; # Status of payment (course status)
-                    $classesinputs['accounting_statement']  = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id']      = $his__schedual->course_id;
-                    $classesinputs['member_course_id']      = $new_course->id;
+                    $classesinputs['parent_id'] = $parent->id;
+                    $classesinputs['student_id'] = $course_memebr_id->student_id;
+                    $classesinputs['teacher_id'] = $teacher_id;
+                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                    $classesinputs['student_date'] = $student_time;
+                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                    $classesinputs['student_time'] = $student_time;
+                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                    $classesinputs['day'] = day_code($schedual_item['name']);
+                    $classesinputs['duration'] = $duration;
+                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                    $classesinputs['class_status'] = 2; # Status of payment (course status)
+                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                    $classesinputs['active_course_id'] = $old_course->course_id;
+                    $classesinputs['member_course_id'] = $new_course->id;
                     MemberCourseDetails::create($classesinputs);
                 } else {
                     # this is mean classes found in this date and time according to teacher
@@ -753,26 +780,38 @@ class Controller extends BaseController
                 }
             }
 
-            if ($get_parent_details->invoice_payment_type == '1') {
+            if ($parent->invoice_payment_type == '1') {
                 //For Every Student
-
                 $prfix = substr(system_details()->company_name, 0, 2);
                 $serialNumber = $prfix . random_int(10000, 99999);
                 while (Invoice::where('serial', $serialNumber)->exists()) {
                     $serialNumber = $prfix . random_int(10000, 99999);
                 }
-                $invoice = new Invoice();
-                $invoice->serial = $serialNumber;
-                $total_fees = $new_course->price * $get_parent_details->fees;
-                $invoice->price = $new_course->price;
-                $invoice->discount = $total_fees;
-                $invoice->currency = $get_parent_details->currency;
-                $invoice->fees = $get_parent_details->fees;
-                $invoice->status = 0;
-                $invoice->due_date = date('Y-m-d', time());
-                $invoice->parent_id = $get_parent_details->id;
-                $invoice->member_course_id = ["$new_course->id"];
-                $invoice->save();
+                if (!is_null($old_course->invoice)) {
+                    if ($old_course->invoice != 0) {
+                        $new_invoice = $old_course->invoice->replicate();
+                        $new_invoice->serial = $serialNumber;
+                        $new_invoice->status = 0;
+                        $new_invoice->member_course_id = ["$new_course->id"];
+                        $new_invoice->due_date = date('Y-m-d', time());
+                        $new_invoice->save();
+                        $new_course->has_invoice = $new_invoice->id;
+                        $new_course->save();
+                    } else {
+                        $invoice = new Invoice();
+                        $invoice->serial = $serialNumber;
+                        $invoice->price = $new_course->price;
+                        $invoice->additional = 0;
+                        $invoice->discount = 0;
+                        $invoice->currency = $parent->currency;
+                        $invoice->fees = $parent->fees / 100;
+                        $invoice->status = 0;
+                        $invoice->due_date = date('Y-m-d', time());
+                        $invoice->parent_id = $parent->id;
+                        $invoice->member_course_id = ["$new_course->id"];
+                        $invoice->save();
+                    }
+                }
 
                 $new_course->has_invoice = $invoice->id;
                 $new_course->save();
@@ -784,13 +823,14 @@ class Controller extends BaseController
     }
 
     # --------------------DeleteDirectoryContent------------------
-    public function removeDirContent(string $dir): void {
+    public function removeDirContent(string $dir): void
+    {
         try {
             $it = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
             $files = new RecursiveIteratorIterator($it,
                 RecursiveIteratorIterator::CHILD_FIRST);
-            foreach($files as $file) {
-                if ($file->isDir()){
+            foreach ($files as $file) {
+                if ($file->isDir()) {
                     rmdir($file->getPathname());
                 } else {
                     unlink($file->getPathname());
@@ -815,9 +855,9 @@ class Controller extends BaseController
     public function successResponse($data, $message = NULL)
     {
         $response = array(
-            'status'  => TRUE,
+            'status' => TRUE,
             'message' => $message,
-            'data'    => $data
+            'data' => $data
         );
         return response()->json($response, 200);
     }
@@ -839,9 +879,9 @@ class Controller extends BaseController
     public function errorResponse($errors, $data = NULL)
     {
         $response = array(
-            'status'  => FALSE,
+            'status' => FALSE,
             'message' => $errors,
-            'data'    => $data
+            'data' => $data
         );
         return response()->json($response);
     }

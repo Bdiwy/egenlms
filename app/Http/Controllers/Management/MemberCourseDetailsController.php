@@ -85,7 +85,6 @@ class MemberCourseDetailsController extends Controller
             'duration' => 'required|numeric',
             'date' => 'required|date|after:yesterday',
         ]);
-        $student = FamilyMembers::find($student_id);
         $parent = Student::find($user_id);
         $member_course = MemberCourse::find($course_member_id);
         $parent_total_hours = $parent->total_hour;
@@ -100,14 +99,9 @@ class MemberCourseDetailsController extends Controller
         $schedual_item['time'] = $request->time;
         $schedual_item['day'] = $new_name;
         $schedual_item['duration'] = $request->duration;
-        $arry_of_dates = [];
-        $final_schedual = [];
-        $total_member_course_duration = 0;
         $total_old_member_course_duration = 0;
-        $total_member_course_price = 0;
 
         $total_member_course_duration = $request->duration;
-        $today = Carbon::now()->format('Y-m-d');
         foreach ($member_course->member_course_details as $member_course_detail) {
 
 
@@ -450,7 +444,7 @@ class MemberCourseDetailsController extends Controller
         //     'message' => $message
         // ]);
 
-        $data = $this->whatsappSender("$sendToGroup", "$message", "high");
+        $data = $this->whatsappSender([$sendToGroup, $parentData->phone], "$message", "high");
 
 
         // return redirect()->back();
@@ -715,7 +709,7 @@ class MemberCourseDetailsController extends Controller
                     ]);
                     // send message two times for parent and teacher
                     $this->sendClassUpdateByAllMethods($request->class_id, "3", $date, $time, null, 0);  // student
-                    $this->sendClassUpdateByAllMethods($request->class_id, "3", $date, $time, null, 1);  // teacher
+                    $this->sendClassUpdateByAllMethods($request->class_id, "3", $newClass->teacher_date, $newClass->teacher_time, null, 1);  // teacher
                 }
             }
             DB::commit();
@@ -1072,23 +1066,14 @@ class MemberCourseDetailsController extends Controller
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
-        $member_course_detail = MemberCourseDetails::find($member_course_details_id);
-        $member_course = MemberCourse::find($course_member_id);
+        $member_course_detail = MemberCourseDetails::with('member_course')->find($member_course_details_id);
+        $member_course = $member_course_detail->member_course;
         $member_course_rate = $member_course->price / $member_course->total_hours;
-        $member_course->total_hours = $member_course->total_hours - ($member_course_detail->duration / 60);
-        $member_course->save();
-        $member_course->price = $member_course_rate * $member_course->total_hours;
+        $member_course->total_hours -= $member_course_detail->duration / 60;
+        $member_course->price -= $member_course_rate * $member_course_detail->duration / 60;
         $member_course->save();
         $member_course_detail->delete();
 
-        // if (is_null($student->deleted_at)) {
-        //     $student->delete();
-
-        // session()->flash('success', "Deleted successfully");
-        // } else {
-        //     $student->forceDelete();
-        //     session()->flash('success', "Force delete successfully");
-        // }
         session()->flash('success', "Deleted successfully");
         return back();
     }
@@ -1096,7 +1081,7 @@ class MemberCourseDetailsController extends Controller
     public function member_class_details($id)
     {
 
-        $data = MemberCourseDetails::with('groupSessions')->findOrFail($id);
+        $data = MemberCourseDetails::withTrashed()->with('groupSessions')->findOrFail($id);
         // return $data;
         // return $data->activity_log ;
         $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
@@ -1109,18 +1094,28 @@ class MemberCourseDetailsController extends Controller
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();
-        $data = MemberCourse::with(['member_course_details' => function ($query) {
+        $data = MemberCourse::withTrashed()->with(['member_course_details' => function ($query) {
             $query->orderBy('student_date', 'ASC'); // Replace 'column_name' with the actual column you want to order by
         }])->where('id', $id)->first();
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
         return view('management.views.member_course_details.show_course_details', compact('data'));
     }
 
+    public function delete_session(Request $request) {
+        $session = MemberCourseDetails::select('id', 'status')->find($request->session_id);
+        if (!in_array($session->status, ['4', '8'])) {
+            $session->forceDelete();
+            session()->flash('success', "Session Deleted Successfully");
+        } else {
+            session()->flash('danger', "Can't Delete This Session");
+        }
+        return redirect()->route('management.CourseHistory', $request->member_course_id);
+    }
+
     public function history_getdetails(Request $request)
     {
         // return $request;
         $sliderDelete = Activity::where('id', $request->id)->get()->first();
-
 
         $val = $sliderDelete->changes();
 

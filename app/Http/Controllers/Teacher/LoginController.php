@@ -7,6 +7,7 @@ use App\Models\OTP;
 use GuzzleHttp\Client;
 use App\Models\Teacher;
 use App\Mail\ResetPassword;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\PasswordReset;
@@ -21,7 +22,7 @@ class LoginController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -36,7 +37,7 @@ class LoginController extends Controller
     {
 
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
-            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again');
+            return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again')->withInput();
         }
         if (Auth::guard('teacher')->attempt(['user_name' => $request->email, 'password' => $request->password], $request->remember)) {
             if (Auth::guard('teacher')->user()->status == 'Active') {
@@ -62,7 +63,7 @@ class LoginController extends Controller
         $client = new Client();
         $response = $client->post('https://www.google.com/recaptcha/api/siteverify', [
             'form_params' => [
-                'secret'   => $secretKey,
+                'secret' => $secretKey,
                 'response' => $token,
             ],
         ]);
@@ -78,6 +79,16 @@ class LoginController extends Controller
             // The reCAPTCHA verification failed, handle accordingly
             return false;
         }
+    }
+
+    public function logout(Request $request)
+    {
+        $user = Auth::guard('teacher');
+        $user->user()->update(['remember_token' => null]);
+
+        $user->logout();
+
+        return redirect(route('teacher.login'));
     }
 
     public function forgotPasswordForm(Request $request)
@@ -139,9 +150,10 @@ class LoginController extends Controller
             return view('teacher.views.reset_msg', compact('email'));
         }
     }
+
     public function updatePasswordForm(Request $request)
     {
-        if (!$request->has(['token'])){
+        if (!$request->has(['token'])) {
             return redirect(route('teacher.login'))->with('danger', 'Invalid Token');
         }
 
@@ -158,12 +170,12 @@ class LoginController extends Controller
 
     public function updatePassword(Request $request)
     {
-        if (!$request->has(['token'])){
+        if (!$request->has(['token'])) {
             return redirect(route('teacher.login'))->with('danger', 'Invalid Token');
         }
 
         $token = $request->token;
-        $resetRequest = PasswordReset::select('updated_at', 'email')->where('token', $token)->first();
+        $resetRequest = PasswordReset::select('id', 'updated_at', 'email')->where('token', $token)->first();
         if (is_null($resetRequest)) {
             return redirect(route('teacher.forgotPassword'))->with('danger', 'Invalid Token');
         }
@@ -193,24 +205,15 @@ class LoginController extends Controller
             'password' => $newPassword,
         ]);
 
-        // Update the password in passwordsUpdate table
-        passwordsUpdate::where([
-            ['user_id', $teacher->id],
-            ['user_type', '2']
-        ])->update([
-            'password' => $newPassword // Update password
-        ]);
+        // Update the password in passwordsUpdate table, if not found create it
+        passwordsUpdate::updateOrCreate(
+            [
+                'user_id' => $teacher->id,
+                'user_type' => '2'
+            ],
+            ['password' => $newPassword]
+        );
 
         return redirect(route('teacher.login'))->with('success', 'Password Updated Successfully');
-    }
-
-    public function logout(Request $request)
-    {
-        $user = Auth::guard('teacher');
-        $user->user()->update(['remember_token' => null]);
-
-        $user->logout();
-
-        return redirect(route('teacher.login'));
     }
 }

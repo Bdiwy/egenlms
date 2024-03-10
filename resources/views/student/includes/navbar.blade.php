@@ -43,17 +43,17 @@
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
                         <img src="{{ \Auth::guard('student')->user()->image }}" alt
-                            class="w-px-40 h-auto rounded-circle" />
+                            class="w-px-40 h-auto rounded-circle" style="width: 40px !important; height: 40px !important;"/>
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                        <a class="dropdown-item" href="#">
+                        <a class="dropdown-item" href="{{route('student.profile.index')}}">
                             <div class="d-flex">
                                 <div class="flex-shrink-0 me-3">
                                     <div class="avatar avatar-online">
                                         <img src="{{ \Auth::guard('student')->user()->image }}" alt
-                                            class="w-px-40 h-auto rounded-circle" />
+                                            class="w-px-40 h-auto rounded-circle" style="width: 40px !important; height: 40px !important;"/>
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
@@ -69,7 +69,7 @@
                         <div class="dropdown-divider"></div>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="#">
+                        <a class="dropdown-item" href="{{route('student.profile.index')}}">
                             <i class="bx bx-user me-2"></i>
                             <span class="align-middle">My Profile</span>
                         </a>
@@ -90,7 +90,7 @@
                             <span class="align-middle">Log Out</span>
                         </a>
 
-                        <form id="logout-form" action="{{ route('student.logout') }}" method="POST"
+                        <form id="logout-form" action="{{ route('student.logout') }}" method="GET"
                             style="display: none;">
                             @csrf
                             <input type="hidden" name="id" value="{{ Auth::guard('student')->user()->id }}">
