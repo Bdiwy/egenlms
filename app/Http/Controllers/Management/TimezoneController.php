@@ -86,7 +86,6 @@ class TimezoneController extends Controller
     public function updateCountryTimezone(Request $request)
     {
         $system_tz = system_tz();
-        $now_datetime = Carbon::now()->format('Y-m-d');
         $country = $request->country;
         $timezone = Timezone::where('country_id', $country)->first()->name;
         $transition_data = $this->getNextTransitionDate($timezone);
@@ -110,8 +109,6 @@ class TimezoneController extends Controller
         $sessions = $sessions->merge(GroupSessions::with(['member_course_session' => function ($query) {
             $query->select('id', 'teacher_id');
         }])->whereDate('student_date', '>=', $transition_data->format('Y-m-d'))->get());
-
-//        return $sessions;
 
         foreach ($sessions as $session) {
             $conflict = Conflicts::where('existing_member_course_id', $session->member_course_id)->orWhere('conflicting_member_course_id', $session->member_course_id)->first();
@@ -233,7 +230,7 @@ class TimezoneController extends Controller
         $transition_date = $this->getNextTransitionDate($timezone);
         if ($transition_date == false) {
             $time_change = '<span class="badge bg-label-danger">None</span>';
-        } else if (!$this->isDaylightSavingTime($timezone)) {
+        } else if ($this->isDaylightSavingTime($timezone)) {
             $time_change = '<span class="badge bg-label-primary">06:00</span>
                                 <i class="bx bxs-chevron-right mt-1 ms-1 me-1"></i>
                                 <span

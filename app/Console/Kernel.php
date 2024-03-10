@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('invoice:reminder')->dailyAt('2:00')->appendOutputTo(storage_path('logs/invoice_reminder.log'));
         $schedule->command('reminder:make_up')->dailyAt('3:00')->appendOutputTo(storage_path('logs/reminder_make_up.log'));
         $schedule->command('database:backup')->dailyAt('5:00')->appendOutputTo(storage_path('logs/db_backup.log'));
+        $schedule->command('conflicts:store')->hourly()->appendOutputTo(storage_path('logs/conflicts.log'));
     }
 
     /**

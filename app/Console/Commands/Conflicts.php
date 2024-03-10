@@ -1,20 +1,34 @@
 <?php
 
-namespace App\Http\Controllers\Management;
+namespace App\Console\Commands;
 
-use App\Http\Controllers\Controller;
-use App\Models\Conflicts;
 use App\Models\Student;
 use App\Models\Teacher;
 use Carbon\Carbon;
-use DateTime;
-use DateTimeZone;
-use Exception;
-use Illuminate\Http\Request;
+use Illuminate\Console\Command;
 
-class TestController extends Controller
+class Conflicts extends Command
 {
-    public function index()
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'conflicts:store';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Command description';
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
     {
         $timezones = Student::distinct()->pluck('timezone');
         $timezones_with_possible_conflicts = [];
@@ -109,7 +123,7 @@ class TestController extends Controller
             }
 
             foreach ($conflicts as $conflict) {
-                Conflicts::updateOrCreate([
+                \App\Models\Conflicts::updateOrCreate([
                     "conflicting_member_course_id" => $conflict['new_entry']['course_id'],
                     "existing_member_course_id" => $conflict['existing_entry']['course_id'],
                     "day" => $conflict['existing_entry']['day'],
@@ -117,7 +131,6 @@ class TestController extends Controller
                     "conflict_date" => $conflict['conflict_date'],
                 ]);
             }
-            return $conflicts;
         }
     }
 

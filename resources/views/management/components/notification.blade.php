@@ -8,6 +8,7 @@
     });
     $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'], ['type', '2']]);
     $teacher_requests = App\Models\Teacher::where('status', 'Unconfirmed');
+    $conflicts = App\Models\Conflicts::with('conflicting_member_course', 'existing_member_course')->where('status', 0)->orderBy('id', 'ASC');
     $returning = App\Http\Controllers\Controller::getReturningStundents()->with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name')]);
 @endphp
 
@@ -124,6 +125,65 @@
             <a href="{{ route('management.total-trial-requests') }}"
                class="dropdown-item d-flex justify-content-center p-3">
                 View all requests
+            </a>
+        </li>
+    </ul>
+</li>
+
+{{--Conflicts--}}
+<li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
+       data-bs-auto-close="outside" aria-expanded="false">
+        <i class='bx bx-calendar-x' style="font-size: 25px;"></i>
+        @if ($conflicts->count() > 0)
+            <span class="badge bg-danger rounded-pill badge-notifications">{{ $conflicts->count() }}</span>
+        @endif
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end py-0">
+        <li class="dropdown-menu-header border-bottom">
+            <div class="dropdown-header d-flex align-items-center py-3">
+                <h5 class="text-body mb-0 me-auto">Conflicts ({{ $conflicts->count() }})</h5>
+                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
+                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+            </div>
+        </li>
+        @foreach ($conflicts->limit(3)->get() as $reqy)
+            <li class="dropdown-notifications-list scrollable-container">
+                <ul class="list-group list-group-flush">
+                    <a href="{{ route('management.conflicts.index') }}">
+                        <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0 me-3">
+                                    <div class="avatar">
+                                        <span class="avatar-initial rounded-circle bg-label-danger"><i
+                                                class='bx bx-x' style="font-size: 25px;"></i></span>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center">
+                                        <h6 class="mb-1">Conflict</h6>
+                                        <div class="ms-3 mb-2">
+                                            <span
+                                                class="badge bg-label-info">{{App\Models\MemberCourse::select('serial')->find($reqy->existing_member_course_id)->serial}}</span>
+                                            <span
+                                                class="badge bg-label-info">{{App\Models\MemberCourse::select('serial')->find($reqy->conflicting_member_course_id)->serial}}</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0">
+                                        <span class="badge bg-label-danger">Unresolved</span>
+                                    </p>
+                                    <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
+                                </div>
+                            </div>
+                        </li>
+                    </a>
+                </ul>
+            </li>
+        @endforeach
+        <li class="dropdown-menu-footer border-top">
+            <a href="{{ route('management.conflicts.index') }}"
+               class="dropdown-item d-flex justify-content-center p-3">
+                View all Conflicts
             </a>
         </li>
     </ul>
