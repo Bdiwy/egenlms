@@ -337,10 +337,10 @@
                     success: function (data) {
                         if (data.status == '1') {
                             $('#available_hours_count').val(data.msg.available_hours_count);
-                            // $('#available_hours_count').attr('max', data.msg.available_hours_count);
+                        //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
                             $('.available_hours_count').html(data.msg.available_hours_count);
                             $('#student_id').html(data.msg.children);
-                            console.log(data.msg.hours);
+                        //     console.log(data.msg.hours);
                             if (data.msg.hours) {
                                 $('#Hours_Coures').removeClass('d-none');
                             }
@@ -352,71 +352,6 @@
             });
             // const button = document.getElementById('kt_docs_sweetalert_html');
 
-
-            /*
-            $('.deleteStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Delete</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Delete!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
-
-            });
-            $('.activateStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Activate</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Activate!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
-
-            });
-            $('.deactivateStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Deactive</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Deactive!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
-
-            });*/
         });
     </script>
 @endsection

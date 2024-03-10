@@ -26,16 +26,16 @@
         </select>
         <div class="d-none" id="Hours_Coures">
 
-            <label class="fw-bolder mt-3 ">Total Hours</label>
+            {{-- <label class="fw-bolder mt-3 ">Total Hours</label>
             {!! Form::number('suggested_total_hours', '0', [
                 'step' => '0.01',
                 'id' =>'available_hours_count',
                 'required',
                 'min' => '0',
                 // 'max' => '1',
-                'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
+                'class' => "form-control". ($errors->has('suggested_total_hours') ? 'is-invalid' : null),
                 ]) !!}
-                </div>
+                </div> --}}
 
         <label class="fw-bolder mt-3">Courses</label>
         <select name="course_id" required class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
