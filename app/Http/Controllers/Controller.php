@@ -716,9 +716,7 @@ class Controller extends BaseController
                     }
                 }
                 $currentDate->addDay();
-                if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-                } else if ($course_type == "1") {
+                if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription
