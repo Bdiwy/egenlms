@@ -30,7 +30,7 @@ class Conflicts extends Command
      */
     public function handle()
     {
-        $timezones = Student::distinct()->pluck('timezone');
+        $timezones = Student::distinct()->where('status', "Active")->pluck('timezone');
         $timezones_with_possible_conflicts = [];
         foreach ($timezones as $timezone) {
             $today = $this->getCurrentTimeInTimezone($timezone)->startOfDay();

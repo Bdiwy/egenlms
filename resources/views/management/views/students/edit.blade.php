@@ -14,6 +14,11 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <style>
+        .flatpickr-months,.flatpickr-weekdays {
+            display: none;
+        }
+    </style>
 @endsection
 
 @permission('edit-families-details')

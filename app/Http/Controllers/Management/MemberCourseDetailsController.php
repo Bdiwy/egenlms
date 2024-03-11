@@ -444,7 +444,7 @@ class MemberCourseDetailsController extends Controller
         //     'message' => $message
         // ]);
 
-        $data = $this->whatsappSender([$sendToGroup, $parentData->phone], "$message", "high");
+        $data = $this->whatsappSender([$sendToGroup, "$parentData->phone"], "$message", "high");
 
 
         // return redirect()->back();
