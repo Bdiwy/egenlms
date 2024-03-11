@@ -46,16 +46,6 @@
                             </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
-                            {{-- <tr>
-                            <td>July-2023</td>
-                            <td>1500</td>
-                            <td>50</td>
-                            <td>60</td>
-                            <td>0</td>
-                            <td>0</td>
-                            <td>2100</td>
-                            <td><span class="badge bg-label-success">Paid</span></td>
-                        </tr> --}}
                             @foreach ($data as $teacher_salary)
                                 <tr>
                                     <td>{{ $counter++ }}</td>
