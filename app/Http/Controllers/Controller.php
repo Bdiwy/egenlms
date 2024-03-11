@@ -613,7 +613,7 @@ class Controller extends BaseController
         $parent_tz = $parent->timezone; # get parent tz from DB
         $system_tz = system_tz(); # get system tz from DB
 
-        if ($parent->invoice_type == '2') {
+        if ($parent->invoice_type == '2' && $parent->course_type != '0') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -681,12 +681,7 @@ class Controller extends BaseController
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
-                }
-                // return $invoice_date;
-                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                return true;
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
 
@@ -721,9 +716,7 @@ class Controller extends BaseController
                     }
                 }
                 $currentDate->addDay();
-                if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-                } else if ($course_type == "1") {
+                if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription
@@ -813,11 +806,11 @@ class Controller extends BaseController
                         $invoice->parent_id = $parent->id;
                         $invoice->member_course_id = ["$new_course->id"];
                         $invoice->save();
+                        $new_course->has_invoice = $invoice->id;
+                        $new_course->save();
                     }
                 }
 
-                $new_course->has_invoice = $invoice->id;
-                $new_course->save();
             } else {
                 // is 2 => Combined
 

@@ -45,7 +45,7 @@ class InvoiceDaySender extends Command
 
         $parents = Student::with(['member_course' => function ($query) {
             $query->whereIn('status', ['1', '2']);
-        }])->where('invoice_day', $today)->get();
+        }])->where([['invoice_day', $today], ['status', 'Active']])->get();
 
         foreach ($parents as $parent) {
             try {
@@ -136,12 +136,12 @@ class InvoiceDaySender extends Command
                             $dates = [];
                             $counter = 0;
                             $invoice_date = Carbon::now()->setDay($parent->invoice_day);
-                            while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                            if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                                 $invoice_date->addMonth(1);
                             }
 
-                            while ($currentDate != $invoice_date) {
-                                foreach ($course->schedule as $item) {
+                            while ($currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d')) {
+                                foreach (json_decode($course->schedule, true) as $item) {
                                     // Check if the value is present and matches the current day's English day name
                                     if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
                                         if (!$item['time']) {
@@ -164,6 +164,13 @@ class InvoiceDaySender extends Command
                                 }
                                 $currentDate->addDay();
                             }
+
+                            $total_member_course_hours = $total_course_duration / 60;
+                            $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+
+                            $new_course->price = $total_member_course_price;
+                            $new_course->total_hours = $total_member_course_hours;
+                            $new_course->save();
 
                             $teacher_id = $course->teacher_id;
                             $teacher_tz = teacher_tz($teacher_id); # get tz from DB
@@ -267,7 +274,7 @@ class InvoiceDaySender extends Command
                             foreach ($settingsOFUser as $userSetting) {
                                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                                     // parent want invoice to whatsapp
-                                    return $this->whatsappSender([$sendToGroup,$sendToPhone], "$message", "low");
+                                    return $this->whatsappSender([$sendToGroup, $sendToPhone], "$message", "low");
                                 }
 
                                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -282,7 +289,7 @@ class InvoiceDaySender extends Command
                             // system chat
                         } elseif ($invoicey->invoice == '3') {
                             // whatsapp
-                            $this->whatsappSender([$sendToGroup,$sendToPhone], "$message");
+                            $this->whatsappSender([$sendToGroup, $sendToPhone], "$message");
                         } elseif ($invoicey->invoice == '4') {
                             // email
                             Mail::to($parentEmail)->queue(new InvoiceEmail($emailData));
