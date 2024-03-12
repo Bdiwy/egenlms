@@ -186,7 +186,7 @@
                                                     <ul class="dropdown-menu">
                                                         <li><a class="dropdown-item"
                                                                href=" {{ route('management.members.show', $teacher_schedule[$counter][$hour]['student_id']) }}"><i
-                                                                    class="bx bx-show me-2"></i> Show
+                                                                     class="bx bx-show me-2"></i> Show
                                                                 {{ $teacher_schedule[$counter][$hour]['student_name'] }}
                                                                 Details </a>
                                                         </li>

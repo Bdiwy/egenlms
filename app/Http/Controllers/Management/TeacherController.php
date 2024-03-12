@@ -769,12 +769,12 @@ class TeacherController extends Controller
         if ($parent->course_type == '2') {
             $available_hours_count = '<h5 class="text-center">Available Hours Count<span class="badge bg-primary">'.$available_hours_count.'</span></h5>';
             $hours=true;
-              
+
         } elseif ($parent->course_type == '0' or $parent->course_type == '1') {
             $available_hours_count = '<h5 class="text-center">Courses Hours Count <span class="badge bg-primary">'. $parent_member_courses.'</span></h5>';
             $hours=false;
         }
-        
+
 
 
         $children = '';
@@ -913,9 +913,8 @@ class TeacherController extends Controller
                 $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $teacher_tz, $parent->timezone);
 
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
-                $currentDate = Carbon::now($teacher_tz); // Current date and time
-                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
-                $convertedTime = $currentDate->setTimezone($parent->timezone);
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
 
                 if ($convertedTime->isSameDay()) {
                     $new_filter_arr_value = $filteredArr['value'];
@@ -967,7 +966,7 @@ class TeacherController extends Controller
                     $classesinputs['student_time'] = $student_time;
                     $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
+                    $classesinputs['day'] = day_code($student_time);
                     $classesinputs['duration'] = $duration;
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
@@ -1018,6 +1017,33 @@ class TeacherController extends Controller
             return back()->withInput();
             // return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
+    }
+
+    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
+    {
+        // Get the time difference from $tz1 to $tz2
+        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
+
+        // Get the time difference from $tz2 to $tz1
+        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
+
+        // Return the maximum absolute difference
+        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
+    }
+
+    private function getDifferenceInHours($tz1, $tz2)
+    {
+        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
+        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
+        return $tz1_time->diffInHours($tz2_time);
+    }
+
+    private function getCurrentTimeInTimezone($timezone)
+    {
+        $local = Carbon::now($timezone);
+        $local_offset = $local->getOffset() / 3600;
+        $local->addHours($local_offset);
+        return $local;
     }
 
     public function edit_schedual($id)
@@ -1243,7 +1269,6 @@ class TeacherController extends Controller
                 $teacher_id = $inputs['teacher_id'];
                 $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
 
-
                 if ($checkTeacher[0]) {
                     # this is mean no classes found in this date and time according to teacher
                     $classesinputs['parent_id'] = $id;
@@ -1256,7 +1281,7 @@ class TeacherController extends Controller
                     $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
                     $classesinputs['student_time'] = $student_time;
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
+                    $classesinputs['day'] = day_code($student_time);
                     $classesinputs['duration'] = $duration;
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
