@@ -201,9 +201,7 @@
                 );
             })
 
-            $('.basicFlatpickr').flatpickr({
-                minDate: 'today',
-            });
+            $('.basicFlatpickr').flatpickr();
 
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,

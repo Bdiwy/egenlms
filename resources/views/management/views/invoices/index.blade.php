@@ -2,7 +2,7 @@
 @php use Carbon\Carbon; @endphp
 @extends('management.layouts.app')
 @php
-    $counter = 1;
+    $list_counter = 1;
 
 @endphp
 @section('styles')
@@ -93,7 +93,7 @@
                             <tbody>
                                 @foreach ($data as $item)
                                     <tr>
-                                        <td>{{ $counter++ }}</td>
+                                        <td>{{ $list_counter++ }}</td>
                                         <td>
                                             @if (!is_null($item->serial))
                                                 {{ $item->serial }}
