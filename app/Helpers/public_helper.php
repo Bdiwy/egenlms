@@ -219,7 +219,7 @@ function getDurationChecked($i, $data)
 
 function getCourseDefailsOfStudent($id)
 {
-    return MemberCourse::select('id', 'teacher_id', 'total_hours', 'course_id')->whereIn('status', ['0', '1', '2', '3'])->where('family_member_id', $id)->get();
+    return MemberCourse::select('id', 'teacher_id', 'total_hours', 'course_id')->whereIn('status', ['0', '1', '2'])->where('family_member_id', $id)->get();
     // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
 }
 function getCourseDefailsOfStudent__parent_dashboard($id)
@@ -350,7 +350,8 @@ function category_library($id)
 
 function invoice_serial($id)
 {
-    return Invoice::select('serial')->where('id', $id)->first()->serial;
+    $invoice = Invoice::select('serial')->find($id);
+    return is_null($invoice) ? "Deleted Invoice" : $invoice->serial;
 }
 
 function getTeacherSchadule($teacher_id)
@@ -475,10 +476,11 @@ function getPaidTeacherReport($filter, $item, $from, $to)
     }
 }
 
-function payment_mesthods($type)
+function payment_mesthods($type, $parent_payment_method)
 {
+    // return $parent_payment_method;
     if ($type == 1) {
-        $da = App\Models\Payment_mode::where('payment_method', '1')->first();
+        $da = App\Models\Payment_mode::find($parent_payment_method);
         if (is_null($da)) {
             return false;
         }
@@ -486,7 +488,7 @@ function payment_mesthods($type)
     }
 
     if ($type == 2) {
-        $da = App\Models\Payment_mode::where('payment_method', '2')->first();
+        $da = App\Models\Payment_mode::find($parent_payment_method);
         if (is_null($da)) {
             return false;
         }

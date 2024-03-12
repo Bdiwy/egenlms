@@ -310,9 +310,7 @@
                     `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                 );
             })
-            $('.basicFlatpickr').flatpickr({
-                minDate: 'today',
-            });
+            $('.basicFlatpickr').flatpickr();
 
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,
