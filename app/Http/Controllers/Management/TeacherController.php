@@ -258,8 +258,7 @@ class TeacherController extends Controller
             ->where(function ($query) {
                 $query->where([['status', '=', 0]])
                     ->orWhere([['status', '=', 1]])
-                    ->orWhere([['status', '=', 2]])
-                    ->orWhere([['status', '=', 3]]);
+                    ->orWhere([['status', '=', 2]]);
             })->pluck('family_member_id');
 
         $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students)->get();
