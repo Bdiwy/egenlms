@@ -44,7 +44,8 @@
         @foreach($teacher_schedule as $day)
             @foreach($day as $hour)
                 @if(isset($hour['student_name']))
-                    @php $sessions_counter++;
+                    @php
+                        $sessions_counter++;
                         if (!in_array($hour['student_name'], $students))
                             {
                                 $students[] = $hour['student_name']; $student_counter++;
@@ -197,6 +198,9 @@
                                                     </ul>
                                                 </div>
                                             </td>
+                                            @php
+                                                $spans[$key] += $rowspan - 1;
+                                            @endphp
                                         @elseif ($left_rowspans > 0)
                                             <td class="text-center"
                                                 rowspan="{{ $left_rowspans }}"
@@ -226,19 +230,13 @@
                                                     </ul>
                                                 </div>
                                             </td>
+                                            @php
+                                                $spans[$key] += $left_rowspans - 1;
+                                                $left_rowspans = 0;
+                                            @endphp
                                         @else
                                             <td class="text-center">
                                             </td>
-                                        @endif
-
-                                        @if (isset($teacher_schedule[$counter][$hour]))
-                                            @php
-                                                $spans[$key] += $rowspan - 1;
-                                            @endphp
-                                        @elseif($left_rowspans > 0)
-                                            @php
-                                                $spans[$key] += $left_rowspans - 1;
-                                            @endphp
                                         @endif
                                     @else
                                         @php
