@@ -652,7 +652,7 @@ class HomeController extends Controller
             'files' => $filename,
         ]);
 
-        $this->sendClassUpdateByAllMethods($request->class_id, "6");
+        $this->sendClassUpdateByAllMethods($request->class_id, "4");
 
         $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
         if (!is_null($member_course_id)) {
