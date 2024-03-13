@@ -76,7 +76,7 @@ class InvoiceController extends Controller
         }
         $resource = $this->resource;
 
-        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
     public function export_transaction()
