@@ -78,7 +78,7 @@ function admin_name($id)
 }
 function student_name($id)
 {
-    $admin_name = FamilyMembers::select('name')->where('id', $id)->first();
+    $admin_name = FamilyMembers::select('name')->find($id);
     if (is_null($admin_name)) {
         return "Deleted student";
     } else {
