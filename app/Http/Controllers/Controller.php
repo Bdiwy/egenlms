@@ -783,8 +783,8 @@ class Controller extends BaseController
                 while (Invoice::where('serial', $serialNumber)->exists()) {
                     $serialNumber = $prfix . random_int(10000, 99999);
                 }
-                if (!is_null($old_course->invoice)) {
-                    if ($old_course->invoice != 0) {
+                if (!is_null($old_course->has_invoice)) {
+                    if ($old_course->has_invoice != 0) {
                         $new_invoice = $old_course->invoice->replicate();
                         $new_invoice->serial = $serialNumber;
                         $new_invoice->status = 0;
