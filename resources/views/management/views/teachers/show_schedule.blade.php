@@ -175,7 +175,7 @@
                                                     <a class="btn btn-label-{{$class}} d-block w-100 h-100"
                                                        href="javascript:"
                                                        type="button"
-                                                       @if($i + $rowspan > 95) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
+                                                       @if($i + $rowspan > 96) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
                                                        @endif
                                                        data-bs-toggle="dropdown" aria-expanded="false">
                                                         {{ $teacher_schedule[$counter][$hour]['student_name'] }}
@@ -262,6 +262,7 @@
                     'route' => ['management.teacher.store_schedual', $data->id],
                     'files' => false,
                     'class' => 'students_form',
+                    'id' => 'students_form'
                 ]) }}
                 <div class="modal-content">
                     <div class="modal-header">
@@ -348,6 +349,76 @@
             });
             // const button = document.getElementById('kt_docs_sweetalert_html');
 
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get radio buttons and corresponding forms
+            const radioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            radioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        $('#t_hour_rate').val({{$data->hour_rate}});
+                        $('#t_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#t_hour_rate').prop('disabled', false);
+                    }
+                });
+            });
+
+            document.getElementById('students_form').addEventListener('submit', function (event) {
+                // Create a hidden input field and set its value to the disabled input field's value
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 's_hour_rate',
+                    value: $('#s_hour_rate').val()
+                }).appendTo('#students_form');
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 't_hour_rate',
+                    value: $('#t_hour_rate').val()
+                }).appendTo('#students_form');
+            });
+
+            const teacherradioButtons = document.querySelectorAll('input[name="s_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            teacherradioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        const parent = document.getElementById("parent_id").value;
+                        $.ajax({
+                            url: link + "/management/get-parent-hour-rate",
+                            method: "GET",
+                            data: {'parent_id': parent},
+                            success: function (data) {
+                                $('#s_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                        $('#s_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#s_hour_rate').prop('disabled', false);
+                    }
+                });
+            });
+
+            $('#parent_id').on('change', function (e) {
+                const parent_value = document.getElementsByName('s_hour_rate_type');
+                parent_value.forEach(function (radioButton) {
+                    if (radioButton.checked && radioButton.value === "0") {
+                        const parent = document.getElementById("parent_id").value;
+                        $.ajax({
+                            url: link + "/management/get-parent-hour-rate",
+                            method: "GET",
+                            data: {'parent_id': parent},
+                            success: function (data) {
+                                $('#s_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                    }
+                });
+            });
         });
     </script>
 @endsection

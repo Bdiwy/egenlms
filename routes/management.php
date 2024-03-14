@@ -79,6 +79,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::post('send-wa-message', 'QueuesController@deletequeues');
 
+    Route::get('get-teacher-hour-rate', 'TeacherController@getTeacherHourRate');
+    Route::get('get-parent-hour-rate', 'StudentController@getParentHourRate');
+
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
