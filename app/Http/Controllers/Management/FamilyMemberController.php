@@ -114,9 +114,9 @@ class FamilyMemberController extends Controller
         } else {
           $courseObject->update(['status' => '4', 'stop_at' => $today]);
         }
+        MemberCourseDetails::where([['status', '1'], ['member_course_id', $course->id]])->forceDelete();
       }
-
-      MemberCourseDetails::where('status', '1')->forceDelete();
+      
       Stopstudent::create([
         'parent_id'         => $data->parent->id,
         'student_id'        => $id,
