@@ -19,9 +19,9 @@
         <div class="card mt-4">
             <div class="card-body">
                 @if(@isset($resource['new_action']) &&$resource['new_action'] == 'Create New Copy')
-                    {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store', [$parent_id,$item->id ]], 'class' => 'students_form', 'files' => false)) }}
+                    {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store', [$parent_id,$item->id ]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form')) }}
                 @else
-                    {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false)) }}
+                    {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form')) }}
 
                 @endif
                 <div class="box-body">
@@ -59,6 +59,92 @@
                 noCalendar: true,
             });
 
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get radio buttons and corresponding forms
+            const radioButtons = document.querySelectorAll('input[name="s_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            radioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        $('#s_hour_rate').val({{$parent->hour_rate}});
+                        $('#s_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#s_hour_rate').prop('disabled', false);
+                    }
+                });
+            });
+
+            document.getElementById('students_form').addEventListener('submit', function (event) {
+                // Create a hidden input field and set its value to the disabled input field's value
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 's_hour_rate',
+                    value: $('#s_hour_rate').val()
+                }).appendTo('#students_form');
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 't_hour_rate',
+                    value: $('#t_hour_rate').val()
+                }).appendTo('#students_form');
+            });
+
+            const teacherradioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            teacherradioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        const teacher = document.getElementById("teacher").value;
+                        $.ajax({
+                            url: link + "/management/get-teacher-hour-rate",
+                            method: "GET",
+                            data: {'teacher_id': teacher},
+                            success: function (data) {
+                                $('#t_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                        $('#t_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#t_hour_rate').prop('disabled', false);
+                    }
+                });
+            });
+
+            $('#teacher').on('change', function (e) {
+                const teacher_value = document.getElementsByName('t_hour_rate_type');
+                teacher_value.forEach(function (radioButton) {
+                    if (radioButton.checked && radioButton.value === "0") {
+                        const teacher = document.getElementById("teacher").value;
+                        $.ajax({
+                            url: link + "/management/get-teacher-hour-rate",
+                            method: "GET",
+                            data: {'teacher_id': teacher},
+                            success: function (data) {
+                                $('#t_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                    }
+                });
+            });
+
+            const teacher_value = document.getElementsByName('t_hour_rate_type');
+            teacher_value.forEach(function (radioButton) {
+                if (radioButton.checked && radioButton.value === "0") {
+                    const teacher = document.getElementById("teacher").value;
+                    $.ajax({
+                        url: link + "/management/get-teacher-hour-rate",
+                        method: "GET",
+                        data: {'teacher_id': teacher},
+                        success: function (data) {
+                            $('#t_hour_rate').val(data.hour_rate)
+                        }
+                    })
+                }
+            });
         });
     </script>
 @endsection

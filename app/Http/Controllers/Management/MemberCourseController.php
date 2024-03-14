@@ -128,12 +128,15 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
+//        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
             'teacher_id' => 'required|numeric',
             'course_id' => 'required|numeric',
             'schedule' => 'required|array',
+            's_hour_rate' => 'required|numeric',
+            't_hour_rate' => 'required|numeric'
             // 'value.*' => 'required',
         ]);
         try {
@@ -199,9 +202,17 @@ class MemberCourseController extends Controller
 
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
-                $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
             } else if ($course_type == "1") {
-                $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
             } else if ($course_type == "2") {
                 // subscription
             }
@@ -221,6 +232,8 @@ class MemberCourseController extends Controller
             $inputs['family_member_id'] = $student_id;
             $inputs['parent_id'] = $parent->id;
             $inputs['status'] = 0;
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $member_course = MemberCourse::create($inputs);
 
             $originalArray = $request['schedule'];
@@ -360,6 +373,8 @@ class MemberCourseController extends Controller
             'teacher_id' => 'required|numeric',
             'course_id' => 'required|numeric',
             'schedule' => 'required|array',
+            's_hour_rate' => 'required|numeric',
+            't_hour_rate' => 'required|numeric'
             // 'value.*' => 'required',
         ]);
         try {
@@ -427,9 +442,17 @@ class MemberCourseController extends Controller
 
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
-                $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
             } else if ($course_type == "1") {
-                $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
             } else if ($course_type == "2") {
                 // subscription
             }
@@ -449,6 +472,8 @@ class MemberCourseController extends Controller
             $inputs['teacher_id'] = $request['teacher_id'];
             $inputs['course_id'] = $request['course_id'];
             $inputs['parent_id'] = $parent->id;
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['status'] = 1;
             $member_course = MemberCourse::create($inputs);
 
@@ -580,9 +605,6 @@ class MemberCourseController extends Controller
                 $array_of_days[] = $member_course_details_item->day;
             }
         }
-        $memberCourse->member_course_details;
-        //  return $array_of_days;
-        // return $memberCourse;
         return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count'));
     }
 
@@ -630,6 +652,8 @@ class MemberCourseController extends Controller
                 'teacher_id' => 'required|numeric',
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',
+                's_hour_rate' => 'required|numeric',
+                't_hour_rate' => 'required|numeric'
             ]);
             $course_member = MemberCourse::find($member_course_id);
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
@@ -695,15 +719,25 @@ class MemberCourseController extends Controller
 
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
-                $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
             } else if ($course_type == "1") {
-                $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
             } else if ($course_type == "2") {
                 // subscription
             }
 
             // create member course
             $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['price'] = $total_member_course_price;
             if ($usedHours > 0) {
                 $inputs['start_date'] = $request['start_date'];
@@ -813,6 +847,8 @@ class MemberCourseController extends Controller
                 'teacher_id' => 'required|numeric',
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',
+                's_hour_rate' => 'required|numeric',
+                't_hour_rate' => 'required|numeric'
             ]);
             $course_member = MemberCourse::with('invoice')->find($member_course_id);
             $conflict = Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->first();
@@ -885,9 +921,17 @@ class MemberCourseController extends Controller
 
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
-                $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
             } else if ($course_type == "1") {
-                $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
             } else if ($course_type == "2") {
                 // subscription
             }
@@ -901,6 +945,8 @@ class MemberCourseController extends Controller
             // create member course
             $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
             $inputs['total_hours'] = $total_member_course_hours;
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['price'] = $total_member_course_price;
             if ($usedHours > 0) {
                 $inputs['start_date'] = $request['start_date'];
@@ -1389,7 +1435,7 @@ class MemberCourseController extends Controller
         return back();
     }
 
-    public function free_course($id,$parentID)
+    public function free_course($id, $parentID)
     {
         // return $id;
         // $member_course = MemberCourse::find($id);

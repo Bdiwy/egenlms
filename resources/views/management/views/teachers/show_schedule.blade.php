@@ -175,7 +175,7 @@
                                                     <a class="btn btn-label-{{$class}} d-block w-100 h-100"
                                                        href="javascript:"
                                                        type="button"
-                                                       @if($i + $rowspan > 95) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
+                                                       @if($i + $rowspan > 96) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
                                                        @endif
                                                        data-bs-toggle="dropdown" aria-expanded="false">
                                                         {{ $teacher_schedule[$counter][$hour]['student_name'] }}
@@ -262,6 +262,7 @@
                     'route' => ['management.teacher.store_schedual', $data->id],
                     'files' => false,
                     'class' => 'students_form',
+                    'id' => 'students_form'
                 ]) }}
                 <div class="modal-content">
                     <div class="modal-header">

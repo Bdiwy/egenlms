@@ -307,6 +307,12 @@ class TeacherController extends Controller
         ));
     }
 
+    public function getTeacherHourRate(Request $request) {
+        return response()->json([
+            "hour_rate" => Teacher::select('hour_rate')->find($request->teacher_id)->hour_rate,
+        ]);
+    }
+
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
