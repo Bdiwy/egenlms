@@ -307,6 +307,12 @@ class TeacherController extends Controller
         ));
     }
 
+    public function getTeacherHourRate(Request $request) {
+        return response()->json([
+            "hour_rate" => Teacher::select('hour_rate')->find($request->teacher_id)->hour_rate ?? 0,
+        ]);
+    }
+
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -806,6 +812,8 @@ class TeacherController extends Controller
             'student_id' => 'required|numeric',
             'course_id' => 'required|numeric',
             'schedule' => 'required|array',
+            's_hour_rate' => 'required|numeric',
+            't_hour_rate' => 'required|numeric'
             // 'value.*' => 'required',
         ]);
         try {
@@ -872,9 +880,17 @@ class TeacherController extends Controller
 
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
-                $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
             } else if ($course_type == "1") {
-                $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
             } else if ($course_type == "2") {
                 // subscription
             }
@@ -894,6 +910,8 @@ class TeacherController extends Controller
             $inputs['teacher_id'] = $teacher_id;
             $inputs['course_id'] = $request['course_id'];
             $inputs['parent_id'] = $parent->id;
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['status'] = 0;
             $member_course = MemberCourse::create($inputs);
 
@@ -970,6 +988,7 @@ class TeacherController extends Controller
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
                     $classesinputs['class_status'] = 0; # Status of payment (course status)
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
                     $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id'] = $inputs['course_id'];
                     $classesinputs['member_course_id'] = $member_course->id;
@@ -1126,6 +1145,8 @@ class TeacherController extends Controller
                 'teacher_id' => 'required|numeric',
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',
+                's_hour_rate' => 'required|numeric',
+                't_hour_rate' => 'required|numeric'
             ]);
             $course_member = MemberCourse::find($member_course_id);
             MemberCourseDetails::where([['member_course_id', $member_course_id], ['status', '1']])->forceDelete();
@@ -1196,9 +1217,17 @@ class TeacherController extends Controller
 
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
-                $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
             } else if ($course_type == "1") {
-                $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
             } else if ($course_type == "2") {
                 // subscription
             }
@@ -1217,6 +1246,8 @@ class TeacherController extends Controller
             $inputs['start_date'] = $request['start_date'];
             $inputs['teacher_id'] = $request['teacher_id'];
             $inputs['course_id'] = $request['course_id'];
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $course_member->update($inputs);
 
             $originalArray = $request['schedule'];
@@ -1285,6 +1316,7 @@ class TeacherController extends Controller
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
                     $classesinputs['class_status'] = $course_member->status; # Status of payment (course status)
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
                     $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id'] = $inputs['course_id'];
                     $classesinputs['member_course_id'] = $course_member->id;
