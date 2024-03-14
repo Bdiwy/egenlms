@@ -59,7 +59,19 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function() {
-    return true;
+    // return true;
+    $tz = system_tz();
+    $today = Carbon::parse(now($tz))->format('Y-m-d');
+
+    $nowafter = Carbon::parse(now($tz))->addHours(2)->format('H:i') . ":00";
+
+
+    return  $sessions = MemberCourseDetails::select('id')
+    ->whereIn('class_status', ['1', '2'])
+    ->whereIn('status', ['1', '2', '10'])
+    ->whereDate('admin_date', "=", $today)
+    ->whereTime('admin_time', '=', $nowafter)
+    ->get();
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
