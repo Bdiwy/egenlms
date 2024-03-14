@@ -282,6 +282,7 @@ class MemberCourseController extends Controller
                     $classesinputs['duration'] = $duration;
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
                     $classesinputs['class_status'] = 0; # Status of payment (course status)
                     $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id'] = $inputs['course_id'];
@@ -525,6 +526,7 @@ class MemberCourseController extends Controller
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
                     $classesinputs['class_status'] = 1; # Status of payment (course status)
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
                     $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id'] = $inputs['course_id'];
                     $classesinputs['member_course_id'] = $member_course->id;
@@ -812,6 +814,7 @@ class MemberCourseController extends Controller
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
                     $classesinputs['class_status'] = $course_member->status; # Status of payment (course status)
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
                     $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id'] = $inputs['course_id'];
                     $classesinputs['member_course_id'] = $course_member->id;
@@ -1002,6 +1005,7 @@ class MemberCourseController extends Controller
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
                     $classesinputs['class_status'] = $course_member->status; # Status of payment (course status)
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
                     $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                     $classesinputs['active_course_id'] = $inputs['course_id'];
                     $classesinputs['member_course_id'] = $course_member->id;
