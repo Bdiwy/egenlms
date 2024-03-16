@@ -140,6 +140,19 @@ class MemberCourseController extends Controller
             // 'value.*' => 'required',
         ]);
         try {
+            $containsValue = false;
+            foreach ($request->schedule as $item) {
+                if (isset($item['value'])) {
+                    $containsValue = true;
+                    break;
+                }
+            }
+
+            if (!$containsValue) {
+                session()->flash('danger', 'Please Select At Least 1 Day');
+                return redirect()->back()->withInput();
+            }
+
             DB::beginTransaction();
             $parent = Student::find($id);
             $parent_hour_rate = $parent->hour_rate; # total parent hours
@@ -331,6 +344,7 @@ class MemberCourseController extends Controller
         } catch (Exception $e) {
 
             DB::rollBack();
+            return $e;
             session()->flash('danger', "$e");
             // session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
