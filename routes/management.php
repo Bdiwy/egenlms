@@ -58,7 +58,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', function() {
+Route::get('run', function () {
     return true;
 });
 
@@ -444,7 +444,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # Groups
     Route::resource('groups', GroupController::class);
     Route::get('get-table/groups/timetable', 'GroupController@getTimetable')->name('getGroupsTimetable');
-    Route::get('group-details/{id}', [GroupController::class, 'show'])->name('GroupDetailes');
+    Route::prefix('group-details/{id}')->group(function () {
+        Route::get('/', [GroupController::class, 'show'])->name('GroupDetailes');
+        Route::get('students-edit', [GroupController::class, 'edit_students'])->name('groups.students.edit');
+        Route::get('delete-student/{student_id}', [GroupController::class, 'deleteStudent']);
+        Route::POST('add-student', [GroupController::class, 'addStudent'])->name('groups.students.add');
+    });
+
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
 });

@@ -156,7 +156,7 @@ class HomeController extends Controller
 
         foreach ($groups_sessions as $session) {
             if (!in_array($session->group_id, $done_groups)) {
-                $parent_childs_in_group = FamilyMembers::where('parent_id', $this->id)->whereIn('id', json_decode($session->group_students))->select('id')->get();
+                $parent_childs_in_group = FamilyMembers::where('parent_id', $this->id)->whereIn('id', array_keys(json_decode($session->group_students, true)))->select('id')->get();
                 $total_hours += $session->group_total_hours * count($parent_childs_in_group);
                 $done_groups[] = $session->group_id;
             }
