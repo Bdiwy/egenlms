@@ -241,7 +241,7 @@
                         <div>Show Groups</div>
                     </a>
                 </li>
-                <li class="menu-item {{ active_route('groups/create', true) }}">
+                <li class="menu-item {{ active_route('groups/', true) }}">
                     <a class="menu-link" href="{{ route('management.groups.create') }}">
                         <div>Add new Group</div>
                     </a>
