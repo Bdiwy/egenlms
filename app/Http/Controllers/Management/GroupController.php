@@ -39,15 +39,6 @@ class GroupController extends Controller
         return view('management.views.' . $resource['view'] . '.index', compact('data', 'resource'));
     }
 
-    public function create()
-    {
-        $resource = $this->resource;
-        $courses = Course::select('id', 'name')->get();
-        $teachers = Teacher::select('id', 'first_name', 'last_name')->get();
-        $students = FamilyMembers::select('id', 'name', 'parent_id')->with('parent')->get();
-        return view('management.views.' . $resource['view'] . '.create', compact('courses', 'teachers', 'students'));
-    }
-
     public function store(Request $request)
     {
         // return $request;
@@ -73,7 +64,6 @@ class GroupController extends Controller
             $arry_of_dates = [];
             $final_schedual = [];
             $total_member_course_duration = 0;
-            $total_member_course_price = 0;
             foreach ($dates as $index => $date) {
                 $first_section = explode(',', $date);
                 $date = explode(' ', $first_section[0]);
@@ -101,12 +91,16 @@ class GroupController extends Controller
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
                         if ($contains == true) {
                             if ($request->suggested_total_hours != null && ($request->suggested_total_hours * 60) > $total_member_course_duration) {
-
+                                if ($total_member_course_duration + $sched['duration'] > ($request->suggested_total_hours * 60)) {
+                                    $final_schedual[$index1]['duration'] = $request->suggested_total_hours * 60 - $total_member_course_duration;
+                                    $total_member_course_duration += $final_schedual[$index1]['duration'];
+                                } else {
+                                    $final_schedual[$index1]['duration'] = $sched['duration'];
+                                    $total_member_course_duration += $sched['duration'];
+                                }
                                 $final_schedual[$index1]['date'] = $arry_of_date['date'];
                                 $final_schedual[$index1]['name'] = $arry_of_date['name'];
                                 $final_schedual[$index1]['time'] = $sched['time'];
-                                $final_schedual[$index1]['duration'] = $sched['duration'];
-                                $total_member_course_duration += $sched['duration'];
                             }
                         }
                     }
@@ -124,6 +118,12 @@ class GroupController extends Controller
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
 
+            $students_data = [];
+
+            foreach ($request->students as $student_id) {
+                $students_data[$student_id] = ["hour_rate" => $request->s_hour_rate, "joined_in" => now()->format('Y-m-d H:i')];
+            }
+
             $newGroup = Group::create([
                 "serial" => $serialNumber__course,
                 "name" => $request->name,
@@ -131,7 +131,7 @@ class GroupController extends Controller
                 "total_hours" => $request->suggested_total_hours,
                 "course_id" => $request->course_id,
                 "teacher_id" => $request->teacher,
-                "students" => $request->students,
+                "students" => $students_data,
                 "t_hour_rate" => $request->t_hour_rate,
                 "s_hour_rate" => $request->s_hour_rate,
                 "status" => 0,
@@ -153,7 +153,7 @@ class GroupController extends Controller
             // $students = FamilyMembers::select('id','name', 'parent_id')->whereIn('id', $newGroup->students)->get();
             $students = FamilyMembers::with(['parent' => function ($query) {
                 $query->select('timezone', 'id');
-            }])->select('id', 'name', 'parent_id')->whereIn('id', $newGroup->students)->get();
+            }])->select('id', 'name', 'parent_id')->whereIn('id', array_keys($newGroup->students))->get();
 
             $parents = [];
             foreach ($final_schedual as $schedual_item) {
@@ -269,58 +269,220 @@ class GroupController extends Controller
         }
     }
 
-    public function show($id)
+    public function create()
     {
-        $data = Group::with(['teacherSessions' => function ($query) {
-            $query->orderBy('teacher_date');
-        }])->where('id', $id)->first();
-        // return $data;
-        return view('management.views.groups.show', compact('data'));
-    }
-
-    public function getTimetable(Request $request)
-    {
-        $id = $request->id;
-        $type = $request->type;
-
-        if ($type == '1') {
-            // is time table
-            $data = Group::select('schedule')->find($id);
-            $schedule = json_decode($data->schedule);
-            return response()->json($schedule);
-        }
-        if ($type == '2') {
-            // is schedule
-            $data = Group::select('students')->find($id);
-            $dd = '';
-            $counter = 1;
-            if (is_null($data->students)) {
-                $dd = '<tr><td colspan="3">No Students added</td></tr>';
-            } else {
-                $student_id = $data->students;
-                $students = FamilyMembers::with('parent')->whereIn('id', $student_id)->get();
-
-                foreach ($students as $student) {
-                    $dd .= "<tr><td> " . $counter++ . " </td><td>
-                    <a href='" . route('management.members.show', $student->id) . "'>" . $student->name . "</a> </td><td><a href='" . route('management.families.showy', $student->parent->id) . "'>" . $student->parent->first_name . ' ' . $student->parent->last_name . "</a></td></tr>";
-                }
-            }
-
-            return response()->json([
-                "status" => 1,
-                "msg" => $dd
-            ]);
-        }
-    }
-
-    public function edit($id)
-    {
-        $group = Group::find($id);
         $resource = $this->resource;
         $courses = Course::select('id', 'name')->get();
         $teachers = Teacher::select('id', 'first_name', 'last_name')->get();
         $students = FamilyMembers::select('id', 'name', 'parent_id')->with('parent')->get();
-        return view('management.views.' . $resource['view'] . '.edit', compact('courses', 'teachers', 'students', 'group'));
+        return view('management.views.' . $resource['view'] . '.create', compact('courses', 'teachers', 'students'));
+    }
+
+    public function show($id)
+    {
+        $data = Group::with(['teacherSessions' => function ($query) {
+            $query->orderBy('teacher_date');
+        }])->findOrFail($id);
+        // return $data;
+        return view('management.views.groups.show', compact('data'));
+    }
+
+    public function edit_students(Request $request, $id)
+    {
+        $data = Group::with(['teacherSessions' => function ($query) {
+            $query->orderBy('teacher_date');
+        }])->findOrFail($id);
+        return view('management.views.groups.edit_students', compact('data'));
+    }
+
+    public function deleteStudent($group_id, $student_id)
+    {
+        $group = Group::find($group_id);
+        if (!is_null($group)) {
+            $old_students = $group->students;
+            unset($old_students[$student_id]);
+            $group->students = $old_students;
+            $group->save();
+            GroupSessions::where([['status', 1], ['student_id', $student_id]])->forceDelete();
+            return response()->json([
+                "status" => 1,
+                "msg" => "Student Deleted Successfully"
+            ]);
+        }
+        return response()->json([
+            "status" => 0,
+            "msg" => "Group Not Found"
+        ]);
+    }
+
+    public function addStudent(Request $request, $group_id)
+    {
+        $group = Group::findOrFail($group_id);
+        $student = FamilyMembers::with(['parent' => fn($query) => $query->select('id', 'timezone')])
+            ->select('parent_id')
+            ->find($request->student_id);
+        $old_students = $group->students;
+        $old_students[$request->student_id] = [
+            "hour_rate" => "$group->s_hour_rate",
+            "joined_in" => now()->format('Y-m-d H:i')
+        ];
+        $group->students = $old_students;
+        $group->save();
+
+        $startDate = Carbon::createFromFormat('Y-m-d', now($student->parent->timezone)
+            ->format('Y-m-d')); # start date of course getting from user
+        $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth()->format('Y-m-d')); # add one month on date given
+        MemberCourseDetails::where([['status', '1'], ['group_id', $id]])->forceDelete();
+        GroupSessions::where([['status', '1'], ['group_id', $id]])->forceDelete();
+        $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('group_id', $id)->sum('duration');
+        $max_duration = ($group->total_hours * 60) - $usedHours;
+        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange)); # return 3dd al 2yam by dates in period
+        $arry_of_dates = [];
+        $final_schedual = [];
+        $total_member_course_duration = 0;
+        foreach ($dates as $index => $date) {
+            $first_section = explode(',', $date);
+            $date = explode(' ', $first_section[0]);
+            $arry_of_dates[$index]['date'] = $date[0]; # get all dates in this period like 2023-07-30,2023-07-31
+            $arry_of_dates[$index]['name'] = $date[1]; # get all day name in this period like Sun,Mon
+
+        }
+
+        // return $request->schedule;
+        foreach ($arry_of_dates as $index1 => $arry_of_date) {
+            foreach ($request->schedule as $index2 => $sched) {
+                // return $sched['value'];
+                if (isset($sched['value'])) {
+                    if (!$sched['time']) {
+                        session()->flash('danger', 'something went wrong times field on schedual is missing');
+                        return back()->withInput();
+                        // return back()->withErrors('somting went wrong some times field on schedual is missing')->withInput();
+                    }
+
+                    if (!$sched['duration']) {
+                        session()->flash('danger', 'something went wrong duration field on schedual is missing');
+                        return back()->withInput();
+                        // return back()->withErrors('somting went wrong some duration field on schedual is missing')->withInput();
+                    }
+                    $contains = str_contains($sched['value'], $arry_of_date['name']);
+                    if ($contains) {
+                        if ($request->suggested_total_hours != null && $max_duration > $total_member_course_duration) {
+                            if ($total_member_course_duration + $sched['duration'] > $max_duration) {
+                                $final_schedual[$index1]['duration'] = $max_duration - $total_member_course_duration;
+                                $total_member_course_duration += $final_schedual[$index1]['duration'];
+                            } else {
+                                $final_schedual[$index1]['duration'] = $sched['duration'];
+                                $total_member_course_duration += $sched['duration'];
+                            }
+                            $final_schedual[$index1]['date'] = $arry_of_date['date'];
+                            $final_schedual[$index1]['name'] = $arry_of_date['name'];
+                            $final_schedual[$index1]['time'] = $sched['time'];
+                        }
+                    }
+                }
+            }
+        }
+
+        if (count($final_schedual) <= 0) {
+            session()->flash('danger', 'something wrong you must select at least one day from schedule');
+            return back()->withInput();
+            // return back()->withErrors('something went wrong you must select at least one day from schedule ')->withInput();
+        }
+
+        $originalArray = $request->schedule;
+        // Filter the array to keep only the items with the "value" key
+        $filteredArray = array_filter($originalArray, function ($item) {
+            return isset($item['value']);
+        });
+
+        // If you need the filtered array to be re-indexed with consecutive numeric keys
+        $filteredArray = array_values($filteredArray);
+        // Now, $filteredArray will only contain the items with the "value" key
+        $group->update([
+            "name" => $request->name,
+            "start_date" => $request->start_date,
+            "total_hours" => $request->suggested_total_hours,
+            "course_id" => $request->course_id,
+            "teacher_id" => $request->teacher,
+            "schedule" => $filteredArray
+        ]);
+
+        // add sessions on member courses details
+        $students = FamilyMembers::with(['parent' => function ($query) {
+            $query->select('timezone', 'id');
+        }])->select('id', 'name', 'parent_id')->whereIn('id', $group->students)->get();
+
+        foreach ($final_schedual as $schedual_item) {
+
+            $date = date("Y-m-d", strtotime($schedual_item['date']));
+            $time = date("H:i", strtotime($schedual_item['time']));
+
+            $teacher_tz = teacher_tz($request->teacher); # get tz from DB
+            $system_tz = system_tz(); # get system tz from DB
+
+            $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+            $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+            $duration = $schedual_item['duration'];
+            $teacher_id = $request->teacher;
+            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+
+
+            if ($checkTeacher[0]) {
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['teacher_id'] = $teacher_id;
+                $classesinputs['user_id'] = Auth::user()->id;
+                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $classesinputs['day'] = day_code($schedual_item['name']);
+                $classesinputs['duration'] = $duration;
+                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type'] = 3; # 1 => Class || 2 => Trial || 3 => Group
+                $classesinputs['class_status'] = 1; # Status of payment (course status)
+                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id'] = $request->course_id;
+                $classesinputs['group_id'] = $group->id;
+
+                $Groupsession = MemberCourseDetails::create($classesinputs);
+
+                foreach ($students as $student => $data) {
+                    // $student var have id and name and parent id and parent first and last name
+                    $parent_tz = $student->parent->timezone;
+                    $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
+                    $carbonDatetime->setTimezone($parent_tz);
+
+                    $student_time = $carbonDatetime->toDateTimeString();
+
+                    $NewGroupsession['session_id'] = $Groupsession->id;
+                    $NewGroupsession['group_id'] = $group->id;
+                    $NewGroupsession['parent_id'] = $student->parent->id;
+                    $NewGroupsession['student_id'] = $student->id;
+                    $NewGroupsession['user_id'] = Auth::user()->id;
+                    $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
+                    $NewGroupsession['student_time'] = date('H:i', strtotime($student_time));
+                    // $NewGroupsession['day']
+                    $NewGroupsession['duration'] = $duration;
+                    $NewGroupsession['status'] = 1; # stauts of class and trial from 1 to 11
+                    $NewGroupsession['class_status'] = 1;
+
+                    GroupSessions::create($NewGroupsession);
+                }
+            } else {
+                # this is mean classes found in this date and time according to teacher
+                session()->flash('danger', "$checkTeacher[1]");
+                // return redirect()->route('management.members.show', $student_id)->withInput();
+                return redirect()->back()->withInput();
+            }
+        }
+
+        DB::commit();
+        session()->flash('success', 'Group Created Successfully');
+        return redirect()->route('management.groups.index');
+
+        session()->flash('success', 'Student Added Successfully');
+        return redirect()->back();
     }
 
     public function update(Request $request, $id)
@@ -371,14 +533,18 @@ class GroupController extends Controller
                             // return back()->withErrors('somting went wrong some duration field on schedual is missing')->withInput();
                         }
                         $contains = str_contains($sched['value'], $arry_of_date['name']);
-                        if ($contains == true) {
-                            if ($request->suggested_total_hours != null && ($max_duration * 60) > $total_member_course_duration) {
-
+                        if ($contains) {
+                            if ($request->suggested_total_hours != null && $max_duration > $total_member_course_duration) {
+                                if ($total_member_course_duration + $sched['duration'] > $max_duration) {
+                                    $final_schedual[$index1]['duration'] = $max_duration - $total_member_course_duration;
+                                    $total_member_course_duration += $final_schedual[$index1]['duration'];
+                                } else {
+                                    $final_schedual[$index1]['duration'] = $sched['duration'];
+                                    $total_member_course_duration += $sched['duration'];
+                                }
                                 $final_schedual[$index1]['date'] = $arry_of_date['date'];
                                 $final_schedual[$index1]['name'] = $arry_of_date['name'];
                                 $final_schedual[$index1]['time'] = $sched['time'];
-                                $final_schedual[$index1]['duration'] = $sched['duration'];
-                                $total_member_course_duration += $sched['duration'];
                             }
                         }
                     }
@@ -449,7 +615,7 @@ class GroupController extends Controller
 
                     $Groupsession = MemberCourseDetails::create($classesinputs);
 
-                    foreach ($students as $student) {
+                    foreach ($students as $student => $data) {
                         // $student var have id and name and parent id and parent first and last name
                         $parent_tz = $student->parent->timezone;
                         $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
@@ -488,6 +654,51 @@ class GroupController extends Controller
             // session()->flash('danger', "Something is wrong, please try again");
             return redirect()->route('management.groups.index')->withInput();
         }
+    }
+
+    public function getTimetable(Request $request)
+    {
+        $id = $request->id;
+        $type = $request->type;
+
+        if ($type == '1') {
+            // is time table
+            $data = Group::select('schedule')->find($id);
+            $schedule = json_decode($data->schedule);
+            return response()->json($schedule);
+        }
+        if ($type == '2') {
+            // is schedule
+            $data = Group::select('students')->find($id);
+            $dd = '';
+            $counter = 1;
+            if (is_null($data->students)) {
+                $dd = '<tr><td colspan="3">No Students added</td></tr>';
+            } else {
+                $student_id = $data->students;
+                $students = FamilyMembers::with('parent')->whereIn('id', $student_id)->get();
+
+                foreach ($students as $student) {
+                    $dd .= "<tr><td> " . $counter++ . " </td><td>
+                    <a href='" . route('management.members.show', $student->id) . "'>" . $student->name . "</a> </td><td><a href='" . route('management.families.showy', $student->parent->id) . "'>" . $student->parent->first_name . ' ' . $student->parent->last_name . "</a></td></tr>";
+                }
+            }
+
+            return response()->json([
+                "status" => 1,
+                "msg" => $dd
+            ]);
+        }
+    }
+
+    public function edit($id)
+    {
+        $group = Group::find($id);
+        $resource = $this->resource;
+        $courses = Course::select('id', 'name')->get();
+        $teachers = Teacher::select('id', 'first_name', 'last_name')->get();
+        $students = FamilyMembers::select('id', 'name', 'parent_id')->with('parent')->get();
+        return view('management.views.' . $resource['view'] . '.edit', compact('courses', 'teachers', 'students', 'group'));
     }
 
     public function destroy(Request $request, $id)

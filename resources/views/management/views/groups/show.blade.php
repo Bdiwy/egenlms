@@ -2,6 +2,7 @@
 @endsection
 @php
     $teacherName = teacher_name($data->teacher_id);
+    $counter = 0;
 @endphp
 @extends('management.layouts.app')
 @section('content')
@@ -10,8 +11,9 @@
             <div class="d-flex justify-content-between">
                 <h5 class="card-header">Group Details</h5>
                 <div class="dropdown">
-                    <a href="{{route('management.groups.edit', $data->id)}}" class="mt-3 me-3 btn btn-label-primary rounded-pill toggle">
-                        <i class='bx bx-edit-alt me-2' ></i> Edit
+                    <a href="{{route('management.groups.edit', $data->id)}}"
+                       class="mt-3 me-3 btn btn-label-primary rounded-pill toggle">
+                        <i class='bx bx-edit-alt me-2'></i> Edit
                     </a>
                 </div>
 
@@ -56,6 +58,64 @@
                         </tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="d-flex justify-content-between">
+                <h5 class="card-header">Group Students</h5>
+                <div class="dropdown">
+                    <a href="{{route('management.groups.students.edit', $data->id)}}"
+                       class="mt-3 me-3 btn btn-label-primary rounded-pill toggle">
+                        <i class='bx bx-edit-alt me-2'></i> Edit
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Parent</th>
+                            <th>Hour Rate</th>
+                            <th>Joined In</th>
+                        </tr>
+                        </thead>
+                        <tbody class="table-border-bottom-0">
+                        @foreach ($data->students as $student_id => $student_data)
+                            <tr>
+                                @php $student = App\Models\FamilyMembers::with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name', 'currency')])->select('name', 'parent_id')->find($student_id); @endphp
+                                <td>{{ ++$counter }}</td>
+                                <td>
+                                    <a class="fw-bolder" href="{{ route('management.members.show', $student_id) }}">
+                                        {{ ucwords($student->name) }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{{ route('management.families.showy', $student->parent_id) }}"
+                                       class="fw-bolder">
+                                        {{ $student->parent->first_name . ' ' . $student->parent->last_name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span>
+                                        {{$student_data['hour_rate']}} {{$student->parent->currency}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{ date('d M o', strtotime($student_data['joined_in'])) }}
+                                    <p>
+                                        {{ date('g:i A', strtotime($student_data['joined_in'])) }}
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+
                 </div>
             </div>
         </div>
