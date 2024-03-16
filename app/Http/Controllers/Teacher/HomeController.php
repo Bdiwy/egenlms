@@ -557,6 +557,7 @@ class HomeController extends Controller
         }
 
         if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
+            
             $class_duration->update([
                 "status" => '10',
                 "t_start_at" => $today,
