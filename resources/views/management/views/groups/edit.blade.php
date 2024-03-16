@@ -94,19 +94,19 @@
                                             <select required="" name="schedule[{{ $i }}][duration]"
                                                     class="form-control">
                                                 <option value="15" @foreach ($schedule as $index => $entry)
-                                                    @if(day_name($i, 'short') === $entry['value']) selected @endif
+                                                    @if(day_name($i, 'short') == $entry['value'] && $entry['duration'] == 15) selected @endif
                                                     @endforeach> 15
                                                 </option>
                                                 <option value="30" @foreach ($schedule as $index => $entry)
-                                                    @if(day_name($i, 'short') === $entry['value']) selected @endif
+                                                    @if(day_name($i, 'short') == $entry['value'] && $entry['duration'] == 30) selected @endif
                                                     @endforeach> 30
                                                 </option>
                                                 <option value="45" @foreach ($schedule as $index => $entry)
-                                                    @if(day_name($i, 'short') === $entry['value']) selected @endif
+                                                    @if(day_name($i, 'short') == $entry['value'] && $entry['duration'] == 45) selected @endif
                                                     @endforeach> 45
                                                 </option>
                                                 <option value="60" @foreach ($schedule as $index => $entry)
-                                                    @if(day_name($i, 'short') === $entry['value']) selected @endif
+                                                    @if(day_name($i, 'short') == $entry['value'] && $entry['duration'] == 60) selected @endif
                                                     @endforeach> 60
                                                 </option>
                                             </select>
@@ -128,10 +128,6 @@
 @endsection
 
 @section('scripts')
-    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-
-
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>

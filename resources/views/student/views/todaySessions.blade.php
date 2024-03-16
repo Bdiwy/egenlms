@@ -326,5 +326,8 @@
                 $('.markClassClass__parent').toggle();
             });
         })
+        setInterval(function () {
+            window.location.reload();
+        }, 30000);
     </script>
 @endsection
