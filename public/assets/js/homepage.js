@@ -2,7 +2,7 @@ $(function () {
     'use strict';
 
     // add form to database ajax
-    function saveWithAjax(route, form, element, input ) {
+    function saveWithAjax(route, form, element, input) {
         var formData = new FormData($('#' + form)[0]);
         var sttstt = '0';
         $.ajax({
@@ -166,7 +166,7 @@ $(function () {
 
     });
 
-    $('#sendWhatsappMessage_form').on('submit', function(e) {
+    $('#sendWhatsappMessage_form').on('submit', function (e) {
         e.preventDefault();
         saveWithAjax('/management/send-whatsapp-msg', 'sendWhatsappMessage_form', 'textqueue', 'textqueue');
     });
@@ -204,6 +204,9 @@ $(function () {
     $('.markAsAbsent').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
+        if ($(this).data('session-data')['type'] == 3) {
+            $("select[name='absent_by'] option[value='4']").remove();
+        }
         // alert(session_class_id);
         $('.class_id_form_add_queue').val(session_class_id);
 
@@ -234,7 +237,7 @@ $(function () {
     // End edit sessions
 
 
-    $(".sendTeacherLogin").on('click',function name(e) {
+    $(".sendTeacherLogin").on('click', function name(e) {
         e.preventDefault();
         var user_id__to_send = $(this).data('user_id');
         var csrf_token = $(this).data('csrf_token');
@@ -257,7 +260,7 @@ $(function () {
                     url: link + routey,
                     type: 'post',
                     data: {
-                        type:'teacher',
+                        type: 'teacher',
                         id: user_id__to_send,
                         _token: csrf_token,
                     },
@@ -334,7 +337,6 @@ $(function () {
     });
 
 
-
     // mark session as cancel
     $('.markClassAbsentBtnRadio__class').on('change', function () {
         $('.markClassAbsent__class').toggle();
@@ -342,6 +344,9 @@ $(function () {
     $('.cancelMarkClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
+        if ($(this).data('session-data')['type'] == 3) {
+            $("select[name='cancel_by'] option[value='6']").remove();
+        }
         var classDate = $(this).data('class_date');
         var ClassTime = $(this).data('class_time');
         // alert(session_class_id);

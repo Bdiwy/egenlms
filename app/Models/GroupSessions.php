@@ -21,8 +21,12 @@ class GroupSessions extends Model
         return $this->belongsTo(MemberCourseDetails::class, 'session_id');
     }
 
-    // public function groupDetailes()
-    // {
-    //   return $this->belongsTo(GroupSessions::class, 'group_id');
-    // }
+    public function student()
+    {
+        return $this->belongsTo(FamilyMembers::class, 'student_id');
+    }
+    public function parent()
+    {
+        return $this->belongsTo(Student::class, 'parent_id');
+    }
 }
