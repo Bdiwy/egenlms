@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 @endsection
 
-
+@permission("edit-group")
 @section('content')
     {{-- ----------------------------------------- --}}
     <form action="{{ route('management.groups.update', $group->id) }}" method="POST">
@@ -37,17 +37,22 @@
 
                                 </div>
                                 <div class="col-12 mt-3">
-                                    <label for="" class="fw-bolder">Teacher</label>
-                                    <select name="teacher" id=""
-                                            class="form-control {{($errors->has('teacher') ? ' is-invalid' : null)}}">
+                                    <label for="teacher" class="fw-bolder">Teacher</label>
+                                    <select name="teacher" id="teacher"
+                                            class=" select2 form-control {{($errors->has('teacher') ? ' is-invalid' : null)}}">
                                         @foreach ($teachers as $teacher)
                                             <option
-                                                value="{{ $teacher->id }}" @if($teacher->id == $group->teacher_id) @endif>
+                                                value="{{ $teacher->id }}" @if($teacher->id == $group->teacher_id) selected @endif>
                                                 {{ $teacher->first_name . ' ' . $teacher->last_name }}</option>
                                         @endforeach
                                     </select>
-
                                 </div>
+
+                                <div class="col-12 mt-3">
+                                    <label for="t_hour_rate" class="fw-bolder">Teacher hour rate</label>
+                                    {!!Form::number('t_hour_rate', $group->t_hour_rate, array('step'=>"0.001", 'id' => 't_hour_rate', 'placeholder'=>'Teacher rate per hour','class'=>'form-control'. ($errors->has('t_hour_rate') ? ' is-invalid' : null)))!!}
+                                </div>
+
                                 <div class="col-md-12">
                                     <label class="fw-bolder mt-3">Course Name</label>
                                     <select class="form-select {{($errors->has('course_id') ? ' is-invalid' : null)}}"
@@ -127,6 +132,7 @@
 
     </form>
 @endsection
+@endpermission
 
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
@@ -147,7 +153,7 @@
                 enableTime: true,
                 noCalendar: true,
             })
-            $('.select2_course_select').select2();
+            $('.select2').select2();
         });
     </script>
 @endsection

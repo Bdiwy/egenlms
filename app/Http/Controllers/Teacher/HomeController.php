@@ -557,7 +557,7 @@ class HomeController extends Controller
         }
 
         if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
-            
+
             $class_duration->update([
                 "status" => '10',
                 "t_start_at" => $today,
@@ -572,12 +572,12 @@ class HomeController extends Controller
     public function classes_end(Request $request)
     {
         DB::beginTransaction();
-
         $request->validate([
             'class_id' => 'required|numeric',
             'homework' => 'required|string',
             'summary' => 'required|string',
             'notes' => 'nullable|string',
+            'attendance' => 'nullable|array|min:2',
             'images.*' => 'nullable|image|mimes:jpeg,png,pdf|max:2048',
         ]);
 
@@ -597,7 +597,8 @@ class HomeController extends Controller
             }
         }
 
-        MemberCourseDetails::find($request->class_id)->update([
+        $session = MemberCourseDetails::find($request->class_id);
+        $session->update([
             'status' => '8',
             'homework' => $request->homework,
             'summary' => $request->summary,
@@ -605,7 +606,14 @@ class HomeController extends Controller
             'files' => $filename,
         ]);
 
-        $this->sendClassUpdateByAllMethods($request->class_id, "5");
+        if ($session->type == 3) {
+            GroupSessions::where('session_id', $session->id)
+                ->update([
+                    'status' => DB::raw("CASE WHEN student_id IN (" . implode(',', $request->attendance) . ") THEN 8 ELSE 4 END")
+                ]);
+        }
+
+        $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: $request->attendance);
 
         $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->find($request->class_id);
         if (!is_null($member_course_id)) {

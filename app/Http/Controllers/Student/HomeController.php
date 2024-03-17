@@ -168,8 +168,8 @@ class HomeController extends Controller
                 $taken_hours += $session->duration / 60;
             }
 
-            $student_date = Carbon::parse($session->student_date);
-            if ($student_date->eq($search_date)) {
+            $student_date = Carbon::parse($session->student_date, $session->parent->timezone);
+            if ($student_date->toDateString() == $search_date->toDateString()) {
                 $group_sessions[] = $session;
             }
         }
