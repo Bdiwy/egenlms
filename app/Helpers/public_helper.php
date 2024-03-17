@@ -323,7 +323,7 @@ function getStatusBadge($value)
         case $value == '1':
             return '<span class="badge bg-label-primary">Pending</span>';
         case $value == '2':
-            return '<span class="badge bg-label-info">Wating</span>';
+            return '<span class="badge bg-label-info">Waiting</span>';
         case $value == '3':
             return '<span class="badge bg-label-danger">Teacher Absent</span>';
         case $value == '4':
