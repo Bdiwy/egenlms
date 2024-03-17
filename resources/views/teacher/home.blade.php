@@ -366,6 +366,13 @@
                 );
             })
 
+            $('.enter_class').on('click', function(e) {
+                e.preventDefault()
+                let enterLink = $(this).attr('href')
+                window.open(enterLink, "_blank");
+                location.reload()
+            })
+
             // end class
             $('.endclass').on('click', function (e) {
                 var session_class_id = $(this).data('session_id');
@@ -475,9 +482,6 @@
             $('.changeOption').on('click', function (e) {
                 $('.markClassClass__parent').toggle();
             });
-            setInterval(function () {
-                window.location.reload();
-            }, 30000)
         })
     </script>
     {!! $de !!}

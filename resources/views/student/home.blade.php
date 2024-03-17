@@ -713,10 +713,13 @@
                     $('.changeOption').on('click', function (e) {
                         $('.markClassClass__parent').toggle();
                     });
-                })
 
-                setInterval(function () {
-                    window.location.reload();
-                }, 30000);
+                    $('.enter_class').on('click', function(e) {
+                        e.preventDefault()
+                        let enterLink = $(this).attr('href')
+                        window.open(enterLink, "_blank");
+                        location.reload()
+                    })
+                })
             </script>
 @endsection

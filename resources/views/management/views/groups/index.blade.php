@@ -1,3 +1,4 @@
+@permission('show-groups')
 @php
     $headers = [
         $resource['header'] => '#',
@@ -10,7 +11,6 @@
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
-@permission('show-students-list')
 @section('content')
     <div>
         <div class="middle-content container-xxl p-0">
@@ -19,10 +19,12 @@
                 <div class="card-body">
                     <div class="row mb-4">
                         <div class="col-md-6 h5">List of Groups</div>
+                        @permission("create-group")
                         <div class="col-md-6 text-end">
                             <a href="{{ route($resource['route'] . '.create') }}" class="btn btn-label-primary "><i
                                     class="bx bx-plus"></i> Create Group</a>
                         </div>
+                        @endpermission
                     </div>
                     <div class="widget-content widget-content-area br-8">
                         <table class="table table-striped">
@@ -75,7 +77,7 @@
                                                 </a>
                                                 <a href="{{route('management.groups.edit', $item->id)}}"
                                                    class="dropdown-item show-students">
-                                                    <i class='bx bx-edit-alt me-2' ></i> Edit
+                                                    <i class='bx bx-edit-alt me-2'></i> Edit
                                                 </a>
                                                 <form action="{{ route('management.groups.destroy', $item->id) }}"
                                                       style="" class="deletForm" method="POST">
@@ -259,4 +261,4 @@
             </div>
         </div>
     @endsection
-    @endpermission
+@endpermission

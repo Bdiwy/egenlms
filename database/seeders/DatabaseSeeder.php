@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class,
             AdminSeeder::class,
             FamilyOwnerStatusSeeder::class,
+            PermissionsSeeder::class,
         ]);
     }
 }
