@@ -184,6 +184,7 @@
                 </div>
             </div>
         </div>
+        @if (COUNT($data[4])>0)
         <div class="row mb-4 g-4">
             <div class="col-12 col-xl-8">
                 <div class="card">
@@ -243,6 +244,7 @@
                 </div>
             </div>
         </div>
+        @endif
         @endsection
 
         @section('scripts')
