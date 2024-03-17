@@ -41,7 +41,6 @@
                                     <h6 class="mb-1">Cancel request</h6>
 
                                     <p class="mb-0">Session with ({{student_name($ssy->student_id)}})</p>
-                                    <p class="mb-0">{{$reqy->class_id}}</p>
                                     <p class="mb-0">
                                         @if($reqy->status =='0')
                                             <span class="badge bg-primary">PENDING</span>
