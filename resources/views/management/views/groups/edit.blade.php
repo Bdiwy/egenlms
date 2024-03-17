@@ -60,7 +60,8 @@
                                     </select>
                                 </div>
                                 <div class="col-md-12">
-                                    <label for="total_hours" class="fw-bolder mt-3">Total hours</label>
+
+                                    <label for="total_hours" class="fw-bolder mt-3">Total hours <small class="fw-medium">(Each Student's Invoice Must Be Editted Manually If Editted)</small></label>
                                     {!!Form::number('suggested_total_hours', $group->total_hours, array('step'=>"0.01", 'id' => 'total_hours', 'placeholder'=>'Total hours of course','class'=>'form-control'. ($errors->has('suggested_total_hours') ? ' is-invalid' : null)))!!}
                                 </div>
                             </div>
