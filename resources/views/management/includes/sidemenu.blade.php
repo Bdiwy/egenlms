@@ -229,19 +229,19 @@
             </ul>
         </li>
         @endpermission
-        @permission('span-class-badge-bg-primary-show-groups-span')
-        <li class="menu-item {{ active_route('groups', true) }}">
+        @permission('show-groups')
+        <li class="menu-item {{ active_route('groups', true) }} {{ active_route('group', true) }}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-people-group"></i>
                 <div> Groups</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ active_route('groups', true) }}">
-                    <a class="menu-link" href="{{ route('management.groups.index') }}">
+                <li class="menu-item {{ active_route('group/index', true) }}">
+                    <a class="menu-link" href="{{ route('management.groupsz.index') }}">
                         <div>Show Groups</div>
                     </a>
                 </li>
-                <li class="menu-item {{ active_route('groups/', true) }}">
+                <li class="menu-item {{ active_route('groups/create', true) }}">
                     <a class="menu-link" href="{{ route('management.groups.create') }}">
                         <div>Add new Group</div>
                     </a>

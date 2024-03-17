@@ -363,13 +363,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     // add_teacher_courses
 
-    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
-    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
-    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
-    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
-    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
-    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
-    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
+//    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
+//    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
+//    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
+//    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
+//    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
+//    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
+//    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
 
     # all routs of teachers
     Route::delete('teachers/multiDelete', 'TeacherController@multiDelete')->name('teachers.multiDelete');
@@ -443,12 +443,14 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # Groups
     Route::resource('groups', GroupController::class);
+    Route::get('group/index', 'GroupController@index')->name('groupsz.index');
     Route::get('get-table/groups/timetable', 'GroupController@getTimetable')->name('getGroupsTimetable');
+    Route::get('groups/index', 'GroupController@index');
     Route::prefix('group-details/{id}')->group(function () {
         Route::get('/', [GroupController::class, 'show'])->name('GroupDetailes');
-        Route::get('students-edit', [GroupController::class, 'edit_students'])->name('groups.students.edit');
         Route::get('delete-student/{student_id}', [GroupController::class, 'deleteStudent']);
         Route::POST('add-student', [GroupController::class, 'addStudent'])->name('groups.students.add');
+        Route::POST('/{student_id}/edit', [GroupController::class, 'editStudentHourRate'])->name('groups.students.edit');
     });
 
     # logout route

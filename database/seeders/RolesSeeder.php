@@ -738,11 +738,6 @@ class RolesSeeder extends Seeder
             'display_name' => '<span class="badge bg-primary">Show Chat</span>',
             'description' => '',
         ]);
-        $show_Groupchat = Permission::create([
-            'name' => 'chat',
-            'display_name' => '<span class="badge bg-primary">Show Chat</span>',
-            'description' => '',
-        ]);
         //------ Start Dashboard
 
 

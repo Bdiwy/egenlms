@@ -138,7 +138,7 @@ class HomeController extends Controller
 
         foreach ($trials as $trial) {
             $student_date = Carbon::parse($trial->student_date);
-            if ($student_date->eq($search_date)) {
+            if ($student_date->toDateString() == $search_date->toDateString()) {
                 $today_sessions[] = $trial;
             }
         }
