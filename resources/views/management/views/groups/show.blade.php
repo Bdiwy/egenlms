@@ -134,6 +134,7 @@
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end">
+                                                    @permission("add-or-remove-students-group")
                                                     <li>
                                                         <a href="javascript:"
                                                            class="dropdown-item edit_hr_btn"
@@ -146,12 +147,15 @@
                                                             <i class='bx bx-edit-alt me-1'></i> Edit Hour Rate
                                                         </a>
                                                     </li>
+                                                    @endpermission
+                                                    @permission("edit-student-and-teacher-hour-rate")
                                                     <li>
                                                         <a href="javascript:" id="{{$student_id}}"
                                                            class="dropdown-item deleteStud d-flex align-items-center">
                                                             <i class="bx bx-trash me-2"></i> Delete
                                                         </a>
                                                     </li>
+                                                    @endpermission
                                                 </ul>
                                             </div>
                                         </td>
@@ -321,7 +325,7 @@
                                 $('#studentsTable tbody tr').each(function () {
                                     let studentIndex = $(this).index();
                                     if (studentIndex >= removedIndex) {
-                                        $(this).find('td:first').text(studentIndex+1);
+                                        $(this).find('td:first').text(studentIndex + 1);
                                     }
                                 });
                                 Swal.fire(

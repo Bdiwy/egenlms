@@ -75,10 +75,12 @@
                                                    class="dropdown-item show-students">
                                                     <i class="fa-regular fa-eye"></i> Show Details
                                                 </a>
+                                                @permission("edit-group")
                                                 <a href="{{route('management.groups.edit', $item->id)}}"
                                                    class="dropdown-item show-students">
                                                     <i class='bx bx-edit-alt me-2'></i> Edit
                                                 </a>
+                                                @endpermission
                                                 <form action="{{ route('management.groups.destroy', $item->id) }}"
                                                       style="" class="deletForm" method="POST">
                                                     @csrf

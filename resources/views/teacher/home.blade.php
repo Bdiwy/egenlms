@@ -1,3 +1,4 @@
+@php use App\Models\FamilyMembers; @endphp
 @extends('teacher.layouts.app')
 @php
     $user = Auth::guard('teacher')->user();
@@ -165,10 +166,13 @@
                                            data-session_id='{{ $item->id }}' data-check='ture'
                                            href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
                                                 class='bx bx-door-open me-1'></i> Enter again</a>
-
+                                        @php
+                                            $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get()
+                                        @endphp
                                         <button type="button" class="endclass btn btn-label-success"
                                                 data-bs-toggle="modal" data-bs-target="#endclass"
-                                                data-session_id='{{ $item->id }}'>
+                                                data-session_id='{{ $item->id }}' data-type='{{ $item->type }}'
+                                                data-students="{{$students}}">
                                             <i class='bx bx-check me-1'></i> End class
                                         </button>
                                         <a type="button" class="btn btn-label-danger markasAbsent_teacher"
@@ -186,14 +190,16 @@
                                                target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
                                                href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
                                                     class='bx bx-door-open me-1'></i> Enter</a>
-                                            <a type="button" class="btn btn-label-secondary cancel__btn"
-                                               data-bs-toggle="modal" data-bs-target="#modalTop"
-                                               data-class_date="{{ $item->teacher_date }}"
-                                               data-class_time="{{ $item->teacher_time }}"
-                                               data-parent_id="{{ $item->parent_id }}"
-                                               data-class_id="{{ $item->id }}"><i
-                                                    class='bx bxs-user-x me-1'></i>
-                                                Cancel</a>
+                                            @if($item->type != 3)
+                                                <a type="button" class="btn btn-label-secondary cancel__btn"
+                                                   data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                   data-class_date="{{ $item->teacher_date }}"
+                                                   data-class_time="{{ $item->teacher_time }}"
+                                                   data-parent_id="{{ $item->parent_id }}"
+                                                   data-class_id="{{ $item->id }}"><i
+                                                        class='bx bxs-user-x me-1'></i>
+                                                    Cancel</a>
+                                            @endif
                                         @endif
 
                                         @php $allowedValues = [3, 4, 5, 6, 7, 8, 9, 11]; @endphp
@@ -296,6 +302,14 @@
                     <textarea name="notes" class="form-control" cols="30" rows="3" placeholder="Any notes?"></textarea>
                     <label for="" class="mt-3">Upload files</label>
                     <input type="file" name="images[]" multiple class="form-control">
+                    <label for="" class="mt-3">Attendance <small class="text-danger"></small></label>
+                    <div class="mt-2">
+                        <div class="row mt-2">
+                            <div class="row" id="attendance_list" hidden>
+
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="stud_btn btn btn-label-primary">Submit</button>
@@ -366,7 +380,7 @@
                 );
             })
 
-            $('.enter_class').on('click', function(e) {
+            $('.enter_class').on('click', function (e) {
                 e.preventDefault()
                 let enterLink = $(this).attr('href')
                 window.open(enterLink, "_blank");
@@ -377,7 +391,22 @@
             $('.endclass').on('click', function (e) {
                 var session_class_id = $(this).data('session_id');
                 $('.class_id_form_add_queue').val(session_class_id);
-
+                if ($(this).data('type') == 3) {
+                    $('#attendance_list').attr('hidden', false)
+                    let studentsData = $(this).data('students');
+                    $('#attendance_list').html('');
+                    studentsData.forEach(function (student) {
+                        const studentRow = `
+                            <div class="col-md-3">
+                                <div class="form-group form-check">
+                                    <input class="form-check-input" type="checkbox" id="student_${student.id}" name="attendance[]" value="${student.id}" checked>
+                                    <label for="student_${student.id}" class="form-check-label ms-1">${student.name}</label>
+                                </div>
+                            </div>
+                          `;
+                        $('#attendance_list').append(studentRow);
+                    });
+                }
             });
 
             // mark as absent

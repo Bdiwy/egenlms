@@ -49,7 +49,7 @@ class GroupController extends Controller
             'course_id' => 'required|numeric',
             'teacher' => 'required|numeric',
             'students' => 'required|array|min:1',
-            'start_date' => 'required|after:yesterday',
+            'start_date' => 'required|date',
             'schedule' => 'required|array',
             's_hour_rate' => 'required|numeric',
             't_hour_rate' => 'required|numeric',
@@ -384,11 +384,13 @@ class GroupController extends Controller
 
     public function update(Request $request, $id)
     {
+//        return $request;
         $request->validate([
             'name' => 'required|string',
             'course_id' => 'required|numeric',
             'teacher' => 'required|numeric',
-            'start_date' => 'required|after:yesterday',
+            't_hour_rate' => 'required|numeric',
+            'start_date' => 'required|date',
             'schedule' => 'required|array',
             'suggested_total_hours' => 'required|numeric',
         ]);
@@ -469,13 +471,14 @@ class GroupController extends Controller
                 "total_hours" => $request->suggested_total_hours,
                 "course_id" => $request->course_id,
                 "teacher_id" => $request->teacher,
+                "t_hour_rate" => $request->t_hour_rate,
                 "schedule" => $filteredArray
             ]);
 
             // add sessions on member courses details
             $students = FamilyMembers::with(['parent' => function ($query) {
                 $query->select('timezone', 'id');
-            }])->select('id', 'name', 'parent_id')->whereIn('id', $group->students)->get();
+            }])->select('id', 'name', 'parent_id')->whereIn('id', array_keys($group->students))->get();
 
             foreach ($final_schedual as $schedual_item) {
 
@@ -512,7 +515,7 @@ class GroupController extends Controller
 
                     $Groupsession = MemberCourseDetails::create($classesinputs);
 
-                    foreach ($students as $student => $data) {
+                    foreach ($students as $student) {
                         // $student var have id and name and parent id and parent first and last name
                         $parent_tz = $student->parent->timezone;
                         $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
@@ -543,13 +546,13 @@ class GroupController extends Controller
             }
 
             DB::commit();
-            session()->flash('success', 'Group Created Successfully');
+            session()->flash('success', 'Group Updated Successfully');
             return redirect()->route('management.groups.index');
         } catch (Exception $e) {
             DB::rollback();
-            session()->flash('danger', $e->getMessage());
-            // session()->flash('danger', "Something is wrong, please try again");
-            return redirect()->route('management.groups.index')->withInput();
+//            session()->flash('danger', $e->getMessage());
+             session()->flash('danger', "Something is wrong, please try again");
+            return redirect()->back()->withInput();
         }
     }
 
@@ -573,7 +576,7 @@ class GroupController extends Controller
                 $dd = '<tr><td colspan="3">No Students added</td></tr>';
             } else {
                 $student_id = $data->students;
-                $students = FamilyMembers::with('parent')->whereIn('id', $student_id)->get();
+                $students = FamilyMembers::with('parent')->whereIn('id', array_keys($student_id))->get();
 
                 foreach ($students as $student) {
                     $dd .= "<tr><td> " . $counter++ . " </td><td>
