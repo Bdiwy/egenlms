@@ -190,14 +190,16 @@
                                                target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
                                                href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
                                                     class='bx bx-door-open me-1'></i> Enter</a>
-                                            <a type="button" class="btn btn-label-secondary cancel__btn"
-                                               data-bs-toggle="modal" data-bs-target="#modalTop"
-                                               data-class_date="{{ $item->teacher_date }}"
-                                               data-class_time="{{ $item->teacher_time }}"
-                                               data-parent_id="{{ $item->parent_id }}"
-                                               data-class_id="{{ $item->id }}"><i
-                                                    class='bx bxs-user-x me-1'></i>
-                                                Cancel</a>
+                                            @if($item->type != 3)
+                                                <a type="button" class="btn btn-label-secondary cancel__btn"
+                                                   data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                   data-class_date="{{ $item->teacher_date }}"
+                                                   data-class_time="{{ $item->teacher_time }}"
+                                                   data-parent_id="{{ $item->parent_id }}"
+                                                   data-class_id="{{ $item->id }}"><i
+                                                        class='bx bxs-user-x me-1'></i>
+                                                    Cancel</a>
+                                            @endif
                                         @endif
 
                                         @php $allowedValues = [3, 4, 5, 6, 7, 8, 9, 11]; @endphp

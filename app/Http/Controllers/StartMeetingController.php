@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GroupSessions;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\MemberCourseDetails;
@@ -11,27 +12,64 @@ use App\Http\Controllers\Management\OnmeetingController;
 class StartMeetingController extends Controller
 {
     // run session for teaches and students
-    public function runMeeting($sessionId, $userType)
+    public function runMeeting($sessionId, $userType, $student_id = null)
     {
         $session_id = base64_decode($sessionId);
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
-        $session = MemberCourseDetails::select('id', 'status')->find($session_id);
-        $data = null;
-        if ($session->status == '1') {
-            if ($userType == 1) {
-                $data = ["status" => '2', "s_start_at" => $today];
-            } else if ($userType == 2) {
-                $data = ["status" => '2', "t_start_at" => $today];
-            }
-            $session->update($data);
-        } elseif ($session->status == '2') {
-            if ($userType == 1 and is_null($session->s_start_at)) { // TODO: group session handling needed
-                $data = ["status" => '10', "s_start_at" => $today];
-            } else if ($userType == 2 and is_null($session->t_start_at)) {
-                $data = ["status" => '10', "t_start_at" => $today];
-            }
-            $session->update($data);
+        $session = MemberCourseDetails::select('id', 'status', 'group_id', 'type', 't_start_at', 's_start_at')->find($session_id);
+        $isGroup = false;
+        if (is_null($session)) {
+            $session = GroupSessions::select('id', 'status', 'session_id', 's_start_at')->find($session_id);
+            $isGroup = true;
         }
+        if (!$isGroup) {
+            if ($session->status == '1') {
+                if ($userType == 1) {
+                    if (is_null($session->s_start_at)) {
+                        $data = ["status" => '2', "s_start_at" => $today];
+                        $session->update($data);
+                    }
+                } else if ($userType == 2) {
+                    if (is_null($session->t_start_at)) {
+                        if ($session->type == 3) {
+                            $session->groupSessions()->where([['session_id', $session_id]])->update(["status" => '2']);
+                        }
+                        $data = ["status" => '2', "t_start_at" => $today];
+                        $session->update($data);
+                    }
+                }
+            } elseif ($session->status == '2') {
+                if ($userType == 1) {
+                    if (is_null($session->s_start_at)) {
+                        $data = ["status" => '10', "s_start_at" => $today];
+                        $session->update($data);
+                    }
+                } else if ($userType == 2) {
+                    if (is_null($session->t_start_at)) {
+                        if ($session->type == 3) {
+                            $session->groupSessions()->where([['session_id', $session_id]])->update(["status" => '10']);
+                        }
+                        $data = ["status" => '10', "t_start_at" => $today];
+                        $session->update($data);
+                    }
+                }
+            }
+        } else if ($isGroup) {
+            if ($session->status == '1') {
+                if (is_null($session->s_start_at)) {
+                    MemberCourseDetails::find($session->session_id)->update(["status" => '2']);
+                    $data = ["status" => '2', "s_start_at" => $today];
+                    $session->update($data);
+                }
+            } elseif ($session->status == '2') {
+                if (is_null($session->s_start_at)) {
+                    MemberCourseDetails::find($session->session_id)->update(["status" => '10']);
+                    $data = ["status" => '10', "s_start_at" => $today];
+                    $session->update($data);
+                }
+            }
+        }
+
         if (!is_null(env('ONLINEMEETINGS')) && env('ONLINEMEETINGS') == "on") {
             if ($userType == '2') {
                 // is teacher

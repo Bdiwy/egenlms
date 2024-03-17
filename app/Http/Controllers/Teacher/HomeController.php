@@ -607,9 +607,10 @@ class HomeController extends Controller
         ]);
 
         if ($session->type == 3) {
-            GroupSessions::whereIn('student_id', $request->attendance)->where('session_id', $session->id)->update([
-                "status" => 8
-            ]);
+            GroupSessions::where('session_id', $session->id)
+                ->update([
+                    'status' => DB::raw("CASE WHEN student_id IN (" . implode(',', $request->attendance) . ") THEN 8 ELSE 4 END")
+                ]);
         }
 
         $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: $request->attendance);

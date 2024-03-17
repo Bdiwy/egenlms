@@ -276,16 +276,14 @@
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bx-check'></i>
                                                             Attend Class</a>
-                                                        @if($item->type != 3)
-                                                            <a class="dropdown-item cancelMarkClass"
-                                                               data-class_date="{{ $item->student_date }}"
-                                                               data-class_time="{{ $item->student_time }}"
-                                                               data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                               data-session_id="{{ $item->id }}"
-                                                               data-session-data="{{ $item }}"
-                                                               href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                                Cancel Class</a>
-                                                        @endif
+                                                        <a class="dropdown-item cancelMarkClass"
+                                                           data-class_date="{{ $item->student_date }}"
+                                                           data-class_time="{{ $item->student_time }}"
+                                                           data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                           data-session_id="{{ $item->id }}"
+                                                           data-session-data="{{ $item }}"
+                                                           href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                            Cancel Class</a>
                                                         <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                            data-bs-target="#markAsabsent"
                                                            data-session_id="{{ $item->id }}"
