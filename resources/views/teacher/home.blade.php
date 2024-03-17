@@ -392,6 +392,7 @@
                 if ($(this).data('type') == 3) {
                     $('#attendance_list').attr('hidden', false)
                     let studentsData = $(this).data('students');
+                    $('#attendance_list').html('');
                     studentsData.forEach(function (student) {
                         const studentRow = `
                             <div class="col-md-3">

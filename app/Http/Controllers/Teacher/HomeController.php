@@ -607,12 +607,12 @@ class HomeController extends Controller
         ]);
 
         if ($session->type == 3) {
-            GroupSessions::whereIn('student_id', array_values($request->attendance))->where('session_id', $session->id)->update([
+            GroupSessions::whereIn('student_id', $request->attendance)->where('session_id', $session->id)->update([
                 "status" => 8
             ]);
         }
 
-        $this->sendClassUpdateByAllMethods($request->class_id, "5");
+        $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: $request->attendance);
 
         $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->find($request->class_id);
         if (!is_null($member_course_id)) {
