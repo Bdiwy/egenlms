@@ -28,7 +28,7 @@
                                                    class="form-check-input main-permission"
                                                    id="{{$main_permission->name}}"
                                                    name="permisions[]">
-                                            <label class="form-check-label">{!! $main_permission->display_name !!}</label>
+                                            <label class="form-check-label" for="{{$main_permission->name}}">{!! $main_permission->display_name !!}</label>
                                         </div>
                                     </div>
                                     @foreach($main_permission->options as $permission)
@@ -38,8 +38,9 @@
                                                        @php if (isset($item) && $item->isAbleTo($permission->name)) { echo 'checked'; } @endphp
                                                        value="{{ $permission->name }}"
                                                        class="form-check-input permission-{{$main_permission->name}}"
-                                                       name="permisions[]">
-                                                <label class="form-check-label">{!! $permission->display_name !!}</label>
+                                                       name="permisions[]"
+                                                       id="{{$permission->name}}">
+                                                <label class="form-check-label" for="{{$permission->name}}">{!! $permission->display_name !!}</label>
                                             </div>
                                         </div>
                                     @endforeach

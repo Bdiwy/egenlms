@@ -294,7 +294,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
-
     Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
     Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
@@ -456,6 +455,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
 });
+Route::get('laratrust',function(){
+    return Redirect::to('laratrust/roles-assignment');
+})->middleware('role:developer');
 
 // Route::get('/whatsapp-sender',function () {
 //     return  response()->json([
