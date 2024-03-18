@@ -928,7 +928,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') == $invoice_date->format('Y-m-d');
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $courseHourse;
                 } else if ($course_type == "2") {
