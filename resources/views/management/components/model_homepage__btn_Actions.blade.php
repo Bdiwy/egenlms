@@ -112,16 +112,16 @@
                         <div class="input-group mb-3">
                             <div class="input-group-text">
                                 <input class="form-check-input" type="checkbox" name="send_teacher"
-                                       id="flexCheckDefault">
-                                <label for="flexCheckDefault" class="mt-1 ms-2"> Teacher
+                                       id="sendTeacherBox">
+                                <label for="sendTeacherBox" class="mt-1 ms-2"> Teacher
                                 </label>
                             </div>
                         </div>
                         <div class="input-group mb-3">
                             <div class="input-group-text">
                                 <input class="form-check-input" type="checkbox" name="send_student"
-                                       id="flexCheckDefault1">
-                                <label for="flexCheckDefault1" class="mt-1 ms-2"> Student </label>
+                                       id="sendStudentBox">
+                                <label for="sendStudentBox" class="mt-1 ms-2"> Student(s) </label>
                             </div>
                         </div>
                     </div>

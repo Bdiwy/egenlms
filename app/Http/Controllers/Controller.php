@@ -268,78 +268,157 @@ class Controller extends BaseController
     {
         // type [1 => pending, 11 => make-up]
         $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
-        $studentName = $session->student->name;
-        $studentTime = date('h:i A', strtotime($session->student_time));
-        $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
-        $teacherTime = date('h:i A', strtotime($session->teacher_time));
-        $teacher_id = $session->teacher_id;
-        $parent_id = $session->parent->id;
-        $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
-        $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
-        $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
-        $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+        if ($session->type == 3) {
+            $group_sessions = $session->groupSessions;
+            foreach ($group_sessions as $group_session) {
+                $studentName = $group_session->student->name;
+                $studentTime = date('h:i A', strtotime($group_session->student_time));
+                $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
+                $teacherTime = date('h:i A', strtotime($session->teacher_time));
+                $teacher_id = $session->teacher_id;
+                $parent_id = $group_session->parent->id;
+                $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $session->teacher->group_id;
+                $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
+                $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
+                $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
 
-        if ($type == 1) {
-            $appNotification = "You have class in 2 hours";
-            $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
-        } elseif ($type == 11) {
-            $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
-            $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
-        }
-
-        $emailData = [
-            "parentName" => $parentName,
-            "studentName" => $studentName,
-            "coursename" => $session->course_material->name,
-            "date" => $session->student_date,
-            "time" => $studentTime,
-            "teacherName" => $teacherName,
-        ];
-
-        $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
-        if ($invoicey->appnotifiy == '1') {
-            // is push notification
-            # 1=>student {||} 2=>teacher
-            $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
-            if (!is_null($fcmToken)) {
-                $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
-            }
-            UserNotifay::create([
-                "user_id" => $parent_id,
-                "user_type" => $reciever == 0 ? 1 : 2,
-                "type" => 2,
-                "seen" => "0",
-                "text" => $appNotification,
-            ]);
-        }
-
-        if ($invoicey->classreminder == '1') {
-            // as user profile
-            $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
-                'user_id',
-                $reciever == 0 ? $parent_id : $teacher_id
-            ]])->get();
-            foreach ($settingsOFUser as $userSetting) {
-                if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
-                    // user want invoice to whatsapp
-                    $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                if ($type == 1) {
+                    $appNotification = "You have class in 2 hours";
+                    $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
+                } elseif ($type == 11) {
+                    $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
+                    $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
                 }
 
-                if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
-                    // user want invoice to email
+                $emailData = [
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "coursename" => $session->course_material->name,
+                    "date" => $group_session->student_date,
+                    "time" => $studentTime,
+                    "teacherName" => $teacherName,
+                ];
+
+                $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
+                if ($invoicey->appnotifiy == '1') {
+                    // is push notification
+                    # 1=>student {||} 2=>teacher
+                    $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
+                    if (!is_null($fcmToken)) {
+                        $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
+                    }
+                    UserNotifay::create([
+                        "user_id" => $parent_id,
+                        "user_type" => $reciever == 0 ? 1 : 2,
+                        "type" => 2,
+                        "seen" => "0",
+                        "text" => $appNotification,
+                    ]);
+                }
+
+                if ($invoicey->classreminder == '1') {
+                    // as user profile
+                    $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+                        'user_id',
+                        $reciever == 0 ? $parent_id : $teacher_id
+                    ]])->get();
+                    foreach ($settingsOFUser as $userSetting) {
+                        if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
+                            // user want invoice to whatsapp
+                            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                        }
+
+                        if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
+                            // user want invoice to email
+                            Mail::to($email)->queue(new ClassReminder($emailData));
+                            return true;
+                        }
+                    }
+                } elseif ($invoicey->classreminder == '2') {
+                    // system chat
+                } elseif ($invoicey->classreminder == '3') {
+                    // whatsapp
+                    $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                } elseif ($invoicey->classreminder == '4') {
+                    // email
                     Mail::to($email)->queue(new ClassReminder($emailData));
                     return true;
                 }
             }
-        } elseif ($invoicey->classreminder == '2') {
-            // system chat
-        } elseif ($invoicey->classreminder == '3') {
-            // whatsapp
-            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
-        } elseif ($invoicey->classreminder == '4') {
-            // email
-            Mail::to($email)->queue(new ClassReminder($emailData));
-            return true;
+        } else {
+            $studentName = $session->student->name;
+            $studentTime = date('h:i A', strtotime($session->student_time));
+            $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
+            $teacherTime = date('h:i A', strtotime($session->teacher_time));
+            $teacher_id = $session->teacher_id;
+            $parent_id = $session->parent->id;
+            $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
+            $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
+            $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
+            $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+
+            if ($type == 1) {
+                $appNotification = "You have class in 2 hours";
+                $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
+            } elseif ($type == 11) {
+                $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
+                $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
+            }
+
+            $emailData = [
+                "parentName" => $parentName,
+                "studentName" => $studentName,
+                "coursename" => $session->course_material->name,
+                "date" => $session->student_date,
+                "time" => $studentTime,
+                "teacherName" => $teacherName,
+            ];
+
+            $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
+            if ($invoicey->appnotifiy == '1') {
+                // is push notification
+                # 1=>student {||} 2=>teacher
+                $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
+                if (!is_null($fcmToken)) {
+                    $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
+                }
+                UserNotifay::create([
+                    "user_id" => $parent_id,
+                    "user_type" => $reciever == 0 ? 1 : 2,
+                    "type" => 2,
+                    "seen" => "0",
+                    "text" => $appNotification,
+                ]);
+            }
+
+            if ($invoicey->classreminder == '1') {
+                // as user profile
+                $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+                    'user_id',
+                    $reciever == 0 ? $parent_id : $teacher_id
+                ]])->get();
+                foreach ($settingsOFUser as $userSetting) {
+                    if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
+                        // user want invoice to whatsapp
+                        $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                    }
+
+                    if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
+                        // user want invoice to email
+                        Mail::to($email)->queue(new ClassReminder($emailData));
+                        return true;
+                    }
+                }
+            } elseif ($invoicey->classreminder == '2') {
+                // system chat
+            } elseif ($invoicey->classreminder == '3') {
+                // whatsapp
+                $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+            } elseif ($invoicey->classreminder == '4') {
+                // email
+                Mail::to($email)->queue(new ClassReminder($emailData));
+                return true;
+            }
         }
     }
 
@@ -357,10 +436,10 @@ class Controller extends BaseController
                 $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
                 $teacherTime = date('h:i A', strtotime($session->teacher_time));
                 $parent_id = $group_session->parent->id;
-                $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $group_session->teacher->group_id;
-                $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $group_session->teacher->phone;
+                $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $session->teacher->group_id;
+                $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
                 $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
-                $email = $reciever == 0 ? $group_session->parent->email : $group_session->teacher->email;
+                $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
 
                 $AppMessage = '';
                 $whatsappMessage = '';
