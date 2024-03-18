@@ -297,6 +297,7 @@
                                                        data-teacher_id="{{ $item->teacher_id }}"
                                                        data-parent_id="{{ $item->parent_id }}"
                                                        data-session_id="{{ $item->id }}"
+                                                       data-session-type="{{ $item->type }}"
                                                        href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                         Send WA Message</a>
                                                     <a class="dropdown-item sendTeacherLogin"

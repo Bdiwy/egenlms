@@ -12,7 +12,7 @@ use App\Http\Controllers\Management\OnmeetingController;
 class StartMeetingController extends Controller
 {
     // run session for teaches and students
-    public function runMeeting($sessionId, $userType, $student_id = null)
+    public function runMeeting($sessionId, $userType)
     {
         $session_id = base64_decode($sessionId);
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
@@ -67,6 +67,9 @@ class StartMeetingController extends Controller
                     $data = ["status" => '10', "s_start_at" => $today];
                     $session->update($data);
                 }
+            } else if ($session->status == '10') {
+                $data = ["s_start_at" => $today];
+                $session->update($data);
             }
         }
 
