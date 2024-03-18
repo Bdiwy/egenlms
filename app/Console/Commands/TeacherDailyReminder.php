@@ -63,7 +63,7 @@ class TeacherDailyReminder extends Command
             $first_name = $teacher->first_name;
             $last_name = $teacher->last_name;
 
-            $sessions = MemberCourseDetails::select('student_id', 'teacher_date', 'teacher_time', 'duration', 'reschedual_from')->with('student')
+            $sessions = MemberCourseDetails::select('student_id', 'teacher_date', 'teacher_time', 'duration', 'reschedual_from', 'type', 'group_id')->with('student')
                 ->where([['teacher_id', $teacherID], ['teacher_date', $today]])
                 ->whereIn('class_status', ['1', '2'])
                 ->whereIn('status', ['1', '2', '10'])
@@ -75,9 +75,12 @@ class TeacherDailyReminder extends Command
 
                 $countery = 1;
                 $make_ups = [];
+                $group_sessions = [];
                 foreach ($sessions->get() as $session) {
                     if (!is_null($session->reschedual_from)) {
                         $make_ups[] = $session;
+                    } else if ($session->type == 3) {
+                        $group_sessions[] = $session;
                     } else {
                         $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n\n";
                     }
@@ -87,6 +90,13 @@ class TeacherDailyReminder extends Command
                     $countery = 1;
                     foreach ($make_ups as $session) {
                         $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
+                    }
+                }
+                if (count($group_sessions) > 0) {
+                    $msg .= "*Group Sessions:*\n";
+                    $countery = 1;
+                    foreach ($group_sessions as $group_session) {
+                        $msg .= $countery++ . " - " . "*" . $group_session->student->name . "* - *" . $group_session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
                     }
                 }
 

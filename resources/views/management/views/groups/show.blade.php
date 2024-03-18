@@ -99,67 +99,69 @@
                                 </thead>
                                 <tbody class="table-border-bottom-0">
                                 @foreach ($data->students as $student_id => $student_data)
-                                    <tr id="student-{{$student_id}}">
-                                        @php $student = App\Models\FamilyMembers::with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name', 'currency')])->select('name', 'parent_id')->find($student_id); @endphp
-                                        <td>{{ ++$counter }}</td>
-                                        <td>
-                                            <a class="fw-bolder"
-                                               href="{{ route('management.members.show', $student_id) }}">
-                                                {{ ucwords($student->name) }}
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <a href="{{ route('management.families.showy', $student->parent_id) }}"
-                                               class="fw-bolder">
-                                                {{ $student->parent->first_name . ' ' . $student->parent->last_name }}
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <div class="col-md-4 d-flex align-items-center">
-                                                <span>{{$student_data['hour_rate']}}</span> <span
-                                                    class="ms-1">{{$student->parent->currency}}</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            {{ date('d M o', strtotime($student_data['joined_in'])) }}
-                                            <p>
-                                                {{ date('g:i A', strtotime($student_data['joined_in'])) }}
-                                            </p>
-                                        </td>
-                                        <td>
-                                            <div class="btn-group">
-                                                <button type="button"
-                                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="bx bx-dots-vertical-rounded"></i>
-                                                </button>
-                                                <ul class="dropdown-menu dropdown-menu-end">
-                                                    @permission("add-or-remove-students-group")
-                                                    <li>
-                                                        <a href="javascript:"
-                                                           class="dropdown-item edit_hr_btn"
-                                                           data-bs-target="#editHourRate"
-                                                           data-bs-toggle="modal" data-token="{{csrf_token()}}"
-                                                           data-student-name="{{$student->name}}"
-                                                           data-student-id="{{$student_id}}"
-                                                           data-hour-rate="{{$student_data['hour_rate']}}"
-                                                        >
-                                                            <i class='bx bx-edit-alt me-1'></i> Edit Hour Rate
-                                                        </a>
-                                                    </li>
-                                                    @endpermission
-                                                    @permission("edit-student-and-teacher-hour-rate")
-                                                    <li>
-                                                        <a href="javascript:" id="{{$student_id}}"
-                                                           class="dropdown-item deleteStud d-flex align-items-center">
-                                                            <i class="bx bx-trash me-2"></i> Delete
-                                                        </a>
-                                                    </li>
-                                                    @endpermission
-                                                </ul>
-                                            </div>
-                                        </td>
-                                    </tr>
+                                    @php $student = App\Models\FamilyMembers::with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name', 'currency')])->select('name', 'parent_id')->find($student_id); @endphp
+                                    @if(!is_null($student))
+                                        <tr id="student-{{$student_id}}">
+                                            <td>{{ ++$counter }}</td>
+                                            <td>
+                                                <a class="fw-bolder"
+                                                   href="{{ route('management.members.show', $student_id) }}">
+                                                    {{ ucwords(student_name($student_id)) }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('management.families.showy', $student->parent_id) }}"
+                                                   class="fw-bolder">
+                                                    {{ $student->parent->first_name . ' ' . $student->parent->last_name }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <div class="col-md-4 d-flex align-items-center">
+                                                    <span>{{$student_data['hour_rate']}}</span> <span
+                                                        class="ms-1">{{$student->parent->currency}}</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {{ date('d M o', strtotime($student_data['joined_in'])) }}
+                                                <p>
+                                                    {{ date('g:i A', strtotime($student_data['joined_in'])) }}
+                                                </p>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button type="button"
+                                                            class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end">
+                                                        @permission("add-or-remove-students-group")
+                                                        <li>
+                                                            <a href="javascript:"
+                                                               class="dropdown-item edit_hr_btn"
+                                                               data-bs-target="#editHourRate"
+                                                               data-bs-toggle="modal" data-token="{{csrf_token()}}"
+                                                               data-student-name="{{$student->name}}"
+                                                               data-student-id="{{$student_id}}"
+                                                               data-hour-rate="{{$student_data['hour_rate']}}"
+                                                            >
+                                                                <i class='bx bx-edit-alt me-1'></i> Edit Hour Rate
+                                                            </a>
+                                                        </li>
+                                                        @endpermission
+                                                        @permission("edit-student-and-teacher-hour-rate")
+                                                        <li>
+                                                            <a href="javascript:" id="{{$student_id}}"
+                                                               class="dropdown-item deleteStud d-flex align-items-center">
+                                                                <i class="bx bx-trash me-2"></i> Delete
+                                                            </a>
+                                                        </li>
+                                                        @endpermission
+                                                    </ul>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endif
                                 @endforeach
                                 </tbody>
                             </table>
@@ -295,6 +297,9 @@
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
 
     <script>
+        $('.select2').select2({
+            dropdownParent: $('#addStudent')
+        });
         $('.deleteStud').on('click', function (e) {
             e.preventDefault()
             Swal.fire({

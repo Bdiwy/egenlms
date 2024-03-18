@@ -185,65 +185,65 @@
             </div>
         </div>
         @if (COUNT($data[4])>0)
-        <div class="row mb-4 g-4">
-            <div class="col-12 col-xl-8">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between">
-                        <h5 class="demo-inline-spacing">Groups Classes</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive text-nowrap">
-                            <table class="table table-hover">
-                                <thead>
-                                <tr>
-                                    <th>Class Time</th>
-                                    <th>Student Name</th>
-                                    <th>Teacher Name</th>
-                                    <th>Class Status</th>
-                                    <th></th>
-                                </tr>
-                                </thead>
-                                <tbody class="table-border-bottom-0">
-                                @forelse ($data[4] as $item)
+            <div class="row mb-4 g-4">
+                <div class="col-12 col-xl-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <h5 class="demo-inline-spacing">Groups Classes</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive text-nowrap">
+                                <table class="table table-hover">
+                                    <thead>
                                     <tr>
-                                        <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
-                                        <td>
-                                            <div class="badge bg-label-dark mb-1">Group</div>
-                                        </td>
-                                        <td>{{ teacher_name($item->teacher_id) }}</td>
-
-                                        <td><span
-                                                data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
-                                        </td>
-
-                                        <td class="actions{{ $item->id }}">
-                                            @if ($item->status == '1')
-                                                <a type="button" class="btn btn-label-primary w-27 enter_class"
-                                                   data-session_id="{{ $item->id }}"
-                                                   href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
-                                            @endif
-                                            @if ($item->status == '2' or $item->status == '10')
-                                                <a type="button" class="btn btn-label-primary enter_class"
-                                                   data-session_id="{{ $item->id }}"
-                                                   href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter
-                                                    Again</a>
-                                            @endif
-                                        </td>
+                                        <th>Class Time</th>
+                                        <th>Student Name</th>
+                                        <th>Teacher Name</th>
+                                        <th>Class Status</th>
+                                        <th></th>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="8">
-                                            <div class="alert alert-danger">No group sessions today</div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody class="table-border-bottom-0">
+                                    @forelse ($data[4] as $item)
+                                        <tr>
+                                            <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
+                                            <td>
+                                                <div class="badge bg-label-dark mb-1">Group</div>
+                                            </td>
+                                            <td>{{ teacher_name($item->teacher_id) }}</td>
+
+                                            <td><span
+                                                    data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
+                                            </td>
+
+                                            <td class="actions{{ $item->id }}">
+                                                @if ($item->status == '1' or (($item->status == '2' or $item->status == '10') and is_null($item->s_start_at)))
+                                                    <a type="button" class="btn btn-label-primary w-27 enter_class"
+                                                       data-session_id="{{ $item->id }}"
+                                                       href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
+                                                @endif
+                                                @if (($item->status == '2' or $item->status == '10') and !is_null($item->s_start_at))
+                                                    <a type="button" class="btn btn-label-primary enter_class"
+                                                       data-session_id="{{ $item->id }}"
+                                                       href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter
+                                                        Again</a>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="8">
+                                                <div class="alert alert-danger">No group sessions today</div>
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
         @endif
         @endsection
 
@@ -716,7 +716,7 @@
                         $('.markClassClass__parent').toggle();
                     });
 
-                    $('.enter_class').on('click', function(e) {
+                    $('.enter_class').on('click', function (e) {
                         e.preventDefault()
                         let enterLink = $(this).attr('href')
                         window.open(enterLink, "_blank");
