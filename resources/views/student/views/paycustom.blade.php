@@ -325,21 +325,11 @@
                                                 </div>
 
                                                 @if ($data->status == '0')
-                                                    <div id="form-credit-card" class="mt-3">
-
-                                                        <form id="payment-form" action="">
-                                                            <div id="payment-element">
-                                                                {!! join('<br>', explode('\n', $payment_mode->key1)) !!}
-                                                            </div>
-
-                                                            <button id="submit" class="mt-4 btn btn-success">
-                                                                <div class="spinner-border text-white"
-                                                                    style="display: none" id="spinner"></div>
-                                                                <span id="button-text">Pay now</span>
-                                                                <i class="bx bx-right-arrow-alt scaleX-n1-rtl"></i>
-                                                            </button>
-                                                            <div id="payment-message" class="hidden"></div>
-                                                        </form>
+                                                    <h2 class="mt-4">Account Details</h2>
+                                                    <p>Kindly Pay The Shown Amount</p>
+                                                    <div id="payment-element" style="font-size: 20px;"
+                                                        class="mt-3">
+                                                        - {!! join('<br>- ', explode('\n', $payment_mode->key1)) !!}
                                                     </div>
                                                 @endif
                                             </div>
