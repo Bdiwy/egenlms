@@ -21,6 +21,7 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
+use App\Models\Payment_mode;
 use GuzzleHttp\Psr7\Request;
 use App\Models\GroupSessions;
 use App\Jobs\SendWhatsAppMessage;
@@ -167,18 +168,26 @@ class Controller extends BaseController
             case 2: // stripe
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
+            case 3: // custom
+                $payment_route = route('student.pay_custom', base64_encode($invoice->serial));
+                break;
             case null: //check parent payment method (1 => paypal | 2 => stripe)
                 if ($parent->payment_method == '1') {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
-                } else {
+                } else if ($parent->payment_method == '2') {
                     $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
+                } else if ($parent->payment_method == '3') {
+                    $payment_route = route('student.pay_custom', base64_encode($invoice->serial));
+                } else {
+                    $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 }
                 break;
             default:
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
+        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1 ) . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -833,7 +842,7 @@ class Controller extends BaseController
             $last_session = $course_memebr_id;  # last session in previous course
             $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
             $last_session__date = $last_session->student_date; # date of last session
-//            $his__schedual = MemberCourse::select('course_id', 'total_hours', 'schedule')->where('id', $course_memebr_id->member_course_id)->first();
+            //            $his__schedual = MemberCourse::select('course_id', 'total_hours', 'schedule')->where('id', $course_memebr_id->member_course_id)->first();
             $searchValue = $last_session__day;
             $collection = json_decode($old_course->schedule, true);
 
@@ -887,7 +896,6 @@ class Controller extends BaseController
                 return true;
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -1013,7 +1021,6 @@ class Controller extends BaseController
                         $new_course->save();
                     }
                 }
-
             } else {
                 // is 2 => Combined
 
@@ -1026,8 +1033,10 @@ class Controller extends BaseController
     {
         try {
             $it = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
-            $files = new RecursiveIteratorIterator($it,
-                RecursiveIteratorIterator::CHILD_FIRST);
+            $files = new RecursiveIteratorIterator(
+                $it,
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
             foreach ($files as $file) {
                 if ($file->isDir()) {
                     rmdir($file->getPathname());

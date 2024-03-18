@@ -46,6 +46,29 @@ type="text/css">
                 );
             })
 
+            $('#payment_method').on('change', function (){
+                var payva = $(this).val()
+                if (payva == 1) {
+                    $('#keysOfPayment').html(`
+                    <label class="fw-bolder mt-2">Key 1 <small class="text-danger">*</small></label>
+                    {!! Form::text('key1',null, ['id' => 'code', 'placeholder' => 'Client ID (Paypal) Or Publishable Key (Strip)', 'class' => 'form-control']) !!}
+                    `)
+                } else if(payva == 2) {
+                    $('#keysOfPayment').html(`
+                    <label class="fw-bolder mt-2">Key 1 <small class="text-danger">*</small></label>
+                    {!! Form::text('key1',null, ['id' => 'code', 'placeholder' => 'Client ID (Paypal) Or Publishable Key (Strip)', 'class' => 'form-control']) !!}
+                    <label class="fw-bolder mt-2">Key 2</label>
+                    {!! Form::text('key2', null,['id' => 'code', 'placeholder' => 'Secret Key', 'class' => 'form-control']) !!}
+                    `)
+                } else {
+                    $('#keysOfPayment').html(`
+                    <label class="fw-bolder mt-2">Payment Details <small class="text-danger">*</small> <small>(End Each Line With \\n)</small></label>
+                    <textarea name="key1" id="" class="form-control" rows="4" placeholder="Payment Details"></textarea>
+                    
+                    `)
+                }
+            })
+
         });
     </script>
 @endsection
