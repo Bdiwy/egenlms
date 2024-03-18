@@ -15,6 +15,7 @@ use App\Models\Transaction;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
+use App\Models\Payment_mode;
 use App\Models\GroupSessions;
 use App\Models\Cancel_request;
 use Illuminate\Support\Facades\DB;
@@ -438,10 +439,25 @@ class HomeController extends Controller
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft'));
     }
 
+    public function pay_custom(Request $request)
+    {
+        $invoice = base64_decode($request->id);
+        $data = Invoice::with('parent', 'manual_invoices')->where('serial', $invoice)->first();
+        $courses = [];
+        if ($data->group_id) {
+            $courses = Group::where('id', $data->group_id)->get();
+        } else {
+            if ($data->member_course_id)
+                $courses = MemberCourse::whereIn('id', $data->member_course_id)->get();
+        }
+        $payment_details = Payment_mode::select('key1')->find($data->parent->payment_method)->key1;
+        return view('student.views.paycustom', compact('data', 'courses', 'payment_details'));
+    }
+
     public function createStripeOrderSecetKey($invoice)
     {
-//        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-        $secretKey = payment_mesthods(2, $invoice->parent->payment_method);
+        //        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+        $secretKey = payment_mesthods(2, $invoice->parent->payment_method)[1];
 
         $stripe = new StripeClient($secretKey);
         $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
