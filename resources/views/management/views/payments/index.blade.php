@@ -66,6 +66,8 @@
                                                         Paypal
                                                     @elseif ($item->payment_method == 2)
                                                         Stripe
+                                                    @elseif ($item->payment_method == 3)
+                                                        Custom
                                                     @else
                                                         Unknown
                                                     @endif

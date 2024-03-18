@@ -167,7 +167,11 @@
                                            href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
                                                 class='bx bx-door-open me-1'></i> Enter again</a>
                                         @php
-                                            $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get()
+                                        if ($item->type == 3) {
+                                            $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
+                                        }else {
+                                            $students = "";
+                                        }
                                         @endphp
                                         <button type="button" class="endclass btn btn-label-success"
                                                 data-bs-toggle="modal" data-bs-target="#endclass"
