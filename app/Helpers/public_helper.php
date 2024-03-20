@@ -24,6 +24,7 @@ function active_route($var, $type = false)
     }
     return '';
 }
+
 function course_name($id)
 {
     // return $id;
@@ -35,6 +36,7 @@ function course_name($id)
         return $course_name->name;
     }
 }
+
 function teacher_name($id)
 {
     // return $id;
@@ -45,28 +47,33 @@ function teacher_name($id)
         return $teacher_name->first_name . ' ' . $teacher_name->last_name;
     }
 }
+
 function teacher_tz($id)
 {
     // return $id;
     $teacher_name = Teacher::select('timezone')->where('id', $id)->first();
     return $teacher_name->timezone;
 }
+
 function parent_tz($id)
 {
     // return $id;
     $student_name = Student::select('timezone')->where('id', $id)->first();
     return $student_name->timezone;
 }
+
 function system_tz()
 {
     // return $id;
     $Setting_name = Setting::select('timezone')->first();
     return $Setting_name->timezone;
 }
+
 function system_details()
 {
     return Setting::first();
 }
+
 function admin_name($id)
 {
     $admin_name = User::select('name')->where('id', $id)->first();
@@ -76,15 +83,17 @@ function admin_name($id)
         return $admin_name->name;
     }
 }
+
 function student_name($id)
 {
-    $admin_name = FamilyMembers::select('name')->where('id', $id)->first();
+    $admin_name = FamilyMembers::select('name')->find($id);
     if (is_null($admin_name)) {
         return "Deleted student";
     } else {
         return $admin_name->name;
     }
 }
+
 function parent_name($id)
 {
     $teacher_name = Student::select('first_name', 'last_name')->where('id', $id)->first();
@@ -123,6 +132,7 @@ function day_name_fun($shortDayName)
         return 7;
     }
 }
+
 function day_name($shortDayName, $type = null)
 {
     // Carbon::setWeekStartsAt(Carbon::SATURDAY);
@@ -155,6 +165,7 @@ function day_name($shortDayName, $type = null)
 
     // return Carbon::now()->startOfWeek(Carbon::SATURDAY)->addDays($id)->format('D');
 }
+
 function day_code($shortDayName)
 {
     // Create a Carbon instance representing the current date
@@ -192,6 +203,7 @@ function getDayNameChecked($i, $data)
         }
     }
 }
+
 function getTimeChecked($i, $data)
 {
     foreach ($data as $key => $item) {
@@ -204,6 +216,7 @@ function getTimeChecked($i, $data)
         }
     }
 }
+
 function getDurationChecked($i, $data)
 {
     foreach ($data as $key => $item) {
@@ -219,9 +232,10 @@ function getDurationChecked($i, $data)
 
 function getCourseDefailsOfStudent($id)
 {
-    return MemberCourse::select('id', 'teacher_id', 'total_hours', 'course_id')->whereIn('status', ['0', '1', '2', '3'])->where('family_member_id', $id)->get();
+    return MemberCourse::select('id', 'teacher_id', 'total_hours', 'course_id')->whereIn('status', ['0', '1', '2'])->where('family_member_id', $id)->get();
     // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
 }
+
 function getCourseDefailsOfStudent__parent_dashboard($id)
 {
     return MemberCourse::select('id', 'teacher_id', 'total_hours', 'course_id', 'status')->where('family_member_id', $id)->get();
@@ -247,7 +261,7 @@ function hours_left($member_course_id, $type)
             }
             $sessionsHours = $takenAbsent / 60; #get
 
-            $total_hours = $classes[0]->member_course->total_hours??0;
+            $total_hours = $classes[0]->member_course->total_hours ?? 0;
 
             $diff = $total_hours - $sessionsHours;
 
@@ -309,7 +323,7 @@ function getStatusBadge($value)
         case $value == '1':
             return '<span class="badge bg-label-primary">Pending</span>';
         case $value == '2':
-            return '<span class="badge bg-label-info">Wating</span>';
+            return '<span class="badge bg-label-info">Waiting</span>';
         case $value == '3':
             return '<span class="badge bg-label-danger">Teacher Absent</span>';
         case $value == '4':
@@ -336,10 +350,14 @@ function meating_link($id)
     $teacher_name = Teacher::select('zoom_meeting_link')->where('id', $id)->first();
     return $teacher_name->zoom_meeting_link;
 }
+
 function meating_link_from_session($id)
 {
-    $clas = MemberCourseDetails::select('teacher_id')->find($id)->teacher_id;
-    $teacher_name = Teacher::select('zoom_meeting_link')->where('id', $clas)->first();
+    $clas = MemberCourseDetails::select('teacher_id')->find($id);
+    if (is_null($clas)) {
+        $clas = \App\Models\GroupSessions::select('session_id')->find($id)->member_course_session;
+    }
+    $teacher_name = Teacher::select('zoom_meeting_link')->where('id', $clas->teacher_id)->first();
     return $teacher_name->zoom_meeting_link;
 }
 
@@ -350,7 +368,8 @@ function category_library($id)
 
 function invoice_serial($id)
 {
-    return Invoice::select('serial')->where('id', $id)->first()->serial;
+    $invoice = Invoice::select('serial')->find($id);
+    return is_null($invoice) ? "Deleted Invoice" : $invoice->serial;
 }
 
 function getTeacherSchadule($teacher_id)
@@ -426,7 +445,7 @@ function getTeacherSchadule($teacher_id)
             }
         }
         // return $member_courses =$arry;
-        return   $arry;
+        return $arry;
     } else {
         $member_courses = null;
     }
@@ -464,29 +483,39 @@ function getPaidTeacherReport($filter, $item, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->selectRaw('SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->first();
-
-        return $results->totalDuration / 60;
+        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     } elseif ($filter == 2) {
         // filter by date
-        $results = MemberCourseDetails::whereDate('teacher_date', $item)->whereIn('class_status', ['1', '2'])->selectRaw('SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->first();
-
-        return $results->totalDuration / 60;
+        $results = MemberCourseDetails::whereDate('teacher_date', $item)->whereIn('class_status', ['1', '2'])->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     }
+
+    $total_price = 0;
+    $duration = 0;
+    foreach ($results as $session) {
+        if (is_null($session->price)) {
+            $hour_rate = Teacher::select('hour_rate')->find($session->teacher_id)->hour_rate;
+            $total_price += $session->duration / 60 * $hour_rate;
+        } else {
+            $total_price += $session->price;
+        }
+        $duration += $session->duration;
+    }
+    return [$duration / 60, $total_price];
 }
 
-function payment_mesthods($type)
+function payment_mesthods($type, $parent_payment_method)
 {
-    if ($type == "paypal") {
-        $da = App\Models\Payment_mode::where('name', 'Paypal')->first();
+    // return $parent_payment_method;
+    if ($type == 1) {
+        $da = App\Models\Payment_mode::find($parent_payment_method);
         if (is_null($da)) {
             return false;
         }
         return $da->key1;
     }
 
-    if ($type == "stripe") {
-        $da = App\Models\Payment_mode::where('name', 'stripe')->first();
+    if ($type == 2) {
+        $da = App\Models\Payment_mode::find($parent_payment_method);
         if (is_null($da)) {
             return false;
         }

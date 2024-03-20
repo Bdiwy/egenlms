@@ -26,11 +26,11 @@
         </span></div>
 
     </h4>
-    @if ($parent->course_type == '0' or $parent->course_type == '2')
+    @if ( $parent->course_type == '2')
         <h5 class="text-center">Available Hours Count <span
                 class="badge bg-primary"> {{ $available_hours_count }}</span>
         </h5>
-    @elseif($parent->course_type == '1')
+    @elseif($parent->course_type == '0' or $parent->course_type == '1')
         <h5 class="text-center">Courses Hours Count <span
                 class="badge bg-primary"> {{ $total_courses_hour_count }}</span>
         </h5>
@@ -42,7 +42,7 @@
                 $available_hours_count += $memberCourse->total_hours;
             }
         @endphp
-        @if ($parent->course_type != 0)
+        @if ($parent->course_type == 1)
             <label class="fw-bolder">Total Hours</label>
             {!! Form::number('suggested_total_hours', $hours_average, [
                 'id' => 'age',
@@ -68,7 +68,7 @@
         </select>
 
         <label class="fw-bolder mt-3">Teacher</label>
-        <select name="teacher_id" required
+        <select name="teacher_id" required id="teacher"
                 class="form-select select2 {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
             <option selected disabled>Choose teacher</option>
             @foreach ($teachers as $teacher)
@@ -95,6 +95,88 @@
                        class="form-control"/>
             </div>
         </div>
+
+        <div class="d-none">
+            <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
+            <div class="my-2">
+                <div class="d-grid gap-1 mt-2 d-flex">
+                    <div class="form-check form-check-primary me-3">
+                        <input name="s_hour_rate_type" class="form-check-input" type="radio" value="0"
+                               id="hour_rate_as_parent"
+                               @if(isset($resource['action']) && $resource['action'] == 'Edit')
+                                   @if (is_null($memberCourse->parent_hour_rate)) checked
+                               @endif
+                               @else
+                                   checked
+                            @endif
+                        />
+                        <label class="form-check-label" for="hour_rate_as_parent">As Parent Profile</label>
+                    </div>
+                    <div class="form-check form-check-primary me-3">
+                        <input name="s_hour_rate_type" class="form-check-input" type="radio" value="1" id="hour_rate_custom"
+                               @if(isset($resource['action']) && $resource['action'] == 'Edit')
+                                   @if (!is_null($memberCourse->parent_hour_rate)) checked
+                            @endif
+                            @endif />
+                        <label class="form-check-label" for="hour_rate_custom">Custom</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-10 fv-row col-12">
+                <div class='input-group'>
+                    <input
+                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
+                        id="s_hour_rate" type="number" required name="student_hour_rate" step=".001"
+                        @if (isset($resource['action']) && $resource['action'] == 'Edit')
+                            @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
+                        disabled @else value="{{ $memberCourse->parent_hour_rate }}" @endif
+                        @else
+                            value="{{$parent->hour_rate}}" disabled @endif
+                    />
+                </div>
+            </div>
+
+            <label class="fw-bolder mt-3" for="t_hour_rate">Teacher Hour Rate</label>
+            <div class="my-2">
+                <div class="d-grid gap-1 mt-2 d-flex">
+                    <div class="form-check form-check-primary me-3">
+                        <input name="t_hour_rate_type" class="form-check-input" type="radio" value="0"
+                               id="hour_rate_as_teacher"
+                               @if(isset($resource['action']) && $resource['action'] == 'Edit')
+                                   @if (is_null($memberCourse->teacher_hour_rate)) checked
+                               @endif
+                               @else
+                                   checked
+                            @endif
+                        />
+                        <label class="form-check-label" for="hour_rate_as_teacher">As Teacher Profile</label>
+                    </div>
+                    <div class="form-check form-check-primary me-3">
+                        <input name="t_hour_rate_type" class="form-check-input" type="radio" value="1"
+                               id="t_hour_rate_custom"
+                               @if(isset($resource['action']) && $resource['action'] == 'Edit')
+                                   @if (!is_null($memberCourse->teacher_hour_rate)) checked
+                            @endif
+                            @endif />
+                        <label class="form-check-label" for="t_hour_rate_custom">Custom</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-10 fv-row col-12">
+                <div class='input-group'>
+                    <input
+                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
+                        id="t_hour_rate" type="number" required name="teacher_hour_rate" step=".001"
+                        @if (isset($resource['action']) && $resource['action'] == 'Edit')
+                            @if (is_null($memberCourse->teacher_hour_rate)) disabled @else value="{{ $memberCourse->teacher_hour_rate }}" @endif
+                        @else
+                            value="0" disabled
+                        @endif
+                    />
+                </div>
+            </div>
+        </div>
+
 
         @if (isset($resource['action']) && $resource['action'] != 'Edit' && $parent->course_type != 0)
             <div class="input-group mt-3">

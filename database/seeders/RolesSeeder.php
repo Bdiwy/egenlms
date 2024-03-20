@@ -815,11 +815,7 @@ class RolesSeeder extends Seeder
         ]);
 
         // Groups
-        $show_group_perm = Permission::create([
-            'name' => 'show-groups',
-            'display_name' => '<span class="badge bg-primary">Show Groups</span>',
-            'description' => '',
-        ]);
+        
         // End Staff Members
 
 

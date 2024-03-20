@@ -326,5 +326,12 @@
                 $('.markClassClass__parent').toggle();
             });
         })
+
+        $('.enter_class').on('click', function(e) {
+            e.preventDefault()
+            let enterLink = $(this).attr('href')
+            window.open(enterLink, "_blank");
+            location.reload()
+        })
     </script>
 @endsection

@@ -349,7 +349,7 @@
                                 <p class="mb-2">Accept payments via</p>
                                 <select class="form-select mb-4" name="paymentMethod">
                                     @foreach(Payment_mode::select('id', 'name')->get() as $payment_method)
-                                        <option value="{{$payment_method->id}}" @if($payment_method->id == $invoice->gateway) selected @endif>{{$payment_method->name}}</option>
+                                        <option value="{{$payment_method->id}}" @if($payment_method->id == $item->gateway) selected @endif>{{$payment_method->name}}</option>
                                     @endforeach
                                 </select>
 

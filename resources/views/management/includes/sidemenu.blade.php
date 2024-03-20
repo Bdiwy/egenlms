@@ -229,15 +229,15 @@
             </ul>
         </li>
         @endpermission
-        @permission('span-class-badge-bg-primary-show-groups-span')
-        <li class="menu-item {{ active_route('groups', true) }}">
+        @permission('show-groups')
+        <li class="menu-item {{ active_route('groups', true) }} {{ active_route('group', true) }} {{ active_route('group-details', true) }}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-people-group"></i>
                 <div> Groups</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ active_route('groups', true) }}">
-                    <a class="menu-link" href="{{ route('management.groups.index') }}">
+                <li class="menu-item {{ active_route('group/index', true) }} {{ active_route('group-details', true) }}">
+                    <a class="menu-link" href="{{ route('management.groupsz.index') }}">
                         <div>Show Groups</div>
                     </a>
                 </li>
@@ -437,6 +437,11 @@
                 <li class="menu-item {{ active_route('system/notification') }}">
                     <a href="{{ route('management.notification-settings') }}" class="menu-link">Notification
                         Settings</a>
+                </li>
+                @endpermission
+                @permission('basic-settings')
+                <li class="menu-item {{ active_route('system/timezone') }}">
+                    <a href="{{ route('management.timezone') }}" class="menu-link">Timezone Settings</a>
                 </li>
                 @endpermission
         </li>

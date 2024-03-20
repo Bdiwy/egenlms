@@ -47,7 +47,7 @@ class PaymentController extends Controller
             'key1' => 'required|string',
             'key2' => 'nullable|string',
             'name' => 'required',
-            'payment_method' => 'required|numeric|min:1|max:2',
+            'payment_method' => 'required|numeric|min:1|max:3',
         ]);
         Payment_mode::create($request->all());
         session()->flash('success','Store Payment Successfully');
@@ -72,7 +72,7 @@ class PaymentController extends Controller
             'key1' => 'required|string',
             'key2' => 'nullable|string',
             'name' => 'required',
-            'payment_method' => 'required|numeric|min:1|max:2',
+            'payment_method' => 'required|numeric|min:1|max:3',
         ]);
 
         $payment = Payment_mode::find($id);

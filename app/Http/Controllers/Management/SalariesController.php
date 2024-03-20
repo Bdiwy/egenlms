@@ -14,6 +14,7 @@ use App\Models\TeacherSalary;
 use App\Models\passwordsUpdate;
 use App\Models\TeacherSalaryClass;
 use Illuminate\Support\Facades\DB;
+
 // use Illuminate\Support\Facades\Date;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
@@ -37,7 +38,7 @@ class SalariesController extends Controller
         $teacher_salaries = TeacherSalary::orderBy('id')->paginate(150);
         $data = $teacher_salaries;
         $resource = $this->resource;
-        $titleOfTable =  $this->resource['title'];
+        $titleOfTable = $this->resource['title'];
         $teachers = Teacher::where('status', 'Active')->get();
         $months = DB::table('teacher_salaries')
             ->distinct()
@@ -47,17 +48,17 @@ class SalariesController extends Controller
         // return view('management.views.salaries.index');
     }
 
-    public function onescope ($id)
+    public function onescope($id)
     {
-        $teacher_salaries = TeacherSalary::where('month',$id)->get();
+        $teacher_salaries = TeacherSalary::where('month', $id)->get();
         $data = $teacher_salaries;
         $resource = $this->resource;
-        $titleOfTable =  $this->resource['title'];
+        $titleOfTable = $this->resource['title'];
         $teachers = Teacher::where('status', 'Active')->get();
         $months = DB::table('teacher_salaries')
-        ->distinct()
+            ->distinct()
             ->pluck('month');
-        return view('management.views.' . $this->resource['view'] . '.index', compact('id','months', 'teachers', 'data', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('id', 'months', 'teachers', 'data', 'titleOfTable', 'resource'));
     }
 
 
@@ -76,7 +77,7 @@ class SalariesController extends Controller
     public function update(Request $request, $id)
     {
 
-        $rules =  [
+        $rules = [
             'fine' => 'required',
             'fixed' => 'required',
             'gift' => 'required',
@@ -105,25 +106,25 @@ class SalariesController extends Controller
         // return $request;
 
         $request->validate([
-            'month'             => 'required',
-            'date_range'        => [
+            'month' => 'required',
+            'date_range' => [
                 'required', function ($attribute, $value, $fail) {
                     if (!str_contains($value, 'to')) {
                         $fail("The $attribute must contain the word 'to'.");
                     }
                 }
             ],
-            'generatestaff'     => 'nullable|numeric',
-            'generateteacher'   => 'nullable|numeric',
-            'teachers'          => 'nullable|array|min:1',
+            'generatestaff' => 'nullable|numeric',
+            'generateteacher' => 'nullable|numeric',
+            'teachers' => 'nullable|array|min:1',
         ], [
             "date_range.*" => "Date must be a range",
         ]);
 
         if ($request->has('generateteacher') and $request->generateteacher == 1) {
             $request->validate([
-                'generateteacher'   => 'required|numeric',
-                'teachers'          => 'required|array|min:1',
+                'generateteacher' => 'required|numeric',
+                'teachers' => 'required|array|min:1',
             ]);
 
             $array_of_dates = explode(' to ', $request->date_range);
@@ -151,8 +152,8 @@ class SalariesController extends Controller
                             ->orWhere([['status', '=', 3]])
                             ->orWhere([['status', '=', 8]]);
                     })->get();
-                $total_amount = 0;
 
+                $total_price = 0;
                 $student_absent_number = 0;
                 $teacher_absent_number = 0;
                 $attended_number = 0;
@@ -160,7 +161,6 @@ class SalariesController extends Controller
                 $teacher_absent_number_trial = 0;
                 $attended_number_trial = 0;
 
-                $total_hours_number = 0;
                 $student_absent_hours = 0;
                 $teacher_absent_hours = 0;
                 $attended_hours = 0;
@@ -175,10 +175,20 @@ class SalariesController extends Controller
                         if ($all_classes->status == 4) {
                             // Student absent
                             $student_absent_hours += $all_classes->duration;
+                            if (is_null($all_classes->price)) {
+                                $total_price += $teacher->hour_rate * $all_classes->duration / 60;
+                            } else {
+                                $total_price += $all_classes->price;
+                            }
                             $student_absent_number += 1;
                         } elseif ($all_classes->status == 8) {
                             // attended
                             $attended_hours += $all_classes->duration;
+                            if (is_null($all_classes->price)) {
+                                $total_price += $teacher->hour_rate * $all_classes->duration / 60;
+                            } else {
+                                $total_price += $all_classes->price;
+                            }
                             $attended_number += 1;
                         } elseif ($all_classes->status == 3) {
                             // teacher absent
@@ -187,16 +197,23 @@ class SalariesController extends Controller
                         }
                     } elseif ($all_classes->type == 2) {
                         // for trials
-
-
-
                         if ($all_classes->accounting_statement == 1) {
                             // its trial paied
                             if ($all_classes->status == 4) {
                                 $student_absent_hours_trial += $all_classes->duration;
+                                if (is_null($all_classes->price)) {
+                                    $total_price += $teacher->hour_rate * $all_classes->duration / 60;
+                                } else {
+                                    $total_price += $all_classes->price;
+                                }
                                 $student_absent_number_trial += 1;
                             } elseif ($all_classes->status == 8) {
                                 $attended_hours_trial += $all_classes->duration;
+                                if (is_null($all_classes->price)) {
+                                    $total_price += $teacher->hour_rate * $all_classes->duration / 60;
+                                } else {
+                                    $total_price += $all_classes->price;
+                                }
                                 $attended_number_trial += 1;
                             } elseif ($all_classes->status == 3) {
                                 $teacher_absent_hours_trial += $all_classes->duration;
@@ -211,9 +228,19 @@ class SalariesController extends Controller
 
                                 if ($all_classes->status == 4) {
                                     $student_absent_hours_trial += $all_classes->duration;
+                                    if (is_null($all_classes->price)) {
+                                        $total_price += $teacher->hour_rate * $all_classes->duration / 60;
+                                    } else {
+                                        $total_price += $all_classes->price;
+                                    }
                                     $student_absent_number_trial += 1;
                                 } elseif ($all_classes->status == 8) {
                                     $attended_hours_trial += $all_classes->duration;
+                                    if (is_null($all_classes->price)) {
+                                        $total_price += $teacher->hour_rate * $all_classes->duration / 60;
+                                    } else {
+                                        $total_price += $all_classes->price;
+                                    }
                                     $attended_number_trial += 1;
                                 } elseif ($all_classes->status == 3) {
                                     $teacher_absent_hours_trial += $all_classes->duration;
@@ -231,10 +258,7 @@ class SalariesController extends Controller
                 $teacher_absent_hours_trial = $teacher_absent_hours_trial / 60;
                 $attended_hours_trial = $attended_hours_trial / 60;
 
-                $total_hours_number = ($student_absent_hours + $student_absent_hours_trial +  $attended_hours + $attended_hours_trial);
-
-
-                $total_amount = $total_hours_number * $teacher->hour_rate;
+                $total_hours_number = ($student_absent_hours + $student_absent_hours_trial + $attended_hours + $attended_hours_trial);
 
                 if ($teacher->fixed_salary) {
                     $fixed_salay = $teacher->fixed_salary;
@@ -242,10 +266,10 @@ class SalariesController extends Controller
                     $fixed_salay = 0;
                 }
                 // fine teacher absent per seesion
-                $fine = $teacher->fine_per_hour*($teacher_absent_number+$teacher_absent_number_trial);
+                $fine = $teacher->fine_per_hour * ($teacher_absent_number + $teacher_absent_number_trial);
 
                 $data = array(
-                    'total_amount' => $total_amount,
+                    'total_amount' => $total_price,
                     'fixed' => $fixed_salay,
                     'fine' => $fine,
                     'gift' => 0,
@@ -258,12 +282,12 @@ class SalariesController extends Controller
                     'teacher_absent_hours' => $teacher_absent_hours,
                     'attended_hours' => $attended_hours,
 
-                    'student_absent_number'         => $student_absent_number,
-                    'teacher_absent_number'         => $teacher_absent_number,
-                    'attended_number'               => $attended_number,
-                    'student_absent_number_trial'   => $student_absent_number_trial,
-                    'teacher_absent_number_trial'   => $teacher_absent_number_trial,
-                    'attended_number_trial'         => $attended_number_trial,
+                    'student_absent_number' => $student_absent_number,
+                    'teacher_absent_number' => $teacher_absent_number,
+                    'attended_number' => $attended_number,
+                    'student_absent_number_trial' => $student_absent_number_trial,
+                    'teacher_absent_number_trial' => $teacher_absent_number_trial,
+                    'attended_number_trial' => $attended_number_trial,
 
                     'cash_number' => $teacher->phone,
                     'classes_number' => 0,
@@ -281,7 +305,6 @@ class SalariesController extends Controller
             //  $all_courses_classes = MemberCourseDetails::
         }
     }
-
 
 
     public function destroy($id)

@@ -84,7 +84,7 @@ class FamilyMemberController extends Controller
   {
     $data = FamilyMembers::findOrFail($id);
     $data->update(['status' => 'Active']);
-
+    Stopstudent::where(['student_id'=> $id , 'status'=>'1'])->update(['status' => '2']);
     session()->flash('success', "Stop successfully");
     return redirect()->back();
   }
@@ -114,9 +114,9 @@ class FamilyMemberController extends Controller
         } else {
           $courseObject->update(['status' => '4', 'stop_at' => $today]);
         }
+        MemberCourseDetails::where([['status', '1'], ['member_course_id', $course->id]])->forceDelete();
       }
-
-      MemberCourseDetails::where('status', '1')->forceDelete();
+      
       Stopstudent::create([
         'parent_id'         => $data->parent->id,
         'student_id'        => $id,
