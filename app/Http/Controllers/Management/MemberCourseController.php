@@ -1025,10 +1025,10 @@ class MemberCourseController extends Controller
                     $classesinputs['member_course_id'] = $course_member->id;
                     MemberCourseDetails::create($classesinputs);
                 } else {
+//                    DB::rollBack();
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                    return redirect()->route('management.members.member_courses.edit', [$parent->id, $student_id, $member_course_id])->withInput();
                 }
             }
 

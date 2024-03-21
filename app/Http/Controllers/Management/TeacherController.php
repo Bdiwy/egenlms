@@ -291,7 +291,7 @@ class TeacherController extends Controller
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
         $array_of_teacher_students = $data->member_courses()
             ->where(function ($query) {
-                $query->whereIn('status', ['0', '1', '2', '3']);
+                $query->whereIn('status', ['0', '1', '2']);
             });
 
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
