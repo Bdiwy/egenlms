@@ -21,6 +21,7 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
+use App\Models\Payment_mode;
 use GuzzleHttp\Psr7\Request;
 use App\Models\GroupSessions;
 use App\Jobs\SendWhatsAppMessage;
@@ -167,18 +168,26 @@ class Controller extends BaseController
             case 2: // stripe
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
+            case 3: // custom
+                $payment_route = route('student.pay_custom', base64_encode($invoice->serial));
+                break;
             case null: //check parent payment method (1 => paypal | 2 => stripe)
                 if ($parent->payment_method == '1') {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
-                } else {
+                } else if ($parent->payment_method == '2') {
                     $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
+                } else if ($parent->payment_method == '3') {
+                    $payment_route = route('student.pay_custom', base64_encode($invoice->serial));
+                } else {
+                    $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 }
                 break;
             default:
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
+        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1 ) . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -218,7 +227,7 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    $this->whatsappSender([$sendToGroup,$sendToPhone], "$message", "low");
+                    $this->whatsappSender([$sendToGroup, $sendToPhone], "$message", "low");
                 }
 
                 if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
@@ -231,7 +240,7 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey->invoice == '3') {
             // whatsapp
-            $this->whatsappSender([$sendToGroup,$sendToPhone], "$message");
+            $this->whatsappSender([$sendToGroup, $sendToPhone], "$message");
         } elseif ($invoicey->invoice == '4') {
             // email
             Mail::to($email)->queue(new InvoiceEmail($emailData));
@@ -251,7 +260,7 @@ class Controller extends BaseController
                     $groupID = $groupID[0];
                 } else {
                     $sendTo = "send-message";
-                    $groupID = $groupID[1];
+                    $groupID = $groupID[1] . "@c.us";
                 }
             } else {
                 $sendTo = "send-message";
@@ -268,203 +277,406 @@ class Controller extends BaseController
     {
         // type [1 => pending, 11 => make-up]
         $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
-        $studentName = $session->student->name;
-        $studentTime = date('h:i A', strtotime($session->student_time));
-        $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
-        $teacherTime = date('h:i A', strtotime($session->teacher_time));
-        $teacher_id = $session->teacher_id;
-        $parent_id = $session->parent->id;
-        $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
-        $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
-        $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
-        $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+        if ($session->type == 3) {
+            $group_sessions = $session->groupSessions;
+            foreach ($group_sessions as $group_session) {
+                $studentName = $group_session->student->name;
+                $studentTime = date('h:i A', strtotime($group_session->student_time));
+                $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
+                $teacherTime = date('h:i A', strtotime($session->teacher_time));
+                $teacher_id = $session->teacher_id;
+                $parent_id = $group_session->parent->id;
+                $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $session->teacher->group_id;
+                $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
+                $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
+                $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
 
-        if ($type == 1) {
-            $appNotification = "You have class in 2 hours";
-            $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
-        } elseif ($type == 11) {
-            $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
-            $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
-        }
-
-        $emailData = [
-            "parentName" => $parentName,
-            "studentName" => $studentName,
-            "coursename" => $session->course_material->name,
-            "date" => $session->student_date,
-            "time" => $studentTime,
-            "teacherName" => $teacherName,
-        ];
-
-        $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
-        if ($invoicey->appnotifiy == '1') {
-            // is push notification
-            # 1=>student {||} 2=>teacher
-            $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
-            if (!is_null($fcmToken)) {
-                $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
-            }
-            UserNotifay::create([
-                "user_id" => $parent_id,
-                "user_type" => $reciever == 0 ? 1 : 2,
-                "type" => 2,
-                "seen" => "0",
-                "text" => $appNotification,
-            ]);
-        }
-
-        if ($invoicey->classreminder == '1') {
-            // as user profile
-            $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
-                'user_id',
-                $reciever == 0 ? $parent_id : $teacher_id
-            ]])->get();
-            foreach ($settingsOFUser as $userSetting) {
-                if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
-                    // user want invoice to whatsapp
-                    $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$message");
+                if ($type == 1) {
+                    $appNotification = "You have class in 2 hours";
+                    $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
+                } elseif ($type == 11) {
+                    $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
+                    $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
                 }
 
-                if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
-                    // user want invoice to email
+                $emailData = [
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "coursename" => $session->course_material->name,
+                    "date" => $group_session->student_date,
+                    "time" => $studentTime,
+                    "teacherName" => $teacherName,
+                ];
+
+                $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
+                if ($invoicey->appnotifiy == '1') {
+                    // is push notification
+                    # 1=>student {||} 2=>teacher
+                    $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
+                    if (!is_null($fcmToken)) {
+                        $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
+                    }
+                    UserNotifay::create([
+                        "user_id" => $parent_id,
+                        "user_type" => $reciever == 0 ? 1 : 2,
+                        "type" => 2,
+                        "seen" => "0",
+                        "text" => $appNotification,
+                    ]);
+                }
+
+                if ($invoicey->classreminder == '1') {
+                    // as user profile
+                    $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+                        'user_id',
+                        $reciever == 0 ? $parent_id : $teacher_id
+                    ]])->get();
+                    foreach ($settingsOFUser as $userSetting) {
+                        if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
+                            // user want invoice to whatsapp
+                            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                        }
+
+                        if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
+                            // user want invoice to email
+                            Mail::to($email)->queue(new ClassReminder($emailData));
+                            return true;
+                        }
+                    }
+                } elseif ($invoicey->classreminder == '2') {
+                    // system chat
+                } elseif ($invoicey->classreminder == '3') {
+                    // whatsapp
+                    $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                } elseif ($invoicey->classreminder == '4') {
+                    // email
                     Mail::to($email)->queue(new ClassReminder($emailData));
                     return true;
                 }
             }
-        } elseif ($invoicey->classreminder == '2') {
-            // system chat
-        } elseif ($invoicey->classreminder == '3') {
-            // whatsapp
-            $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$message");
-        } elseif ($invoicey->classreminder == '4') {
-            // email
-            Mail::to($email)->queue(new ClassReminder($emailData));
-            return true;
+        } else {
+            $studentName = $session->student->name;
+            $studentTime = date('h:i A', strtotime($session->student_time));
+            $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
+            $teacherTime = date('h:i A', strtotime($session->teacher_time));
+            $teacher_id = $session->teacher_id;
+            $parent_id = $session->parent->id;
+            $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
+            $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
+            $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
+            $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+
+            if ($type == 1) {
+                $appNotification = "You have class in 2 hours";
+                $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
+            } elseif ($type == 11) {
+                $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
+                $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
+            }
+
+            $emailData = [
+                "parentName" => $parentName,
+                "studentName" => $studentName,
+                "coursename" => $session->course_material->name,
+                "date" => $session->student_date,
+                "time" => $studentTime,
+                "teacherName" => $teacherName,
+            ];
+
+            $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
+            if ($invoicey->appnotifiy == '1') {
+                // is push notification
+                # 1=>student {||} 2=>teacher
+                $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
+                if (!is_null($fcmToken)) {
+                    $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
+                }
+                UserNotifay::create([
+                    "user_id" => $parent_id,
+                    "user_type" => $reciever == 0 ? 1 : 2,
+                    "type" => 2,
+                    "seen" => "0",
+                    "text" => $appNotification,
+                ]);
+            }
+
+            if ($invoicey->classreminder == '1') {
+                // as user profile
+                $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+                    'user_id',
+                    $reciever == 0 ? $parent_id : $teacher_id
+                ]])->get();
+                foreach ($settingsOFUser as $userSetting) {
+                    if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
+                        // user want invoice to whatsapp
+                        $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+                    }
+
+                    if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
+                        // user want invoice to email
+                        Mail::to($email)->queue(new ClassReminder($emailData));
+                        return true;
+                    }
+                }
+            } elseif ($invoicey->classreminder == '2') {
+                // system chat
+            } elseif ($invoicey->classreminder == '3') {
+                // whatsapp
+                $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$message");
+            } elseif ($invoicey->classreminder == '4') {
+                // email
+                Mail::to($email)->queue(new ClassReminder($emailData));
+                return true;
+            }
         }
     }
 
-    public function sendClassUpdateByAllMethods($session_id, $type, $newData = null, $newTime = null, $customMessage = null, $reciever = 0)
+    public function sendClassUpdateByAllMethods($session_id, $type, $newData = null, $newTime = null, $customMessage = null, $reciever = 0, $attendance = [])
     {
         // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
         // $reciever [0=>student, 1=>teacher]
         $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
-        $studentName = $session->student->name;
-        $studentTime = date('h:i A', strtotime($session->student_time));
-        $teacher_id = $session->teacher_id;
-        $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
-        $teacherTime = date('h:i A', strtotime($session->teacher_time));
-        $parent_id = $session->parent->id;
-        $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
-        $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
-        $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
-        $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+        if ($session->type == 3) {
+            $group_sessions = $session->groupSessions()->whereIn('student_id', $attendance)->get();
+            foreach ($group_sessions as $group_session) {
+                $studentName = $group_session->student->name;
+                $studentTime = date('h:i A', strtotime($group_session->student_time));
+                $teacher_id = $session->teacher_id;
+                $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
+                $teacherTime = date('h:i A', strtotime($session->teacher_time));
+                $parent_id = $group_session->parent->id;
+                $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $session->teacher->group_id;
+                $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
+                $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
+                $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
 
-        $AppMessage = '';
-        $whatsappMessage = '';
-        $emailMessage = '';
-        if (is_null($customMessage)) {
-            if ($type == "1") {
-                // waiting
-                $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
-                $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
-                $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
-            } elseif ($type == "3") {
-                // canceled class / cancel request approved
-                $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
-                $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
-                $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
-            } elseif ($type == "4") {
-                // student absent
-                $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
-                $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
-                $emailMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
-            } elseif ($type == "5") {
-                // teacher ended class
-                $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . system_details()->company_name . " Support team*";
-                $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                $emailMessage = "Assalam Alaikum \n*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . system_details()->company_name . " Support team*";
-            } elseif ($type == "6") {
-                // teacher is absent
-                $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
-                $AppMessage = "Session with " . $studentName . " has been marked as absent from your side";
-                $emailMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
-            } elseif ($type == "7") {
-                // teacher canceled class (auto make-up)
-                $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled"; # cancel
-                $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be *made up at the end-of-course*" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
-                $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>is marked as canceled it will be *made up at the end-of-course*" . ($reciever == 0 ? " Please be in time<br>jazakallah khayrn" : null);
-            } elseif ($type == "8") {
-                // rejected cancel request
-                $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
-                $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
-                $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.jazakallah khayrn\n\n" . system_details()->company_name . " Support team";
-            } elseif ($type == "9") {
-                // cancel request
-                $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
-                $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . $studentTime . "* has been requested as *CANCELED* " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.\n\njazakallah khayrn";
-                $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . $studentTime . "</b> has been requested as <b>CANCELED</b> at " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.<br>jazakallah khayrn";
-            } else {
-                // nothing
-                return false;
-            }
-        } else {
-            $whatsappMessage = $customMessage;
-            $AppMessage = $customMessage;
-            $emailMessage = $customMessage;
-        }
-
-
-        $emailData = [
-            "parentName" => $parentName,
-            "studentName" => $studentName,
-            "message" => $emailMessage,
-            "teacherName" => $teacherName,
-        ];
-
-        $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
-        if ($invoicey->appnotifiy == '1') {
-            // is push notification
-            # 1=>student {||} 2=>teacher
-            $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
-            if (!is_null($fcmToken)) {
-                $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
-            }
-            UserNotifay::create([
-                "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
-                "user_type" => $reciever == 0 ? 1 : 2,
-                "type" => 3,
-                "seen" => "0",
-                "text" => $AppMessage,
-            ]);
-        }
-
-        if ($invoicey->class_updates == '1') {
-            // as parent profile
-            $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
-                'user_id',
-                $reciever == 0 ? $parent_id : $teacher_id
-            ]])->get();
-            foreach ($settingsOFUser as $userSetting) {
-                if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
-                    // parent want invoice to whatsapp
-                    $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$whatsappMessage");
+                $AppMessage = '';
+                $whatsappMessage = '';
+                $emailMessage = '';
+                if (is_null($customMessage)) {
+                    if ($type == "1") {
+                        // waiting
+                        $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
+                        $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
+                        $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
+                    } elseif ($type == "3") {
+                        // canceled class / cancel request approved
+                        $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
+                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
+                    } elseif ($type == "4") {
+                        // student absent
+                        $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
+                        $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
+                        $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
+                    } elseif ($type == "5") {
+                        // teacher ended class
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . system_details()->company_name . " Support team*";
+                        $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
+                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . system_details()->company_name . " Support team";
+                    } elseif ($type == "6") {
+                        // teacher absent
+                        $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
+                        $AppMessage = "Session with " . $studentName . " has been marked as absent";
+                        $emailMessage = "*Assalamu Alikum...*<br>Please keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.<br>Please check out policy for more details:<br>" . route('teacher.privacy') . "<br>Jzakom Allah khairan.<br>" . system_details()->company_name . " Support team";
+                    } elseif ($type == "7") {
+                        // teacher canceled class (auto make-up)
+                        $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled"; # cancel
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be *made up at the end-of-course*" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
+                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>is marked as canceled it will be made up at the end-of-course" . ($reciever == 0 ? " Please be in time<br>jazakallah khayrn" : null);
+                    } elseif ($type == "8") {
+                        // rejected cancel request
+                        $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
+                        $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
+                        $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn<br><br>" . system_details()->company_name . " Support team";
+                    } elseif ($type == "9") {
+                        // cancel request
+                        $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . $studentTime . "* has been requested as *CANCELED* " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.\n\njazakallah khayrn";
+                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . $studentTime . "</b> has been requested as <b>CANCELED</b> at " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.<br>jazakallah khayrn";
+                    } else {
+                        // nothing
+                        return false;
+                    }
+                } else {
+                    $whatsappMessage = $customMessage;
+                    $AppMessage = $customMessage;
+                    $emailMessage = $customMessage;
                 }
 
-                if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
-                    // parent want invoice to email
+
+                $emailData = [
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "message" => $emailMessage,
+                    "teacherName" => $teacherName,
+                ];
+
+                $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
+                if ($invoicey->appnotifiy == '1') {
+                    // is push notification
+                    # 1=>student {||} 2=>teacher
+                    $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
+                    if (!is_null($fcmToken)) {
+                        $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+                    }
+                    UserNotifay::create([
+                        "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
+                        "user_type" => $reciever == 0 ? 1 : 2,
+                        "type" => 3,
+                        "seen" => "0",
+                        "text" => $AppMessage,
+                    ]);
+                }
+
+                if ($invoicey->class_updates == '1') {
+                    // as parent profile
+                    $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+                        'user_id',
+                        $reciever == 0 ? $parent_id : $teacher_id
+                    ]])->get();
+                    foreach ($settingsOFUser as $userSetting) {
+                        if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
+                            // parent want invoice to whatsapp
+                            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                        }
+
+                        if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
+                            // parent want invoice to email
+                            Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+                            return true;
+                        }
+                    }
+                } elseif ($invoicey->class_updates == '2') {
+                    // system chat
+                } elseif ($invoicey->class_updates == '3') {
+                    // whatsapp
+                    $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                } elseif ($invoicey->class_updates == '4') {
+                    // email
                     Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
                     return true;
                 }
             }
-        } elseif ($invoicey->class_updates == '2') {
-            // system chat
-        } elseif ($invoicey->class_updates == '3') {
-            // whatsapp
-            $this->whatsappSender(["$sendToGroup","$sendToPhone"], "$whatsappMessage");
-        } elseif ($invoicey->class_updates == '4') {
-            // email
-            Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
-            return true;
+        } else {
+            $studentName = $session->student->name;
+            $studentTime = date('h:i A', strtotime($session->student_time));
+            $teacher_id = $session->teacher_id;
+            $teacherName = $session->teacher->first_name . " " . $session->teacher->last_name;
+            $teacherTime = date('h:i A', strtotime($session->teacher_time));
+            $parent_id = $session->parent->id;
+            $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
+            $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
+            $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
+            $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+
+            $AppMessage = '';
+            $whatsappMessage = '';
+            $emailMessage = '';
+            if (is_null($customMessage)) {
+                if ($type == "1") {
+                    // waiting
+                    $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
+                    $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
+                    $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
+                } elseif ($type == "3") {
+                    // canceled class / cancel request approved
+                    $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
+                    $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
+                } elseif ($type == "4") {
+                    // student absent
+                    $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
+                    $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
+                    $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
+                } elseif ($type == "5") {
+                    // teacher ended class
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . system_details()->company_name . " Support team*";
+                    $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
+                    $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . system_details()->company_name . " Support team";
+                } elseif ($type == "6") {
+                    // teacher absent
+                    $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
+                    $AppMessage = "Session with " . $studentName . " has been marked as absent";
+                    $emailMessage = "*Assalamu Alikum...*<br>Please keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.<br>Please check out policy for more details:<br>" . route('teacher.privacy') . "<br>Jzakom Allah khairan.<br>" . system_details()->company_name . " Support team";
+                } elseif ($type == "7") {
+                    // teacher canceled class (auto make-up)
+                    $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled"; # cancel
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be *made up at the end-of-course*" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
+                    $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>is marked as canceled it will be made up at the end-of-course" . ($reciever == 0 ? " Please be in time<br>jazakallah khayrn" : null);
+                } elseif ($type == "8") {
+                    // rejected cancel request
+                    $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
+                    $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
+                    $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn<br><br>" . system_details()->company_name . " Support team";
+                } elseif ($type == "9") {
+                    // cancel request
+                    $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . $studentTime . "* has been requested as *CANCELED* " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.\n\njazakallah khayrn";
+                    $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . $studentTime . "</b> has been requested as <b>CANCELED</b> at " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.<br>jazakallah khayrn";
+                } else {
+                    // nothing
+                    return false;
+                }
+            } else {
+                $whatsappMessage = $customMessage;
+                $AppMessage = $customMessage;
+                $emailMessage = $customMessage;
+            }
+
+
+            $emailData = [
+                "parentName" => $parentName,
+                "studentName" => $studentName,
+                "message" => $emailMessage,
+                "teacherName" => $teacherName,
+            ];
+
+            $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
+            if ($invoicey->appnotifiy == '1') {
+                // is push notification
+                # 1=>student {||} 2=>teacher
+                $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
+                if (!is_null($fcmToken)) {
+                    $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+                }
+                UserNotifay::create([
+                    "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
+                    "user_type" => $reciever == 0 ? 1 : 2,
+                    "type" => 3,
+                    "seen" => "0",
+                    "text" => $AppMessage,
+                ]);
+            }
+
+            if ($invoicey->class_updates == '1') {
+                // as parent profile
+                $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
+                    'user_id',
+                    $reciever == 0 ? $parent_id : $teacher_id
+                ]])->get();
+                foreach ($settingsOFUser as $userSetting) {
+                    if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
+                        // parent want invoice to whatsapp
+                        $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                    }
+
+                    if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
+                        // parent want invoice to email
+                        Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+                        return true;
+                    }
+                }
+            } elseif ($invoicey->class_updates == '2') {
+                // system chat
+            } elseif ($invoicey->class_updates == '3') {
+                // whatsapp
+                $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+            } elseif ($invoicey->class_updates == '4') {
+                // email
+                Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+                return true;
+            }
         }
     }
 
@@ -613,7 +825,7 @@ class Controller extends BaseController
         $parent_tz = $parent->timezone; # get parent tz from DB
         $system_tz = system_tz(); # get system tz from DB
 
-        if ($parent->invoice_type == '2') {
+        if ($parent->invoice_type == '2' && $parent->course_type != '0') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -630,7 +842,7 @@ class Controller extends BaseController
             $last_session = $course_memebr_id;  # last session in previous course
             $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
             $last_session__date = $last_session->student_date; # date of last session
-//            $his__schedual = MemberCourse::select('course_id', 'total_hours', 'schedule')->where('id', $course_memebr_id->member_course_id)->first();
+            //            $his__schedual = MemberCourse::select('course_id', 'total_hours', 'schedule')->where('id', $course_memebr_id->member_course_id)->first();
             $searchValue = $last_session__day;
             $collection = json_decode($old_course->schedule, true);
 
@@ -681,15 +893,9 @@ class Controller extends BaseController
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
-                }
-                // return $invoice_date;
-                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                return true;
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -721,9 +927,7 @@ class Controller extends BaseController
                     }
                 }
                 $currentDate->addDay();
-                if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-                } else if ($course_type == "1") {
+                if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription
@@ -790,8 +994,8 @@ class Controller extends BaseController
                 while (Invoice::where('serial', $serialNumber)->exists()) {
                     $serialNumber = $prfix . random_int(10000, 99999);
                 }
-                if (!is_null($old_course->invoice)) {
-                    if ($old_course->invoice != 0) {
+                if (!is_null($old_course->has_invoice)) {
+                    if ($old_course->has_invoice != 0) {
                         $new_invoice = $old_course->invoice->replicate();
                         $new_invoice->serial = $serialNumber;
                         $new_invoice->status = 0;
@@ -813,11 +1017,10 @@ class Controller extends BaseController
                         $invoice->parent_id = $parent->id;
                         $invoice->member_course_id = ["$new_course->id"];
                         $invoice->save();
+                        $new_course->has_invoice = $invoice->id;
+                        $new_course->save();
                     }
                 }
-
-                $new_course->has_invoice = $invoice->id;
-                $new_course->save();
             } else {
                 // is 2 => Combined
 
@@ -830,8 +1033,10 @@ class Controller extends BaseController
     {
         try {
             $it = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
-            $files = new RecursiveIteratorIterator($it,
-                RecursiveIteratorIterator::CHILD_FIRST);
+            $files = new RecursiveIteratorIterator(
+                $it,
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
             foreach ($files as $file) {
                 if ($file->isDir()) {
                     rmdir($file->getPathname());

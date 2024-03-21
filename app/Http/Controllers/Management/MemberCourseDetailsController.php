@@ -363,6 +363,7 @@ class MemberCourseDetailsController extends Controller
         ]);
 
         if ($request->absent_by == "4") {
+            // student is absent
             $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
             $member_course_id = $parentId->member_course_id;
             if (!is_null($member_course_id)) {
@@ -388,7 +389,7 @@ class MemberCourseDetailsController extends Controller
             if ($request->absent_by == "4") {
                 $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
             } else {
-                $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message, 1);
+                $this->sendClassUpdateByAllMethods($request->class_id, "6", null, null, $request->message, 1);
             }
         } elseif ($request->sendMessage != '2') {
             if ($request->absent_by == "4") {
@@ -444,7 +445,7 @@ class MemberCourseDetailsController extends Controller
         //     'message' => $message
         // ]);
 
-        $data = $this->whatsappSender([$sendToGroup, $parentData->phone], "$message", "high");
+        $data = $this->whatsappSender([$sendToGroup, "$parentData->phone"], "$message", "high");
 
 
         // return redirect()->back();

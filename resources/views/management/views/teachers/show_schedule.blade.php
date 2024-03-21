@@ -44,7 +44,8 @@
         @foreach($teacher_schedule as $day)
             @foreach($day as $hour)
                 @if(isset($hour['student_name']))
-                    @php $sessions_counter++;
+                    @php
+                        $sessions_counter++;
                         if (!in_array($hour['student_name'], $students))
                             {
                                 $students[] = $hour['student_name']; $student_counter++;
@@ -174,7 +175,7 @@
                                                     <a class="btn btn-label-{{$class}} d-block w-100 h-100"
                                                        href="javascript:"
                                                        type="button"
-                                                       @if($i + $rowspan > 95) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
+                                                       @if($i + $rowspan > 96) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;"
                                                        @endif
                                                        data-bs-toggle="dropdown" aria-expanded="false">
                                                         {{ $teacher_schedule[$counter][$hour]['student_name'] }}
@@ -186,7 +187,7 @@
                                                     <ul class="dropdown-menu">
                                                         <li><a class="dropdown-item"
                                                                href=" {{ route('management.members.show', $teacher_schedule[$counter][$hour]['student_id']) }}"><i
-                                                                    class="bx bx-show me-2"></i> Show
+                                                                     class="bx bx-show me-2"></i> Show
                                                                 {{ $teacher_schedule[$counter][$hour]['student_name'] }}
                                                                 Details </a>
                                                         </li>
@@ -197,6 +198,9 @@
                                                     </ul>
                                                 </div>
                                             </td>
+                                            @php
+                                                $spans[$key] += $rowspan - 1;
+                                            @endphp
                                         @elseif ($left_rowspans > 0)
                                             <td class="text-center"
                                                 rowspan="{{ $left_rowspans }}"
@@ -226,19 +230,13 @@
                                                     </ul>
                                                 </div>
                                             </td>
+                                            @php
+                                                $spans[$key] += $left_rowspans - 1;
+                                                $left_rowspans = 0;
+                                            @endphp
                                         @else
                                             <td class="text-center">
                                             </td>
-                                        @endif
-
-                                        @if (isset($teacher_schedule[$counter][$hour]))
-                                            @php
-                                                $spans[$key] += $rowspan - 1;
-                                            @endphp
-                                        @elseif($left_rowspans > 0)
-                                            @php
-                                                $spans[$key] += $left_rowspans - 1;
-                                            @endphp
                                         @endif
                                     @else
                                         @php
@@ -264,6 +262,7 @@
                     'route' => ['management.teacher.store_schedual', $data->id],
                     'files' => false,
                     'class' => 'students_form',
+                    'id' => 'students_form'
                 ]) }}
                 <div class="modal-content">
                     <div class="modal-header">
@@ -310,9 +309,7 @@
                     `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                 );
             })
-            $('.basicFlatpickr').flatpickr({
-                minDate: 'today',
-            });
+            $('.basicFlatpickr').flatpickr();
 
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,
@@ -337,10 +334,10 @@
                     success: function (data) {
                         if (data.status == '1') {
                             $('#available_hours_count').val(data.msg.available_hours_count);
-                            // $('#available_hours_count').attr('max', data.msg.available_hours_count);
+                        //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
                             $('.available_hours_count').html(data.msg.available_hours_count);
                             $('#student_id').html(data.msg.children);
-                            console.log(data.msg.hours);
+                        //     console.log(data.msg.hours);
                             if (data.msg.hours) {
                                 $('#Hours_Coures').removeClass('d-none');
                             }
@@ -352,71 +349,76 @@
             });
             // const button = document.getElementById('kt_docs_sweetalert_html');
 
+        });
 
-            /*
-            $('.deleteStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Delete</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Delete!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get radio buttons and corresponding forms
+            const radioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            radioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        $('#t_hour_rate').val({{$data->hour_rate}});
+                        $('#t_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#t_hour_rate').prop('disabled', false);
                     }
                 });
-
             });
-            $('.activateStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Activate</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Activate!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
 
+            document.getElementById('students_form').addEventListener('submit', function (event) {
+                // Create a hidden input field and set its value to the disabled input field's value
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 's_hour_rate',
+                    value: $('#s_hour_rate').val()
+                }).appendTo('#students_form');
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 't_hour_rate',
+                    value: $('#t_hour_rate').val()
+                }).appendTo('#students_form');
             });
-            $('.deactivateStud').on('click', function(e) {
-                e.preventDefault();
-                var form = $(this).parents('form');
-                Swal.fire({
-                    html: `Are you sure you want to <strong>Deactive</strong> ?`,
-                    icon: "question",
-                    buttonsStyling: false,
-                    showCancelButton: true,
-                    confirmButtonText: "Yes, Deactive!",
-                    cancelButtonText: 'Nope, cancel it',
-                    customClass: {
-                        confirmButton: "btn btn-primary",
-                        cancelButton: "btn btn-danger"
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
+
+            const teacherradioButtons = document.querySelectorAll('input[name="s_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            teacherradioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        const parent = document.getElementById("parent_id").value;
+                        $.ajax({
+                            url: link + "/management/get-parent-hour-rate",
+                            method: "GET",
+                            data: {'parent_id': parent},
+                            success: function (data) {
+                                $('#s_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                        $('#s_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#s_hour_rate').prop('disabled', false);
                     }
                 });
+            });
 
-            });*/
+            $('#parent_id').on('change', function (e) {
+                const parent_value = document.getElementsByName('s_hour_rate_type');
+                parent_value.forEach(function (radioButton) {
+                    if (radioButton.checked && radioButton.value === "0") {
+                        const parent = document.getElementById("parent_id").value;
+                        $.ajax({
+                            url: link + "/management/get-parent-hour-rate",
+                            method: "GET",
+                            data: {'parent_id': parent},
+                            success: function (data) {
+                                $('#s_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                    }
+                });
+            });
         });
     </script>
 @endsection

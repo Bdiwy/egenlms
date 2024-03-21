@@ -667,6 +667,11 @@ class StudentController extends Controller
         ]);
     }
 
+    public function getParentHourRate(Request $request) {
+        return response()->json([
+            "hour_rate" => Student::select('hour_rate')->find($request->parent_id)->hour_rate ?? 0,
+        ]);
+    }
 
     public function editTimeZoneParent($id)
     {

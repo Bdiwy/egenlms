@@ -50,7 +50,7 @@ class AdminController extends Controller
             })->orderBy('id', 'ASC')->paginate(50);
         }
 
-        
+
 
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
@@ -102,7 +102,7 @@ class AdminController extends Controller
         $user->attachRole($request->role);
         // if ($request->has('permisions') && is_array($request->input('permisions')) && count($request->input('permisions')) > 0) {
         //     $user->attachPermissions($request->permisions);
-        // } 
+        // }
         passwordsUpdate::updateOrCreate(
             [
                 'user_id'     => $user->id,
@@ -114,7 +114,7 @@ class AdminController extends Controller
 
         session()->flash('success', "Create successfully");
         return redirect()->route($this->resource['route'] . '.index');
-        
+
         DB::rollBack();
         session()->flash('danger', "Error try again");
         return redirect()->route($this->resource['route'] . '.index');
@@ -124,7 +124,7 @@ class AdminController extends Controller
     public function addpermission ($id)
     {
         // return $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
-         $roles =  Permission::all();
+        $roles =  Permission::with('options')->whereNull('section_id')->get();
         $resource = $this->resource;
         $item = User::with('roles', 'permissions')->findOrFail($id);
 
@@ -146,7 +146,7 @@ class AdminController extends Controller
 
         session()->flash('success', "Edit permissions successfully");
         return redirect()->route($this->resource['route'] . '.index');
-        
+
 
     }
 

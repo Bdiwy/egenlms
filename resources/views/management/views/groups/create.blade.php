@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
 @endsection
 
-
+@permission("create-group")
 @section('content')
     {{-- ----------------------------------------- --}}
     <form action="{{ route('management.groups.store') }}" method="POST">
@@ -56,14 +56,14 @@
                                         {!!Form::number('t_hour_rate', null, array('step'=>"0.01", 'id' => 't_hour_rate', 'placeholder'=>'Teacher rate per hour','class'=>'form-control'. ($errors->has('t_hour_rate') ? ' is-invalid' : null)))!!}
 
                                 </div>
-                                
+
                                 <div class="col-12 mt-3">
                                     <label for="" class="fw-bolder">Students</label>
                                     <select class="select2_course_select select2 form-select form-conntrol {{($errors->has('students') ? ' is-invalid' : null)}}"
                                         data-placeholder="Choose students" name="students[]" multiple>
 
                                         @foreach ($students as $student)
-                                            <option value="{{ $student->id }}" 
+                                            <option value="{{ $student->id }}"
                                                 @if (is_array(old('students')) && in_array($student->id, old('students'))) {{ 'selected' }} @endif >
                                                 {{ $student->name }} ({{ $student->parent->first_name . ' ' . $student->parent->last_name }})
                                             </option>
@@ -131,6 +131,7 @@
 
     </form>
 @endsection
+@endpermission
 
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>

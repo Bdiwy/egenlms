@@ -247,10 +247,11 @@
                                                 <a class="btn btn-label-success me-2" data-session_id="{{ $item->id }}"
                                                    href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
                                                         class='bx bx-door-open'></i>
-                                                    </a>
+                                                </a>
                                             @endif
                                             <div class="dropdown">
-                                                <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                <button type="button"
+                                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                                         data-bs-toggle="dropdown" aria-expanded="false">
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
@@ -275,18 +276,18 @@
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bx-check'></i>
                                                             Attend Class</a>
-
                                                         <a class="dropdown-item cancelMarkClass"
                                                            data-class_date="{{ $item->student_date }}"
                                                            data-class_time="{{ $item->student_time }}"
                                                            data-bs-toggle="modal" data-bs-target="#cancelClass"
                                                            data-session_id="{{ $item->id }}"
+                                                           data-session-data="{{ $item }}"
                                                            href="javascript:void(0);"><i class='bx bx-x'></i>
                                                             Cancel Class</a>
-
                                                         <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                            data-bs-target="#markAsabsent"
                                                            data-session_id="{{ $item->id }}"
+                                                           data-session-data="{{$item}}"
                                                            href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                             Absent Class</a>
                                                     @endif
@@ -296,6 +297,7 @@
                                                        data-teacher_id="{{ $item->teacher_id }}"
                                                        data-parent_id="{{ $item->parent_id }}"
                                                        data-session_id="{{ $item->id }}"
+                                                       data-session-type="{{ $item->type }}"
                                                        href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                         Send WA Message</a>
                                                     <a class="dropdown-item sendTeacherLogin"
