@@ -55,63 +55,19 @@ class HomeController extends Controller
 
                 $today = "['$date1']";
             }
-            $de = '';
-            foreach ($data as $item) {
-
-                $teacher_link = route('teacher.session.classRoom', [base64_encode($item->id), '2']);
-                $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
-                $finishTime = Carbon::parse($item->teacher_time)->timestamp;
-
-                $totalDuration = $finishTime - $startTime;
-                $newTime = $totalDuration * 1000;
-                if ($newTime > 1000) {
-                    $de .= "
-            <script>
-            var ss_" . $item->id . " =  setInterval(() => {
-                 $('.actions" . $item->id . "').prepend(`
-                    <a type='button' class='btn btn-label-info' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
-                 `);
-
-                    clearInterval(ss_" . $item->id . ");
-                    }, " . $newTime . ")";
-
-                    $de .= "
-            </script>
-            ";
-                }
-            }
-            return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
+            return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', $today_search]
         ])->get();
-        $de = '';
-        foreach ($data as $item) {
-            $teacher_link = route('teacher.session.classRoom', [base64_encode($item->id), '2']);
-            $startTime = Carbon::parse(now($this->timezone()))->addMinutes(5)->timestamp;
-            $finishTime = Carbon::parse($item->teacher_time)->timestamp;
+        $tomorrow_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
+            ['teacher_id', $teacher_id],
+            ['teacher_date', Carbon::parse(now(), $st_timezone)->addDay()->format('Y-m-d')]
+        ])->whereTime('teacher_time', '>=', '00:00')->whereTime('teacher_time', '<=', '01:00')->get();
 
-            $totalDuration = $finishTime - $startTime;
-            $newTime = $totalDuration * 1000;
-            if ($newTime > 1000) {
-                $de .= "
-            <script>
-            var ss_" . $item->id . " =  setInterval(() => {
-                 $('.actions" . $item->id . "').prepend(`
-                    <a type='button' class='btn btn-label-info' target='_blank' data-session_id='" . $item->id . "' href='" . $teacher_link . "'><i class='bx bx-door-open me-1'></i> Enter</a>
-                 `);
-
-                    clearInterval(ss_" . $item->id . ");
-                    }, " . $newTime . ")";
-
-                $de .= "
-            </script>
-            ";
-            }
-        }
-        return view('teacher.home', compact('data', 'today', 'today_search', 'de', 'teacher_data'));
+        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions'));
     }
 
     public function id()
