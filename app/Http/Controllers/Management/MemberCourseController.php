@@ -195,11 +195,17 @@ class MemberCourseController extends Controller
                             return back()->withInput();
                         }
 
-                        $total_course_duration += $item['duration'];
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                            $remaining = $max_course_duration - $total_course_duration;
+                            $dates[$counter]['duration'] = $remaining;
+                            $total_course_duration += $remaining;
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
+                        }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
-                        $dates[$counter]['duration'] = $item['duration'];
                         $counter++;
                     }
                 }
@@ -437,11 +443,16 @@ class MemberCourseController extends Controller
                             return back()->withInput();
                         }
 
-                        $total_course_duration += $item['duration'];
-                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                            $remaining = $max_course_duration - $total_course_duration;
+                            $dates[$counter]['duration'] = $remaining;
+                            $total_course_duration += $remaining;
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
+                        }                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
-                        $dates[$counter]['duration'] = $item['duration'];
                         $counter++;
                     }
                 }
@@ -673,7 +684,7 @@ class MemberCourseController extends Controller
             ]);
             $course_member = MemberCourse::find($member_course_id);
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
-            $courseHourse = ($request->suggested_total_hours * 60) - $usedHours;
+            $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
             $parent = Student::find($id);
             $parent_hour_rate = $parent->hour_rate; # total parent hours
             $course_type = $parent->course_type;
@@ -691,7 +702,7 @@ class MemberCourseController extends Controller
                 // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
-                $condition = $total_course_duration < $courseHourse;
+                $condition = $total_course_duration < $max_course_duration;
 
             } else if ($course_type == "2") {
                 // subscription
@@ -715,11 +726,17 @@ class MemberCourseController extends Controller
                             return back()->withInput();
                         }
 
-                        $total_course_duration += $item['duration'];
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                            $remaining = $max_course_duration - $total_course_duration;
+                            $dates[$counter]['duration'] = $remaining;
+                            $total_course_duration += $remaining;
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
+                        }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
-                        $dates[$counter]['duration'] = $item['duration'];
                         $counter++;
                     }
                 }
@@ -727,13 +744,13 @@ class MemberCourseController extends Controller
                 if ($course_type == "0") {
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
-                    $condition = $total_course_duration < $courseHourse;
+                    $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription
                 }
             }
 
-            $total_member_course_hours = $total_course_duration / 60;
+            $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
                     $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
@@ -876,7 +893,7 @@ class MemberCourseController extends Controller
             }
             MemberCourseDetails::where([['member_course_id', $member_course_id], ['status', '1']])->forceDelete();
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
-            $courseHourse = ($request->suggested_total_hours * 60) - $usedHours;
+            $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
             $parent = Student::find($id);
             $parent_hour_rate = $parent->hour_rate; # total parent hours
             $course_type = $parent->course_type;
@@ -894,7 +911,7 @@ class MemberCourseController extends Controller
                 // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
-                $condition = $total_course_duration < $courseHourse;
+                $condition = $total_course_duration < $max_course_duration;
 
             } else if ($course_type == "2") {
                 // subscription
@@ -917,12 +934,17 @@ class MemberCourseController extends Controller
                             session()->flash('danger', 'someting went wrong duration field on schedual is missing');
                             return back()->withInput();
                         }
-
-                        $total_course_duration += $item['duration'];
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                            $remaining = $max_course_duration - $total_course_duration;
+                            $dates[$counter]['duration'] = $remaining;
+                            $total_course_duration += $remaining;
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
+                        }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
-                        $dates[$counter]['duration'] = $item['duration'];
                         $counter++;
                     }
                 }
@@ -930,13 +952,12 @@ class MemberCourseController extends Controller
                 if ($course_type == "0") {
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
-                    $condition = $total_course_duration < $courseHourse;
+                    $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription
                 }
             }
-
-            $total_member_course_hours = $total_course_duration / 60;
+            $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
                     $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course

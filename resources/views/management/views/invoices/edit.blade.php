@@ -449,8 +449,6 @@
                     totalCoursesDiscount / 100)) +
                 parseFloat(totalCoursesAdditionals);
 
-            console.log(totalDiscountedCustomPrice)
-
             $('.total_totalPrice').html('');
             $('.total_totalPrice').html(totalPrice);
 

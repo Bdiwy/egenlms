@@ -281,7 +281,7 @@ class InvoiceController extends Controller
             DB::commit();
 
             session()->flash('success', 'Edit invoice Successfully');
-            return redirect()->route($this->resource['route'] . '.index');
+            return redirect()->route($this->resource['route'] . '.show', $id);
 
         } catch (Exception $e) {
             DB::rollBack();

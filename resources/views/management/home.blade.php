@@ -354,6 +354,9 @@
                 mode: 'range',
                 defaultDate: {!! $flatpicker !!}
             })
+
+            $('.basicFlatpickr_reschedual').flatpickr({})
+
             $('.time-picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,
