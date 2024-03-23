@@ -278,7 +278,7 @@
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="class_id" class="class_id_form_add_queue">
-                    <label for="">Who is want cancel ?</label>
+                    <label for="">Who wants to cancel ?</label>
                     <select class="form-control" name="cancel_by">
                         <option value="5">Teacher cancel</option>
                         <option value="6">Student cancel</option>
