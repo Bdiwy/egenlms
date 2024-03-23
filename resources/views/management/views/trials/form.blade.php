@@ -35,7 +35,7 @@
 
             <div class="col-md-6">
                 <label class="fw-bolder mt-3">Teacher</label>
-                <select name="teacher_id" class="form-select {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
+                <select name="teacher_id" class="form-select select2 {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
                     <option selected disabled>Choose teacher</option>
                     @foreach ($teachers as $teacher)
                         <option value="{{ $teacher->id }}" @if ((isset($item) && $item->teacher_id == $teacher->id) || old('teacher_id')) selected @endif>

@@ -657,7 +657,7 @@ class MemberCourseDetailsController extends Controller
             if ($request->makupclass == '1') {
                 // reschdual
                 $request->validate([
-                    "date" => "required|required|date|after_or_equal:today",
+                    "date" => "required|required|date",
                     "time" => "required|date_format:H:i",
                 ]);
                 $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($request->class_id);
@@ -1001,7 +1001,7 @@ class MemberCourseDetailsController extends Controller
     {
         $request->validate([
             'member_course_id' => 'required|numeric',
-            'date' => 'required|after:yesterday',
+            'date' => 'required|date',
             'time' => 'required',
             'duration' => 'required|numeric',
             'teacher' => 'required|numeric',

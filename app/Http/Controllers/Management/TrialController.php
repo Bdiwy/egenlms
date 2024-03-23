@@ -100,7 +100,7 @@ class TrialController extends Controller
             DB::commit();
             session()->flash('success', "Added successfully");
             // return redirect()->route('management.families.showy', $$parent_details->parent_id);
-            return redirect()->back();
+            return redirect()->route('management.members.show', $id);
         } catch (\Exception $e) {
 
             DB::rollBack();
