@@ -290,7 +290,7 @@
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger">*</b></label>
             {!! Form::number('hour_rate', null, [
                 'id' => 'hour_rate',
-                'step' => '0.01',
+                'step' => '0.001',
                 'placeholder' => 'Hour Rate',
                 'class' => 'form-control',
             ]) !!}
