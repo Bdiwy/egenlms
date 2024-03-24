@@ -194,8 +194,9 @@ class HomeController extends Controller
             '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
-        if ($data->member_courses) {
-            $member_courses = $data->member_courses;
+        $courses = $data->member_courses()->whereIn('status', [1, 2]);
+        if ($courses) {
+            $member_courses = $courses;
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
