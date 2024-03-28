@@ -273,6 +273,32 @@ class Controller extends BaseController
         }
     }
 
+    public function getGroupId($groupName) {
+        $URL_LINK = env('WHATSAPP_SERVER_URL');
+
+        $client = new Client();
+
+        $body = [
+            "groupName" => $groupName,
+        ];
+        $headers = [
+            'Content-Type' => 'application/json'
+        ];
+        $request = new Request("POST", $URL_LINK . '/get-group-id', $headers, json_encode($body));
+
+        try {
+            $response = $client->send($request);
+            $returned = json_decode($response->getBody()->getContents());
+            if ($returned->status == 404) {
+                return null;
+            } else {
+                return $returned->group_id;
+            }
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            return null;
+        }
+    }
+
     public function sendClassReminderByAllMethods($session_id, $type = 1, $reciever = 0)
     {
         // type [1 => pending, 11 => make-up]

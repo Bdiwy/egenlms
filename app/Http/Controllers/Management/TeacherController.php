@@ -109,7 +109,7 @@ class TeacherController extends Controller
 
             'currency' => 'required',
             'hour_rate' => 'required',
-            'group_id' => 'nullable',
+            'group_name' => 'nullable',
 
             'zoom_email' => 'nullable',
             'zoom_password' => 'nullable',
@@ -117,7 +117,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_id', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
+        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
 
@@ -126,6 +126,15 @@ class TeacherController extends Controller
 
         $inputs['timezone_diff'] = $selectTz;
 
+        if (!is_null($inputs['group_name'])) {
+            $con = new Controller;
+            $groupID = $con->getGroupId($inputs['group_name']);
+            $inputs['group_id'] = $groupID;
+            $inputs['group_name'] = $request->group_name;
+        } else {
+            $inputs['group_id'] = null;
+            $inputs['group_name'] = null;
+        }
 
         $teacher = Teacher::create($inputs);
 
@@ -184,7 +193,7 @@ class TeacherController extends Controller
             'zoomPassword' => 'nullable',
             'fine_per_hour' => 'required|min:0',
             'zoom_meeting_link' => 'nullable',
-            'group_id' => 'nullable',
+            'group_name' => 'nullable',
 
         ];
 
@@ -216,7 +225,15 @@ class TeacherController extends Controller
                 );
             }
             $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
-
+            if (!is_null($inputs['group_name'])) {
+                $con = new Controller;
+                $groupID = $con->getGroupId($inputs['group_name']);
+                $inputs['group_id'] = $groupID;
+                $inputs['group_name'] = $request->group_name;
+            } else {
+                $inputs['group_id'] = null;
+                $inputs['group_name'] = null;
+            }
             $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");

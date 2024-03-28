@@ -25,7 +25,9 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
-use Illuminate\Http\Request;
+// use Illuminate\Http\Request;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Client;
 use App\Models\GroupSessions;
 use Illuminate\Support\Collection;
 
@@ -58,9 +60,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', function () {
-    return true;
-});
+Route::get('run', 'Controller@getGroupId');
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
@@ -362,13 +362,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     // add_teacher_courses
 
-//    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
-//    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
-//    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
-//    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
-//    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
-//    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
-//    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
+    //    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
+    //    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
+    //    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
+    //    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
+    //    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
+    //    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
+    //    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
 
     # all routs of teachers
     Route::delete('teachers/multiDelete', 'TeacherController@multiDelete')->name('teachers.multiDelete');
@@ -437,7 +437,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::prefix('conflicts')->controller(ConflictContrller::class)->group(function () {
         Route::get('index/{status?}', 'index')->name('conflicts.index');
         Route::post('resolve', 'resolve')->name('conflicts.resolve');
-//        Route::post('edit', 'update')->name('profile.update');
+        //        Route::post('edit', 'update')->name('profile.update');
     });
 
     # Groups
