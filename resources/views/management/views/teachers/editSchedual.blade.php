@@ -32,14 +32,16 @@
                                     $available_hours_count += $memberCourse->total_hours;
                                 }
                             @endphp
-                            <label class="fw-bolder">Total Hours</label>
-                            {!! Form::number('suggested_total_hours', $hours_average, [
-                                'id' => 'age',
-                                'step' => '0.01',
-                                'required',
-                                'min' => '0',
-                                'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
-                            ]) !!}
+                            @if($memberCourse->parent->course_type != 0)
+                                <label class="fw-bolder">Total Hours</label>
+                                {!! Form::number('suggested_total_hours', $hours_average, [
+                                    'id' => 'age',
+                                    'step' => '0.01',
+                                    'required',
+                                    'min' => '0',
+                                    'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
+                                ]) !!}
+                            @endif
 
                             <label class="fw-bolder mt-3">Courses</label>
                             <select name="course_id" required

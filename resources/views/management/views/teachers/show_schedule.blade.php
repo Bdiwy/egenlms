@@ -162,6 +162,8 @@
                                                         case '2':
                                                             $class = 'warning';
                                                             break;
+                                                        default:
+                                                            $class='dark';
                                                     }
                                             }
                                         @endphp

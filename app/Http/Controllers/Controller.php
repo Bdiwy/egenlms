@@ -922,7 +922,7 @@ class Controller extends BaseController
                             return back()->withInput();
                         }
 
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration and $course_type != 0) {
                             $remaining = $max_course_duration - $total_course_duration;
                             $dates[$counter]['duration'] = $remaining;
                             $total_course_duration += $remaining;
@@ -969,34 +969,25 @@ class Controller extends BaseController
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $teacher->id;
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-
-                if ($checkTeacher[0]) {
-                    # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['parent_id'] = $parent->id;
-                    $classesinputs['student_id'] = $course_memebr_id->student_id;
-                    $classesinputs['teacher_id'] = $teacher_id;
-                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = $student_time;
-                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time'] = $student_time;
-                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
-                    $classesinputs['duration'] = $duration;
-                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-                    $classesinputs['class_status'] = 2; # Status of payment (course status)
-                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id'] = $old_course->course_id;
-                    $classesinputs['member_course_id'] = $new_course->id;
-                    MemberCourseDetails::create($classesinputs);
-                } else {
-                    # this is mean classes found in this date and time according to teacher
-                    session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->back()->withInput();
-                }
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['parent_id'] = $parent->id;
+                $classesinputs['student_id'] = $course_memebr_id->student_id;
+                $classesinputs['teacher_id'] = $teacher_id;
+                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $classesinputs['student_date'] = $student_time;
+                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $classesinputs['student_time'] = $student_time;
+                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $classesinputs['day'] = day_code($schedual_item['name']);
+                $classesinputs['duration'] = $duration;
+                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                $classesinputs['class_status'] = 2; # Status of payment (course status)
+                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id'] = $old_course->course_id;
+                $classesinputs['member_course_id'] = $new_course->id;
+                MemberCourseDetails::create($classesinputs);
             }
 
             if ($parent->invoice_payment_type == '1') {

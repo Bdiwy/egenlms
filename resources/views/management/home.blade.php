@@ -276,11 +276,14 @@
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bx-check'></i>
                                                             Attend Class</a>
+                                                        @php
+                                                            $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                        @endphp
                                                         <a class="dropdown-item cancelMarkClass"
                                                            data-class_date="{{ $item->student_date }}"
                                                            data-class_time="{{ $item->student_time }}"
                                                            data-course_type="{{$item->parent->course_type}}"
-                                                           data-invoice_date="{{Carbon::now()->setDay($item->parent->invoice_day)->lessThan(Carbon::now()) ? Carbon::now()->setDay($item->parent->invoice_day)->addMonth() : Carbon::now()->setDay($item->parent->invoice_day)}}"
+                                                           data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
                                                            data-bs-toggle="modal" data-bs-target="#cancelClass"
                                                            data-session_id="{{ $item->id }}"
                                                            data-type="{{ $item->type }}"

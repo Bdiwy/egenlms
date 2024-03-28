@@ -332,7 +332,7 @@ class TeacherController extends Controller
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
         if ($data->member_courses) {
-            $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2]);
+            $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2])->get();
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
@@ -856,8 +856,7 @@ class TeacherController extends Controller
                             session()->flash('danger', 'someting went wrong duration field on schedual is missing');
                             return back()->withInput();
                         }
-
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration and $course_type != 0) {
                             $remaining = $max_course_duration - $total_course_duration;
                             $dates[$counter]['duration'] = $remaining;
                             $total_course_duration += $remaining;
@@ -1029,13 +1028,13 @@ class TeacherController extends Controller
 
             DB::commit();
             session()->flash('success', "Create successfully");
-            return back();
+            return redirect()->back();
             // return redirect()->route('management.members.show', $student_id);
         } catch (Exception $e) {
 
             DB::rollBack();
             session()->flash('danger', $e->getTraceAsString());
-            return back()->withInput();
+            return redirect()->back()->withInput();
             // return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
     }
