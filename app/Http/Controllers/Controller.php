@@ -187,7 +187,7 @@ class Controller extends BaseController
         }
         $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1 ) . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1) . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -825,7 +825,7 @@ class Controller extends BaseController
         $parent_tz = $parent->timezone; # get parent tz from DB
         $system_tz = system_tz(); # get system tz from DB
 
-        if ($parent->invoice_type == '2' && $parent->course_type != '0') {
+        if ($parent->invoice_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -893,7 +893,11 @@ class Controller extends BaseController
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                return true;
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth(1);
+                }
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
@@ -933,7 +937,9 @@ class Controller extends BaseController
                     }
                 }
                 $currentDate->addDay();
-                if ($course_type == "1") {
+                if ($course_type == "0") {
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription

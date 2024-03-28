@@ -289,10 +289,7 @@ class TeacherController extends Controller
             })
             ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()
-            ->where(function ($query) {
-                $query->whereIn('status', ['0', '1', '2']);
-            });
+        $array_of_teacher_students = $data->member_courses()->whereIn('status', ['0', '1', '2'])->get();
 
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
@@ -307,7 +304,8 @@ class TeacherController extends Controller
         ));
     }
 
-    public function getTeacherHourRate(Request $request) {
+    public function getTeacherHourRate(Request $request)
+    {
         return response()->json([
             "hour_rate" => Teacher::select('hour_rate')->find($request->teacher_id)->hour_rate ?? 0,
         ]);
@@ -334,7 +332,7 @@ class TeacherController extends Controller
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
         if ($data->member_courses) {
-            $member_courses = $data->member_courses;
+            $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2]);
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
@@ -772,14 +770,13 @@ class TeacherController extends Controller
 
 
         if ($parent->course_type == '2') {
-            $available_hours_count = '<h5 class="text-center">Available Hours Count<span class="badge bg-primary">'.$available_hours_count.'</span></h5>';
-            $hours=true;
+            $available_hours_count = '<h5 class="text-center">Available Hours Count<span class="badge bg-primary">' . $available_hours_count . '</span></h5>';
+            $hours = true;
 
         } elseif ($parent->course_type == '0' or $parent->course_type == '1') {
-            $available_hours_count = '<h5 class="text-center">Courses Hours Count <span class="badge bg-primary">'. $parent_member_courses.'</span></h5>';
-            $hours=false;
+            $available_hours_count = '<h5 class="text-center">Courses Hours Count <span class="badge bg-primary">' . $parent_member_courses . '</span></h5>';
+            $hours = false;
         }
-
 
 
         $children = '';
@@ -792,7 +789,7 @@ class TeacherController extends Controller
             return response()->json([
                 'status' => 1,
                 'msg' => [
-                    'hours'=> $hours,
+                    'hours' => $hours,
                     'children' => $children,
                     'available_hours_count' => $available_hours_count,
                 ]
@@ -989,7 +986,7 @@ class TeacherController extends Controller
                     $classesinputs['student_time'] = $student_time;
                     $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($student_time);
+                    $classesinputs['day'] = day_code($schedual_item['name']);
                     $classesinputs['duration'] = $duration;
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial

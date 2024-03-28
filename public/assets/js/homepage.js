@@ -344,8 +344,18 @@ $(function () {
     $('.cancelMarkClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
-        if ($(this).data('session-data')['type'] == 3) {
+        if ($(this).data('type') == 3) {
             $("select[name='cancel_by'] option[value='6']").remove();
+        }
+        if ($(this).data('course_type') == 0) {
+            $('#flexCheckDefault5').attr('disabled', true);
+            $('#flexCheckDefault5').attr('checked', false);
+            $('#flexCheckDefault6').attr('checked', true);
+            $('.markClassAbsent__class').toggle();
+            $('.basicFlatpickr_reschedual').flatpickr({
+                minDate: 'today',
+                maxDate:  $(this).data('invoice_date')
+            });
         }
         var classDate = $(this).data('class_date');
         var ClassTime = $(this).data('class_time');
