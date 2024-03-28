@@ -83,11 +83,11 @@ class HomeController extends Controller
                 ->when($request->filled('teacher_id'), function ($query) use ($request) {
                     return $query->where('teacher_id', $request->teacher_id);
                 })
-                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
+                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
             } else {
-            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
+            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
         $final_data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
