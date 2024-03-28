@@ -21,14 +21,14 @@ class PermissionsSeeder extends Seeder
             'description' => '',
         ]);
 
-        $create_group = Permission::create([
+        $create_group = Permission::updateOrCreate([
             'name' => 'create-group',
             'display_name' => 'Create Groups',
             'section_id' => $show_group_perm->id,
             'description' => '',
         ]);
 
-        $edit_group = Permission::create([
+        $edit_group = Permission::updateOrCreate([
             'name' => 'edit-group',
             'display_name' => 'Edit Groups',
             'section_id' => $show_group_perm->id,
@@ -37,14 +37,14 @@ class PermissionsSeeder extends Seeder
 
 
 
-        $add_remove_students_from_group = Permission::create([
+        $add_remove_students_from_group = Permission::updateOrCreate([
             'name' => 'add-or-remove-students-group',
             'display_name' => 'Add Or Remove Students',
             'section_id' => $show_group_perm->id,
             'description' => '',
         ]);
 
-        $edit_student_teacher_hour_rate = Permission::create([
+        $edit_student_teacher_hour_rate = Permission::updateOrCreate([
             'name' => 'edit-student-and-teacher-hour-rate',
             'display_name' => 'Edit Teacher & Student Hour Rate',
             'section_id' => $show_group_perm->id,

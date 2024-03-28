@@ -63,7 +63,7 @@
                                         </div>
                                     </td>
 
-                                    <td>{!! hours_left($item->member_course_id, $item->type) !!}</td>
+                                    <td>{!! hours_left($item->member_course_id, $item->type??3) !!}</td>
 
                                     <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
 
