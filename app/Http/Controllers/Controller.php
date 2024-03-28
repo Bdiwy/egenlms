@@ -187,7 +187,7 @@ class Controller extends BaseController
         }
         $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1 ) . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1) . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -825,7 +825,7 @@ class Controller extends BaseController
         $parent_tz = $parent->timezone; # get parent tz from DB
         $system_tz = system_tz(); # get system tz from DB
 
-        if ($parent->invoice_type == '2' && $parent->course_type != '0') {
+        if ($parent->invoice_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -893,7 +893,11 @@ class Controller extends BaseController
             $dates = [];
             $counter = 0;
             if ($course_type == "0") {
-                return true;
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth(1);
+                }
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
@@ -918,7 +922,7 @@ class Controller extends BaseController
                             return back()->withInput();
                         }
 
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration and $course_type != 0) {
                             $remaining = $max_course_duration - $total_course_duration;
                             $dates[$counter]['duration'] = $remaining;
                             $total_course_duration += $remaining;
@@ -933,7 +937,9 @@ class Controller extends BaseController
                     }
                 }
                 $currentDate->addDay();
-                if ($course_type == "1") {
+                if ($course_type == "0") {
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
                     // subscription
@@ -963,34 +969,25 @@ class Controller extends BaseController
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $teacher->id;
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-
-                if ($checkTeacher[0]) {
-                    # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['parent_id'] = $parent->id;
-                    $classesinputs['student_id'] = $course_memebr_id->student_id;
-                    $classesinputs['teacher_id'] = $teacher_id;
-                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = $student_time;
-                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time'] = $student_time;
-                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
-                    $classesinputs['duration'] = $duration;
-                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-                    $classesinputs['class_status'] = 2; # Status of payment (course status)
-                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id'] = $old_course->course_id;
-                    $classesinputs['member_course_id'] = $new_course->id;
-                    MemberCourseDetails::create($classesinputs);
-                } else {
-                    # this is mean classes found in this date and time according to teacher
-                    session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->back()->withInput();
-                }
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['parent_id'] = $parent->id;
+                $classesinputs['student_id'] = $course_memebr_id->student_id;
+                $classesinputs['teacher_id'] = $teacher_id;
+                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $classesinputs['student_date'] = $student_time;
+                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $classesinputs['student_time'] = $student_time;
+                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $classesinputs['day'] = day_code($schedual_item['name']);
+                $classesinputs['duration'] = $duration;
+                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                $classesinputs['class_status'] = 2; # Status of payment (course status)
+                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id'] = $old_course->course_id;
+                $classesinputs['member_course_id'] = $new_course->id;
+                MemberCourseDetails::create($classesinputs);
             }
 
             if ($parent->invoice_payment_type == '1') {
