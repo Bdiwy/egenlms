@@ -288,7 +288,7 @@ class StudentController extends Controller
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
-            'group_id' => 'nullable',
+            'group_name' => 'nullable',
             'course_type' => 'required',
             'hour_rate' => 'required|numeric',
             'total_hour' => 'required|numeric',
@@ -318,6 +318,16 @@ class StudentController extends Controller
         $selectTz = $newTz->toOffsetName();
 
         $inputs['timezone_diff'] = $selectTz;
+        if (!is_null($inputs['group_name'])) {
+            $con = new Controller;
+            $groupID = $con->getGroupId($inputs['group_name']);
+            $inputs['group_id'] = $groupID;
+            $inputs['group_name'] = $request->group_name;
+        } else {
+            $inputs['group_id'] = null;
+            $inputs['group_name'] = null;
+        }
+        
         // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
 
@@ -483,7 +493,7 @@ class StudentController extends Controller
             // 'city' => 'required',
             // 'country' => 'required',
             // 'timezone' => 'required',
-            'group_id' => 'nullable',
+            'group_name' => 'nullable',
             'fees' => 'required|numeric|min:0'
         ]);
 
@@ -499,6 +509,15 @@ class StudentController extends Controller
                 ['user_id'     => $id, 'user_type'     => '1'],
                 ['password'          => $request->password]
             );
+        }
+        if (!is_null($inputs['group_name'])) {
+            $con = new Controller;
+            $groupID = $con->getGroupId($inputs['group_name']);
+            $inputs['group_id'] = $groupID;
+            $inputs['group_name'] = $request->group_name;
+        } else {
+            $inputs['group_id'] = null;
+            $inputs['group_name'] = null;
         }
         $item->update($inputs);
 

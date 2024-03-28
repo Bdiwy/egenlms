@@ -106,10 +106,10 @@
 
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger"></b></label>
-        {!! Form::text('group_id', null, [
+        {!! Form::text('group_name', null, [
             'id' => 'group_id',
             'placeholder' => 'Whatsapp Group name',
-            'class' => 'form-control' . ($errors->has('group_id') ? ' is-invalid' : null),
+            'class' => 'form-control' . ($errors->has('group_name') ? ' is-invalid' : null),
         ]) !!}
     </div>
 
