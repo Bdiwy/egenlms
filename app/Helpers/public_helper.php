@@ -468,12 +468,12 @@ function getClassTeacherReport($filter, $item, $status, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
+        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->where('class_status', '!=','0')->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
 
         return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
     } elseif ($filter == 2) {
         // filter by date
-        $results = MemberCourseDetails::where([['teacher_date', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
+        $results = MemberCourseDetails::where([['teacher_date', $item], ['status', $status]])->where('class_status', '!=','0')->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
 
         return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
     }

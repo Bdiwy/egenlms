@@ -364,7 +364,7 @@ class HomeController extends Controller
     public function history_lesson($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('student_id', $id)->orderBy('student_date', 'ASC')->get();
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id],['status','!=','1']])->orderBy('student_date', 'DESC')->get();
 
         return view('teacher.views.history', compact('data'));
     }

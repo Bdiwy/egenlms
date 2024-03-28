@@ -191,7 +191,7 @@ class RegisterController extends Controller
         } else if ($user->code != $code) {
             return redirect()->back()->withErrors(['error' => 'Wrong Verification Code'])->withInput();
         }
-        Student::where('id', $user_id)->first()->update(['status' => 'Active']);
+        Student::where('id', $user_id)->first()->update(['status' => 'Trial']);
         OTP::destroy($user->id);
 
         return redirect(route('student.home'));

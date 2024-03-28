@@ -16,7 +16,7 @@
 <!-- Hoverable Table rows -->
 <div class="card">
     <h5 class="card-header">Course Details</h5>
-    <div class="table-responsive text-nowrap">
+    <div class="table-responsive">
         <table class="table table-hover">
             <thead>
                 <tr>
