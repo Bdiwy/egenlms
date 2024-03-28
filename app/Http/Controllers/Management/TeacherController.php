@@ -350,7 +350,7 @@ class TeacherController extends Controller
         );
         if ($data->member_courses) {
 
-            $member_courses = $data->member_courses()->whereIn('status', ['0', '1', '2'])->get();
+            $member_courses = $data->member_courses()->whereIn('status', ['0', '1', '2','5'])->get();
 
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
