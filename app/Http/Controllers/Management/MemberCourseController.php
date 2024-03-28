@@ -443,14 +443,15 @@ class MemberCourseController extends Controller
                             return back()->withInput();
                         }
 
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration and $course_type != 0) {
                             $remaining = $max_course_duration - $total_course_duration;
                             $dates[$counter]['duration'] = $remaining;
                             $total_course_duration += $remaining;
                         } else {
                             $total_course_duration += $item['duration'];
                             $dates[$counter]['duration'] = $item['duration'];
-                        }                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                        }
+                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
                         $counter++;
@@ -934,7 +935,7 @@ class MemberCourseController extends Controller
                             session()->flash('danger', 'someting went wrong duration field on schedual is missing');
                             return back()->withInput();
                         }
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
+                        if ($total_course_duration + $item['duration'] >= $max_course_duration and $course_type != 0) {
                             $remaining = $max_course_duration - $total_course_duration;
                             $dates[$counter]['duration'] = $remaining;
                             $total_course_duration += $remaining;

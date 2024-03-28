@@ -149,8 +149,7 @@
                                                     }
                                                     $left_rowspans = 0;
                                                 }
-                                            } else {
-                                                if (isset($teacher_schedule[$counter][$hour])) {
+                                            } else if (isset($teacher_schedule[$counter][$hour])) {
                                                     $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
                                                     $course_status = $teacher_schedule[$counter][$hour]['course_status'];
                                                     switch ($course_status) {
@@ -163,8 +162,9 @@
                                                         case '2':
                                                             $class = 'warning';
                                                             break;
+                                                        default:
+                                                            $class='dark';
                                                     }
-                                                }
                                             }
                                         @endphp
                                         @if(isset($teacher_schedule[$counter][$hour]))
@@ -187,7 +187,7 @@
                                                     <ul class="dropdown-menu">
                                                         <li><a class="dropdown-item"
                                                                href=" {{ route('management.members.show', $teacher_schedule[$counter][$hour]['student_id']) }}"><i
-                                                                     class="bx bx-show me-2"></i> Show
+                                                                    class="bx bx-show me-2"></i> Show
                                                                 {{ $teacher_schedule[$counter][$hour]['student_name'] }}
                                                                 Details </a>
                                                         </li>
@@ -334,10 +334,10 @@
                     success: function (data) {
                         if (data.status == '1') {
                             $('#available_hours_count').val(data.msg.available_hours_count);
-                        //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
+                            //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
                             $('.available_hours_count').html(data.msg.available_hours_count);
                             $('#student_id').html(data.msg.children);
-                        //     console.log(data.msg.hours);
+                            //     console.log(data.msg.hours);
                             if (data.msg.hours) {
                                 $('#Hours_Coures').removeClass('d-none');
                             }
