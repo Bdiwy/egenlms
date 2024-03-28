@@ -289,10 +289,7 @@ class TeacherController extends Controller
             })
             ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()
-            ->where(function ($query) {
-                $query->whereIn('status', ['0', '1', '2']);
-            });
+        $array_of_teacher_students = $data->member_courses()->whereIn('status', ['0', '1', '2'])->get();
 
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
@@ -334,7 +331,7 @@ class TeacherController extends Controller
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
         if ($data->member_courses) {
-            $member_courses = $data->member_courses;
+            $member_courses = $data->member_courses()->whereIn('status', ['0', '1', '2'])->get();
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
