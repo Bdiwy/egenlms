@@ -321,13 +321,6 @@ class TeacherController extends Controller
         ));
     }
 
-    public function getTeacherHourRate(Request $request)
-    {
-        return response()->json([
-            "hour_rate" => Teacher::select('hour_rate')->find($request->teacher_id)->hour_rate ?? 0,
-        ]);
-    }
-
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -399,6 +392,13 @@ class TeacherController extends Controller
         } else {
             $member_courses = null;
         }
+    }
+
+    public function getTeacherHourRate(Request $request)
+    {
+        return response()->json([
+            "hour_rate" => Teacher::select('hour_rate')->find($request->teacher_id)->hour_rate ?? 0,
+        ]);
     }
 
     public function monthly_classes($id)
@@ -791,10 +791,13 @@ class TeacherController extends Controller
         if ($parent->course_type == '2') {
             $available_hours_count = '<h5 class="text-center">Available Hours Count<span class="badge bg-primary">' . $available_hours_count . '</span></h5>';
             $hours = true;
-
         } elseif ($parent->course_type == '0' or $parent->course_type == '1') {
             $available_hours_count = '<h5 class="text-center">Courses Hours Count <span class="badge bg-primary">' . $parent_member_courses . '</span></h5>';
-            $hours = false;
+            if ($parent->course_type == '0') {
+                $hours = false;
+            } else {
+                $hours = true;
+            }
         }
 
 
@@ -832,6 +835,19 @@ class TeacherController extends Controller
             't_hour_rate' => 'required|numeric'
             // 'value.*' => 'required',
         ]);
+
+        $found = false;
+        foreach ($request->schedule as $item) {
+            if (isset($item['value'])) {
+                $found = true;
+                break;
+            }
+        }
+        if (!$found) {
+            session()->flash('danger', 'something went wrong you must select at least one day from schedule');
+            return back()->withInput();
+        }
+
         try {
             DB::beginTransaction();
             $parent = Student::find($request->parent_id);
@@ -839,6 +855,8 @@ class TeacherController extends Controller
             $parent_id = $request['parent_id'];
             $course_type = $parent->course_type;
             $max_course_duration = $request->suggested_total_hours * 60;
+            $total_hour_parent_duration = $parent->total_hour * 60;
+            $unseen_total_course_duration = 0;
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
@@ -875,13 +893,35 @@ class TeacherController extends Controller
                             session()->flash('danger', 'someting went wrong duration field on schedual is missing');
                             return back()->withInput();
                         }
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration and $course_type != 0) {
-                            $remaining = $max_course_duration - $total_course_duration;
-                            $dates[$counter]['duration'] = $remaining;
-                            $total_course_duration += $remaining;
+                        if ($course_type == "2") {
+                            if ($total_course_duration >= $max_course_duration) {
+                                if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
+                                    $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $unseen_total_course_duration += $remaining;
+                                } else {
+                                    $unseen_total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            } else {
+                                if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                    $remaining = $max_course_duration - $total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $total_course_duration += $remaining;
+                                } else {
+                                    $total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            }
                         } else {
-                            $total_course_duration += $item['duration'];
-                            $dates[$counter]['duration'] = $item['duration'];
+                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                $remaining = $max_course_duration - $total_course_duration;
+                                $dates[$counter]['duration'] = $remaining;
+                                $total_course_duration += $remaining;
+                            } else {
+                                $total_course_duration += $item['duration'];
+                                $dates[$counter]['duration'] = $item['duration'];
+                            }
                         }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
@@ -990,6 +1030,7 @@ class TeacherController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
+
                 $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
 
                 if ($checkTeacher[0]) {
@@ -1154,6 +1195,13 @@ class TeacherController extends Controller
         return view('management.views.teachers.editSchedual', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'filteredArray_new'));
     }
 
+    public function create_schedual($id)
+    {
+        $resource = $this->resource;
+        $data = Teacher::find($id);
+        return view('management.views.teachers.createSchedual', compact('resource', 'data'));
+    }
+
 
     public function update_schedual(Request $request, $id, $student_id, $member_course_id)
     {
@@ -1162,13 +1210,25 @@ class TeacherController extends Controller
             DB::beginTransaction();
             $request->validate([
                 'start_date' => 'required',
-                'suggested_total_hours' => 'nullable|numeric', // TODO:fix
+                'suggested_total_hours' => 'nullable|numeric',
                 'teacher_id' => 'required|numeric',
                 'course_id' => 'required|numeric',
                 'schedule' => 'required|array',
                 's_hour_rate' => 'required|numeric',
                 't_hour_rate' => 'required|numeric'
             ]);
+            $found = false;
+            foreach ($request->schedule as $item) {
+                if (isset($item['value'])) {
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                session()->flash('danger', 'something went wrong you must select at least one day from schedule');
+                return back()->withInput();
+            }
+
             $course_member = MemberCourse::find($member_course_id);
             MemberCourseDetails::where([['member_course_id', $member_course_id], ['status', '1']])->forceDelete();
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
@@ -1176,6 +1236,8 @@ class TeacherController extends Controller
             $parent = Student::find($id);
             $course_type = $parent->course_type;
             $parent_hour_rate = $parent->hour_rate; # total parent hours
+            $total_hour_parent_duration = $parent->total_hour * 60;
+            $unseen_total_course_duration = 0;
 
             $parent_tz = $parent->timezone; # timezone of parent
             $teacher_tz = teacher_tz($request->teacher_id); # get tz from DB
@@ -1218,13 +1280,35 @@ class TeacherController extends Controller
                             return back()->withInput();
                         }
 
-                        if ($total_course_duration + $item['duration'] >= $max_course_duration) {
-                            $remaining = $max_course_duration - $total_course_duration;
-                            $dates[$counter]['duration'] = $remaining;
-                            $total_course_duration += $remaining;
+                        if ($course_type == "2") {
+                            if ($total_course_duration >= $max_course_duration) {
+                                if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
+                                    $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $unseen_total_course_duration += $remaining;
+                                } else {
+                                    $unseen_total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            } else {
+                                if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                    $remaining = $max_course_duration - $total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $total_course_duration += $remaining;
+                                } else {
+                                    $total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            }
                         } else {
-                            $total_course_duration += $item['duration'];
-                            $dates[$counter]['duration'] = $item['duration'];
+                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                $remaining = $max_course_duration - $total_course_duration;
+                                $dates[$counter]['duration'] = $remaining;
+                                $total_course_duration += $remaining;
+                            } else {
+                                $total_course_duration += $item['duration'];
+                                $dates[$counter]['duration'] = $item['duration'];
+                            }
                         }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;

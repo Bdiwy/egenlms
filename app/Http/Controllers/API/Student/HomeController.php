@@ -65,11 +65,12 @@ class HomeController extends ApiBaseController
         }
         $data = fmcToken::updateOrCreate(
             [
-                "user_id" => $id,
-                "user_type" => '1' # 1=>student {||} 2=>teacher
+                "token" => $request->token
             ],
             [
-                "token" => $request->token
+                "token" => $request->token,
+                "user_id" => $id,
+                "user_type" => '1' # 1=>student {||} 2=>teacher
             ]
         );
 
