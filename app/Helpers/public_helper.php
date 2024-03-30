@@ -483,10 +483,10 @@ function getPaidTeacherReport($filter, $item, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
+        $results = MemberCourseDetails::where('student_id', $item)->where('class_status', '!=','0')->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     } elseif ($filter == 2) {
         // filter by date
-        $results = MemberCourseDetails::whereDate('teacher_date', $item)->whereIn('class_status', ['1', '2'])->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
+        $results = MemberCourseDetails::whereDate('teacher_date', $item)->whereIn('class_status', '!=','0')->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     }
 
     $total_price = 0;

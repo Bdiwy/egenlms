@@ -60,7 +60,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', 'Controller@getGroupId');
+Route::get('run', function () {
+    $date = Carbon::now('Europe/London')->addMonths(2);
+    return $date->format('Y-m-d h:i'); 
+});
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
