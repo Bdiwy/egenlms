@@ -25,6 +25,7 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
+
 // use Illuminate\Http\Request;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Client;
@@ -60,7 +61,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 });
 
 
-Route::get('run', 'Controller@getGroupId');
+Route::get('run', function () {
+    $controller = new Controller;
+    return $controller->renew_course(2833);
+});
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
@@ -404,6 +408,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
     Route::get('teacher/edit-course/{id}', 'TeacherController@edit_schedual')->name('teacher.edit.schedual');
+    Route::get('teacher/create-course/{id}', 'TeacherController@create_schedual')->name('teacher.create.schedual');
     Route::patch('teacher/update-edit-course/{parent_id}/{student_id}/{course_id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
 
 

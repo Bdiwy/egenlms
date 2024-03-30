@@ -119,7 +119,7 @@ class HomeController extends Controller
                     if ($session->accounting_statement == 1) {
                         $salary_til_now += $hour_rate * $duration;
                     } else if ($session->accounting_statement == 2) {
-                        $courses = MemberCourse::where([['parent_id', $session->parent_id], ['student_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
+                        $courses = MemberCourse::where([['parent_id', $session->parent_id], ['family_member_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
                         if ($courses->count() > 0) {
                             $salary_til_now += $hour_rate * $duration;
                         }
