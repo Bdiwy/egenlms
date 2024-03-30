@@ -254,35 +254,8 @@
                 </div>
             </div>
         </div>
-
-        <div class="modal fade" id="addcouresModal" tabindex="-1" aria-labelledby="addcouresModalLabel"
-             aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                {{ Form::open([
-                    'route' => ['management.teacher.store_schedual', $data->id],
-                    'files' => false,
-                    'class' => 'students_form',
-                    'id' => 'students_form'
-                ]) }}
-                <div class="modal-content">
-                    <div class="modal-header">
-                        {{-- <h1 class="modal-title fs-5" id="addcouresModalLabel">Add new course</h1> --}}
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        @include('management.views.teachers.createSchedual')
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary sbmit_btn">Save changes</button>
-                    </div>
-                </div>
-                {!! Form::close() !!}
-
-            </div>
-        </div>
     </div>
-    <button class="btn btn-label-primary"
+    <a class="btn btn-label-primary"
             style="position: fixed;
             bottom: 60px;
             right: 20px;
@@ -294,7 +267,7 @@
             border-radius: 50%;
             font-size: 20px;
             cursor: pointer;"
-            data-bs-toggle="modal" data-bs-target="#addcouresModal"><i class='bx bx-plus-medical'></i></button>
+            href="{{route("management.teacher.create.schedual", [$data->id])}}"><i class='bx bx-plus-medical'></i></a>
 @endsection
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>

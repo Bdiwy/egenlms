@@ -52,7 +52,6 @@
                 'class' => $errors->has('suggested_total_hours') ? 'form-control is-invalid' : 'form-control',
             ]) !!}
         @endif
-
         <label class="fw-bolder mt-3">Courses</label>
         <select name="course_id" required
                 class="form-select select2 {{ $errors->has('course_id') ? ' is-invalid' : null }}">
@@ -126,7 +125,7 @@
                 <div class='input-group'>
                     <input
                         class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
-                        id="s_hour_rate" type="number" required name="student_hour_rate" step=".001"
+                        id="s_hour_rate" type="number" required name="s_hour_rate" step=".001"
                         @if (isset($resource['action']) && $resource['action'] == 'Edit')
                             @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
                         disabled @else value="{{ $memberCourse->parent_hour_rate }}" @endif
@@ -166,7 +165,7 @@
                 <div class='input-group'>
                     <input
                         class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
-                        id="t_hour_rate" type="number" required name="teacher_hour_rate" step=".001"
+                        id="t_hour_rate" type="number" required name="t_hour_rate" step=".001"
                         @if (isset($resource['action']) && $resource['action'] == 'Edit')
                             @if (is_null($memberCourse->teacher_hour_rate)) disabled @else value="{{ $memberCourse->teacher_hour_rate }}" @endif
                         @else

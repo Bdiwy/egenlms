@@ -52,7 +52,27 @@ class InvoiceDaySender extends Command
                 DB::beginTransaction();
                 if ($parent->member_course->isNotEmpty()) {
                     foreach ($parent->member_course as $course) {
-                        $invoice = $course->invoice;
+                        //For Every Student
+                        $prfix = substr(system_details()->company_name, 0, 2);
+                        $serialNumber = $prfix . random_int(10000, 99999);
+                        while (Invoice::where('serial', $serialNumber)->exists()) {
+                            $serialNumber = $prfix . random_int(10000, 99999);
+                        }
+                        $invoice = new Invoice();
+                        $invoice->serial = $serialNumber;
+                        $invoice->price = $course->price;
+                        $invoice->additional = 0;
+                        $invoice->discount = 0;
+                        $invoice->currency = $parent->currency;
+                        $invoice->fees = $parent->fees / 100;
+                        $invoice->status = 0;
+                        $invoice->due_date = date('Y-m-d', time());
+                        $invoice->parent_id = $parent->id;
+                        $invoice->member_course_id = ["$course->id"];
+                        $invoice->save();
+                        $course->has_invoice = $invoice->id;
+                        $course->save();
+
                         $price = $course->parent->hour_rate * $course->parent->total_hour;
                         $sendToGroup = $course->parent->group_id;
                         $sendToPhone = $course->parent->group_id;

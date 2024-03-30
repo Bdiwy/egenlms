@@ -37,6 +37,7 @@
                             <select class="form-select col-3" name="filter" aria-label="Default select example">
                                 <option value="1" @if (request()->has('filter') && request()->filter == 1) selected @endif> Student </option>
                                 <option value="2" @if (request()->has('filter') && request()->filter == 2) selected @endif> Date </option>
+                                <option value="3" @if (request()->has('filter') && request()->filter == 3) selected @endif> Parent </option>
                             </select>
                         </div>
 
@@ -77,6 +78,14 @@
                                 {{ $to_date }}</span></h5>
                     </div>
                     @include('management.views.salary_class_report.bystudent')
+                @endif
+
+                @if ($filter == 3)
+                    <div class="card-header">
+                        <h5>Report By Parent <span class="badge bg-label-primary">{{ $from_date }} -
+                                {{ $to_date }}</span></h5>
+                    </div>
+                    @include('management.views.salary_class_report.byparent')
                 @endif
 
             </div>
