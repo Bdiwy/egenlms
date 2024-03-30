@@ -62,7 +62,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    return true;
+    $controller = new Controller;
+    return $controller->renew_course(2833);
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {

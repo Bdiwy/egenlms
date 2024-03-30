@@ -673,6 +673,7 @@ class MemberCourseController extends Controller
         $resource['action'] = 'Create Member Course';
         $item = FamilyMembers::find($student_id);
         $memberCourse = MemberCourse::findOrFail($course_member_id);
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
         // $languages = Language::select('id','code','name','name_native')->get();
         $courses = Course::all();
         $teachers = Teacher::where('status', 'Active')->get();
@@ -695,7 +696,7 @@ class MemberCourseController extends Controller
                 $array_of_days[] = $member_course_details_item->day;
             }
         }
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
     }
 
     public function activateCourse($user_id, $student_id, $course_member_id)
@@ -745,6 +746,20 @@ class MemberCourseController extends Controller
                 's_hour_rate' => 'required|numeric',
                 't_hour_rate' => 'required|numeric'
             ]);
+
+            $containsValue = false;
+            foreach ($request->schedule as $item) {
+                if (isset($item['value'])) {
+                    $containsValue = true;
+                    break;
+                }
+            }
+
+            if (!$containsValue) {
+                session()->flash('danger', 'Please Select At Least 1 Day');
+                return redirect()->back()->withInput();
+            }
+
             $course_member = MemberCourse::find($member_course_id);
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
             $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
@@ -960,7 +975,6 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
-//        return $request;
         try {
             DB::beginTransaction();
             $request->validate([
@@ -987,7 +1001,7 @@ class MemberCourseController extends Controller
             }
 
             $course_member = MemberCourse::with('invoice')->find($member_course_id);
-            $conflict = Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->first();
+            $conflict = Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->first();
             if ($conflict) {
                 //TODO: Allow Edit
                 session()->flash('danger', 'This course has a conflict, please solve it first.');
@@ -1242,8 +1256,13 @@ class MemberCourseController extends Controller
             'status' => '5'
         ]);
         if ($data) {
+            MemberCourseDetails::where([['member_course_id', $id], ['status', 1]])->forceDelete();
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '5'
+            ]);
+            $course_hours = MemberCourseDetails::where('member_course_id', $id)->sum('duration');
+            MemberCourse::find($id)->update([
+                "total_hours" => $course_hours / 60,
             ]);
             session()->flash('success', "Updated successfully");
             return redirect()->back();
@@ -1588,6 +1607,7 @@ class MemberCourseController extends Controller
         } else {
             $member_course->forceDelete();
             MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
+            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
             session()->flash('success', "Force delete successfully");
         }
         return back();

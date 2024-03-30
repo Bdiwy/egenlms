@@ -294,14 +294,12 @@ class MemberCourseDetailsController extends Controller
                 ]);
                 MemberCourseDetails::find($request->class_id)->update(['status' => '8']);
                 $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id')->find($request->class_id);
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
                 if (!is_null($member_course_id)) {
                     if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                         //sth
                     } else {
                         if ($member_course_id->type == "1") {
-                            $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                            $last_session = $total_course__sessions->last();
+                            $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->last();
                             if ($last_session->id == $request->class_id) {
                                 $this->renew_course($request->class_id);
                             }
@@ -367,8 +365,7 @@ class MemberCourseDetailsController extends Controller
             $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
             $member_course_id = $parentId->member_course_id;
             if (!is_null($member_course_id)) {
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-                $last_session = $total_course__sessions->last();
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->last();
                 if ($last_session->id == $request->class_id && $last_session->type == "1") {
                     $this->renew_course($request->class_id);
                 }
