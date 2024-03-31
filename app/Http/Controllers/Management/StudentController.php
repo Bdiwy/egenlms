@@ -327,7 +327,7 @@ class StudentController extends Controller
             $inputs['group_id'] = null;
             $inputs['group_name'] = null;
         }
-        
+
         // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
 
@@ -510,14 +510,17 @@ class StudentController extends Controller
                 ['password'          => $request->password]
             );
         }
-        if (!is_null($inputs['group_name'])) {
-            $con = new Controller;
-            $groupID = $con->getGroupId($inputs['group_name']);
-            $inputs['group_id'] = $groupID;
-            $inputs['group_name'] = $request->group_name;
-        } else {
-            $inputs['group_id'] = null;
-            $inputs['group_name'] = null;
+        if ($request->group_name != $item->group_name) {
+
+            if (!is_null($inputs['group_name'])) {
+                $con = new Controller;
+                $groupID = $con->getGroupId($inputs['group_name']);
+                $inputs['group_id'] = $groupID;
+                $inputs['group_name'] = $request->group_name;
+            } else {
+                $inputs['group_id'] = null;
+                $inputs['group_name'] = null;
+            }
         }
         $item->update($inputs);
 
@@ -686,7 +689,8 @@ class StudentController extends Controller
         ]);
     }
 
-    public function getParentHourRate(Request $request) {
+    public function getParentHourRate(Request $request)
+    {
         return response()->json([
             "hour_rate" => Student::select('hour_rate')->find($request->parent_id)->hour_rate ?? 0,
         ]);
