@@ -84,8 +84,7 @@ class SalaryClassReportController extends Controller
 
         if ($request->filter == 3) {
             // filter by date
-            $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)
-                ->whereBetween('teacher_date', [$from_date, $to_date])
+            $data = MemberCourseDetails::whereBetween('teacher_date', [$from_date, $to_date])
                 ->select(DB::raw("count(*) as count, parent_id"))
                 ->groupBy('parent_id')
                 ->get();
