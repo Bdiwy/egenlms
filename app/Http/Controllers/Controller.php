@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
+use GuzzleHttp\Exception\RequestException;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Mail\ClassReminder;
@@ -271,6 +272,27 @@ class Controller extends BaseController
             // Log or handle the exception if needed
             return false; // Job dispatch failed
         }
+    }
+
+    public function isWhatsappAvailable()
+    {
+        $URL_LINK = env('WHATSAPP_SERVER_URL');
+
+        $client = new Client();
+
+        $request = new Request("GET", $URL_LINK . '/is-authenticated', [], json_encode([]));
+
+        try {
+            $response = $client->send($request);
+            if (!str_contains($response->getBody()->getContents(), 'false')) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (RequestException $e) {
+            return false;
+        }
+
     }
 
     public function getGroupId($groupName) {
