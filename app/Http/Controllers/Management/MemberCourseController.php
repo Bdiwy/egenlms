@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use App\Models\Conflicts;
 use DateTime;
 use Exception;
+use Spatie\Activitylog\Models\Activity;
 use Validator;
 use Carbon\Carbon;
 use App\Models\Trial;
@@ -928,7 +929,7 @@ class MemberCourseController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
 
 
                 if ($checkTeacher[0]) {
@@ -1001,12 +1002,6 @@ class MemberCourseController extends Controller
             }
 
             $course_member = MemberCourse::with('invoice')->find($member_course_id);
-            $conflict = Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->first();
-            if ($conflict) {
-                //TODO: Allow Edit
-                session()->flash('danger', 'This course has a conflict, please solve it first.');
-                return redirect()->back()->withInput();
-            }
             MemberCourseDetails::where([['member_course_id', $member_course_id], ['status', '1']])->forceDelete();
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
             $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
@@ -1161,7 +1156,7 @@ class MemberCourseController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
 
 
                 if ($checkTeacher[0]) {
@@ -1212,6 +1207,112 @@ class MemberCourseController extends Controller
             return redirect()->back();
         }
     }
+
+    public function history_getdetails(Request $request)
+    {
+        // return $request;
+        $sliderDelete = Activity::where('id', $request->id)->get()->first();
+
+
+        $val = $sliderDelete->changes();
+
+        $de = '<table class="table table-striped table-bordered table-hover table-responsive ">
+                    <thead>
+                        <tr>
+                        <th scope="col">#</th>
+                        <th scope="col" class="bg-primary text-white">Target </th>
+                        <th scope="col" class="bg-danger text-white">Old Value </th>
+                        <th scope="col" class="bg-success text-white">New value</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+        $counter = 1;
+        foreach ($val['old'] as $attribute => $old) {
+            if ($attribute == "schedule") {
+                $bb = $val['attributes'][$attribute];
+                $de .= "<tr>
+                        <th scope='row'>" . $counter++ . "</th>
+                        <td><b>$attribute</b></td>
+                        <td>";
+                // Compare array1 to array2
+                $array1 = json_decode($old, true);
+                $array2 = json_decode($bb, true);
+                $de .= '<table class="table table-striped table-bordered table-hover table-responsive ">
+                    <thead>
+                        <tr>
+                        <th scope="col" class="text-white">Day </th>
+                        <th scope="col" class="text-white">Time</th>
+                        <th scope="col" class="text-white">Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+
+                foreach ($array1 as $index => $item) {
+                    $day_removed = "Removed";
+                    foreach ($array2 as $index1 => $item2) {
+                        if ($item['value'] == $item2['value']) {
+                            $day_removed = "";
+                            break;
+                        }
+                    }
+                    $de .= "<tr><td> <strong style='text-transform:uppercase' >{$item['value']}</strong> {$day_removed}</td>
+                            <td>{$item['time']}</td>
+                            <td>{$item['duration']}</td>
+                            </tr>
+                            ";
+                }
+                $de .= "</tbody>
+                    </table> </td>
+                    ";
+
+                $de .= '<td> <table class="table table-striped table-bordered table-hover table-responsive ">
+                    <thead>
+                        <tr>
+                        <th scope="col" class="text-white">Day</th>
+                        <th scope="col" class="text-white">Time</th>
+                        <th scope="col" class="text-white">Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>';
+
+                foreach ($array2 as $index => $item1) {
+                    $day_exists = "New";
+                    foreach ($array1 as $index => $item2) {
+                        if ($item1['value'] == $item2['value']) {
+                            $day_exists = "";
+                            break;
+                        }
+                    }
+
+                    $de .= "<tr><td> <strong style='text-transform:uppercase' >{$item1['value']}</strong> {$day_exists}</td>
+                            <td>{$item1['time']}</td>
+                            <td>{$item1['duration']}</td>
+                            </tr>
+                            ";
+                }
+                $de .= "</tbody>
+                    </table> </td>
+                    ";
+            } else {
+                $bb = $val['attributes'][$attribute];
+                $de .= "<tr>
+                        <th scope='row'>" . $counter++ . "</th>
+                        <td><b>$attribute</b></td>
+                        <td>$old</td>
+                        <td>" . $bb . "</td>
+                        </tr>";
+            }
+        }
+
+        $de .= "</tbody>
+                    </table>
+                    ";
+        return response()->json([
+            "status" => '1',
+            "msg" => $de
+        ]);
+    }
+
 
     public function mark_as_active_unpaid($id)
     {
