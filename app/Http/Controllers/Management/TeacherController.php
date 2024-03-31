@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\Conflicts;
 use Exception;
 use Validator;
 use Carbon\Carbon;
@@ -1134,6 +1135,7 @@ class TeacherController extends Controller
         $parent_id = $memberCourse->parent_id;
         $resource['action'] = 'Create Member Course';
         $item = FamilyMembers::find($memberCourse->family_member_id);
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
         // $languages = Language::select('id','code','name','name_native')->get();
         $courses = Course::all();
         $teachers = Teacher::where('status', 'Active')->get();
@@ -1193,7 +1195,7 @@ class TeacherController extends Controller
         }
 
 
-        return view('management.views.teachers.editSchedual', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'filteredArray_new'));
+        return view('management.views.teachers.editSchedual', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'filteredArray_new', 'conflict'));
     }
 
     public function create_schedual($id)
@@ -1442,8 +1444,8 @@ class TeacherController extends Controller
 
 
             DB::commit();
-            session()->flash('success', "Edit Successfully");
-            return redirect()->back();
+            session()->flash('success', "Updated Successfully");
+            return redirect()->route('management.teachers.schedule', $teacher_id);
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "$e");

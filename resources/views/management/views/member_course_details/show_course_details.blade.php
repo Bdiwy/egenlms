@@ -261,6 +261,64 @@
                 </div>
             </div>
         </div>
+
+        <div class="card mt-4">
+            <h5 class="card-header">Course Activity</h5>
+            <div class="card-body">
+                <ul class="timeline">
+                    @php
+                        $style_of_dots = ['primary', 'success', 'warning', 'info'];
+                    @endphp
+
+                    @foreach ($timeline as $index => $timelines)
+                        <li class="timeline-item timeline-item-transparent">
+                        <span class="timeline-point-wrapper"><span
+                                class="timeline-point timeline-point-{{ $style_of_dots[array_rand($style_of_dots)] }}"></span></span>
+                            <div class="timeline-event">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="timeline-header mb-1">
+                                            <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
+                                            <small
+                                                class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
+                                        </div>
+                                        <p class="mb-2">{{ admin_name($timelines->causer_id) }}
+                                            {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }} </p>
+                                    </div>
+                                    @if (ucwords($timelines->description) == 'Updated')
+                                        <div>
+                                            <button type="button" class="btn btn-label-primary getDetaislData"
+                                                    data-type="updated" data-id="{{ $timelines->id }}"
+                                                    data-token="{{ csrf_token() }}" data-bs-toggle="modal"
+                                                    data-bs-target="#logdetailsModal">
+                                                Show details
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+                                {{-- if has file like invoice --}}
+                                {{--
+                            <div class="d-flex">
+                                <a href="javascript:void(0)" class="me-3">
+                                    <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
+                                    <span class="fw-medium text-body">invoices.pdf</span>
+                                </a>
+                            </div>
+                            --}}
+                                {{-- if has file like invoice --}}
+                            </div>
+                        </li>
+                    @endforeach
+
+                    <li class="timeline-end-indicator">
+                        <i class="bx bx-check-circle"></i>
+                    </li>
+                </ul>
+                <div class="text-end">
+                    {{ $timeline->links() }}
+                </div>
+            </div>
+        </div>
     </div>
     <!--/ Hoverable Table rows -->
 
@@ -296,6 +354,21 @@
 
         </div>
 
+    </div>
+    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="logdetailsModalLabel">Details</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="backData">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
 
@@ -353,6 +426,29 @@
                 }
             });
 
+        });
+        $('.getDetaislData').on('click', function(e) {
+            var token = $(this).data('token');
+            var id = $(this).data('id');
+            $.ajax({
+                url: "{{ route('management.member_course.history.getdetails') }}",
+                method: 'post',
+                data: {
+                    "_token": token,
+                    "id": id,
+                },
+
+                beforeSend: function() {
+                    $('#backData').html('<div class="loader"></div>');
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        console.log(data.msg);
+                        $('#backData').html(data.msg);
+                    }
+                },
+
+            })
         });
     </script>
 @endsection
