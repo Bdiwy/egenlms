@@ -1095,8 +1095,9 @@ class MemberCourseDetailsController extends Controller
         $data = MemberCourse::withTrashed()->with(['member_course_details' => function ($query) {
             $query->orderBy('student_date', 'ASC'); // Replace 'column_name' with the actual column you want to order by
         }])->where('id', $id)->first();
+        $timeline = Activity::where([['log_name', 'MemberCourses'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
-        return view('management.views.member_course_details.show_course_details', compact('data'));
+        return view('management.views.member_course_details.show_course_details', compact('data', 'timeline'));
     }
 
     public function delete_session(Request $request) {

@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
 use Spatie\Activitylog\Facades\CauserResolver;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class MemberCourse extends Model
 {
-    use HasFactory, softDeletes;
+    use HasFactory, HasApiTokens,LogsActivity,SoftDeletes;
     public $table = 'member_courses';
     protected $guarded = [];
 
