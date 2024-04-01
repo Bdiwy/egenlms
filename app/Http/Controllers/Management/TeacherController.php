@@ -915,7 +915,7 @@ class TeacherController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        } else {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -924,6 +924,9 @@ class TeacherController extends Controller
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
                             }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
                         }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
@@ -1302,7 +1305,7 @@ class TeacherController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        } else {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -1311,7 +1314,11 @@ class TeacherController extends Controller
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
                             }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
                         }
+
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
