@@ -83,7 +83,7 @@ class HomeController extends Controller
                 ->when($request->filled('teacher_id'), function ($query) use ($request) {
                     return $query->where('teacher_id', $request->teacher_id);
                 })
-                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')
+                ->select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
             } else {
