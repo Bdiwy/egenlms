@@ -54,7 +54,7 @@ class SalaryClassReportController extends Controller
                     }
                 }
             ],
-            "teacher_id" => "required",
+            "teacher_id" => "nullable",
             "filter" => "required|numeric|in:1,2,3"
         ]);
 
@@ -72,13 +72,13 @@ class SalaryClassReportController extends Controller
 
         if ($request->filter == 1) {
             // filter by student
-            $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)->whereBetween('teacher_date',
+            $data = MemberCourseDetails::where([['type','1'],['teacher_id', $request->teacher_id]])->whereBetween('teacher_date',
                 [$from_date, $to_date])->select(DB::raw("count(*)"), 'student_id')->groupBy('student_id')->get();
 
         }
         if ($request->filter == 2) {
             // filter by date
-            $data = MemberCourseDetails::where('teacher_id', $request->teacher_id)->whereBetween('teacher_date',
+            $data = MemberCourseDetails::where([['type', '1'], ['teacher_id', $request->teacher_id]])->whereBetween('teacher_date',
                 [$from_date, $to_date])->select(DB::raw("count(*)"), 'teacher_date')->groupBy('teacher_date')->orderBy('teacher_date', 'ASC')->get();
         }
 

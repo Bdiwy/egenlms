@@ -55,8 +55,6 @@
                             <label for="form-select">Teachers</label>
                             <select class="form-select col-3" id="select_teacher" name="teacher_id"
                                     aria-label="Default select example">
-                                <option value="">Select Teacher</option>
-
                                 @foreach ($teachers as $teacher)
                                     <option
                                         @if (request()->has('teacher_id') && request()->teacher_id == $teacher->id) selected
