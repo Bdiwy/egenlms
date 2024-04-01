@@ -226,20 +226,22 @@ class TeacherController extends Controller
                 );
             }
             $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
-            if (!is_null($inputs['group_name'])) {
-                $con = new Controller;
-                $groupID = $con->getGroupId($inputs['group_name']);
-                $inputs['group_id'] = $groupID;
-                $inputs['group_name'] = $request->group_name;
-            } else {
-                $inputs['group_id'] = null;
-                $inputs['group_name'] = null;
+            if ($request->group_name != $teacher->group_name) {
+
+                if (!is_null($inputs['group_name'])) {
+                    $con = new Controller;
+                    $groupID = $con->getGroupId($inputs['group_name']);
+                    $inputs['group_id'] = $groupID;
+                    $inputs['group_name'] = $request->group_name;
+                } else {
+                    $inputs['group_id'] = null;
+                    $inputs['group_name'] = null;
+                }
             }
             $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");
             return redirect()->route($this->resource['route'] . '.show', $id);
-
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Something is wrong");
@@ -824,7 +826,7 @@ class TeacherController extends Controller
 
     public function store_schedual(Request $request, $teacher_id)
     {
-//         return $request;
+        //         return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric', // TODO:fix
@@ -873,7 +875,6 @@ class TeacherController extends Controller
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -1259,7 +1260,6 @@ class TeacherController extends Controller
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
