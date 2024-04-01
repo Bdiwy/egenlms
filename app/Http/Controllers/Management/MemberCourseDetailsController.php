@@ -299,7 +299,7 @@ class MemberCourseDetailsController extends Controller
                         //sth
                     } else {
                         if ($member_course_id->type == "1") {
-                            $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->last();
+                            $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
                             if ($last_session->id == $request->class_id) {
                                 $this->renew_course($request->class_id);
                             }
@@ -326,8 +326,7 @@ class MemberCourseDetailsController extends Controller
                         //sth
                     } else {
                         if ($member_course_id->type == "1") {
-                            $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                            $last_session = $total_course__sessions->last();
+                            $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
                             if ($last_session->id == $request->class_id) {
                                 $this->renew_course($request->class_id);
                             }
@@ -365,7 +364,7 @@ class MemberCourseDetailsController extends Controller
             $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
             $member_course_id = $parentId->member_course_id;
             if (!is_null($member_course_id)) {
-                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->last();
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'DESC')->first();
                 if ($last_session->id == $request->class_id && $last_session->type == "1") {
                     $this->renew_course($request->class_id);
                 }

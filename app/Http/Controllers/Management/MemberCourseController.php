@@ -1381,6 +1381,7 @@ class MemberCourseController extends Controller
         $memberCourse = MemberCourse::findOrFail($course_member_id);
         $memberCourse->start_date = null;
         $languages = Language::select('id', 'code', 'name', 'name_native')->get();
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
         $courses = Course::all();
         $teachers = Teacher::where('status', 'Active')->get();
         $parent = Student::find($parent_id);
@@ -1406,7 +1407,7 @@ class MemberCourseController extends Controller
 
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
     }
 
     /*
