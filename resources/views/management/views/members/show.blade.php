@@ -378,7 +378,7 @@
                                                 {{ course_name($item->course_id) }}</a>
                                             <p><small>({{ $item->serial }}) </small></p>
                                         </td>
-                                        <td><span class="badge bg-label-primary">{{ $item->total_hours }}H</span>
+                                        <td><span class="badge bg-label-primary">{{ $item->update_hours }}H</span>
                                         </td>
                                         <td>
                                             @if ($item->status == '0')

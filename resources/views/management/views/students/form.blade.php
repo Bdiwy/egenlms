@@ -277,7 +277,7 @@
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
-                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub" disabled
+                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
                        @if (old('course_type') == 2 or (isset($item) and $item->course_type == 2)) checked
                     @endif />
                 <label class="form-check-label" for="h_sub">Hours Subscription<small> (soon) </small></label>

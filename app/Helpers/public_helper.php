@@ -107,7 +107,6 @@ function reCAPTCHA_secret_key()
 
 function full_address($city, $country, $state = null)
 {
-
     $address = City::select('name')->find($city)->name . ' , ' . Country::select('name')->find($country)->name;
     return $address;
 }

@@ -35,7 +35,7 @@
                             <a class="dropdown-item cancelMarkClass" data-class_date="{{ $data->student_date }}"
                                 data-class_time="{{ $data->student_time }}" data-bs-toggle="modal"
                                 data-bs-target="#cancelClass" data-session_id="{{ $data->id }}"
-                                href="javascript:void(0);"><i class='bx bx-x'></i>
+                                ><i class='bx bx-x'></i>
                                 Cancel Class</a>
                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent"
                                 data-session_id="{{ $data->id }}" href="javascript:void(0);"><i
@@ -160,7 +160,9 @@
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h1 class="modal-title fs-5" id="showQueuesModalLabel">Total Queues</h1>
+                                <h1 class="modal-title fs-5" id="showQueuesModalLabel"
+
+                                Total Queues</h1>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Close"></button>
                             </div>

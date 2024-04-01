@@ -32,7 +32,7 @@
                 </tr>
             </thead>
             <tbody class="table-border-bottom-0">
-                @foreach ($data as $item)
+                @foreach ($mergedDetails as $item)
                 <tr>
                     <td>{{date('M, d o ',strtotime($item->student_date))}}
                         <p>
@@ -47,7 +47,7 @@
                     <td> {{$item->homework}} </td>
                     <td>{{$item->note}}</td>
                     <td>
-                        <a href="{{$item->files}}">{{$item->files}}</a> 
+                        <a href="{{$item->files}}">{{$item->files}}</a>
                     </td>
                     <td><span>{!! getStatusBadge($item->status) !!}</span></td>
                 </tr>

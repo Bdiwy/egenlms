@@ -187,9 +187,7 @@
                                     @endif
 
                                     @if ($today_search == $item->teacher_date)
-                                        @if (Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
-                                                Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)) and
-                                                ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
+                                        @if (( $item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
                                             <a type='button' class='btn btn-label-info enter_class refresh-link'
                                                target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
                                                href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
