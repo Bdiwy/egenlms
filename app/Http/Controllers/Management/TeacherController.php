@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Models\Conflicts;
 use Exception;
 use Validator;
 use Carbon\Carbon;
@@ -366,7 +365,9 @@ class TeacherController extends Controller
                                 $timeParts = explode(':', $sched->time);
 
                                 // Create a Carbon instance for the current date and set the time
-                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+
                                 $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
                                 // Convert the time to the desired timezone
@@ -1358,7 +1359,6 @@ class TeacherController extends Controller
             if ($usedHours > 0) {
                 $inputs['start_date'] = $request['start_date'];
             }
-            $course_member->update($inputs);
 
             // create member course
             $inputs['total_hours'] = $total_member_course_hours;

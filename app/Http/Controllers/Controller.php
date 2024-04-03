@@ -173,11 +173,11 @@ class Controller extends BaseController
                 $payment_route = route('student.pay_custom', base64_encode($invoice->serial));
                 break;
             case null: //check parent payment method (1 => paypal | 2 => stripe)
-                if ($parent->payment_method == '1') {
+                if ($parent->payment_method->payment_method == '1') {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
-                } else if ($parent->payment_method == '2') {
+                } else if ($parent->payment_method->payment_method == '2') {
                     $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
-                } else if ($parent->payment_method == '3') {
+                } else if ($parent->payment_method->payment_method == '3') {
                     $payment_route = route('student.pay_custom', base64_encode($invoice->serial));
                 } else {
                     $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
@@ -292,10 +292,10 @@ class Controller extends BaseController
         } catch (RequestException $e) {
             return false;
         }
-
     }
 
-    public function getGroupId($groupName) {
+    public function getGroupId($groupName)
+    {
         $URL_LINK = env('WHATSAPP_SERVER_URL');
 
         $client = new Client();
@@ -316,7 +316,7 @@ class Controller extends BaseController
             } else {
                 return $returned->group_id;
             }
-        } catch (\GuzzleHttp\Exception\RequestException $e) {
+        } catch (RequestException $e) {
             return null;
         }
     }

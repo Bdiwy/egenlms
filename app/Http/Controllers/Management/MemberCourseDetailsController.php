@@ -306,7 +306,6 @@ class MemberCourseDetailsController extends Controller
                         }
                     }
                 }
-
             }
             if ($request->markAsAttend == '1') {
                 $request->validate([
@@ -345,7 +344,7 @@ class MemberCourseDetailsController extends Controller
             DB::rollBack();
             return response()->json([
                 'msg' => $e->getMessage(),
-//                'msg' => "Something is wrong try again later",
+                //                'msg' => "Something is wrong try again later",
                 'status' => 0
             ], 200);
         }
@@ -779,7 +778,7 @@ class MemberCourseDetailsController extends Controller
         $parent_hour_rate = $parent->hour_rate;
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']);
         $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d'));
-        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+        $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         $arry_of_dates = [];
         $final_schedual = [];
         $total_member_course_duration = 0;
@@ -1063,16 +1062,24 @@ class MemberCourseDetailsController extends Controller
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
-        $member_course_detail = MemberCourseDetails::with('member_course')->find($member_course_details_id);
-        $member_course = $member_course_detail->member_course;
-        $member_course_rate = $member_course->price / $member_course->total_hours;
-        $member_course->total_hours -= $member_course_detail->duration / 60;
-        $member_course->price -= $member_course_rate * $member_course_detail->duration / 60;
-        $member_course->save();
-        $member_course_detail->delete();
+        try {
 
-        session()->flash('success', "Deleted successfully");
-        return back();
+            DB::beginTransaction();
+            $member_course_detail = MemberCourseDetails::with('member_course')->find($member_course_details_id);
+            Class_queue::where('class_id', $member_course_details_id)->forceDelete();
+            $member_course = $member_course_detail->member_course;
+            $member_course_rate = $member_course->price / $member_course->total_hours;
+            $member_course->total_hours -= $member_course_detail->duration / 60;
+            $member_course->price -= $member_course_rate * $member_course_detail->duration / 60;
+            $member_course->save();
+            $member_course_detail->delete();
+            session()->flash('success', "Deleted successfully");
+            return back();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "$e");
+            return back();
+        }
     }
 
     public function member_class_details($id)

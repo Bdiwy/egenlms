@@ -17,7 +17,7 @@ class Admin
      */
     public function handle($request, Closure $next)
     {
-        if (Auth::check()) {
+        if (Auth::check() and Auth::user()->status == "Active") {
             return $next($request);
         }
         return response()->view('management.login');

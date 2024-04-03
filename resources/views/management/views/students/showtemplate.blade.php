@@ -230,7 +230,7 @@
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                             {{-- @endpermission --}}
                         @endif
-                        @if ($data->status == 'Suspended')
+                        @if ($data->status == 'Suspended' or $data->status == 'Trial')
                             <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')

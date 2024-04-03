@@ -190,7 +190,7 @@
                                                     $totalDiscount += $invoice->discount;
                                                 }
                                             @endphp
-                                            <div>
+                                            <div class="table-responsive">
                                                 <table class="table border-top m-0">
                                                     <thead>
                                                     <tr>
