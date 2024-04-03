@@ -218,7 +218,7 @@ class MemberCourseController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        } else {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -227,6 +227,9 @@ class MemberCourseController extends Controller
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
                             }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
                         }
 
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
@@ -503,7 +506,7 @@ class MemberCourseController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        } else {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -512,6 +515,9 @@ class MemberCourseController extends Controller
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
                             }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
                         }
 
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
@@ -827,7 +833,7 @@ class MemberCourseController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        } else {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -836,6 +842,9 @@ class MemberCourseController extends Controller
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
                             }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
                         }
 
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
@@ -1067,7 +1076,7 @@ class MemberCourseController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        } else {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -1076,6 +1085,9 @@ class MemberCourseController extends Controller
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
                             }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
                         }
 
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
@@ -1093,6 +1105,7 @@ class MemberCourseController extends Controller
                     // subscription
                 }
             }
+
             $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
@@ -1381,6 +1394,7 @@ class MemberCourseController extends Controller
         $memberCourse = MemberCourse::findOrFail($course_member_id);
         $memberCourse->start_date = null;
         $languages = Language::select('id', 'code', 'name', 'name_native')->get();
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
         $courses = Course::all();
         $teachers = Teacher::where('status', 'Active')->get();
         $parent = Student::find($parent_id);
@@ -1406,7 +1420,7 @@ class MemberCourseController extends Controller
 
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
     }
 
     /*
