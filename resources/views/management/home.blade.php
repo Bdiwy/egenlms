@@ -1,5 +1,5 @@
 @php
-    $headers = [
+    use Carbon\Carbon;$headers = [
         $resource['header'] => '#',
     ];
     $counter = 1;
@@ -276,12 +276,25 @@
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bx-check'></i>
                                                             Attend Class</a>
+                                                        @php
+                                                            if (is_null($item->group_id)) {
+                                                                if ($item->parent->course_type == 0) {
+                                                                $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                            }
+                                                            }
+                                                        @endphp
                                                         <a class="dropdown-item cancelMarkClass"
                                                            data-class_date="{{ $item->student_date }}"
                                                            data-class_time="{{ $item->student_time }}"
+                                                           @if(is_null($item->group_id))
+                                                               data-course_type="{{$item->parent->course_type}}"
+                                                           @if($item->parent->course_type == 0)
+                                                               data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                           @endif
+                                                           @endif
                                                            data-bs-toggle="modal" data-bs-target="#cancelClass"
                                                            data-session_id="{{ $item->id }}"
-                                                           data-session-data="{{ $item }}"
+                                                           data-type="{{ $item->type }}"
                                                            href="javascript:void(0);"><i class='bx bx-x'></i>
                                                             Cancel Class</a>
                                                         <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
@@ -354,6 +367,9 @@
                 mode: 'range',
                 defaultDate: {!! $flatpicker !!}
             })
+
+            $('.basicFlatpickr_reschedual').flatpickr({})
+
             $('.time-picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,

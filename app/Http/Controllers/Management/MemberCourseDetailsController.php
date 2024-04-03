@@ -283,7 +283,7 @@ class MemberCourseDetailsController extends Controller
         }
     }
 
-    public function member_course_details($id ,Request $request)
+    public function show_member_course_details($id)
     {
         $data = MemberCourse::find($id);
         $student =Student::where('id', $data->parent_id)->first();///good
@@ -385,68 +385,7 @@ if($data->status==5){
                     'class_id' => 'required|numeric',
                 ]);
                 MemberCourseDetails::find($request->class_id)->update(['status' => '8']);
-                $re = MemberCourseDetails::find($request->class_id+1 );
-                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id' ,'id')->find($request->class_id);
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-                if (!is_null($member_course_id)) {
-                    if ($member_course_id->group_id != null && $member_course_id->type == 3) {
-                        //sth
-                    } else {
-                        if ($member_course_id->type == "1") {
-                            $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                            $last_session = $total_course__sessions->last();
-                            $student =Student::where('course_type',2)->first();
-                            $distinct_course_ids = MemberCourse::select('id')->where('parent_id',$student->id)->where('status','!=','5')->pluck('id');
-                                            $course_member_ids = [];
-                                            foreach ($distinct_course_ids as $course_id) {
-                                                $first_id = MemberCourseDetails::where('member_course_id', $course_id)
-                                                    ->orderBy('id')
-                                                    ->value('id');
-                                                $course_member_ids[] = $first_id;
-                                            }
-                                            $total =0;
-                                            $remin = 0;
-                                            foreach($distinct_course_ids as $distinct_course_id){
-                                                $total += $this->collect_hours($distinct_course_id);
-                                            }
-                                            $remin =$student->total_hour - $total;
-                                            $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-
-                                            if($student->course_type == 2){
-                                                // // MemberCourseDetails::find(3247)->update(['status' => '8']);
-                                                $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-                                                foreach(  $distinct_courses  as  $distinct_course ){
-                                                    if($distinct_course->status == 1)
-                                                    {
-                                                        if ($distinct_course->duration > $remin * 60) {
-                                                            $distinct_course->update([
-                                                                'duration' => $remin *60,
-                                                            ]);
-                                                        }
-                                                    }
-                                                }
-                                                            if($student->total_hour == $total){
-
-                                                                foreach ($distinct_courses as $distinct_course) {
-                                                                    if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
-                                                                    $distinct_course->forceDelete();
-                                                  }
-                                                    }
-                                                foreach ($course_member_ids as $studented) {
-
-                                                    $this->renew_courseS($studented);
-                                                }
-                                            }
-                                            }
-                            elseif ($last_session->id == $request->class_id) {
-                                $this->renew_course($request->class_id);
-                            }
-                        }
-                    }
-                }
-
-            }
-            if ($request->markAsAttend == '1') {
+            } else if ($request->markAsAttend == '1') {
                 $request->validate([
                     'class_id' => 'required|numeric',
                     'homework' => 'required|string',
@@ -458,67 +397,53 @@ if($data->status==5){
                     'summary' => $request->summary
 
                 ]);
-                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id')->where('id', $request->class_id)->first();
-                if (!is_null($member_course_id)) {
-                    if ($member_course_id->group_id != null && $member_course_id->type == 3) {
-                        //sth
-                    } else {
-                        if ($member_course_id->type == "1") {
-                            $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                            $last_session = $total_course__sessions->last();
-                            $student =Student::where('course_type',2)->first();
-                            $distinct_course_ids = MemberCourse::select('id')->where('parent_id',$student->id)->where('status','!=','5')->pluck('id');
-                                            $course_member_ids = [];
-                                            foreach ($distinct_course_ids as $course_id) {
-                                                $first_id = MemberCourseDetails::where('member_course_id', $course_id)
-                                                    ->orderBy('id')
-                                                    ->value('id');
-                                                $course_member_ids[] = $first_id;
-                                            }
-                                            $total =0;
-                                            $remin = 0;
-                                            foreach($distinct_course_ids as $distinct_course_id){
-                                                $total += $this->collect_hours($distinct_course_id);
-                                            }
-                                            $remin =$student->total_hour - $total;
-                                            $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-
-                                            if($student->course_type == 2){
-                                                // // MemberCourseDetails::find(3247)->update(['status' => '8']);
-                                                $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-                                                foreach(  $distinct_courses  as  $distinct_course ){
-                                                    if($distinct_course->status == 1)
-                                                    {
-                                                        if ($distinct_course->duration > $remin * 60) {
-                                                            $distinct_course->update([
-                                                                'duration' => $remin *60,
-                                                            ]);
-                                                        }
-                                                    }
-                                                }
-                                                            if($student->total_hour == $total){
-
-                                                                foreach ($distinct_courses as $distinct_course) {
-                                                                    if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
-                                                                    $distinct_course->forceDelete();
-                                                  }
-                                                    }
-                                                foreach ($course_member_ids as $studented) {
-
-                                                    $this->renew_courseS($studented);
-                                                }
-                                            }
-                                            }
-                            elseif ($last_session->id == $request->class_id) {
-                                $this->renew_course($request->class_id);
-                            }
-
+            }
+            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
+            if (!is_null($member_course_id)) {
+                if ($member_course_id->group_id != null && $member_course_id->type == 3) {
+                    //sth
+                } else if ($member_course_id->type == "1") {
+                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
+                    $student = Student::find($last_session->parent_id);
+                    if ($student->course_type == 2) {
+                        $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
+                        $course_member_ids = [];
+                        foreach ($distinct_course_ids as $course_id) {
+                            $first_id = MemberCourseDetails::where('member_course_id', $course_id)->first()->id;
+                            $course_member_ids[] = $first_id;
                         }
+                        $total = 0;
+                        $remin = 0;
+                        foreach ($distinct_course_ids as $distinct_course_id) {
+                            $total += $this->collect_hours($distinct_course_id);
+                        }
+                        $remin = $student->total_hour - $total;
+                        $distinct_courses = MemberCourseDetails::select('id', 'status')->where('parent_id', $student->id)->get();
+                        foreach ($distinct_courses as $distinct_course) {
+                            if ($distinct_course->status == 1) {
+                                if ($distinct_course->duration > $remin * 60) {
+                                    $distinct_course->update([
+                                        'duration' => $remin * 60,
+                                    ]);
+                                }
+                            }
+                        }
+                        if ($student->total_hour <= $total) {
+                            foreach ($distinct_courses as $distinct_course) {
+                                if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
+                                    $distinct_course->forceDelete();
+                                }
+                            }
+                            foreach ($course_member_ids as $studented) {
+                                $this->renew_courseS($studented);
+                            }
+                        }
+                    } else if ($last_session->id == $request->class_id) {
+                        $this->renew_course($request->class_id);
                     }
                 }
-
-                $this->sendClassUpdateByAllMethods($request->class_id, "5");
             }
+            $this->sendClassUpdateByAllMethods($request->class_id, "5");
             DB::commit();
             return response()->json([
                 'msg' => "Added successfully",
@@ -564,97 +489,92 @@ if($data->status==5){
             'absent_by' => 'required|numeric',
             'note' => 'nullable|string'
         ]);
+      
+        try {
+            DB::beginTransaction();
 
-        if ($request->absent_by == "4") {
-            MemberCourseDetails::find($request->class_id)->update(['status' => '4']);
-            $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
-            $member_course_id = $parentId->member_course_id;
-            if (!is_null($member_course_id)) {
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-                $last_session = $total_course__sessions->last();
-                $student =Student::where('course_type',2)->first();
-                $distinct_course_ids = MemberCourse::select('id')->where('parent_id',$student->id)->where('status','!=','5')->pluck('id');
-                                $course_member_ids = [];
-                                foreach ($distinct_course_ids as $course_id) {
-                                    $first_id = MemberCourseDetails::where('member_course_id', $course_id)
-                                        ->orderBy('id')
-                                        ->value('id');
-                                    $course_member_ids[] = $first_id;
-                                }
-                                $total =0;
-                                $remin = 0;
-                                foreach($distinct_course_ids as $distinct_course_id){
-                                    $total += $this->collect_hours($distinct_course_id);
-                                }
-                                $remin =$student->total_hour - $total;
-                                $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-
-                                if($student->course_type == 2){
-                                    $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-                                    foreach(  $distinct_courses  as  $distinct_course ){
-                                        if($distinct_course->status == 1)
-                                        {
-                                            if ($distinct_course->duration > $remin * 60) {
-                                                $distinct_course->update([
-                                                    'duration' => $remin *60,
-                                                ]);
-                                            }
-                                        }
-                                    }
-                                                if($student->total_hour == $total){
-
-                                                    foreach ($distinct_courses as $distinct_course) {
-                                                        if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
-                                                        $distinct_course->forceDelete();
-                                      }
-                                        }
-                                    foreach ($course_member_ids as $studented) {
-
-                                        $this->renew_courseS($studented);
+            if ($request->absent_by == "4") {
+                // student is absent
+                $session = MemberCourseDetails::select('parent_id', 'member_course_id')->find($request->class_id);
+                $session->update([
+                    'status' => $request->absent_by,
+                    'note' => $request->note,
+                ]);
+                $member_course_id = $session->member_course_id;
+                if (!is_null($member_course_id)) {
+                    if ($member_course_id->group_id != null && $member_course_id->type == 3) {
+                        //sth
+                    } else if ($member_course_id->type == "1") {
+                        $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
+                        $student = Student::find($last_session->parent_id);
+                        if ($student->course_type == 2) {
+                            $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
+                            $course_member_ids = [];
+                            foreach ($distinct_course_ids as $course_id) {
+                                $first_id = MemberCourseDetails::where('member_course_id', $course_id)->first()->id;
+                                $course_member_ids[] = $first_id;
+                            }
+                            $total = 0;
+                            foreach ($distinct_course_ids as $distinct_course_id) {
+                                $total += $this->collect_hours($distinct_course_id);
+                            }
+                            $remin = $student->total_hour - $total;
+                            $distinct_courses = MemberCourseDetails::select('id', 'status')->where('parent_id', $student->id)->get();
+                            foreach ($distinct_courses as $distinct_course) {
+                                if ($distinct_course->status == 1) {
+                                    if ($distinct_course->duration > $remin * 60) {
+                                        $distinct_course->update([
+                                            'duration' => $remin * 60,
+                                        ]);
                                     }
                                 }
+                            }
+                            if ($student->total_hour <= $total) {
+                                foreach ($distinct_courses as $distinct_course) {
+                                    if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
+                                        $distinct_course->forceDelete();
+                                    }
                                 }
-                elseif ($last_session->id == $request->class_id) {
-                    $this->renew_course($request->class_id);
+                                foreach ($course_member_ids as $studented) {
+                                    $this->renew_courseS($studented);
+                                }
+                            }
+                        } else if ($last_session->id == $request->class_id) {
+                            $this->renew_course($request->class_id);
+                        }
+                    }
                 }
             }
-        }
 
-        DB::beginTransaction();
-
-        MemberCourseDetails::find($request->class_id)->update([
-            'status' => $request->absent_by,
-            'note' => $request->note,
-        ]);
-
-        if ($request->sendMessage == '1') {
-            $request->validate([
-                'message' => 'required|string',
-            ]);
-            if ($request->absent_by == "4") {
-                $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
-            } else {
-                $this->sendClassUpdateByAllMethods($request->class_id, "6", null, null, $request->message, 1);
+            if ($request->sendMessage == '1') {
+                $request->validate([
+                    'message' => 'required|string',
+                ]);
+                if ($request->absent_by == "4") {
+                    $this->sendClassUpdateByAllMethods($request->class_id, "4", null, null, $request->message);
+                } else {
+                    $this->sendClassUpdateByAllMethods($request->class_id, "6", null, null, $request->message, 1);
+                }
+            } elseif ($request->sendMessage != '2') {
+                if ($request->absent_by == "4") {
+                    $this->sendClassUpdateByAllMethods($request->class_id, "4");
+                } else {
+                    $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
+                }
             }
-        } elseif ($request->sendMessage != '2') {
-            if ($request->absent_by == "4") {
-                $this->sendClassUpdateByAllMethods($request->class_id, "4");
-            } else {
-                $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
-            }
+
+            DB::commit();
+            return response()->json([
+                'msg' => "Added successfully",
+                'status' => 1
+            ], 200);
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'msg' => "Something is wrong try again later",
+                'status' => 0
+            ], 200);
         }
-
-        DB::commit();
-        return response()->json([
-            'msg' => "Added successfully",
-            'status' => 1
-        ], 200);
-
-        DB::rollBack();
-        return response()->json([
-            'msg' => "Something is wrong try again later",
-            'status' => 0
-        ], 200);
     }
 
     public function send_login_data(Request $request)
@@ -1046,7 +966,7 @@ if($data->status==5){
             if ($request->makupclass == '1') {
                 // reschdual
                 $request->validate([
-                    "date" => "required|required|date|after_or_equal:today",
+                    "date" => "required|required|date",
                     "time" => "required|date_format:H:i",
                 ]);
                 $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($request->class_id);
@@ -1390,7 +1310,7 @@ if($data->status==5){
     {
         $request->validate([
             'member_course_id' => 'required|numeric',
-            'date' => 'required|after:yesterday',
+            'date' => 'required|date',
             'time' => 'required',
             'duration' => 'required|numeric',
             'teacher' => 'required|numeric',
@@ -1483,7 +1403,16 @@ if($data->status==5){
         return view('management.views.member_course_details.show_class_details', compact('data', 'timeline', 'queues', 'counter'));
     }
 
-
+    public function member_course_details($id)
+    {
+        // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();
+        $data = MemberCourse::withTrashed()->with(['member_course_details' => function ($query) {
+            $query->orderBy('student_date', 'ASC'); // Replace 'column_name' with the actual column you want to order by
+        }])->where('id', $id)->first();
+        $timeline = Activity::where([['log_name', 'MemberCourses'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
+        //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
+        return view('management.views.member_course_details.show_course_details', compact('data', 'timeline'));
+    }
 
     public function delete_session(Request $request) {
         $session = MemberCourseDetails::select('id', 'status')->find($request->session_id);

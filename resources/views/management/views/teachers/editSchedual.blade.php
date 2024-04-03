@@ -11,6 +11,7 @@
           href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @section('content')
     <div class="col-12">
@@ -32,14 +33,16 @@
                                     $available_hours_count += $memberCourse->total_hours;
                                 }
                             @endphp
-                            <label class="fw-bolder">Total Hours</label>
-                            {!! Form::number('suggested_total_hours', $hours_average, [
-                                'id' => 'age',
-                                'step' => '0.01',
-                                'required',
-                                'min' => '0',
-                                'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
-                            ]) !!}
+                            @if($memberCourse->parent->course_type != 0)
+                                <label class="fw-bolder">Total Hours</label>
+                                {!! Form::number('suggested_total_hours', $hours_average, [
+                                    'id' => 'age',
+                                    'step' => '0.01',
+                                    'required',
+                                    'min' => '0',
+                                    'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
+                                ]) !!}
+                            @endif
 
                             <label class="fw-bolder mt-3">Courses</label>
                             <select name="course_id" required
@@ -291,7 +294,46 @@
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script>
+
+        @if(!is_null($conflict))
+        $('.sbmit_btn').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `This course has a conflict, Are you sure you want to <strong>Update</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Update!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    console.log($('#s_hour_rate').val())
+                    $('<input>').attr({
+                        type: 'hidden',
+                        name: 's_hour_rate',
+                        value: $('#s_hour_rate').val()
+                    }).appendTo('#students_form');
+                    $('<input>').attr({
+                        type: 'hidden',
+                        name: 't_hour_rate',
+                        value: $('#t_hour_rate').val()
+                    }).appendTo('#students_form');
+
+                    form.submit();
+                }
+            });
+
+        });
+        @endif
+
         $(function () {
             'use strict';
 

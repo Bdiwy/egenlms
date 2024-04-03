@@ -245,9 +245,12 @@
                 </div>
             </div>
         @endif
-        @endsection
+    </div>
+        
 
-        @section('scripts')
+        
+@endsection
+@section('scripts')
             <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
             <script
                 src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>

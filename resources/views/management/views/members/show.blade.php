@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+
 @endsection
 @permission('show-students-details')
 @section('content')
@@ -872,7 +874,7 @@
                         <div class="row">
                             <div class="col-12 mb-3">
                                 <label for="roleEx7" class="form-label">Date</label>
-                                <input type="date" class="form-control basicFlatpickr" value="{{ old('date') }}"
+                                <input type="date" class="form-control basicFlatpickr_add_classes" value="{{ old('date') }}"
                                        name="date" placeholder="YYYY-MM-DD" id="roleEx7">
                             </div>
                             <div class="col-12 mb-3">
@@ -896,7 +898,7 @@
                         <div class="row">
                             <div class="col mb-3">
                                 <label for="teacher" class="form-label">Teacher Name</label>
-                                <select name="teacher" class="form-select mb-3" id="teacher">
+                                <select name="teacher" class="form-select select2 mb-3" id="teacher">
                                     <option value="0">Same teacher</option>
                                     @php
                                         $teachers = App\Models\Teacher::select('id', 'first_name', 'last_name')->get();
@@ -1014,6 +1016,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
 
     <script>
         $('.deleteStud').on('click', function (e) {
@@ -1057,6 +1060,10 @@
                     form.submit();
                 }
             });
+        });
+
+        $('.select2').select2({
+            dropdownParent: $('#basicModal')
         });
 
         $(function () {
@@ -1189,6 +1196,7 @@
             $('.basicFlatpickr').flatpickr({
                 minDate: 'today',
             });
+            $('.basicFlatpickr_add_classes').flatpickr({});
             $('.flatpickrdate').flatpickr({
                 minDate: 'today',
             });

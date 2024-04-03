@@ -149,8 +149,7 @@
                                                     }
                                                     $left_rowspans = 0;
                                                 }
-                                            } else {
-                                                if (isset($teacher_schedule[$counter][$hour])) {
+                                            } else if (isset($teacher_schedule[$counter][$hour])) {
                                                     $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
                                                     $course_status = $teacher_schedule[$counter][$hour]['course_status'];
                                                     switch ($course_status) {
@@ -163,8 +162,9 @@
                                                         case '2':
                                                             $class = 'warning';
                                                             break;
+                                                        default:
+                                                            $class='dark';
                                                     }
-                                                }
                                             }
                                         @endphp
                                         @if(isset($teacher_schedule[$counter][$hour]))
@@ -187,7 +187,7 @@
                                                     <ul class="dropdown-menu">
                                                         <li><a class="dropdown-item"
                                                                href=" {{ route('management.members.show', $teacher_schedule[$counter][$hour]['student_id']) }}"><i
-                                                                     class="bx bx-show me-2"></i> Show
+                                                                    class="bx bx-show me-2"></i> Show
                                                                 {{ $teacher_schedule[$counter][$hour]['student_name'] }}
                                                                 Details </a>
                                                         </li>
@@ -254,35 +254,8 @@
                 </div>
             </div>
         </div>
-
-        <div class="modal fade" id="addcouresModal" tabindex="-1" aria-labelledby="addcouresModalLabel"
-             aria-hidden="true">
-            <div class="modal-dialog modal-xl">
-                {{ Form::open([
-                    'route' => ['management.teacher.store_schedual', $data->id],
-                    'files' => false,
-                    'class' => 'students_form',
-                    'id' => 'students_form'
-                ]) }}
-                <div class="modal-content">
-                    <div class="modal-header">
-                        {{-- <h1 class="modal-title fs-5" id="addcouresModalLabel">Add new course</h1> --}}
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        @include('management.views.teachers.createSchedual')
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary sbmit_btn">Save changes</button>
-                    </div>
-                </div>
-                {!! Form::close() !!}
-
-            </div>
-        </div>
     </div>
-    <button class="btn btn-label-primary"
+    <a class="btn btn-label-primary"
             style="position: fixed;
             bottom: 60px;
             right: 20px;
@@ -294,7 +267,7 @@
             border-radius: 50%;
             font-size: 20px;
             cursor: pointer;"
-            data-bs-toggle="modal" data-bs-target="#addcouresModal"><i class='bx bx-plus-medical'></i></button>
+            href="{{route("management.teacher.create.schedual", [$data->id])}}"><i class='bx bx-plus-medical'></i></a>
 @endsection
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
@@ -334,10 +307,10 @@
                     success: function (data) {
                         if (data.status == '1') {
                             $('#available_hours_count').val(data.msg.available_hours_count);
-                        //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
+                            //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
                             $('.available_hours_count').html(data.msg.available_hours_count);
                             $('#student_id').html(data.msg.children);
-                        //     console.log(data.msg.hours);
+                            //     console.log(data.msg.hours);
                             if (data.msg.hours) {
                                 $('#Hours_Coures').removeClass('d-none');
                             }

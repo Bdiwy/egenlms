@@ -106,10 +106,10 @@
 
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger"></b></label>
-        {!! Form::text('group_id', null, [
+        {!! Form::text('group_name', null, [
             'id' => 'group_id',
             'placeholder' => 'Whatsapp Group name',
-            'class' => 'form-control' . ($errors->has('group_id') ? ' is-invalid' : null),
+            'class' => 'form-control' . ($errors->has('group_name') ? ' is-invalid' : null),
         ]) !!}
     </div>
 
@@ -290,7 +290,7 @@
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger">*</b></label>
             {!! Form::number('hour_rate', null, [
                 'id' => 'hour_rate',
-                'step' => '0.01',
+                'step' => '0.001',
                 'placeholder' => 'Hour Rate',
                 'class' => 'form-control',
             ]) !!}

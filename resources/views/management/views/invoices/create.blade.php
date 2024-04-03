@@ -155,7 +155,7 @@
                                                 <div class="input-group mb-3">
                                                     <input type="number" id="course-invoice-item-fees" name="fees"
                                                            step="0.01" class="form-control" placeholder="00"
-                                                           value="0" min="0" max="100"
+                                                           value="{{$student->fees}}" min="0" max="100"
                                                            aria-describedby="basic-addon1">
                                                     <span class="input-group-text" id="basic-addon1">%</span>
                                                 </div>
@@ -218,7 +218,7 @@
                                                 <div class="input-group mb-3">
                                                     <input type="number" name="fee" step="0.01"
                                                            class="form-control custom-invoice-item-fees" placeholder="0"
-                                                           value="0" min="0" max="100"
+                                                           value="{{$student->fees}}" min="0" max="100"
                                                            aria-describedby="basic-addon1">
                                                     <span class="input-group-text" id="basic-addon1">%</span>
                                                 </div>
