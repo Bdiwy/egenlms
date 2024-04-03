@@ -1135,7 +1135,7 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['price'] = $total_member_course_price;
-            if ($usedHours > 0) {
+            if ($usedHours == 0) {
                 $inputs['start_date'] = $request['start_date'];
             }
             $course_member->update($inputs);

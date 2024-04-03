@@ -78,6 +78,7 @@ class AdminController extends Controller
             'password' => 'min:6',
             'role' => 'required',
             'phone' => 'required',
+            'status' => 'required',
             'salary' => 'required',
         ]);
 
@@ -95,6 +96,7 @@ class AdminController extends Controller
             'username' => $request->username,
             'password' => $request->password,
             'phone' => $request->phone,
+            'status' => $request->status,
             'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
             'salary' => $request->salary,
 
@@ -216,6 +218,7 @@ class AdminController extends Controller
             'password' => 'nullable|min:6',
             'role' => 'required',
             'phone' => 'required',
+            'status' => 'required',
             'salary' => 'required',
 
         ]);
@@ -229,6 +232,7 @@ class AdminController extends Controller
             'username' => $request->username,
             'password' => $request->password,
             'phone' => $request->phone,
+            'status' => $request->status,
             'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
             'salary' => $request->salary
 

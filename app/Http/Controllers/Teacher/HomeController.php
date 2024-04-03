@@ -85,7 +85,6 @@ class HomeController extends Controller
         $teacher = Auth::guard('teacher')->user();
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
-            ->whereIn('type', [1, 2])
             ->whereMonth('teacher_date', Carbon::parse(now($teacher->timezone))->month)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
             ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
