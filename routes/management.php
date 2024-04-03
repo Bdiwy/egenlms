@@ -25,10 +25,7 @@ use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
-
-// use Illuminate\Http\Request;
-use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Client;
+use Illuminate\Http\Request;
 use App\Models\GroupSessions;
 use Illuminate\Support\Collection;
 
@@ -50,6 +47,10 @@ use App\Mail\ResetPassword;
 Route::get('/admin', function () {
     return redirect('/management/home');
 })->name('admin');
+
+Route::get('/management', function () {
+    return redirect('/management/home');
+});
 
 Route::prefix('management')->namespace('Management')->name('management.')->group(function () {
     Route::get('signin', 'LoginController@index')->name('login.form');
@@ -216,7 +217,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('family/parent-stop-store/{id}', 'StudentController@store_stop')->name('family.stop.store');
     Route::PUT('family/parent-activate-store/{id}', 'StudentController@activate')->name('family.student.activate');
     Route::post('family/get-changes/', 'StudentController@history_getdetails')->name('family.history.getdetails');
-    Route::post('member-course-details/get-changes/', 'MemberCourseController@history_getdetails')->name('member_course.history.getdetails');
     Route::post('classdetails/get-changes/', 'MemberCourseDetailsController@history_getdetails')->name('classdetails.history.getdetails');
 
     // member_courses
@@ -366,13 +366,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     // add_teacher_courses
 
-    //    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
-    //    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
-    //    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
-    //    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
-    //    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
-    //    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
-    //    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
+//    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
+//    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
+//    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
+//    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
+//    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
+//    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
+//    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
 
     # all routs of teachers
     Route::delete('teachers/multiDelete', 'TeacherController@multiDelete')->name('teachers.multiDelete');
@@ -408,7 +408,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
     Route::get('teacher/edit-course/{id}', 'TeacherController@edit_schedual')->name('teacher.edit.schedual');
-    Route::get('teacher/create-course/{id}', 'TeacherController@create_schedual')->name('teacher.create.schedual');
     Route::patch('teacher/update-edit-course/{parent_id}/{student_id}/{course_id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
 
 
@@ -442,7 +441,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::prefix('conflicts')->controller(ConflictContrller::class)->group(function () {
         Route::get('index/{status?}', 'index')->name('conflicts.index');
         Route::post('resolve', 'resolve')->name('conflicts.resolve');
-        //        Route::post('edit', 'update')->name('profile.update');
+//        Route::post('edit', 'update')->name('profile.update');
     });
 
     # Groups
