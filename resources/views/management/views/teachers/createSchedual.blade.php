@@ -27,7 +27,6 @@
                     <h4 class="fw-bolder text-center"> Add new Course </h4>
 
                     <div class="available_hours_count">
-
                     </div>
 
                     <div class="col-md-6">

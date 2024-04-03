@@ -204,11 +204,12 @@ $(function () {
     $('.markAsAbsent').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
-        if ($(this).data('session-data')['type'] == 3) {
+
+        $('.class_id_form_add_queue').val(session_class_id);
+        if ($(this).data('session-data')['type'] ==3) {
             $("select[name='absent_by'] option[value='4']").remove();
         }
         // alert(session_class_id);
-        $('.class_id_form_add_queue').val(session_class_id);
 
     });
     $('#markAsabsent_form').on('submit', function (e) {
@@ -344,6 +345,7 @@ $(function () {
     $('.cancelMarkClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
+        $('.class_id_form_add_queue').val(session_class_id);
         if ($(this).data('type') == 3) {
             $("select[name='cancel_by'] option[value='6']").remove();
         }
@@ -360,7 +362,8 @@ $(function () {
         var classDate = $(this).data('class_date');
         var ClassTime = $(this).data('class_time');
         // alert(session_class_id);
-        $('.class_id_form_add_queue').val(session_class_id);
+////////////////////////
+
         $('#reschadualData').val(classDate);
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $('#reschadualTime').val(convertedTime);
