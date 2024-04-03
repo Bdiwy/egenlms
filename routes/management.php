@@ -217,6 +217,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('family/parent-stop-store/{id}', 'StudentController@store_stop')->name('family.stop.store');
     Route::PUT('family/parent-activate-store/{id}', 'StudentController@activate')->name('family.student.activate');
     Route::post('family/get-changes/', 'StudentController@history_getdetails')->name('family.history.getdetails');
+    Route::post('member-course-details/get-changes/', 'MemberCourseController@history_getdetails')->name('member_course.history.getdetails');
     Route::post('classdetails/get-changes/', 'MemberCourseDetailsController@history_getdetails')->name('classdetails.history.getdetails');
 
     // member_courses
