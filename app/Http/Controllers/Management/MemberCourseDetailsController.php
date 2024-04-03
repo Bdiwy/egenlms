@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use Exception;
 use notify;
 use DateTime;
 use Validator;
@@ -32,6 +33,7 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use App\Http\Controllers\Teacher\HomeController;
 use App\Models\GroupSessions;
+use const Exception;
 
 class MemberCourseDetailsController extends Controller
 {
