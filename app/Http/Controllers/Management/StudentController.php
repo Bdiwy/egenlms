@@ -281,7 +281,7 @@ class StudentController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students|unique:teachers',
-            'email' => 'required|email|unique:students|unique:users|unique:teachers',
+            'email' => 'required|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required|unique:students|unique:users|unique:teachers',
             'city' => 'required',
@@ -308,7 +308,32 @@ class StudentController extends Controller
             default:
                 break;
         }
+////////////////////email .///////////////////////
+        $email = $request['email'];
+        $emailArray = json_decode($email, true);
+        $firstEmail = array_shift($emailArray);
+        $emailrequest = $firstEmail['value']; /// 1
+        $otherEmails = $emailArray;
+        $other =[];
+        foreach($otherEmails as $otherEmail)
+        {
+            $other[] =$otherEmail['value'];
+        }
+        $else =implode(',',$other); ////// 2
+//////////////////////////// phone .///////////////////////
+$phone = $request['phone'];
+$phoneArray = json_decode($phone, true);
+$firstPhone = array_shift($phoneArray);
+$phonerequest = $firstPhone['value']; /// 1
+$otherphons = $phoneArray;
 
+$otherphone =[];
+foreach($otherphons as $otherphon)
+{
+    $otherphone[] =$otherphon['value'];
+}
+$elsephone =implode(',',$otherphone); ////// 2
+        // return  $phonerequest;
         $inputs = $request->except('timezone_diff');
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
@@ -327,7 +352,10 @@ class StudentController extends Controller
             $inputs['group_id'] = null;
             $inputs['group_name'] = null;
         }
-
+        $inputs['email'] =$emailrequest ;
+        $inputs['emails'] = $else;
+        $inputs['phone'] = $phonerequest;
+        $inputs['alt_phone'] = $elsephone;
         // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
 
@@ -487,7 +515,7 @@ class StudentController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students,user_name,' . $id,
-            'email' => 'required|email|unique:teachers,email,' . $id,
+            'email' => 'required||unique:teachers',
             'password' => 'nullable|min:6',
             'phone' => 'required',
             // 'city' => 'required',
@@ -498,6 +526,31 @@ class StudentController extends Controller
         ]);
 
         $item = Student::find($id);
+        $email = $request['email'];
+        $emailArray = json_decode($email, true);
+        $firstEmail = array_shift($emailArray);
+        $emailrequest = $firstEmail['value']; /// 1
+        $otherEmails = $emailArray;
+        $other =[];
+        foreach($otherEmails as $otherEmail)
+        {
+            $other[] =$otherEmail['value'];
+        }
+        $else =implode(',',$other); ////// 2
+
+//////////////////////////// phone .///////////////////////
+$phone = $request['phone'];
+$phoneArray = json_decode($phone, true);
+$firstPhone = array_shift($phoneArray);
+$phonerequest = $firstPhone['value']; /// 1
+$otherphons = $phoneArray;
+
+$otherphone =[];
+foreach($otherphons as $otherphon)
+{
+    $otherphone[] =$otherphon['value'];
+}
+$elsephone =implode(',',$otherphone); ////// 2
         $inputs = $request->all();
 
         if ($inputs['course_type'] != "0") {
@@ -522,6 +575,10 @@ class StudentController extends Controller
                 $inputs['group_name'] = null;
             }
         }
+        $inputs['email'] =$emailrequest ;
+        $inputs['emails'] = $else;
+        $inputs['phone'] = $phonerequest;
+        $inputs['alt_phone'] = $elsephone;
         $item->update($inputs);
 
         session()->flash('success', "Updated successfully");
