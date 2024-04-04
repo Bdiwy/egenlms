@@ -351,6 +351,8 @@ class TeacherController extends Controller
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
+                $parent_tz = parent_tz($member_course->parent_id);
+                $teacher_tz = teacher_tz($member_course->teacher_id);
                 if ($schedule) {
                     foreach ($schedule as $sched) {
                         foreach ($arry_of_days as $index => $arry_of_day) {
@@ -367,19 +369,19 @@ class TeacherController extends Controller
 
                                 // Create a Carbon instance for the current date and set the time
                                 // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
-                                $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+                                $student_time = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
 
-                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                $student_time->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
                                 // Convert the time to the desired timezone
-                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                $teacher_time = $student_time->copy()->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
 
                                 // Format the converted time as 'h:i a'
-                                $formattedTime = $convertedTime->format('H:i');
+                                $formattedTime = $teacher_time->format('H:i');
 
-                                if ($convertedTime->isSameDay()) {
+                                if ($teacher_time->isSameDay()) {
                                     $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                                } else if ($convertedTime->isNextDay()) {
+                                } else if ($teacher_time->isNextDay()) {
                                     $newindex = (day_name_fun($index) + 8) % 7;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 } else {
@@ -397,6 +399,33 @@ class TeacherController extends Controller
         } else {
             $member_courses = null;
         }
+    }
+
+    private function getCurrentTimeInTimezone($timezone)
+    {
+        $local = Carbon::now($timezone);
+        $local_offset = $local->getOffset() / 3600;
+        $local->addHours($local_offset);
+        return $local;
+    }
+
+    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
+    {
+        // Get the time difference from $tz1 to $tz2
+        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
+
+        // Get the time difference from $tz2 to $tz1
+        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
+
+        // Return the maximum absolute difference
+        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
+    }
+
+    private function getDifferenceInHours($tz1, $tz2)
+    {
+        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
+        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
+        return $tz1_time->diffInHours($tz2_time);
     }
 
     public function getTeacherHourRate(Request $request)
@@ -518,6 +547,8 @@ class TeacherController extends Controller
     {
         return view('management.views.teachers.onvacation');
     }
+
+    // add schedual from his profile
 
     public function teacher_on_vacation_store(Request $request)
     {
@@ -780,7 +811,6 @@ class TeacherController extends Controller
         ]);
     }
 
-    // add schedual from his profile
     public function getFamilyDetails(Request $request)
     {
         // return $request;
@@ -863,6 +893,9 @@ class TeacherController extends Controller
             $total_hour_parent_duration = $parent->total_hour * 60;
             $unseen_total_course_duration = 0;
 
+            $parent_tz = $parent->timezone; # timezone of parent
+            $teacher_tz = teacher_tz($request->teacher_id); # get tz from DB
+
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
             $currentDate = $startDate->copy()->startOfDay();
@@ -931,7 +964,7 @@ class TeacherController extends Controller
                             $dates[$counter]['duration'] = $item['duration'];
                         }
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
-                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                        $dates[$counter]['name'] = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz))->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
                         $counter++;
                     }
@@ -1106,33 +1139,6 @@ class TeacherController extends Controller
         }
     }
 
-    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
-    {
-        // Get the time difference from $tz1 to $tz2
-        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
-
-        // Get the time difference from $tz2 to $tz1
-        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
-
-        // Return the maximum absolute difference
-        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
-    }
-
-    private function getDifferenceInHours($tz1, $tz2)
-    {
-        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
-        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
-        return $tz1_time->diffInHours($tz2_time);
-    }
-
-    private function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
-    }
-
     public function edit_schedual($id)
     {
         $resource = $this->resource;
@@ -1173,18 +1179,18 @@ class TeacherController extends Controller
             $timeParts = explode(':', $schedual['time']);
 
             // Create a Carbon instance for the current date and set the time
-            $currentDate = $this->getCurrentTimeInTimezone(parent_tz($memberCourse->parent_id)); // Current date and time
-            $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+            $student_time = $this->getCurrentTimeInTimezone(parent_tz($memberCourse->parent_id)); // Current date and time
+            $student_time->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
             // Convert the time to the desired timezone
-            $convertedTime = $currentDate->setTimezone(teacher_tz($memberCourse->teacher_id));
+            $teacher_time = $student_time->copy()->addHours($this->getTimezoneDiff(parent_tz($memberCourse->parent_id), teacher_tz($memberCourse->teacher_id)));
 
             // Format the converted time as 'h:i a'
-            $formattedTime = $convertedTime->format('H:i:00');
+            $formattedTime = $teacher_time->format('H:i:00');
 
-            if ($convertedTime->isSameDay()) {
+            if ($teacher_time->isSameDay()) {
                 $new_filter_arr_value = $schedual['value'];
-            } else if ($convertedTime->isNextDay()) {
+            } else if ($teacher_time->isNextDay()) {
                 $newindex = day_name_fun($schedual['value']) + 1;
                 $new_filter_arr_value = day_name($newindex, 'short');
             } else {
@@ -1322,7 +1328,7 @@ class TeacherController extends Controller
                         }
 
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
-                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                        $dates[$counter]['name'] = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz))->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
                         $counter++;
                     }
@@ -1432,7 +1438,7 @@ class TeacherController extends Controller
                     $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
                     $classesinputs['student_time'] = $student_time;
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($student_time);
+                    $classesinputs['day'] = day_code($schedual_item['name']);
                     $classesinputs['duration'] = $duration;
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial

@@ -40,7 +40,7 @@
 
                     <div class="report-list-item rounded-2 mb-3">
                         <div class="d-flex align-items-start">
-                            <a href="home?helper=2{{$filter}}" class="click-to-go">
+                            <a href="home?helper=2" class="click-to-go">
                                 <div class="report-list-icon shadow-sm me-2">
                                     <i class="fa-regular fa-clock fa-xl text-primary"></i>
                                 </div>
@@ -48,7 +48,7 @@
 
                             <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                                 <div class="d-flex flex-column">
-                                    <a href="home?helper=2{{$filter}}" class="click-to-go">
+                                    <a href="home?helper=2" class="click-to-go">
                                         <span>Current Hour</span>
                                     </a>
 
@@ -71,14 +71,14 @@
 
                 <div class="report-list-item rounded-2 mb-3">
                     <div class="d-flex align-items-start">
-                        <a href="home?status=2" class="click-to-go">
+                        <a href="home?status=2{{$filter}}" class="click-to-go">
                             <div class="report-list-icon shadow-sm me-2">
                                 <i class="fa-regular fa-face-meh-blank fa-xl text-primary"></i>
                             </div>
                         </a>
                         <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                             <div class="d-flex flex-column">
-                                <a href="home?status=2" class="click-to-go">
+                                <a href="home?status=2{{$filter}}" class="click-to-go">
                                     <span>Waiting</span>
                                 </a>
                                 <div class="d-flex">
@@ -101,7 +101,7 @@
 
                 <div class="report-list-item rounded-2 mb-3">
                     <div class="d-flex align-items-start">
-                        <a href="home?status=10" class="click-to-go">
+                        <a href="home?status=10{{$filter}}" class="click-to-go">
 
                             <div class="report-list-icon shadow-sm me-2">
                                 <i class="fa-solid fa-school fa-xl text-primary"></i>
@@ -109,7 +109,7 @@
                         </a>
                         <div class="d-flex justify-content-between align-items-end w-100 flex-wrap gap-2">
                             <div class="d-flex flex-column">
-                                <a href="home?status=10" class="click-to-go">
+                                <a href="home?status=10{{$filter}}" class="click-to-go">
                                     <span>Running</span>
                                 </a>
                                 <div class="d-flex">

@@ -129,7 +129,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-//        return $request;
+        //        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -463,7 +463,6 @@ class MemberCourseController extends Controller
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -630,7 +629,7 @@ class MemberCourseController extends Controller
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
                     // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                    return redirect()->back()->withInput();
                 }
             }
 
@@ -643,7 +642,7 @@ class MemberCourseController extends Controller
             DB::rollBack();
             session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
-            return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+            return redirect()->back()->withInput();
         }
     }
 
@@ -714,6 +713,7 @@ class MemberCourseController extends Controller
         $item = FamilyMembers::find($student_id);
         $memberCourse = MemberCourse::findOrFail($course_member_id);
         // $languages = Language::select('id','code','name','name_native')->get();
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
         $courses = Course::all();
         $teachers = Teacher::where('status', 'Active')->get();
         $parent = Student::find($parent_id);
@@ -737,7 +737,7 @@ class MemberCourseController extends Controller
         $memberCourse->member_course_details;
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days'));
+        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'conflict'));
     }
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
@@ -790,7 +790,6 @@ class MemberCourseController extends Controller
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -1034,7 +1033,6 @@ class MemberCourseController extends Controller
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -1195,7 +1193,7 @@ class MemberCourseController extends Controller
                     $classesinputs['member_course_id'] = $course_member->id;
                     MemberCourseDetails::create($classesinputs);
                 } else {
-//                    DB::rollBack();
+                    //                    DB::rollBack();
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
                     return redirect()->route('management.members.member_courses.edit', [$parent->id, $student_id, $member_course_id])->withInput();
@@ -1713,27 +1711,43 @@ class MemberCourseController extends Controller
 
     public function destroy($id, $student_id, $member_course_id)
     {
-        $member_course = MemberCourse::withTrashed()->find($member_course_id);
-        if (is_null($member_course->deleted_at)) {
-            $member_course->delete();
-            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
-
-            session()->flash('success', "Deleted successfully");
-        } else {
-            $member_course->forceDelete();
-            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
-            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
-            session()->flash('success', "Force delete successfully");
+        try {
+            $member_course = MemberCourse::withTrashed()->find($member_course_id);
+            if (is_null($member_course->deleted_at)) {
+                $member_course->delete();
+                MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
+                Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->delete();
+                session()->flash('success', "Deleted successfully");
+            } else {
+                $member_course->forceDelete();
+                MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
+                Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
+                session()->flash('success', "Force delete successfully");
+            }
+            DB::commit();
+            return back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Action failed");
+            return back();
         }
-        return back();
     }
 
     public function restore($id, $student_id, $member_course_id)
     {
-        MemberCourse::withTrashed()->find($member_course_id)->restore();
-        MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
-        session()->flash('success', "Restore successfully");
-        return back();
+        try {
+            DB::beginTransaction();
+            MemberCourse::withTrashed()->find($member_course_id)->restore();
+            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
+            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->update(['deleted_at' => null]);
+            DB::commit();
+            session()->flash('success', "Restore successfully");
+            return back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Restore failed");
+            return back();
+        }
     }
 
     public function free_course($id, $parentID)
