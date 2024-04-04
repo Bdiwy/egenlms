@@ -26,7 +26,7 @@
 
 
             <div class="col-md-12">
-                    <label for="TagifyBasic1" class="form-label">Email</label>
+                    <label for="TagifyBasic1" class="fw-bolder mt-3 ">Email</label>
                     @php
                         $mainEmail = isset($item->email) ? $item->email . ',' : '';
                         $otherEmails = isset($item->emails) ? $item->emails : '';
@@ -50,7 +50,7 @@
         {{-- <div class="row"> --}}
             <div class="col-md-12">
                 {{-- <div class="col-md-6 mb-4"> --}}
-                    <label for="TagifyBasic" class="form-label">Phone</label>
+                    <label for="TagifyBasic" class=" fw-bolder mt-3">Phone</label>
                     <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
                         value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}" />
                 {{-- </div> --}}
