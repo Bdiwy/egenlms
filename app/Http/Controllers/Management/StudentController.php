@@ -308,31 +308,29 @@ class StudentController extends Controller
             default:
                 break;
         }
-////////////////////email .///////////////////////
+        ////////////////////email .///////////////////////
         $email = $request['email'];
         $emailArray = json_decode($email, true);
         $firstEmail = array_shift($emailArray);
         $emailrequest = $firstEmail['value']; /// 1
         $otherEmails = $emailArray;
-        $other =[];
-        foreach($otherEmails as $otherEmail)
-        {
-            $other[] =$otherEmail['value'];
+        $other = [];
+        foreach ($otherEmails as $otherEmail) {
+            $other[] = $otherEmail['value'];
         }
-        $else =implode(',',$other); ////// 2
-//////////////////////////// phone .///////////////////////
-$phone = $request['phone'];
-$phoneArray = json_decode($phone, true);
-$firstPhone = array_shift($phoneArray);
-$phonerequest = $firstPhone['value']; /// 1
-$otherphons = $phoneArray;
+        $else = implode(',', $other); ////// 2
+        //////////////////////////// phone .///////////////////////
+        $phone = $request['phone'];
+        $phoneArray = json_decode($phone, true);
+        $firstPhone = array_shift($phoneArray);
+        $phonerequest = $firstPhone['value']; /// 1
+        $otherphons = $phoneArray;
 
-$otherphone =[];
-foreach($otherphons as $otherphon)
-{
-    $otherphone[] =$otherphon['value'];
-}
-$elsephone =implode(',',$otherphone); ////// 2
+        $otherphone = [];
+        foreach ($otherphons as $otherphon) {
+            $otherphone[] = $otherphon['value'];
+        }
+        $elsephone = implode(',', $otherphone); ////// 2
         // return  $phonerequest;
         $inputs = $request->except('timezone_diff');
 
@@ -352,7 +350,7 @@ $elsephone =implode(',',$otherphone); ////// 2
             $inputs['group_id'] = null;
             $inputs['group_name'] = null;
         }
-        $inputs['email'] =$emailrequest ;
+        $inputs['email'] = $emailrequest;
         $inputs['emails'] = $else;
         $inputs['phone'] = $phonerequest;
         $inputs['alt_phone'] = $elsephone;
@@ -515,7 +513,7 @@ $elsephone =implode(',',$otherphone); ////// 2
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students,user_name,' . $id,
-            'email' => 'required||unique:teachers',
+            'email' => 'required|unique:teachers',
             'password' => 'nullable|min:6',
             'phone' => 'required',
             // 'city' => 'required',
@@ -531,26 +529,24 @@ $elsephone =implode(',',$otherphone); ////// 2
         $firstEmail = array_shift($emailArray);
         $emailrequest = $firstEmail['value']; /// 1
         $otherEmails = $emailArray;
-        $other =[];
-        foreach($otherEmails as $otherEmail)
-        {
-            $other[] =$otherEmail['value'];
+        $other = [];
+        foreach ($otherEmails as $otherEmail) {
+            $other[] = $otherEmail['value'];
         }
-        $else =implode(',',$other); ////// 2
+        $else = implode(',', $other); ////// 2
 
-//////////////////////////// phone .///////////////////////
-$phone = $request['phone'];
-$phoneArray = json_decode($phone, true);
-$firstPhone = array_shift($phoneArray);
-$phonerequest = $firstPhone['value']; /// 1
-$otherphons = $phoneArray;
+        //////////////////////////// phone .///////////////////////
+        $phone = $request['phone'];
+        $phoneArray = json_decode($phone, true);
+        $firstPhone = array_shift($phoneArray);
+        $phonerequest = $firstPhone['value']; /// 1
+        $otherphons = $phoneArray;
 
-$otherphone =[];
-foreach($otherphons as $otherphon)
-{
-    $otherphone[] =$otherphon['value'];
-}
-$elsephone =implode(',',$otherphone); ////// 2
+        $otherphone = [];
+        foreach ($otherphons as $otherphon) {
+            $otherphone[] = $otherphon['value'];
+        }
+        $elsephone = implode(',', $otherphone); ////// 2
         $inputs = $request->all();
 
         if ($inputs['course_type'] != "0") {
@@ -575,7 +571,7 @@ $elsephone =implode(',',$otherphone); ////// 2
                 $inputs['group_name'] = null;
             }
         }
-        $inputs['email'] =$emailrequest ;
+        $inputs['email'] = $emailrequest;
         $inputs['emails'] = $else;
         $inputs['phone'] = $phonerequest;
         $inputs['alt_phone'] = $elsephone;
