@@ -49,7 +49,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/tagify/tagify.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/forms-tagify.js')}}"></script>
+    <script src="{{ asset('assets/js/forms-tagify.js')}}"></script>
     <script>
         $(function() {
             'use strict';
