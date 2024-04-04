@@ -289,7 +289,7 @@ class Controller extends BaseController
             } else {
                 return false;
             }
-        } catch (RequestException $e) {
+        } catch (Exception) {
             return false;
         }
     }
