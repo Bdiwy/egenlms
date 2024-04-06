@@ -812,7 +812,7 @@ class Controller extends BaseController
             }
 
             if ($type == 'parent') {
-                $result = checkAvailablitiyTeacher($session->teacher_id, $newTeacherTimeDate, $session->duration);
+                $result = checkAvailablitiyTeacherOnUpdate($session->teacher_id, $newTeacherTimeDate, $session->duration, $session->student_id);
                 if (!$result[0]) {
                     DB::rollback();
                     return redirect()->route($route, $id)->with('danger', $result[1]);
