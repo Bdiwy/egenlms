@@ -23,25 +23,19 @@
                 ]) !!}
             </div>
         </div>
-
-
             <div class="col-md-12">
-                    <label for="TagifyBasic1" class="form-label">Email</label>
+                    <label for="TagifyBasic1" class="fw-bolder mt-3">Email</label>
                     @php
                         $mainEmail = isset($item->email) ? $item->email . ',' : '';
                         $otherEmails = isset($item->emails) ? $item->emails : '';
                     @endphp
                     <input id="TagifyBasic1" class="form-control" name="email" placeholder="Press Enter To Add More  Email(s)"
                     value="{{ $mainEmail . $otherEmails }}" />
-            {{-- </div> --}}
-            {{-- <div class="col-md-6"> --}}
-
-            {{-- </div> --}}
+             </div>
         </div>
-    </div>
 
     <div class="col-md-6">
-        <label class="fw-bolder ">Username to login<b class="text-danger">*</b></label>
+        <label class="fw-bolder  ">Username to login<b class="text-danger">*</b></label>
         {!! Form::text('user_name', null, [
             'id' => 'user_name',
             'placeholder' => 'Username',
@@ -50,7 +44,7 @@
         {{-- <div class="row"> --}}
             <div class="col-md-12">
                 {{-- <div class="col-md-6 mb-4"> --}}
-                    <label for="TagifyBasic" class="form-label">Phone</label>
+                    <label for="TagifyBasic" class="fw-bolde mt-3">Phone</label>
                     <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
                         value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}" />
                 {{-- </div> --}}
@@ -266,8 +260,8 @@
             </div>
             <div class="form-check form-check-secondary">
                 <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
-                    disabled @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
-                <label class="form-check-label" for="h_sub">Hours Subscription<small> (soon) </small></label>
+                     @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
+                <label class="form-check-label" for="h_sub">Hours Subscription</label>
             </div>
         </div>
     </div>

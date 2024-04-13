@@ -199,7 +199,7 @@
                                 @endif
                             </div>
                             {{-- if has file like invoice --}}
-                            {{--                             
+                            {{--
                         <div class="d-flex">
                             <a href="javascript:void(0)" class="me-3">
                                 <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
