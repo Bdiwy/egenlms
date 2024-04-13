@@ -125,7 +125,7 @@ class StudentTrialController extends Controller
 
             DB::commit();
             session()->flash('success', "Trial Request Successful");
-            return redirect()->back();
+            return redirect()->route('student.home');
         } catch (\Exception $e) {
 
             DB::rollBack();

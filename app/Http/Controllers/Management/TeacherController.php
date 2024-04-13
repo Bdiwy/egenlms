@@ -249,6 +249,33 @@ class TeacherController extends Controller
         }
     }
 
+    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
+    {
+        // Get the time difference from $tz1 to $tz2
+        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
+
+        // Get the time difference from $tz2 to $tz1
+        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
+
+        // Return the maximum absolute difference
+        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
+    }
+
+    private function getDifferenceInHours($tz1, $tz2)
+    {
+        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
+        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
+        return $tz1_time->diffInHours($tz2_time);
+    }
+
+    private function getCurrentTimeInTimezone($timezone)
+    {
+        $local = Carbon::now($timezone);
+        $local_offset = $local->getOffset() / 3600;
+        $local->addHours($local_offset);
+        return $local;
+    }
+
     public function deactivate($id)
     {
         $data = Teacher::findOrFail($id);
@@ -260,7 +287,6 @@ class TeacherController extends Controller
         $data->update(['status' => 'Deactive']);
         return redirect()->back();
     }
-
 
     public function show($id)
     {
@@ -299,6 +325,7 @@ class TeacherController extends Controller
     public function show_schedule($id)
     {
         $teacher_schedule = $this->getTeacherSchadule($id);
+//        $teacher_schedule = $this->getTeacherScheduleFromSessions($id);
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
@@ -309,7 +336,7 @@ class TeacherController extends Controller
             })
             ->sum('duration');
         $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
-        $array_of_teacher_students = $data->member_courses()->whereIn('status', ['0', '1', '2'])->get();
+        $array_of_teacher_students = $data->member_courses()->whereIn('status', ['0', '1', '2'])->distinct('family_member_id')->get();
 
         $count_of_teacher_students = count($array_of_teacher_students->pluck('family_member_id'));
         $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students->pluck('family_member_id'))->get();
@@ -326,23 +353,14 @@ class TeacherController extends Controller
 
     public function getTeacherSchadule($teacher_id)
     {
-        $data = Teacher::find($teacher_id);
-        $arr_of_hours = [];
+        $teacher = Teacher::select('id')->find($teacher_id);
 
-        $startTime = strtotime('23:45');
-        for ($i = 0; $i < 96; $i++) {
+        $arry = [];
 
-            $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
-            $arr_of_hours[] = $hour;
-        }
 
-        $arry = array(
-            '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
-            '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
-        );
-        if ($data->member_courses) {
+        if ($teacher->member_courses) {
 
-            $member_courses = $data->member_courses()->whereIn('status', ['0', '1', '2'])->get();
+            $member_courses = $teacher->member_courses()->whereIn('status', ['0', '1', '2'])->get();
 
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
@@ -378,36 +396,8 @@ class TeacherController extends Controller
             }
             // return $member_courses =$arry;
             return $arry;
-        } else {
-            $member_courses = null;
         }
-    }
-
-    private function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
-    }
-
-    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
-    {
-        // Get the time difference from $tz1 to $tz2
-        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
-
-        // Get the time difference from $tz2 to $tz1
-        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
-
-        // Return the maximum absolute difference
-        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
-    }
-
-    private function getDifferenceInHours($tz1, $tz2)
-    {
-        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
-        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
-        return $tz1_time->diffInHours($tz2_time);
+        return [];
     }
 
     public function getTeacherHourRate(Request $request)
@@ -1014,7 +1004,7 @@ class TeacherController extends Controller
 
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
                 $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
-                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
 
                 if ($convertedTime->isSameDay()) {
                     $new_filter_arr_value = $filteredArr['value'];
@@ -1067,7 +1057,7 @@ class TeacherController extends Controller
                     $classesinputs['student_time'] = $student_time;
                     $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
                     $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
+                    $classesinputs['day'] = day_code(date('D', strtotime($student_time)));
                     $classesinputs['duration'] = $duration;
                     $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                     $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
