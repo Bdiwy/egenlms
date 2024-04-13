@@ -359,7 +359,6 @@ class MemberCourseDetailsController extends Controller
             'absent_by' => 'required|numeric',
             'note' => 'nullable|string'
         ]);
-
         if ($request->absent_by == "4") {
             // student is absent
             $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
@@ -395,7 +394,6 @@ class MemberCourseDetailsController extends Controller
                 $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
             }
         }
-
         DB::commit();
         return response()->json([
             'msg' => "Added successfully",
@@ -989,6 +987,13 @@ class MemberCourseDetailsController extends Controller
                 ]
             );
         }
+
+
+        $mesg= "update if change course";
+        $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+        $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
+
 
         session()->flash('success', __('dashboard.updated'));
         return redirect()->route('management.members.show', $id);

@@ -392,8 +392,7 @@ class FamilyMemberController extends Controller
         return view('management.views.' . $this->resources . '.suspend', compact('data', 'resource', 'parent_id'));
     }
 
-    public
-    function applySuspend(Request $request, $user_id, $student_id)
+    public function applySuspend(Request $request, $user_id, $student_id)
     {
         // return $request->all();
         $student = FamilyMembers::find($student_id);
