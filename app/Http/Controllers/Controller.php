@@ -728,6 +728,95 @@ class Controller extends BaseController
         }
     }
 
+    function checkTeacherSchedule($member_course) {
+//        return $member_course;
+        $t_schedule = json_decode($member_course->t_schedule);
+
+        $s_schedule = json_decode($member_course->schedule);
+
+        // If you need the filtered array to be re-indexed with consecutive numeric keys
+        $new_t_schedule = [];
+        foreach ($s_schedule as $filteredArr) {
+
+            $teacher_tz = teacher_tz($member_course->teacher_id); # get tz from DB
+            $parent_tz = parent_tz($member_course->parent_id); # get tz from DB
+            $new_filter_arr_time = convertTimeByTimezone($filteredArr->time, $parent_tz, $teacher_tz);
+
+            $timeParts = explode(':', $filteredArr->time); // time according to teacher timezone
+            $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+            $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
+
+            if ($convertedTime->isSameDay()) {
+                $new_filter_arr_value = $filteredArr->value;
+            } else if ($convertedTime->isNextDay()) {
+                $newindex = (day_name_fun($filteredArr->value) + 8) % 7;
+                $new_filter_arr_value = day_name($newindex, 'short');
+            } else {
+                $newindex = (day_name_fun($filteredArr->value) + 6) % 7;
+                $new_filter_arr_value = day_name($newindex, 'short');
+            }
+
+            $filteredArr->time = $new_filter_arr_time;
+            $filteredArr->value = $new_filter_arr_value;
+            $new_t_schedule[] = $filteredArr;
+            // Iterate through each element of the arrays
+        }
+
+        if (is_null($t_schedule)) {
+            $member_course->t_schedule = json_encode($new_t_schedule);
+            $member_course->save();
+            return "Teacher Schedule Not Found, Schedule Reset";
+        }
+
+        if (count($new_t_schedule) != count($t_schedule)) {
+            $member_course->t_schedule = json_encode($new_t_schedule);
+            $member_course->save();
+            return "Different Count, Schedule Reset";
+        }
+
+        foreach ($new_t_schedule as $key => $value) {
+            // Compare each key and value
+            if (!array_key_exists($key, $t_schedule)) {
+                $member_course->t_schedule = json_encode($new_t_schedule);
+                $member_course->save();
+                return "key changed";
+            } else {
+                if ($value != $t_schedule[$key]) {
+                    $member_course->t_schedule = json_encode($new_t_schedule);
+                    $member_course->save();
+                    return "value changed";
+                }
+            }
+        }
+    }
+
+    function getTimezoneDiff($tz1, $tz2 = 'UTC')
+    {
+        // Get the time difference from $tz1 to $tz2
+        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
+
+        // Get the time difference from $tz2 to $tz1
+        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
+
+        // Return the maximum absolute difference
+        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
+    }
+
+    function getDifferenceInHours($tz1, $tz2)
+    {
+        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
+        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
+        return $tz1_time->diffInHours($tz2_time);
+    }
+
+    function getCurrentTimeInTimezone($timezone)
+    {
+        $local = Carbon::now($timezone);
+        $local_offset = $local->getOffset() / 3600;
+        $local->addHours($local_offset);
+        return $local;
+    }
+
     function updateTimeZone($id, $updated_country, $updated_city, $updated_timezone, $updated_timezone_diff, $type, $pin_who = 'student')
     {
         $system_tz = system_tz();
@@ -883,6 +972,7 @@ class Controller extends BaseController
                     $serialNumber__course = $prfix . random_int(10000, 99999);
                 }
                 $new_course = $old_course->replicate();
+                $this->checkTeacherSchedule($new_course);
                 $new_course->serial = $serialNumber__course;
                 // $new_course->start_date = 'j';
                 $new_course->status = '2';
@@ -902,8 +992,6 @@ class Controller extends BaseController
                 foreach ($collection as $item) {
                     if ($found) {
                         $nextValue = $item['value'];
-                        $nextTime = $item['time'];
-                        $nextDuration = $item['duration'];
                         break;
                     }
 
