@@ -292,8 +292,34 @@ class MemberCourseController extends Controller
 
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
+
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray;
+            $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
@@ -918,8 +944,33 @@ class MemberCourseController extends Controller
 
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray;
+            $course_member->t_schedule = $filteredArray_new;
             $course_member->save();
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
@@ -1146,8 +1197,33 @@ class MemberCourseController extends Controller
 
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray;
+            $course_member->t_schedule = $filteredArray_new;
             $course_member->save();
             // create sessions in member course details
 

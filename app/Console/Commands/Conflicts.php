@@ -187,31 +187,4 @@ class Conflicts extends Command
         }
         return false; // It's standard time
     }
-
-    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
-    {
-        // Get the time difference from $tz1 to $tz2
-        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
-
-        // Get the time difference from $tz2 to $tz1
-        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
-
-        // Return the maximum absolute difference
-        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
-    }
-
-    private function getDifferenceInHours($tz1, $tz2)
-    {
-        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
-        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
-        return $tz1_time->diffInHours($tz2_time);
-    }
-
-    private function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
-    }
 }

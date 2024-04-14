@@ -256,7 +256,7 @@
         </div>
     </div>
     <a class="btn btn-label-primary"
-            style="position: fixed;
+       style="position: fixed;
             bottom: 60px;
             right: 20px;
             box-shadow: 1px 1px 25px;
@@ -267,7 +267,7 @@
             border-radius: 50%;
             font-size: 20px;
             cursor: pointer;"
-            href="{{route("management.teacher.create.schedual", [$data->id])}}"><i class='bx bx-plus-medical'></i></a>
+       href="{{route("management.teacher.create.schedual", [$data->id])}}"><i class='bx bx-plus-medical'></i></a>
 @endsection
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
