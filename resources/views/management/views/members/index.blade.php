@@ -1,3 +1,6 @@
+@extends('management.layouts.app')
+@section('title', $resource['title'])
+
 @php
     $headers = [
         $resource['header'] => '#',
@@ -6,8 +9,6 @@
     use App\Models\FamilyMembers;
 
 @endphp
-@extends('management.layouts.app')
-@section('title', $resource['title'])
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
@@ -19,7 +20,7 @@
                 <div class="card mt-4">
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-6 h5">List of Students</div>
+                            <div class="col-6 h5">{{ $titleOfTable }}</div>
                             <div class="col-6 text-end">
                                 <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -27,19 +28,19 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a class="dropdown-item" href="#">
+                                        <a class="dropdown-item" href="{{ route('management.members.studentScope', 'Active') }}">
                                             <i class="fa-regular fa-circle-check"></i> Active Students
                                             ({{ FamilyMembers::where('status', 'Active')->count() }})
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="#" class=" dropdown-item">
+                                        <a href="{{ route('management.members.studentScope', 'Suspended') }}" class=" dropdown-item">
                                             <i class="fa-solid fa-circle-exclamation"></i> Suspended Families
                                             ({{ FamilyMembers::where('status', 'Suspended')->count() }})
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="#">
+                                        <a class="dropdown-item" href="{{ route('management.members.studentScope', 'SoftDelete') }}">
                                             <i class="fa-regular fa-trash-can"></i> Deleted Families
                                             ({{ FamilyMembers::onlyTrashed()->count() }})
                                         </a>
@@ -71,6 +72,7 @@
                                     <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                                 </thead>
                                 <tbody>
+
                                     @foreach ($data as $item)
                                         <tr>
                                             <td>{{ $counter++ }}</td>
@@ -174,6 +176,7 @@
                                 </tbody>
                             </table>
                         </div>
+
                     </div>
                 </div>
             </div>

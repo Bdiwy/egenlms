@@ -175,7 +175,9 @@ class MemberCourseController extends Controller
                 // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
+
                 $condition = $total_course_duration < $max_course_duration;
+
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -219,7 +221,9 @@ class MemberCourseController extends Controller
                                 }
                             }
                         } else if ($course_type == "1") {
+
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                //   dd( $total_course_duration );
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
                                 $total_course_duration += $remaining;
@@ -229,6 +233,7 @@ class MemberCourseController extends Controller
                             }
                         } else {
                             $total_course_duration += $item['duration'];
+                            // dd($total_course_duration);
                             $dates[$counter]['duration'] = $item['duration'];
                         }
 
@@ -272,7 +277,7 @@ class MemberCourseController extends Controller
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
             // create member course
-            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
             $inputs['serial'] = $serialNumber__course;
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['price'] = $total_member_course_price;
@@ -283,22 +288,19 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $member_course = MemberCourse::create($inputs);
-            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
-            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
-
-
-
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
-
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray;
             $member_course->save();
+             $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
+
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
 

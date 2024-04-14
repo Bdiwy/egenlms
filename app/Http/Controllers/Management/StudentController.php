@@ -64,9 +64,9 @@ class StudentController extends Controller
 
         return view('management.views.students.search_teacher');
     }
-
     public function oneScope($id)
     {
+        // dd($id);
         if ($id == 'SoftDelete') {
             $data['Active'] = Student::onlyTrashed()->orderBy('id')->paginate(50);
             $titleOfTable = "Deleted Families";
@@ -75,7 +75,6 @@ class StudentController extends Controller
             $data['Active'] = Student::where('status', $id)->orderBy('id')->paginate(50);
         }
         $resource = $this->resource;
-
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
     public function create()
@@ -246,7 +245,7 @@ class StudentController extends Controller
                     } else {
                         $courseObject->update(['status' => '4', 'stop_at' => $today]);
                     }
-                    
+
                     $this->sendCourseUpdateByAllMethods($courseObject->id,$courseObject->satatus,courseupdate:"courseupdates_student", reciever:0);
                     $this->sendCourseUpdateByAllMethods($courseObject->id,$courseObject->satatus,courseupdate:"course_updates", reciever:1);
 

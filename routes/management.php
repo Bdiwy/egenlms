@@ -183,7 +183,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # show families after filtering Active,deactivate, suspended
-    Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
+    Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
+    Route::get('family/members/status/{id}', 'FamilyMemberController@studentScope')->name('members.studentScope');
     Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
@@ -199,10 +200,12 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data', 'StudentController@getCityTimezone');
     Route::post('/get-timezone', 'StudentController@getTimeDifference');
-
     # for general family members
+
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+
+    // Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
     Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
     Route::post('certificates-student', [FamilyMemberController::class, 'certificates_student'])->name('certificates-student');
@@ -420,6 +423,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('system-information', SettingsController::class);
     Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
     Route::get('system/timezone', 'TimezoneController@show')->name('timezone');
+    Route::get('system/timezone/conv', 'TimezoneController@showConvert')->name('timezone.conv');
     Route::post('system/update-timezone', 'TimezoneController@updateCountryTimezone')->name('update_timezone');
     Route::get('system/timezone-updater-example', 'TimezoneController@transitionDateWithExample')->name('timezone-example');
     Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');

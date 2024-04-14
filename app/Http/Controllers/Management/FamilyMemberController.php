@@ -53,19 +53,18 @@ class FamilyMemberController extends Controller
         return Excel::download(new StudentsExport(), 'Students.xlsx');
     }
 
-    public function oneScope($id)
-    {
-        if ($id == 'SoftDelete') {
-            $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
-            $titleOfTable = "Deleted Families";
-        } else {
-            $titleOfTable = $id . " Families";
-            $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
-        }
-        $resource = $this->resource;
-
-        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
-    }
+    // public function oneScope($id)
+    // {
+    //     if ($id == 'SoftDelete') {
+    //         $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
+    //         $titleOfTable = "Deleted Families";
+    //     } else {
+    //         $titleOfTable = $id . " Families";
+    //         $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
+    //     }
+    //     $resource = $this->resource;
+    //     return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    // }
 
     public function activate($id)
     {
@@ -642,8 +641,6 @@ class FamilyMemberController extends Controller
 
                 // $member_course->schedule = $request['schedule'];
                 // $member_course->save();
-
-
                 $today = Carbon::now()->format('Y-m-d');
                 foreach ($member_course->member_course_details as $member_course_detail) {
                     $member_course_detail_date = Carbon::createFromFormat('Y-m-d', $member_course_detail->date)->format('Y-m-d');
@@ -655,7 +652,6 @@ class FamilyMemberController extends Controller
                         $member_course_detail->delete();
                     }
                 }
-
                 foreach ($final_schedual as $item) {
                     MemberCourseDetails::create(
                         [
@@ -669,12 +665,8 @@ class FamilyMemberController extends Controller
                         ]
                     );
                 }
-
-
                 session()->flash('success', __('dashboard.updated'));
                 return redirect()->route('management.members.show', $user_id);
-
-
                 // end here
             }
         } else {
@@ -682,7 +674,20 @@ class FamilyMemberController extends Controller
             return redirect()->route('management.members.index', $user_id);
         }
     }
+    public function studentScope($id)
+    {
+        // dd($id);
+        if ($id == 'SoftDelete') {
+            $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
+            $titleOfTable = "Deleted Student";
+        } else {
+            $titleOfTable = $id . " Studenties";
+            $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
+        }
+        $resource = $this->resource;
 
+        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
     public function show($id)
     {
 

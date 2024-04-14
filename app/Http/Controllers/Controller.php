@@ -16,6 +16,7 @@ use Carbon\CarbonPeriod;
 use GuzzleHttp\Exception\RequestException;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
+use App\Mail\Devoloper;
 use App\Mail\ClassReminder;
 use App\Models\Stopstudent;
 use App\Models\UserNotifay;
@@ -1206,40 +1207,25 @@ class Controller extends BaseController
 
         // $type must in [0=inactive 1=>active, 2=>active&unpiad, 3=>suspend, 4=>indebt, 5=>complated]
         // $reciever [0=>student, 1=>teacher]
-
-        $course = MemberCourse::with('teacher', 'parent', 'family_member')->find($corse_id);
-        $schedule = $course->schedule;
-        // dd( $course)///////////////////////////
-        // $data = Teacher::find($teacher_id);
-
+        $member_course = MemberCourse::with('teacher', 'parent', 'family_member')->find($corse_id);
+        $convertedString = $member_course->schedule;
         $arry_of_days = collect([
             'Sat', 'Sun', 'Mon',
             'Tue', 'Wed', 'Thu', 'Fri'
         ]);
-        // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
         $arry = [];
-        $member_course = MemberCourse::find($corse_id);
-        $convertedString = $member_course->schedule;
-        // $schedule = '[{"value":"Sat","time":"04:28","duration":"120"},{"value":"Sun","time":"04:28","duration":"150"}]';
         $schedule = json_decode($convertedString);
-
         if ($schedule) {
             foreach ($schedule as $sched) {
-
                 foreach ($arry_of_days as $index => $arry_of_day) {
                     if ($sched->value == day_name($index, "short")) {
                         $timeParts = explode(':', $sched->time);
-
                         $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
-
                         $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
-
                         // Convert the time to the desired timezone
                         $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
-
                         // Format the converted time as 'h:i a'
                         $formattedTime = $convertedTime->format('H:i');
-
                         if ($convertedTime->isSameDay()) {
                             $arry[day_name($index)] = $formattedTime;
                         } else if ($convertedTime->isNextDay()) {
@@ -1250,7 +1236,6 @@ class Controller extends BaseController
                             $arry[day_name($newindex)] = $formattedTime;
                         }
                     }
-
                 }
             }
         }
@@ -1265,16 +1250,16 @@ class Controller extends BaseController
             $convertedString .= $key  .":".  $value ;
         }
         // dd(  $convertedString);
-        $studentName = $course->family_member->name;
-        $studentTime = date('h:i A', strtotime($course->student_time));
-        $teacher_id = $course->teacher_id;
-        $teacherName = $course->teacher->first_name . " " . $course->teacher->last_name;
-        $teacherTime = $course->start_date;
-        $parent_id = $course->parent->id;
-        $sendToGroup = $reciever == 0 ? $course->parent->group_id : $course->teacher->group_id;
-        $sendToPhone = $reciever == 0 ? $course->parent->phone : $course->teacher->phone;
-        $parentName = $course->parent->first_name . ' ' . $course->parent->last_name;
-        $email = $reciever == 0 ? $course->parent->email : $course->teacher->email;
+        $studentName = $member_course->family_member->name;
+        $studentTime = date('h:i A', strtotime($member_course->student_time));
+        $teacher_id = $member_course->teacher_id;
+        $teacherName = $member_course->teacher->first_name . " " . $member_course->teacher->last_name;
+        $teacherTime = $member_course->start_date;
+        $parent_id = $member_course->parent->id;
+        $sendToGroup = $reciever == 0 ? $member_course->parent->group_id : $member_course->teacher->group_id;
+        $sendToPhone = $reciever == 0 ? $member_course->parent->phone : $member_course->teacher->phone;
+        $parentName = $member_course->parent->first_name . ' ' . $member_course->parent->last_name;
+        $email = $reciever == 0 ? $member_course->parent->email : $member_course->teacher->email;
         $AppMessage = '';
         $whatsappMessage = '';
         $emailMessage = '';
@@ -1533,4 +1518,55 @@ public function sendSAlaryTeacherByAllMethods($teacher_id,$customMessage)
         return true;
     }
 }
+
+
+
+
+
+public function report($exception)
+{
+    // Check if the exception should be reported
+    $arrdata=[
+        'messag'=>$exception->getMessage(),
+    ];
+    if ($this->shouldReport($exception)) {
+        Mail::to('zogu@mailinator.com')->queue(new Devoloper($arrdata));
+    }
+    // Call the parent report method
+    parent::report($exception);
+}
+
+// public function sendErrorByAllMethods($teacher_id,$customMessage)
+// {
+//     $teacher = Teacher::find($teacher_id);
+//     $email = $teacher->email;
+//     $sendToGroup = $teacher->group_id ;
+//     $sendToPhone = $teacher->phone;
+//     $whatsappMessage = $customMessage;
+//     $AppMessage = $customMessage;
+//     $emailMessage = $customMessage;
+//     $emailData = [
+//         "message" => $emailMessage,
+//     ];
+//     $invoicey = SystemNotify::select('appnotifiy')->first();
+//     if ($invoicey->appnotifiy == '1') {
+//         // is push notification
+//         # 1=>student {||} 2=>teacher
+//         $fcmToken = fmcToken::select('token')->where([['user_id', $teacher_id ], ['user_type', '1' ]])->first();
+//         if (!is_null($fcmToken)) {
+//             $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+//         }
+//         UserNotifay::create([
+//             "user_id" =>  $teacher_id,
+//             "user_type" => 1 ,
+//             "type" => 3,
+//             "seen" => "0",
+//             "text" => $AppMessage,
+//         ]);
+
+//     }
+//         // email
+//         Mail::to($email)->queue(new SalaryTeacher($emailData));
+//         return true;
+// }
 }

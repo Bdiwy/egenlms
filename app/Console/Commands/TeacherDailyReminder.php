@@ -131,11 +131,10 @@ class TeacherDailyReminder extends Command
                                 // user want invoice to whatsapp
                                 $this->whatsappSender([$teacher->group_id,$teacher->phone], "$msg", "low");
                             }
-
                             if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
                                 // user want invoice to email
 
-                                Mail::to($email)->send(new ClassReminderNew($msgs));
+                                Mail::to($email)->queue(new ClassReminderNew($msgs));
                                 return true;
                             }
                         }
