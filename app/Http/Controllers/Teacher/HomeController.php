@@ -178,11 +178,11 @@ class HomeController extends Controller
 
         if ($teacher->member_courses) {
 
-            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status')->whereIn('status', ['0', '1', '2'])->get();
-            $teacher_tz = teacher_tz($teacher_id);
+            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 'teacher_id', 't_schedule')->whereIn('status', ['1', '2'])->get();
 
             foreach ($member_courses as $member_course) {
-                $schedule = $member_course->schedule;
+                $this->checkTeacherSchedule($member_course);
+                $schedule = $member_course->t_schedule;
                 $schedule = json_decode($schedule);
 
                 if ($schedule) {
@@ -190,15 +190,15 @@ class HomeController extends Controller
 
                         $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $schedule_day->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-                        $student_day_code = day_code($schedule_day->value);
+                        $timeParts = explode(':', $schedule_day->time);
 
-                        $session = MemberCourseDetails::select('teacher_date', 'teacher_time')->where([['teacher_id', $teacher_id], ['member_course_id', $member_course->id], ['day', $student_day_code]])->first();
+                        $teacher_time = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
 
-                        $teacher_day = day_code(Carbon::parse($session->teacher_date, $teacher_tz)->format('D'));
+                        $teacher_time->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-                        $teacher_time = Carbon::createFromFormat('H:i:s', $session->teacher_time)->format('H:i');
+                        $formattedTime = $teacher_time->format('H:i');
 
-                        $arry[$teacher_day][$teacher_time] = $new_data_v1;
+                        $arry[day_code($schedule_day->value)][$formattedTime] = $new_data_v1;
 
                     }
                 }
@@ -217,8 +217,8 @@ class HomeController extends Controller
 
     public function get_schedual(Request $request)
     {
-        $data = MemberCourse::select('schedule', 'parent_id')->where('id', $request->id)->first();
-        $schedule = json_decode($data->schedule);
+        $data = MemberCourse::select('schedule', 'parent_id', 't_schedule')->find($request->id);
+        $schedule = json_decode($data->t_schedule);
 
         $ffe = '<table class="table table-hover">
                         <thead>
@@ -243,11 +243,8 @@ class HomeController extends Controller
             $currentDate = Carbon::now(parent_tz($data->parent_id)); // Current date and time
             $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-            // Convert the time to the desired timezone
-            $convertedTime = $currentDate->setTimezone($this->timezone());
-
             // Format the converted time as 'h:i a'
-            $formattedTime = $convertedTime->format('h:i A');
+            $formattedTime = $currentDate->format('h:i A');
 
             // Display or use the formatted time
             $ffe .= $formattedTime;
@@ -327,7 +324,7 @@ class HomeController extends Controller
     public function history_lesson($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id],['status','!=','1']])->orderBy('student_date', 'DESC')->get();
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id], ['status', '!=', '1']])->orderBy('student_date', 'DESC')->get();
 
         return view('teacher.views.history', compact('data'));
     }
