@@ -181,7 +181,7 @@ class HomeController extends Controller
             $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 'teacher_id', 't_schedule')->whereIn('status', ['1', '2'])->get();
 
             foreach ($member_courses as $member_course) {
-                $this->checkTeacherSchedule($member_course);
+//                $this->checkTeacherSchedule($member_course);
                 $schedule = $member_course->t_schedule;
                 $schedule = json_decode($schedule);
 
