@@ -148,7 +148,7 @@ class ConflictContrller extends Controller
         $course->schedule = json_encode($newSchedule);
         $course->save();
 
-        $this->checkTeacherSchedule($course);
+//        $this->checkTeacherSchedule($course);
 
         $sessions = MemberCourseDetails::where([['parent_id', $parent->id], ['teacher_id', $teacher->id], ['status', 1], ['day', $oldDay]])->whereDate('student_date', '>=', $start_date)->get();
 
