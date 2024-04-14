@@ -335,7 +335,7 @@ class TeacherController extends Controller
             $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status')->whereIn('status', ['1', '2'])->get();
 
             foreach ($member_courses as $member_course) {
-                $this->checkTeacherSchedule($member_course);
+//                $this->checkTeacherSchedule($member_course);
                 $schedule = $member_course->t_schedule;
                 $schedule = json_decode($schedule);
 
@@ -1119,7 +1119,7 @@ class TeacherController extends Controller
         }
         //  return $array_of_days;
         // return $memberCourse;
-        $this->checkTeacherSchedule($memberCourse);
+//        $this->checkTeacherSchedule($memberCourse);
         $scheduals = json_decode($memberCourse->t_schedule, true);
         $filteredArray_new = [];
         $filteredArr = [];
