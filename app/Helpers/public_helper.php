@@ -41,6 +41,9 @@ function course_name($id)
 function teacher_name($id)
 {
     // return $id;
+    if (is_null($id)) {
+        return "Unknown Teacher";
+    }
     $teacher_name = Teacher::select('first_name', 'last_name')->where('id', $id)->first();
     if (is_null($teacher_name)) {
         return "Deleted Teacher";

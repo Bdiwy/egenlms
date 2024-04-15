@@ -332,7 +332,7 @@ class TeacherController extends Controller
 
         if ($teacher->member_courses) {
 
-            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status')->whereIn('status', ['1', '2'])->get();
+            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 't_schedule')->whereIn('status', ['0', '1', '2'])->get();
 
             foreach ($member_courses as $member_course) {
 //                $this->checkTeacherSchedule($member_course);
