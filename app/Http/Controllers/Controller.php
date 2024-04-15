@@ -27,6 +27,7 @@ use App\Models\Payment_mode;
 use GuzzleHttp\Psr7\Request;
 use App\Models\GroupSessions;
 use App\Mail\SalaryTeacher;
+use App\Mail\classSession;
 use App\Jobs\SendWhatsAppMessage;
 use App\Mail\ClassUpdatesStudents;
 use App\Mail\CourseUpdatesStudents;
@@ -533,10 +534,11 @@ class Controller extends BaseController
                     } elseif ($type == "4") {
                         // student absent
                         $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
-                        $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
+                   $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
                         $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                     } elseif ($type == "5") {
                         // teacher ended class
+
                         $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . system_details()->company_name . " Support team*";
                         $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
                         $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . system_details()->company_name . " Support team";
@@ -609,7 +611,7 @@ class Controller extends BaseController
 
                         if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
                             // parent want invoice to email
-                            Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+                            Mail::to($email)->queue(new classSession($emailData));
                             return true;
                         }
                     }
@@ -620,11 +622,12 @@ class Controller extends BaseController
                     $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
                 } elseif ($invoicey->class_updates == '4') {
                     // email
-                    Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+                    Mail::to($email)->queue(new classSession($emailData));
                     return true;
                 }
             }
         } else {
+
             $studentName = $session->student->name;
             $studentTime = date('h:i A', strtotime($session->student_time));
             $teacher_id = $session->teacher_id;
@@ -634,7 +637,7 @@ class Controller extends BaseController
             $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
             $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
             $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
-            $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
+             $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
 
             $AppMessage = '';
             $whatsappMessage = '';
@@ -652,6 +655,7 @@ class Controller extends BaseController
                     $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
                 } elseif ($type == "4") {
                     // student absent
+
                     $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
                     $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
                     $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
@@ -698,7 +702,7 @@ class Controller extends BaseController
                 "teacherName" => $teacherName,
             ];
 
-            $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
+         $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
             if ($invoicey->appnotifiy == '1') {
                 // is push notification
                 # 1=>student {||} 2=>teacher
@@ -722,14 +726,16 @@ class Controller extends BaseController
                     $reciever == 0 ? $parent_id : $teacher_id
                 ]])->get();
                 foreach ($settingsOFUser as $userSetting) {
-                    if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
+                     if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
                         // parent want invoice to whatsapp
+
                         $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
                     }
 
                     if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
                         // parent want invoice to email
-                        Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+
+                        Mail::to($email)->queue(new classSession($emailData));
                         return true;
                     }
                 }
@@ -740,7 +746,8 @@ class Controller extends BaseController
                 $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
             } elseif ($invoicey->class_updates == '4') {
                 // email
-                Mail::to($email)->queue(new ClassUpdatesStudents($emailData));
+                // return $emailData['parentName'];
+                Mail::to($email)->queue(new classSession($emailData));
                 return true;
             }
         }

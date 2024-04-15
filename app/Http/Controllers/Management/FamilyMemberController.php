@@ -42,12 +42,32 @@ class FamilyMemberController extends Controller
 
     public function index()
     {
-        //        return $data = FamilyMembers::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
-        $data = FamilyMembers::orderBy('id', 'DESC')->with('parent')->paginate(100);
+        $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
-    }
+        $titleOfTable =  "Active Student";
 
+
+        // return $data;
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','titleOfTable','resource'));
+        //        return $data = FamilyMembers::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
+        // $data = FamilyMembers::orderBy('id', 'DESC')->with('parent')->paginate(100);
+        // $resource = $this->resource;
+
+    }
+    public function studentScope($id)
+    {
+
+        if ($id == 'SoftDelete') {
+            $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
+            $titleOfTable = "Deleted Student";
+        } else {
+            $titleOfTable = $id . " Studenties";
+            $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
+        }
+        $resource = $this->resource;
+
+        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
     public function export_transaction()
     {
         return Excel::download(new StudentsExport(), 'Students.xlsx');
@@ -674,20 +694,7 @@ class FamilyMemberController extends Controller
             return redirect()->route('management.members.index', $user_id);
         }
     }
-    public function studentScope($id)
-    {
-        // dd($id);
-        if ($id == 'SoftDelete') {
-            $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
-            $titleOfTable = "Deleted Student";
-        } else {
-            $titleOfTable = $id . " Studenties";
-            $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
-        }
-        $resource = $this->resource;
 
-        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
-    }
     public function show($id)
     {
 
@@ -697,8 +704,6 @@ class FamilyMemberController extends Controller
             }]
         )->findOrFail($id);
         $data = $UserInfo;
-
-
         $resource = $this->resource;
 
         $resource['action'] = 'Show';

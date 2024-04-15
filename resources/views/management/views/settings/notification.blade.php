@@ -92,6 +92,26 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td class="text-nowrap">Class Update</td>
+                                    <td>
+                                        <select name="classreminderteacher" id="" class="form-control">
+                                            <option value="0" {{ $data->class_updates == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As
+
+                                                Profile</option>
+                                            <option value="2" {{ $data->class_updates == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->class_updates == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->class_updates == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td class="text-nowrap">Class Reminders Student</td>
                                     <td>
                                         <select name="classreminder" id="" class="form-control">

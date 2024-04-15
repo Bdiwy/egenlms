@@ -1093,15 +1093,12 @@ class MemberCourseDetailsController extends Controller
     {
 
         $data = MemberCourseDetails::withTrashed()->with('groupSessions')->findOrFail($id);
-        // return $data;
-        // return $data->activity_log ;
         $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         $queues = Class_queue::where('class_id', $id)->orderBy('id', 'ASC')->get();
         // $attendStudent = GroupSessions::where(['attend', $id])->orderBy('id')->get();
         $counter = 1;
         return view('management.views.member_course_details.show_class_details', compact('data', 'timeline', 'queues', 'counter'));
     }
-
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();

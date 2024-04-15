@@ -55,7 +55,9 @@ class StudentController extends Controller
     {
         $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
+
         $titleOfTable =  "Active Families";
+
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
@@ -66,7 +68,6 @@ class StudentController extends Controller
     }
     public function oneScope($id)
     {
-        // dd($id);
         if ($id == 'SoftDelete') {
             $data['Active'] = Student::onlyTrashed()->orderBy('id')->paginate(50);
             $titleOfTable = "Deleted Families";
@@ -393,7 +394,6 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
-
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Parent']])->orderBy('id', 'DESC')->paginate(150);
 
 

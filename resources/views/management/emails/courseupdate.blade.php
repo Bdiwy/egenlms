@@ -105,7 +105,7 @@
 
     <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
 
-    <h3>Class Details:</h3>
+    <h3>Course Update</h3>
     <ul>
       <li><strong>parentName:</strong> {{$emailData['parentName']}}</li>
       <li><strong>studentName:</strong> {{$emailData['studentName']}}</li>

@@ -116,8 +116,16 @@ class MemberCourseController extends Controller
         }
         return response()->json($data);
     }
+    public function seesion_homework(Request $request)
+    {
 
+        $request->validate([
+            'session__id' => 'required',
+        ]);
+        $this->sendClassUpdateByAllMethods($request->session__id,5);
+        return redirect()->back();
 
+    }
     public function getCourseSchedule($id)
     {
         $member_course = MemberCourse::find($id);
@@ -1346,10 +1354,32 @@ class MemberCourseController extends Controller
         ]);
     }
 
+public function updateStatus(Request $request)
+{
+    // Validate the request if needed
+    $request->validate([
+        'status' => 'required',
+        'course_id' => 'required',
+    ]);
+    if( $request->input('status') == 2 )
+    {
+        $this->mark_as_active_unpaid($request->course_id);
+    }
+    elseif( $request->input('status') == 1 )
+    {
+     $this->mark_as_active($request->course_id);
+    }
+    elseif( $request->input('status') == 5 )
+    {
+        $this->mark_as_completed($request->course_id);
 
+    }
+    // Redirect back or return a response as needed
+    return back();
+}
     public function mark_as_active_unpaid($id)
     {
-
+        // dd($id);
         $data = MemberCourse::find($id)->update([
             'status' => '2'
         ]);

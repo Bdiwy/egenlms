@@ -111,6 +111,7 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($data['Active'] as $item)
+                                    
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td class="ps-0">
