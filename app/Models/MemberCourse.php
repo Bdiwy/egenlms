@@ -45,7 +45,7 @@ class MemberCourse extends Model
         CauserResolver::setCauser($this->getCauser());
         return LogOptions::defaults()
             ->useLogName('MemberCourses')
-            ->logOnly(["student_id", "teacher_id", "status", "accounting_statement", "active_course_id", "start_date", "total_hours", "price", "stop_at", "teacher_id", "parent_id", "family_member_id", "parent_hour_rate", "teacher_hour_rate", "course_id", "has_invoice", "schedule", "deleted_at"])
+            ->logOnly(["student_id", "teacher_id", "status",'laststatus', "accounting_statement", "active_course_id", "start_date", "total_hours", "price", "stop_at", "teacher_id", "parent_id", "family_member_id", "parent_hour_rate", "teacher_hour_rate", "course_id", "has_invoice", "schedule", "deleted_at"])
             ->logOnlyDirty(true)
             ->dontSubmitEmptyLogs();
     }

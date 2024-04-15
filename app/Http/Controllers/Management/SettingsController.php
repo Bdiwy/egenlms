@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use App\Models\City;
+use App\Models\MemberCourseDetails;
 use App\Models\State;
 use App\Models\Country;
 use App\Models\Setting;
@@ -80,9 +81,10 @@ class SettingsController extends Controller
     }
     public function notificationupdate(Request $request)
     {
+        ////////////////////////////
         $item = SystemNotify::find($request->id);
 
-        $inputs = $request->only(["appnotifiy", "invoice", "classreminder", "class_updates", "course_updates", "family_status", "salaries",]);
+        $inputs = $request->only(["appnotifiy", "invoice","invoicereminder", "classreminder",'classreminderteacher', "courseupdates_student", "course_updates", "family_status", "salaries",]);
 
 
         $item->update($inputs);
@@ -136,9 +138,7 @@ class SettingsController extends Controller
             $filename = $this->uploadFile($request->logo, 'uploads');
             $innputs['logo'] = $filename;
         }
-
         $this->updateTimezone($id, $request->country, $request->city, $request->timezone, null, 'admin');
-
         $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
         return redirect()->back();

@@ -25,8 +25,6 @@
                     </div>
                 </div>
             </div>
-
-
             <div class="mt-4">
                 <div class="card">
                     <div class="card-body">
@@ -41,7 +39,7 @@
                                     @permission('show-suspended-student')
                                         <li>
                                             <a class="dropdown-item" href="{{ route('management.members.status', 'Trial') }}">
-                                                <i class="fa-regular fa-circle-check"></i> On trial 
+                                                <i class="fa-regular fa-circle-check"></i> On trial
                                                 ({{ Student::where('status', 'Trial')->count() }})
                                             </a>
                                         </li>
@@ -113,6 +111,7 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($data['Active'] as $item)
+                                    
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td class="ps-0">

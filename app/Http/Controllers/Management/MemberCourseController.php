@@ -116,8 +116,16 @@ class MemberCourseController extends Controller
         }
         return response()->json($data);
     }
+    public function seesion_homework(Request $request)
+    {
 
+        $request->validate([
+            'session__id' => 'required',
+        ]);
+        $this->sendClassUpdateByAllMethods($request->session__id,5);
+        return redirect()->back();
 
+    }
     public function getCourseSchedule($id)
     {
         $member_course = MemberCourse::find($id);
@@ -175,7 +183,9 @@ class MemberCourseController extends Controller
                 // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
+
                 $condition = $total_course_duration < $max_course_duration;
+
             } else if ($course_type == "2") {
                 // subscription
                 session()->flash('info', 'Subscription coming soon');
@@ -219,7 +229,9 @@ class MemberCourseController extends Controller
                                 }
                             }
                         } else if ($course_type == "1") {
+
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                //   dd( $total_course_duration );
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
                                 $total_course_duration += $remaining;
@@ -229,6 +241,7 @@ class MemberCourseController extends Controller
                             }
                         } else {
                             $total_course_duration += $item['duration'];
+                            // dd($total_course_duration);
                             $dates[$counter]['duration'] = $item['duration'];
                         }
 
@@ -272,7 +285,7 @@ class MemberCourseController extends Controller
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
             // create member course
-            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
             $inputs['serial'] = $serialNumber__course;
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['price'] = $total_member_course_price;
@@ -283,13 +296,11 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $member_course = MemberCourse::create($inputs);
-
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
-
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
 
@@ -321,6 +332,9 @@ class MemberCourseController extends Controller
             $member_course->schedule = $filteredArray;
             $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
+             $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
+
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
 
@@ -597,6 +611,12 @@ class MemberCourseController extends Controller
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['status'] = 1;
             $member_course = MemberCourse::create($inputs);
+
+
+            $mesg= "update active course";
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
 
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
@@ -936,6 +956,11 @@ class MemberCourseController extends Controller
             $inputs['stop_at'] = null;
             $course_member->update($inputs);
 
+            $mesg= "update active course";
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
+
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -1188,7 +1213,10 @@ class MemberCourseController extends Controller
                 $inputs['start_date'] = $request['start_date'];
             }
             $course_member->update($inputs);
+            $mesg= "update status";
 
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -1400,13 +1428,36 @@ class MemberCourseController extends Controller
         ]);
     }
 
+public function updateStatus(Request $request)
+{
+    // Validate the request if needed
+    $request->validate([
+        'status' => 'required',
+        'course_id' => 'required',
+    ]);
+    if( $request->input('status') == 2 )
+    {
+        $this->mark_as_active_unpaid($request->course_id);
+    }
+    elseif( $request->input('status') == 1 )
+    {
+     $this->mark_as_active($request->course_id);
+    }
+    elseif( $request->input('status') == 5 )
+    {
+        $this->mark_as_completed($request->course_id);
 
+    }
+    // Redirect back or return a response as needed
+    return back();
+}
     public function mark_as_active_unpaid($id)
     {
-
+        // dd($id);
         $data = MemberCourse::find($id)->update([
             'status' => '2'
         ]);
+        $this->sendCourseUpdateByAllMethods($id, 2,courseupdate:"courseupdates_student" , reciever : 0);
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '2'
@@ -1414,6 +1465,8 @@ class MemberCourseController extends Controller
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
+
+
         session()->flash('danger', "Error");
         return redirect()->back();
     }
@@ -1424,6 +1477,10 @@ class MemberCourseController extends Controller
         $data = MemberCourse::find($id)->update([
             'status' => '1'
         ]);
+        // dd($data->has_invoice);
+        // if($data->has_invoice != 0){
+            $this->sendCourseUpdateByAllMethods($id,1,courseupdate:"courseupdates_student", reciever:0);
+        // }
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '1'
@@ -1431,6 +1488,7 @@ class MemberCourseController extends Controller
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
+
         session()->flash('danger', "Error");
         return redirect()->back();
     }
@@ -1443,6 +1501,9 @@ class MemberCourseController extends Controller
         $data = MemberCourse::find($id)->update([
             'status' => '5'
         ]);
+
+        $this->sendCourseUpdateByAllMethods($id,5,courseupdate:"courseupdates_student", reciever:0);
+
         if ($data) {
             MemberCourseDetails::where([['member_course_id', $id], ['status', 1]])->forceDelete();
             MemberCourseDetails::where('member_course_id', $id)->update([
@@ -1455,6 +1516,7 @@ class MemberCourseController extends Controller
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
+
         session()->flash('danger', "Error");
         return redirect()->back();
     }
