@@ -124,8 +124,12 @@
                                             @elseif(is_null($item->member_course_id) and !is_null($item->group_id))
                                                 <a href="{{ route('management.groups.show', $item->group_id) }}">
                                                     @php
-                                                        echo App\Models\Group::select('name')->find($item->group_id)
-                                                            ->name;
+                                                        $group = App\Models\Group::select('name')->find($item->group_id);
+                                                        if (!is_null($group)) {
+                                                            echo $group->name;
+                                                        } else {
+                                                            echo "Deleted Group";
+                                                        }
                                                     @endphp
                                                 </a>
                                             @elseif(is_null($item->member_course_id) and is_null($item->group_id))
