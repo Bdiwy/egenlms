@@ -87,6 +87,11 @@ class Student extends Authenticatable implements JWTSubject
         return $this->hasMany(FamilyMembers::class, 'parent_id','id');
     }
 
+    public function payment_mode()
+    {
+        return $this->belongTo(Payment_mode::class, 'payment_method');
+    }
+
     // member_course
     public function member_course()
     {

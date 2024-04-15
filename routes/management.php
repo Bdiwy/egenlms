@@ -183,7 +183,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # show families after filtering Active,deactivate, suspended
-    Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
+    Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
     Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
@@ -199,10 +199,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data', 'StudentController@getCityTimezone');
     Route::post('/get-timezone', 'StudentController@getTimeDifference');
-
     # for general family members
+
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+    Route::get('family/members/status/{id}', 'FamilyMemberController@studentScope')->name('members.studentScope');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
     Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
     Route::post('certificates-student', [FamilyMemberController::class, 'certificates_student'])->name('certificates-student');
@@ -230,7 +231,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # for family members and trails of one family parent
-
+    Route::post('/management/members/update_status', 'MemberCourseController@updateStatus')->name('members.member_courses.update_status');
     Route::get('members-mark-as-active-unpaid/{id}', 'MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
     Route::get('members-mark-as-paid/{id}', 'MemberCourseController@mark_as_active')->name('members.member_courses.active');
     Route::get('members-mark-as-complete/{id}', 'MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
@@ -295,9 +296,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // public holiday
     Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
     Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
-
-
+    Route::post('members/member_courses/session', 'MemberCourseController@seesion_homework')->name('members.member_courses.seesion_homework');
+    // Route::DELETE('delete-session/{member_course_details_id}', 'MemberCourseDetailsController@delete_session')->name('members.member_course_details.delete_session');
     # All Family Member Courses Route
+    Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
     Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
@@ -420,6 +422,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('system-information', SettingsController::class);
     Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
     Route::get('system/timezone', 'TimezoneController@show')->name('timezone');
+    Route::get('system/timezone/conv', 'TimezoneController@showConvert')->name('timezone.conv');
     Route::post('system/update-timezone', 'TimezoneController@updateCountryTimezone')->name('update_timezone');
     Route::get('system/timezone-updater-example', 'TimezoneController@transitionDateWithExample')->name('timezone-example');
     Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');

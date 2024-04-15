@@ -332,7 +332,7 @@ class TeacherController extends Controller
 
         if ($teacher->member_courses) {
 
-            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status')->whereIn('status', ['1', '2'])->get();
+            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 't_schedule')->whereIn('status', ['0', '1', '2'])->get();
 
             foreach ($member_courses as $member_course) {
 //                $this->checkTeacherSchedule($member_course);
@@ -1074,6 +1074,12 @@ class TeacherController extends Controller
                 // $this->createInvoice($parent->id, $total_member_course_price, $student_id, $request['course_id'], $member_course->id);
             }
 
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
+
+
+
+
             DB::commit();
             session()->flash('success', "Create successfully");
             return redirect()->back();
@@ -1392,9 +1398,11 @@ class TeacherController extends Controller
                     return redirect()->back()->withInput();
                 }
             }
-
-
-            DB::commit();
+        
+            $mesg= "update schedual";
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:1);
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:0);
+             DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->route('management.teachers.schedule', $teacher_id);
         } catch (Exception $e) {

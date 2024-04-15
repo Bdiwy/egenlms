@@ -35,8 +35,8 @@ class ClassUpdatesStudents extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Class Reminder"),
-            subject: 'Class Reminder',
+            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Class Update"),
+            subject: 'Class Update',
         );
     }
 
@@ -48,7 +48,7 @@ class ClassUpdatesStudents extends Mailable
     public function content()
     {
         return new Content(
-            view: 'view.name',
+            view: 'view.emails.classupdate',
             with: [
                 "data" => $this->emailData
             ]

@@ -299,6 +299,25 @@ class SalariesController extends Controller
                     'to_date' => $to_date,
                 );
                 $teacher_salary = TeacherSalary::create($data);
+               $message = "*Assalamu Alikum...*" . $teacher->first_name . $teacher->first_name . " This message contains all the details of salary the month of" . $data['month'] . "from day" . $data['from_date'] . " to day" . $data['to_date'] . 'total_amount' . $total_price . 'fixed' . $fixed_salay .
+                    'fine' . $fine .
+                    'total_hours' . $total_hours_number .
+                    'student_absent_hours_trial' . $student_absent_hours_trial .
+                    'teacher_absent_hours_trial' . $teacher_absent_hours_trial .
+                    'attended_hours_trial' . $attended_hours_trial .
+
+                    'student_absent_hours' . $student_absent_hours .
+                    'teacher_absent_hours' . $teacher_absent_hours .
+                    'attended_hours' . $attended_hours .
+
+                    'student_absent_number' . $student_absent_number .
+                    'teacher_absent_number' . $teacher_absent_number .
+                    'attended_number' . $attended_number .
+                    'student_absent_number_trial' . $student_absent_number_trial .
+                    'teacher_absent_number_trial' . $teacher_absent_number_trial .
+                    'attended_number_trial' . $attended_number_trial .
+                    "\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
+               $this->sendSAlaryTeacherByAllMethods($teacher->id, $message);
             }
             session()->flash('success', 'Salary Generated Successfully');
             return redirect()->back();

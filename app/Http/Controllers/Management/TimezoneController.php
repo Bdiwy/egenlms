@@ -82,7 +82,12 @@ class TimezoneController extends Controller
 
         return view('management.views.timezone_updater.index', compact('countries'));
     }
+    public function showConvert()
+    {
+        $countries = Student::distinct()->orderBy('country', 'DESC')->pluck('country');
 
+        return view('management.views.timezone_updater.index_convert', compact('countries'));
+    }
     public function updateCountryTimezone(Request $request)
     {
         $system_tz = system_tz();

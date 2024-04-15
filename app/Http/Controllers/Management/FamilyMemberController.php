@@ -42,30 +42,49 @@ class FamilyMemberController extends Controller
 
     public function index()
     {
-        //        return $data = FamilyMembers::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
-        $data = FamilyMembers::orderBy('id', 'DESC')->with('parent')->paginate(100);
+        $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
-    }
+        $titleOfTable =  "Active Student";
 
-    public function export_transaction()
-    {
-        return Excel::download(new StudentsExport(), 'Students.xlsx');
-    }
 
-    public function oneScope($id)
+        // return $data;
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','titleOfTable','resource'));
+        //        return $data = FamilyMembers::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
+        // $data = FamilyMembers::orderBy('id', 'DESC')->with('parent')->paginate(100);
+        // $resource = $this->resource;
+
+    }
+    public function studentScope($id)
     {
+
         if ($id == 'SoftDelete') {
             $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
-            $titleOfTable = "Deleted Families";
+            $titleOfTable = "Deleted Student";
         } else {
-            $titleOfTable = $id . " Families";
+            $titleOfTable = $id . " Studenties";
             $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
         }
         $resource = $this->resource;
 
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
+    public function export_transaction()
+    {
+        return Excel::download(new StudentsExport(), 'Students.xlsx');
+    }
+
+    // public function oneScope($id)
+    // {
+    //     if ($id == 'SoftDelete') {
+    //         $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
+    //         $titleOfTable = "Deleted Families";
+    //     } else {
+    //         $titleOfTable = $id . " Families";
+    //         $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
+    //     }
+    //     $resource = $this->resource;
+    //     return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    // }
 
     public function activate($id)
     {
@@ -392,8 +411,7 @@ class FamilyMemberController extends Controller
         return view('management.views.' . $this->resources . '.suspend', compact('data', 'resource', 'parent_id'));
     }
 
-    public
-    function applySuspend(Request $request, $user_id, $student_id)
+    public function applySuspend(Request $request, $user_id, $student_id)
     {
         // return $request->all();
         $student = FamilyMembers::find($student_id);
@@ -643,8 +661,6 @@ class FamilyMemberController extends Controller
 
                 // $member_course->schedule = $request['schedule'];
                 // $member_course->save();
-
-
                 $today = Carbon::now()->format('Y-m-d');
                 foreach ($member_course->member_course_details as $member_course_detail) {
                     $member_course_detail_date = Carbon::createFromFormat('Y-m-d', $member_course_detail->date)->format('Y-m-d');
@@ -656,7 +672,6 @@ class FamilyMemberController extends Controller
                         $member_course_detail->delete();
                     }
                 }
-
                 foreach ($final_schedual as $item) {
                     MemberCourseDetails::create(
                         [
@@ -670,12 +685,8 @@ class FamilyMemberController extends Controller
                         ]
                     );
                 }
-
-
                 session()->flash('success', __('dashboard.updated'));
                 return redirect()->route('management.members.show', $user_id);
-
-
                 // end here
             }
         } else {
@@ -693,8 +704,6 @@ class FamilyMemberController extends Controller
             }]
         )->findOrFail($id);
         $data = $UserInfo;
-
-
         $resource = $this->resource;
 
         $resource['action'] = 'Show';
