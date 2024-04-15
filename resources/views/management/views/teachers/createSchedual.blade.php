@@ -57,7 +57,6 @@
                             {!! Form::number('suggested_total_hours', '0', [
                                 'step' => '0.01',
                                 'id' =>'available_hours_count',
-                                'required',
                                 'min' => '0',
                                 // 'max' => '1',
                                 'class' => "form-control". ($errors->has('suggested_total_hours') ? 'is-invalid' : null),
@@ -244,8 +243,10 @@
                             //     console.log(data.msg.hours);
                             if (data.msg.hours) {
                                 $('#Hours_Coures').removeClass('d-none');
+                            } else {
+                                $('#Hours_Coures').addClass('d-none');
+                                $('#suggested_total_hours').val(0);
                             }
-
                         }
                     },
 

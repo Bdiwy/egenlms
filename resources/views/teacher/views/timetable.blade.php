@@ -92,7 +92,7 @@
                             <th class="text-center">#</th>
 
                             @for ($i = 0; $i < 7; $i++)
-                                <th class="py-1 px-1 text-center @if (Carbon::now()->format('l') == day_name($i)) bg-label-warning @endif" >{{ day_name($i) }}</th>
+                                <th class="py-1 px-1 text-center @if (Carbon::now()->format('l') == day_name($i)) bg-label-warning @endif">{{ day_name($i) }}</th>
                             @endfor
                         </tr>
                         </thead>
@@ -179,7 +179,8 @@
                                             @endphp
 
                                             @if (isset($teacher_schedule[$counter][$hour]))
-                                                <td class="text-center @if (Carbon::now()->format('l') == $key) bg-label-warning @endif" rowspan="{{ $rowspan }}">
+                                                <td class="text-center @if (Carbon::now()->format('l') == $key) bg-label-warning @endif"
+                                                    rowspan="{{ $rowspan }}">
                                                     <div class="d-block w-100 h-100">
                                                         <a class="btn btn-label-{{ $class }} d-block w-100 h-100"
                                                            href="javascript:" type="button"
@@ -194,7 +195,8 @@
                                                     </div>
                                                 </td>
                                             @elseif ($left_rowspans > 0)
-                                                <td class="text-center @if (Carbon::now()->format('l') == $key) bg-label-warning @endif" rowspan="{{ $left_rowspans }}">
+                                                <td class="text-center @if (Carbon::now($data->timezone)->format('l') == $key) bg-label-warning @endif"
+                                                    rowspan="{{ $left_rowspans }}">
                                                     <div class="d-block w-100 h-100">
                                                         <a class="btn btn-label-{{ $class }} d-block w-100 h-100"
                                                            href="javascript:" type="button"
