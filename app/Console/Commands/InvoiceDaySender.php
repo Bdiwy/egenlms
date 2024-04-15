@@ -89,7 +89,6 @@ class InvoiceDaySender extends Command
                         } else {
                             $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                         }
-
                         $message =
                             "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Invoice Direct Payment Link*\n\n*Billing Details:*\n\n*Amount:* $price $currency\n$feesR" . "*Total:* " . $price + $total_fees . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . "\n\nKindly pay your invoice by clicking on the link below.\n" . $payment_route . "\n\n" . system_details()->company_name . " Support team";
 

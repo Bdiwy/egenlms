@@ -359,7 +359,6 @@ class MemberCourseDetailsController extends Controller
             'absent_by' => 'required|numeric',
             'note' => 'nullable|string'
         ]);
-
         if ($request->absent_by == "4") {
             // student is absent
             $parentId = MemberCourseDetails::select('parent_id', 'member_course_id')->where('id', $request->class_id)->first();
@@ -395,7 +394,6 @@ class MemberCourseDetailsController extends Controller
                 $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
             }
         }
-
         DB::commit();
         return response()->json([
             'msg' => "Added successfully",
@@ -990,6 +988,13 @@ class MemberCourseDetailsController extends Controller
             );
         }
 
+
+        $mesg= "update if change course";
+        $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+        $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
+
+
         session()->flash('success', __('dashboard.updated'));
         return redirect()->route('management.members.show', $id);
     }
@@ -1088,15 +1093,12 @@ class MemberCourseDetailsController extends Controller
     {
 
         $data = MemberCourseDetails::withTrashed()->with('groupSessions')->findOrFail($id);
-        // return $data;
-        // return $data->activity_log ;
         $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         $queues = Class_queue::where('class_id', $id)->orderBy('id', 'ASC')->get();
         // $attendStudent = GroupSessions::where(['attend', $id])->orderBy('id')->get();
         $counter = 1;
         return view('management.views.member_course_details.show_class_details', compact('data', 'timeline', 'queues', 'counter'));
     }
-
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();

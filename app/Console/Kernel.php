@@ -19,7 +19,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('class:reminder')->everyFiveMinutes()->appendOutputTo(storage_path('logs/class_reminder.log'));
         $schedule->command('teacher:daily_reminder')->dailyAt('0:00')->appendOutputTo(storage_path('logs/teacher_daily_reminder.log'));
         $schedule->command('teacher:late_reminder')->cron('3,18,33,48 * * * *')->appendOutputTo(storage_path('logs/teacher_late_reminder.log'));
-
+        // $schedule->command('invoice:daily_sender')->d('1:00')->appendOutputTo(storage_path('logs/invoice_daily_sender.log'));
         $schedule->command('invoice:daily_sender')->dailyAt('1:00')->appendOutputTo(storage_path('logs/invoice_daily_sender.log'));
         $schedule->command('invoice:reminder')->dailyAt('2:00')->appendOutputTo(storage_path('logs/invoice_reminder.log'));
         $schedule->command('reminder:make_up')->dailyAt('3:00')->appendOutputTo(storage_path('logs/reminder_make_up.log'));
@@ -39,3 +39,4 @@ class Kernel extends ConsoleKernel
         require base_path('routes/console.php');
     }
 }
+

@@ -56,13 +56,69 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="text-nowrap">Class Reminders</td>
+                                    <td class="text-nowrap">Invoices Reminder</td>
+                                    <td>
+                                        <select name="invoicereminder" id="" class="form-control">
+                                            <option value="0" {{ $data->invoicereminder == '0' ? 'selected' : '' }}>Off</option>
+                                            <option value="1" {{ $data->invoicereminder == '1' ? 'selected' : '' }}>As
+                                                Profile
+                                            </option>
+                                            <option value="2" {{ $data->invoicereminder == '2' ? 'selected' : '' }} disabled>System Chat
+                                            </option>
+                                            <option value="3" {{ $data->invoicereminder == '3' ? 'selected' : '' }}>Whats app
+                                            </option>
+                                            <option value="4" {{ $data->invoicereminder == '4' ? 'selected' : '' }}>Email</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Class Reminders Teacher</td>
+                                    <td>
+                                        <select name="classreminderteacher" id="" class="form-control">
+                                            <option value="0" {{ $data->classreminderteacher == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->classreminderteacher == '1' ? 'selected' : '' }}>As
+
+                                                Profile</option>
+                                            <option value="2" {{ $data->classreminderteacher == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->classreminderteacher == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->classreminderteacher == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Class Update</td>
+                                    <td>
+                                        <select name="classreminderteacher" id="" class="form-control">
+                                            <option value="0" {{ $data->class_updates == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As
+
+                                                Profile</option>
+                                            <option value="2" {{ $data->class_updates == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->class_updates == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->class_updates == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-nowrap">Class Reminders Student</td>
                                     <td>
                                         <select name="classreminder" id="" class="form-control">
                                             <option value="0" {{ $data->classreminder == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->classreminder == '1' ? 'selected' : '' }}>As
-                                                
+
                                                 Profile</option>
                                             <option value="2" {{ $data->classreminder == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
@@ -75,35 +131,14 @@
                                         </select>
                                     </td>
                                 </tr>
-
-
                                 <tr>
-                                    <td class="text-nowrap">Class Updates</td>
-                                    <td>
-                                        <select name="class_updates" id="" class="form-control">
-                                            <option value="0" {{ $data->class_updates == '0' ? 'selected' : '' }}>Off
-                                            </option>
-                                            <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As Profile</option>
-                                            <option value="2" {{ $data->class_updates == '2' ? 'selected' : '' }} disabled>System
-                                                Chat
-                                            </option>
-                                            <option value="3" {{ $data->class_updates == '3' ? 'selected' : '' }}>Whats
-                                                app
-                                            </option>
-                                            <option value="4" {{ $data->class_updates == '4' ? 'selected' : '' }}>Email
-                                            </option>
-                                        </select>
-                                    </td>
-                                </tr>
-
-                                <tr>
-                                    <td class="text-nowrap">Courses Update</td>
+                                    <td class="text-nowrap">Courses Update Teacher</td>
                                     <td>
                                         <select name="course_updates" id="" class="form-control">
                                             <option value="0" {{ $data->course_updates == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->course_updates == '1' ? 'selected' : '' }}>As
-                                            
+
                                                 Profile</option>
                                             <option value="2" {{ $data->course_updates == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
@@ -117,13 +152,33 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td class="text-nowrap">Courses Update Student</td>
+                                    <td>
+                                        <select name="courseupdates_student" id="" class="form-control">
+                                            <option value="0" {{ $data->courseupdates_student == '0' ? 'selected' : '' }}>Off
+                                            </option>
+                                            <option value="1" {{ $data->courseupdates_student == '1' ? 'selected' : '' }}>As
+
+                                                Profile</option>
+                                            <option value="2" {{ $data->courseupdates_student == '2' ? 'selected' : '' }} disabled>System
+                                                Chat
+                                            </option>
+                                            <option value="3" {{ $data->courseupdates_student == '3' ? 'selected' : '' }}>Whats
+                                                app
+                                            </option>
+                                            <option value="4" {{ $data->courseupdates_student == '4' ? 'selected' : '' }}>Email
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td class="text-nowrap">Family Status</td>
                                     <td>
                                         <select name="family_status" id="" class="form-control">
                                             <option value="0" {{ $data->family_status == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->family_status == '1' ? 'selected' : '' }}>As
-                                            
+
                                                 Profile</option>
                                             <option value="2" {{ $data->family_status == '2' ? 'selected' : '' }} disabled>System
                                                 Chat
