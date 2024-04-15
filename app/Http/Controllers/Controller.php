@@ -249,11 +249,15 @@ class Controller extends BaseController
         }
     }
 
-    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false)
+    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false, $mustGroup = false)
     {
         try {
-            if (!$mustPrivate) {
-
+            if ($mustPrivate) {
+                $sendTo = "send-message";
+            } else if ($mustGroup) {
+                $sendTo = "send-group-message";
+                $groupID = $groupID[0];
+            } else {
                 $isGroup = system_details()->send_group;
 
                 if ($isGroup == 1) {
@@ -263,8 +267,6 @@ class Controller extends BaseController
                     $sendTo = "send-message";
                     $groupID = $groupID[1] . "@c.us";
                 }
-            } else {
-                $sendTo = "send-message";
             }
             dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
             return true; // Job dispatch succeeded
