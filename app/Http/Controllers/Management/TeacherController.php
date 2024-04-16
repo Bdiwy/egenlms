@@ -1082,7 +1082,9 @@ class TeacherController extends Controller
 
             DB::commit();
             session()->flash('success', "Create successfully");
-            return redirect()->back();
+//            return redirect()->back();
+
+            return redirect()->route('management.teachers.schedule', $teacher_id);
             // return redirect()->route('management.members.show', $student_id);
         } catch (Exception $e) {
 
@@ -1398,7 +1400,7 @@ class TeacherController extends Controller
                     return redirect()->back()->withInput();
                 }
             }
-        
+
             $mesg= "update schedual";
             $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:1);
             $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:0);
