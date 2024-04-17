@@ -266,8 +266,8 @@
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
                 <a class="nav-link {{ active_route('basic-information') }}"
-                   href="{{ route('management.families.showy', $data->id) }}"><i class="bx bx-user me-1"></i>Basic
-                    information</a>
+                   href="{{ route('management.families.showy', $data->id) }}"><i class='bx bx-home-alt me-2' ></i> Children
+                </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ active_route('show-billing') }}"
@@ -300,13 +300,6 @@
                             data-bs-toggle="dropdown" aria-expanded="false"><i
                             class="bx bx-dots-vertical-rounded"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end" style="">
-                        @permission('add-child')
-                        <li>
-                            <a href="{{ route('management.members.create', $data->id) }}" class="dropdown-item"> <i
-                                    class="fa-solid fa-plus"></i> Add new child</a>
-                        </li>
-                        @endpermission
-
                         @permission('edit-families-details')
                         <li>
                             <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i
