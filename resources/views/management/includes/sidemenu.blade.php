@@ -439,11 +439,11 @@
                         Settings</a>
                 </li>
                 @endpermission
-                @permission('basic-settings')
+                {{-- @permission('basic-settings')
                 <li class="menu-item {{ active_route('system/timezone') }}">
                     <a href="{{ route('management.timezone') }}" class="menu-link">Timezone Settings</a>
                 </li>
-                @endpermission
+                @endpermission --}}
         </li>
     </ul>
     @endpermission

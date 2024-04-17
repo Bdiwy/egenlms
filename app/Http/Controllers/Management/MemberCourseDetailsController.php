@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use Exception;
 use notify;
 use DateTime;
 use Validator;
@@ -33,6 +34,7 @@ use Spatie\Activitylog\Models\Activity;
 use App\Http\Controllers\Teacher\HomeController;
 use App\Models\GroupSessions;
 use Google\Service\CloudSearch\Member;
+use const Exception;
 
 class MemberCourseDetailsController extends Controller
 {
@@ -453,7 +455,7 @@ if($data->status==5){
             DB::rollBack();
             return response()->json([
                 'msg' => $e->getMessage(),
-//                'msg' => "Something is wrong try again later",
+                //                'msg' => "Something is wrong try again later",
                 'status' => 0
             ], 200);
         }
@@ -488,8 +490,7 @@ if($data->status==5){
             'class_id' => 'required|numeric',
             'absent_by' => 'required|numeric',
             'note' => 'nullable|string'
-        ]);
-      
+        ]);      
         try {
             DB::beginTransaction();
 
@@ -562,7 +563,7 @@ if($data->status==5){
                     $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
                 }
             }
-
+          
             DB::commit();
             return response()->json([
                 'msg' => "Added successfully",
@@ -1092,7 +1093,7 @@ if($data->status==5){
         $parent_hour_rate = $parent->hour_rate;
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']);
         $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d'));
-        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+        $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         $arry_of_dates = [];
         $final_schedual = [];
         $total_member_course_duration = 0;
@@ -1302,6 +1303,13 @@ if($data->status==5){
             );
         }
 
+
+        $mesg= "update if change course";
+        $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+        $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
+
+
         session()->flash('success', __('dashboard.updated'));
         return redirect()->route('management.members.show', $id);
     }
@@ -1376,16 +1384,24 @@ if($data->status==5){
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
-        $member_course_detail = MemberCourseDetails::with('member_course')->find($member_course_details_id);
-        $member_course = $member_course_detail->member_course;
-        $member_course_rate = $member_course->price / $member_course->total_hours;
-        $member_course->total_hours -= $member_course_detail->duration / 60;
-        $member_course->price -= $member_course_rate * $member_course_detail->duration / 60;
-        $member_course->save();
-        $member_course_detail->delete();
+        try {
 
-        session()->flash('success', "Deleted successfully");
-        return back();
+            DB::beginTransaction();
+            $member_course_detail = MemberCourseDetails::with('member_course')->find($member_course_details_id);
+            Class_queue::where('class_id', $member_course_details_id)->forceDelete();
+            $member_course = $member_course_detail->member_course;
+            $member_course_rate = $member_course->price / $member_course->total_hours;
+            $member_course->total_hours -= $member_course_detail->duration / 60;
+            $member_course->price -= $member_course_rate * $member_course_detail->duration / 60;
+            $member_course->save();
+            $member_course_detail->delete();
+            session()->flash('success', "Deleted successfully");
+            return back();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "$e");
+            return back();
+        }
     }
 
     public function member_class_details($id)
@@ -1393,16 +1409,12 @@ if($data->status==5){
 
         // return "gopod";
         $data = MemberCourseDetails::withTrashed()->with('groupSessions')->findOrFail($id);
-        // dd($data->id );
-        // return $data;
-        // return $data->activity_log ;
         $timeline = Activity::where([['log_name', 'Classes'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         $queues = Class_queue::where('class_id', $id)->orderBy('id', 'ASC')->get();
         // $attendStudent = GroupSessions::where(['attend', $id])->orderBy('id')->get();
         $counter = 1;
         return view('management.views.member_course_details.show_class_details', compact('data', 'timeline', 'queues', 'counter'));
     }
-
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();

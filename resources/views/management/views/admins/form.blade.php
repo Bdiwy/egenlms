@@ -65,6 +65,14 @@
                 @endforeach
             </select>
         </div>
+
+        <div class="col-12 mt-3">
+            <label for="">Status</label>
+            <select name="status" class="form-control">
+                <option value="Active">Active</option>
+                <option value="Deactivate">Deactivate</option>
+            </select>
+        </div>
         
 
     </div>

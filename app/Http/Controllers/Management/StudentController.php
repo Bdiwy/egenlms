@@ -55,7 +55,9 @@ class StudentController extends Controller
     {
         $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
+
         $titleOfTable =  "Active Families";
+
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
@@ -64,7 +66,6 @@ class StudentController extends Controller
 
         return view('management.views.students.search_teacher');
     }
-
     public function oneScope($id)
     {
         if ($id == 'SoftDelete') {
@@ -75,10 +76,8 @@ class StudentController extends Controller
             $data['Active'] = Student::where('status', $id)->orderBy('id')->paginate(50);
         }
         $resource = $this->resource;
-
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-
     public function create()
     {
         $countries = DB::table('countries')->select('id', 'name')->get();
@@ -89,8 +88,6 @@ class StudentController extends Controller
         $currency = Currency::orderBy('id')->get();
         return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
     }
-
-
     // public function createStudentFromRequest($request_id)
     // {
     //     $countries = DB::table('countries')->select('id', 'name')->get();
@@ -101,8 +98,6 @@ class StudentController extends Controller
     //     $currency = Currency::orderBy('id')->get();
     //     return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
     // }
-
-
     public function createStudentFromRequest($id)
     {
         $countries = DB::table('countries')->select('id', 'name')->get();
@@ -232,6 +227,7 @@ class StudentController extends Controller
 
             $user = Student::find($parent_id);
             $user->update(['status' => 'Suspended']);
+            $this->sendFamilyStatusByAllMethods($parent_id, status:'Suspended', flag:1);
             foreach ($user->familyMembers as $student) {
                 $data = FamilyMembers::findOrFail($student->id);
                 $data->update(['status' => 'Stop']);
@@ -250,6 +246,12 @@ class StudentController extends Controller
                     } else {
                         $courseObject->update(['status' => '4', 'stop_at' => $today]);
                     }
+
+                    $this->sendCourseUpdateByAllMethods($courseObject->id,$courseObject->satatus,courseupdate:"courseupdates_student", reciever:0);
+                    $this->sendCourseUpdateByAllMethods($courseObject->id,$courseObject->satatus,courseupdate:"course_updates", reciever:1);
+
+
+
                 }
 
                 $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
@@ -276,12 +278,11 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request);
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students|unique:teachers',
-            'email' => 'required|email|unique:students|unique:users|unique:teachers',
+            'email' => 'required|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required|unique:students|unique:users|unique:teachers',
             'city' => 'required',
@@ -308,7 +309,30 @@ class StudentController extends Controller
             default:
                 break;
         }
+        ////////////////////email .///////////////////////
+        $email = $request['email'];
+        $emailArray = json_decode($email, true);
+        $firstEmail = array_shift($emailArray);
+        $emailrequest = $firstEmail['value']; /// 1
+        $otherEmails = $emailArray;
+        $other = [];
+        foreach ($otherEmails as $otherEmail) {
+            $other[] = $otherEmail['value'];
+        }
+        $else = implode(',', $other); ////// 2
+        //////////////////////////// phone .///////////////////////
+        $phone = $request['phone'];
+        $phoneArray = json_decode($phone, true);
+        $firstPhone = array_shift($phoneArray);
+        $phonerequest = $firstPhone['value']; /// 1
+        $otherphons = $phoneArray;
 
+        $otherphone = [];
+        foreach ($otherphons as $otherphon) {
+            $otherphone[] = $otherphon['value'];
+        }
+        $elsephone = implode(',', $otherphone); ////// 2
+        // return  $phonerequest;
         $inputs = $request->except('timezone_diff');
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
@@ -327,11 +351,13 @@ class StudentController extends Controller
             $inputs['group_id'] = null;
             $inputs['group_name'] = null;
         }
-
+        $inputs['email'] = $emailrequest;
+        $inputs['emails'] = $else;
+        $inputs['phone'] = $phonerequest;
+        $inputs['alt_phone'] = $elsephone;
         // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
-
-
+       $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag:0);
         passwordsUpdate::updateOrCreate(
             [
                 'user_id'     => $newUser->id,
@@ -348,6 +374,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Active']);
+        $this->sendFamilyStatusByAllMethods($id, status:'Active', flag:1);
         Stopstudent::where('parent_id', $id)->update(['status' => false]);
         return redirect()->back();
     }
@@ -356,6 +383,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Deactive']);
+        $this->sendFamilyStatusByAllMethods($id, status:'Deactive', flag:1);
         return redirect()->back();
     }
 
@@ -366,7 +394,6 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
-
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Parent']])->orderBy('id', 'DESC')->paginate(150);
 
 
@@ -487,7 +514,7 @@ class StudentController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students,user_name,' . $id,
-            'email' => 'required|email|unique:teachers,email,' . $id,
+            'email' => 'required|unique:teachers',
             'password' => 'nullable|min:6',
             'phone' => 'required',
             // 'city' => 'required',
@@ -498,6 +525,29 @@ class StudentController extends Controller
         ]);
 
         $item = Student::find($id);
+        $email = $request['email'];
+        $emailArray = json_decode($email, true);
+        $firstEmail = array_shift($emailArray);
+        $emailrequest = $firstEmail['value']; /// 1
+        $otherEmails = $emailArray;
+        $other = [];
+        foreach ($otherEmails as $otherEmail) {
+            $other[] = $otherEmail['value'];
+        }
+        $else = implode(',', $other); ////// 2
+
+        //////////////////////////// phone .///////////////////////
+        $phone = $request['phone'];
+        $phoneArray = json_decode($phone, true);
+        $firstPhone = array_shift($phoneArray);
+        $phonerequest = $firstPhone['value']; /// 1
+        $otherphons = $phoneArray;
+
+        $otherphone = [];
+        foreach ($otherphons as $otherphon) {
+            $otherphone[] = $otherphon['value'];
+        }
+        $elsephone = implode(',', $otherphone); ////// 2
         $inputs = $request->all();
 
         if ($inputs['course_type'] != "0") {
@@ -522,6 +572,10 @@ class StudentController extends Controller
                 $inputs['group_name'] = null;
             }
         }
+        $inputs['email'] = $emailrequest;
+        $inputs['emails'] = $else;
+        $inputs['phone'] = $phonerequest;
+        $inputs['alt_phone'] = $elsephone;
         $item->update($inputs);
 
         session()->flash('success', "Updated successfully");

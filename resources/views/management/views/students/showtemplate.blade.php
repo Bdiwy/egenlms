@@ -71,11 +71,15 @@
                             <span>
                                     <a target="_blank" class="btn btn-small bg-label-primary"
                                        href="https://web.whatsapp.com/send/?phone={{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
-                                    @if (!is_null($data->alt_phone))
-                                    <a target="_blank"
+
+                                       @foreach(explode(',', $data->alt_phone) as $alt_phone)
+                                       <a target="_blank"
                                        href="https://web.whatsapp.com/send/?phone={{ $data->alt_phone }}&type=phone_number&app_absent=0">
-                                            / {{ $data->alt_phone }}
+                                             {{ $alt_phone }}/
                                         </a>
+                                       @endforeach
+                                       @if (!is_null($data->alt_phone))
+
                                 @endif
                                 </span>
                         </li>
@@ -87,7 +91,10 @@
                         @permission('parent-email')
                         <li class="mb-3">
                             <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
-                            <span>{{ $data->email }}</span>
+                            <span>{{ $data->email}}</span> /
+                            @foreach(explode(',', $data->emails) as $email)
+                            <span>{{ $email }} /</span>
+                            @endforeach
                         </li>
                         @endpermission
                         <li class="mb-3">
@@ -230,7 +237,7 @@
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                             {{-- @endpermission --}}
                         @endif
-                        @if ($data->status == 'Suspended')
+                        @if ($data->status == 'Suspended' or $data->status == 'Trial')
                             <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')

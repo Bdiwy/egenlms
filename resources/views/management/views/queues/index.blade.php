@@ -54,7 +54,7 @@
                             </thead>
                             <tbody class="table-border-bottom-0">
                                 @foreach ($queues as $item)
-                                    <tr id="{{$item->id}}">
+                                    <tr id="{{ $item->id }}">
                                         <td>{{ $counter++ }}</td>
                                         <td>
                                             {{ admin_name($item->user_id) }}
@@ -69,7 +69,11 @@
                                             @endif
                                         </td>
                                         <td class="text-wrap">{{ $item->text }}</td>
-                                        <td> <a href="{{ route('management.ClassHistory', $item->class_id) }}">View</a></td>
+                                        @if (!is_null(\App\Models\MemberCourseDetails::select('id')->find($item->class_id)))
+                                            <td> <a href="{{ route('management.ClassHistory', $item->class_id) }}">View</a></td>
+                                            @else
+                                            <td><span class="badge bg-label-danger">Deleted Session</span></td>
+                                        @endif
                                         <td>
                                             @if ($item->status == '0')
                                                 <span class="badge bg-label-danger ">Still open</span>
@@ -96,28 +100,31 @@
                                                             <a class="inProgress dropdown-item"
                                                                 data-csrf_token="{{ csrf_token() }}"
                                                                 data-queueID="{{ $item->id }}" href="javascript:void(0);"><i
-                                                                    class="bx bx-cog"></i> In Progress</a>
+                                                                    class="bx bx-cog"></i> In
+                                                                Progress</a>
                                                         @endpermission
                                                     @else
                                                         @permission('reverse-queues')
                                                             <a class="dropdown-item reverseStatus"
                                                                 data-csrf_token="{{ csrf_token() }}"
                                                                 data-queueID="{{ $item->id }}" href="javascript:void(0);"><i
-                                                                    class='bx bx-revision'></i> Reverse Status</a>
+                                                                    class='bx bx-revision'></i>
+                                                                Reverse Status</a>
                                                         @endpermission
                                                         @if ($item->status != '2')
                                                             @permission('close-queues')
                                                                 <a class="dropdown-item closequeue"
                                                                     data-csrf_token="{{ csrf_token() }}"
-                                                                    data-queueID="{{ $item->id }}" href="javascript:void(0);"><i
-                                                                        class='bx bx-badge-check'></i> Close
+                                                                    data-queueID="{{ $item->id }}"
+                                                                    href="javascript:void(0);"><i class='bx bx-badge-check'></i>
+                                                                    Close
                                                                 </a>
                                                             @endpermission
                                                         @endif
                                                     @endif
                                                     @permission('delete-queues')
                                                         <a class="dropdown-item deletequeue" data-csrf_token="{{ csrf_token() }}"
-                                                                    data-queueID="{{ $item->id }}" href="javascript:void(0);"><i
+                                                            data-queueID="{{ $item->id }}" href="javascript:void(0);"><i
                                                                 class='bx bx-trash'></i> Delete
                                                         </a>
                                                     @endpermission
@@ -327,14 +334,13 @@
                                 _token: csrf_token,
                             },
                             success: function(data) {
-
                                 if (data.status == 1) {
                                     Swal.fire(
                                         'Successfully',
                                         data.msg,
                                         'success'
                                     );
-                                    $('#'+queueID).remove()
+                                    $('#' + queueID).remove()
                                 } else {
                                     Swal.fire(
                                         'Error',

@@ -148,6 +148,8 @@ class ConflictContrller extends Controller
         $course->schedule = json_encode($newSchedule);
         $course->save();
 
+//        $this->checkTeacherSchedule($course);
+
         $sessions = MemberCourseDetails::where([['parent_id', $parent->id], ['teacher_id', $teacher->id], ['status', 1], ['day', $oldDay]])->whereDate('student_date', '>=', $start_date)->get();
 
         foreach ($sessions as $session) {
@@ -166,32 +168,5 @@ class ConflictContrller extends Controller
                 'admin_date' => $admin_date,
             ]);
         }
-    }
-
-    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
-    {
-        // Get the time difference from $tz1 to $tz2
-        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
-
-        // Get the time difference from $tz2 to $tz1
-        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
-
-        // Return the maximum absolute difference
-        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
-    }
-
-    private function getDifferenceInHours($tz1, $tz2)
-    {
-        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
-        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
-        return $tz1_time->diffInHours($tz2_time);
-    }
-
-    private function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
     }
 }

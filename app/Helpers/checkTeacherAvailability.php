@@ -68,16 +68,18 @@ function checkAvailablitiyTeacherOnUpdate($teacher_id, $newClassStartTime, $dura
         $endExistTimeUnix = strtotime($endExistTime);
 
         if (!($endTimeUnix <= $existStartTimeUnix || $newTimeUnix >= $endExistTimeUnix)) {
-
+            $stu='';
             if ($tecTrials->type == '1') {
                 $type = "Class";
+                $stu = "with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
             } else if ($tecTrials->type == '2') {
                 $type = "Trial";
+                $stu = "with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
             } else if ($tecTrials->type == '3') {
                 $type = "Group session";
             }
 
-            $message = "Teacher is not available he has <b>$type</b> from <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time")) . "</b> to <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time") + ($tecTrials->duration * 60)) . "</b> (in teacher timezone) </a>";
+            $message = "Teacher is not available he has <b>$type</b> from <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time")) . "</b> to <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time") + ($tecTrials->duration * 60)) . "</b> (in teacher timezone) ". $stu;
             return [false, "$message"];
         }
     }
@@ -162,16 +164,18 @@ function overlappingClasses($teacher_id, $newClassStartTime, $duration)
         $endExistTimeUnix = strtotime($endExistTime);
 
         if (!($endTimeUnix <= $existStartTimeUnix || $newTimeUnix >= $endExistTimeUnix)) {
-
+            $stu='';
             if ($tecTrials->type == '1') {
                 $type = "Class";
+                $stu = "with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
             } else if ($tecTrials->type == '2') {
                 $type = "Trial";
+                $stu = "with <a target='_blank' href='" . route('management.members.show', $tecTrials->student_id) . "'>" . student_name($tecTrials->student_id) . "</a>";
             } else if ($tecTrials->type == '3') {
                 $type = "Group session";
             }
 
-            $message = "Teacher is not available he has <b>$type</b> from <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time")) . "</b> to <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time") + ($tecTrials->duration * 60)) . "</b> (in teacher timezone) </a>";
+            $message = "Teacher is not available he has <b>$type</b> from <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time")) . "</b> to <b>" . date('h:i A', strtotime("$tecTrials->teacher_date $tecTrials->teacher_time") + ($tecTrials->duration * 60)) . "</b> (in teacher timezone) ". $stu;
             return [false, "$message"];
         }
 

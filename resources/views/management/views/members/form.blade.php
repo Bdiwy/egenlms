@@ -12,18 +12,14 @@
 <select name="language" class="form-control {{ ($errors->has('language') ? ' is-invalid' : null)}}">
     <option value="" disabled>Select language</option>
     @foreach($languages as $language)
-        <option value="{{$language->id}}"
-                @if(isset($item) && $item->language==$language->id) selected @endif>{{$language->name}}
-            ({{$language->name_native}})
-        </option>
+    <option value="{{$language->id}}">{{$language->name}} ({{$language->name_native}})</option>
     @endforeach
 </select>
 
 <div class="row">
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Student Gender</label>
-        <select name="gender" id="gender" class="form-select {{ ($errors->has('gender') ? ' is-invalid' : null)}}"
-                data-mce-placeholder="Select gender" data-control="select2"
+        <select name="gender" id="gender" class="form-select {{ ($errors->has('gender') ? ' is-invalid' : null)}}" data-mce-placeholder="Select gender" data-control="select2"
                 data-hide-search="true" data-placeholder="Choose gender">
             <option disabled>Choose gender</option>
             <option @if(isset($item) && $item->gender=='male') selected @endif value="male">Male</option>
@@ -39,7 +35,7 @@
 <div class="row">
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Teacher Notes </label><small> [optional]</small>
-        <textarea name="teacher_note" placeholder="Teacher Notes" class="form-control" rows="3"></textarea>
+        <textarea name="teacher_note" placeholder="Teacher Notes"  class="form-control" rows="3"></textarea>
     </div>
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Admin Notes </label><small> [optional]</small>

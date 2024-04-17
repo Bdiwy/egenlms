@@ -116,8 +116,16 @@ class MemberCourseController extends Controller
         }
         return response()->json($data);
     }
+    public function seesion_homework(Request $request)
+    {
 
+        $request->validate([
+            'session__id' => 'required',
+        ]);
+        $this->sendClassUpdateByAllMethods($request->session__id,5);
+        return redirect()->back();
 
+    }
     public function getCourseSchedule($id)
     {
         $member_course = MemberCourse::find($id);
@@ -186,7 +194,9 @@ class MemberCourseController extends Controller
                 // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
+
                 $condition = $total_course_duration < $max_course_duration;
+
             } else if ($course_type == "2") {
                 // subscription
                 // Add condition to check if the current date is not equal to the date after four weeks
@@ -231,7 +241,9 @@ class MemberCourseController extends Controller
                                 }
                             }
                         } else if ($course_type == "1") {
+
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                //   dd( $total_course_duration );
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
                                 $total_course_duration += $remaining;
@@ -241,6 +253,7 @@ class MemberCourseController extends Controller
                             }
                         } else {
                             $total_course_duration += $item['duration'];
+                            // dd($total_course_duration);
                             $dates[$counter]['duration'] = $item['duration'];
                         }
                         // $total_course_duration += $item['duration'];
@@ -295,7 +308,7 @@ class MemberCourseController extends Controller
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
             // create member course
-            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
             $inputs['serial'] = $serialNumber__course;
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['update_hours'] = $total_member_course_hours;
@@ -310,18 +323,45 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $member_course = MemberCourse::create($inputs);
-
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
-
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
+
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray;
+            $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
+             $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
+
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
 
@@ -605,6 +645,12 @@ class MemberCourseController extends Controller
             $inputs['status'] = 1;
             $member_course = MemberCourse::create($inputs);
 
+
+            $mesg= "update active course";
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
+
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -662,7 +708,7 @@ class MemberCourseController extends Controller
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
                     // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                    return redirect()->back()->withInput();
                 }
             }
 
@@ -675,7 +721,7 @@ class MemberCourseController extends Controller
             DB::rollBack();
             session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
-            return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+            return redirect()->back()->withInput();
         }
     }
 
@@ -746,6 +792,7 @@ class MemberCourseController extends Controller
         $item = FamilyMembers::find($student_id);
         $memberCourse = MemberCourse::findOrFail($course_member_id);
         // $languages = Language::select('id','code','name','name_native')->get();
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
         $courses = Course::all();
         $teachers = Teacher::where('status', 'Active')->get();
         $parent = Student::find($parent_id);
@@ -769,7 +816,7 @@ class MemberCourseController extends Controller
         $memberCourse->member_course_details;
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days'));
+        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'conflict'));
     }
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
@@ -942,6 +989,11 @@ class MemberCourseController extends Controller
             $inputs['stop_at'] = null;
             $course_member->update($inputs);
 
+            $mesg= "update active course";
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
+
+
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -950,8 +1002,33 @@ class MemberCourseController extends Controller
 
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray;
+            $course_member->t_schedule = $filteredArray_new;
             $course_member->save();
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
@@ -1165,11 +1242,14 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['price'] = $total_member_course_price;
-            if ($usedHours > 0) {
+            if ($usedHours == 0) {
                 $inputs['start_date'] = $request['start_date'];
             }
             $course_member->update($inputs);
+            $mesg= "update status";
 
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:0);
+            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:1);
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
             $filteredArray = array_filter($originalArray, function ($item) {
@@ -1178,8 +1258,33 @@ class MemberCourseController extends Controller
 
             // If you need the filtered array to be re-indexed with consecutive numeric keys
             $filteredArray = array_values($filteredArray);
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray;
+            $course_member->t_schedule = $filteredArray_new;
             $course_member->save();
             // create sessions in member course details
 
@@ -1225,7 +1330,7 @@ class MemberCourseController extends Controller
                     $classesinputs['member_course_id'] = $course_member->id;
                     MemberCourseDetails::create($classesinputs);
                 } else {
-//                    DB::rollBack();
+                    //                    DB::rollBack();
                     # this is mean classes found in this date and time according to teacher
                     session()->flash('danger', "$checkTeacher[1]");
                     return redirect()->route('management.members.member_courses.edit', [$parent->id, $student_id, $member_course_id])->withInput();
@@ -1356,13 +1461,36 @@ class MemberCourseController extends Controller
         ]);
     }
 
+public function updateStatus(Request $request)
+{
+    // Validate the request if needed
+    $request->validate([
+        'status' => 'required',
+        'course_id' => 'required',
+    ]);
+    if( $request->input('status') == 2 )
+    {
+        $this->mark_as_active_unpaid($request->course_id);
+    }
+    elseif( $request->input('status') == 1 )
+    {
+     $this->mark_as_active($request->course_id);
+    }
+    elseif( $request->input('status') == 5 )
+    {
+        $this->mark_as_completed($request->course_id);
 
+    }
+    // Redirect back or return a response as needed
+    return back();
+}
     public function mark_as_active_unpaid($id)
     {
-
+        // dd($id);
         $data = MemberCourse::find($id)->update([
             'status' => '2'
         ]);
+        $this->sendCourseUpdateByAllMethods($id, 2,courseupdate:"courseupdates_student" , reciever : 0);
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '2'
@@ -1370,6 +1498,8 @@ class MemberCourseController extends Controller
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
+
+
         session()->flash('danger', "Error");
         return redirect()->back();
     }
@@ -1380,6 +1510,10 @@ class MemberCourseController extends Controller
         $data = MemberCourse::find($id)->update([
             'status' => '1'
         ]);
+        // dd($data->has_invoice);
+        // if($data->has_invoice != 0){
+            $this->sendCourseUpdateByAllMethods($id,1,courseupdate:"courseupdates_student", reciever:0);
+        // }
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '1'
@@ -1387,6 +1521,7 @@ class MemberCourseController extends Controller
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
+
         session()->flash('danger', "Error");
         return redirect()->back();
     }
@@ -1399,6 +1534,9 @@ class MemberCourseController extends Controller
         $data = MemberCourse::find($id)->update([
             'status' => '5'
         ]);
+
+        $this->sendCourseUpdateByAllMethods($id,5,courseupdate:"courseupdates_student", reciever:0);
+
         if ($data) {
             MemberCourseDetails::where([['member_course_id', $id], ['status', 1]])->forceDelete();
             MemberCourseDetails::where('member_course_id', $id)->update([
@@ -1411,6 +1549,7 @@ class MemberCourseController extends Controller
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
+
         session()->flash('danger', "Error");
         return redirect()->back();
     }
@@ -1743,27 +1882,43 @@ class MemberCourseController extends Controller
 
     public function destroy($id, $student_id, $member_course_id)
     {
-        $member_course = MemberCourse::withTrashed()->find($member_course_id);
-        if (is_null($member_course->deleted_at)) {
-            $member_course->delete();
-            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
-
-            session()->flash('success', "Deleted successfully");
-        } else {
-            $member_course->forceDelete();
-            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
-            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
-            session()->flash('success', "Force delete successfully");
+        try {
+            $member_course = MemberCourse::withTrashed()->find($member_course_id);
+            if (is_null($member_course->deleted_at)) {
+                $member_course->delete();
+                MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
+                Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->delete();
+                session()->flash('success', "Deleted successfully");
+            } else {
+                $member_course->forceDelete();
+                MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
+                Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
+                session()->flash('success', "Force delete successfully");
+            }
+            DB::commit();
+            return back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Action failed");
+            return back();
         }
-        return back();
     }
 
     public function restore($id, $student_id, $member_course_id)
     {
-        MemberCourse::withTrashed()->find($member_course_id)->restore();
-        MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
-        session()->flash('success', "Restore successfully");
-        return back();
+        try {
+            DB::beginTransaction();
+            MemberCourse::withTrashed()->find($member_course_id)->restore();
+            MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
+            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->update(['deleted_at' => null]);
+            DB::commit();
+            session()->flash('success', "Restore successfully");
+            return back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Restore failed");
+            return back();
+        }
     }
 
     public function free_course($id, $parentID)
