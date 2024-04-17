@@ -67,7 +67,7 @@
                                     <td>
                                         @if ($item->type == "1")
                                             <span class="badge bg-label-info">Session</span>
-                                        @else 
+                                        @else
                                             <span class="badge bg-label-warning">Trial</span>
                                         @endif
                                     </td>
@@ -229,7 +229,7 @@
                 <input type="hidden" name="class_id" class="class_id_form_add_queue">
 
                 <div class="modal-body">
-                    <label for="" class="mt-3">Upload video 
+                    <label for="" class="mt-3">Upload video
                         {{-- <small class="text-danger"> *</small> --}}
                     </label>
                     <input type="file" name="video" class="form-control">
@@ -321,7 +321,7 @@
                                                     data-class_id="` + session_class_id + `">
                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                 </a>
-                                                
+
                                                 `);
 
 
@@ -465,7 +465,7 @@
         })
     </script>
     <script>
-        
+
     </script>
     {!! $de !!}
 @endsection

@@ -110,7 +110,7 @@
                             </td>
 
                             <th>Total hours</th>
-                            <td>{{ $data->total_hours }}</td>
+                            <td>{{ $data->update_hours }}</td>
                         </tr>
                         <tr>
                             <th>Parent name</th>
@@ -201,7 +201,7 @@
                         </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
-                        @foreach ($data->member_course_details as $key=>$item)
+                        @foreach ($mergedDetails as $key=>$item)
                             <tr>
                                 <td>{{++$key}}</td>
                                 <td>{{day_name($item->day)}}, {{ date('d M o ', strtotime($item->student_date)) }}
