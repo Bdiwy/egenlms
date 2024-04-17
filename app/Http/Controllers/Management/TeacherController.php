@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\WhatsappReviews;
 use Exception;
 use Validator;
 use Carbon\Carbon;
@@ -139,6 +140,28 @@ class TeacherController extends Controller
 
         $teacher = Teacher::create($inputs);
 
+        if ($this->isWhatsappAvailable()) {
+            if (!is_null($inputs['group_name'])) {
+                $groupID = $this->getGroupId($inputs['group_name']);
+                $data = [
+                    "group_id" => $groupID,
+                    "group_name" => $request->group_name,
+                ];
+            } else {
+                $data = [
+                    "group_id" => null,
+                    "group_name" => null,
+                ];
+            }
+            $teacher->update($data);
+        } else {
+            $review_inputs = [
+                "user_id" => $teacher->id,
+                "user_type" => 0,
+            ];
+            WhatsappReviews::create($review_inputs);
+        }
+
         passwordsUpdate::updateOrCreate([
             'user_id' => $teacher->id,
             'user_type' => '2'
@@ -226,18 +249,24 @@ class TeacherController extends Controller
                 );
             }
             $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
-            if ($request->group_name != $teacher->group_name) {
-
-                if (!is_null($inputs['group_name'])) {
-                    $con = new Controller;
-                    $groupID = $con->getGroupId($inputs['group_name']);
-                    $inputs['group_id'] = $groupID;
-                    $inputs['group_name'] = $request->group_name;
+                if ($this->isWhatsappAvailable()) {
+                    if ($request->group_name != $teacher->group_name) {
+                        if (!is_null($inputs['group_name'])) {
+                            $groupID = $this->getGroupId($inputs['group_name']);
+                            $inputs['group_id'] = $groupID;
+                            $inputs['group_name'] = $request->group_name;
+                        } else {
+                            $inputs['group_id'] = null;
+                            $inputs['group_name'] = null;
+                        }
+                    }
                 } else {
-                    $inputs['group_id'] = null;
-                    $inputs['group_name'] = null;
+                    $review_inputs = [
+                        "user_id" => $teacher->id,
+                        "user_type" => 1,
+                    ];
+                    WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
                 }
-            }
             $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");

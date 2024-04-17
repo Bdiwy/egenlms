@@ -1459,14 +1459,6 @@ class Controller extends BaseController
         }
     }
 
-    private function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
-    }
-
 ////////////////////// family status //////////////////////
 public function sendFamilyStatusByAllMethods($parent_id, $status, $customMessage = null , $flag = 0)
 {

@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Models\Setting;
 use App\Models\Timezone;
 use App\Models\SystemNotify;
+use App\Models\WhatsappReviews;
 use Illuminate\Http\Request;
 use App\Models\EmailsContainer;
 use App\Http\Controllers\Controller;
@@ -138,6 +139,26 @@ class SettingsController extends Controller
             $filename = $this->uploadFile($request->logo, 'uploads');
             $innputs['logo'] = $filename;
         }
+
+        if ($this->isWhatsappAvailable()) {
+            if ($request->group_name != $bank->group_name) {
+                if (!is_null($innputs['group_name'])) {
+                    $groupID = $this->getGroupId($innputs['group_name']);
+                    $innputs['group_id'] = $groupID;
+                    $innputs['group_name'] = $request->group_name;
+                } else {
+                    $innputs['group_id'] = 'default';
+                    $innputs['group_name'] = 'default';
+                }
+            }
+        } else {
+            $review_inputs = [
+                "user_id" => $bank->id,
+                "user_type" => 3,
+            ];
+            WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
+        }
+
         $this->updateTimezone($id, $request->country, $request->city, $request->timezone, null, 'admin');
         $bank->update($innputs);
         session()->flash('success', 'Update Successfully');
