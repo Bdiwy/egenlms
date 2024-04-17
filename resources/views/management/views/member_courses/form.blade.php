@@ -1,3 +1,6 @@
+
+
+
 {{-- @include('flatpickr::components.style') --}}
 @php
     $headers = [
@@ -42,7 +45,7 @@
                 $available_hours_count += $memberCourse->total_hours;
             }
         @endphp
-        @if ($parent->course_type == 1)
+        @if (in_array($parent->course_type, [1, 2]))
             <label class="fw-bolder">Total Hours</label>
             {!! Form::number('suggested_total_hours', $hours_average, [
                 'id' => 'age',

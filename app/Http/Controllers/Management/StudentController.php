@@ -726,8 +726,6 @@ class StudentController extends Controller
     {
         return Excel::download(new FamiliesExport(), 'Families.xlsx');
     }
-
-
     public function history_getdetails(Request $request)
     {
         // return $request;
