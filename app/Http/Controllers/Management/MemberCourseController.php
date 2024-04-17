@@ -357,7 +357,7 @@ class MemberCourseController extends Controller
 
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray;
-            $member_course->t_schedule = $filteredArray_new;
+            // $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
              $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
             $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
@@ -1028,7 +1028,7 @@ class MemberCourseController extends Controller
 
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray;
-            $course_member->t_schedule = $filteredArray_new;
+            // $course_member->t_schedule = $filteredArray_new;
             $course_member->save();
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
@@ -1284,7 +1284,7 @@ class MemberCourseController extends Controller
 
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray;
-            $course_member->t_schedule = $filteredArray_new;
+            // $course_member->t_schedule = $filteredArray_new;
             $course_member->save();
             // create sessions in member course details
 
