@@ -14,7 +14,8 @@ class HomeController extends ApiBaseController
     {
     }
 
-    public function whatsappReviews() {
+    public function whatsappReviews()
+    {
 
         $whatsapp_reviews = WhatsappReviews::select('id', 'user_id', 'user_type')->get();
 
@@ -22,10 +23,15 @@ class HomeController extends ApiBaseController
             switch ($review->user_type) {
                 case 0:
                     $user = Student::select('id', 'group_id', 'group_name')->find($review->user_id);
+                    break;
                 case 1:
                     $user = Teacher::select('id', 'group_id', 'group_name')->find($review->user_id);
+                    break;
+
                 case 2:
                     $user = Setting::select('id', 'group_id', 'group_name')->find($review->user_id);
+                    break;
+
                 default:
                     $user = Student::select('id', 'group_id', 'group_name')->find($review->user_id);
             }
