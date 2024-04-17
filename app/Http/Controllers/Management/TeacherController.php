@@ -249,24 +249,24 @@ class TeacherController extends Controller
                 );
             }
             $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
-                if ($this->isWhatsappAvailable()) {
-                    if ($request->group_name != $teacher->group_name) {
-                        if (!is_null($inputs['group_name'])) {
-                            $groupID = $this->getGroupId($inputs['group_name']);
-                            $inputs['group_id'] = $groupID;
-                            $inputs['group_name'] = $request->group_name;
-                        } else {
-                            $inputs['group_id'] = null;
-                            $inputs['group_name'] = null;
-                        }
+            if ($this->isWhatsappAvailable()) {
+                if ($request->group_name != $teacher->group_name) {
+                    if (!is_null($inputs['group_name'])) {
+                        $groupID = $this->getGroupId($inputs['group_name']);
+                        $inputs['group_id'] = $groupID;
+                        $inputs['group_name'] = $request->group_name;
+                    } else {
+                        $inputs['group_id'] = null;
+                        $inputs['group_name'] = null;
                     }
-                } else {
-                    $review_inputs = [
-                        "user_id" => $teacher->id,
-                        "user_type" => 1,
-                    ];
-                    WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
                 }
+            } else {
+                $review_inputs = [
+                    "user_id" => $teacher->id,
+                    "user_type" => 1,
+                ];
+                WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
+            }
             $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");
@@ -354,42 +354,72 @@ class TeacherController extends Controller
 
     public function getTeacherSchadule($teacher_id)
     {
-        $teacher = Teacher::select('id')->find($teacher_id);
+        $data = Teacher::find($teacher_id);
+        $arr_of_hours = [];
 
-        $arry = [];
+        $startTime = strtotime('23:45');
+        for ($i = 0; $i < 96; $i++) {
 
-
-        if ($teacher->member_courses) {
-
-            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 't_schedule')->whereIn('status', ['0', '1', '2'])->get();
-
+            $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
+            $arr_of_hours[] = $hour;
+        }
+        $arry_of_days = collect([
+            'Sat' => $arr_of_hours, 'Sun' => $arr_of_hours, 'Mon' => $arr_of_hours,
+            'Tue' => $arr_of_hours, 'Wed' => $arr_of_hours, 'Thu' => $arr_of_hours, 'Fri' => $arr_of_hours
+        ]);
+        // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
+        $arry = array(
+            '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
+            '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
+        );
+        if ($data->member_courses) {
+            $member_courses = $data->member_courses;
             foreach ($member_courses as $member_course) {
-//                $this->checkTeacherSchedule($member_course);
-                $schedule = $member_course->t_schedule;
+                $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
-
                 if ($schedule) {
-                    foreach ($schedule as $schedule_day) {
+                    foreach ($schedule as $sched) {
+                        foreach ($arry_of_days as $index => $arry_of_day) {
+                            if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                        $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $schedule_day->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
+                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-                        $timeParts = explode(':', $schedule_day->time);
 
-                        $teacher_time = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+                                // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
 
-                        $teacher_time->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                // $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" .  . "'>" . $member_course->family_member->name . " </a>";
 
-                        $formattedTime = $teacher_time->format('H:i');
+                                $timeParts = explode(':', $sched->time);
 
-                        $arry[day_code($schedule_day->value)][$formattedTime] = $new_data_v1;
+                                // Create a Carbon instance for the current date and set the time
+                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
+                                // Convert the time to the desired timezone
+                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+
+                                // Format the converted time as 'h:i a'
+                                $formattedTime = $convertedTime->format('H:i');
+
+                                if ($convertedTime->isSameDay()) {
+                                    $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                                } else if ($convertedTime->isNextDay()) {
+                                    $newindex = (day_name_fun($index) + 8) % 7;
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                } else {
+                                    $newindex = (day_name_fun($index) + 6) % 7;
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                }
+                            }
+                        }
                     }
                 }
             }
             // return $member_courses =$arry;
             return $arry;
+        } else {
+            $member_courses = null;
         }
-        return [];
     }
 
     public
@@ -519,7 +549,7 @@ class TeacherController extends Controller
         return view('management.views.teachers.onvacation');
     }
 
-// add schedual from his profile
+    // add schedual from his profile
 
     public
     function teacher_on_vacation_store(Request $request)
@@ -574,112 +604,112 @@ class TeacherController extends Controller
         }
     }
     //////////////////////////////// store teacher  ////////////////////////
-//        return $request;
-// public function store_course_student(Request $request, $teacher_id)
-// {
-// //        return $request;
-//     $request->validate([
-//         'start_date' => 'required', //need
-//         'suggested_total_hours' => 'numeric',
-//         'parent_id' => 'required|numeric',// need
-//         'student_id' => 'required|numeric',// need
-//         'course_id' => 'required|numeric',//need
-//         'schedule' => 'required|array', //need
-//         's_hour_rate' => 'required|numeric', // need
-//         't_hour_rate' => 'required|numeric' // need
-//         // 'value.*' => 'required',
-//     ]);
-//     $startDates = Carbon::createFromFormat('Y-m-d', $request['start_date']);
-//     $currentDate = $startDates->copy();
-//     $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
-//     $parent = Student::where('id',$request->parent_id)->first();
-// if ($parent->course_type == "2") {
-//     // subscription
-//    // Add condition to check if the current date is not equal to the date after four weeks
-//  $condition = $currentDate->lt($dateAfterFourWeeks);
-// } else {
-//     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
-//     return redirect()->back()->withInput();
-// }
+    //        return $request;
+    // public function store_course_student(Request $request, $teacher_id)
+    // {
+    // //        return $request;
+    //     $request->validate([
+    //         'start_date' => 'required', //need
+    //         'suggested_total_hours' => 'numeric',
+    //         'parent_id' => 'required|numeric',// need
+    //         'student_id' => 'required|numeric',// need
+    //         'course_id' => 'required|numeric',//need
+    //         'schedule' => 'required|array', //need
+    //         's_hour_rate' => 'required|numeric', // need
+    //         't_hour_rate' => 'required|numeric' // need
+    //         // 'value.*' => 'required',
+    //     ]);
+    //     $startDates = Carbon::createFromFormat('Y-m-d', $request['start_date']);
+    //     $currentDate = $startDates->copy();
+    //     $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
+    //     $parent = Student::where('id',$request->parent_id)->first();
+    // if ($parent->course_type == "2") {
+    //     // subscription
+    //    // Add condition to check if the current date is not equal to the date after four weeks
+    //  $condition = $currentDate->lt($dateAfterFourWeeks);
+    // } else {
+    //     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
+    //     return redirect()->back()->withInput();
+    // }
 
 
-//     $prfix = substr(system_details()->company_name, 0, 2);
-//     $serialNumber__course = $prfix . random_int(10000, 99999);
-//     while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
-//         $serialNumber__course = $prfix . random_int(10000, 99999);
-//     }
-//     // create member course
-//     $inputs = $request->only(['parent_id', 'student_id', 'course_id']);
-//     $inputs['serial'] = $serialNumber__course;
-//     $inputs['total_hours'] = $parent->total_hour;
-//     $inputs['price'] =  $parent->total_hour * $parent->hour_rate;
-//     $inputs['start_date'] = $request['start_date'];
-//     $inputs['family_member_id'] = $request['student_id'];
-//     $inputs['teacher_id'] = $teacher_id;
-//     $inputs['parent_id'] = $request['parent_id'];
-//     $inputs['status'] = 0;
-//     $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
-//     $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
-//     $member_course = MemberCourse::create($inputs);
-//     $originalArray = $request['schedule'];
-//     // Filter the array to keep only the items with the "value" key
-//     $filteredArray = array_filter($originalArray, function ($item) {
-//         return isset($item['value']);
-//     });
+    //     $prfix = substr(system_details()->company_name, 0, 2);
+    //     $serialNumber__course = $prfix . random_int(10000, 99999);
+    //     while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
+    //         $serialNumber__course = $prfix . random_int(10000, 99999);
+    //     }
+    //     // create member course
+    //     $inputs = $request->only(['parent_id', 'student_id', 'course_id']);
+    //     $inputs['serial'] = $serialNumber__course;
+    //     $inputs['total_hours'] = $parent->total_hour;
+    //     $inputs['price'] =  $parent->total_hour * $parent->hour_rate;
+    //     $inputs['start_date'] = $request['start_date'];
+    //     $inputs['family_member_id'] = $request['student_id'];
+    //     $inputs['teacher_id'] = $teacher_id;
+    //     $inputs['parent_id'] = $request['parent_id'];
+    //     $inputs['status'] = 0;
+    //     $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+    //     $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
+    //     $member_course = MemberCourse::create($inputs);
+    //     $originalArray = $request['schedule'];
+    //     // Filter the array to keep only the items with the "value" key
+    //     $filteredArray = array_filter($originalArray, function ($item) {
+    //         return isset($item['value']);
+    //     });
 
-//     // If you need the filtered array to be re-indexed with consecutive numeric keys
-//     $filteredArray = array_values($filteredArray);
-//     // Now, $filteredArray will only contain the items with the "value" key
-//     $member_course->schedule = $filteredArray;
-//     $member_course->save();
-//     foreach ($dates as $schedual_item) {
+    //     // If you need the filtered array to be re-indexed with consecutive numeric keys
+    //     $filteredArray = array_values($filteredArray);
+    //     // Now, $filteredArray will only contain the items with the "value" key
+    //     $member_course->schedule = $filteredArray;
+    //     $member_course->save();
+    //     foreach ($dates as $schedual_item) {
 
-//         $date = date("Y-m-d", strtotime($schedual_item['date']));
-//         $time = date("H:i", strtotime($schedual_item['time']));
+    //         $date = date("Y-m-d", strtotime($schedual_item['date']));
+    //         $time = date("H:i", strtotime($schedual_item['time']));
 
-//         $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
-//         $parent_tz = $parent->timezone; # get parent tz from DB
-//         $system_tz = system_tz(); # get system tz from DB
+    //         $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
+    //         $parent_tz = $parent->timezone; # get parent tz from DB
+    //         $system_tz = system_tz(); # get system tz from DB
 
-//         $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-//         $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-//         $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+    //         $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+    //         $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+    //         $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
-//         $duration = $schedual_item['duration'];
-//         $teacher_id = $inputs['teacher_id'];
-//         $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+    //         $duration = $schedual_item['duration'];
+    //         $teacher_id = $inputs['teacher_id'];
+    //         $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
 
 
-//         if ($checkTeacher[0]) {
-//             # this means no classes found in this date and time according to teacher
-//             $classesinputs['parent_id'] = $id;
-//             $classesinputs['student_id'] = $student_id;
-//             $classesinputs['teacher_id'] = $teacher_id;
-//             $classesinputs['user_id'] = Auth::user()->id;
-//             $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-//             $classesinputs['student_date'] = $student_time;
-//             $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-//             $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-//             $classesinputs['student_time'] = $student_time;
-//             $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-//             $classesinputs['day'] = day_code($schedual_item['name']);
-//             $classesinputs['duration'] = $duration;
-//             $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-//             $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-//             $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
-//             $classesinputs['class_status'] = 0; # Status of payment (course status)
-//             $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-//             $classesinputs['active_course_id'] = $inputs['course_id'];
-//             $classesinputs['member_course_id'] = $member_course->id;
-//             MemberCourseDetails::create($classesinputs);
-//         } else {
-//             # this is mean classes found in this date and time according to teacher
-//             session()->flash('danger', "$checkTeacher[1]");
-//             // return redirect()->route('management.members.show', $student_id)->withInput();
-//             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
-//         }
-//     }
-//     }
+    //         if ($checkTeacher[0]) {
+    //             # this means no classes found in this date and time according to teacher
+    //             $classesinputs['parent_id'] = $id;
+    //             $classesinputs['student_id'] = $student_id;
+    //             $classesinputs['teacher_id'] = $teacher_id;
+    //             $classesinputs['user_id'] = Auth::user()->id;
+    //             $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+    //             $classesinputs['student_date'] = $student_time;
+    //             $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+    //             $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+    //             $classesinputs['student_time'] = $student_time;
+    //             $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+    //             $classesinputs['day'] = day_code($schedual_item['name']);
+    //             $classesinputs['duration'] = $duration;
+    //             $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+    //             $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+    //             $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
+    //             $classesinputs['class_status'] = 0; # Status of payment (course status)
+    //             $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+    //             $classesinputs['active_course_id'] = $inputs['course_id'];
+    //             $classesinputs['member_course_id'] = $member_course->id;
+    //             MemberCourseDetails::create($classesinputs);
+    //         } else {
+    //             # this is mean classes found in this date and time according to teacher
+    //             session()->flash('danger', "$checkTeacher[1]");
+    //             // return redirect()->route('management.members.show', $student_id)->withInput();
+    //             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+    //         }
+    //     }
+    //     }
     ///////////////////////////////// end store teacher ///////////////////////////////
 
     public
@@ -1005,8 +1035,8 @@ class TeacherController extends Controller
             // Add four weeks to the start date
 
 
-            $stude =FamilyMembers::where('parent_id',$parent->id)->count();
-            $hour_for_student=$parent->total_hour /$stude;
+            $stude = FamilyMembers::where('parent_id', $parent->id)->count();
+            $hour_for_student = $parent->total_hour / $stude;
             $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
@@ -1058,7 +1088,7 @@ class TeacherController extends Controller
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
                             }
-                        }  else if ($course_type == "1") {
+                        } else if ($course_type == "1") {
                             if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                 $remaining = $max_course_duration - $total_course_duration;
                                 $dates[$counter]['duration'] = $remaining;
@@ -1074,7 +1104,7 @@ class TeacherController extends Controller
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz))->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
-                        
+
                         $counter++;
                     }
                 }
@@ -1166,7 +1196,7 @@ class TeacherController extends Controller
             }
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray_new;
-            $member_course->t_schedule = $filteredArray;
+            // $member_course->t_schedule = $filteredArray;
             $member_course->save();
             // create sessions in member course details
             // return $final_schedual;
@@ -1243,15 +1273,15 @@ class TeacherController extends Controller
                 // $this->createInvoice($parent->id, $total_member_course_price, $student_id, $request['course_id'], $member_course->id);
             }
 
-            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"courseupdates_student", reciever:0);
-            $this->sendCourseUpdateByAllMethods($member_course->id,$member_course->satatus,courseupdate:"course_updates", reciever:1);
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "courseupdates_student", reciever: 0);
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "course_updates", reciever: 1);
 
 
 
 
             DB::commit();
             session()->flash('success', "Create successfully");
-//            return redirect()->back();
+            //            return redirect()->back();
 
             return redirect()->route('management.teachers.schedule', $teacher_id);
             // return redirect()->route('management.members.show', $student_id);
@@ -1296,21 +1326,35 @@ class TeacherController extends Controller
         }
         //  return $array_of_days;
         // return $memberCourse;
-//        $this->checkTeacherSchedule($memberCourse);
-        $scheduals = json_decode($memberCourse->t_schedule, true);
+        //        $this->checkTeacherSchedule($memberCourse);
+        $scheduals = json_decode($memberCourse->schedule, true);
         $filteredArray_new = [];
         $filteredArr = [];
         foreach ($scheduals as $schedual) {
             $timeParts = explode(':', $schedual['time']);
 
             // Create a Carbon instance for the current date and set the time
-            $teacher_time = $this->getCurrentTimeInTimezone(parent_tz($memberCourse->parent_id)); // Current date and time
-            $teacher_time->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+            $currentDate = Carbon::now($parent->timezone); // Current date and time
+            $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+
+            // Convert the time to the desired timezone
+            $convertedTime = $currentDate->setTimezone(teacher_tz($memberCourse->teacher_id));
 
             // Format the converted time as 'h:i a'
-            $formattedTime = $teacher_time->format('H:i:00');
+            $formattedTime = $convertedTime->format('H:i:00');
 
-            $filteredArr['value'] = $schedual['value'];
+            if ($convertedTime->isSameDay()) {
+                $new_filter_arr_value = $schedual['value'];
+            } else if ($convertedTime->isNextDay()) {
+                $newindex = day_name_fun($schedual['value']) + 1;
+                $new_filter_arr_value = day_name($newindex, 'short');
+            } else {
+                $newindex = day_name_fun($schedual['value']) - 1;
+                $new_filter_arr_value = day_name($newindex, 'short');
+            }
+
+
+            $filteredArr['value'] = $new_filter_arr_value;
             $filteredArr['time'] = $formattedTime;
             $filteredArr['duration'] = $schedual['duration'];
             $filteredArray_new[] = $filteredArr;
@@ -1524,7 +1568,7 @@ class TeacherController extends Controller
             $filteredArray_new;
             // Now, $filteredArray will only contain the items with the "value" key
             $course_member->schedule = $filteredArray_new;
-            $course_member->t_schedule = $filteredArray;
+            // $course_member->t_schedule = $filteredArray;
             $course_member->save();
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
@@ -1570,10 +1614,10 @@ class TeacherController extends Controller
                 }
             }
 
-            $mesg= "update schedual";
-            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"courseupdates_student",customMessage:$mesg, reciever:1);
-            $this->sendCourseUpdateByAllMethods($course_member->id,$course_member->satatus,courseupdate:"course_updates",customMessage:$mesg, reciever:0);
-             DB::commit();
+            $mesg = "update schedual";
+            $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->satatus, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 1);
+            $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->satatus, courseupdate: "course_updates", customMessage: $mesg, reciever: 0);
+            DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->route('management.teachers.schedule', $teacher_id);
         } catch (Exception $e) {
@@ -1585,7 +1629,7 @@ class TeacherController extends Controller
     }
 
 
-// End schedual from his profile
+    // End schedual from his profile
 
 
     public
