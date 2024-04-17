@@ -540,6 +540,49 @@ class HomeController extends Controller
                 if ($member_course_id->type != "2") {
                     $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
                     $last_session = $total_course__sessions->last();
+                    $student =Student::where('course_type',2)->first();
+                    $distinct_course_ids = MemberCourse::select('id')->where('parent_id',$student->id)->where('status','!=','5')->pluck('id');
+                                    $course_member_ids = [];
+                                    foreach ($distinct_course_ids as $course_id) {
+                                        $first_id = MemberCourseDetails::where('member_course_id', $course_id)
+                                            ->orderBy('id')
+                                            ->value('id');
+                                        $course_member_ids[] = $first_id;
+                                    }
+
+                                    $total =0;
+                                    $remin = 0;
+                                    foreach($distinct_course_ids as $distinct_course_id){
+                                        $total += $this->collect_hours($distinct_course_id);
+                                    }
+                                    $remin =$student->total_hour - $total;
+                                    $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
+
+                                    if($student->course_type == 2){
+                                        $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
+                                        foreach(  $distinct_courses  as  $distinct_course ){
+                                            if($distinct_course->status == 1)
+                                            {
+                                                if ($distinct_course->duration > $remin * 60) {
+                                                    $distinct_course->update([
+                                                        'duration' => $remin *60,
+                                                    ]);
+                                                }
+                                            }
+                                        }
+                                                    if($student->total_hour == $total){
+
+                                                        foreach ($distinct_courses as $distinct_course) {
+                                                            if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
+                                                            $distinct_course->forceDelete();
+                                          }
+                                            }
+                                        foreach ($course_member_ids as $studented) {
+
+                                            $this->renew_courseS($studented);
+                                        }
+                                    }
+                                }
                     if ($last_session->id == $request->class_id && $last_session->type == "1") {
                         $this->renew_course($request->class_id);
                     }
