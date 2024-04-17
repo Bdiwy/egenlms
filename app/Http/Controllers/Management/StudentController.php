@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\WhatsappReviews;
 use Validator;
 use Carbon\Carbon;
 use App\Models\City;
@@ -342,21 +343,35 @@ class StudentController extends Controller
         $selectTz = $newTz->toOffsetName();
 
         $inputs['timezone_diff'] = $selectTz;
-        if (!is_null($inputs['group_name'])) {
-            $con = new Controller;
-            $groupID = $con->getGroupId($inputs['group_name']);
-            $inputs['group_id'] = $groupID;
-            $inputs['group_name'] = $request->group_name;
-        } else {
-            $inputs['group_id'] = null;
-            $inputs['group_name'] = null;
-        }
+
         $inputs['email'] = $emailrequest;
         $inputs['emails'] = $else;
         $inputs['phone'] = $phonerequest;
         $inputs['alt_phone'] = $elsephone;
         // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
+
+        if ($this->isWhatsappAvailable()) {
+            if (!is_null($inputs['group_name'])) {
+                $groupID = $this->getGroupId($inputs['group_name']);
+                $data = [
+                    "group_id" => $groupID,
+                    "group_name" => $request->group_name,
+                ];
+            } else {
+                $data = [
+                    "group_id" => null,
+                    "group_name" => null,
+                ];
+            }
+            $newUser->update($data);
+        } else {
+            $review_inputs = [
+                "user_id" => $newUser->id,
+                "user_type" => 0,
+            ];
+            WhatsappReviews::create($review_inputs);
+        }
        $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag:0);
         passwordsUpdate::updateOrCreate(
             [
@@ -560,18 +575,26 @@ class StudentController extends Controller
                 ['password'          => $request->password]
             );
         }
-        if ($request->group_name != $item->group_name) {
 
-            if (!is_null($inputs['group_name'])) {
-                $con = new Controller;
-                $groupID = $con->getGroupId($inputs['group_name']);
-                $inputs['group_id'] = $groupID;
-                $inputs['group_name'] = $request->group_name;
-            } else {
-                $inputs['group_id'] = null;
-                $inputs['group_name'] = null;
+        if ($this->isWhatsappAvailable()) {
+            if ($request->group_name != $item->group_name) {
+                if (!is_null($inputs['group_name'])) {
+                    $groupID = $this->getGroupId($inputs['group_name']);
+                    $inputs['group_id'] = $groupID;
+                    $inputs['group_name'] = $request->group_name;
+                } else {
+                    $inputs['group_id'] = null;
+                    $inputs['group_name'] = null;
+                }
             }
+        } else {
+            $review_inputs = [
+                "user_id" => $item->id,
+                "user_type" => 0,
+            ];
+            WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
         }
+
         $inputs['email'] = $emailrequest;
         $inputs['emails'] = $else;
         $inputs['phone'] = $phonerequest;
@@ -703,8 +726,6 @@ class StudentController extends Controller
     {
         return Excel::download(new FamiliesExport(), 'Families.xlsx');
     }
-
-
     public function history_getdetails(Request $request)
     {
         // return $request;

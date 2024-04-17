@@ -18,3 +18,8 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
+
+use App\Http\Controllers\API\Management\HomeController;
+
+Route::prefix('whatsapp')->post('reviews', [HomeController::class, 'whatsappReviews']);
+
