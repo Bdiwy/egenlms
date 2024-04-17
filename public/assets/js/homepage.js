@@ -204,12 +204,11 @@ $(function () {
     $('.markAsAbsent').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
-
-        $('.class_id_form_add_queue').val(session_class_id);
-        if ($(this).data('session-data')['type'] ==3) {
+        if ($(this).data('session-data')['type'] == 3) {
             $("select[name='absent_by'] option[value='4']").remove();
         }
         // alert(session_class_id);
+        $('.class_id_form_add_queue').val(session_class_id);
 
     });
     $('#markAsabsent_form').on('submit', function (e) {
@@ -340,30 +339,36 @@ $(function () {
 
     // mark session as cancel
     $('.markClassAbsentBtnRadio__class').on('change', function () {
-        $('.markClassAbsent__class').toggle();
+        if ($(this).val() == "1") {
+            $('.markClassAbsent__class').show();
+        } else {
+            $('.markClassAbsent__class').hide();
+        }
     });
     $('.cancelMarkClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
-        $('.class_id_form_add_queue').val(session_class_id);
         if ($(this).data('type') == 3) {
             $("select[name='cancel_by'] option[value='6']").remove();
         }
         if ($(this).data('course_type') == 0) {
             $('#flexCheckDefault5').attr('disabled', true);
             $('#flexCheckDefault5').attr('checked', false);
-            $('#flexCheckDefault6').attr('checked', true);
-            $('.markClassAbsent__class').toggle();
+            $('#flexCheckDefault7').attr('checked', true);
+            if ($('.markClassAbsentBtnRadio__class:checked').val() == "1") {
+                $('.markClassAbsent__class').show();
+            } else {
+                $('.markClassAbsent__class').hide();
+            }
             $('.basicFlatpickr_reschedual').flatpickr({
                 minDate: 'today',
-                maxDate:  $(this).data('invoice_date')
+                maxDate: $(this).data('invoice_date')
             });
         }
         var classDate = $(this).data('class_date');
         var ClassTime = $(this).data('class_time');
         // alert(session_class_id);
-////////////////////////
-
+        $('.class_id_form_add_queue').val(session_class_id);
         $('#reschadualData').val(classDate);
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $('#reschadualTime').val(convertedTime);

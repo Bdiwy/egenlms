@@ -5,23 +5,6 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
-    <style>
-        .modal-dialog1 {
-            position: fixed;
-            top: 40%;
-            left: 40%;
-            transform: translate(-50%, -50%);
-            max-width: 90%; /* Adjust the width as needed */
-            max-height: 90vh; /* Adjust the height as needed */
-            overflow-y: auto;
-        }
-        .modal-content1{
-            width: 500px;
-            height: 300px;
-        }
-    </style>
 @endsection
 
 @section('content')
@@ -49,10 +32,23 @@
                             <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended"
                                 data-session_id="{{ $data->id }}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                 Attend Class</a>
+                            @php
+                                if (is_null($data->group_id)) {
+                                    if ($data->parent->course_type == 0) {
+                                        $invoice_day = Carbon\Carbon::now()->setDay($data->parent->invoice_day);
+                                    }
+                                }
+                            @endphp
                             <a class="dropdown-item cancelMarkClass" data-class_date="{{ $data->student_date }}"
-                                data-class_time="{{ $data->student_time }}" data-bs-toggle="modal"
-                                data-bs-target="#cancelClass" data-session_id="{{ $data->id }}"
-                                ><i class='bx bx-x'></i>
+                                data-class_time="{{ $data->student_time }}"
+                                @if (is_null($data->group_id)) data-course_type="{{ $data->parent->course_type }}"
+                                                           @if ($data->parent->course_type == 0)
+                                                               data-invoice_date="{{ $invoice_day->lessThan(Carbon\Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
+                                @endif
+                                data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                data-session_id="{{ $data->id }}"
+                                data-type="{{ $data->type }}"
+                                href="javascript:void(0);"><i class='bx bx-x'></i>
                                 Cancel Class</a>
                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent"
                                 data-session_id="{{ $data->id }}" href="javascript:void(0);"><i
@@ -171,20 +167,13 @@
                     data-bs-target="#showQueuesModal">
                     Show Queues ({{ Count($queues) }})
                 </button>
-                @if ($data->status == 8)
-                    <button class="btn btn-label-primary mt-3" style="display: inline-block;" type="button"
-                        data-bs-toggle="modal" data-bs-target="#showFormButton" class="class_id">
-                        Send Session Report
-                    </button>
-                @endif
+
                 <div class="modal fade" id="showQueuesModal" tabindex="-1" aria-labelledby="showQueuesModalLabel"
                     aria-hidden="true">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h1 class="modal-title fs-5" id="showQueuesModalLabel"
-
-                                Total Queues</h1>
+                                <h1 class="modal-title fs-5" id="showQueuesModalLabel">Total Queues</h1>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Close"></button>
                             </div>
@@ -230,129 +219,104 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
 
+        @if (!is_null($data->group_id))
 
+            <div class="card mt-4">
+                <h5 class="card-header">Group Attendace</h5>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Student Name</th>
+                                    <th>Attend</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                @foreach ($data->groupSessions as $key => $item)
+                                    <tr>
+                                        <td>{{ ++$key }}</td>
+                                        <td>{{ $item->student_date }}</td>
+                                        <td>{{ $item->student_time }}</td>
+                                        <td>{{ student_name($item->student_id) }}</td>
+                                        <td>
+                                            @if ($item->attend == null)
+                                                <span class="badge bg-label-primary">--</span>
+                                            @elseif($item->attend == 0)
+                                                <span class="badge bg-label-danger">Absent</span>
+                                            @else
+                                                <span class="badge bg-label-success">Attend</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
 
+                            </tbody>
+                        </table>
 
-
-
-
-
-                <div class="modal fade" id="showFormButton" tabindex="-1" aria-labelledby="showFormButtonLabel" aria-hidden="true">
-                    <div class="modal-dialog1 modal-lg">
-                        <div class="modal-content1">
-                            <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">?</div></div>
-                           <div class="swal2-html-container" id="swal2-html-container" style="padding-left: 200px;">Are you sure ?</div>
-                            <form action="{{ route('management.members.member_courses.seesion_homework') }}" style="" method="POST">
-                                @csrf
-                                <input type="hidden" name="session__id" value="{{ $data->id }}">
-                                <div class="modal-footer"  style="padding-right: 150px; padding-top: 30px;">
-                                    <button type="submit" class="swal2-confirm btn btn-primary mr-2" aria-label="" style="display: inline-block;">Done!</button>
-                                    <button type="button" class="swal2-cancel btn btn-danger ml-3" aria-label="" style="display: inline-block;">Cancel</button>
-                                </div>
-                            </form>
-                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+            <br>
+        @endif
 
 
-    @if (!is_null($data->group_id))
-        <div class="card mt-4">
-            <h5 class="card-header">Group Attendace</h5>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Date</th>
-                                <th>Time</th>
-                                <th>Student Name</th>
-                                <th>Attend</th>
-                            </tr>
-                        </thead>
-                        <tbody class="table-border-bottom-0">
-                            @foreach ($data->groupSessions as $key => $item)
-                                <tr>
-                                    <td>{{ ++$key }}</td>
-                                    <td>{{ $item->student_date }}</td>
-                                    <td>{{ $item->student_time }}</td>
-                                    <td>{{ student_name($item->student_id) }}</td>
-                                    <td>
-                                        @if ($item->attend == null)
-                                            <span class="badge bg-label-primary">--</span>
-                                        @elseif($item->attend == 0)
-                                            <span class="badge bg-label-danger">Absent</span>
-                                        @else
-                                            <span class="badge bg-label-success">Attend</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
 
-                        </tbody>
-                    </table>
 
-                </div>
+
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title m-0">Class Activity</h5>
             </div>
-        </div>
-        <br>
-    @endif
+            <div class="card-body">
+                <ul class="timeline">
+                    @php
+                        $style_of_dots = ['primary', 'success', 'warning', 'info'];
+                    @endphp
 
-
-
-
-
-
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="card-title m-0">Class Activity</h5>
-        </div>
-        <div class="card-body">
-            <ul class="timeline">
-                @php
-                    $style_of_dots = ['primary', 'success', 'warning', 'info'];
-                @endphp
-
-                @foreach ($timeline as $index => $timelines)
-                    <li class="timeline-item timeline-item-transparent">
-                        <span class="timeline-point-wrapper"><span
-                                class="timeline-point timeline-point-{{ $style_of_dots[array_rand($style_of_dots)] }}"></span></span>
-                        <div class="timeline-event">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <div class="timeline-header mb-1">
-                                        <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
-                                        <small
-                                            class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
-                                    </div>
-                                    <p class="mb-2">
-                                        @if ($timelines->causer_type == 'App\Models\Teacher')
-                                            <a
-                                                href="{{ route('management.teachers.showy', $data->teacher_id) }}">{{ teacher_name($timelines->causer_id) }}</a>
-                                        @elseif ($timelines->causer_type == 'users')
-                                            {{ admin_name($timelines->causer_id) }}
-                                        @endif
-                                        {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }}
-                                    </p>
-                                </div>
-                                @if (ucwords($timelines->description) == 'Updated')
+                    @foreach ($timeline as $index => $timelines)
+                        <li class="timeline-item timeline-item-transparent">
+                            <span class="timeline-point-wrapper"><span
+                                    class="timeline-point timeline-point-{{ $style_of_dots[array_rand($style_of_dots)] }}"></span></span>
+                            <div class="timeline-event">
+                                <div class="d-flex justify-content-between">
                                     <div>
-                                        <button type="button" class="btn btn-label-primary getDetaislData"
-                                            data-type="updated" data-id="{{ $timelines->id }}"
-                                            data-token="{{ csrf_token() }}" data-bs-toggle="modal"
-                                            data-bs-target="#logdetailsModal">
-                                            Show details
-                                        </button>
+                                        <div class="timeline-header mb-1">
+                                            <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
+                                            <small
+                                                class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
+                                        </div>
+                                        <p class="mb-2">
+                                            @if ($timelines->causer_type == 'App\Models\Teacher')
+                                                <a
+                                                    href="{{ route('management.teachers.showy', $data->teacher_id) }}">{{ teacher_name($timelines->causer_id) }}</a>
+                                            @elseif ($timelines->causer_type == 'users')
+                                                {{ admin_name($timelines->causer_id) }}
+                                            @endif
+                                            {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }}
+                                        </p>
                                     </div>
-                                @endif
-                            </div>
-                            {{-- if has file like invoice --}}
-                            {{--
+                                    @if (ucwords($timelines->description) == 'Updated')
+                                        <div>
+                                            <button type="button" class="btn btn-label-primary getDetaislData"
+                                                data-type="updated" data-id="{{ $timelines->id }}"
+                                                data-token="{{ csrf_token() }}" data-bs-toggle="modal"
+                                                data-bs-target="#logdetailsModal">
+                                                Show details
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+                                {{-- if has file like invoice --}}
+                                {{--
                         <div class="d-flex">
                             <a href="javascript:void(0)" class="me-3">
                                 <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
@@ -360,37 +324,37 @@
                             </a>
                         </div>
                         --}}
-                            {{-- if has file like invoice --}}
-                        </div>
+                                {{-- if has file like invoice --}}
+                            </div>
+                        </li>
+                    @endforeach
+
+                    <li class="timeline-end-indicator">
+                        <i class="bx bx-check-circle"></i>
                     </li>
-                @endforeach
-
-                <li class="timeline-end-indicator">
-                    <i class="bx bx-check-circle"></i>
-                </li>
-            </ul>
+                </ul>
+            </div>
         </div>
-    </div>
 
-    @include('management.components.model_homepage__btn_Actions')
-    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="logdetailsModalLabel">Details</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body" id="backData">
+        @include('management.components.model_homepage__btn_Actions')
+        <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="logdetailsModalLabel">Details</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="backData">
 
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    {{-- <button type="submit" class="btn btn-primary">Save changes</button> --}}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        {{-- <button type="submit" class="btn btn-primary">Save changes</button> --}}
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
     </div>
 @endsection
 
@@ -415,9 +379,6 @@
                 enableTime: true,
                 noCalendar: true,
             })
-            // $('.class_id').on('click', function () {
-            // var courseId = $(this).data('course_id');
-            // $('#class_id_form').val(courseId); })
         })
     </script>
 
