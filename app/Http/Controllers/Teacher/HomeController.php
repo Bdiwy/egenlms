@@ -190,16 +190,12 @@ class HomeController extends Controller
             '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
-
-        if ($data->member_courses) {
-
-            $member_courses = $data->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 'teacher_id', 't_schedule')->whereIn('status', ['1', '2'])->get();
-
+        $courses = $data->member_courses()->whereIn('status', [1, 2])->get();
+        if ($courses) {
+            $member_courses = $courses;
             foreach ($member_courses as $member_course) {
-                //                $this->checkTeacherSchedule($member_course);
-                $schedule = $member_course->t_schedule;
+                $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
-
                 if ($schedule) {
                     foreach ($schedule as $sched) {
                         foreach ($arry_of_days as $index => $arry_of_day) {
@@ -233,6 +229,7 @@ class HomeController extends Controller
                                     $newindex = (day_name_fun($index) + 6) % 7;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
+                            } else {
                             }
                         }
                     }
@@ -240,8 +237,9 @@ class HomeController extends Controller
             }
             // return $member_courses =$arry;
             return $arry;
+        } else {
+            $member_courses = null;
         }
-        return [];
     }
 
     public function studentslist()
