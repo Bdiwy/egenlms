@@ -54,7 +54,7 @@
                                 <i class="bx bx-check-circle bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Hours Taken</p>
+                                <p class="mb-0">Taken Hours</p>
                                 <h4 class="text-warning mb-0">{{ $teacher_data[5] }}</h4>
                             </div>
                         </div>
