@@ -265,90 +265,92 @@
                         <div class="table-responsive text-nowrap">
                             <table class="table table-hover">
                                 <thead>
-                                    <tr>
-                                        <td>{{ $item->start_date }}</td>
-                                        <td>{{ $data->name }}</td>
-                                        <td><a
-                                                href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
-                                        </td>
-                                        <td><a type="button" class="course_details" data-bs-toggle="modal"
-                                               data-id="{{ $item->id }}" data-bs-target="#modalTop">
-                                                {{ course_name($item->course_id) }}</a>
-                                            <p><small>({{ $item->serial }}) </small></p>
-                                        </td>
-                                        <td><span class="badge bg-label-primary">{{ $item->update_hours }}H</span>
-                                        </td>
-                                        <td>
-                                            @if ($item->status == '0')
-                                                <span class="badge bg-label-danger">Inactive</span>
-                                            @elseif($item->status == '1')
-                                                <span class="badge bg-label-primary">Active</span>
-                                            @elseif($item->status == '2')
-                                                <span class="badge bg-label-warning">Active&Unpaid</span>
-                                            @elseif($item->status == '3')
-                                                <span class="badge bg-label-danger">Suspended</span>
-                                            @elseif($item->status == '4')
-                                                <span class="badge bg-label-danger">Indebted</span>
-                                            @elseif($item->status == '5')
-                                                <span class="badge bg-label-success">Completed</span>
-                                            @endif
-                                            @if ($item->has_invoice == '-1')
-                                                <span class="badge bg-label-success">Free</span>
-                                            @endif
-                                        </td>
-                                        <td>
+                                </thead>
+                                <tbody>
+                                    @foreach ($deleted_trials as $item)
+                                        <tr>
+                                            <td>{{ $item->start_date }}</td>
+                                            <td>{{ $data->name }}</td>
+                                            <td><a
+                                                    href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
+                                            </td>
+                                            <td><a type="button" class="course_details" data-bs-toggle="modal"
+                                                    data-id="{{ $item->id }}" data-bs-target="#modalTop">
+                                                    {{ course_name($item->course_id) }}</a>
+                                                <p><small>({{ $item->serial }}) </small></p>
+                                            </td>
+                                            <td><span class="badge bg-label-primary">{{ $item->update_hours }}H</span>
+                                            </td>
+                                            <td>
+                                                @if ($item->status == '0')
+                                                    <span class="badge bg-label-danger">Inactive</span>
+                                                @elseif($item->status == '1')
+                                                    <span class="badge bg-label-primary">Active</span>
+                                                @elseif($item->status == '2')
+                                                    <span class="badge bg-label-warning">Active&Unpaid</span>
+                                                @elseif($item->status == '3')
+                                                    <span class="badge bg-label-danger">Suspended</span>
+                                                @elseif($item->status == '4')
+                                                    <span class="badge bg-label-danger">Indebted</span>
+                                                @elseif($item->status == '5')
+                                                    <span class="badge bg-label-success">Completed</span>
+                                                @endif
+                                                @if ($item->has_invoice == '-1')
+                                                    <span class="badge bg-label-success">Free</span>
+                                                @endif
+                                            </td>
+                                            <td>
 
-                                            <a href="#" type="button"
-                                               class="badge bg-label-primary getDetailesCertificates"
-                                               data-id="{{ $item->id }}" data-bs-toggle="modal"
-                                               data-token="{{ csrf_token() }}" id="cer"
-                                               data-bs-target="#create-certificate">
-                                                <p class="mb-0">
-                                                    {{ App\Models\Certificates::where('member_course_id', $item->id)->count() }}
-                                                </p>
-                                            </a>
-
-                                            <div class="dropdown d-inline-block">
-                                                <a class="badge bg-label-primary" type="button"
-                                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="fa-solid fa-plus fa-lg"></i>
+                                                <a href="#" type="button"
+                                                    class="badge bg-label-primary getDetailesCertificates"
+                                                    data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                    data-token="{{ csrf_token() }}" id="cer"
+                                                    data-bs-target="#create-certificate">
+                                                    <p class="mb-0">
+                                                        {{ App\Models\Certificates::where('member_course_id', $item->id)->count() }}
+                                                    </p>
                                                 </a>
-                                                <ul class="dropdown-menu">
-                                                    <li><a class="dropdown-item teacher_id"
-                                                           data-teacher_id="{{ $item->teacher_id }}"
-                                                           data-course_id="{{ $item->id }}"
-                                                           id="member_course_id"
-                                                           data-teacher_name="{{ teacher_name($item->teacher_id) }}"
-                                                           href="#" data-bs-toggle="modal"
-                                                           data-bs-target="#onboardHorizontalImageModal"><i
-                                                                class="bx bx-plus me-2"></i> Create Certificate</a>
-                                                    </li>
-                                                    <li>
+
+                                                <div class="dropdown d-inline-block">
+                                                    <a class="badge bg-label-primary" type="button"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                        <i class="fa-solid fa-plus fa-lg"></i>
+                                                    </a>
+                                                    <ul class="dropdown-menu">
+                                                        <li><a class="dropdown-item teacher_id"
+                                                                data-teacher_id="{{ $item->teacher_id }}"
+                                                                data-course_id="{{ $item->id }}" id="member_course_id"
+                                                                data-teacher_name="{{ teacher_name($item->teacher_id) }}"
+                                                                href="#" data-bs-toggle="modal"
+                                                                data-bs-target="#onboardHorizontalImageModal"><i
+                                                                    class="bx bx-plus me-2"></i> Create Certificate</a>
+                                                        </li>
+                                                        <li>
+                                                            <form
+                                                                action="{{ route('management.trials.restore', [$item->parent_id, $item->id]) }}"
+                                                                style="" class="deletForm" method="POST">
+                                                                @csrf
+                                                                @method('PUT')
+                                                                <a href="javascript:" class="dropdown-item restoreStud">
+                                                                    <i class="fa-solid fa-rotate-right"></i>
+                                                                    Restore
+                                                                </a>
+                                                            </form>
+                                                        </li>
+
                                                         <form
-                                                            action="{{ route('management.trials.restore', [$item->parent_id, $item->id]) }}"
+                                                            action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
                                                             style="" class="deletForm" method="POST">
                                                             @csrf
-                                                            @method('PUT')
-                                                            <a href="javascript:" class="dropdown-item restoreStud">
-                                                                <i class="fa-solid fa-rotate-right"></i>
-                                                                Restore
-                                                            </a>
+                                                            @method('DELETE')
+                                                            <li>
+                                                                <button class="ms-1 dropdown-item deleteStud">
+                                                                    <i class="fa-regular fa-trash-can me-2"></i> Delete
+                                                                </button>
+                                                            </li>
                                                         </form>
-                                                    </li>
 
-                                                    <form
-                                                        action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
-                                                        style="" class="deletForm" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <li>
-                                                            <button class="ms-1 dropdown-item deleteStud">
-                                                                <i class="fa-regular fa-trash-can me-2"></i> Delete
-                                                            </button>
-                                                        </li>
-                                                    </form>
-
-                                                </ul>
+                                                    </ul>
                                             </td>
                                         </tr>
                                     @endforeach
@@ -504,13 +506,13 @@
                                                                     </li>
                                                                 @endpermission
                                                                 @permission('edit-course-status')
-                                                                <li>
-                                                                    <a href="#" class="dropdown-item course_status"
-                                                                    data-course_id="{{ $item->id }}"
-                                                                        data-bs-toggle="modal" data-bs-target="#statusModal">
-                                                                        <i class='bx bx-check'></i> Change Status</a>
-                                                                </li>
-                                                                        {{-- <li>
+                                                                    <li>
+                                                                        <a href="#" class="dropdown-item course_status"
+                                                                            data-course_id="{{ $item->id }}"
+                                                                            data-bs-toggle="modal" data-bs-target="#statusModal">
+                                                                            <i class='bx bx-check'></i> Change Status</a>
+                                                                    </li>
+                                                                    {{-- <li>
                                                                             <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
                                                                                 class="dropdown-item"><i class='bx bx-check'></i>
                                                                                 Mark as Active & Unpaid</a>
@@ -837,62 +839,68 @@
                 </form>
             </div>
         </div>
-       <!-- Original Modal -->
-<!-- Original Modal -->
-<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <form id="statusForm" action="{{ route('management.members.member_courses.update_status') }}" method="POST">
-                @csrf
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col mb-3">
-                            <input type="hidden" name="course_id" id="course_id_form" value="">
-                            <select name="status" class="form-select" id="statement">
-                                <option value="2"><i class='bx bx-check'></i>Mark as Active & Unpaid</option>
-                                <option value="1"><i class='bx bx-check'></i>Mark as Active & Paid</option>
-                                <option value="5"><i class='bx bx-check'></i>Mark as Completed</option>
-                            </select>
+        <!-- Original Modal -->
+        <!-- Original Modal -->
+        <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <form id="statusForm" action="{{ route('management.members.member_courses.update_status') }}"
+                        method="POST">
+                        @csrf
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col mb-3">
+                                    <input type="hidden" name="course_id" id="course_id_form" value="">
+                                    <select name="status" class="form-select" id="statement">
+                                        <option value="2"><i class='bx bx-check'></i>Mark as Active & Unpaid</option>
+                                        <option value="1"><i class='bx bx-check'></i>Mark as Active & Paid</option>
+                                        <option value="5"><i class='bx bx-check'></i>Mark as Completed</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" id="submitBtn">Submit</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </form>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" id="submitBtn">Submit</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog" role="document" style=" padding-top: 450px;">
-        <div class="modal-content" >
-            <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">?</div></div>
-           <div class="swal2-html-container" id="swal2-html-container" style="padding-left: 150px;"> Are you sure you want to submit this form?</div>
-            <div class="modal-footer"  style="padding-right: 150px; padding-top: 50px;">
-                <button type="button" class="swal2-confirm btn btn-primary mr-2" id="confirmSubmit"style="display: inline-block;">Done!</button>
-                <button type="button" class="swal2-cancel btn btn-danger ml-3" data-bs-dismiss="modal" style="display: inline-block;">Cancel</button>
             </div>
         </div>
-    </div>
-</div>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var form = document.getElementById('statusForm');
-        var confirmButton = document.getElementById('confirmSubmit');
-        var submitButton = document.getElementById('submitBtn');
+        <div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog" role="document" style=" padding-top: 450px;">
+                <div class="modal-content">
+                    <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;">
+                        <div class="swal2-icon-content">?</div>
+                    </div>
+                    <div class="swal2-html-container" id="swal2-html-container" style="padding-left: 150px;"> Are you sure
+                        you want to submit this form?</div>
+                    <div class="modal-footer" style="padding-right: 150px; padding-top: 50px;">
+                        <button type="button" class="swal2-confirm btn btn-primary mr-2"
+                            id="confirmSubmit"style="display: inline-block;">Done!</button>
+                        <button type="button" class="swal2-cancel btn btn-danger ml-3" data-bs-dismiss="modal"
+                            style="display: inline-block;">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var form = document.getElementById('statusForm');
+                var confirmButton = document.getElementById('confirmSubmit');
+                var submitButton = document.getElementById('submitBtn');
 
-        submitButton.addEventListener('click', function(event) {
-            event.preventDefault(); // Prevent the default form submission
-            $('#confirmationModal').modal('show'); // Show the confirmation modal
-            $('#statusModal').modal('hide');
-        });
+                submitButton.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent the default form submission
+                    $('#confirmationModal').modal('show'); // Show the confirmation modal
+                    $('#statusModal').modal('hide');
+                });
 
-        confirmButton.addEventListener('click', function() {
-            form.submit(); // If confirmed, submit the form
-        });
-    });
-</script>
+                confirmButton.addEventListener('click', function() {
+                    form.submit(); // If confirmed, submit the form
+                });
+            });
+        </script>
         <div class="modal" id="stop" tabindex="-1">
             <div class="modal-dialog">
                 <form action="{{ route('management.student.stop.store', $data->id) }}" method="POST">
@@ -1230,10 +1238,10 @@
 
             });
 
-            $('.course_status').on('click', function () {
-            var courseId = $(this).data('course_id');
-            $('#course_id_form').val(courseId); // Set the value of the hidden input field
-        });
+            $('.course_status').on('click', function() {
+                var courseId = $(this).data('course_id');
+                $('#course_id_form').val(courseId); // Set the value of the hidden input field
+            });
 
             $('.course_details').on('click', function(e) {
                 e.preventDefault();
