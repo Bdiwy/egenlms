@@ -57,7 +57,7 @@ class ClassReminder extends Command implements ShouldQueue
         $send = new Controller;
         foreach ($sessions as $session) {
             // dd($session->id);
-            $send->sendClassReminderByAllMethods($session->id, 1);
+            $send->sendClassReminderByAllMethods($session->id);
         }
     }
 }
