@@ -45,6 +45,12 @@
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <!-- Initialize Bootstrap tooltips -->
+    <script>
+        $(document).ready(function(){
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        });
+    </script>
     <script>
         @if(!is_null($conflict))
         $('.sbmit_btn').on('click', function (e) {
