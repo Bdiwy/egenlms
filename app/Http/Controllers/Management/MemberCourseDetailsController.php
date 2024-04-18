@@ -40,6 +40,7 @@ class MemberCourseDetailsController extends Controller
 {
     use CheckInvoice;
 
+    public $dynamicArrays = array();
     private $resources = 'member_course_details';
     private $resource = [
         'route' => 'management.members.member_course_details',
@@ -251,6 +252,7 @@ class MemberCourseDetailsController extends Controller
 
         return redirect()->route('management.members.member_courses.show', [$user_id, $student_id, $course_member_id, $member_course_details_id]);
     }
+
     public function add_queueActions(Request $request)
     {
 
@@ -370,6 +372,7 @@ class MemberCourseDetailsController extends Controller
 
         return view('management.views.member_course_details.show_course_details', compact('data', 'mergedDetails'));
     }
+
     public function mark_as_attend(Request $request)
     {
         try {
@@ -443,7 +446,7 @@ class MemberCourseDetailsController extends Controller
                 'msg' => "Added successfully",
                 'status' => 1
             ], 200);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             return response()->json([
                 'msg' => $e->getMessage(),
@@ -452,26 +455,27 @@ class MemberCourseDetailsController extends Controller
             ], 200);
         }
     }
-    public $dynamicArrays = array();
+
     /////////////////////////// NEW FUNCTION ?//./////
 
     public function member_course_child($id)
     {
         $hours = MemberCourseDetails::where('student_id', $id)->get();
         $houre_collection = 0;
-        foreach ($hours as  $hour) {
+        foreach ($hours as $hour) {
             if ($hour->status == 8 || $hour->status == 4) {
                 $houre_collection += $hour->duration / 60;
             }
         }
         return $houre_collection;
     }
+
     public function member_course_hours($id)
     {
 
         $hours = MemberCourseDetails::where('student_id', $id)->get();
         $houre_collection = 0;
-        foreach ($hours as  $hour) {
+        foreach ($hours as $hour) {
             $houre_collection += $hour->duration / 60;
         }
         return $houre_collection;
@@ -618,7 +622,30 @@ class MemberCourseDetailsController extends Controller
 
     public function edit_one_class(Request $request)
     {
-        return $request;
+//        return $request;
+        $request->validate([
+            "session_id" => "required|numeric",
+            "date" => "required|date_format:Y-m-d",
+            "time" => "required|date_format:H:i",
+            "durtation" => "required|numeric",
+            "teacher_id" => "required|numeric",
+        ]);
+
+        $session = MemberCourseDetails::findOrFail($request->session_id);
+
+        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+
+        $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
+
+        $session->update([
+            "teacher_date" => $teacher_datetime->format("Y-m-d"),
+            "student_date" => $student_datetime->format("Y-m-d"),
+            "teacher_time" => $teacher_datetime->format("H:i"),
+            "student_time" => $student_datetime->format("H:i"),
+        ]);
+
+        session()->flash('success', "Session Updated Successfully");
+        return back();
     }
 
     public function cancel_classes_reschdual(Request $request)
@@ -684,7 +711,7 @@ class MemberCourseDetailsController extends Controller
 
                 $total_course__sessions = MemberCourseDetails::select('id', 'admin_date', 'duration', 'student_date', 'teacher_date', 'admin_time', 'student_time', 'teacher_time', 'day', 'active_course_id')->where('member_course_id', $memebr_course__id)->orderBy('student_date', 'ASC')->get();
                 $last_session = $total_course__sessions->last(); /// 2
-                $last_duration =  $last_session->duration; //// 2
+                $last_duration = $last_session->duration; //// 2
                 $swap = $last_duration;
                 // dd($swap);
                 $last_duration = $sourse__id_duration_cancle;
@@ -700,7 +727,6 @@ class MemberCourseDetailsController extends Controller
                     // }else{
                     //     $swap_define =$nextDurationSat-$swap;
                     // }
-
 
 
                 } elseif ($last_session->day == 1) {
@@ -728,8 +754,6 @@ class MemberCourseDetailsController extends Controller
                     // }else{
                     //     $swap_define =$nextDurationMon-$swap;
                     // }
-
-
 
 
                 } elseif ($last_session->day == 3) {
@@ -1014,7 +1038,7 @@ class MemberCourseDetailsController extends Controller
                 'msg' => "Successfully",
                 'status' => 1
             ], 200);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             return response()->json([
                 'msg' => $e,
@@ -1079,7 +1103,7 @@ class MemberCourseDetailsController extends Controller
         $parent_hour_rate = $parent->hour_rate;
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']);
         $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d'));
-        $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         $arry_of_dates = [];
         $final_schedual = [];
         $total_member_course_duration = 0;
@@ -1295,7 +1319,6 @@ class MemberCourseDetailsController extends Controller
         $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
 
 
-
         session()->flash('success', __('dashboard.updated'));
         return redirect()->route('management.members.show', $id);
     }
@@ -1383,7 +1406,7 @@ class MemberCourseDetailsController extends Controller
             $member_course_detail->delete();
             session()->flash('success', "Deleted successfully");
             return back();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "$e");
             return back();
@@ -1401,6 +1424,7 @@ class MemberCourseDetailsController extends Controller
         $counter = 1;
         return view('management.views.member_course_details.show_class_details', compact('data', 'timeline', 'queues', 'counter'));
     }
+
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();
