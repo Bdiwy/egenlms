@@ -10,14 +10,7 @@
     @section('show_parent_content')
         <div class="card mb-4">
             <div class="card-body">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h5 class="mb-0">Family Members</h5>
-                    @permission('add-child')
-                        <a href="{{ route('management.members.create', $data->id) }}" class="btn btn-primary me-3">
-                            <i class="fa-solid fa-plus"></i> Add new child
-                        </a>
-                    @endpermission
-                </div>
+                <h5>Family Memebers</h5>
                 <div class="mb-3">
                     <div class="table-responsive">
                         <table class="table border-top">
@@ -210,15 +203,13 @@
                                     @endif
                                 </div>
                                 {{-- if has file like invoice --}}
-                                {{--
-                                    <div class="d-flex">
-                                    <a href="javascript:void(0)" class="me-3">
-                                        <img src="{{ asset('storage/assets/img/icons/misc/pdf.png') }}" alt="PDF image"
-                                            width="15" class="me-2">
-                                        <span class="fw-medium text-body">invoices.pdf</span>
-                                    </a>
-                                </div>
-                                --}}
+                        <div class="d-flex">
+                            <a href="javascript:void(0)" class="me-3">
+                                <img src="{{asset('storage/assets/img/icons/misc/pdf.png')}}" alt="PDF image" width="15" class="me-2">
+                                <span class="fw-medium text-body">invoices.pdf</span>
+                            </a>
+                        </div>
+                        --}}
                                 {{-- if has file like invoice --}}
                             </div>
                         </li>

@@ -573,7 +573,7 @@ class StudentController extends Controller
             );
         }
 
-        if ($this->isWhatsappAvailable()) {
+        if ($this->isWhatsappAvailable()) { 
             if ($request->group_name != $item->group_name) {
                 if (!is_null($inputs['group_name'])) {
                     $groupID = $this->getGroupId($inputs['group_name']);
