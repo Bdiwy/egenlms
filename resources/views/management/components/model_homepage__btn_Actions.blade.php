@@ -231,7 +231,7 @@
                     <small id="dateErrors" class="textqueue text-danger"></small><br>
                     <small id="timeErrors" class="textqueue text-danger"></small>
                     <label class="fw-bolder mt-2" for="reschadualData">Duration</label>
-                    <select name="durtation" id="editDuration" required class="form-control">
+                    <select name="duration" id="editDuration" required class="form-control">
                         <option value="15"> 15</option>
                         <option value="30"> 30</option>
                         <option value="45"> 45</option>
