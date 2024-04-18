@@ -29,7 +29,7 @@
                 <div class="card mb-4">
                     <div class="user-profile-header-banner">
                         <img src="{{ asset('storage/assets/img/pages/profile-banner.png') }}" alt="Banner image"
-                             class="rounded-top"/>
+                             class="rounded-top" style="max-height: 100px;"/>
                     </div>
                     <div class="user-profile-header d-flex flex-column flex-sm-row text-sm-start text-center mb-4">
                         <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto">
