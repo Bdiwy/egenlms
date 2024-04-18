@@ -1864,21 +1864,6 @@ public function sendSAlaryTeacherByAllMethods($teacher_id,$customMessage)
 
 
 
-
-
-public function report($exception)
-{
-    // Check if the exception should be reported
-    $arrdata=[
-        'messag'=>$exception->getMessage(),
-    ];
-    if ($this->shouldReport($exception)) {
-        Mail::to('zogu@mailinator.com')->queue(new Devoloper($arrdata));
-    }
-    // Call the parent report method
-    parent::report($exception);
-}
-
 // public function sendErrorByAllMethods($teacher_id,$customMessage)
 // {
 //     $teacher = Teacher::find($teacher_id);

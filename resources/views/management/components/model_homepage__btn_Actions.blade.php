@@ -268,7 +268,7 @@
 
 {{-- Model of cancel class --}}
 <div class="modal fade" id="cancelClass" tabindex="-1" aria-labelledby="cancelClassLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <form action="#" method="POST" id="cancelClass_form">
             @csrf
             <div class="modal-content">
@@ -298,8 +298,13 @@
                     <div class="mb-3 mt-3 d-flex justify-content-between">
                         <div class="input-group-text">
                             <input class="form-check-input markClassAbsentBtnRadio__class" checked type="radio"
+                                   name="makupclass" value="2" id="flexCheckDefault7">
+                            <label for="flexCheckDefault7" class="mt-1 ms-2"> No Make-up </label>
+                        </div>
+                        <div class="input-group-text">
+                            <input class="form-check-input markClassAbsentBtnRadio__class" checked type="radio"
                                    name="makupclass" value="0" id="flexCheckDefault5">
-                            <label for="flexCheckDefault5" class="mt-1 ms-2"> Auto makeup class </label>
+                            <label for="flexCheckDefault5" class="mt-1 ms-2"> Auto Make-up class </label>
                         </div>
                         <div class="input-group-text">
                             <input class="form-check-input markClassAbsentBtnRadio__class" type="radio"

@@ -228,7 +228,7 @@ class StudentController extends Controller
 
             $user = Student::find($parent_id);
             $user->update(['status' => 'Suspended']);
-            $this->sendFamilyStatusByAllMethods($parent_id, status:'Suspended', flag:1);
+            $this->sendFamilyStatusByAllMethods($parent_id, status: 'Suspended', flag: 1);
             foreach ($user->familyMembers as $student) {
                 $data = FamilyMembers::findOrFail($student->id);
                 $data->update(['status' => 'Stop']);
@@ -248,11 +248,8 @@ class StudentController extends Controller
                         $courseObject->update(['status' => '4', 'stop_at' => $today]);
                     }
 
-                    $this->sendCourseUpdateByAllMethods($courseObject->id,$courseObject->satatus,courseupdate:"courseupdates_student", reciever:0);
-                    $this->sendCourseUpdateByAllMethods($courseObject->id,$courseObject->satatus,courseupdate:"course_updates", reciever:1);
-
-
-
+                    $this->sendCourseUpdateByAllMethods($courseObject->id, $courseObject->satatus, courseupdate: "courseupdates_student", reciever: 0);
+                    $this->sendCourseUpdateByAllMethods($courseObject->id, $courseObject->satatus, courseupdate: "course_updates", reciever: 1);
                 }
 
                 $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
@@ -372,7 +369,7 @@ class StudentController extends Controller
             ];
             WhatsappReviews::create($review_inputs);
         }
-       $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag:0);
+        $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag: 0);
         passwordsUpdate::updateOrCreate(
             [
                 'user_id'     => $newUser->id,
@@ -389,7 +386,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Active']);
-        $this->sendFamilyStatusByAllMethods($id, status:'Active', flag:1);
+        $this->sendFamilyStatusByAllMethods($id, status: 'Active', flag: 1);
         Stopstudent::where('parent_id', $id)->update(['status' => false]);
         return redirect()->back();
     }
@@ -398,7 +395,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Deactive']);
-        $this->sendFamilyStatusByAllMethods($id, status:'Deactive', flag:1);
+        $this->sendFamilyStatusByAllMethods($id, status: 'Deactive', flag: 1);
         return redirect()->back();
     }
 
@@ -576,7 +573,7 @@ class StudentController extends Controller
             );
         }
 
-        if ($this->isWhatsappAvailable()) {
+        if ($this->isWhatsappAvailable()) { 
             if ($request->group_name != $item->group_name) {
                 if (!is_null($inputs['group_name'])) {
                     $groupID = $this->getGroupId($inputs['group_name']);
