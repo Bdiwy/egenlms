@@ -28,7 +28,7 @@ class Student extends Authenticatable implements JWTSubject
         CauserResolver::setCauser(Auth::user());
         return LogOptions::defaults()
             ->useLogName('Parent')
-            ->logOnly(['first_name','last_name','user_name','email','emails','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour']) // Replace with the attributes you want to log
+            ->logOnly(['first_name','last_name','user_name','email','emails','phone','alt_phone','age','gender','status','country','city','timezone','payment_method','invoice_type','currency','hour_rate','total_hour', 'group_name']) // Replace with the attributes you want to log
             // ->performedOn(true)
             // ->causedBy(User::class)
             ->logOnlyDirty(true)
@@ -89,7 +89,7 @@ class Student extends Authenticatable implements JWTSubject
 
     public function payment_mode()
     {
-        return $this->belongTo(Payment_mode::class, 'payment_method');
+        return $this->hasOne(Payment_mode::class, 'payment_method');
     }
 
     // member_course
