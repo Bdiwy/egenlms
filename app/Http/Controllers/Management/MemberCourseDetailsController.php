@@ -627,7 +627,7 @@ class MemberCourseDetailsController extends Controller
             "session_id" => "required|numeric",
             "date" => "required|date_format:Y-m-d",
             "time" => "required|date_format:H:i",
-            "durtation" => "required|numeric",
+            "duration" => "required|numeric",
             "teacher_id" => "required|numeric",
         ]);
 
@@ -635,14 +635,31 @@ class MemberCourseDetailsController extends Controller
 
         $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
+        if ($request->teacher_id != $session->teacher_id) {
+            $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+        }
+
+        $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, system_tz()));
         $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
 
-        $session->update([
+        $result = checkAvailablitiyTeacher($request->teacher_id, $teacher_datetime->format("Y-m-d H:i"), $request->duration);
+
+        if (!$result[0]) {
+            session()->flash('danger', $result[1]);
+            return back();
+        }
+
+        return $data = [
             "teacher_date" => $teacher_datetime->format("Y-m-d"),
+            "admin_date" => $admin_datetime->format("Y-m-d"),
             "student_date" => $student_datetime->format("Y-m-d"),
             "teacher_time" => $teacher_datetime->format("H:i"),
             "student_time" => $student_datetime->format("H:i"),
-        ]);
+            "admin_time" => $admin_datetime->format("H:i"),
+            "duration" => $request->duration
+        ];
+
+        $session->update($data);
 
         session()->flash('success', "Session Updated Successfully");
         return back();
