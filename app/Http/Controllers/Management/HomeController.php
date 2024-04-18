@@ -87,7 +87,7 @@ class HomeController extends Controller
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
             } else {
-            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
+            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
         $final_data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
@@ -312,8 +312,8 @@ class HomeController extends Controller
                 ->orWhere('group_name', 'like', "%$query%")->get();
 
             $students = FamilyMembers::select('id', 'name', 'age', 'gender', 'status', 'parent_id')
-                ->whereHas('parent', function ($query) use ($query) {
-                    $query->where('phone', 'like', "%$query%")->where('group_name', 'like', "%$query%");
+                ->whereHas('parent', function ($innerquery) use ($query) {
+                    $innerquery->where('phone', 'like', "%$query%")->where('group_name', 'like', "%$query%");
                 })
                 ->orWhere('name', 'like', "%$query%")
                 ->orWhere('gender', 'like', "%$query%")

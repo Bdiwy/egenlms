@@ -373,6 +373,23 @@ $(function () {
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $('#reschadualTime').val(convertedTime);
     });
+
+    $('.editClass').on('click', function (e) {
+        e.preventDefault();
+        var session_class_id = $(this).data('session_id');
+        var classDate = $(this).data('class_date');
+        var ClassTime = $(this).data('class_time');
+        var duration = $(this).data('duration');
+        var teacher_id = $(this).data('teacher_id');
+        // alert(session_class_id);
+        $('#reschadualData').val(classDate);
+        $('#editDuration').val(duration);
+        $('input[name="session_id"]').val(session_class_id);
+        $('#edit_teacher_id').val(teacher_id);
+        var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
+        $('#reschadualTime').val(convertedTime);
+    });
+
     $('#cancelClass_form').on('submit', function (e) {
         e.preventDefault();
         saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');
