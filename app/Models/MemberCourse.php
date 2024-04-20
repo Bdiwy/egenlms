@@ -115,4 +115,8 @@ class MemberCourse extends Model
     {
         return $this->belongsTo(Invoice::class, 'has_invoice', 'id');
     }
+
+    public function default_course() {
+        return $this->hasOne(DefaultMemberCourse::class, 'member_course_id', 'id');
+    }
 }
