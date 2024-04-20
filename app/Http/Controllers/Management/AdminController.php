@@ -27,6 +27,34 @@ class AdminController extends Controller
     ];
 
 
+    public function suportindex(Request $request)
+    {
+        // return User::with('roles')->get();
+        // Check if the 'category' parameter is provided in the URL
+        $category = $request->query('role');
+        if ($category == 'developer' || $category == 'owner') {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
+                $query->where([['name', '!=', 'developer'], ['name', '!=', 'owner']]);
+            })->orderBy('id', 'ASC')->paginate(50);
+            $resource = $this->resource;
+            return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
+        }
+        // Fetch posts based on the category if it's provided
+        if (!empty($category)) {
+            $data = User::whereHas('roles', function ($query) use ($category) {
+                $query->where('name', $category);
+            })->orderBy('id', 'ASC')->paginate(50);
+        } else {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
+                $query->where([['name', '!=', 'developer'], ['name', '!=', 'owner']]);
+            })->orderBy('id', 'ASC')->paginate(50);
+        }
+
+
+
+        $resource = $this->resource;
+        return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
+    }
     public function index(Request $request)
     {
         // return User::with('roles')->get();
