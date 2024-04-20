@@ -20,7 +20,6 @@ return new class extends Migration
             // $table->date('date')->nullable();
             // $table->time('time')->nullable();
             // $table->integer('duration')->nullable();
-            $table->float('update_hours')->nullable();
             $table->float('total_hours')->nullable();
             $table->float('price')->nullable();
             $table->string('status');
