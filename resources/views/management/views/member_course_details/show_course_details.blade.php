@@ -2,7 +2,12 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @extends('management.layouts.app')
-
+@php
+    $haspermissionClassAction = false;
+@endphp
+@permission('class-action')
+@php $haspermissionClassAction = true; @endphp
+@endpermission
 @section('content')
 
     <!-- Hoverable Table rows -->
@@ -26,66 +31,58 @@
                             @endpermission
                             @permission('add-free-class')
                             <li>
-                                <a href="#" class="dropdown-item"><i class='bx bx-plus'></i>
-                                    Add Free Classes</a>
+                                <a href="#" class="dropdown-item free_course"
+                                   data-free_course="{{ $data->id }}"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#basicModal"><i
+                                        class='bx bx-plus'></i>
+                                    Add Classes</a>
                             </li>
                             @endpermission
-                            @permission('edit-course')
-                            @if ($data->status == '0')
-                                <li>
-                                    <a href="{{ route('management.members.member_courses.activeunpaid', $data->id) }}"
-                                       class="dropdown-item"><i class='bx bx-check'></i>
-                                        Mark as Active & Unpaid</a>
-                                </li>
-                            @endif
-
-                            @if ($data->status == '2')
-                                <li>
-                                    <a href="{{ route('management.members.member_courses.active', $data->id) }}"
-                                       class="dropdown-item"><i class='bx bx-check'></i>
-                                        Mark as Active & Paid</a>
-                                </li>
-                            @endif
-
-
-
-                            @if ($data->status == '1')
-                                <li>
-                                    <a href="{{ route('management.members.member_courses.completed', $data->id) }}"
-                                       class="dropdown-item"><i class='bx bx-check'></i>
-                                        Mark as Completed</a>
-                                </li>
-                            @endif
+                            <li>
+                                <a href=""></a>
+                                <a href="{{ route('management.defaultCourseHistory', $data->id) }}"
+                                   class="dropdown-item course_status">
+                                    <i class='bx bxs-calendar'></i> Show Default Course</a>
+                            </li>
+                            @permission('edit-course-status')
+                            <li>
+                                <a href="#" class="dropdown-item course_status"
+                                   data-course_id="{{ $data->id }}"
+                                   data-bs-toggle="modal" data-bs-target="#statusModal">
+                                    <i class='bx bx-check'></i> Change Status</a>
+                            </li>
 
                             <li>
                                 <a href="{{ route('management.members.member_courses.edit', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                   class="dropdown-item"><i class="bx bx-edit-alt me-1"></i>
+                                   class="dropdown-item"><i
+                                        class="bx bx-edit-alt me-1"></i>
                                     Edit</a>
                             </li>
                             @endpermission
-                        @else
+                        @endif
+                        @if (!is_null($data->stop_at))
                             <li>
                                 <a href="{{ route('management.members.member_courses.activateCourse', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                   class="dropdown-item"><i class="bx bx-check me-1"></i>
+                                   class="dropdown-item"><i
+                                        class="bx bx-check me-1"></i>
                                     Activate course</a>
                             </li>
                         @endif
-                        @permission('delete-course')
+
                         <li>
+
                             <form
                                 action="{{ route('management.members.member_courses.destroy', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                style="display: block" method="POST">
+                                style="" class="deletForm" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <a href="#" class="DeleteStud dropdown-item">
-                                    <i class="me-2 fa-regular fa-trash-can"></i>
+                                <a href="javascript:" class="dropdown-item deleteStud">
+                                    <i class="fa-regular fa-trash-can"></i>
                                     Delete
                                 </a>
                             </form>
-                            {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i class="bx bx-x"></i>
-                    Delete</a> --}}
                         </li>
-                        @endpermission
                     </div>
                 </div>
             </div>
@@ -236,6 +233,66 @@
                                         <i class="bx bx-dots-vertical-rounded"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-end">
+                                        @if ($haspermissionClassAction)
+                                            <a class="dropdown-item reverseClass"
+                                               data-csrf_token="{{ csrf_token() }}"
+                                               data-session_id="{{ $item->id }}" href="#">
+                                                <i class='bx bx-revision'></i>
+                                                Reverse Action
+                                            </a>
+
+                                            <a class="dropdown-item add-queue" data-bs-toggle="modal"
+                                               data-bs-target="#addQueueAction"
+                                               data-session_id="{{ $item->id }}"
+                                               href="javascript:void(0);">
+                                                <i class='bx bx-plus'></i>
+                                                Add Queue
+                                            </a>
+                                            <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
+                                               data-bs-target="#markAsAttended"
+                                               data-session_id="{{ $item->id }}"
+                                               href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                Attend Class</a>
+                                            @php
+                                                if (is_null($item->group_id)) {
+                                                    if ($item->parent->course_type == 0) {
+                                                    $invoice_day = \Carbon\Carbon::now()->setDay($item->parent->invoice_day);
+                                                }
+                                                }
+                                            @endphp
+                                            <a class="dropdown-item cancelMarkClass"
+                                               data-class_date="{{ $item->student_date }}"
+                                               data-class_time="{{ $item->student_time }}"
+                                               @if(is_null($item->group_id))
+                                                   data-course_type="{{$item->parent->course_type}}"
+                                               @if($item->parent->course_type == 0)
+                                                   data-invoice_date="{{$invoice_day->lessThan(\Carbon\Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                               @endif
+                                               @endif
+                                               data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                               data-session_id="{{ $item->id }}"
+                                               data-type="{{ $item->type }}"
+                                               href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                Cancel Class</a>
+                                            @if($item->type != 3)
+                                                <a class="dropdown-item editClass"
+                                                   data-bs-toggle="modal" data-bs-target="#editClass"
+                                                   data-class_date="{{ $item->teacher_date }}"
+                                                   data-class_time="{{ $item->teacher_time }}"
+                                                   data-teacher_id="{{ $item->teacher_id }}"
+                                                   data-duration="{{ $item->duration }}"
+                                                   data-session_id="{{ $item->id }}"
+                                                   data-type="{{ $item->type }}"
+                                                   href="javascript:void(0);"><i class='bx bx-edit-alt'></i>
+                                                    Edit Class</a>
+                                            @endif
+                                            <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
+                                               data-bs-target="#markAsabsent"
+                                               data-session_id="{{ $item->id }}"
+                                               data-session-data="{{$item}}"
+                                               href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                                Absent Class</a>
+                                        @endif
                                         @if (!in_array($item->status, ['4', '8']))
                                             <li>
                                                 <form
@@ -243,7 +300,8 @@
                                                     style="display: block" method="POST">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <input name="member_course_id" type="hidden" value="{{$item->member_course_id}}"/>
+                                                    <input name="member_course_id" type="hidden"
+                                                           value="{{$item->member_course_id}}"/>
                                                     <input name="session_id" type="hidden" value="{{$item->id}}"/>
                                                     <a href="#" class="deleteStud dropdown-item">
                                                         <i class="me-2 fa-regular fa-trash-can"></i>
@@ -355,7 +413,8 @@
         </div>
 
     </div>
-    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel" aria-hidden="true">
+    <div class="modal fade" id="logdetailsModal" tabindex="-1" aria-labelledby="logdetailsModalLabel"
+         aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
@@ -367,6 +426,43 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Change Course Status</h4>
+                </div>
+                <form id="statusForm" action="{{ route('management.members.member_courses.update_status') }}"
+                      method="POST">
+                    @csrf
+                    <input type="hidden" value="{{ $data->id }}" name="member_course_id"/>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col mb-3">
+                                <input type="hidden" name="course_id" id="course_id_form" value="">
+                                <select name="status" class="form-select" id="statement">
+                                    <option value="2" @if($data->status == 2) disabled @endif><i
+                                            class='bx bx-check'></i>Mark as Active & Unpaid
+                                    </option>
+                                    <option value="1" @if($data->status == 1) disabled @endif><i
+                                            class='bx bx-check'></i>Mark as Active & Paid
+                                    </option>
+                                    <option value="5" @if($data->status == 5) disabled @endif><i
+                                            class='bx bx-check'></i>Mark as Completed
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" id="submitBtn">Submit</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -406,6 +502,28 @@
                 }
             });
         })
+        $('#submitBtn').on('click', function (e) {
+            e.preventDefault(); // Prevent the default form submission
+            $('#statusModal').modal('hide');
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Change Status</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes!",
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                    $('#')
+                }
+            });
+        });
         $('.deleteStud').on('click', function (e) {
             e.preventDefault();
             var form = $(this).parents('form');
@@ -427,7 +545,7 @@
             });
 
         });
-        $('.getDetaislData').on('click', function(e) {
+        $('.getDetaislData').on('click', function (e) {
             var token = $(this).data('token');
             var id = $(this).data('id');
             $.ajax({
@@ -438,10 +556,10 @@
                     "id": id,
                 },
 
-                beforeSend: function() {
+                beforeSend: function () {
                     $('#backData').html('<div class="loader"></div>');
                 },
-                success: function(data) {
+                success: function (data) {
                     if (data.status == '1') {
                         console.log(data.msg);
                         $('#backData').html(data.msg);

@@ -1049,8 +1049,18 @@ class Controller extends BaseController
                 while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
                     $serialNumber__course = $prfix . random_int(10000, 99999);
                 }
+                $default_course = $old_course->default_course;
                 $new_course = $old_course->replicate();
-                $this->checkTeacherSchedule($new_course);
+                $new_course->schedule = $default_course->schedule;
+                $new_course->price = $default_course->price;
+                $new_course->family_member_id = $default_course->family_member_id;
+                $new_course->parent_id = $default_course->parent_id;
+                $new_course->teacher_id = $default_course->teacher_id;
+                $new_course->parent_hour_rate = $default_course->parent_hour_rate;
+                $new_course->teacher_hour_rate = $default_course->teacher_hour_rate;
+                $new_course->course_id = $default_course->course_id;
+                $new_course->save();
+//                $this->checkTeacherSchedule($new_course);
                 $new_course->serial = $serialNumber__course;
                 // $new_course->start_date = 'j';
                 $new_course->status = '2';
@@ -1692,6 +1702,13 @@ class Controller extends BaseController
         }
     }
 
+    // private function getCurrentTimeInTimezone($timezone)
+    // {
+    //     $local = Carbon::now($timezone);
+    //     $local_offset = $local->getOffset() / 3600;
+    //     $local->addHours($local_offset);
+    //     return $local;
+    // }
 ////////////////////// family status //////////////////////
 public function sendFamilyStatusByAllMethods($parent_id, $status, $customMessage = null , $flag = 0)
 {
