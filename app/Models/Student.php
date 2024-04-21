@@ -89,7 +89,7 @@ class Student extends Authenticatable implements JWTSubject
 
     public function payment_mode()
     {
-        return $this->hasOne(Payment_mode::class, 'payment_method');
+        return $this->hasOne(Payment_mode::class, 'id','payment_method');
     }
 
     // member_course
