@@ -340,6 +340,24 @@
                                                            href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                             Send Student Login</a>
                                                     @endif
+                                                    @if (!in_array($item->status, ['4', '8']))
+                                                        <li>
+                                                            <form
+                                                                action="{{ route('management.members.member_course_details.delete_session', $item->id) }}"
+                                                                style="display: block" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <input name="member_course_id" type="hidden"
+                                                                       value="{{$item->member_course_id}}"/>
+                                                                <input name="session_id" type="hidden"
+                                                                       value="{{$item->id}}"/>
+                                                                <a href="#" class="deleteStud dropdown-item">
+                                                                    <i class="me-2 fa-regular fa-trash-can"></i>
+                                                                    Delete
+                                                                </a>
+                                                            </form>
+                                                        </li>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div>
@@ -393,6 +411,29 @@
             $('.select2').select2({
                 dropdownParent: $('#editClass')
             });
+
+            $('.deleteStud').on('click', function (e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+
+            });
+
 
             function getcurrentHoursSessions(type, element) {
                 $.ajax({

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\DefaultMemberCourse;
 use Exception;
 use notify;
 use DateTime;
@@ -623,45 +624,85 @@ class MemberCourseDetailsController extends Controller
     public function edit_one_class(Request $request)
     {
 //        return $request;
-        $request->validate([
-            "session_id" => "required|numeric",
-            "date" => "required|date_format:Y-m-d",
-            "time" => "required|date_format:H:i",
-            "duration" => "required|numeric",
-            "teacher_id" => "required|numeric",
-        ]);
+        try {
+            DB::beginTransaction();
+            $request->validate([
+                "session_id" => "required|numeric",
+                "date" => "required|date_format:Y-m-d",
+                "time" => "required|date_format:H:i",
+                "duration" => "required|numeric",
+                "teacher_id" => "required|numeric",
+            ]);
 
-        $session = MemberCourseDetails::findOrFail($request->session_id);
+            $session = MemberCourseDetails::findOrFail($request->session_id);
 
-        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+            $duration_diff = $session->duraion - $request->duration;
 
-        if ($request->teacher_id != $session->teacher_id) {
-            $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+            $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+
+            if ($request->teacher_id != $session->teacher_id) {
+                $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+            }
+
+            $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, system_tz()));
+            $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
+
+            $result = checkAvailablitiyTeacher($request->teacher_id, $teacher_datetime->format("Y-m-d H:i"), $request->duration);
+
+            if (!$result[0]) {
+                session()->flash('danger', $result[1]);
+                return back();
+            }
+
+            $data = [
+                "teacher_date" => $teacher_datetime->format("Y-m-d"),
+                "admin_date" => $admin_datetime->format("Y-m-d"),
+                "student_date" => $student_datetime->format("Y-m-d"),
+                "teacher_time" => $teacher_datetime->format("H:i"),
+                "student_time" => $student_datetime->format("H:i"),
+                "admin_time" => $admin_datetime->format("H:i"),
+                "duration" => $request->duration
+            ];
+
+            $session->update($data);
+            $member_course = $session->member_course;
+
+            $total_member_course_hours = $member_course->total_hours + ($duration_diff / 60);
+            $parent_hour_rate = $session->parent->hour_rate;
+            $parent_total_hours = $session->parent->total_hour;
+            $course_type = $session->parent->course_type;
+
+            $total_member_course_price = 0;
+
+            if ($course_type == "0") {
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent_total_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent_total_hours; # price of course
+                }
+            } else if ($course_type == "1" or $course_type == "2") {
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
+            }
+
+            $member_course->update([
+                "total_hours" => $total_member_course_hours,
+                "price" => $total_member_course_price
+            ]);
+
+            $member_course->invoice->update([
+                "price" => $total_member_course_price
+            ]);
+
+            DB::commit();
+            session()->flash('success', "Session Updated Successfully");
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('success', $e->getMessage());
         }
-
-        $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, system_tz()));
-        $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
-
-        $result = checkAvailablitiyTeacher($request->teacher_id, $teacher_datetime->format("Y-m-d H:i"), $request->duration);
-
-        if (!$result[0]) {
-            session()->flash('danger', $result[1]);
-            return back();
-        }
-
-        return $data = [
-            "teacher_date" => $teacher_datetime->format("Y-m-d"),
-            "admin_date" => $admin_datetime->format("Y-m-d"),
-            "student_date" => $student_datetime->format("Y-m-d"),
-            "teacher_time" => $teacher_datetime->format("H:i"),
-            "student_time" => $student_datetime->format("H:i"),
-            "admin_time" => $admin_datetime->format("H:i"),
-            "duration" => $request->duration
-        ];
-
-        $session->update($data);
-
-        session()->flash('success', "Session Updated Successfully");
         return back();
     }
 
@@ -1445,7 +1486,7 @@ class MemberCourseDetailsController extends Controller
     public function member_course_details($id)
     {
         // $data = MemberCourse::with('member_course_details')->where('id', $id)->first();
-        $data = MemberCourse::find($id);
+        $data = MemberCourse::findOrFail($id);
         $student = Student::where('id', $data->parent_id)->first(); ///good
         $parent = Student::find($student->id);
         $FAMI_student = FamilyMembers::where('parent_id', $parent->id)->get();
@@ -1531,16 +1572,25 @@ class MemberCourseDetailsController extends Controller
         return view('management.views.member_course_details.show_course_details', compact('data', 'timeline', 'mergedDetails'));
     }
 
+    public function default_member_course_details($id)
+    {
+        $data = DefaultMemberCourse::withTrashed()->where('member_course_id', $id)->first();
+
+        $timeline = Activity::where([['log_name', 'DefaultMemberCourses'], ['subject_id', $data->id]])->orderBy('id', 'DESC')->paginate(150);
+        //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
+        return view('management.views.member_course_details.show_default_course_details', compact('data', 'timeline'));
+    }
+
     public function delete_session(Request $request)
     {
-        $session = MemberCourseDetails::select('id', 'status')->find($request->session_id);
+        $session = MemberCourseDetails::select('id', 'status')->findOrFail($request->session_id);
         if (!in_array($session->status, ['4', '8'])) {
             $session->forceDelete();
             session()->flash('success', "Session Deleted Successfully");
         } else {
             session()->flash('danger', "Can't Delete This Session");
         }
-        return redirect()->route('management.CourseHistory', $request->member_course_id);
+        return redirect()->back();
     }
 
     public function history_getdetails(Request $request)

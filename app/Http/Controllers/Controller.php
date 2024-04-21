@@ -1,25 +1,4 @@
 <?php
-// $student =Student::where('course_type',2)->first();
-//     $distinct_course_ids = MemberCourseDetails::select('member_course_id')
-//     ->distinct()
-//     ->pluck('member_course_id');
-// $course_member_ids = [];
-// foreach ($distinct_course_ids as $course_id) {
-//     $first_id = MemberCourseDetails::where('member_course_id', $course_id)
-//         ->orderBy('id')
-//         ->value('id');
-//     $course_member_ids[] = $first_id;
-// }
-//     $total = $this->collect_hours($student->id);
-// if($student->course_type == 2){
-// if($student->total_hour == $total){
-//     foreach ($course_member_ids as $studented) {
-
-//         $this->renew_course($studented);
-//     }
-// }
-// }
-
 namespace App\Http\Controllers;
 
 use DateTimeZone;
@@ -1070,8 +1049,18 @@ class Controller extends BaseController
                 while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
                     $serialNumber__course = $prfix . random_int(10000, 99999);
                 }
+                $default_course = $old_course->default_course;
                 $new_course = $old_course->replicate();
-                $this->checkTeacherSchedule($new_course);
+                $new_course->schedule = $default_course->schedule;
+                $new_course->price = $default_course->price;
+                $new_course->family_member_id = $default_course->family_member_id;
+                $new_course->parent_id = $default_course->parent_id;
+                $new_course->teacher_id = $default_course->teacher_id;
+                $new_course->parent_hour_rate = $default_course->parent_hour_rate;
+                $new_course->teacher_hour_rate = $default_course->teacher_hour_rate;
+                $new_course->course_id = $default_course->course_id;
+                $new_course->save();
+//                $this->checkTeacherSchedule($new_course);
                 $new_course->serial = $serialNumber__course;
                 // $new_course->start_date = 'j';
                 $new_course->status = '2';
