@@ -1,6 +1,7 @@
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     <style>
         .btn {
             white-space: nowrap;
@@ -78,6 +79,8 @@
             crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.10.56/bundle/libphonenumber-js.min.js"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
         const serverUrl = "{{env("WHATSAPP_SERVER_URL")}}";
@@ -265,8 +268,6 @@
                             $('#QrContainer').html(
                                 `<span class="alert alert-danger">Error try again, or contact with developer20    </span>`
                             );
-
-                            // alert('error');
                         }
                     })
 
