@@ -519,13 +519,17 @@
                                                             </li>
                                                             @endpermission
                                                             <li>
-                                                                <a href=""></a>
+                                                                <a href="javascript:;" data-bs-toggle="modal"
+                                                   data-id="{{ $item->id }}" data-bs-target="#modalTop"
+                                                                   class="dropdown-item course_details">
+                                                                    <i class='bx bx-been-here'></i> Show TimeTable</a>
+                                                            </li>
+                                                            <li>
                                                                 <a href="{{ route('management.CourseHistory', $item->id) }}"
                                                                    class="dropdown-item">
                                                                     <i class='bx bxs-calendar'></i> Show Current Course</a>
                                                             </li>
                                                             <li>
-                                                                <a href=""></a>
                                                                 <a href="{{ route('management.defaultCourseHistory', $item->id) }}"
                                                                    class="dropdown-item">
                                                                     <i class='bx bxs-calendar'></i> Show Default Course</a>

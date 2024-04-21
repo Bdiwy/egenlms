@@ -108,7 +108,9 @@ class FamilyMemberController extends Controller
 
 //        return $request;
         $item = FamilyMembers::find($id);
-        $inputs = $request->all();
+        // $inputs = $request->all();
+        $inputs = $request->only(['name', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
+
 
 //        $inputs['parent_id'] = $user;
         $item->update($inputs);
@@ -143,19 +145,6 @@ class FamilyMemberController extends Controller
         return back();
     }
 
-    // public function create_certificate(Request $request)
-    // {
-
-    //     DB::beginTransaction();
-    //     DB::create([
-    //       'student_id' => $request->input('student_id'),
-    //       'teacher_id' => $request->input('teacher_id'),
-    //       'description' => $request->input('description'),
-    //       'date_certificate' => $request->input('date_certificate'),
-    //     ]);
-    //     dd($request);
-
-    // }
     public function create_certificate(Request $request)
     {
         try {
@@ -309,8 +298,7 @@ class FamilyMemberController extends Controller
 
 // suspend
 
-    public
-    function store(Request $request, $id)
+    public function store(Request $request, $id)
     {
 
         $request->validate([
@@ -399,8 +387,7 @@ class FamilyMemberController extends Controller
 
 // applySuspend
 
-    public
-    function suspend($user_id, $student_id)
+    public function suspend($user_id, $student_id)
     {
         $parent_id = $user_id;
         $UserInfo = FamilyMembers::findOrFail($student_id);

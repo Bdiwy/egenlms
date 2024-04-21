@@ -159,67 +159,68 @@ class InvoiceController extends Controller
 
         $parent = Student::find($request->parent_id);
         $currency = $parent->currency;
+        try {
+            DB::beginTransaction();
 
-        DB::beginTransaction();
+            $collective_invoice = new Invoice();
+            $collective_invoice->serial = $request->serial;
+            $collective_invoice->belong_to = null;
+            $collective_invoice->price = round($request->price, 1);
+            $collective_invoice->currency = $currency;
+            $collective_invoice->status = 0;
 
-        $collective_invoice = new Invoice();
-        $collective_invoice->serial = $request->serial;
-        $collective_invoice->belong_to = null;
-        $collective_invoice->price = round($request->price, 1);
-        $collective_invoice->currency = $currency;
-        $collective_invoice->status = 0;
+            $collective_invoice->fees = round($request->fees, 1) / 100 ?? 0;
+            $collective_invoice->discount = round($request->discount, 1) / 100 ?? 0;
+            $collective_invoice->additional = round($request->additional, 1) ?? 0;
 
-        $collective_invoice->fees = round($request->fees , 1)/ 100 ?? 0;
-        $collective_invoice->discount = round($request->discount, 1) / 100 ?? 0;
-        $collective_invoice->additional = round($request->additional, 1) ?? 0;
+            $collective_invoice->due_date = $request->due_date;
+            $collective_invoice->parent_id = $request->parent_id;
+            $collective_invoice->note = $request->note;
+            $collective_invoice->gateway = $request->paymentMethod;
+            $collective_invoice->member_course_id = $request->member_course_id;
+            $collective_invoice->save();
 
-        $collective_invoice->due_date = $request->due_date;
-        $collective_invoice->parent_id = $request->parent_id;
-        $collective_invoice->note = $request->note;
-        $collective_invoice->gateway = $request->paymentMethod;
-        $collective_invoice->member_course_id = $request->member_course_id;
-        $collective_invoice->save();
-
-        if ($request->has('member_course_id') && !is_null($request->member_course_id)) {
-            MemberCourse::whereIn('id', $request->member_course_id)->update([
-                "has_invoice" => $collective_invoice->id,
-            ]);
-        }
-        if ($request->custom_invoices) {
-            foreach ($request->custom_invoices as $index => $custom_invoice) {
-                $invoice = new Invoice();
-                $invoice->serial = null;
-                $invoice->belong_to = $request->serial;
-                $invoice->price = $custom_invoice["price"];
-                $invoice->currency = $currency;
-                $invoice->status = 0;
-
-                $invoice->fees = round($custom_invoice["fee"], 1) / 100 ?? 0;
-                $invoice->discount = round($custom_invoice["discount"], 1) / 100 ?? 0;
-                $invoice->additional = $custom_invoice["additional"] ?? 0;
-
-                $invoice->due_date = $request->due_date;
-                $invoice->parent_id = $request->parent_id;
-                $invoice->gateway = $request->paymentMethod;
-                $invoice->note = $request->note;
-                $invoice->member_course_id = $custom_invoice["item"];
-                $invoice->save();
+            if ($request->has('member_course_id') && !is_null($request->member_course_id)) {
+                MemberCourse::whereIn('id', $request->member_course_id)->update([
+                    "has_invoice" => $collective_invoice->id,
+                ]);
             }
+            if ($request->custom_invoices) {
+                foreach ($request->custom_invoices as $index => $custom_invoice) {
+                    $invoice = new Invoice();
+                    $invoice->serial = null;
+                    $invoice->belong_to = $request->serial;
+                    $invoice->price = $custom_invoice["price"];
+                    $invoice->currency = $currency;
+                    $invoice->status = 0;
+
+                    $invoice->fees = round($custom_invoice["fee"], 1) / 100 ?? 0;
+                    $invoice->discount = round($custom_invoice["discount"], 1) / 100 ?? 0;
+                    $invoice->additional = $custom_invoice["additional"] ?? 0;
+
+                    $invoice->due_date = $request->due_date;
+                    $invoice->parent_id = $request->parent_id;
+                    $invoice->gateway = $request->paymentMethod;
+                    $invoice->note = $request->note;
+                    $invoice->member_course_id = $custom_invoice["item"];
+                    $invoice->save();
+                }
+            }
+
+
+            if ($request->has('sendMessage') and $request->sendMessage == '1') {
+                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
+            }
+
+            DB::commit();
+
+            session()->flash('success', 'Store Payment Successfully');
+            return redirect()->route($this->resource['route'] . '.index');
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Something is wrong try again');
+            return redirect()->back();
         }
-
-
-        if ($request->has('sendMessage') and $request->sendMessage == '1') {
-            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
-        }
-
-        DB::commit();
-
-        session()->flash('success', 'Store Payment Successfully');
-        return redirect()->route($this->resource['route'] . '.index');
-
-        DB::rollBack();
-        session()->flash('danger', 'Something is wrong try again');
-        return redirect()->back();
     }
 
     public function update(Request $request, $id)
@@ -320,10 +321,10 @@ class InvoiceController extends Controller
         $parent_id = $invoice->parent->id;
         $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id, null, $invoice->paymentMethod);
         // if ($dat) {
-            return response()->json([
-                'msg' => 'Send Successfully',
-                'status' => 1
-            ]);
+        return response()->json([
+            'msg' => 'Send Successfully',
+            'status' => 1
+        ]);
         // } else {
         //     return response()->json([
         //         'msg' => 'Something wrong, try again later',
