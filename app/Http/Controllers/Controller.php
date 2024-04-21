@@ -1,25 +1,4 @@
 <?php
-// $student =Student::where('course_type',2)->first();
-//     $distinct_course_ids = MemberCourseDetails::select('member_course_id')
-//     ->distinct()
-//     ->pluck('member_course_id');
-// $course_member_ids = [];
-// foreach ($distinct_course_ids as $course_id) {
-//     $first_id = MemberCourseDetails::where('member_course_id', $course_id)
-//         ->orderBy('id')
-//         ->value('id');
-//     $course_member_ids[] = $first_id;
-// }
-//     $total = $this->collect_hours($student->id);
-// if($student->course_type == 2){
-// if($student->total_hour == $total){
-//     foreach ($course_member_ids as $studented) {
-
-//         $this->renew_course($studented);
-//     }
-// }
-// }
-
 namespace App\Http\Controllers;
 
 use DateTimeZone;
@@ -1723,6 +1702,13 @@ class Controller extends BaseController
         }
     }
 
+    // private function getCurrentTimeInTimezone($timezone)
+    // {
+    //     $local = Carbon::now($timezone);
+    //     $local_offset = $local->getOffset() / 3600;
+    //     $local->addHours($local_offset);
+    //     return $local;
+    // }
 ////////////////////// family status //////////////////////
 public function sendFamilyStatusByAllMethods($parent_id, $status, $customMessage = null , $flag = 0)
 {

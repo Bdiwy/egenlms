@@ -64,6 +64,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
     return true;
+    
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -364,6 +365,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');
     Route::resource('admins', 'AdminController');
+    Route::resource('supports', 'SupportController');
+    // Route::post('supports/send-data', 'SupportController@send_data')->name('send_data');
+
+    // Route::get('system/support','AdminController@suportindex')->name('admin.support');
+    // Route::get('system/support','AdminController@suportindex')->name('admin.support');
     Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');
     Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');
 
