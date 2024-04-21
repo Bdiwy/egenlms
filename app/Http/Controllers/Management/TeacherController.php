@@ -129,15 +129,6 @@ class TeacherController extends Controller
 
         $inputs['timezone_diff'] = $selectTz;
 
-        if (!is_null($inputs['group_name'])) {
-            $con = new Controller;
-            $groupID = $con->getGroupId($inputs['group_name']);
-            $inputs['group_id'] = $groupID;
-            $inputs['group_name'] = $request->group_name;
-        } else {
-            $inputs['group_id'] = null;
-            $inputs['group_name'] = null;
-        }
 
         $teacher = Teacher::create($inputs);
 
