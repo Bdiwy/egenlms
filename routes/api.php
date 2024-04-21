@@ -2,7 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Management\SupportController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -18,8 +18,13 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
+// Route::get('supp', function(){
+//     return "sjkdghek";
+// });
+// Route::get('/api/form-data', [SupportController::class, 'getFormData'])->name('api.form.data');
+
+
 
 use App\Http\Controllers\API\Management\HomeController;
 
 Route::prefix('whatsapp')->post('reviews', [HomeController::class, 'whatsappReviews']);
-
