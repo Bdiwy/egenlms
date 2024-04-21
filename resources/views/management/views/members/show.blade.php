@@ -184,7 +184,6 @@
                                 <thead>
                                 <tr>
                                     <th>Date&Time <span class="badge bg-label-primary">student time</span></th>
-                                    <th>Student Name</th>
                                     <th>Teacher Name</th>
                                     <th>Course Name/Dur</th>
                                     <th>Status</th>
@@ -199,7 +198,6 @@
                                             {{ date('d M o ', strtotime($item->student_date)) }}
                                             {{ date('h:i A', strtotime($item->student_time)) }}
                                         </td>
-                                        <td>{{ student_name($item->student_id) }}</td>
                                         <td><a
                                                 href="{{ route('management.teachers.showy', $item->teacher_id ?? 'Not Attached') }}">{{ teacher_name($item->teacher_id) }}</a>
                                         </td>
@@ -280,7 +278,6 @@
                                 @foreach ($deleted_trials as $item)
                                     <tr>
                                         <td>{{ $item->start_date }}</td>
-                                        <td>{{ $data->name }}</td>
                                         <td><a
                                                 href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
                                         </td>
@@ -404,13 +401,11 @@
                                 <thead>
                                 <tr>
                                     <th>Start Date</th>
-                                    <th>Student Name</th>
                                     <th>Teacher Name</th>
                                     <th>Course Name/SER</th>
-                                    <th>Subscription</th>
+                                    <th>Total Hours</th>
                                     <th>Courses Status</th>
                                     <th>Certificates</th>
-                                    <th>History</th>
                                     <th>Actions</th>
                                 </tr>
                                 </thead>
@@ -419,7 +414,6 @@
                                     @if (is_null($item->deleted_at))
                                         <tr>
                                             <td>{{ $item->start_date }}</td>
-                                            <td>{{ $data->name }}</td>
                                             <td><a
                                                     href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
                                             </td>
@@ -498,9 +492,6 @@
                                                     </ul>
                                                 </div>
                                             </td>
-
-                                            <td><a href="{{ route('management.CourseHistory', $item->id) }}">View</a>
-                                            </td>
                                             <td>
                                                 <div class="dropdown">
                                                     <button type="button"
@@ -527,29 +518,25 @@
                                                                     Add Classes</a>
                                                             </li>
                                                             @endpermission
+                                                            <li>
+                                                                <a href=""></a>
+                                                                <a href="{{ route('management.CourseHistory', $item->id) }}"
+                                                                   class="dropdown-item">
+                                                                    <i class='bx bxs-calendar'></i> Show Current Course</a>
+                                                            </li>
+                                                            <li>
+                                                                <a href=""></a>
+                                                                <a href="{{ route('management.defaultCourseHistory', $item->id) }}"
+                                                                   class="dropdown-item">
+                                                                    <i class='bx bxs-calendar'></i> Show Default Course</a>
+                                                            </li>
                                                             @permission('edit-course-status')
                                                             <li>
-                                                                <a href="#" class="dropdown-item course_status"
+                                                                <a href="#" class="dropdown-item" id="course_status"
                                                                    data-course_id="{{ $item->id }}"
                                                                    data-bs-toggle="modal" data-bs-target="#statusModal">
                                                                     <i class='bx bx-check'></i> Change Status</a>
                                                             </li>
-                                                            {{-- <li>
-                                                                    <a href="{{ route('management.members.member_courses.activeunpaid', $item->id) }}"
-                                                                        class="dropdown-item"><i class='bx bx-check'></i>
-                                                                        Mark as Active & Unpaid</a>
-                                                                </li>
-                                                                <li>
-                                                                    <a href="{{ route('management.members.member_courses.active', $item->id) }}"
-                                                                        class="dropdown-item"><i class='bx bx-check'></i>
-                                                                        Mark as Active & Paid</a>
-                                                                </li>
-                                                                <li>
-                                                                    <a href="{{ route('management.members.member_courses.completed', $item->id) }}"
-                                                                        class="dropdown-item"><i class='bx bx-check'></i>
-                                                                        Mark as Completed</a>
-                                                                </li> --}}
-                                                            {{-- @endif --}}
 
                                                             <li>
                                                                 <a href="{{ route('management.members.member_courses.edit', [$item->parent_id, $item->family_member_id, $item->id]) }}"
@@ -619,7 +606,7 @@
                                     <th>Student Name</th>
                                     <th>Teacher Name</th>
                                     <th>Course Name/SER</th>
-                                    <th>Subscription</th>
+                                    <th>Total Hours</th>
                                     <th>Courses Status</th>
                                     <th>Certificates</th>
                                     <th>History</th>
@@ -862,17 +849,27 @@
     <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Change Course Status</h4>
+                </div>
                 <form id="statusForm" action="{{ route('management.members.member_courses.update_status') }}"
                       method="POST">
                     @csrf
+                    <input type="hidden" id="course_status_id" name="member_course_id"/>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col mb-3">
                                 <input type="hidden" name="course_id" id="course_id_form" value="">
                                 <select name="status" class="form-select" id="statement">
-                                    <option value="2"><i class='bx bx-check'></i>Mark as Active & Unpaid</option>
-                                    <option value="1"><i class='bx bx-check'></i>Mark as Active & Paid</option>
-                                    <option value="5"><i class='bx bx-check'></i>Mark as Completed</option>
+                                    <option id="status_2" value="2"><i
+                                            class='bx bx-check'></i>Mark as Active & Unpaid
+                                    </option>
+                                    <option id="status_1" value="1"><i
+                                            class='bx bx-check'></i>Mark as Active & Paid
+                                    </option>
+                                    <option id="status_5" value="5"><i
+                                            class='bx bx-check'></i>Mark as Completed
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -885,43 +882,6 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog" role="document" style=" padding-top: 450px;">
-            <div class="modal-content">
-                <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;">
-                    <div class="swal2-icon-content">?</div>
-                </div>
-                <div class="swal2-html-container" id="swal2-html-container" style="padding-left: 150px;"> Are you sure
-                    you want to submit this form?
-                </div>
-                <div class="modal-footer" style="padding-right: 150px; padding-top: 50px;">
-                    <button type="button" class="swal2-confirm btn btn-primary mr-2"
-                            id="confirmSubmit" style="display: inline-block;">Done!
-                    </button>
-                    <button type="button" class="swal2-cancel btn btn-danger ml-3" data-bs-dismiss="modal"
-                            style="display: inline-block;">Cancel
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var form = document.getElementById('statusForm');
-            var confirmButton = document.getElementById('confirmSubmit');
-            var submitButton = document.getElementById('submitBtn');
-
-            submitButton.addEventListener('click', function (event) {
-                event.preventDefault(); // Prevent the default form submission
-                $('#confirmationModal').modal('show'); // Show the confirmation modal
-                $('#statusModal').modal('hide');
-            });
-
-            confirmButton.addEventListener('click', function () {
-                form.submit(); // If confirmed, submit the form
-            });
-        });
-    </script>
     <div class="modal" id="stop" tabindex="-1">
         <div class="modal-dialog">
             <form action="{{ route('management.student.stop.store', $data->id) }}" method="POST">
@@ -951,12 +911,6 @@
             </form>
         </div>
     </div>
-    </div>
-
-
-
-
-
 
     <div class="modal fade" id="basicModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog" role="document">
@@ -1036,9 +990,6 @@
             </div>
         </div>
     </div>
-
-
-
     <!-- Form with Image horizontal Modal -->
     <div class="modal-onboarding modal fade animate__animated" id="onboardHorizontalImageModal" tabindex="-1"
          aria-hidden="true">
@@ -1121,6 +1072,34 @@
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            $('#submitBtn').on('click', function (e) {
+                e.preventDefault(); // Prevent the default form submission
+                $('#statusModal').modal('hide');
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Change Status</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes!",
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                        $('#')
+                    }
+                });
+            });
+
+        });
+    </script>
 
     <script>
         $('.deleteStud').on('click', function (e) {
@@ -1262,21 +1241,23 @@
 
             });
 
-            $('.course_status').on('click', function () {
+            $('#course_status').on('click', function () {
                 var courseId = $(this).data('course_id');
-                $('#course_id_form').val(courseId); // Set the value of the hidden input field
+                let course_status = $(this).data('status')
+                $('#course_status_id').val(courseId); // Set the value of the hidden input field
+                $('#status_' + course_status).attr('disabled', true);
             });
 
-            $('#courses_btn').on('click', function() {
-               $('#courses_section').attr('style', '')
-               $('#trials_section').attr('style', 'display: none;')
+            $('#courses_btn').on('click', function () {
+                $('#courses_section').attr('style', '')
+                $('#trials_section').attr('style', 'display: none;')
                 $('#courses_btn').attr('class', 'btn btn-primary me-4 w-50')
                 $('#trials_btn').attr('class', 'btn w-50')
             });
 
-            $('#trials_btn').on('click', function() {
-               $('#trials_section').attr('style', '')
-               $('#courses_section').attr('style', 'display: none;')
+            $('#trials_btn').on('click', function () {
+                $('#trials_section').attr('style', '')
+                $('#courses_section').attr('style', 'display: none;')
                 $('#trials_btn').attr('class', 'btn btn-primary w-50')
                 $('#courses_btn').attr('class', 'btn me-4 w-50')
             });

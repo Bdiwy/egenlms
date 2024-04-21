@@ -140,6 +140,25 @@
                             </div>
                         </div>
 
+                        <div>
+                            <label class="fw-bolder mt-3">Course Edit Type</label>
+                            <div class="my-2">
+                                <div class="d-grid gap-1 mt-2 d-flex">
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="course_edit_type[]" class="form-check-input" type="checkbox"
+                                               value="0"
+                                               id="course_edit_current" checked/>
+                                        <label class="form-check-label" for="course_edit_current">Current Course</label>
+                                    </div>
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="course_edit_type[]" class="form-check-input" type="checkbox"
+                                               value="1"
+                                               id="course_edit_default"/>
+                                        <label class="form-check-label" for="course_edit_default">Default Course</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="input-group mt-3">
                             <div class="input-group-text">

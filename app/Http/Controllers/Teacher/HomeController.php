@@ -44,15 +44,18 @@ class HomeController extends Controller
                 $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])
                     ->where('teacher_id', $teacher_id)
                     ->where('teacher_date', '>=', $date1)
-                    ->where('teacher_date', '<=', $date2)->get();
+                    ->where('teacher_date', '<=', $date2)
+                    ->orderBy('teacher_date') // Order by teacher_date
+                    ->orderBy('teacher_time') // Then order by teacher_time
+                    ->get();
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
-                    ['teacher_id', $teacher_id],
-                    ['teacher_date', $date1]
-                ])->get();
-
+                $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])
+                    ->where('teacher_id', $teacher_id)
+                    ->where('teacher_date', $date1)
+                    ->orderBy('teacher_time') // Order by teacher_time
+                    ->get();
                 $today = "['$date1']";
             }
             return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data'));
@@ -61,11 +64,11 @@ class HomeController extends Controller
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', $today_search]
-        ])->get();
+        ])->orderBy('teacher_time')->get();
         $tomorrow_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', Carbon::parse(now(), $st_timezone)->addDay()->format('Y-m-d')]
-        ])->whereTime('teacher_time', '>=', '00:00')->whereTime('teacher_time', '<=', '01:00')->get();
+        ])->whereTime('teacher_time', '>=', '00:00')->whereTime('teacher_time', '<=', '01:00')->orderBy('teacher_time')->get();
 
         return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions'));
     }
