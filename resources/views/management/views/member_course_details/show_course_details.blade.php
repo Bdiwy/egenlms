@@ -1,5 +1,10 @@
+@php use Carbon\Carbon; @endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet"
+          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
 @endsection
 @extends('management.layouts.app')
 @php
@@ -256,7 +261,7 @@
                                             @php
                                                 if (is_null($item->group_id)) {
                                                     if ($item->parent->course_type == 0) {
-                                                    $invoice_day = \Carbon\Carbon::now()->setDay($item->parent->invoice_day);
+                                                    $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
                                                 }
                                                 }
                                             @endphp
@@ -266,7 +271,7 @@
                                                @if(is_null($item->group_id))
                                                    data-course_type="{{$item->parent->course_type}}"
                                                @if($item->parent->course_type == 0)
-                                                   data-invoice_date="{{$invoice_day->lessThan(\Carbon\Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                   data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
                                                @endif
                                                @endif
                                                data-bs-toggle="modal" data-bs-target="#cancelClass"
@@ -338,7 +343,7 @@
                                         <div class="timeline-header mb-1">
                                             <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
                                             <small
-                                                class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
+                                                class="text-muted">{{ Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
                                         </div>
                                         <p class="mb-2">{{ admin_name($timelines->causer_id) }}
                                             {{ ucwords($timelines->description) }} {{ ucwords($timelines->log_name) }} </p>
@@ -466,12 +471,18 @@
             </div>
         </div>
     </div>
+    @include('management.components.model_homepage__btn_Actions')
 @endsection
 
 
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('assets/js/moment.js') }}"></script>
+    <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script>
         $('.course_details').on('click', function (e) {
             e.preventDefault();
