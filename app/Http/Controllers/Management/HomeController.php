@@ -87,7 +87,7 @@ class HomeController extends Controller
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
             } else {
-            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
+            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from', 'group_id')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
         $final_data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
@@ -309,15 +309,17 @@ class HomeController extends Controller
                 ->orWhere('alt_phone', 'like', "%$query%")
                 ->orWhere('timezone', 'like', "%$query%")
                 ->orWhere('currency', 'like', "%$query%")
-                ->orWhere('group_id', 'like', "%$query%")->get();
+                ->orWhere('group_name', 'like', "%$query%")->get();
+
             $students = FamilyMembers::select('id', 'name', 'age', 'gender', 'status', 'parent_id')
-                ->with(['parent' => function ($query) {
-                    $query->select('id', 'first_name', 'last_name', 'timezone');
-                }])
-                ->where('name', 'like', "%$query%")
+                ->whereHas('parent', function ($innerquery) use ($query) {
+                    $innerquery->where('phone', 'like', "%$query%")->where('group_name', 'like', "%$query%");
+                })
+                ->orWhere('name', 'like', "%$query%")
                 ->orWhere('gender', 'like', "%$query%")
                 ->orWhere('status', 'like', "%$query%")
                 ->get();
+
 
             $teachers = Teacher::select('id', 'first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id', 'image')
                 ->where('first_name', 'like', "%$query%")
@@ -332,7 +334,7 @@ class HomeController extends Controller
                 ->orWhere('alt_phone', 'like', "%$query%")
                 ->orWhere('timezone', 'like', "%$query%")
                 ->orWhere('currency', 'like', "%$query%")
-                ->orWhere('group_id', 'like', "%$query%")
+                ->orWhere('group_name', 'like', "%$query%")
                 ->get();
             $groups = Group::select('serial', 'name', 'status', 'teacher_id', 't_hour_rate')
                 ->with(['teacher' => function ($query) {

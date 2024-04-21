@@ -81,6 +81,12 @@
                     </a>
                 </li>
                 @endpermission
+
+                <li class="menu-item {{ active_route('family_member_courses') }}">
+                    <a class="menu-link" href="{{ route('management.family_member_courses.index') }}">
+                        <div> List of Courses</div>
+                    </a>
+                </li>
                 {{-- @permission('show-member-courses-list') --}}
                 {{--
                     <li class="menu-item">
@@ -439,11 +445,11 @@
                         Settings</a>
                 </li>
                 @endpermission
-                {{-- @permission('basic-settings')
-                <li class="menu-item {{ active_route('system/timezone') }}">
-                    <a href="{{ route('management.timezone') }}" class="menu-link">Timezone Settings</a>
-                </li>
-                @endpermission --}}
+            {{-- @permission('basic-settings')
+            <li class="menu-item {{ active_route('system/timezone') }}">
+                <a href="{{ route('management.timezone') }}" class="menu-link">Timezone Settings</a>
+            </li>
+            @endpermission --}}
         </li>
     </ul>
     @endpermission

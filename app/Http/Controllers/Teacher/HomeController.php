@@ -172,41 +172,74 @@ class HomeController extends Controller
 
     public function getTeacherSchedule($teacher_id)
     {
-        $teacher = Teacher::select('id')->find($teacher_id);
+        $data = Teacher::find($teacher_id);
+        $arr_of_hours = [];
 
-        $arry = [];
+        $startTime = strtotime('23:45');
+        for ($i = 0; $i < 96; $i++) {
 
-        if ($teacher->member_courses) {
-
-            $member_courses = $teacher->member_courses()->select('id', 'parent_id', 'family_member_id', 'schedule', 'status', 'teacher_id', 't_schedule')->whereIn('status', ['1', '2'])->get();
-
+            $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
+            $arr_of_hours[] = $hour;
+        }
+        $arry_of_days = collect([
+            'Sat' => $arr_of_hours, 'Sun' => $arr_of_hours, 'Mon' => $arr_of_hours,
+            'Tue' => $arr_of_hours, 'Wed' => $arr_of_hours, 'Thu' => $arr_of_hours, 'Fri' => $arr_of_hours
+        ]);
+        // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
+        $arry = array(
+            '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
+            '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
+        );
+        $courses = $data->member_courses()->whereIn('status', [1, 2])->get();
+        if ($courses) {
+            $member_courses = $courses;
             foreach ($member_courses as $member_course) {
-//                $this->checkTeacherSchedule($member_course);
-                $schedule = $member_course->t_schedule;
+                $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
-
                 if ($schedule) {
-                    foreach ($schedule as $schedule_day) {
+                    foreach ($schedule as $sched) {
+                        foreach ($arry_of_days as $index => $arry_of_day) {
+                            if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                        $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $schedule_day->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
+                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-                        $timeParts = explode(':', $schedule_day->time);
 
-                        $teacher_time = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+                                // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
 
-                        $teacher_time->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                // $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" .  . "'>" . $member_course->family_member->name . " </a>";
 
-                        $formattedTime = $teacher_time->format('H:i');
+                                $timeParts = explode(':', $sched->time);
 
-                        $arry[day_code($schedule_day->value)][$formattedTime] = $new_data_v1;
+                                // Create a Carbon instance for the current date and set the time
+                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
+                                // Convert the time to the desired timezone
+                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+
+                                // Format the converted time as 'h:i a'
+                                $formattedTime = $convertedTime->format('H:i');
+
+                                if ($convertedTime->isSameDay()) {
+                                    $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                                } else if ($convertedTime->isNextDay()) {
+                                    $newindex = (day_name_fun($index) + 8) % 7;
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                } else {
+                                    $newindex = (day_name_fun($index) + 6) % 7;
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                }
+                            } else {
+                            }
+                        }
                     }
                 }
             }
             // return $member_courses =$arry;
             return $arry;
+        } else {
+            $member_courses = null;
         }
-        return [];
     }
 
     public function studentslist()
@@ -540,6 +573,48 @@ class HomeController extends Controller
                 if ($member_course_id->type != "2") {
                     $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
                     $last_session = $total_course__sessions->last();
+                    $student = Student::where('course_type', 2)->first();
+                    $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
+                    $course_member_ids = [];
+                    foreach ($distinct_course_ids as $course_id) {
+                        $first_id = MemberCourseDetails::where('member_course_id', $course_id)
+                            ->orderBy('id')
+                            ->value('id');
+                        $course_member_ids[] = $first_id;
+                    }
+
+                    $total = 0;
+                    $remin = 0;
+                    foreach ($distinct_course_ids as $distinct_course_id) {
+                        $total += $this->collect_hours($distinct_course_id);
+                    }
+                    $remin = $student->total_hour - $total;
+                    $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
+
+                    if ($student->course_type == 2) {
+                        $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
+                        foreach ($distinct_courses  as  $distinct_course) {
+                            if ($distinct_course->status == 1) {
+                                if ($distinct_course->duration > $remin * 60) {
+                                    $distinct_course->update([
+                                        'duration' => $remin * 60,
+                                    ]);
+                                }
+                            }
+                        }
+                        if ($student->total_hour == $total) {
+
+                            foreach ($distinct_courses as $distinct_course) {
+                                if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
+                                    $distinct_course->forceDelete();
+                                }
+                            }
+                            foreach ($course_member_ids as $studented) {
+
+                                $this->renew_courseS($studented);
+                            }
+                        }
+                    }
                     if ($last_session->id == $request->class_id && $last_session->type == "1") {
                         $this->renew_course($request->class_id);
                     }

@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 
     <style>
         .report-list-item span {
@@ -297,6 +298,18 @@
                                                            data-type="{{ $item->type }}"
                                                            href="javascript:void(0);"><i class='bx bx-x'></i>
                                                             Cancel Class</a>
+                                                        @if($item->type != 3)
+                                                            <a class="dropdown-item editClass"
+                                                               data-bs-toggle="modal" data-bs-target="#editClass"
+                                                               data-class_date="{{ $item->teacher_date }}"
+                                                               data-class_time="{{ $item->teacher_time }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-type="{{ $item->type }}"
+                                                               href="javascript:void(0);"><i class='bx bx-edit-alt'></i>
+                                                                Edit Class</a>
+                                                        @endif
                                                         <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                            data-bs-target="#markAsabsent"
                                                            data-session_id="{{ $item->id }}"
@@ -360,6 +373,8 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+
     <script>
         $(document).ready(function () {
 
@@ -374,6 +389,10 @@
                 enableTime: true,
                 noCalendar: true,
             })
+
+            $('.select2').select2({
+                dropdownParent: $('#editClass')
+            });
 
             function getcurrentHoursSessions(type, element) {
                 $.ajax({

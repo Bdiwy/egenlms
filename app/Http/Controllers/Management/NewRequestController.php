@@ -33,7 +33,6 @@ class NewRequestController extends Controller
     ];
 
     public function __construct(Request $request){
-        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         if($request->date_range){
             $array_of_dates = explode(' to ', $request->date_range);
             $count_of_array_of_dates= count($array_of_dates);

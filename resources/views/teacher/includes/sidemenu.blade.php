@@ -6,8 +6,8 @@
                 <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:30px" alt="">
 
             </span>
-            <span
-                class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
+            <span style="font-size:1.25rem"
+                  class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -76,7 +76,7 @@
         <li class="menu-item">
 
             <a class="menu-link" href="{{ route('teacher.logout') }}"
-                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="menu-icon fa-solid fa-arrow-right-from-bracket"></i>
                 <div style="padding-left: 5px">Log Out</div>
             </a>

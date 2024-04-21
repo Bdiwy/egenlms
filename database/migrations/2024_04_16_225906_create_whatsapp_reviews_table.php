@@ -13,10 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('member_courses', function (Blueprint $table) {
-            $table->after('schedule', function ($table) {
-                $table->text('t_schedule')->nullable();
-            });
+        Schema::create('whatsapp_reviews', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id'); // course which will conflict soon
+            $table->unsignedTinyInteger('user_type'); // 0 => student | 1 => teacher | 2 => management
+            $table->timestamps();
         });
     }
 
@@ -27,8 +28,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('member_courses', function (Blueprint $table) {
-            //
-        });
+        //
     }
 };

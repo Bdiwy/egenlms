@@ -17,7 +17,14 @@ use App\Http\Controllers\Management\SupportController;
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
+
 // Route::get('supp', function(){
 //     return "sjkdghek";
 // });
 // Route::get('/api/form-data', [SupportController::class, 'getFormData'])->name('api.form.data');
+
+
+
+use App\Http\Controllers\API\Management\HomeController;
+
+Route::prefix('whatsapp')->post('reviews', [HomeController::class, 'whatsappReviews']);
