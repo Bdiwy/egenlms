@@ -45,7 +45,7 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|min:6',
             'email' => 'required|email',
-            'password' => 'required|string',
+            'password' => 'required|string|min:6|max:255',
             'image' => 'nullable|file',
             'onlineImage' => 'nullable|string'
         ]);
@@ -53,18 +53,16 @@ class ProfileController extends Controller
         $inputs = $request->except('image', 'onlineImage');
 
         if (!is_null($request->image) && $request->hasFile('image') && $request->file('image')->isValid()) {
-            $path = asset("storage/".$this->uploadFile($request->file('image'), 'uploads/users'));
+            $path = asset("storage/" . $this->uploadFile($request->file('image'), 'uploads/users'));
             $inputs['image'] = $path;
-        }else if (!is_null($request->onlineImage) && $request->has('onlineImage')) {
+        } else if (!is_null($request->onlineImage) && $request->has('onlineImage')) {
             $inputs['image'] = $request->onlineImage;
         }
 
         $user = Auth::user();
         $user->update($inputs);
-        $resource = $this->resource;
-        $resource['action'] = 'index';
-        $password = passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 3]])->first()->password;
+        passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 3]])->update(["password" => $request->password]);
         session()->flash('success', 'Profile Updated Successfully!');
-        return view('management.views.profile.index', compact('user', 'resource', 'password'));
+        return redirect()->route('management.profile.index');
     }
 }

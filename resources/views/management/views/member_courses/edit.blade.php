@@ -9,8 +9,9 @@
     <link rel="stylesheet"
           href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @permission('edit-course')
 @section('content')
@@ -18,7 +19,7 @@
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                @if(@isset($resource['new_action']) &&$resource['new_action'] == 'Create New Copy')
+                @if(isset($resource['new_action']) &&$resource['new_action'] == 'Create New Copy')
                     {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store', [$parent_id,$item->id ]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form')) }}
                 @else
                     {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form')) }}
@@ -42,7 +43,50 @@
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <!-- Initialize Bootstrap tooltips -->
     <script>
+        $(document).ready(function(){
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        });
+    </script>
+    <script>
+        @if(!is_null($conflict))
+        $('.sbmit_btn').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `This course has a conflict, Are you sure you want to <strong>Update</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Update!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    console.log($('#s_hour_rate').val())
+                    $('<input>').attr({
+                        type: 'hidden',
+                        name: 's_hour_rate',
+                        value: $('#s_hour_rate').val()
+                    }).appendTo('#students_form');
+                    $('<input>').attr({
+                        type: 'hidden',
+                        name: 't_hour_rate',
+                        value: $('#t_hour_rate').val()
+                    }).appendTo('#students_form');
+
+                    form.submit();
+                }
+            });
+
+        });
+        @endif
         $(function () {
             'use strict';
 
@@ -80,6 +124,7 @@
 
             document.getElementById('students_form').addEventListener('submit', function (event) {
                 // Create a hidden input field and set its value to the disabled input field's value
+                console.log($('#s_hour_rate').val())
                 $('<input>').attr({
                     type: 'hidden',
                     name: 's_hour_rate',

@@ -58,14 +58,21 @@
             <label for="">Select role</label>
             <select name="role" id="" class="form-control">
                 @foreach ($roles as $key => $role)
-                    <option 
+                    <option
                     {{ isset($item->roles) && $item->roles[0]->name == $role->name ? 'selected' : '' }}
-                    
+
                         value="{{ $role->id }}">{!! $role->display_name !!}</option>
                 @endforeach
             </select>
         </div>
-        
 
+        <div class="col-12 mt-3">
+            <label for="">Status</label>
+            <select name="status" class="form-control">
+                <option value="Active">Active</option>
+                <option value="Deactivate">Deactivate</option>
+            </select>
+        </div>
+    
     </div>
 @endpermission

@@ -16,7 +16,7 @@
 <!-- Hoverable Table rows -->
 <div class="card">
     <h5 class="card-header">Course Details</h5>
-    <div class="table-responsive text-nowrap">
+    <div class="table-responsive">
         <table class="table table-hover">
             <thead>
                 <tr>
@@ -32,7 +32,7 @@
                 </tr>
             </thead>
             <tbody class="table-border-bottom-0">
-                @foreach ($data as $item)
+                @foreach ($mergedDetails as $item)
                 <tr>
                     <td>{{date('M, d o ',strtotime($item->student_date))}}
                         <p>
@@ -47,7 +47,7 @@
                     <td> {{$item->homework}} </td>
                     <td>{{$item->note}}</td>
                     <td>
-                        <a href="{{$item->files}}">{{$item->files}}</a> 
+                        <a href="{{$item->files}}">{{$item->files}}</a>
                     </td>
                     <td><span>{!! getStatusBadge($item->status) !!}</span></td>
                 </tr>

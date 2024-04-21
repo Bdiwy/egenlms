@@ -32,9 +32,22 @@
                             <a class="dropdown-item markAsAttended" data-bs-toggle="modal" data-bs-target="#markAsAttended"
                                 data-session_id="{{ $data->id }}" href="javascript:void(0);"><i class='bx bx-check'></i>
                                 Attend Class</a>
+                            @php
+                                if (is_null($data->group_id)) {
+                                    if ($data->parent->course_type == 0) {
+                                        $invoice_day = Carbon\Carbon::now()->setDay($data->parent->invoice_day);
+                                    }
+                                }
+                            @endphp
                             <a class="dropdown-item cancelMarkClass" data-class_date="{{ $data->student_date }}"
-                                data-class_time="{{ $data->student_time }}" data-bs-toggle="modal"
-                                data-bs-target="#cancelClass" data-session_id="{{ $data->id }}"
+                                data-class_time="{{ $data->student_time }}"
+                                @if (is_null($data->group_id)) data-course_type="{{ $data->parent->course_type }}"
+                                                           @if ($data->parent->course_type == 0)
+                                                               data-invoice_date="{{ $invoice_day->lessThan(Carbon\Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
+                                @endif
+                                data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                data-session_id="{{ $data->id }}"
+                                data-type="{{ $data->type }}"
                                 href="javascript:void(0);"><i class='bx bx-x'></i>
                                 Cancel Class</a>
                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent"
@@ -210,49 +223,49 @@
         </div>
 
 
-      @if(!is_null($data->group_id))
+        @if (!is_null($data->group_id))
 
-        <div class="card mt-4">
-        <h5 class="card-header">Group Attendace</h5>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Date</th>
-                            <th>Time</th>
-                            <th>Student Name</th>
-                            <th>Attend</th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-border-bottom-0">
-                        @foreach ($data->groupSessions as $key => $item)
-                            <tr>
-                                <td>{{ ++$key }}</td>
-                                <td>{{ $item->student_date }}</td>
-                                <td>{{ $item->student_time }}</td>
-                                <td>{{ student_name($item->student_id) }}</td>
-                                <td>
-                                    @if ($item->attend == null)
-                                        <span class="badge bg-label-primary">--</span>
-                                    @elseif($item->attend == 0)
-                                      <span class="badge bg-label-danger">Absent</span>
-                                    @else
-                                      <span class="badge bg-label-success">Attend</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
+            <div class="card mt-4">
+                <h5 class="card-header">Group Attendace</h5>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Student Name</th>
+                                    <th>Attend</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                                @foreach ($data->groupSessions as $key => $item)
+                                    <tr>
+                                        <td>{{ ++$key }}</td>
+                                        <td>{{ $item->student_date }}</td>
+                                        <td>{{ $item->student_time }}</td>
+                                        <td>{{ student_name($item->student_id) }}</td>
+                                        <td>
+                                            @if ($item->attend == null)
+                                                <span class="badge bg-label-primary">--</span>
+                                            @elseif($item->attend == 0)
+                                                <span class="badge bg-label-danger">Absent</span>
+                                            @else
+                                                <span class="badge bg-label-success">Attend</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
 
-                    </tbody>
-                </table>
+                            </tbody>
+                        </table>
 
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
-    <br>
-      @endif
+            <br>
+        @endif
 
 
 

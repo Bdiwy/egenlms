@@ -339,13 +339,31 @@ $(function () {
 
     // mark session as cancel
     $('.markClassAbsentBtnRadio__class').on('change', function () {
-        $('.markClassAbsent__class').toggle();
+        if ($(this).val() == "1") {
+            $('.markClassAbsent__class').show();
+        } else {
+            $('.markClassAbsent__class').hide();
+        }
     });
     $('.cancelMarkClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
-        if ($(this).data('session-data')['type'] == 3) {
+        if ($(this).data('type') == 3) {
             $("select[name='cancel_by'] option[value='6']").remove();
+        }
+        if ($(this).data('course_type') == 0) {
+            $('#flexCheckDefault5').attr('disabled', true);
+            $('#flexCheckDefault5').attr('checked', false);
+            $('#flexCheckDefault7').attr('checked', true);
+            if ($('.markClassAbsentBtnRadio__class:checked').val() == "1") {
+                $('.markClassAbsent__class').show();
+            } else {
+                $('.markClassAbsent__class').hide();
+            }
+            $('.basicFlatpickr_reschedual').flatpickr({
+                minDate: 'today',
+                maxDate: $(this).data('invoice_date')
+            });
         }
         var classDate = $(this).data('class_date');
         var ClassTime = $(this).data('class_time');
@@ -355,6 +373,23 @@ $(function () {
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $('#reschadualTime').val(convertedTime);
     });
+
+    $('.editClass').on('click', function (e) {
+        e.preventDefault();
+        var session_class_id = $(this).data('session_id');
+        var classDate = $(this).data('class_date');
+        var ClassTime = $(this).data('class_time');
+        var duration = $(this).data('duration');
+        var teacher_id = $(this).data('teacher_id');
+        // alert(session_class_id);
+        $('#reschadualData').val(classDate);
+        $('#editDuration').val(duration);
+        $('input[name="session_id"]').val(session_class_id);
+        $('#edit_teacher_id').val(teacher_id);
+        var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
+        $('#reschadualTime').val(convertedTime);
+    });
+
     $('#cancelClass_form').on('submit', function (e) {
         e.preventDefault();
         saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');

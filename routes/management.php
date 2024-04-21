@@ -48,6 +48,10 @@ Route::get('/admin', function () {
     return redirect('/management/home');
 })->name('admin');
 
+Route::get('/management', function () {
+    return redirect('/management/home');
+});
+
 Route::prefix('management')->namespace('Management')->name('management.')->group(function () {
     Route::get('signin', 'LoginController@index')->name('login.form');
     Route::post('signin', 'LoginController@login')->name('login');
@@ -60,6 +64,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
     return true;
+    
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -179,7 +184,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # show families after filtering Active,deactivate, suspended
-    Route::get('families/status/{id}', 'StudentController@oneScope')->name('members.status');
+    Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
     Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
@@ -195,10 +200,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data', 'StudentController@getCityTimezone');
     Route::post('/get-timezone', 'StudentController@getTimeDifference');
-
     # for general family members
+
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+    Route::get('family/members/status/{id}', 'FamilyMemberController@studentScope')->name('members.studentScope');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
     Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
     Route::post('certificates-student', [FamilyMemberController::class, 'certificates_student'])->name('certificates-student');
@@ -213,6 +219,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('family/parent-stop-store/{id}', 'StudentController@store_stop')->name('family.stop.store');
     Route::PUT('family/parent-activate-store/{id}', 'StudentController@activate')->name('family.student.activate');
     Route::post('family/get-changes/', 'StudentController@history_getdetails')->name('family.history.getdetails');
+    Route::post('member-course-details/get-changes/', 'MemberCourseController@history_getdetails')->name('member_course.history.getdetails');
     Route::post('classdetails/get-changes/', 'MemberCourseDetailsController@history_getdetails')->name('classdetails.history.getdetails');
 
     // member_courses
@@ -225,7 +232,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     # for family members and trails of one family parent
-
+    Route::post('/management/members/update_status', 'MemberCourseController@updateStatus')->name('members.member_courses.update_status');
     Route::get('members-mark-as-active-unpaid/{id}', 'MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
     Route::get('members-mark-as-paid/{id}', 'MemberCourseController@mark_as_active')->name('members.member_courses.active');
     Route::get('members-mark-as-complete/{id}', 'MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
@@ -284,18 +291,20 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('mark-as-absent', 'MemberCourseDetailsController@mark_as_absent');
     Route::post('send-login-data', 'MemberCourseDetailsController@send_login_data');
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
+    Route::post('edit-class', 'MemberCourseDetailsController@edit_one_class')->name('edit.class');
     Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
     // sessions actions
 
     // public holiday
     Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
     Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
-
-
+    Route::post('members/member_courses/session', 'MemberCourseController@seesion_homework')->name('members.member_courses.seesion_homework');
+    // Route::DELETE('delete-session/{member_course_details_id}', 'MemberCourseDetailsController@delete_session')->name('members.member_course_details.delete_session');
     # All Family Member Courses Route
     Route::get('family_member_courses', 'MemberCourseController@indexFamilyMemberCourses')->name('family_member_courses.index');
     Route::get('member-class-details/{id}', 'MemberCourseDetailsController@member_class_details')->name('ClassHistory');
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
+    Route::get('default-member-course-details/{id}', 'MemberCourseDetailsController@default_member_course_details')->name('defaultCourseHistory');
     Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
 
     Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
@@ -356,6 +365,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');
     Route::resource('admins', 'AdminController');
+    Route::resource('supports', 'SupportController');
+    // Route::post('supports/send-data', 'SupportController@send_data')->name('send_data');
+
+    // Route::get('system/support','AdminController@suportindex')->name('admin.support');
+    // Route::get('system/support','AdminController@suportindex')->name('admin.support');
     Route::get('admins/edit-owner/{id}', 'AdminController@editOwner')->name('ownerchange');
     Route::PATCH('admins/edit-owner-form/{id}', 'AdminController@updateOwner')->name('ownerupdate');
 
@@ -404,6 +418,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('teacher/store-schedual/{id}', 'TeacherController@store_schedual')->name('teacher.store_schedual');
 
     Route::get('teacher/edit-course/{id}', 'TeacherController@edit_schedual')->name('teacher.edit.schedual');
+    Route::get('teacher/create-course/{id}', 'TeacherController@create_schedual')->name('teacher.create.schedual');
     Route::patch('teacher/update-edit-course/{parent_id}/{student_id}/{course_id}', 'TeacherController@update_schedual')->name('teacher.update.schedual');
 
 
@@ -414,6 +429,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('system-information', SettingsController::class);
     Route::get('system/whatsapp', 'SettingsController@whatsapp')->name('whatsapp-settings');
     Route::get('system/timezone', 'TimezoneController@show')->name('timezone');
+    Route::get('system/timezone/conv', 'TimezoneController@showConvert')->name('timezone.conv');
     Route::post('system/update-timezone', 'TimezoneController@updateCountryTimezone')->name('update_timezone');
     Route::get('system/timezone-updater-example', 'TimezoneController@transitionDateWithExample')->name('timezone-example');
     Route::get('system/emails', 'SettingsController@emails')->name('emails-settings');

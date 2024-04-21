@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\City;
+use App\Models\GroupSessions;
 use Carbon\Carbon;
 
 use App\Models\State;
@@ -40,6 +41,9 @@ function course_name($id)
 function teacher_name($id)
 {
     // return $id;
+    if (is_null($id)) {
+        return "Unknown Teacher";
+    }
     $teacher_name = Teacher::select('first_name', 'last_name')->where('id', $id)->first();
     if (is_null($teacher_name)) {
         return "Deleted Teacher";
@@ -107,7 +111,6 @@ function reCAPTCHA_secret_key()
 
 function full_address($city, $country, $state = null)
 {
-
     $address = City::select('name')->find($city)->name . ' , ' . Country::select('name')->find($country)->name;
     return $address;
 }
@@ -355,7 +358,7 @@ function meating_link_from_session($id)
 {
     $clas = MemberCourseDetails::select('teacher_id')->find($id);
     if (is_null($clas)) {
-        $clas = \App\Models\GroupSessions::select('session_id')->find($id)->member_course_session;
+        $clas = GroupSessions::select('session_id')->find($id)->member_course_session;
     }
     $teacher_name = Teacher::select('zoom_meeting_link')->where('id', $clas->teacher_id)->first();
     return $teacher_name->zoom_meeting_link;
@@ -468,12 +471,17 @@ function getClassTeacherReport($filter, $item, $status, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
+        $results = MemberCourseDetails::where([['student_id', $item], ['status', $status]])->where('class_status', '!=', '0')->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
 
         return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
     } elseif ($filter == 2) {
         // filter by date
-        $results = MemberCourseDetails::where([['teacher_date', $item], ['status', $status]])->whereIn('class_status', ['1', '2'])->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
+        $results = MemberCourseDetails::where([['teacher_date', $item], ['status', $status]])->where('class_status', '!=', '0')->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
+
+        return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
+    } elseif ($filter == 3) {
+        // filter by parent
+        $results = MemberCourseDetails::where([['parent_id', $item], ['status', $status]])->where('class_status', '!=', '0')->selectRaw('COUNT(*) as count, SUM(duration) as totalDuration')->whereBetween('teacher_date', [$from, $to])->first();
 
         return '(' . $results->count . ') ' . convertFloatToHours($results->totalDuration / 60);
     }
@@ -483,10 +491,13 @@ function getPaidTeacherReport($filter, $item, $from, $to)
 {
     if ($filter == 1) {
         // filter by student
-        $results = MemberCourseDetails::where('student_id', $item)->whereIn('class_status', ['1', '2'])->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
+        $results = MemberCourseDetails::where('student_id', $item)->where('class_status', '!=', "0")->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     } elseif ($filter == 2) {
         // filter by date
-        $results = MemberCourseDetails::whereDate('teacher_date', $item)->whereIn('class_status', ['1', '2'])->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
+        $results = MemberCourseDetails::whereDate('teacher_date', $item)->where('class_status', '!=', "0")->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
+    } elseif ($filter == 3) {
+        // filter by date
+        $results = MemberCourseDetails::where('parent_id', $item)->where('class_status', '!=', "0")->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     }
 
     $total_price = 0;

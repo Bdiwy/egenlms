@@ -302,7 +302,7 @@ class HomeController extends Controller
     public function history($id)
     {
         $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note')->where('student_id', $id)->orderBy('student_date', 'DESC')->paginate(30);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note','files','status')->where([['status','!=','1'],['student_id', $id]])->orderBy('student_date', 'DESC')->paginate(30);
 
         return view('student.views.history', compact('data', 'sname'));
     }
@@ -310,9 +310,40 @@ class HomeController extends Controller
     public function course_details($id)
     {
         // $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
-
-        return view('student.views.history_course', compact('data'));
+        $data = MemberCourseDetails::select('student_date','member_course_id', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
+        $spical_course =MemberCourse::find( $data[0]->member_course_id);
+        $hours_duration =$spical_course->total_hours * 60;
+        // $data[0]->member_course_id
+        $counter = 0;
+        $val = 0;
+        $dura = 0;
+        $mergedDetails = [];
+/////////////////////////////////////////////////////////////l
+foreach ($data as $detail) {
+    if($detail->status != 1)
+    {
+        $counter +=$detail->duration;
+    }
+    if($detail->status == 8 || $detail->status == 4 )
+    {
+        $dura +=$detail->duration;
+    }
+    if ($val < $hours_duration || in_array($detail->status, [8,5,4,3])) {
+        $val += $detail->duration;
+        $mergedDetails[] = $detail;
+    }
+    elseif( $counter >= $hours_duration || in_array($detail->status, [8,5,4,3,]) ){
+        if($detail->status==1){
+            $mergedDetails[] = $detail;
+            break;
+            $data->pop();
+        }
+    }
+     else {
+        $data->pop();
+    }
+}
+        return view('student.views.history_course', compact('data','mergedDetails'));
     }
 
     public function privacyPolicy()

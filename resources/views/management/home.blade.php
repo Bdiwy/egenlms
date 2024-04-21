@@ -1,5 +1,5 @@
 @php
-    $headers = [
+    use Carbon\Carbon;$headers = [
         $resource['header'] => '#',
     ];
     $counter = 1;
@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 
     <style>
         .report-list-item span {
@@ -276,14 +277,39 @@
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bx-check'></i>
                                                             Attend Class</a>
+                                                        @php
+                                                            if (is_null($item->group_id)) {
+                                                                if ($item->parent->course_type == 0) {
+                                                                $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                            }
+                                                            }
+                                                        @endphp
                                                         <a class="dropdown-item cancelMarkClass"
                                                            data-class_date="{{ $item->student_date }}"
                                                            data-class_time="{{ $item->student_time }}"
+                                                           @if(is_null($item->group_id))
+                                                               data-course_type="{{$item->parent->course_type}}"
+                                                           @if($item->parent->course_type == 0)
+                                                               data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                           @endif
+                                                           @endif
                                                            data-bs-toggle="modal" data-bs-target="#cancelClass"
                                                            data-session_id="{{ $item->id }}"
-                                                           data-session-data="{{ $item }}"
+                                                           data-type="{{ $item->type }}"
                                                            href="javascript:void(0);"><i class='bx bx-x'></i>
                                                             Cancel Class</a>
+                                                        @if($item->type != 3)
+                                                            <a class="dropdown-item editClass"
+                                                               data-bs-toggle="modal" data-bs-target="#editClass"
+                                                               data-class_date="{{ $item->teacher_date }}"
+                                                               data-class_time="{{ $item->teacher_time }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-type="{{ $item->type }}"
+                                                               href="javascript:void(0);"><i class='bx bx-edit-alt'></i>
+                                                                Edit Class</a>
+                                                        @endif
                                                         <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                            data-bs-target="#markAsabsent"
                                                            data-session_id="{{ $item->id }}"
@@ -313,6 +339,24 @@
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                             Send Student Login</a>
+                                                    @endif
+                                                    @if (!in_array($item->status, ['4', '8']))
+                                                        <li>
+                                                            <form
+                                                                action="{{ route('management.members.member_course_details.delete_session', $item->id) }}"
+                                                                style="display: block" method="POST">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <input name="member_course_id" type="hidden"
+                                                                       value="{{$item->member_course_id}}"/>
+                                                                <input name="session_id" type="hidden"
+                                                                       value="{{$item->id}}"/>
+                                                                <a href="#" class="deleteStud dropdown-item">
+                                                                    <i class="me-2 fa-regular fa-trash-can"></i>
+                                                                    Delete
+                                                                </a>
+                                                            </form>
+                                                        </li>
                                                     @endif
                                                 </div>
                                             </div>
@@ -347,6 +391,8 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+
     <script>
         $(document).ready(function () {
 
@@ -354,10 +400,40 @@
                 mode: 'range',
                 defaultDate: {!! $flatpicker !!}
             })
+
+            $('.basicFlatpickr_reschedual').flatpickr({})
+
             $('.time-picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,
             })
+
+            $('.select2').select2({
+                dropdownParent: $('#editClass')
+            });
+
+            $('.deleteStud').on('click', function (e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+
+            });
+
 
             function getcurrentHoursSessions(type, element) {
                 $.ajax({

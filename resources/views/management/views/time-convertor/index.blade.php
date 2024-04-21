@@ -11,9 +11,18 @@
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-select/bootstrap-select.css') }}" />
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     @endsection
-
-
     @section('content')
+    <div>
+        <div class="button d-flex justify-content-start">
+           <a href="{{ route('management.timezone') }}" style="padding-right:10px ">
+            <button type="button" class="my-2 btn btn-primary"> Timezone Settings</button>
+        </a>
+        <a href="{{ route('management.timezone.conv') }}">
+            <button type="button" class="my-2 btn btn-primary">
+                Timezone Settings Converter</button>
+        </a>
+        </div>
+    </div>
         <div class="col-md-6 mb-4">
             <div class="card">
                 <div class="card-header">

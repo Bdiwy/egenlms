@@ -54,7 +54,7 @@
                                 <i class="bx bx-check-circle bx-sm"></i>
                             </span>
                             <div class="content-right">
-                                <p class="mb-0">Hours Taken</p>
+                                <p class="mb-0">Taken Hours</p>
                                 <h4 class="text-warning mb-0">{{ $teacher_data[5] }}</h4>
                             </div>
                         </div>
@@ -159,19 +159,17 @@
                                     @endif
                                 </td>
                                 <td class="actions{{ $item->id }}">
-
-
                                     @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
                                         <a type='button' class='btn btn-label-info enter_class' target='_blank'
                                            data-session_id='{{ $item->id }}' data-check='ture'
                                            href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
                                                 class='bx bx-door-open me-1'></i> Enter again</a>
                                         @php
-                                        if ($item->type == 3) {
-                                            $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
-                                        }else {
-                                            $students = "";
-                                        }
+                                            if ($item->type == 3) {
+                                                $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
+                                            }else {
+                                                $students = "";
+                                            }
                                         @endphp
                                         <button type="button" class="endclass btn btn-label-success"
                                                 data-bs-toggle="modal" data-bs-target="#endclass"
@@ -186,10 +184,9 @@
                                         </a>
                                     @endif
 
-                                    @if ($today_search == $item->teacher_date)
-                                        @if (Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
-                                                Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)) and
-                                                ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
+                                    @if ($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
+                                                Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)))
+                                        @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
                                             <a type='button' class='btn btn-label-info enter_class refresh-link'
                                                target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
                                                href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
@@ -219,6 +216,129 @@
                 </div>
             </div>
         </div>
+        @if (isset($tomorrow_sessions) and count($tomorrow_sessions) > 0)
+            <div class="card mt-5">
+                <div class="card-header">
+                    <h5 class="demo-inline-spacing">Tomorrow's Classes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive text-nowrap">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>Class Date</th>
+                                <th>Class Time</th>
+                                <th>Student Name</th>
+
+                                <th>Course Name</th>
+                                <th>Class Status</th>
+                                <th>Type</th>
+                                <th>History</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody class="table-border-bottom-0">
+                            @foreach ($tomorrow_sessions as $item)
+                                <tr>
+                                    <td>{{ date('Y-m-d', strtotime($item->teacher_date)) }}</td>
+                                    <td>{{ date('g:i A', strtotime($item->teacher_time)) }}</td>
+                                    <td>
+                                        @if ($item->type == '3')
+                                            <span class="badge bg-label-dark">Group</span>
+                                        @else
+                                            {{ student_name($item->student_id) }}
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        {{ course_name($item->active_course_id) }}
+                                        <div>
+                                            <small>Duration <span class="badge bg-label-primary">({{ $item->duration }})
+                                                    m</span></small>
+                                        </div>
+                                    </td>
+
+
+                                    <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
+                                    </td>
+                                    <td>
+                                        @if ($item->type == '1')
+                                            <span class="badge bg-label-info">Session</span>
+                                        @elseif ($item->type == '2')
+                                            <span class="badge bg-label-warning">Trial</span>
+                                        @else
+                                            <span class="badge bg-label-dark">Group</span>
+                                        @endif
+                                    </td>
+
+                                    <td>
+
+                                        @if ($item->type == '3')
+                                            --
+                                        @else
+                                            <a href="{{ route('teacher.history.lesson', $item->student_id) }}"
+                                               title="View Notes" class="ms-2">View</a>
+                                        @endif
+                                    </td>
+                                    <td class="actions{{ $item->id }}">
+                                        @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
+                                            <a type='button' class='btn btn-label-info enter_class' target='_blank'
+                                               data-session_id='{{ $item->id }}' data-check='ture'
+                                               href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
+                                                    class='bx bx-door-open me-1'></i> Enter again</a>
+                                            @php
+                                                if ($item->type == 3) {
+                                                    $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
+                                                }else {
+                                                    $students = "";
+                                                }
+                                            @endphp
+                                            <button type="button" class="endclass btn btn-label-success"
+                                                    data-bs-toggle="modal" data-bs-target="#endclass"
+                                                    data-session_id='{{ $item->id }}' data-type='{{ $item->type }}'
+                                                    data-students="{{$students}}">
+                                                <i class='bx bx-check me-1'></i> End class
+                                            </button>
+                                            <a type="button" class="btn btn-label-danger markasAbsent_teacher"
+                                               data-bs-toggle="modal" data-bs-target="#markasAbsent_teacher"
+                                               data-class_id="{{ $item->id }}">
+                                                <i class='bx bxs-user-x me-1'></i> Absent
+                                            </a>
+                                        @endif
+
+                                        @if ($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
+                                                    Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)))
+                                            @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
+                                                <a type='button' class='btn btn-label-info enter_class refresh-link'
+                                                   target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
+                                                   href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
+                                                        class='bx bx-door-open me-1'></i> Enter</a>
+                                                @if($item->type != 3)
+                                                    <a type="button" class="btn btn-label-secondary cancel__btn"
+                                                       data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                       data-class_date="{{ $item->teacher_date }}"
+                                                       data-class_time="{{ $item->teacher_time }}"
+                                                       data-parent_id="{{ $item->parent_id }}"
+                                                       data-class_id="{{ $item->id }}"><i
+                                                            class='bx bxs-user-x me-1'></i>
+                                                        Cancel</a>
+                                                @endif
+                                            @endif
+
+                                            @php $allowedValues = [3, 4, 5, 6, 7, 8, 9, 11]; @endphp
+                                            @if (in_array($item->status, $allowedValues))
+                                                {!! getStatusBadge($item->status) !!}
+                                            @endif
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 
 
@@ -517,5 +637,4 @@
             });
         })
     </script>
-    {!! $de !!}
 @endsection

@@ -1,169 +1,347 @@
-<div class="row">
-    <h4 class="fw-bolder text-center"> Add new Course </h4>
+@php
+    use Carbon\Carbon;$headers = [
+        $resource['action'] => '.index',
+    ];
+    $counter = 1;
+@endphp
+@extends('management.layouts.app')
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet"
+          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+@endsection
+@section('content')
+    <div class="col-12">
+        @include('management.components.header')
+        <div class="card mt-4">
+            <div class="card-body">
+                {{ Form::open([
+                    'route' => ['management.teacher.store_schedual', $data->id],
+                    'files' => false,
+                    'class' => 'students_form',
+                    'id' => 'students_form'
+                ]) }}
+                <div class="row">
+                    <h4 class="fw-bolder text-center"> Add new Course </h4>
 
-    <div class="available_hours_count">
-
-    </div>
-
-    <div class="col-md-6">
-
-        <label class="fw-bolder">Select Parent</label>
-        <select name="parent_id" data-token="{{ csrf_token() }}" id="parent_id"
-                class="form-control {{ $errors->has('parent_id') ? 'is-invalid' : null }}">
-            <option disabled selected> Select Parent</option>
-            @php
-                $parents = App\Models\Student::select('id', 'first_name', 'last_name')->get();
-            @endphp
-            @foreach ($parents as $parent)
-                <option value="{{ $parent->id }}">{{ $parent->first_name . ' ' . $parent->last_name }}</option>
-            @endforeach
-        </select>
-
-        <label class="fw-bolder mt-3">Select Child</label>
-        <select name="student_id" id="student_id"
-                class="form-control {{ $errors->has('student_id') ? 'is-invalid' : null }}">
-            <option disabled selected> Select child</option>
-
-        </select>
-        {{--
-        <div class="d-none" id="Hours_Coures">
-
-                 <label class="fw-bolder mt-3 ">Total Hours</label>
-            {!! Form::number('suggested_total_hours', '0', [
-                'step' => '0.01',
-                'id' =>'available_hours_count',
-                'required',
-                'min' => '0',
-                // 'max' => '1',
-                'class' => "form-control". ($errors->has('suggested_total_hours') ? 'is-invalid' : null),
-                ]) !!}
-                </div> --}}
-
-        <label class="fw-bolder mt-3">Courses</label>
-        <select name="course_id" required class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
-            <option selected disabled>Choose Courses</option>
-            @php
-                $courses = App\Models\Course::select('id', 'name')->get();
-            @endphp
-            @foreach ($courses as $course)
-                <option value="{{ $course->id }}">{{ $course->name }}</option>
-            @endforeach
-        </select>
-
-
-        <label class="fw-bolder mt-3">First session date </label> <small>(Choose the nearest day from the
-            schedule)</small>
-        <div class="mb-10 fv-row col-12">
-            <div class='input-group date' id='datetimepicker6'>
-                <input type='date'
-                       class="basicFlatpickr form-control {{ $errors->has('start_date') ? ' is-invalid' : null }}"
-                       required
-                       name="start_date" placeholder="Date Time" class="form-control"/>
-            </div>
-        </div>
-        <div class="d-none">
-            <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
-            <div class="my-2">
-                <div class="d-grid gap-1 mt-2 d-flex">
-                    <div class="form-check form-check-primary me-3">
-                        <input name="s_hour_rate_type" class="form-check-input" type="radio" value="0"
-                               id="hour_rate_as_parent" checked/>
-                        <label class="form-check-label" for="hour_rate_as_parent">As Parent Profile</label>
+                    <div class="available_hours_count">
                     </div>
-                    <div class="form-check form-check-primary me-3">
-                        <input name="s_hour_rate_type" class="form-check-input" type="radio" value="1"
-                               id="hour_rate_custom"/>
-                        <label class="form-check-label" for="hour_rate_custom">Custom</label>
+
+                    <div class="col-md-6">
+
+                        <label class="fw-bolder">Select Parent</label>
+                        <select name="parent_id" data-token="{{ csrf_token() }}" id="parent_id"
+                                class="form-control {{ $errors->has('parent_id') ? 'is-invalid' : null }}">
+                            <option disabled selected> Select Parent</option>
+                            @php
+                                $parents = App\Models\Student::select('id', 'first_name', 'last_name')->get();
+                            @endphp
+                            @foreach ($parents as $parent)
+                                <option
+                                    value="{{ $parent->id }}">{{ $parent->first_name . ' ' . $parent->last_name }}</option>
+                            @endforeach
+                        </select>
+
+                        <label class="fw-bolder mt-3">Select Child</label>
+                        <select name="student_id" id="student_id"
+                                class="form-control {{ $errors->has('student_id') ? 'is-invalid' : null }}">
+                            <option disabled selected> Select child</option>
+
+                        </select>
+
+                        <div class="d-none" id="Hours_Coures">
+                            <label class="fw-bolder mt-3 ">Total Hours</label>
+                            {!! Form::number('suggested_total_hours', '0', [
+                                'step' => '0.01',
+                                'id' =>'available_hours_count',
+                                'min' => '0',
+                                // 'max' => '1',
+                                'class' => "form-control". ($errors->has('suggested_total_hours') ? 'is-invalid' : null),
+                                ]) !!}
+                        </div>
+
+                        <label class="fw-bolder mt-3">Courses</label>
+                        <select name="course_id" required
+                                class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
+                            <option selected disabled>Choose Courses</option>
+                            @php
+                                $courses = App\Models\Course::select('id', 'name')->get();
+                            @endphp
+                            @foreach ($courses as $course)
+                                <option value="{{ $course->id }}">{{ $course->name }}</option>
+                            @endforeach
+                        </select>
+
+
+                        <label class="fw-bolder mt-3">First session date </label> <small>(Choose the nearest day from
+                            the
+                            schedule)</small>
+                        <div class="mb-10 fv-row col-12">
+                            <div class='input-group date' id='datetimepicker6'>
+                                <input type='date'
+                                       class="basicFlatpickr form-control {{ $errors->has('start_date') ? ' is-invalid' : null }}"
+                                       required
+                                       name="start_date" placeholder="Date Time"/>
+                            </div>
+                        </div>
+                        <div class="d-none">
+                            <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
+                            <div class="my-2">
+                                <div class="d-grid gap-1 mt-2 d-flex">
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="s_hour_rate_type" class="form-check-input" type="radio" value="0"
+                                               id="hour_rate_as_parent" checked/>
+                                        <label class="form-check-label" for="hour_rate_as_parent">As Parent
+                                            Profile</label>
+                                    </div>
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="s_hour_rate_type" class="form-check-input" type="radio" value="1"
+                                               id="hour_rate_custom"/>
+                                        <label class="form-check-label" for="hour_rate_custom">Custom</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-10 fv-row col-12">
+                                <div class='input-group'>
+                                    <input
+                                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
+                                        id="s_hour_rate" type="number" required name="student_hour_rate" step=".001"
+                                        value="0" disabled
+                                    />
+                                </div>
+                            </div>
+
+                            <label class="fw-bolder mt-3" for="t_hour_rate">Teacher Hour Rate</label>
+                            <div class="my-2">
+                                <div class="d-grid gap-1 mt-2 d-flex">
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="t_hour_rate_type" class="form-check-input" type="radio" value="0"
+                                               id="hour_rate_as_teacher" checked/>
+                                        <label class="form-check-label" for="hour_rate_as_teacher">As Teacher
+                                            Profile</label>
+                                    </div>
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="t_hour_rate_type" class="form-check-input" type="radio" value="1"
+                                               id="t_hour_rate_custom"/>
+                                        <label class="form-check-label" for="t_hour_rate_custom">Custom</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-10 fv-row col-12">
+                                <div class='input-group'>
+                                    <input
+                                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
+                                        id="t_hour_rate" type="number" required name="teacher_hour_rate" step=".001"
+                                        value="{{$data->hour_rate}}" disabled
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="fw-bolder mt-3">Course Edit Type</label>
+                            <div class="my-2">
+                                <div class="d-grid gap-1 mt-2 d-flex">
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="course_edit_type[]" class="form-check-input" type="checkbox"
+                                               value="0"
+                                               id="course_edit_current" checked/>
+                                        <label class="form-check-label" for="course_edit_current">Current Course</label>
+                                    </div>
+                                    <div class="form-check form-check-primary me-3">
+                                        <input name="course_edit_type[]" class="form-check-input" type="checkbox"
+                                               value="1"
+                                               id="course_edit_default"/>
+                                        <label class="form-check-label" for="course_edit_default">Default Course</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group mt-3">
+                            <div class="input-group-text">
+                                <input class="form-check-input" type="checkbox" name="createInvoice" value="1"
+                                       id="flexCreateInvoice">
+                                <label class="form-check-label mt-1 ms-2" for="flexCreateInvoice">
+                                    Create Invoice
+                                </label>
+                            </div>
+                        </div>
+                        <small>(use it when separated invoice)</small>
+
                     </div>
-                </div>
-            </div>
-            <div class="mb-10 fv-row col-12">
-                <div class='input-group'>
-                    <input
-                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
-                        id="s_hour_rate" type="number" required name="student_hour_rate" step=".001"
-                        value="0" disabled
-                    />
-                </div>
-            </div>
 
-            <label class="fw-bolder mt-3" for="t_hour_rate">Teacher Hour Rate</label>
-            <div class="my-2">
-                <div class="d-grid gap-1 mt-2 d-flex">
-                    <div class="form-check form-check-primary me-3">
-                        <input name="t_hour_rate_type" class="form-check-input" type="radio" value="0"
-                               id="hour_rate_as_teacher" checked/>
-                        <label class="form-check-label" for="hour_rate_as_teacher">As Teacher Profile</label>
-                    </div>
-                    <div class="form-check form-check-primary me-3">
-                        <input name="t_hour_rate_type" class="form-check-input" type="radio" value="1"
-                               id="t_hour_rate_custom"/>
-                        <label class="form-check-label" for="t_hour_rate_custom">Custom</label>
-                    </div>
-                </div>
-            </div>
-            <div class="mb-10 fv-row col-12">
-                <div class='input-group'>
-                    <input
-                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
-                        id="t_hour_rate" type="number" required name="teacher_hour_rate" step=".001"
-                        value="{{$data->hour_rate}}" disabled
-                    />
-                </div>
-            </div>
-        </div>
-
-
-        <div class="input-group mt-3">
-            <div class="input-group-text">
-                <input class="form-check-input" type="checkbox" name="createInvoice" value="1"
-                       id="flexCreateInvoice">
-                <label class="form-check-label mt-1 ms-2" for="flexCreateInvoice">
-                    Create Invoice
-                </label>
-            </div>
-        </div>
-        <small>(use it when separated invoice)</small>
-
-    </div>
-
-    <div class="col-md-6">
-        <label class="fw-bolder">Select Schedule</label> <span class="badge bg-warning ms-1 mb-1">
+                    <div class="col-md-6">
+                        <label class="fw-bolder">Select Schedule</label> <span class="badge bg-warning ms-1 mb-1">
             Timezone</span>
-        @for ($i = 0; $i < 7; $i++)
-            <div class="input-group mb-4">
-                <div class="input-group-text">
-                    <input class="form-check-input" type="checkbox" name="schedule[{{ $i }}][value]"
-                           value="{{ day_name($i, 'short') }}" id="flexCheckDefault{{ $i }}">
+                        @for ($i = 0; $i < 7; $i++)
+                            <div class="input-group mb-4">
+                                <div class="input-group-text">
+                                    <input class="form-check-input" type="checkbox" name="schedule[{{ $i }}][value]"
+                                           value="{{ day_name($i, 'short') }}" id="flexCheckDefault{{ $i }}">
 
-                    <label for="flexCheckDefault{{ $i }}" class="mt-1 ms-2"> {{ day_name($i) }} </label>
+                                    <label for="flexCheckDefault{{ $i }}" class="mt-1 ms-2"> {{ day_name($i) }} </label>
+                                </div>
+                                <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]"
+                                       value="{{ date('h:i', strtotime('12:00')) }}">
+
+                                <select name="schedule[{{ $i }}][duration]" required class="form-control">
+                                    <option value="15"> 15
+                                    </option>
+                                    <option value="30"> 30
+                                    </option>
+                                    <option value="45"> 45
+                                    </option>
+                                    <option value="60"> 60
+                                    </option>
+                                    <option value="75"> 75
+                                    </option>
+                                    <option value="90"> 90
+                                    </option>
+                                    <option f value="120"> 120
+                                    </option>
+                                    <option f value="150"> 150
+                                    </option>
+                                </select>
+
+                            </div>
+                        @endfor
+                    </div>
                 </div>
-                <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]"
-                       value="{{ date('h:i', strtotime('12:00')) }}">
+                <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
 
-                <select name="schedule[{{ $i }}][duration]" required class="form-control">
-                    <option value="15"> 15
-                    </option>
-                    <option value="30"> 30
-                    </option>
-                    <option value="45"> 45
-                    </option>
-                    <option value="60"> 60
-                    </option>
-                    <option value="75"> 75
-                    </option>
-                    <option value="90"> 90
-                    </option>
-                    <option f value="120"> 120
-                    </option>
-                    <option f value="150"> 150
-                    </option>
-                </select>
-
+                {!! Form::close() !!}
             </div>
-        @endfor
+        </div>
     </div>
-</div>
+@endsection
 
+@section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script>
+        $(function () {
+            $('.students_form').on('submit', function (e) {
+                $('.sbmit_btn').html(
+                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
+                );
+            })
+            $('.basicFlatpickr').flatpickr();
 
-{{-- @include('flatpickr::components.script') --}}
+            $('.timeFlatpickr').flatpickr({
+                enableTime: true,
+                noCalendar: true,
+            });
+
+            $('#parent_id').on('change', function (e) {
+                e.preventDefault();
+                var parentID = $(this).val();
+                var token = $(this).data('token');
+                $.ajax({
+                    url: "{{ route('management.teacher.getFamilyDetails') }}",
+                    method: 'post',
+                    data: {
+                        "_token": token,
+                        "id": parentID,
+                    },
+
+                    beforeSend: function () {
+                        $('#backData').html('<div class="loader"></div>');
+                    },
+                    success: function (data) {
+                        if (data.status == '1') {
+                            $('#available_hours_count').val(data.msg.available_hours_count);
+                            //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
+                            $('.available_hours_count').html(data.msg.available_hours_count);
+                            $('#student_id').html(data.msg.children);
+                            //     console.log(data.msg.hours);
+                            if (data.msg.hours) {
+                                $('#Hours_Coures').removeClass('d-none');
+                            } else {
+                                $('#Hours_Coures').addClass('d-none');
+                                $('#suggested_total_hours').val(0);
+                            }
+                        }
+                    },
+
+                })
+            });
+            // const button = document.getElementById('kt_docs_sweetalert_html');
+
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Get radio buttons and corresponding forms
+            const radioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            radioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        $('#t_hour_rate').val({{$data->hour_rate}});
+                        $('#t_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#t_hour_rate').prop('disabled', false);
+                    }
+                });
+            });
+
+            document.getElementById('students_form').addEventListener('submit', function (event) {
+                // Create a hidden input field and set its value to the disabled input field's value
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 's_hour_rate',
+                    value: $('#s_hour_rate').val()
+                }).appendTo('#students_form');
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 't_hour_rate',
+                    value: $('#t_hour_rate').val()
+                }).appendTo('#students_form');
+            });
+
+            const teacherradioButtons = document.querySelectorAll('input[name="s_hour_rate_type"]');
+
+            // Add event listener to each radio button
+            teacherradioButtons.forEach(function (radioButton) {
+                radioButton.addEventListener('change', function () {
+                    if (radioButton.value === '0') {
+                        const parent = document.getElementById("parent_id").value;
+                        $.ajax({
+                            url: link + "/management/get-parent-hour-rate",
+                            method: "GET",
+                            data: {'parent_id': parent},
+                            success: function (data) {
+                                $('#s_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                        $('#s_hour_rate').prop('disabled', true);
+                    } else if (radioButton.value === '1') {
+                        $('#s_hour_rate').prop('disabled', false);
+                    }
+                });
+            });
+
+            $('#parent_id').on('change', function (e) {
+                const parent_value = document.getElementsByName('s_hour_rate_type');
+                parent_value.forEach(function (radioButton) {
+                    if (radioButton.checked && radioButton.value === "0") {
+                        const parent = document.getElementById("parent_id").value;
+                        $.ajax({
+                            url: link + "/management/get-parent-hour-rate",
+                            method: "GET",
+                            data: {'parent_id': parent},
+                            success: function (data) {
+                                $('#s_hour_rate').val(data.hour_rate)
+                            }
+                        })
+                    }
+                });
+            });
+        });
+    </script>
+@endsection

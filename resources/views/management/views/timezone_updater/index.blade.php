@@ -11,7 +11,7 @@
     <div class="col-12">
         <div class="card">
             <div class="ms-4 mt-4 mb-5 me-4">
-                <form action="{{route('management.update_timezone')}}" method="POST">
+                {{-- <form action="{{route('management.update_timezone')}}" method="POST"> --}}
                     @csrf
                     <h4 class="me-3">Choose Countries To Update Their Time</h4>
                     <div class="d-flex align-items-center">
@@ -35,8 +35,8 @@
 
                         </div>
                     </div>
-                    <button class="btn btn-primary mt-5">Submit</button>
-                </form>
+                    {{-- <button class="btn btn-primary mt-5">Submit</button> --}}
+                {{-- </form> --}}
             </div>
         </div>
     </div>
@@ -54,7 +54,6 @@
         $('.select2').on('change', function (element) {
             getTimeChange(element)
         });
-
         getTimeChange()
 
         function getTimeChange() {

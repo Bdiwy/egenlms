@@ -49,7 +49,11 @@
                         <span class="badge bg-label-primary p-2 rounded"><i class="bx bx-check bx-sm"></i></span>
                         <div>
                             <h5 class="mb-0">
-                                {{ is_null($data->total_hour) ? '0' : $data->total_hour }}</h5>
+                                @if ($data->course_type == 2)
+                                    {{ is_null($total_hours) ? '0' : $total_hours }}
+                                @else
+                                    {{ is_null($data->total_hour) ? '0' : $data->total_hour }}
+                                @endif</h5>
                             <span>Total hours</span>
                         </div>
 
@@ -71,11 +75,15 @@
                             <span>
                                     <a target="_blank" class="btn btn-small bg-label-primary"
                                        href="https://web.whatsapp.com/send/?phone={{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
-                                    @if (!is_null($data->alt_phone))
+
+                                       @foreach(explode(',', $data->alt_phone) as $alt_phone)
                                     <a target="_blank"
                                        href="https://web.whatsapp.com/send/?phone={{ $data->alt_phone }}&type=phone_number&app_absent=0">
-                                            / {{ $data->alt_phone }}
+                                             {{ $alt_phone }}/
                                         </a>
+                                @endforeach
+                                @if (!is_null($data->alt_phone))
+
                                 @endif
                                 </span>
                         </li>
@@ -87,7 +95,10 @@
                         @permission('parent-email')
                         <li class="mb-3">
                             <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
-                            <span>{{ $data->email }}</span>
+                            <span>{{ $data->email}}</span> /
+                            @foreach(explode(',', $data->emails) as $email)
+                                <span>{{ $email }} /</span>
+                            @endforeach
                         </li>
                         @endpermission
                         <li class="mb-3">
@@ -218,23 +229,23 @@
                                 is_null($data->gender) or
                                 is_null($data->total_hour) or
                                 is_null($data->payment_method))
-                            <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
+                            <a href="javascript:" class="btn btn-primary me-3" data-bs-toggle="modal"
                                data-bs-target="#exampleModal">Complete profile</a>
                         @endif
                         <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
                            data-bs-target="#editUser">Edit</a>
                         @if ($data->status == 'Active')
                             {{-- @permission('suspend') --}}
-                            <a href="javascript:;" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
+                            <a href="javascript:" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
                                data-bs-target="#SuspendedModal">Suspended</a>
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                             {{-- @endpermission --}}
                         @endif
-                        @if ($data->status == 'Suspended')
+                        @if ($data->status == 'Suspended' or $data->status == 'Trial')
                             <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')
-                                <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
+                                <a href="javascript:" class="btn btn-label-success activateStud">Activate</a>
                             </form>
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif
@@ -242,7 +253,7 @@
                             <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')
-                                <a href="javascript:;" class="btn btn-label-success activateStud">Activate</a>
+                                <a href="javascript:" class="btn btn-label-success activateStud">Activate</a>
                             </form>
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif
@@ -259,8 +270,9 @@
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
                 <a class="nav-link {{ active_route('basic-information') }}"
-                   href="{{ route('management.families.showy', $data->id) }}"><i class="bx bx-user me-1"></i>Basic
-                    information</a>
+                   href="{{ route('management.families.showy', $data->id) }}"><i class='bx bx-home-alt me-2'></i>
+                    Children
+                </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ active_route('show-billing') }}"
@@ -293,13 +305,6 @@
                             data-bs-toggle="dropdown" aria-expanded="false"><i
                             class="bx bx-dots-vertical-rounded"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end" style="">
-                        @permission('add-child')
-                        <li>
-                            <a href="{{ route('management.members.create', $data->id) }}" class="dropdown-item"> <i
-                                    class="fa-solid fa-plus"></i> Add new child</a>
-                        </li>
-                        @endpermission
-
                         @permission('edit-families-details')
                         <li>
                             <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i
@@ -313,7 +318,7 @@
                                       class="" method="GET">
                                     @csrf
                                     @method('GET')
-                                    <a href="javascript:;" class="dropdown-item deactivateStud">
+                                    <a href="javascript:" class="dropdown-item deactivateStud">
                                         <i class="fa-regular fa-trash-can"></i> Deactivate
                                     </a>
                                 </form>
@@ -326,7 +331,7 @@
                                       class="" method="GET">
                                     @csrf
                                     @method('GET')
-                                    <a href="javascript:;" class="dropdown-item activateStud">
+                                    <a href="javascript:" class="dropdown-item activateStud">
                                         <i class="fa-regular fa-trash-can"></i> Activate
                                     </a>
                                 </form>
@@ -337,7 +342,7 @@
                                       class="" method="GET">
                                     @csrf
                                     @method('GET')
-                                    <a href="javascript:;" class="dropdown-item activateStud">
+                                    <a href="javascript:" class="dropdown-item activateStud">
                                         <i class="fa-regular fa-trash-can"></i> Activate
                                     </a>
                                 </form>
