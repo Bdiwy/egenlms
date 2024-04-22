@@ -1,29 +1,6 @@
-{{-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error Notification</title>
-</head>
-<body>
-    <h1>Error Notification</h1>
-
-    <p>An error occurred in the application. Details are provided below:</p>
-
-    <ul>
-        <li><strong>Error Message:</strong> {{ $exception->getMessage() }}</li>
-        <li><strong>Error Code:</strong> {{ $exception->getCode() }}</li>
-        <!-- Add more details if needed -->
-    </ul>
-
-    <p>Please take appropriate action to resolve the issue.</p>
-
-    <p>Thank you,<br>
-    Your Application Team</p>
-</body>
-</html>@php
+@php
     $system = system_details();
-@endphp --}}
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -120,7 +97,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <img src="your_company_logo.png" alt="Company Logo" class="logo">
+      <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
       <h2>Error Notification</h2>
     </div>
     <p>An error occurred in the application. Details are provided below:</p>
@@ -131,13 +108,11 @@
     <p>File: {{ $error['file'] }}</p>
     <p>Line: {{ $error['line'] }}</p>
     </ul>
+    <div class="footer">
+      <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>
+      <p>&copy; {{date('Y')}} {{$system->company_name}}. All rights reserved.</p>
+    </div>
   </div>
+
 </body>
 </html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error Notification</title>
-</head>
