@@ -484,6 +484,7 @@ class MemberCourseDetailsController extends Controller
 
     public function mark_as_absent(Request $request)
     {
+//            return $request;
         $request->validate([
             'class_id' => 'required|numeric',
             'absent_by' => 'required|numeric',
@@ -491,56 +492,54 @@ class MemberCourseDetailsController extends Controller
         ]);
         try {
             DB::beginTransaction();
+            $session = MemberCourseDetails::select('id', 'parent_id', 'member_course_id')->find($request->class_id);
+            $session->update([
+                'status' => $request->absent_by,
+                'note' => $request->note,
+            ]);
 
-            if ($request->absent_by == "4") {
-                // student is absent
-                $session = MemberCourseDetails::select('parent_id', 'member_course_id')->find($request->class_id);
-                $session->update([
-                    'status' => $request->absent_by,
-                    'note' => $request->note,
-                ]);
-                $member_course_id = $session->member_course_id;
-                if (!is_null($member_course_id)) {
-                    if ($member_course_id->group_id != null && $member_course_id->type == 3) {
-                        //sth
-                    } else if ($member_course_id->type == "1") {
-                        $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
-                        $student = Student::find($last_session->parent_id);
-                        if ($student->course_type == 2) {
-                            $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
-                            $course_member_ids = [];
-                            foreach ($distinct_course_ids as $course_id) {
-                                $first_id = MemberCourseDetails::where('member_course_id', $course_id)->first()->id;
-                                $course_member_ids[] = $first_id;
-                            }
-                            $total = 0;
-                            foreach ($distinct_course_ids as $distinct_course_id) {
-                                $total += $this->collect_hours($distinct_course_id);
-                            }
-                            $remin = $student->total_hour - $total;
-                            $distinct_courses = MemberCourseDetails::select('id', 'status')->where('parent_id', $student->id)->get();
-                            foreach ($distinct_courses as $distinct_course) {
-                                if ($distinct_course->status == 1) {
-                                    if ($distinct_course->duration > $remin * 60) {
-                                        $distinct_course->update([
-                                            'duration' => $remin * 60,
-                                        ]);
-                                    }
-                                }
-                            }
-                            if ($student->total_hour <= $total) {
-                                foreach ($distinct_courses as $distinct_course) {
-                                    if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
-                                        $distinct_course->forceDelete();
-                                    }
-                                }
-                                foreach ($course_member_ids as $studented) {
-                                    $this->renew_courseS($studented);
-                                }
-                            }
-                        } else if ($last_session->id == $request->class_id) {
-                            $this->renew_course($request->class_id);
+//            return $session;
+            $member_course = $session->member_course;
+            if (!is_null($member_course)) {
+                if ($member_course->group_id != null && $member_course->type == 3) {
+                    //sth
+                } else if ($member_course->type == "1") {
+                    $last_session = MemberCourseDetails::where('member_course_id', $session->member_course_id)->orderBy('student_date', 'DESC')->first();
+                    $student = Student::select('id', 'total_hour', 'course_type')->find($last_session->parent_id);
+                    if ($student->course_type == 2) {
+                        $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
+                        $course_member_ids = [];
+                        foreach ($distinct_course_ids as $course_id) {
+                            $first_id = MemberCourseDetails::where('member_course_id', $course_id)->first()->id;
+                            $course_member_ids[] = $first_id;
                         }
+                        $total = 0;
+                        foreach ($distinct_course_ids as $distinct_course_id) {
+                            $total += $this->collect_hours($distinct_course_id);
+                        }
+                        $remin = $student->total_hour - $total;
+                        $distinct_courses = MemberCourseDetails::select('id', 'status')->where('parent_id', $student->id)->get();
+                        foreach ($distinct_courses as $distinct_course) {
+                            if ($distinct_course->status == 1) {
+                                if ($distinct_course->duration > $remin * 60) {
+                                    $distinct_course->update([
+                                        'duration' => $remin * 60,
+                                    ]);
+                                }
+                            }
+                        }
+                        if ($student->total_hour <= $total) {
+                            foreach ($distinct_courses as $distinct_course) {
+                                if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
+                                    $distinct_course->forceDelete();
+                                }
+                            }
+                            foreach ($course_member_ids as $studented) {
+                                $this->renew_courseS($studented);
+                            }
+                        }
+                    } else if ($last_session->id == $request->class_id) {
+                        $this->renew_course($request->class_id);
                     }
                 }
             }
@@ -554,7 +553,7 @@ class MemberCourseDetailsController extends Controller
                 } else {
                     $this->sendClassUpdateByAllMethods($request->class_id, "6", null, null, $request->message, 1);
                 }
-            } elseif ($request->sendMessage != '2') {
+            } elseif ($request->sendMessage == '0') {
                 if ($request->absent_by == "4") {
                     $this->sendClassUpdateByAllMethods($request->class_id, "4");
                 } else {
@@ -564,13 +563,14 @@ class MemberCourseDetailsController extends Controller
 
             DB::commit();
             return response()->json([
-                'msg' => "Added successfully",
+                'msg' => "Marked As Absent Successfully",
                 'status' => 1
             ], 200);
         } catch (Exception $e) {
             DB::rollBack();
             return response()->json([
                 'msg' => "Something is wrong try again later",
+//                'msg' => "$e",
                 'status' => 0
             ], 200);
         }
@@ -621,6 +621,62 @@ class MemberCourseDetailsController extends Controller
         }
     }
 
+    public function send_session_reminder(Request $request)
+    {
+        $request->validate([
+            'session_id' => 'required|numeric',
+        ]);
+
+        $session = MemberCourseDetails::find($request->session_id);
+
+        if (is_null($session)) {
+            return response()->json([
+                "msg" => "Session Not Found",
+                "status" => 0
+            ]);
+        }
+
+        $parent_name = $session->parent->first_name . " " . $session->parent->last_name;
+        $teacher_name = $session->teacher->first_name . " " . $session->teacher->last_name;
+
+        $request_notes = "";
+
+        if (!is_null($session->t_start_at) and $session->status == 2) {
+            $sendToGroup = $session->parent->group_id;
+            $message = "Assalamu Alaikum, $parent_name\nTeacher $teacher_name is still waiting for student " . $session->student->name . "\n\n" . system_details()->company_name . " Support team";
+            $student_result = $this->whatsappSender([$sendToGroup, $session->parent->phone], $message, "high");
+            if (!$student_result) {
+                $request_notes = "Couldn't send reminder to student";
+            }
+        }
+
+        if (is_null($session->t_start_at) and $session->status == 2) {
+            $sendToGroup = $session->teacher->group_id;
+            $message = "Student " . $session->student->name . " is still waiting for you \n\n" . system_details()->company_name . " Support team";
+            $teacher_result = $this->whatsappSender([$sendToGroup, $session->parent->phone], $message, "high");
+            if (!$teacher_result) {
+                $request_notes .= $request_notes != "" ? "<br>" : null . "Couldn't send reminder to Teacher";
+            }
+        }
+
+        if ((!isset($student_result) and !is_null($session->t_start_at)) or (!isset($teacher_result) and is_null($session->t_start_at))) {
+            return response()->json([
+                'msg' => $request_notes,
+                'status' => 2
+            ], 200);
+        } else if ((!isset($student_result) and !is_null($session->t_start_at)) and (!isset($teacher_result) and is_null($session->t_start_at))) {
+            return response()->json([
+                'msg' => "Failed to send reminders",
+                'status' => 2
+            ], 200);
+        } else {
+            return response()->json([
+                'msg' => "Message Sent Successfully",
+                'status' => 1
+            ], 200);
+        }
+    }
+
     public function edit_one_class(Request $request)
     {
 //        return $request;
@@ -635,8 +691,7 @@ class MemberCourseDetailsController extends Controller
             ]);
 
             $session = MemberCourseDetails::findOrFail($request->session_id);
-
-            $duration_diff = $session->duraion - $request->duration;
+            $duration_diff = $request->duration - $session->duration;
 
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
@@ -661,6 +716,7 @@ class MemberCourseDetailsController extends Controller
                 "teacher_time" => $teacher_datetime->format("H:i"),
                 "student_time" => $student_datetime->format("H:i"),
                 "admin_time" => $admin_datetime->format("H:i"),
+                "teacher_id" => $request->teacher_id,
                 "duration" => $request->duration
             ];
 

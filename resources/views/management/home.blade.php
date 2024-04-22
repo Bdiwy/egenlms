@@ -272,91 +272,98 @@
                                                             <i class='bx bx-plus'></i>
                                                             Add Queue
                                                         </a>
-                                                        <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
-                                                           data-bs-target="#markAsAttended"
-                                                           data-session_id="{{ $item->id }}"
-                                                           href="javascript:void(0);"><i class='bx bx-check'></i>
-                                                            Attend Class</a>
-                                                        @php
-                                                            if (is_null($item->group_id)) {
-                                                                if ($item->parent->course_type == 0) {
-                                                                $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
-                                                            }
-                                                            }
-                                                        @endphp
-                                                        <a class="dropdown-item cancelMarkClass"
-                                                           data-class_date="{{ $item->student_date }}"
-                                                           data-class_time="{{ $item->student_time }}"
-                                                           @if(is_null($item->group_id))
-                                                               data-course_type="{{$item->parent->course_type}}"
-                                                           @if($item->parent->course_type == 0)
-                                                               data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
-                                                           @endif
-                                                           @endif
-                                                           data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                           data-session_id="{{ $item->id }}"
-                                                           data-type="{{ $item->type }}"
-                                                           href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                            Cancel Class</a>
-                                                        @if($item->type != 3)
-                                                            <a class="dropdown-item editClass"
-                                                               data-bs-toggle="modal" data-bs-target="#editClass"
-                                                               data-class_date="{{ $item->teacher_date }}"
-                                                               data-class_time="{{ $item->teacher_time }}"
-                                                               data-teacher_id="{{ $item->teacher_id }}"
-                                                               data-duration="{{ $item->duration }}"
+                                                        @if ($item->status == "1")
+
+                                                            <a class="dropdown-item markAsAttended"
+                                                               data-bs-toggle="modal"
+                                                               data-bs-target="#markAsAttended"
+                                                               data-session_id="{{ $item->id }}"
+                                                               href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                                Attend Class</a>
+                                                            @php
+                                                                if (is_null($item->group_id)) {
+                                                                    if ($item->parent->course_type == 0) {
+                                                                    $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                                }
+                                                                }
+                                                            @endphp
+                                                            <a class="dropdown-item cancelMarkClass"
+                                                               data-class_date="{{ $item->student_date }}"
+                                                               data-class_time="{{ $item->student_time }}"
+                                                               @if(is_null($item->group_id))
+                                                                   data-course_type="{{$item->parent->course_type}}"
+                                                               @if($item->parent->course_type == 0)
+                                                                   data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                               @endif
+                                                               @endif
+                                                               data-bs-toggle="modal" data-bs-target="#cancelClass"
                                                                data-session_id="{{ $item->id }}"
                                                                data-type="{{ $item->type }}"
-                                                               href="javascript:void(0);"><i class='bx bx-edit-alt'></i>
-                                                                Edit Class</a>
+                                                               href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                                Cancel Class</a>
+                                                            @if($item->type != 3)
+                                                                <a class="dropdown-item editClass"
+                                                                   data-bs-toggle="modal" data-bs-target="#editClass"
+                                                                   data-class_date="{{ $item->teacher_date }}"
+                                                                   data-class_time="{{ $item->teacher_time }}"
+                                                                   data-teacher_id="{{ $item->teacher_id }}"
+                                                                   data-duration="{{ $item->duration }}"
+                                                                   data-session_id="{{ $item->id }}"
+                                                                   data-type="{{ $item->type }}"
+                                                                   href="javascript:void(0);"><i
+                                                                        class='bx bx-edit-alt'></i>
+                                                                    Edit Class</a>
+                                                            @endif
+                                                            <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
+                                                               data-bs-target="#markAsabsent"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-session-data="{{$item}}"
+                                                               href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                                                Absent Class</a>
                                                         @endif
-                                                        <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
-                                                           data-bs-target="#markAsabsent"
-                                                           data-session_id="{{ $item->id }}"
-                                                           data-session-data="{{$item}}"
-                                                           href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                                                            Absent Class</a>
                                                     @endif
-                                                    <a class="dropdown-item sendWhatsappMessage"
-                                                       data-bs-toggle="modal"
-                                                       data-bs-target="#sendWhatsappMessage"
-                                                       data-teacher_id="{{ $item->teacher_id }}"
-                                                       data-parent_id="{{ $item->parent_id }}"
-                                                       data-session_id="{{ $item->id }}"
-                                                       data-session-type="{{ $item->type }}"
-                                                       href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                        Send WA Message</a>
-                                                    <a class="dropdown-item sendTeacherLogin"
-                                                       data-csrf_token="{{ csrf_token() }}"
-                                                       data-user_id="{{ $item->teacher_id }}"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                        Send Teacher Login</a>
-                                                    @if ($isGroup === false)
-                                                        <a class="dropdown-item sendParentLogin"
+                                                    @if ($item->status == "1")
+                                                        <a class="dropdown-item sendWhatsappMessage"
+                                                           data-bs-toggle="modal"
+                                                           data-bs-target="#sendWhatsappMessage"
+                                                           data-teacher_id="{{ $item->teacher_id }}"
+                                                           data-parent_id="{{ $item->parent_id }}"
+                                                           data-session_id="{{ $item->id }}"
+                                                           data-session-type="{{ $item->type }}"
+                                                           href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                            Send WA Message</a>
+                                                        <a class="dropdown-item sendTeacherLogin"
                                                            data-csrf_token="{{ csrf_token() }}"
-                                                           data-user_id="{{ $item->parent_id }}"
+                                                           data-user_id="{{ $item->teacher_id }}"
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                            Send Student Login</a>
-                                                    @endif
-                                                    @if (!in_array($item->status, ['4', '8']))
-                                                        <li>
-                                                            <form
-                                                                action="{{ route('management.members.member_course_details.delete_session', $item->id) }}"
-                                                                style="display: block" method="POST">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <input name="member_course_id" type="hidden"
-                                                                       value="{{$item->member_course_id}}"/>
-                                                                <input name="session_id" type="hidden"
-                                                                       value="{{$item->id}}"/>
-                                                                <a href="#" class="deleteStud dropdown-item">
-                                                                    <i class="me-2 fa-regular fa-trash-can"></i>
-                                                                    Delete
-                                                                </a>
-                                                            </form>
-                                                        </li>
+                                                            Send Teacher Login</a>
+                                                        @if ($isGroup === false)
+                                                            <a class="dropdown-item sendParentLogin"
+                                                               data-csrf_token="{{ csrf_token() }}"
+                                                               data-user_id="{{ $item->parent_id }}"
+                                                               data-session_id="{{ $item->id }}"
+                                                               href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                                Send Student Login</a>
+                                                        @endif
+                                                        @if (!in_array($item->status, ['4', '8']))
+                                                            <li>
+                                                                <form
+                                                                    action="{{ route('management.members.member_course_details.delete_session', $item->id) }}"
+                                                                    style="display: block" method="POST">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <input name="member_course_id" type="hidden"
+                                                                           value="{{$item->member_course_id}}"/>
+                                                                    <input name="session_id" type="hidden"
+                                                                           value="{{$item->id}}"/>
+                                                                    <a href="#" class="deleteStud dropdown-item">
+                                                                        <i class="me-2 fa-regular fa-trash-can"></i>
+                                                                        Delete
+                                                                    </a>
+                                                                </form>
+                                                            </li>
+                                                        @endif
                                                     @endif
                                                 </div>
                                             </div>

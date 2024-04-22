@@ -10,6 +10,7 @@ use App\Models\Libirary;
 use App\Models\Shortcut;
 use Carbon\CarbonPeriod;
 use App\Models\MemberCourse;
+use Exception;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\GroupSessions;
@@ -254,7 +255,7 @@ class HomeController extends Controller
     public function get_schedual(Request $request)
     {
         $data = MemberCourse::select('schedule', 'parent_id', 't_schedule')->find($request->id);
-        $schedule = json_decode($data->t_schedule);
+        $schedule = json_decode($data->schedule);
 
         $ffe = '<table class="table table-hover">
                         <thead>
@@ -352,7 +353,7 @@ class HomeController extends Controller
     public function history($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->orderBy('id', 'ASC')->get();
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->whereDate('teacher_date', '<=', now(teacher_tz($this->id()))->format("Y-m-d"))->orderBy('teacher_date', 'DESC')->orderBy('teacher_time', 'DESC')->get();
 
         return view('teacher.views.history', compact('data'));
     }
@@ -494,11 +495,11 @@ class HomeController extends Controller
     {
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
 
-        $class_duration = MemberCourseDetails::find($request->class_id);
-        if ($class_duration->status == '1' and is_null($class_duration->t_start_at)) {
+        $session = MemberCourseDetails::select('id', 'status', 't_start_at')->find($request->class_id);
+        if ($session->status == '1' and is_null($session->t_start_at)) {
             $this->sendClassUpdateByAllMethods($request->class_id, "1");
 
-            $class_duration->update([
+            $session->update([
                 "status" => '2',
                 "t_start_at" => $today,
             ]);
@@ -509,9 +510,9 @@ class HomeController extends Controller
             ]);
         }
 
-        if ($class_duration->status == '2' and is_null($class_duration->t_start_at)) {
+        if ($session->status == '2' and is_null($session->t_start_at)) {
 
-            $class_duration->update([
+            $session->update([
                 "status" => '10',
                 "t_start_at" => $today,
 
@@ -596,7 +597,7 @@ class HomeController extends Controller
 
                     if ($student->course_type == 2) {
                         $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
-                        foreach ($distinct_courses  as  $distinct_course) {
+                        foreach ($distinct_courses as $distinct_course) {
                             if ($distinct_course->status == 1) {
                                 if ($distinct_course->duration > $remin * 60) {
                                     $distinct_course->update([
@@ -637,53 +638,52 @@ class HomeController extends Controller
 
     public function classes_absent(Request $request)
     {
-        // try {
-        DB::beginTransaction();
+        try {
+            DB::beginTransaction();
 
-        $request->validate([
-            'class_id' => 'required|numeric',
-            'note' => 'nullable|string',
-            'video' => 'nullable|mimetypes:video/mp4|max:10480',
-        ], [
-            // 'video.required' => 'Please upload a video file.',
-            'video.mimetypes' => 'The uploaded file must be in MP4 format.',
-            'video.max' => 'The video file size must not exceed 10 MB.',
-        ]);
+            $request->validate([
+                'class_id' => 'required|numeric',
+                'note' => 'nullable|string',
+                'video_or_image' => 'nullable|mimetypes:image/jpeg,image/png,video/mp4|max:10480',
+            ], [
+                // 'video.required' => 'Please upload a video file.',
+                'video.mimetypes' => 'The uploaded file must be in MP4,JPEG, or PNG formats.',
+                'video.max' => 'The video file size must not exceed 10 MB.',
+            ]);
 
-        $filename = null;
+            $filename = null;
 
-        if ($request->hasFile('video')) {
-            $files = $request->file('video');
-            $filename = $this->uploadFile($files, 'uploads');
-        }
-
-        MemberCourseDetails::find($request->class_id)->update([
-            'status' => '4',
-            'note' => $request->note,
-            'files' => $filename,
-        ]);
-
-        $this->sendClassUpdateByAllMethods($request->class_id, "4");
-
-        $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
-        if (!is_null($member_course_id)) {
-
-            $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-            $last_session = $total_course__sessions->last();
-            if ($last_session->id == $request->class_id && $last_session->type == "1") {
-                $this->renew_course($request->class_id);
+            if ($request->hasFile('video')) {
+                $files = $request->file('video');
+                $filename = $this->uploadFile($files, 'uploads');
             }
+
+            MemberCourseDetails::find($request->class_id)->update([
+                'status' => '4',
+                'note' => $request->notes,
+                'files' => $filename,
+            ]);
+
+            $this->sendClassUpdateByAllMethods($request->class_id, "4");
+
+            $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
+            if (!is_null($member_course_id)) {
+
+                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
+                $last_session = $total_course__sessions->last();
+                if ($last_session->id == $request->class_id && $last_session->type == "1") {
+                    $this->renew_course($request->class_id);
+                }
+            }
+
+            DB::commit();
+            session()->flash('success', 'Class marked as absent successfully');
+            return redirect()->route('teacher.home');
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Error marking class as absent. Please try again.');
+            return redirect()->route('teacher.home');
         }
-
-
-        DB::commit();
-        session()->flash('success', 'Class marked as absent successfully');
-        return redirect()->route('teacher.home');
-        // } catch (\Exception $e) {
-        DB::rollBack();
-        session()->flash('danger', 'Error marking class as absent. Please try again.');
-        return redirect()->route('teacher.home');
-        // }
 
     }
 

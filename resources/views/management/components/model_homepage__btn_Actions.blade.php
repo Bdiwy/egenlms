@@ -227,7 +227,7 @@
                     <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date"
                            id="reschadualData">
                     <input type="time" name="time" class="form-control flatbicker__reschedual"
-                           id="reschadualTime">
+                           id="editTimeinput">
                     <small id="dateErrors" class="textqueue text-danger"></small><br>
                     <small id="timeErrors" class="textqueue text-danger"></small>
                     <label class="fw-bolder mt-2" for="reschadualData">Duration</label>

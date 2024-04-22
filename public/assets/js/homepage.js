@@ -385,9 +385,15 @@ $(function () {
         $('#reschadualData').val(classDate);
         $('#editDuration').val(duration);
         $('input[name="session_id"]').val(session_class_id);
-        $('#edit_teacher_id').val(teacher_id);
+        // $('#edit_teacher_id').val(teacher_id);
+        console.log(teacher_id)
+        $('#edit_teacher_id option').each(function () {
+            if ($(this).val() === teacher_id) {
+                $(this).attr('selected', true);
+            }
+        })
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
-        $('#reschadualTime').val(convertedTime);
+        $('#editTimeinput').val(convertedTime);
     });
 
     $('#cancelClass_form').on('submit', function (e) {

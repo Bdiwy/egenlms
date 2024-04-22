@@ -17,17 +17,18 @@ class StartMeetingController extends Controller
         $session_id = base64_decode($sessionId);
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d h:i');
         $session = MemberCourseDetails::select('id', 'status', 'group_id', 'type', 't_start_at', 's_start_at')->find($session_id);
-        $isGroup = false;
+        $isStudentGroupSession = false;
         if (is_null($session)) {
             $session = GroupSessions::select('id', 'status', 'session_id', 's_start_at')->find($session_id);
-            $isGroup = true;
+            $isStudentGroupSession = true;
         }
-        if (!$isGroup) {
+        if (!$isStudentGroupSession) {
             if ($session->status == '1') {
                 if ($userType == 1) {
                     if (is_null($session->s_start_at)) {
                         $data = ["status" => '2', "s_start_at" => $today];
                         $session->update($data);
+                        $this->sendClassUpdateByAllMethods($session->id, "1", reciever: 1);
                     }
                 } else if ($userType == 2) {
                     if (is_null($session->t_start_at)) {
@@ -36,6 +37,7 @@ class StartMeetingController extends Controller
                         }
                         $data = ["status" => '2', "t_start_at" => $today];
                         $session->update($data);
+                        $this->sendClassUpdateByAllMethods($session->id, "1");
                     }
                 }
             } elseif ($session->status == '2') {
@@ -54,7 +56,7 @@ class StartMeetingController extends Controller
                     }
                 }
             }
-        } else if ($isGroup) {
+        } else if ($isStudentGroupSession) {
             if ($session->status == '1') {
                 if (is_null($session->s_start_at)) {
                     MemberCourseDetails::find($session->session_id)->update(["status" => '2']);
@@ -95,8 +97,6 @@ class StartMeetingController extends Controller
         // user type in 1 as student and 2 as teacher
 
         $session = MemberCourseDetails::find($session_id);
-        $teacher_link = '';
-        $student_link = '';
         if (is_null($session->teacher_url) || is_null($session->student_url)) {
             // still not create meeting
             $onMeeting = new OnmeetingController($session_id);
