@@ -97,7 +97,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <img src="your_company_logo.png" alt="Company Logo" class="logo">
+      <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
       <h2>Class Reminder</h2>
     </div>
     <p>Dear</p>
