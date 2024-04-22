@@ -104,7 +104,6 @@
                     <table class="table table-hover">
                         <thead>
                         <tr>
-                            <th>Class Date</th>
                             <th>Class Time</th>
                             <th>Student Name</th>
 
@@ -118,8 +117,15 @@
                         <tbody class="table-border-bottom-0">
                         @foreach ($data as $item)
                             <tr>
-                                <td>{{ date('Y-m-d', strtotime($item->teacher_date)) }}</td>
-                                <td>{{ date('g:i A', strtotime($item->teacher_time)) }}</td>
+                                <td> @if(isset($today))
+                                        @if(str_contains($today, "' , '"))
+                                            {{ date('Y-m-d', strtotime($item->teacher_date)) }}
+                                        @endif
+                                    @endif
+                                    <div>
+                                        {{ date('g:i A', strtotime($item->teacher_time)) }}
+                                    </div>
+                                </td>
                                 <td>
                                     @if ($item->type == '3')
                                         <span class="badge bg-label-dark">Group</span>
@@ -159,55 +165,79 @@
                                     @endif
                                 </td>
                                 <td class="actions{{ $item->id }}">
-                                    @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
-                                        <a type='button' class='btn btn-label-info enter_class' target='_blank'
-                                           data-session_id='{{ $item->id }}' data-check='ture'
-                                           href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
-                                                class='bx bx-door-open me-1'></i> Enter again</a>
-                                        @php
-                                            if ($item->type == 3) {
-                                                $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
-                                            }else {
-                                                $students = "";
-                                            }
-                                        @endphp
-                                        <button type="button" class="endclass btn btn-label-success"
-                                                data-bs-toggle="modal" data-bs-target="#endclass"
-                                                data-session_id='{{ $item->id }}' data-type='{{ $item->type }}'
-                                                data-students="{{$students}}">
-                                            <i class='bx bx-check me-1'></i> End class
-                                        </button>
-                                        <a type="button" class="btn btn-label-danger markasAbsent_teacher"
-                                           data-bs-toggle="modal" data-bs-target="#markasAbsent_teacher"
-                                           data-class_id="{{ $item->id }}">
-                                            <i class='bx bxs-user-x me-1'></i> Absent
-                                        </a>
-                                    @endif
+                                    <div class="d-flex">
+                                        @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
+                                            @php
+                                                if ($item->type == 3) {
+                                                    $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
+                                                } else {
+                                                    $students = "";
+                                                }
+                                            @endphp
+                                            <button type="button" class="endclass btn btn-label-success"
+                                                    data-bs-toggle="modal" data-bs-target="#endclass"
+                                                    data-session_id='{{ $item->id }}' data-type='{{ $item->type }}'
+                                                    data-students="{{$students}}">
+                                                <i class='bx bx-check me-1'></i> End class
+                                            </button>
+                                        @endif
 
-                                    @if ($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
-                                                Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)))
-                                        @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
-                                            <a type='button' class='btn btn-label-info enter_class refresh-link'
-                                               target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
-                                               href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
-                                                    class='bx bx-door-open me-1'></i> Enter</a>
-                                            @if($item->type != 3)
-                                                <a type="button" class="btn btn-label-secondary cancel__btn"
-                                                   data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                   data-class_date="{{ $item->teacher_date }}"
-                                                   data-class_time="{{ $item->teacher_time }}"
-                                                   data-parent_id="{{ $item->parent_id }}"
-                                                   data-class_id="{{ $item->id }}"><i
-                                                        class='bx bxs-user-x me-1'></i>
-                                                    Cancel</a>
+                                        @if ($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
+                                                    Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)))
+                                            @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
+                                                <a type='button' class='btn btn-label-info enter_class refresh-link'
+                                                   target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
+                                                   href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
+                                                        class='bx bx-door-open me-1'></i> Enter</a>
                                             @endif
                                         @endif
-
-                                        @php $allowedValues = [3, 4, 5, 6, 7, 8, 9, 11]; @endphp
-                                        @if (in_array($item->status, $allowedValues))
-                                            {!! getStatusBadge($item->status) !!}
-                                        @endif
-                                    @endif
+                                        <div class="dropdown ms-2">
+                                            <button type="button"
+                                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div class="dropdown-menu">
+                                                @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
+                                                    <a type='button' class='dropdown-item enter_class' target='_blank'
+                                                       data-session_id='{{ $item->id }}' data-check='ture'
+                                                       href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
+                                                            class='bx bx-door-open me-1'></i> Enter again</a>
+                                                    @php
+                                                        if ($item->type == 3) {
+                                                            $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
+                                                        } else {
+                                                            $students = "";
+                                                        }
+                                                    @endphp
+                                                    <a type="button" class="dropdown-item markasAbsent_teacher"
+                                                       data-bs-toggle="modal" data-bs-target="#markasAbsent_teacher"
+                                                       href="javascript:void(0);" data-class_id="{{ $item->id }}">
+                                                        <i class='bx bxs-user-x me-1'></i> Absent
+                                                    </a>
+                                                @endif
+                                                @if (($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
+                                                    Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5))) and ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at) and $item->type != 3)
+                                                    <a class="dropdown-item cancel__btn"
+                                                       href="javascript:void(0);"
+                                                       data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                       data-class_date="{{ $item->teacher_date }}"
+                                                       data-class_time="{{ $item->teacher_time }}"
+                                                       data-parent_id="{{ $item->parent_id }}"
+                                                       data-class_id="{{ $item->id }}"><i
+                                                            class='bx bxs-user-x me-1'></i>
+                                                        Cancel</a>
+                                                @endif
+                                                @if($item->status == 2 and !is_null($item->t_start_at))
+                                                    <a class="dropdown-item sendReminder"
+                                                       data-csrf_token="{{ csrf_token() }}"
+                                                       data-session_id="{{ $item->id }}"
+                                                       href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                        Send Reminder</a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -226,7 +256,6 @@
                         <table class="table table-hover">
                             <thead>
                             <tr>
-                                <th>Class Date</th>
                                 <th>Class Time</th>
                                 <th>Student Name</th>
 
@@ -240,8 +269,15 @@
                             <tbody class="table-border-bottom-0">
                             @foreach ($tomorrow_sessions as $item)
                                 <tr>
-                                    <td>{{ date('Y-m-d', strtotime($item->teacher_date)) }}</td>
-                                    <td>{{ date('g:i A', strtotime($item->teacher_time)) }}</td>
+                                    <td> @if(isset($today))
+                                            @if(str_contains($today, "' , '"))
+                                                {{ date('Y-m-d', strtotime($item->teacher_date)) }}
+                                            @endif
+                                        @endif
+                                        <div>
+                                            {{ date('g:i A', strtotime($item->teacher_time)) }}
+                                        </div>
+                                    </td>
                                     <td>
                                         @if ($item->type == '3')
                                             <span class="badge bg-label-dark">Group</span>
@@ -426,7 +462,7 @@
                     <textarea name="notes" class="form-control" cols="30" rows="3" placeholder="Any notes?"></textarea>
                     <label for="" class="mt-3">Upload files</label>
                     <input type="file" name="images[]" multiple class="form-control">
-                    <label for="" class="mt-3">Attendance <small class="text-danger"></small></label>
+                    <label for="" id="attendance_label" class="mt-3">Attendance <small class="text-danger"></small></label>
                     <div class="mt-2">
                         <div class="row mt-2">
                             <div class="row" id="attendance_list" hidden>
@@ -457,11 +493,11 @@
                 <input type="hidden" name="class_id" class="class_id_form_add_queue">
 
                 <div class="modal-body">
-                    <label for="" class="mt-3">Upload video
+                    <label for="" class="mt-3">Upload file
                         {{-- <small class="text-danger"> *</small> --}}
                     </label>
                     <input type="file" name="video" class="form-control">
-                    <small>The video file size must not exceed 10 MB.</small>
+                    <small>The file size must not exceed 10 MB.</small>
                     <label for="" class="mt-3 d-block">Notes</label>
                     <textarea name="notes" class="form-control" cols="30" rows="3" placeholder="Any notes?"></textarea>
                 </div>
@@ -530,7 +566,61 @@
                           `;
                         $('#attendance_list').append(studentRow);
                     });
+                } else {
+                    $('#attendance_label').remove()
                 }
+            });
+
+            $(".sendReminder").on('click', function name(e) {
+                e.preventDefault();
+                let csrf_token = $(this).data('csrf_token');
+                let session_id = $(this).data('session_id');
+                Swal.fire({
+                    html: `Are you sure ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes!",
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var routey = "/management/send-session-reminder";
+
+                        $.ajax({
+                            url: link + routey,
+                            type: 'post',
+                            data: {
+                                session_id: session_id,
+                                _token: csrf_token,
+                            },
+                            success: function (data) {
+                                if (data.status == 1) {
+                                    Swal.fire(
+                                        'Successfully',
+                                        data.msg,
+                                        'success'
+                                    );
+                                } else if (data.status == 2) {
+                                    Swal.fire(
+                                        'Warning',
+                                        data.notes,
+                                        'warning'
+                                    )
+                                } else {
+                                    Swal.fire(
+                                        'Error',
+                                        data.msg,
+                                        'error'
+                                    )
+                                }
+                            },
+                        });
+                    }
+                });
             });
 
             // mark as absent

@@ -85,7 +85,7 @@ class SettingsController extends Controller
         ////////////////////////////
         $item = SystemNotify::find($request->id);
 
-        $inputs = $request->only(["appnotifiy", "invoice","invoicereminder", "classreminder",'classreminderteacher', "courseupdates_student", "course_updates", "family_status", "salaries",]);
+        $inputs = $request->only(["appnotifiy", "invoice","invoicereminder", "class_updates", "classreminder", 'classreminderteacher', "courseupdates_student", "course_updates", "family_status", "salaries",]);
 
 
         $item->update($inputs);

@@ -227,7 +227,7 @@ class Controller extends BaseController
             ]);
         }
 
-        if ($invoicey->system_notify == '1') {
+        if ($invoicey[$system_notify] == '1') {
             // as parent profile
             $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Student'], [
                 'user_id',
@@ -245,35 +245,40 @@ class Controller extends BaseController
                     return true;
                 }
             }
-        } elseif ($invoicey->system_notify == '2') {
+        } elseif ($invoicey[$system_notify] == '2') {
             // system chat
-        } elseif ($invoicey->system_notify == '3') {
+        } elseif ($invoicey[$system_notify] == '3') {
             // whatsapp
             $this->whatsappSender([$sendToGroup, $sendToPhone], "$message");
-        } elseif ($invoicey->system_notify == '4') {
+        } elseif ($invoicey[$system_notify] == '4') {
             // email
             Mail::to($email)->queue(new InvoiceEmail($emailData));
             return true;
         }
     }
 
-    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false, $mustGroup = false)
+    public function whatsappSender($groupID, $message, $priority = 'low', $mustPrivate = false, $mustGroup = false, $mustManagementGroup = false)
     {
         try {
-            if ($mustPrivate) {
-                $sendTo = "send-message";
-            } else if ($mustGroup) {
+            if ($mustManagementGroup) {
                 $sendTo = "send-group-message";
-                $groupID = $groupID[0];
+                $groupID = system_details()->group_id;
             } else {
-                $isGroup = system_details()->send_group;
-
-                if ($isGroup == 1) {
+                if ($mustPrivate) {
+                    $sendTo = "send-message";
+                } else if ($mustGroup) {
                     $sendTo = "send-group-message";
                     $groupID = $groupID[0];
                 } else {
-                    $sendTo = "send-message";
-                    $groupID = $groupID[1] . "@c.us";
+                    $isGroup = system_details()->send_group;
+
+                    if ($isGroup == 1) {
+                        $sendTo = "send-group-message";
+                        $groupID = $groupID[0];
+                    } else {
+                        $sendTo = "send-message";
+                        $groupID = $groupID[1] . "@c.us";
+                    }
                 }
             }
             dispatch(new SendWhatsAppMessage($groupID, $message, $sendTo, "POST"))->onQueue($priority);
@@ -520,9 +525,6 @@ class Controller extends BaseController
                 $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
                 $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
 
-                $AppMessage = '';
-                $whatsappMessage = '';
-                $emailMessage = '';
                 if (is_null($customMessage)) {
                     if ($type == "1") {
                         // waiting
@@ -638,7 +640,6 @@ class Controller extends BaseController
                 }
             }
         } else {
-
             $studentName = $session->student->name;
             $studentTime = date('h:i A', strtotime($session->student_time));
             $teacher_id = $session->teacher_id;
@@ -650,9 +651,6 @@ class Controller extends BaseController
             $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
             $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
 
-            $AppMessage = '';
-            $whatsappMessage = '';
-            $emailMessage = '';
             if (is_null($customMessage)) {
                 if ($type == "1") {
                     // waiting
@@ -672,7 +670,7 @@ class Controller extends BaseController
                     $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                 } elseif ($type == "5") {
                     // teacher ended class
-                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . system_details()->company_name . " Support team*";
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . system_details()->company_name . " Support team*";
                     $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
                     $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . system_details()->company_name . " Support team";
                 } elseif ($type == "6") {

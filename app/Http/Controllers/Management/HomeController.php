@@ -85,7 +85,7 @@ class HomeController extends Controller
                 })
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
-            } else {
+        } else {
             $const_data = MemberCourseDetails::with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
@@ -729,18 +729,18 @@ class HomeController extends Controller
             if ($session->type == 3) {
                 $group_sessions = $session->groupSessions;
                 foreach ($group_sessions as $group_session) {
-                    $data = $this->whatsappSender([$group_session->parent->group_id,$group_session->parent->phone],
+                    $data = $this->whatsappSender([$group_session->parent->group_id, $group_session->parent->phone],
                         "$request->wa_message", "veryhigh");
                 }
             } else {
-                $data = $this->whatsappSender([$session->parent->group_id,$session->parent->phone],
+                $data = $this->whatsappSender([$session->parent->group_id, $session->parent->phone],
                     "$request->wa_message", "veryhigh");
             }
         }
         if ($request->send_teacher == 'on') {
-            $data = $this->whatsappSender([$session->teacher->group_id,$session->teacher->phone],
-            "$request->wa_message",
-            "veryhigh");
+            $data = $this->whatsappSender([$session->teacher->group_id, $session->teacher->phone],
+                "$request->wa_message",
+                "veryhigh");
         }
 
         if (!is_null($data)) {
@@ -1026,5 +1026,12 @@ class HomeController extends Controller
                 ], 200);
             }
         }
+    }
+
+    public function sendWhatsappTest($var)
+    {
+        return response()->json([
+            "response" => "asdasd",
+        ]);
     }
 }
