@@ -506,7 +506,7 @@ foreach ($data as $detail) {
             $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
         }
         $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => round($total) * 100,
+            'amount' => round($total,2) * 100,
             'currency' => $invoice->currency,
             // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
             //            'automatic_payment_methods' => [
