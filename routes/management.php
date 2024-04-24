@@ -294,7 +294,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     Route::post('edit-class', 'MemberCourseDetailsController@edit_one_class')->name('edit.class');
     Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
-    Route::post('send-whatsapp-test', 'Controller@sendWhatsappTest');
+    Route::post('send-whatsapp-test', 'HomeController@sendWhatsappTest');
     // sessions actions
 
     // public holiday

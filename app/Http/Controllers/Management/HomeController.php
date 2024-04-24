@@ -1028,10 +1028,40 @@ class HomeController extends Controller
         }
     }
 
-    public function sendWhatsappTest($var)
+    public function sendWhatsappTest(Request $request)
     {
-        return response()->json([
-            "response" => "asdasd",
+        $main_validator = Validator::make($request->all(), [
+            'type' => 'required|numeric|min:1|max:2'
         ]);
+
+        if ($main_validator->fails()) {
+            return response()->json([
+               "msg" => "Type is required",
+               "status" => 0
+            ], 200);
+        }
+
+        if ($request->type == 1) {
+            $result = $this->whatsappSender(null, "This is a test from " . system_details()->company_name, 'high', mustManagementGroup: true);
+        }
+
+        if ($request->type == 2) {
+            $request->validate([
+                "phone" => "required|numeric"
+            ]);
+            $result = $this->whatsappSender($request->phone . "@c.us", "This is a test from " . system_details()->company_name, 'high', mustPrivate: true);
+        }
+
+        if (!$result) {
+            return response()->json([
+                "msg" => "Something Went Wrong, try again later",
+                "status" => 0
+            ], 200);
+        } else {
+            return response()->json([
+                "msg" => "Message Sent Successfully",
+                "status" => 1
+            ], 200);
+        }
     }
 }

@@ -215,9 +215,8 @@
                         "Content-Type": "application/json"
                     },
                     data: JSON.stringify({
+                        "_token": "{{csrf_token()}}",
                         "type": 1,
-                        "groupName": "{{system_details()->group_id}}",
-                        "message": "This is a test from {{system_details()->company_name}} whatsapp"
                     }),
                     beforeSend: function () {
                         $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
@@ -225,7 +224,22 @@
                         Loading...
                     </button>`);
                     },
-                    success: function (obj) {
+                    success: function (data) {
+                        if (data.status == 1) {
+                            Swal.fire({
+                                title: 'Success',
+                                text: data.msg,
+                                icon: 'success',
+                                padding: '2em'
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.msg,
+                                icon: 'error',
+                                padding: '2em'
+                            })
+                        }
                         $('#QrContainer').html(``);
                     },
                     error: function (xhr, status, error) {
@@ -244,6 +258,8 @@
                 const countryData = iti.getSelectedCountryData();
                 const countryIso = countryData.iso2.toUpperCase();
 
+                console.log("clicked")
+
                 const data = window.libphonenumber.parsePhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso);
                 if (window.libphonenumber.isValidPhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso)) {
                     $.ajax({
@@ -254,9 +270,9 @@
                             "Content-Type": "application/json"
                         },
                         data: JSON.stringify({
-                            "type": 0,
-                            "groupName": data.countryCallingCode + data.nationalNumber + "@c.us",
-                            "message": "This is a test from {{system_details()->company_name}} whatsapp"
+                            "_token": "{{csrf_token()}}",
+                            "type": 2,
+                            "phone": data.countryCallingCode + data.nationalNumber
                         }),
                         beforeSend: function () {
                             $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
@@ -264,7 +280,22 @@
                         Loading...
                     </button>`);
                         },
-                        success: function (obj) {
+                        success: function (data ) {
+                            if (data.status == 1) {
+                                Swal.fire({
+                                    title: 'Success',
+                                    text: data.msg,
+                                    icon: 'success',
+                                    padding: '2em'
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.msg,
+                                    icon: 'error',
+                                    padding: '2em'
+                                })
+                            }
                             $('#QrContainer').html(``);
                         },
                         error: function (xhr, status, error) {
