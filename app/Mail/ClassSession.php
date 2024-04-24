@@ -12,7 +12,6 @@ use Illuminate\Mail\Mailables\Address;
 class ClassSession extends Mailable
 {
     use Queueable, SerializesModels;
-
     /**
      * Create a new message instance.
      *

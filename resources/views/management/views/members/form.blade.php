@@ -12,7 +12,7 @@
 <select name="language" class="form-control {{ ($errors->has('language') ? ' is-invalid' : null)}}">
     <option value="" disabled>Select language</option>
     @foreach($languages as $language)
-    <option value="{{$language->id}}">{{$language->name}} ({{$language->name_native}})</option>
+    <option value="{{$language->id}}" @if(isset($item) && $item->language==$language->id) selected @endif >{{$language->name}} ({{$language->name_native}})</option>
     @endforeach
 </select>
 
@@ -35,11 +35,11 @@
 <div class="row">
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Teacher Notes </label><small> [optional]</small>
-        <textarea name="teacher_note" placeholder="Teacher Notes"  class="form-control" rows="3"></textarea>
+        <textarea name="teacher_note" placeholder="Teacher Notes"  class="form-control" rows="3">@if(isset($item)) {{$item->teacher_note}} @endif</textarea>
     </div>
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Admin Notes </label><small> [optional]</small>
-        <textarea name="admin_note" placeholder="Admin Notes" class="form-control" rows="3"></textarea>
+        <textarea name="admin_note" placeholder="Admin Notes" class="form-control" rows="3">@if(isset($item)) {{$item->admin_note}} @endif</textarea>
     </div>
 </div>
 

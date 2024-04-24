@@ -1,5 +1,12 @@
 @extends('management.layouts.app')
 @section('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <style>
+        .btn {
+            white-space: nowrap;
+        }
+    </style>
 @endsection
 
 
@@ -7,8 +14,31 @@
 @section('content')
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h5>Whatsapp Settings</h5>
+            <div class="card-header d-flex align-content-center justify-content-between">
+                <div class="d-flex align-content-center">
+                    <h4>Whatsapp Settings</h4>
+                    <div class="ms-4">
+                        <div id="trueStatus" style="display:none">
+                            <span class="badge bg-label-success fw-bolder">Connected</span>
+                        </div>
+                        <div id="intermediateStatus" style="display:none">
+                            <span class="badge bg-label-success fw-bolder">Connecting</span>
+                        </div>
+                        <div id="falseStatus" style="display:none">
+                            <span class="badge bg-label-danger fw-bolder">Disconnected</span>
+                        </div>
+                    </div>
+                    <div id="user" class="ms-4 fs-6"></div>
+                </div>
+                <div id="whatsapp-controllers">
+                    <a href="javascript:void(0)" id="restartController"
+                       class="btn btn-label-gray">Restart</a>
+                    <a href="javascript:void(0)" id="falseController" style="display: none"
+                       class="btn btn-label-success alertDone">Connect</a>
+                    <a href="javascript:void(0)" id="trueController" style="display: none"
+                       class="btn btn-label-danger disconnect">Disconnect</a>
+                    {{-- <a href="javascript:void(0)" class="btn btn-label-primary sendMessage">sendMessage</a> --}}
+                </div>
             </div>
             <div class="card-body">
                 <div id="QrContainer">
@@ -24,22 +54,20 @@
                         aria-valuemax="100"></div>
                 </div>
                 <p class="card-text fw-bolder mt-4" id="alarm-status">
-                <div id="trueStatus" style="display:none">
-                    Status: <span class="badge bg-label-success fw-bolder">Connected</span>
-                </div>
-                <div id="falseStatus" style="display:none">
-                    Status: <span class="badge bg-label-danger fw-bolder">Disconnected</span>
-                </div>
                 </p>
-                <div id="whatsapp-controllers">
-                    <a href="javascript:void(0)" id="falseController" style="display: none"
-                       class="btn btn-label-success alertDone">Connect</a>
-                    <a href="javascript:void(0)" id="trueController" style="display: none"
-                       class="btn btn-label-danger disconnect">Disconnect</a>
-                    {{-- <a href="javascript:void(0)" class="btn btn-label-primary sendMessage">sendMessage</a> --}}
+            </div>
+            <div id="test_stage"
+                 class="d-flex justify-content-center mb-3 align-items-start align-items-sm-center d-none"
+                 style="max-height: fit-content;">
+                <div id="group_test" class="me-5 d-flex">
+                    <button id="groupTestBtn" class="btn btn-primary me-3">Test Group Activity</button>
+                    <input name="number" id="groupTest" class="form-control" value="{{system_details()->group_name}}"
+                           readonly/>
                 </div>
-
-
+                <div id="private_test" class="ms-5 d-flex col-md-5">
+                    <button id="privateTestNumberBtn" class="btn btn-primary me-3">Test Private Activity</button>
+                    <input name="number" id="privateTestNumber" type="number" class="form-control"/>
+                </div>
             </div>
         </div>
     </div>
@@ -50,6 +78,10 @@
     <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"
             integrity="sha384-Gr6Lu2Ajx28mzwyVR8CFkULdCU7kMlZ9UthllibdOSo6qAiN+yXNHqtgdTvFXMT4"
             crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.10.56/bundle/libphonenumber-js.min.js"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
         const serverUrl = "{{env("WHATSAPP_SERVER_URL")}}";
@@ -60,13 +92,13 @@
         socket.on("connection");
         socket.on('status', function (data) {
             if (data.status === 'ready') {
-                $('#trueStatus').prepend(
-                    `Number: <span class="badge bg-label-info fw-bolder">` +
+                $('#user').prepend(
+                    `<span class="badge bg-label-info fw-bolder">` +
                     data.user + `</span><br>`);
-                $('#trueStatus').toggle();
-                $('#trueController').toggle();
-                $('#falseStatus').toggle();
-                $('#falseController').toggle();
+                $('#intermediateStatus').hide();
+                $('#trueStatus').show();
+                $('#trueController').show();
+                $('#test_stage').removeClass('d-none');
             } else if (data.status === 'loading') {
                 if (progressBarBox.hidden) {
                     qr.hidden = true;
@@ -75,6 +107,11 @@
                 progressBar.style.width = data.percent + '%';
             } else if (data.status === 'authenticated') {
                 progressBarBox.hidden = true;
+                $('#trueController').hide();
+                $('#falseController').hide();
+                $('#trueStatus').hide();
+                $('#falseStatus').hide();
+                $('#intermediateStatus').show();
             } else if (data.status === 'auth_failure') {
                 console.log('auth_failure');
             } else if (data.status === 'disconnected') {
@@ -88,6 +125,12 @@
     <script>
         $(function () {
             'use strict';
+
+            const input = document.getElementById("privateTestNumber");
+            const iti = window.intlTelInput(input, {
+                separateDialCode: true,
+                utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js",
+            });
 
             $.ajax({
                 url: serverUrl + "/is-authenticated",
@@ -103,44 +146,28 @@
                     </button>`);
                 },
                 success: function (obj) {
-                    // console.log(xhr.status)
-
                     var data = obj.data;
-                    // var status = obj.data;
-                    if (data == false) {
-
-                        console.log(obj)
+                    if (!data) {
                         $('#QrContainer').html('');
                         $('#' + data + 'Status').toggle();
                         $('#' + data + 'Controller').toggle();
                     } else {
                         data = true;
                         var auther = obj.data
-                        // Original string
                         var originalString = auther;
-
-                        // Letters to be removed
                         var lettersToRemove = "@c.us";
-
-                        // Regular expression to match letters to be removed
                         var regex = new RegExp("[" + lettersToRemove + "]", "g");
-
-                        // Remove specified letters from the string
                         var modifiedString = originalString.replace(regex, '');
 
-                        $('#trueStatus').prepend(
-                            `Number: <span class="badge bg-label-info fw-bolder">` +
+                        $('#user').prepend(
+                            `<span class="badge bg-label-info fw-bolder">` +
                             modifiedString + `</span><br>`);
-                        console.log(obj)
+
                         $('#QrContainer').html('');
-                        $('#' + data + 'Status').toggle();
-                        $('#' + data + 'Controller').toggle();
+                        $('#' + data + 'Status').show();
+                        $('#' + data + 'Controller').show();
+                        $('#test_stage').removeClass('d-none');
                     }
-
-
-                    // if (data != true || data != false) {
-                    //     $('#QrContainer').html(`<span class="alert alert-danger">Error try again, or contact with developer1</span>`);
-                    // }
 
                 },
                 error: function (xhr, status, error) {
@@ -149,6 +176,142 @@
                     );
 
                     // alert('error');
+                }
+            })
+
+            $("#restartController").on('click', function () {
+                $.ajax({
+                    url: serverUrl + "/restart",
+                    method: 'POST',
+                    dataType: 'json',
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    beforeSend: function () {
+                        $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                        <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                        Loading...
+                    </button>`);
+                    },
+                    success: function (obj) {
+                        window.location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        $('#QrContainer').html(
+                            `<span class="alert alert-danger">Error try again, or contact with developer20    </span>`
+                        );
+
+                        // alert('error');
+                    }
+                })
+            });
+
+            $('#groupTestBtn').on('click', function () {
+                $.ajax({
+                    url: link + "/management/send-whatsapp-test",
+                    method: 'post',
+                    dataType: 'json',
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    data: JSON.stringify({
+                        "_token": "{{csrf_token()}}",
+                        "type": 1,
+                    }),
+                    beforeSend: function () {
+                        $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                        <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                        Loading...
+                    </button>`);
+                    },
+                    success: function (data) {
+                        if (data.status == 1) {
+                            Swal.fire({
+                                title: 'Success',
+                                text: data.msg,
+                                icon: 'success',
+                                padding: '2em'
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.msg,
+                                icon: 'error',
+                                padding: '2em'
+                            })
+                        }
+                        $('#QrContainer').html(``);
+                    },
+                    error: function (xhr, status, error) {
+                        $('#QrContainer').html(
+                            `<span class="alert alert-danger">Error try again, or contact with developer20    </span>`
+                        );
+
+                        // alert('error');
+                    }
+                })
+            })
+
+            $('#privateTestNumberBtn').on('click', function () {
+                const number = input.value.trim();
+
+                const countryData = iti.getSelectedCountryData();
+                const countryIso = countryData.iso2.toUpperCase();
+
+                console.log("clicked")
+
+                const data = window.libphonenumber.parsePhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso);
+                if (window.libphonenumber.isValidPhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso)) {
+                    $.ajax({
+                        url: link + "/management/send-whatsapp-test",
+                        method: 'post',
+                        dataType: 'json',
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        data: JSON.stringify({
+                            "_token": "{{csrf_token()}}",
+                            "type": 2,
+                            "phone": data.countryCallingCode + data.nationalNumber
+                        }),
+                        beforeSend: function () {
+                            $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
+                        <span class="spinner-border me-1" role="status" aria-hidden="true"></span>
+                        Loading...
+                    </button>`);
+                        },
+                        success: function (data ) {
+                            if (data.status == 1) {
+                                Swal.fire({
+                                    title: 'Success',
+                                    text: data.msg,
+                                    icon: 'success',
+                                    padding: '2em'
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.msg,
+                                    icon: 'error',
+                                    padding: '2em'
+                                })
+                            }
+                            $('#QrContainer').html(``);
+                        },
+                        error: function (xhr, status, error) {
+                            $('#QrContainer').html(
+                                `<span class="alert alert-danger">Error try again, or contact with developer20    </span>`
+                            );
+                        }
+                    })
+
+                } else {
+                    Swal.fire({
+                        title: 'Error',
+                        text: "Please Add a Valid Phone Number",
+                        icon: 'error',
+                        padding: '2em'
+                    })
                 }
             })
 
@@ -209,34 +372,16 @@
                 })
             })
 
-
             $('.sendMessage').on('click', function () {
-
-
                 $.ajax({
-                    url: serverUrl + "/grop-send-message", // group name
-                    // url: serverUrl + "/send-message", // group id
+                    url: serverUrl + "/grop-send-message",
                     method: 'POST',
                     headers: {
                         "Content-Type": "application/json"
                     },
                     data: JSON.stringify({
-                        /*
-                        Create Group
-                        //"group_name": "From_laravel_system", // create new group, Will return group id
-                        */
-                        /* send to group using ID
-                        returned Message sent successfully!
-                        "number": "120363163932318259@g.us",
-                        "message": "send by group id"
-                        */
-                        /*
-                        send group name
-                        */
                         "groupName": "Api",
                         "message": "send this message to Api group"
-
-
                     }),
                     beforeSend: function () {
                         $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">

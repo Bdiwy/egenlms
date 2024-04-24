@@ -85,7 +85,7 @@ class HomeController extends Controller
                 })
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
-            } else {
+        } else {
             $const_data = MemberCourseDetails::with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
         }
 
@@ -729,18 +729,18 @@ class HomeController extends Controller
             if ($session->type == 3) {
                 $group_sessions = $session->groupSessions;
                 foreach ($group_sessions as $group_session) {
-                    $data = $this->whatsappSender([$group_session->parent->group_id,$group_session->parent->phone],
+                    $data = $this->whatsappSender([$group_session->parent->group_id, $group_session->parent->phone],
                         "$request->wa_message", "veryhigh");
                 }
             } else {
-                $data = $this->whatsappSender([$session->parent->group_id,$session->parent->phone],
+                $data = $this->whatsappSender([$session->parent->group_id, $session->parent->phone],
                     "$request->wa_message", "veryhigh");
             }
         }
         if ($request->send_teacher == 'on') {
-            $data = $this->whatsappSender([$session->teacher->group_id,$session->teacher->phone],
-            "$request->wa_message",
-            "veryhigh");
+            $data = $this->whatsappSender([$session->teacher->group_id, $session->teacher->phone],
+                "$request->wa_message",
+                "veryhigh");
         }
 
         if (!is_null($data)) {
@@ -1025,6 +1025,43 @@ class HomeController extends Controller
                     'status' => 0
                 ], 200);
             }
+        }
+    }
+
+    public function sendWhatsappTest(Request $request)
+    {
+        $main_validator = Validator::make($request->all(), [
+            'type' => 'required|numeric|min:1|max:2'
+        ]);
+
+        if ($main_validator->fails()) {
+            return response()->json([
+               "msg" => "Type is required",
+               "status" => 0
+            ], 200);
+        }
+
+        if ($request->type == 1) {
+            $result = $this->whatsappSender(null, "This is a test from " . system_details()->company_name, 'high', mustManagementGroup: true);
+        }
+
+        if ($request->type == 2) {
+            $request->validate([
+                "phone" => "required|numeric"
+            ]);
+            $result = $this->whatsappSender($request->phone . "@c.us", "This is a test from " . system_details()->company_name, 'high', mustPrivate: true);
+        }
+
+        if (!$result) {
+            return response()->json([
+                "msg" => "Something Went Wrong, try again later",
+                "status" => 0
+            ], 200);
+        } else {
+            return response()->json([
+                "msg" => "Message Sent Successfully",
+                "status" => 1
+            ], 200);
         }
     }
 }

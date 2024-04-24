@@ -64,7 +64,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
     return true;
-    
+
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -290,9 +290,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('mark-as-attend', 'MemberCourseDetailsController@mark_as_attend');
     Route::post('mark-as-absent', 'MemberCourseDetailsController@mark_as_absent');
     Route::post('send-login-data', 'MemberCourseDetailsController@send_login_data');
+    Route::post('send-session-reminder', 'MemberCourseDetailsController@send_session_reminder');
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     Route::post('edit-class', 'MemberCourseDetailsController@edit_one_class')->name('edit.class');
     Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
+    Route::post('send-whatsapp-test', 'HomeController@sendWhatsappTest');
     // sessions actions
 
     // public holiday

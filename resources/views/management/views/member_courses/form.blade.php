@@ -95,7 +95,7 @@
             </div>
         </div>
 
-        <div class="d-none">
+        <div class="">
             <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
             <div class="my-2">
                 <div class="d-grid gap-1 mt-2 d-flex">
