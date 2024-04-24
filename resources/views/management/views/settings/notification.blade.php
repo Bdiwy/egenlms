@@ -94,7 +94,7 @@
                                 <tr>
                                     <td class="text-nowrap">Class Update</td>
                                     <td>
-                                        <select name="classreminderteacher" id="" class="form-control">
+                                        <select name="class_updates" id="" class="form-control">
                                             <option value="0" {{ $data->class_updates == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->class_updates == '1' ? 'selected' : '' }}>As
@@ -114,7 +114,7 @@
                                 <tr>
                                     <td class="text-nowrap">Class Reminders Student</td>
                                     <td>
-                                        <select name="classreminder" id="" class="form-control">
+                                        <select name="classreminder" id="classreminder" class="form-control">
                                             <option value="0" {{ $data->classreminder == '0' ? 'selected' : '' }}>Off
                                             </option>
                                             <option value="1" {{ $data->classreminder == '1' ? 'selected' : '' }}>As

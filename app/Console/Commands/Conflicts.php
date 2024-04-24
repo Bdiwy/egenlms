@@ -2,10 +2,11 @@
 
 namespace App\Console\Commands;
 
+use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
+use App\Http\Controllers\Controller;
 
 class Conflicts extends Command
 {
@@ -32,8 +33,11 @@ class Conflicts extends Command
     {
         $timezones = Student::distinct()->where('status', "Active")->pluck('timezone');
         $timezones_with_possible_conflicts = [];
+
+        $controller = new Controller;
+
         foreach ($timezones as $timezone) {
-            $today = $this->getCurrentTimeInTimezone($timezone)->startOfDay();
+            $today = $controller->getCurrentTimeInTimezone($timezone)->startOfDay();
             $transitionDate = $this->getNextTransitionDate($timezone);
             if ($transitionDate !== false && $transitionDate->between($today, $today->copy()->addWeek(), true)) {
                 $timezones_with_possible_conflicts[] = $timezone;
@@ -53,7 +57,7 @@ class Conflicts extends Command
                         $time = $day->time;
                         $duration = $day->duration;
                         $student_time = Carbon::parse($time, 'UTC');
-                        $teacher_time = $student_time->copy()->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
+                        $teacher_time = $student_time->copy()->addHours($controller->getTimezoneDiff($parent_tz, $teacher_tz));
 
                         // check/get teacher day
                         $day_diff = $student_time->diffInDays($teacher_time);
@@ -68,13 +72,13 @@ class Conflicts extends Command
                             if ($this->isDaylightSavingTime($parent_tz)) {
                                 // Add 1 hour if DST is observed
                                 $teacher_time->addHour();
-                                if (!$teacher_time->isSameDay($student_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz)))) {
+                                if (!$teacher_time->isSameDay($student_time->addHours($controller->getTimezoneDiff($parent_tz, $teacher_tz)))) {
                                     $day_code = ($day_code + 8) % 7; //get tomorrow
                                 }
                             } else {
                                 // Subtract 1 hour if DST is not observed
                                 $teacher_time->subHour();
-                                if (!$teacher_time->isSameDay($student_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz)))) {
+                                if (!$teacher_time->isSameDay($student_time->addHours($controller->getTimezoneDiff($parent_tz, $teacher_tz)))) {
                                     $day_code = ($day_code + 6) % 7; //get yesterday
                                 }
                             }
@@ -164,7 +168,9 @@ class Conflicts extends Command
 
     private function isDaylightSavingTime($timezone)
     {
-        $currentDate = $this->getCurrentTimeInTimezone($timezone);
+        $controller = new Controller;
+
+        $currentDate = $controller->getCurrentTimeInTimezone($timezone);
 
         // Get the transition dates for daylight saving time
         $transitions = array_chunk(timezone_transitions_get(timezone_open($timezone)), 2);

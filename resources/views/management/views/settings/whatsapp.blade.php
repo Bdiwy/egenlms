@@ -56,7 +56,8 @@
                 <p class="card-text fw-bolder mt-4" id="alarm-status">
                 </p>
             </div>
-            <div id="test_stage" class="d-flex justify-content-center mb-3 align-items-start align-items-sm-center d-none"
+            <div id="test_stage"
+                 class="d-flex justify-content-center mb-3 align-items-start align-items-sm-center d-none"
                  style="max-height: fit-content;">
                 <div id="group_test" class="me-5 d-flex">
                     <button id="groupTestBtn" class="btn btn-primary me-3">Test Group Activity</button>
@@ -94,9 +95,9 @@
                 $('#user').prepend(
                     `<span class="badge bg-label-info fw-bolder">` +
                     data.user + `</span><br>`);
-                $('#intermediateStatus').toggle();
-                $('#falseStatus').toggle();
-                $('#falseController').show();
+                $('#intermediateStatus').hide();
+                $('#trueStatus').show();
+                $('#trueController').show();
                 $('#test_stage').removeClass('d-none');
             } else if (data.status === 'loading') {
                 if (progressBarBox.hidden) {
@@ -205,17 +206,17 @@
                 })
             });
 
-            $('#groupTestBtn').on('click', function() {
+            $('#groupTestBtn').on('click', function () {
                 $.ajax({
-                    url: serverUrl + "/send-group-message",
+                    url: link + "/management/send-whatsapp-test",
                     method: 'post',
                     dataType: 'json',
                     headers: {
                         "Content-Type": "application/json"
                     },
                     data: JSON.stringify({
-                        "groupName": "{{system_details()->group_id}}",
-                        "message": "This is a test from {{system_details()->company_name}} whatsapp"
+                        "_token": "{{csrf_token()}}",
+                        "type": 1,
                     }),
                     beforeSend: function () {
                         $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
@@ -223,7 +224,22 @@
                         Loading...
                     </button>`);
                     },
-                    success: function (obj) {
+                    success: function (data) {
+                        if (data.status == 1) {
+                            Swal.fire({
+                                title: 'Success',
+                                text: data.msg,
+                                icon: 'success',
+                                padding: '2em'
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: data.msg,
+                                icon: 'error',
+                                padding: '2em'
+                            })
+                        }
                         $('#QrContainer').html(``);
                     },
                     error: function (xhr, status, error) {
@@ -236,24 +252,27 @@
                 })
             })
 
-            $('#privateTestNumberBtn').on('click', function() {
+            $('#privateTestNumberBtn').on('click', function () {
                 const number = input.value.trim();
 
                 const countryData = iti.getSelectedCountryData();
                 const countryIso = countryData.iso2.toUpperCase();
 
+                console.log("clicked")
+
                 const data = window.libphonenumber.parsePhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso);
                 if (window.libphonenumber.isValidPhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso)) {
                     $.ajax({
-                        url: serverUrl + "/send-message",
+                        url: link + "/management/send-whatsapp-test",
                         method: 'post',
                         dataType: 'json',
                         headers: {
                             "Content-Type": "application/json"
                         },
                         data: JSON.stringify({
-                            "groupName": data.countryCallingCode + data.nationalNumber + "@c.us",
-                            "message": "This is a test from {{system_details()->company_name}} whatsapp"
+                            "_token": "{{csrf_token()}}",
+                            "type": 2,
+                            "phone": data.countryCallingCode + data.nationalNumber
                         }),
                         beforeSend: function () {
                             $('#QrContainer').html(`<button class="btn btn-primary" type="button" disabled="">
@@ -261,7 +280,22 @@
                         Loading...
                     </button>`);
                         },
-                        success: function (obj) {
+                        success: function (data ) {
+                            if (data.status == 1) {
+                                Swal.fire({
+                                    title: 'Success',
+                                    text: data.msg,
+                                    icon: 'success',
+                                    padding: '2em'
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: data.msg,
+                                    icon: 'error',
+                                    padding: '2em'
+                                })
+                            }
                             $('#QrContainer').html(``);
                         },
                         error: function (xhr, status, error) {
