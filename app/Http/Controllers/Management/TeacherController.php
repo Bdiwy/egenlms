@@ -376,15 +376,12 @@ class TeacherController extends Controller
 
                                 $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-
-                                // $new_data_v1 = day_name_fun($sched->value) == day_name_fun($index)"
-
-                                // $new_data_v1 = "<a target='_blank' class='btn btn-label-warning' href='" .  . "'>" . $member_course->family_member->name . " </a>";
-
                                 $timeParts = explode(':', $sched->time);
 
                                 // Create a Carbon instance for the current date and set the time
-                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+
                                 $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
                                 // Convert the time to the desired timezone
@@ -402,6 +399,7 @@ class TeacherController extends Controller
                                     $newindex = (day_name_fun($index) + 6) % 7;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
+
                             }
                         }
                     }
