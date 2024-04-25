@@ -138,9 +138,27 @@ class MemberCourseController extends Controller
         return response()->json($schedule);
     }
 
+    public function checkScheduleAvailability(Request $request)
+    {
+//        return $request;
+        foreach ($request->schedule as $day) {
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where('teacher_id', $request->teacher_id)
+                ->whereJsonContains('schedule', ['value' => $day['value']])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->where([['teacher_id', $request->teacher_id], ['day', day_code($day['value'])]])->get();
+            $result = checkAvailablitiyTeacher(Carbon::createFromFormat('D H:i', $day['value'] . " " . $day['time'], parent_tz($request->parent_id)));
+        }
+    }
+
     public function store(Request $request, $id, $student_id)
     {
-//                return $request;
+//        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -151,50 +169,52 @@ class MemberCourseController extends Controller
             't_hour_rate' => 'required|numeric'
             // 'value.*' => 'required',
         ]);
-        try {
-            $containsValue = false;
-            foreach ($request->schedule as $item) {
-                if (isset($item['value'])) {
-                    $containsValue = true;
-                    break;
-                }
-            }
-            // $weeks_to_repeat = 4;
-            if (!$containsValue) {
-                session()->flash('danger', 'Please Select At Least 1 Day');
-                return redirect()->back()->withInput();
-            }
 
+        $containsValue = false;
+        foreach ($request->schedule as $item) {
+            if (isset($item['value'])) {
+                $containsValue = true;
+                break;
+            }
+        }
+        // $weeks_to_repeat = 4;
+        if (!$containsValue) {
+            session()->flash('danger', 'Please Select At Least 1 Day');
+            return redirect()->back()->withInput();
+        }
+
+        try {
             DB::beginTransaction();
             $parent = Student::find($id);
-            $mem = MemberCourseDetails::where('parent_id', $parent->id)->first();
-            // $student_course = MemberCourse::find( $mem->member_course_id);
             $parent_hour_rate = $parent->hour_rate; # total parent hours
             $course_type = $parent->course_type;
-            $total_hour_parent = $parent->total_hour;
-            $total_hour_parent_duration = $parent->total_hour * 60;
             $max_course_duration = $request->suggested_total_hours * 60;
             $total_hour_parent_duration = $parent->total_hour * 60;
-            $unseen_total_course_duration = 0;
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where('teacher_id', $request->teacher_id)
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->where('teacher_id', $request->teacher_id)->get();
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
             $unseen_total_course_duration = 0;
-            $currentDate = $startDate->copy();
             $dates = [];
             $counter = 0;
             $startDates = Carbon::createFromFormat('Y-m-d', $request['start_date']);
             $currentDate = $startDates->copy();
             // Add four weeks to the start date
             // $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
-            $stude = FamilyMembers::where('parent_id', $parent->id)->count();
-            $hour_for_student = $parent->total_hour / $stude;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
+                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth();
                 }
-                // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
 
@@ -381,13 +401,13 @@ class MemberCourseController extends Controller
                 $parent_tz = $parent->timezone; # get parent tz from DB
                 $system_tz = system_tz(); # get system tz from DB
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $student_time = date('Y-m-d H:i', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
                 $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
                 $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $sessions);
 
 
                 if ($checkTeacher[0]) {
@@ -520,10 +540,19 @@ class MemberCourseController extends Controller
             $parent = Student::find($id);
             $parent_hour_rate = $parent->hour_rate; # total parent hours
             $course_type = $parent->course_type;
-            $max_course_duration = $request->suggested_total_hours;
             $total_hour_parent_duration = $parent->total_hour * 60;
             $max_course_duration = $request->suggested_total_hours * 60;
-            $unseen_total_course_duration = 0;
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where('teacher_id', $request->teacher_id)
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->where('teacher_id', $request->teacher_id)->get();
+
 
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
@@ -533,8 +562,8 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
+                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth();
                 }
                 // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -693,7 +722,7 @@ class MemberCourseController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $sessions);
 
 
                 if ($checkTeacher[0]) {
@@ -835,18 +864,18 @@ class MemberCourseController extends Controller
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
     {
+        $request->validate([
+            'start_date' => 'required',
+            'suggested_total_hours' => 'required|numeric',
+            'teacher_id' => 'required|numeric',
+            'course_id' => 'required|numeric',
+            'schedule' => 'required|array',
+            's_hour_rate' => 'required|numeric',
+            't_hour_rate' => 'required|numeric',
+            'course_edit_type' => 'required'  // 0 => current | 1 => default
+        ]);
         try {
             DB::beginTransaction();
-            $request->validate([
-                'start_date' => 'required',
-                'suggested_total_hours' => 'required|numeric',
-                'teacher_id' => 'required|numeric',
-                'course_id' => 'required|numeric',
-                'schedule' => 'required|array',
-                's_hour_rate' => 'required|numeric',
-                't_hour_rate' => 'required|numeric',
-                'course_edit_type' => 'required'  // 0 => current | 1 => default
-            ]);
 
             $containsValue = false;
             foreach ($request->schedule as $item) {
@@ -870,6 +899,17 @@ class MemberCourseController extends Controller
             $total_hour_parent_duration = $parent->total_hour * 60;
             $unseen_total_course_duration = 0;
 
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
             $currentDate = $startDate->copy();
@@ -877,7 +917,7 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
                 // return $invoice_date;
@@ -1083,7 +1123,7 @@ class MemberCourseController extends Controller
 
                     $duration = $schedual_item['duration'];
                     $teacher_id = $inputs['teacher_id'];
-                    $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
+                    $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
 
 
                     if ($checkTeacher[0]) {
@@ -1168,6 +1208,17 @@ class MemberCourseController extends Controller
             $total_hour_parent_duration = $parent->total_hour * 60;
             $unseen_total_course_duration = 0;
 
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['family_member_id', '!=', $course_member->family_member_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
             $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
             $total_course_duration = 0;
             $currentDate = $startDate->copy();
@@ -1175,7 +1226,7 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
                 // return $invoice_date;
@@ -1362,8 +1413,7 @@ class MemberCourseController extends Controller
 
                     $duration = $schedual_item['duration'];
                     $teacher_id = $inputs['teacher_id'];
-                    $checkTeacher = checkAvailablitiyTeacherOnUpdate($teacher_id, $teacher_time, $duration, $student_id);
-
+                    $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
 
                     if ($checkTeacher[0]) {
                         # this is mean no classes found in this date and time according to teacher
