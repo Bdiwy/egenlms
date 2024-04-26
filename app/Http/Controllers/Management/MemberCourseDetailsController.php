@@ -695,6 +695,18 @@ class MemberCourseDetailsController extends Controller
 
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where('teacher_id', $request->teacher_id)
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where('teacher_id', $request->teacher_id)
+                ->where('id', '!=', $session->id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
             if ($request->teacher_id != $session->teacher_id) {
                 $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
             }
@@ -702,7 +714,7 @@ class MemberCourseDetailsController extends Controller
             $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, system_tz()));
             $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
 
-            $result = checkAvailabilityExcludeSession($request->teacher_id, $teacher_datetime->format("Y-m-d H:i"), $request->duration, $session->id);
+            $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
 
             if (!$result[0]) {
                 session()->flash('danger', $result[1]);

@@ -35,8 +35,8 @@ class BackupEmail extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Class Reminder"),
-            subject: 'System Bakup',
+            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Database Backup"),
+            subject: 'System Backup',
         // replyTo: [
         //     new Address('taylor@example.com', 'Taylor Otwell'),
         // ],
