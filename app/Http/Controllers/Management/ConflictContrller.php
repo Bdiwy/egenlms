@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use App\Http\Controllers\Controller;
 use App\Models\Conflicts;
+use App\Models\DefaultMemberCourse;
 use App\Models\MemberCourse;
 use App\Models\MemberCourseDetails;
 use Carbon\Carbon;
@@ -59,8 +60,21 @@ class ConflictContrller extends Controller
                 $change_detected = false;
             }
         }
+
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $conflict->conflicting_member_course->family_member_id]])
+            ->whereJsonContains('schedule', ['value' => day_name($request->conflicting_course_day, 'short')])
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration', 'day')
+            ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $conflict->conflicting_member_course->family_member_id], ['day', $request->conflicting_course_day]])
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
+
         if ($change_detected) {
-            $conflicting_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->conflicting_course_time, $duration, $conflict->conflicting_member_course->student_id, $request->conflicting_course_day);
+            $conflicting_result = checkAvailablitiyTeacher($request->conflicting_course_time, $duration, $default_courses, $check_sessions);
 
             if (!$conflicting_result[0]) {
                 session()->flash('danger', $conflicting_result[1]);
@@ -75,7 +89,6 @@ class ConflictContrller extends Controller
             $this->updateCourses($conflict->conflicting_member_course_id, $start_date, $conflict->day, $request->conflicting_course_day, $conflict->teacher_time, $request->conflicting_course_time);
         }
 
-
         $change_detected = true;
         $existing_schedule = json_decode($conflict->existing_member_course->schedule, true);
         foreach ($existing_schedule as $schedule_day) {
@@ -87,8 +100,20 @@ class ConflictContrller extends Controller
             }
         }
 
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $conflict->conflicting_member_course->family_member_id]])
+            ->whereJsonContains('schedule', ['value' => day_name($request->existing_course_day, 'short')])
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration', 'day')
+            ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $conflict->conflicting_member_course->family_member_id], ['day', $request->existing_course_day]])
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
+
         if ($change_detected) {
-            $existing_result = checkTeacherAvailabilityByDay($conflict->conflicting_member_course->teacher_id, $request->existing_course_time, $duration, $conflict->existing_member_course->student_id, $request->existing_course_day);
+            $existing_result = checkAvailablitiyTeacher($request->existing_course_time, $duration, $default_courses, $check_sessions);
 
             if (!$existing_result[0]) {
                 session()->flash('danger', $existing_result[1]);
