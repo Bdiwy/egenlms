@@ -258,8 +258,6 @@
                 const countryData = iti.getSelectedCountryData();
                 const countryIso = countryData.iso2.toUpperCase();
 
-                console.log("clicked")
-
                 const data = window.libphonenumber.parsePhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso);
                 if (window.libphonenumber.isValidPhoneNumber(window.libphonenumber.parseIncompletePhoneNumber(number), countryIso)) {
                     $.ajax({

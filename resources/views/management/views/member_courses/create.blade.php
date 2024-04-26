@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @permission('add-course')
 @section('content')
@@ -18,8 +19,8 @@
             <div class="card-body">
                 {{ Form::open(['route' => [$resource['route'] . '.store', [$parent_id, $item->id]], 'files' => false, 'class' => 'students_form', 'id' => 'students_form']) }}
                 @include('management.views.' . $resource['view'] . '.form')
-            
-                <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+
+                <button type="submit" id="sbmtBtn" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
                 {!! Form::close() !!}
             </div>
         </div>
@@ -32,6 +33,8 @@
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script>
         $(function () {
             'use strict';
@@ -44,6 +47,89 @@
 
             $('.select2').select2({});
 
+            $('#sbmtBtn').on('click', function (e) {
+                e.preventDefault()
+                let teacher_id = $('#teacher').val();
+                let scheduleData = [];
+                // Array mapping index to short names of days of the week
+                const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+                $('.day-select').each(function (index) {
+                    if ($(this).prop('checked')) {
+                        // Get the index of the checkbox (represents the day)
+                        let dayIndex = $(this).attr('name').match(/\d+/)[0];
+
+                        // Convert dayIndex to short name
+                        let dayShortName = daysOfWeekShort[dayIndex];
+
+                        // Get the time input value corresponding to the checked checkbox
+                        let time = $('input[name="schedule[' + dayIndex + '][time]"]').val();
+                        let duration = $('select[name="schedule[' + dayIndex + '][duration]"]').val();
+
+                        // Push the short name, time input value, and duration to the scheduleData array
+                        scheduleData.push({
+                            value: dayShortName,
+                            time: time,
+                            duration: duration
+                        });
+                    }
+                });
+
+                var form = $(this).parents('form');
+
+                $.ajax({
+                    url: link + "/management/check-teacher-availability",
+                    method: "POST",
+                    data: {'_token': "{{csrf_token()}}", 'teacher_id': teacher_id, 'schedule': scheduleData, 'parent_id': "{{$parent_id}}"},
+                    breforeSend: function () {
+                        $('#sbmtBtn').text('Checking...');
+                    },
+                    success: function (data) {
+                        $('#sbmtBtn').text('Submit');
+                        if (data.status === 1) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 's_hour_rate',
+                                value: $('#s_hour_rate').val()
+                            }).appendTo('#students_form');
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 't_hour_rate',
+                                value: $('#t_hour_rate').val()
+                            }).appendTo('#students_form');
+                            form.submit();
+                        } else {
+                            Swal.fire({
+                                html: `Are you sure you want to <strong>Add Course</strong> ?`,
+                                text: data.msg,
+                                icon: "question",
+                                buttonsStyling: false,
+                                showCancelButton: true,
+                                confirmButtonText: "Yes, Delete!",
+                                cancelButtonText: 'Nope, cancel it',
+                                customClass: {
+                                    confirmButton: "btn btn-primary mr-2",
+                                    cancelButton: "btn btn-danger ml-3"
+                                }
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $('<input>').attr({
+                                        type: 'hidden',
+                                        name: 's_hour_rate',
+                                        value: $('#s_hour_rate').val()
+                                    }).appendTo('#students_form');
+                                    $('<input>').attr({
+                                        type: 'hidden',
+                                        name: 't_hour_rate',
+                                        value: $('#t_hour_rate').val()
+                                    }).appendTo('#students_form');
+                                    form.submit();
+                                }
+                            });
+                        }
+                    }
+                })
+            })
         });
     </script>
 
@@ -62,20 +148,6 @@
                         $('#s_hour_rate').prop('disabled', false);
                     }
                 });
-            });
-
-            document.getElementById('students_form').addEventListener('submit', function (event) {
-                // Create a hidden input field and set its value to the disabled input field's value
-                $('<input>').attr({
-                    type: 'hidden',
-                    name: 's_hour_rate',
-                    value: $('#s_hour_rate').val()
-                }).appendTo('#students_form');
-                $('<input>').attr({
-                    type: 'hidden',
-                    name: 't_hour_rate',
-                    value: $('#t_hour_rate').val()
-                }).appendTo('#students_form');
             });
 
             const teacherradioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');

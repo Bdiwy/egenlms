@@ -9,6 +9,10 @@ $resource['action'] => '#',
 @extends('management.layouts.app')
 @section('title', __('dashboard.'.$resource['title']))
 
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+@endsection
+
 @section('content')
 <div class="layout-px-spacing">
     <div class="middle-content container-xxl p-0">
@@ -29,7 +33,8 @@ $resource['action'] => '#',
 @endsection
 
 @section('scripts')
-<script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+    <script>
 $(function() {
     'use strict';
 
@@ -38,6 +43,8 @@ $(function() {
             `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
             );
     })
+
+    $('.select2').select2({});
 
 });
 </script>
