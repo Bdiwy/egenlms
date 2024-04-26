@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
 @endsection
 @section('content')
     <div class="col-12">
@@ -88,7 +89,7 @@
                                            class="form-control"/>
                                 </div>
                             </div>
-                            <div class="d-none">
+                            <div>
                                 <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
                                 <div class="my-2">
                                     <div class="d-grid gap-1 mt-2 d-flex">
@@ -176,29 +177,31 @@
                                     </div>
                                 </div>
                             </div>
-
-                            <div>
-                                <label class="fw-bolder mt-3">Course Edit Type</label>
-                                <div class="my-2">
-                                    <div class="d-grid gap-1 mt-2 d-flex">
-                                        <div class="form-check form-check-primary me-3">
-                                            <input name="course_edit_type[]" class="form-check-input" type="checkbox"
-                                                   value="0"
-                                                   id="course_edit_current" checked/>
-                                            <label class="form-check-label" for="course_edit_current">Current
-                                                Course</label>
-                                        </div>
-                                        <div class="form-check form-check-primary me-3">
-                                            <input name="course_edit_type[]" class="form-check-input" type="checkbox"
-                                                   value="1"
-                                                   id="course_edit_default"/>
-                                            <label class="form-check-label" for="course_edit_default">Default
-                                                Course</label>
+                            @if (isset($resource['action']) && $resource['action'] == 'Edit')
+                                <div>
+                                    <label class="fw-bolder mt-3">Course Edit Type</label>
+                                    <div class="my-2">
+                                        <div class="d-grid gap-1 mt-2 d-flex">
+                                            <div class="form-check form-check-primary me-3">
+                                                <input name="course_edit_type[]" class="form-check-input"
+                                                       type="checkbox"
+                                                       value="0"
+                                                       id="course_edit_current" checked/>
+                                                <label class="form-check-label" for="course_edit_current">Current
+                                                    Course</label>
+                                            </div>
+                                            <div class="form-check form-check-primary me-3">
+                                                <input name="course_edit_type[]" class="form-check-input"
+                                                       type="checkbox"
+                                                       value="1"
+                                                       id="course_edit_default"/>
+                                                <label class="form-check-label" for="course_edit_default">Default
+                                                    Course</label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-
+                            @endif
                         </div>
 
                         <div class="col-md-6">
@@ -317,7 +320,9 @@
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
+        $('.select2').select2({});
 
         @if(!is_null($conflict))
         $('.sbmit_btn').on('click', function (e) {
