@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use Validator;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Attachement;
 use App\Models\Support;
 use App\Models\Trial;
 use App\Models\Permission;
@@ -28,6 +29,11 @@ class SupportController extends Controller
         'action' => "",
         'header' => "Supports"
     ];
+    public function show_issues($id)
+    {
+        $support = Http::get('http://127.0.0.1:8000/api/show/' . $id);
+        return view('management.views.supports.show', compact('support'));
+    }
     public function index(Request $request)
     {
         $resource = $this->resource;
@@ -52,36 +58,150 @@ class SupportController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+    // public function dis_index(Request $request)
+    // {
+    //     $resource = $this->resource;
+    //     try {
+    //         $response = Http::get('http://127.0.0.1:8000/api/get_req');
+    //         if ($response->successful()) {
+    //             $datas = [];
+    //             $data = $response->json();
+    //             $domain = request()->getHttpHost();
+    //             foreach ($data as $dat) {
+    //                 if ($dat['domin'] == $domain) {
+    //                     $datas[] = $dat;
+    //                 }
+    //             }
+    //             return view('management.views.' . $this->resources . '.index', compact('datas', 'resource'));
+    //         } else {
+    //             return response()->json(['error' => 'Failed to fetch data from the other project'], $response->status());
+    //         }
+    //     } catch (\Exception $e) {
+    //         // Handle exceptions
+    //         return response()->json(['error' => $e->getMessage()], 500);
+    //     }
+    // }
+    public function discussion($id)
+    {
+
+        return view('management.views.supports.disccusion',compact('id'));
+    }
+    public function discussion_store(Request $request,$id)
+    {
+        $data = $request->all();
+        try {
+            // Create the HTTP POST request
+            $response = Http::post('http://127.0.0.1:8000/api/discussion/'.$id, $data);
+            // Handle the response as needed
+            if ($response['status'] == 1) {
+                session()->flash('success', "Data Return successfully");
+                return redirect()->back();
+            } else {
+                session()->flash('danger', "Error Return data");
+                return redirect()->back();
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            return response()->json([
+                'Line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function update_id($id)
+    {
+        // Create the HTTP POST request
+        $support = Http::post('http://127.0.0.1:8000/api/update_data/' . $id);
+        // return $support['id'];
+        return view('management.views.supports.edit', compact('support'));
+        // return 1;
+    }
     public function store(Request $request)
     {
-    $data = $request->all();
-    // return $data['attachment'];
-    // dd($data['attachment']);
-    // $data = $request->all();
-    try {
-        // Create the HTTP POST request
-        $response = Http::post('http://127.0.0.1:8000/api/get_data', $data);
-        // Check if there are files attached
-        // Send the request with attached files
-       return $response ;
-
-        // Handle the response as needed
-        if ($response['status'] == 1) {
-            session()->flash('success', "Data sent successfully");
-            return redirect()->route('management.supports.index');
-        } else {
-            session()->flash('danger', "Error adding data");
-            return redirect()->route('management.supports.index');
+        $data = $request->all();
+        // attachment_urls
+        if ($request->hasFile('attachment')) {
+            foreach ($request->file('attachment') as $file) {
+                $filename = $file->getClientOriginalName();
+                $path = $file->storeAs('issuse', $filename, 'public');
+                // Save each uploaded file to the database
+                $domain = request()->getSchemeAndHttpHost();
+                $url = $domain . '/storage/' . $path;
+                // Add the URL to the data array
+                $data['attachment_urls'][] = $url; // assuming 'attachment_urls' is the key for URLs
+                Attachement::create(['path' => $path]);
+            }
         }
-    } catch (\Exception $e) {
-        // Handle exceptions
-        return response()->json([
-            'Line' => $e->getLine(),
-            'file' => $e->getFile(),
-            'message' => $e->getMessage()
-        ], 500);
+        try {
+            // Create the HTTP POST request
+            $response = Http::post('http://127.0.0.1:8000/api/get_data', $data);
+            // Handle the response as needed
+            if ($response['status'] == 1) {
+                session()->flash('success', "Data sent successfully");
+                return redirect()->route('management.supports.index');
+            } else {
+                session()->flash('danger', "Error adding data");
+                return redirect()->route('management.supports.index');
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            return response()->json([
+                'Line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
+    public function deleteImage($id)
+    {
+        $support = Http::post('http://127.0.0.1:8000/api/delete_image/' . $id);
+        return redirect()->back();
     }
+    public function deleteMessage($id)
+    {
+
+        $support = Http::post('http://127.0.0.1:8000/api/delete_message/' . $id);
+        // return $support;
+        return redirect()->back();
+    }
+    public function forms_update(Request $request, $id)
+    {
+        $data = $request->all();
+        // attachment_urls
+        if ($request->hasFile('attachment')) {
+            foreach ($request->file('attachment') as $file) {
+                $filename = $file->getClientOriginalName();
+                $path = $file->storeAs('issuse', $filename, 'public');
+                // Save each uploaded file to the database
+                $domain = request()->getSchemeAndHttpHost();
+                $url = $domain . '/storage/' . $path;
+                // Add the URL to the data array
+                $data['attachment_urls'][] = $url; // assuming 'attachment_urls' is the key for URLs
+                Attachement::create(['path' => $path]);
+            }
+        }
+        try {
+            $response = Http::post('http://127.0.0.1:8000/api/form_update/' . $id, $data);
+            // return $response;
+            // Handle the response as needed
+            if ($response['status'] == 1) {
+                session()->flash('success', "Data Updated");
+                return redirect()->route('management.supports.index');
+            } else {
+                session()->flash('danger', "Error Updating");
+                return redirect()->route('management.supports.index');
+            }
+        } catch (\Exception $e) {
+            // Handle exceptions
+            return response()->json([
+                'Line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     public function create()
     {
         $resource = $this->resource;

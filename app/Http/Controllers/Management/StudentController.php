@@ -57,18 +57,14 @@ class StudentController extends Controller
     {
         $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
-
         $titleOfTable = "Active Families";
-
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-
     public function search_teacher()
     {
 
         return view('management.views.students.search_teacher');
     }
-
     public function oneScope($id)
     {
         if ($id == 'SoftDelete') {
@@ -81,7 +77,6 @@ class StudentController extends Controller
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-
     public function createStudentFromRequest($id)
     {
         $countries = DB::table('countries')->select('id', 'name')->get();

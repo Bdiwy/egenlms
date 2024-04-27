@@ -64,7 +64,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
     return true;
-
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -368,6 +367,17 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');
     Route::resource('admins', 'AdminController');
     Route::resource('supports', 'SupportController');
+
+    Route::get('/supports/discussions/{id}', 'SupportController@discussion')->name('explane');
+    Route::post('/supports/discussions/{id}', 'SupportController@discussion_store')->name('discussion_store');
+    Route::get('/supports/show_issues/{id}', 'SupportController@show_issues')->name('show_issues');
+    Route::get('/supports/formate/{id}', 'SupportController@update_id')->name('update_id');
+    Route::post('/supports/formate/{id}', 'SupportController@forms_update')->name('forms_update');
+    Route::delete('/delete-photo/{id}','SupportController@deleteImage')->name('delete.photo');
+    Route::get('/delete-message/{id}','SupportController@deleteMessage')->name('delete.message');
+    // Route::get('/supports/discussions', 'SupportController@')->name('explane');
+    // Route::get('/supports/progress/{id}', 'SupportController@progress')->name('progress');
+    // Route::get('/supports/wating/{id}', 'SupportController@wating')->name('wating');
     // Route::post('supports/send-data', 'SupportController@send_data')->name('send_data');
 
     // Route::get('system/support','AdminController@suportindex')->name('admin.support');
@@ -378,13 +388,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     // add_teacher_courses
 
-//    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
-//    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
-//    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
-//    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
-//    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
-//    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
-//    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
+    //    Route::get('teacher/{teacher_id}/teacher_courses', 'TeacherCourseController@index')->name('teacher_courses.index');
+    //    Route::get('teacher/{teacher_id}/teacher_courses/show/{member_course_id}', 'TeacherCourseController@show')->name('teacher_courses.show');
+    //    Route::get('teacher/{teacher_id}/teacher_courses/create', 'TeacherCourseController@create')->name('teacher_courses.create');
+    //    Route::post('teacher/{teacher_id}/teacher_courses/store', 'TeacherCourseController@store')->name('teacher_courses.store');
+    //    Route::get('teacher/{teacher_id}/teacher_courses/edit/{member_course_id}', 'TeacherCourseController@edit')->name('teacher_courses.edit');
+    //    Route::PATCH('teacher/{teacher_id}/teacher_courses/update/{member_course_id}', 'TeacherCourseController@update')->name('teacher_courses.update');
+    //    Route::DELETE('teacher/{teacher_id}/teacher_courses/delete/{member_course_id}', 'TeacherCourseController@destroy')->name('teacher_courses.destroy');
 
     # all routs of teachers
     Route::delete('teachers/multiDelete', 'TeacherController@multiDelete')->name('teachers.multiDelete');
@@ -455,7 +465,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::prefix('conflicts')->controller(ConflictContrller::class)->group(function () {
         Route::get('index/{status?}', 'index')->name('conflicts.index');
         Route::post('resolve', 'resolve')->name('conflicts.resolve');
-//        Route::post('edit', 'update')->name('profile.update');
+        //        Route::post('edit', 'update')->name('profile.update');
     });
 
     # Groups
