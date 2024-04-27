@@ -290,6 +290,8 @@
                                                             <a class="dropdown-item cancelMarkClass"
                                                                data-class_date="{{ $item->student_date }}"
                                                                data-class_time="{{ $item->student_time }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
                                                                @if(is_null($item->group_id))
                                                                    data-course_type="{{$item->parent->course_type}}"
                                                                @if($item->parent->course_type == 0)
@@ -306,6 +308,7 @@
                                                                    data-bs-toggle="modal" data-bs-target="#editClass"
                                                                    data-class_date="{{ $item->teacher_date }}"
                                                                    data-class_time="{{ $item->teacher_time }}"
+                                                                   data-parent_id="{{ $item->parent_id }}"
                                                                    data-teacher_id="{{ $item->teacher_id }}"
                                                                    data-duration="{{ $item->duration }}"
                                                                    data-session_id="{{ $item->id }}"
@@ -317,7 +320,7 @@
                                                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                                data-bs-target="#markAsabsent"
                                                                data-session_id="{{ $item->id }}"
-                                                               data-session-data="{{$item}}"
+                                                               data-session_type="{{$item->type}}"
                                                                href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                                 Absent Class</a>
                                                         @endif
@@ -440,7 +443,6 @@
                 });
 
             });
-
 
             function getcurrentHoursSessions(type, element) {
                 $.ajax({
