@@ -11,6 +11,7 @@
           href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 @endsection
 @section('content')
     <div class="col-12">
@@ -33,7 +34,7 @@
 
                         <label class="fw-bolder">Select Parent</label>
                         <select name="parent_id" data-token="{{ csrf_token() }}" id="parent_id"
-                                class="form-control {{ $errors->has('parent_id') ? 'is-invalid' : null }}">
+                                class="form-control select2 {{ $errors->has('parent_id') ? 'is-invalid' : null }}">
                             <option disabled selected> Select Parent</option>
                             @php
                                 $parents = App\Models\Student::select('id', 'first_name', 'last_name')->get();
@@ -46,7 +47,7 @@
 
                         <label class="fw-bolder mt-3">Select Child</label>
                         <select name="student_id" id="student_id"
-                                class="form-control {{ $errors->has('student_id') ? 'is-invalid' : null }}">
+                                class="form-control select2 {{ $errors->has('student_id') ? 'is-invalid' : null }}">
                             <option disabled selected> Select child</option>
 
                         </select>
@@ -64,7 +65,7 @@
 
                         <label class="fw-bolder mt-3">Courses</label>
                         <select name="course_id" required
-                                class="form-select {{ $errors->has('course_id') ? ' is-invalid' : null }}">
+                                class="form-select select2 {{ $errors->has('course_id') ? ' is-invalid' : null }}">
                             <option selected disabled>Choose Courses</option>
                             @php
                                 $courses = App\Models\Course::select('id', 'name')->get();
@@ -86,7 +87,7 @@
                                        name="start_date" placeholder="Date Time"/>
                             </div>
                         </div>
-                        <div class="d-none">
+                        <div>
                             <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
                             <div class="my-2">
                                 <div class="d-grid gap-1 mt-2 d-flex">
@@ -140,26 +141,6 @@
                             </div>
                         </div>
 
-                        <div>
-                            <label class="fw-bolder mt-3">Course Edit Type</label>
-                            <div class="my-2">
-                                <div class="d-grid gap-1 mt-2 d-flex">
-                                    <div class="form-check form-check-primary me-3">
-                                        <input name="course_edit_type[]" class="form-check-input" type="checkbox"
-                                               value="0"
-                                               id="course_edit_current" checked/>
-                                        <label class="form-check-label" for="course_edit_current">Current Course</label>
-                                    </div>
-                                    <div class="form-check form-check-primary me-3">
-                                        <input name="course_edit_type[]" class="form-check-input" type="checkbox"
-                                               value="1"
-                                               id="course_edit_default"/>
-                                        <label class="form-check-label" for="course_edit_default">Default Course</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                         <div class="input-group mt-3">
                             <div class="input-group-text">
                                 <input class="form-check-input" type="checkbox" name="createInvoice" value="1"
@@ -170,12 +151,11 @@
                             </div>
                         </div>
                         <small>(use it when separated invoice)</small>
-
                     </div>
 
                     <div class="col-md-6">
                         <label class="fw-bolder">Select Schedule</label> <span class="badge bg-warning ms-1 mb-1">
-            Timezone</span>
+                            Teacher Timezone</span>
                         @for ($i = 0; $i < 7; $i++)
                             <div class="input-group mb-4">
                                 <div class="input-group-text">
@@ -223,6 +203,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
         $(function () {
             $('.students_form').on('submit', function (e) {
@@ -236,6 +217,8 @@
                 enableTime: true,
                 noCalendar: true,
             });
+
+            $('.select2').select2({});
 
             $('#parent_id').on('change', function (e) {
                 e.preventDefault();

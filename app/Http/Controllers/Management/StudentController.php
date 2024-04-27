@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\OTP;
 use App\Models\WhatsappReviews;
 use Exception;
 use Validator;
@@ -717,6 +718,7 @@ class StudentController extends Controller
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
+            OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
             FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
             $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
             $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();

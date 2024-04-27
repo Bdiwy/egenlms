@@ -245,6 +245,25 @@ function getCourseDefailsOfStudent__parent_dashboard($id)
     // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
 }
 
+function findNextDay($inputDay, $schedule) {
+    $daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    $inputDayIndex = array_search($inputDay, $daysOfWeek);
+    $minPositiveDistance = PHP_INT_MAX;
+    $nextDay = null;
+
+    foreach ($schedule as $day) {
+        $currentDayIndex = array_search($day['value'], $daysOfWeek);
+        $distance = ($currentDayIndex - $inputDayIndex + 7) % 7;
+
+        if ($distance > 0 && $distance < $minPositiveDistance) {
+            $minPositiveDistance = $distance;
+            $nextDay = $day['value'];
+        }
+    }
+
+    return $nextDay;
+}
+
 function hours_left($member_course_id, $type)
 {
     if ($type == '1') {

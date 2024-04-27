@@ -105,7 +105,7 @@
     <div class="col-md-6">
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="country_select">Teacher Country<b class="text-danger">*</b></label>
-            <select name="country" id="country_select" class="form-select form-select-solid {{($errors->has('country') ? ' is-invalid' : null)}}" required data-token="{{csrf_token()}}" data-control="select2"
+            <select name="country" id="country_select" class="form-select form-select-solid select2 {{($errors->has('country') ? ' is-invalid' : null)}}" required data-token="{{csrf_token()}}" data-control="select2"
                     data-hide-search="true" data-placeholder="Choose country">
                 <option disabled selected>Choose country</option>
                 @foreach($countries as $country)
@@ -118,7 +118,7 @@
     <div class="col-md-6">
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="city_select">Teacher city<b class="text-danger">*</b></label>
-            <select name="city" id="city_select" required class="form-select form-select-solid {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+            <select name="city" id="city_select" required class="form-select form-select-solid select2 {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
                 @if(isset($item))
                     <option selected value="{{$item->city}}">{{App\Models\City::where('id',$item->city)->first()->name}}</option>
@@ -129,7 +129,7 @@
     <div class="col-md-6">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From UTC)</small>
-            <select name="timezone" id="timezone_select" data-token="{{csrf_token()}}" required class="{{($errors->has('timezone') ? ' is-invalid' : null)}} form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+            <select name="timezone" id="timezone_select" data-token="{{csrf_token()}}" required class="select2 {{($errors->has('timezone') ? ' is-invalid' : null)}} form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
                 @if(isset($item))
                     <option selected value="{{$item->timezone}}">{{$item->timezone}}</option>
