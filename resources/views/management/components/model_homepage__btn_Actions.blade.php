@@ -311,9 +311,24 @@
 
                     <div class="markClassAbsent__class" style="display: none;">
                         <div class="">
-                            <label class="fw-bolder mt-3">Select new date and time </label><span
-                                class="ms-2 badge bg-primary"> (student timezone) </span>
-                            <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date"
+                            <label class="fw-bolder mt-3">Select new date and time </label>
+                            <div>
+
+                                <div class="input-group-text badge bg-label-primary">
+                                    <input class="form-check-input" checked type="radio"
+                                    name="cancelTzType" value="1" id="flexCheckDefault145">
+                                    <label for="flexCheckDefault145" class="mt-1 ms-1"> Using Student Timezone </label>
+                                </div>
+                                <div class="input-group-text badge bg-label-warning">
+                                    <input class="form-check-input" type="radio"
+                                    name="cancelTzType" value="2" id="flexCheckDefault5266">
+                                    <label for="flexCheckDefault5266" class="mt-1 ms-1"> Using Teacher Timezone </label>
+                                </div>
+                            </div>
+
+
+                            {{-- <span class="ms-2 badge bg-primary"> (student timezone) </span> --}}
+                            <input type="date" class="form-control my-2 basicFlatpickr_reschedual" value="{{date('Y-m-d',time())}}" name="date"
                                    id="reschadualData">
                             <input type="time" name="time" class="form-control flatbicker__reschedual"
                                    id="reschadualTime">

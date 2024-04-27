@@ -531,12 +531,12 @@ class Controller extends BaseController
                         // waiting
                         $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
                         $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
-                        $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
+                        $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . "* Support team";
                     } elseif ($type == "3") {
                         // canceled class / cancel request approved
                         $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
-                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be made up at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be in time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
-                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled it will be made up at $newData " . date('h:i A', strtotime($newTime)) . " Please be in time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled, it will be rescheduled at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be on time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null). "\n\n*" . system_details()->company_name . " Support team*";
+                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled, it will be rescheduled at $newData " . date('h:i A', strtotime($newTime)) . " Please be on time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null). "<br><br><b>" . system_details()->company_name . "</b> Support team";
                     } elseif ($type == "4") {
                         // student absent
                         $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
@@ -946,7 +946,7 @@ class Controller extends BaseController
 
             if ($type == 'parent') {
                 $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-                    ->where([['teacher_id', $user->id], ['student_id', '!=', $session->student_id]])
+                    ->where([['teacher_id', $user->id], ['family_member_id', '!=', $session->student_id]])
                     ->whereHas('member_course', function ($query) {
                         $query->whereIn('status', ['0', '1', '2', '3']);
                     })

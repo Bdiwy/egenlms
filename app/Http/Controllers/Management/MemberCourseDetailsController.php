@@ -791,6 +791,7 @@ class MemberCourseDetailsController extends Controller
                 "class_id" => "required|numeric",
                 "makupclass" => "required|numeric",
                 "note" => "nullable|string",
+                "cancelTzType" => "required|numeric|in:1,2"
             ]);
             MemberCourseDetails::find($request->class_id)->update([
                 'status' => $request->cancel_by,
@@ -1119,14 +1120,21 @@ class MemberCourseDetailsController extends Controller
 
                 $date = date("Y-m-d", strtotime($request->date));
                 $time = date("H:i", strtotime($request->time));
-
                 $teacher_tz = $teacherDate->timezone; # get tz from DB
                 $parent_tz = $parentData->timezone; # get parent tz from DB
-                $system_tz = system_tz(); # get system tz from DB
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                if ($request->cancelTzType == '1') {
+                    // Admin enter reschedual data and time in Student Timezone
+                    $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); 
+                    $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); 
+                } else {
+                    // Admin enter reschedual data and time in Teacher Timezone
+                    $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                    $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+                }
+                $system_tz = system_tz(); # get system tz from DB
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
+                
 
                 $duration = $classDetails->duration;
                 $teacher_id = $classDetails->teacher_id;
