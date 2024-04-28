@@ -58,29 +58,7 @@ class SupportController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-    // public function dis_index(Request $request)
-    // {
-    //     $resource = $this->resource;
-    //     try {
-    //         $response = Http::get('http://127.0.0.1:8000/api/get_req');
-    //         if ($response->successful()) {
-    //             $datas = [];
-    //             $data = $response->json();
-    //             $domain = request()->getHttpHost();
-    //             foreach ($data as $dat) {
-    //                 if ($dat['domin'] == $domain) {
-    //                     $datas[] = $dat;
-    //                 }
-    //             }
-    //             return view('management.views.' . $this->resources . '.index', compact('datas', 'resource'));
-    //         } else {
-    //             return response()->json(['error' => 'Failed to fetch data from the other project'], $response->status());
-    //         }
-    //     } catch (\Exception $e) {
-    //         // Handle exceptions
-    //         return response()->json(['error' => $e->getMessage()], 500);
-    //     }
-    // }
+
     public function discussion($id)
     {
 
@@ -88,11 +66,14 @@ class SupportController extends Controller
     }
     public function discussion_store(Request $request,$id)
     {
+
         $data = $request->all();
+
         try {
             // Create the HTTP POST request
             $response = Http::post('http://127.0.0.1:8000/api/discussion/'.$id, $data);
             // Handle the response as needed
+            // return $response;
             if ($response['status'] == 1) {
                 session()->flash('success', "Data Return successfully");
                 return redirect()->back();

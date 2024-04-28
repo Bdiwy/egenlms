@@ -2,6 +2,7 @@
     use App\Models\User;
     use App\Models\Role;
     $domain = request()->getHttpHost();
+    $persoin = User::get();
     $user = Role::find(Auth::user()->id); // Assuming you are getting the currently authenticated user
     $prfix = substr(system_details()->company_name, 0, 3);
 @endphp
@@ -54,7 +55,7 @@
                 <ul class="timeline timeline-center mt-5">
                     @foreach ($support['discussion'] as $discussion)
                         @if ($discussion['domin'] == $domain)
-                            <li class="timeline-item timeline-item-left">
+                            <li class="timeline-item timeline-item-left" style="padding-bottom: 1rem">
                                 <span class="timeline-indicator timeline-indicator-primary aos-init aos-animate"
                                     data-aos="zoom-in" data-aos-delay="200">
                                     <i class="bx bx-paint"></i>
@@ -62,74 +63,82 @@
                                 </span>
                                 <div class="timeline-event card p-0" data-aos="fade-left">
                                     <div class="card-header d-flex justify-content-between align-items-center">
-                                        <h6 class="mb-0">Issue</h6>
-                                        <a href="{{ route('management.delete.message', $discussion['id']) }}"
-                                            class="btn btn-label-primary">Delete</a>
+                                        @foreach ($persoin as $pers)
+                                            @if ($pers->id == $discussion['persoin_id'])
+                                                <h6 class="mb-0"> {{ $pers->name }}
+                                                </h6>
+                                                <a href="{{ route('management.delete.message', $discussion['id']) }}"
+                                                    class="btn btn-label-danger">Delete</a>
                                     </div>
                                     <div class="card-body">
                                         <div class="d-flex flex-sm-row flex-column">
-                                            <img src="{{ Auth::user()->image }}" class="rounded me-3 mb-sm-0 mb-2"
-                                                alt="doughnut" height="64" width="64" />
-                                            <div>
-                                                <h6 class="mb-2">{{ Auth::user()->name }}</h6>
-                                                <p class="mb-2">
-                                                    {{ $discussion['message'] }}
-                                                </p>
-                                                <div  style="cursor: pointer;
+
+
+                                            <div class="d-flex flex-sm-row flex-column">
+
+                                                <img src="{{ $pers->image }}" class="rounded me-3 mb-sm-0 mb-2"
+                                                    alt="doughnut" height="64" width="64" />
+                                                <div>
+                        @endif
+                    @endforeach
+
+                    <p class="mb-2">
+                        {{ $discussion['message'] }}
+                    </p>
+                    <div
+                        style="cursor: pointer;
                                                 display: inline-flex;
                                                 align-items: center;
                                                 justify-content: center">
-                                                    <span>
-                                                        {{ \Carbon\Carbon::parse($discussion['created_at'])->format('h:i') }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="timeline-event-time">
-                                        {{ \Carbon\Carbon::parse($discussion['created_at'])->format('jS F') }}
-                                    </div>
-                                </div>
-                            </li>
-                        @else
-                            <li class="timeline-item timeline-item-right">
-                                <span class="timeline-indicator timeline-indicator-primary aos-init aos-animate"
-                                    data-aos="zoom-in" data-aos-delay="200">
-                                    <i class="bx bx-paint"></i>
-                                </span>
-                                <div class="timeline-event card p-0" data-aos="fade-left">
-                                    <div class="card-header d-flex justify-content-between align-items-center">
-                                        <h6 class="mb-0">Issue</h6>
-                                        <a href="{{ route('management.delete.message', $discussion['id']) }}"
-                                            class="btn btn-label-primary">Delete</a>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="d-flex flex-sm-row flex-column">
-                                            <img src="{{ Auth::user()->image }}" class="rounded me-3 mb-sm-0 mb-2"
-                                                alt="doughnut" height="64" width="64" />
-                                            <div>
-                                                <h6 class="mb-2">{{ Auth::user()->name }}</h6>
-                                                <p class="mb-2">
-                                                    {{ $discussion['message'] }}
-                                                </p>
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <div>
-                                                        <span
-                                                            class="fw-medium">{{ \Carbon\Carbon::parse($discussion['created_at'])->format('h:i') }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="timeline-event-time">
-                                        {{ \Carbon\Carbon::parse($discussion['created_at'])->format('jS F') }}
-                                    </div>
-                                </div>
-                            </li>
-                        @endif
-                    @endforeach
-                </ul>
+                        <span>
+                            {{ \Carbon\Carbon::parse($discussion['created_at'])->format('h:i') }}</span>
+                    </div>
             </div>
         </div>
+    </div>
+    <div class="timeline-event-time">
+        {{ \Carbon\Carbon::parse($discussion['created_at'])->format('jS F') }}
+    </div>
+    </div>
+    </li>
+@else
+    <li class="timeline-item timeline-item-right">
+        <span class="timeline-indicator timeline-indicator-primary aos-init aos-animate" data-aos="zoom-in"
+            data-aos-delay="200">
+            <i class="bx bx-paint"></i>
+        </span>
+        <div class="timeline-event card p-0" data-aos="fade-left">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"> Egensolve Support Team
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-sm-row flex-column">
+                    <img src="{{ asset('storage/assets/img/avatars/15.png')}}" class="rounded me-3 mb-sm-0 mb-2" alt="doughnut" height="64"
+                        width="64" />
+                    <div>
+                        <p class="mb-2">
+                            {{ $discussion['message'] }}
+                        </p>
+                        <div class="d-flex">
+                            <div>
+                                <span
+                                    class="fw-medium">{{ \Carbon\Carbon::parse($discussion['created_at'])->format('h:i') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="timeline-event-time">
+                {{ \Carbon\Carbon::parse($discussion['created_at'])->format('jS F') }}
+            </div>
+        </div>
+    </li>
+    @endif
+    @endforeach
+    </ul>
+    </div>
+    </div>
     </div>
     <!-- / Content -->
     @if ($support['status'] != 'Complete')
@@ -139,6 +148,7 @@
                     <form action="{{ route('management.discussion_store', $support['id']) }}" method="post">
                         @csrf
                         <div class="row">
+                            <input type="hidden" name="persoin_id" value="{{ Auth::user()->id }}" class="form-control">
                             <input type="hidden" name="domin" value="{{ $domain }}" class="form-control">
                             <input type="hidden" name="role" value="{{ $user->display_name }}" class="form-control">
                             <div class="col-12 mt-3">

@@ -4,7 +4,6 @@
     ];
 @endphp
 @extends('management.layouts.app')
-@permission('staff-members')
     @section('styles')
         <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     @endsection
@@ -210,15 +209,3 @@
         });
     </script>
 @endsection
-
-@else
-@section('content')
-    @include('management.components.header')
-    <div class="middle-content container-xxl p-0 d-flex justify-content-center">
-        <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
-            <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
-                More Info</span>
-        </div>
-    </div>
-@endsection
-@endpermission
