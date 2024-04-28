@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use Stripe\Stripe;
 use App\Models\Group;
@@ -302,7 +303,7 @@ class HomeController extends Controller
     public function history($id)
     {
         $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note','files','status')->where([['status','!=','1'],['student_id', $id]])->orderBy('student_date', 'DESC')->paginate(30);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'DESC')->paginate(30);
 
         return view('student.views.history', compact('data', 'sname'));
     }
@@ -310,40 +311,36 @@ class HomeController extends Controller
     public function course_details($id)
     {
         // $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date','member_course_id', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
-        $spical_course =MemberCourse::find( $data[0]->member_course_id);
-        $hours_duration =$spical_course->total_hours * 60;
+        $data = MemberCourseDetails::select('student_date', 'member_course_id', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->paginate(30);
+        $spical_course = MemberCourse::find($data[0]->member_course_id);
+        $hours_duration = $spical_course->total_hours * 60;
         // $data[0]->member_course_id
         $counter = 0;
         $val = 0;
         $dura = 0;
         $mergedDetails = [];
 /////////////////////////////////////////////////////////////l
-foreach ($data as $detail) {
-    if($detail->status != 1)
-    {
-        $counter +=$detail->duration;
-    }
-    if($detail->status == 8 || $detail->status == 4 )
-    {
-        $dura +=$detail->duration;
-    }
-    if ($val < $hours_duration || in_array($detail->status, [8,5,4,3])) {
-        $val += $detail->duration;
-        $mergedDetails[] = $detail;
-    }
-    elseif( $counter >= $hours_duration || in_array($detail->status, [8,5,4,3,]) ){
-        if($detail->status==1){
-            $mergedDetails[] = $detail;
-            break;
-            $data->pop();
+        foreach ($data as $detail) {
+            if ($detail->status != 1) {
+                $counter += $detail->duration;
+            }
+            if ($detail->status == 8 || $detail->status == 4) {
+                $dura += $detail->duration;
+            }
+            if ($val < $hours_duration || in_array($detail->status, [8, 5, 4, 3])) {
+                $val += $detail->duration;
+                $mergedDetails[] = $detail;
+            } elseif ($counter >= $hours_duration || in_array($detail->status, [8, 5, 4, 3,])) {
+                if ($detail->status == 1) {
+                    $mergedDetails[] = $detail;
+                    break;
+                    $data->pop();
+                }
+            } else {
+                $data->pop();
+            }
         }
-    }
-     else {
-        $data->pop();
-    }
-}
-        return view('student.views.history_course', compact('data','mergedDetails'));
+        return view('student.views.history_course', compact('data', 'mergedDetails'));
     }
 
     public function privacyPolicy()
@@ -367,18 +364,30 @@ foreach ($data as $detail) {
             $date = date("Y-m-d", strtotime($request->date));
             $time = date("H:i", strtotime($request->time));
             $teacherDate = Teacher::select('timezone')->find($request->teacher_id);
-            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
+            $class_duration = MemberCourseDetails::select('id', 'duration', 'member_course_id')->find($request->class_id);
 
 
             $teacher_tz = $teacherDate->timezone; # get tz from DB
             $parent_tz = $this->timezone(); # get parent tz from DB
-            $system_tz = system_tz(); # get system tz from DB
 
             $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
             $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
             $duration = $class_duration->duration;
-            $checkTeacher = checkAvailablitiyTeacher($request->teacher_id, $teacher_time, $duration);
-            if ($checkTeacher[0]) {
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['member_course_id', '!=', $class_duration->member_course_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where('teacher_id', $request->teacher_id)
+                ->where('id', '!=', $class_duration->id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
+            $result = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+
+            if ($result[0]) {
                 Cancel_request::create([
                     "class_id" => $request->class_id,
                     "user_id" => $this->id(),
@@ -478,6 +487,31 @@ foreach ($data as $detail) {
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft', 'payment_mode'));
     }
 
+    public function createStripeOrderSecetKey($invoice, $secretKey)
+    {
+        //        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+
+        $stripe = new StripeClient($secretKey);
+        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        foreach ($invoice->manual_invoices as $invoice) {
+            $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        }
+        $paymentIntent = $stripe->paymentIntents->create([
+            'amount' => round($total, 2) * 100,
+            'currency' => $invoice->currency,
+            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
+            //            'automatic_payment_methods' => [
+            //                'enabled' => true,
+            //            ],
+            'payment_method_types' => ['card']
+        ]);
+
+        $output = [
+            'clientSecret' => $paymentIntent->client_secret,
+        ];
+        return json_encode($output);
+    }
+
     public function pay_custom(Request $request)
     {
         $invoice = base64_decode($request->id);
@@ -494,31 +528,6 @@ foreach ($data as $detail) {
             $payment_mode = Payment_mode::where('payment_method', 3)->first();
         }
         return view('student.views.paycustom', compact('data', 'courses', 'payment_mode'));
-    }
-
-    public function createStripeOrderSecetKey($invoice, $secretKey)
-    {
-        //        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-
-        $stripe = new StripeClient($secretKey);
-        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
-        foreach ($invoice->manual_invoices as $invoice) {
-            $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
-        }
-        $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => round($total,2) * 100,
-            'currency' => $invoice->currency,
-            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
-            //            'automatic_payment_methods' => [
-            //                'enabled' => true,
-            //            ],
-            'payment_method_types' => ['card']
-        ]);
-
-        $output = [
-            'clientSecret' => $paymentIntent->client_secret,
-        ];
-        return json_encode($output);
     }
 
     public function confirm_strip(Request $request, $callback, $secretKey)
