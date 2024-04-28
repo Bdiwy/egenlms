@@ -216,6 +216,7 @@
         <form action="{{route('management.edit.class')}}" method="POST" id="editClass_form">
             @csrf
             <input name="session_id" id="editSessionId" type="hidden"/>
+            <input name="parent_id" id="parentId" type="hidden"/>
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5" id="editClassLabel">Edit class</h1>
@@ -250,7 +251,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary sbmit_btn_form_data" data-bs-dismiss="modal">Save
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data" data-bs-dismiss="modal" id="editClass_sbmtBtn">Save
                         changes
                     </button>
                 </div>
@@ -272,7 +273,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" name="class_id" class="class_id_form_add_queue">
+                    <input type="hidden" name="session_id" class="class_id_form_add_queue">
+                    <input type="hidden" name="teacher_id" id="cancel_teacher_id">
+                    <input type="hidden" name="duration" id="cancel_duration">
                     <label for="">Who wants to cancel ?</label>
                     <select class="form-control" name="cancel_by">
                         <option value="5">Teacher cancel</option>
@@ -344,7 +347,7 @@
                     <button type="button" class="btn btn-secondary modalCancel"
                             data-bs-dismiss="modal">Close
                     </button>
-                    <button type="submit" class="btn btn-primary sbmit_btn_form_data">Save changes</button>
+                    <button type="submit" class="btn btn-primary sbmit_btn_form_data" id="cancel_sbmt_btn">Save changes</button>
                 </div>
             </div>
         </form>
