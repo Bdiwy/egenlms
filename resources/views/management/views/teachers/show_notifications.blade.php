@@ -31,7 +31,7 @@
         <!-- Notifications -->
         <div class="card-header">
             <h5 class="card-title">Profile Notifications</h5>
-            <span class="card-subtitle">Control in how the family gets their notifications</span>
+            <span class="card-subtitle">Control in how the teacher gets their notifications</span>
         </div>
     {{ Form::open(array('route'=>[$resource['route']. '.store_notifications',$data->id],'files'=>false, 'class' => 'notifications_form')) }}
         <div class="table-responsive">

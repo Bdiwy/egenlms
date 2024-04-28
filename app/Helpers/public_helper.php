@@ -101,7 +101,12 @@ function student_name($id)
 function parent_name($id)
 {
     $teacher_name = Student::select('first_name', 'last_name')->where('id', $id)->first();
-    return $teacher_name->first_name . ' ' . $teacher_name->last_name;
+
+    if (is_null($teacher_name)) {
+        return "Deleted Parent";
+    } else {
+        return $teacher_name->first_name . ' ' . $teacher_name->last_name;
+    }
 }
 
 function reCAPTCHA_secret_key()
