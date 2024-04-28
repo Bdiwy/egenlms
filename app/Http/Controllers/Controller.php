@@ -1754,24 +1754,25 @@ class Controller extends BaseController
         if (is_null($customMessage)) {
             if ($flag == 0) {
                 // waiting
-                $AppMessage = "Welcome , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Welcome , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Welcome , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+
+                $AppMessage ="Assalam Alaikum , " . $parentName . "Course is Created Successfuly";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
+                $emailMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Active Successfuly";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . " Exciting news! We're thrilled to announce that the course is now Active and ready for you to dive into." ;
+                $emailMessage = "Assalam Alaikum , " . $parentName . "Exciting news! We're thrilled to announce that the course  is now Active and ready for you to dive into. ";
             } elseif ($status == "Deactive") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been deactivated.";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated. We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey ";
+                $emailMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated.  We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey";
             } elseif ($status == "Suspended") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been Suspended";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
+                $emailMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
             }
         } else {
             $whatsappMessage = $customMessage;
