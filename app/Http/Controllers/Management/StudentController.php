@@ -793,7 +793,9 @@ class StudentController extends Controller
         $resource = $this->resource;
         $data = Student::FindOrFail($id);
         $countries = Country::select('id', 'name')->get();
-        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries'));
+        $payment_mode = Payment_mode::select('id', 'name')->get();
+
+        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries', 'payment_mode'));
     }
 
     public function updateTimeZoneParent(Request $request, $id)

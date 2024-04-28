@@ -117,11 +117,11 @@ $(function () {
                     success: function (data) {
 
                         if (data.status == 1) {
-                            Swal.fire(
-                                'Successfully',
-                                data.msg,
-                                'success'
-                            );
+                            // Swal.fire(
+                            //     'Successfully',
+                            //     data.msg,
+                            //     'success'
+                            // );
                             var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
                             elementsWithStatus1.find('span:first').remove();
                             elementsWithStatus1.prepend('<span class="badge bg-primary">Pending</span>')
