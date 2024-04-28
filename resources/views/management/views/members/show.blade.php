@@ -326,7 +326,7 @@
                                                 <ul class="dropdown-menu">
                                                     <li><a class="dropdown-item teacher_id"
                                                            data-teacher_id="{{ $item->teacher_id }}"
-                                                           data-course_id="{{ $item->id }}" id="member_course_id"
+                                                           data-course_id="{{ $item->id }}"
                                                            data-teacher_name="{{ teacher_name($item->teacher_id) }}"
                                                            href="#" data-bs-toggle="modal"
                                                            data-bs-target="#onboardHorizontalImageModal"><i
@@ -463,7 +463,6 @@
                                                         <li><a class="dropdown-item teacher_id"
                                                                data-teacher_id="{{ $item->teacher_id }}"
                                                                data-course_id="{{ $item->id }}"
-                                                               id="member_course_id"
                                                                data-teacher_name="{{ teacher_name($item->teacher_id) }}"
                                                                href="#" data-bs-toggle="modal"
                                                                data-bs-target="#onboardHorizontalImageModal"><i
@@ -519,8 +518,8 @@
                                                             </li>
                                                             @endpermission
                                                             <li>
-                                                                <a href="javascript:;" data-bs-toggle="modal"
-                                                   data-id="{{ $item->id }}" data-bs-target="#modalTop"
+                                                                <a href="javascript:" data-bs-toggle="modal"
+                                                                   data-id="{{ $item->id }}" data-bs-target="#modalTop"
                                                                    class="dropdown-item course_details">
                                                                     <i class='bx bx-been-here'></i> Show TimeTable</a>
                                                             </li>
@@ -536,7 +535,7 @@
                                                             </li>
                                                             @permission('edit-course-status')
                                                             <li>
-                                                                <a href="#" class="dropdown-item" id="course_status"
+                                                                <a href="#" class="dropdown-item course_status"
                                                                    data-course_id="{{ $item->id }}"
                                                                    data-bs-toggle="modal" data-bs-target="#statusModal">
                                                                     <i class='bx bx-check'></i> Change Status</a>
@@ -671,7 +670,7 @@
                                                 <ul class="dropdown-menu">
                                                     <li><a class="dropdown-item teacher_id"
                                                            data-teacher_id="{{ $item->teacher_id }}"
-                                                           data-course_id="{{ $item->id }}" id="member_course_id"
+                                                           data-course_id="{{ $item->id }}"
                                                            data-teacher_name="{{ teacher_name($item->teacher_id) }}"
                                                            href="#" data-bs-toggle="modal"
                                                            data-bs-target="#onboardHorizontalImageModal"><i
@@ -1011,8 +1010,8 @@
                     <div class="onboarding-content mb-0">
                         <h4 class="onboarding-title text-body">Certificate information</h4>
                         <div class="onboarding-info">
-                            In this example you can see a form where you can request some additional information
-                            from the customer when they land on the app page.
+                            In this certificate, you can add additional information
+                            including description.
                         </div>
                         <form action="{{ route('management.create_certificate') }}" method="POST">
                             @csrf
@@ -1245,7 +1244,7 @@
 
             });
 
-            $('#course_status').on('click', function () {
+            $('.course_status').on('click', function () {
                 var courseId = $(this).data('course_id');
                 let course_status = $(this).data('status')
                 $('#course_status_id').val(courseId); // Set the value of the hidden input field
