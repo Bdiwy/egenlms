@@ -46,11 +46,43 @@ class InvoiceController extends Controller
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
+    public function monthlyInvoices(Request $request)
+    {
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+        $flatpicker = "['" . $today . "']";
+
+        if ($request->has('date')) {
+            $array_of_dates = explode(' to ', $request->date);
+            $count_of_array_of_dates = count($array_of_dates);
+            if ($count_of_array_of_dates == 1) {
+                $from_date = $array_of_dates[0];
+                $to_date = $from_date;
+                $flatpicker = "['" . $from_date . "']";
+            } else {
+                $from_date = $array_of_dates[0];
+                $to_date = $array_of_dates[1];
+                $flatpicker = "['" . $from_date . "','" . $to_date . "']";
+            }
+
+            $data = Student::whereBetween('invoice_day', [Carbon::parse($from_date)->day, Carbon::parse($to_date)->day])
+                ->orderBy('id', 'DESC')
+                ->paginate(100);
+        } else {
+            $data = Student::where('invoice_day', date('d'))
+                ->orderBy('id', 'DESC')
+                ->paginate(100);
+        }
+
+        $resource = $this->resource;
+        $titleOfTable = "Monthly Invoices";
+        return view('management.views.' . $this->resource['view'] . '.monthly_invoices', compact('data', 'titleOfTable', 'resource', 'flatpicker'));
+    }
+
     // ShowParentInvoice
     public function ShowParentInvoice($student_id)
     {
         $student = Student::find($student_id);
-        return $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
+        $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
