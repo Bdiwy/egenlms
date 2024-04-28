@@ -1366,8 +1366,7 @@ class TeacherController extends Controller
                 $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
                 // subscription
-                session()->flash('info', 'Subscription coming soon');
-                return redirect()->back()->withInput();
+                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
             } else {
                 session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                 return redirect()->back()->withInput();
@@ -1432,7 +1431,7 @@ class TeacherController extends Controller
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
-                    // subscription
+                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
 

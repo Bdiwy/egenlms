@@ -1069,8 +1069,7 @@ class MemberCourseController extends Controller
                 $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
                 // subscription
-                session()->flash('info', 'Subscription coming soon');
-                return redirect()->back()->withInput();
+                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
             } else {
                 session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                 return redirect()->back()->withInput();
@@ -1135,7 +1134,7 @@ class MemberCourseController extends Controller
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
-                    // subscription
+                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
 
@@ -1355,8 +1354,7 @@ class MemberCourseController extends Controller
                 $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
                 // subscription
-                session()->flash('info', 'Subscription coming soon');
-                return redirect()->back()->withInput();
+                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
             } else {
                 session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                 return redirect()->back()->withInput();
@@ -1407,7 +1405,6 @@ class MemberCourseController extends Controller
                             $total_course_duration += $item['duration'];
                             $dates[$counter]['duration'] = $item['duration'];
                         }
-
                         $dates[$counter]['date'] = $currentDate->format('Y-m-d');
                         $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
                         $dates[$counter]['time'] = $item['time'];
@@ -1420,7 +1417,7 @@ class MemberCourseController extends Controller
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
-                    // subscription
+                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
 
