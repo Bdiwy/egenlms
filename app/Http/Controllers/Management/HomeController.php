@@ -49,6 +49,7 @@ class HomeController extends Controller
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
+        
         $parameter = '';
         $type = '';
         $filter = '';
@@ -66,6 +67,7 @@ class HomeController extends Controller
                 $to_date = $array_of_dates[1];
             }
             $flatpicker = "['" . $from_date . "','" . $to_date . "']";
+            $dateViews = $from_date . " : " . $to_date ;
             $filter = "&date_range=$from_date+to+$to_date&from_time={$request->from_time}&to_time={$request->to_time}&teacher_id={$request->teacher_id}&student_id={$request->student_id}";
 
             $const_data = MemberCourseDetails::when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
@@ -87,6 +89,7 @@ class HomeController extends Controller
                 ->orderBy('admin_date');
         } else {
             $const_data = MemberCourseDetails::with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
+            $dateViews = $today;
         }
 
         $final_data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
@@ -280,9 +283,8 @@ class HomeController extends Controller
         ];
 
         $returning = $this->getReturningStundents();
-
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'parameter', 'type', 'filter'));
+        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
     }
 
     public function search(Request $request)
