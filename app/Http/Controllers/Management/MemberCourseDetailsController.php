@@ -677,9 +677,159 @@ class MemberCourseDetailsController extends Controller
         }
     }
 
-    public function edit_one_class(Request $request)
+    public function checkAvailabilityClass(Request $request)
+    {
+        if ($request->makupclass == 2 or $request->makupclass == 0) {
+            return response()->json([
+                "status" => 1
+            ]);
+        }
+
+        if (is_null($request->date) or is_null($request->time)) {
+            return response()->json([
+                "msg" => "Please provide a date and time",
+                "status" => -1
+            ]);
+        }
+
+        $session = MemberCourseDetails::find($request->session_id);
+
+        if (is_null($session)) {
+            return response()->json([
+                "msg" => "Session Not Found",
+                "status" => -1
+            ]);
+        }
+
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where([['teacher_id', $request->teacher_id], ['member_course_id', '!=', $session->member_course_id]])
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+            ->where('teacher_id', $request->teacher_id)
+            ->where('id', '!=', $session->id)
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
+
+        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+
+        if ($request->teacher_id != $session->teacher_id) {
+            $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+        }
+
+        $final_result = ["status" => 1, "sessions" => ["conflict_number" => 0, "conflicted_sessions" => []], "courses" => ["conflict_number" => 0, "conflicted_courses" => []]];
+
+        $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
+
+        if (!$result[0]) {
+            $final_result["sessions"]["conflict_number"] += $result[1]["conflicted_sessions_number"];
+            foreach ($result[1]["sessions"] as $session_conflict) {
+                $final_result["sessions"]["conflicted_sessions"][] = $session_conflict;
+            }
+
+            $final_result["courses"]["conflict_number"] += $result[2]["conflicted_courses_number"];
+            foreach ($result[2]["courses"] as $course_conflict) {
+                $final_result["courses"]["conflicted_courses"][] = $course_conflict;
+            }
+
+            $final_result["status"] = 0;
+        }
+
+        $msg = "Teacher " . teacher_name($request->teacher_id) . " with student " . student_name($session->student_id) . " has " . ($final_result["sessions"]["conflict_number"] != 0 ? "<b>" . $final_result["sessions"]["conflict_number"] . " session" . ($final_result["sessions"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . ($final_result["courses"]["conflict_number"] != 0 ? ($final_result["sessions"]["conflict_number"] != 0 ? " and " : null) . "<b>" . $final_result["courses"]["conflict_number"] . " default course" . ($final_result["courses"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . " conflicting with this date and time";
+
+        if ($final_result["sessions"]["conflict_number"] == 1 and $final_result["courses"]["conflict_number"] == 0) {
+            $msg = $final_result["sessions"]["conflicted_sessions"][0];
+        }
+
+        if ($final_result["sessions"]["conflict_number"] == 0 and $final_result["courses"]["conflict_number"] == 1) {
+            $msg = $final_result["courses"]["conflicted_courses"][0];
+        }
+        return $final_result["status"];
+        return response()->json([
+            "msg" => $msg,
+            "status" => $final_result["status"]
+        ]);
+    }
+
+    public function checkCancelAvailability(Request $request)
     {
 //        return $request;
+
+        if ($request->makupclass == 2 or $request->makupclass == 0) {
+            return response()->json([
+                "status" => 1
+            ]);
+        }
+
+        $session = MemberCourseDetails::find($request->session_id);
+
+        if (is_null($session)) {
+            return response()->json([
+                "msg" => "Session Not Found",
+                "status" => -1
+            ]);
+        }
+
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where('teacher_id', $session->teacher_id)
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+            ->where('teacher_id', $session->teacher_id)
+            ->where('id', '!=', $session->id)
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
+
+        if ($request->makupclass == 0) {
+
+        }
+        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+
+
+        if ($request->teacher_id != $session->teacher_id) {
+            $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+        }
+
+        $final_result = ["status" => 1, "sessions" => ["conflict_number" => 0, "conflicted_sessions" => []], "courses" => ["conflict_number" => 0, "conflicted_courses" => []]];
+
+        $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
+
+        if (!$result[0]) {
+            $final_result["sessions"]["conflict_number"] += $result[1]["conflicted_sessions_number"];
+            foreach ($result[1]["sessions"] as $session_conflict) {
+                $final_result["sessions"]["conflicted_sessions"][] = $session_conflict;
+            }
+
+            $final_result["courses"]["conflict_number"] += $result[2]["conflicted_courses_number"];
+            foreach ($result[2]["courses"] as $course_conflict) {
+                $final_result["courses"]["conflicted_courses"][] = $course_conflict;
+            }
+
+            $final_result["status"] = 0;
+        }
+
+        $msg = "Teacher " . teacher_name($request->teacher_id) . " has " . ($final_result["sessions"]["conflict_number"] != 0 ? "<b>" . $final_result["sessions"]["conflict_number"] . " session" . ($final_result["sessions"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . ($final_result["courses"]["conflict_number"] != 0 ? ($final_result["sessions"]["conflict_number"] != 0 ? " and " : null) . "<b>" . $final_result["courses"]["conflict_number"] . " default course" . ($final_result["courses"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . " conflicting with schedule";
+
+        if ($final_result["sessions"]["conflict_number"] == 1 and $final_result["courses"]["conflict_number"] == 0) {
+            $msg = $final_result["sessions"]["conflicted_sessions"][0];
+        }
+
+        if ($final_result["sessions"]["conflict_number"] == 0 and $final_result["courses"]["conflict_number"] == 1) {
+            $msg = $final_result["courses"]["conflicted_courses"][0];
+        }
+
+        return response()->json([
+            "msg" => $msg,
+            "status" => $final_result["status"]
+        ]);
+    }
+
+    public function edit_one_class(Request $request)
+    {
         try {
             DB::beginTransaction();
             $request->validate([
@@ -695,17 +845,6 @@ class MemberCourseDetailsController extends Controller
 
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
-            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-                ->where('teacher_id', $request->teacher_id)
-                ->whereHas('member_course', function ($query) {
-                    $query->whereIn('status', ['0', '1', '2', '3']);
-                })
-                ->get();
-            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
-                ->where('teacher_id', $request->teacher_id)
-                ->where('id', '!=', $session->id)
-                ->whereIn('class_status', ['0', '1', '2', '3'])
-                ->get();
 
             if ($request->teacher_id != $session->teacher_id) {
                 $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
@@ -713,13 +852,6 @@ class MemberCourseDetailsController extends Controller
 
             $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, system_tz()));
             $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
-
-            $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
-
-            if (!$result[0]) {
-                session()->flash('danger', $result[1]);
-                return back();
-            }
 
             $data = [
                 "teacher_date" => $teacher_datetime->format("Y-m-d"),
@@ -782,16 +914,16 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
-        try {
-
-
-            DB::beginTransaction();
-            $request->validate([
+        $request->validate([
                 "cancel_by" => "required|numeric",
                 "class_id" => "required|numeric",
                 "makupclass" => "required|numeric",
                 "note" => "nullable|string",
+                "cancelTzType" => "required|numeric|in:1,2"
             ]);
+
+        try {
+            DB::beginTransaction();
             MemberCourseDetails::find($request->class_id)->update([
                 'status' => $request->cancel_by,
                 'note' => $request->note,
@@ -1119,14 +1251,21 @@ class MemberCourseDetailsController extends Controller
 
                 $date = date("Y-m-d", strtotime($request->date));
                 $time = date("H:i", strtotime($request->time));
-
                 $teacher_tz = $teacherDate->timezone; # get tz from DB
                 $parent_tz = $parentData->timezone; # get parent tz from DB
-                $system_tz = system_tz(); # get system tz from DB
 
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                if ($request->cancelTzType == '1') {
+                    // Admin enter reschedual data and time in Student Timezone
+                    $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); 
+                    $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); 
+                } else {
+                    // Admin enter reschedual data and time in Teacher Timezone
+                    $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                    $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+                }
+                $system_tz = system_tz(); # get system tz from DB
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
+                
 
                 $duration = $classDetails->duration;
                 $teacher_id = $classDetails->teacher_id;

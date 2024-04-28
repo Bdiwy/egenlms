@@ -96,7 +96,7 @@
                                 <div class="col-12">
                                     <h5>Filter classes</h5>
                                 </div>
-                                <div class="col-3">
+                                <div class="col-md-3 mt-2 mt-md-0">
 
                                     <div class="dateRangePicker">
                                         <div class="input-group input-daterange" id="bs-datepicker-daterange">
@@ -107,7 +107,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-3 d-flex">
+                                <div class="col-md-3 d-flex mt-2 mt-md-0">
                                     <div class="input-group">
                                         <input type="time" name="from_time" value="{{ request()->from_time }}"
                                                class="form-control time-picker" placeholder="HH:MM">
@@ -117,7 +117,7 @@
                                 </div>
 
 
-                                <div class="group col-3">
+                                <div class="group col-md-3 mt-2 mt-md-0">
 
                                     <select class="form-select col-3" name="teacher_id"
                                             aria-label="Default select example">
@@ -132,7 +132,7 @@
                                     </select>
 
                                 </div>
-                                <div class="group col-3">
+                                <div class="group col-md-3 mt-2 mt-md-0">
                                     <select class="form-select col-3" name="student_id"
                                             aria-label="Default select example">
                                         <option value="">Select Family</option>
@@ -164,7 +164,10 @@
                 <div class="card">
                     <div class="card-header d-flex justify-content-between">
                         <div>
-                            <h5 class="card-title mb-0">Classes Today</h5>
+                            <h5 class="card-title mb-0">
+                                Classes Of
+                                <span class="badge bg-label-primary">{{$dateViews}}</span>
+                            </h5>
                         </div>
 
                     </div>
@@ -245,7 +248,7 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if (!is_null($item->teacher) and in_array($item->status, [1, 2, 10]))
-                                                <a class="btn btn-label-success me-2" data-session_id="{{ $item->id }}"
+                                                <a target="_blank" class="btn btn-label-success me-2" data-session_id="{{ $item->id }}"
                                                    href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
                                                         class='bx bx-door-open'></i>
                                                 </a>
@@ -290,6 +293,8 @@
                                                             <a class="dropdown-item cancelMarkClass"
                                                                data-class_date="{{ $item->student_date }}"
                                                                data-class_time="{{ $item->student_time }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
                                                                @if(is_null($item->group_id))
                                                                    data-course_type="{{$item->parent->course_type}}"
                                                                @if($item->parent->course_type == 0)
@@ -306,6 +311,7 @@
                                                                    data-bs-toggle="modal" data-bs-target="#editClass"
                                                                    data-class_date="{{ $item->teacher_date }}"
                                                                    data-class_time="{{ $item->teacher_time }}"
+                                                                   data-parent_id="{{ $item->parent_id }}"
                                                                    data-teacher_id="{{ $item->teacher_id }}"
                                                                    data-duration="{{ $item->duration }}"
                                                                    data-session_id="{{ $item->id }}"
@@ -317,7 +323,7 @@
                                                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                                data-bs-target="#markAsabsent"
                                                                data-session_id="{{ $item->id }}"
-                                                               data-session-data="{{$item}}"
+                                                               data-session_type="{{$item->type}}"
                                                                href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                                 Absent Class</a>
                                                         @endif
@@ -440,7 +446,6 @@
                 });
 
             });
-
 
             function getcurrentHoursSessions(type, element) {
                 $.ajax({
