@@ -35,7 +35,6 @@ use Spatie\Activitylog\Models\Activity;
 use App\Http\Controllers\Teacher\HomeController;
 use App\Models\GroupSessions;
 use Google\Service\CloudSearch\Member;
-use const Exception;
 
 class MemberCourseDetailsController extends Controller
 {
@@ -679,10 +678,12 @@ class MemberCourseDetailsController extends Controller
 
     public function checkAvailabilityClass(Request $request)
     {
-        if ($request->makupclass == 2 or $request->makupclass == 0) {
-            return response()->json([
-                "status" => 1
-            ]);
+        if (!is_null($request->makeupclass)) {
+            if ($request->makupclass == 2 or $request->makupclass == 0) {
+                return response()->json([
+                    "status" => 1
+                ]);
+            }
         }
 
         if (is_null($request->date) or is_null($request->time)) {
@@ -707,14 +708,16 @@ class MemberCourseDetailsController extends Controller
                 $query->whereIn('status', ['0', '1', '2', '3']);
             })
             ->get();
-        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+        return $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
             ->where('teacher_id', $request->teacher_id)
             ->where('id', '!=', $session->id)
             ->whereIn('class_status', ['0', '1', '2', '3'])
             ->get();
 
-        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
-
+        if (!is_null($request->makeupclass)) {
+            $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+        }
+        
         if ($request->teacher_id != $session->teacher_id) {
             $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
         }
@@ -746,81 +749,6 @@ class MemberCourseDetailsController extends Controller
         if ($final_result["sessions"]["conflict_number"] == 0 and $final_result["courses"]["conflict_number"] == 1) {
             $msg = $final_result["courses"]["conflicted_courses"][0];
         }
-        return $final_result["status"];
-        return response()->json([
-            "msg" => $msg,
-            "status" => $final_result["status"]
-        ]);
-    }
-
-    public function checkCancelAvailability(Request $request)
-    {
-//        return $request;
-
-        if ($request->makupclass == 2 or $request->makupclass == 0) {
-            return response()->json([
-                "status" => 1
-            ]);
-        }
-
-        $session = MemberCourseDetails::find($request->session_id);
-
-        if (is_null($session)) {
-            return response()->json([
-                "msg" => "Session Not Found",
-                "status" => -1
-            ]);
-        }
-
-        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-            ->where('teacher_id', $session->teacher_id)
-            ->whereHas('member_course', function ($query) {
-                $query->whereIn('status', ['0', '1', '2', '3']);
-            })
-            ->get();
-        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
-            ->where('teacher_id', $session->teacher_id)
-            ->where('id', '!=', $session->id)
-            ->whereIn('class_status', ['0', '1', '2', '3'])
-            ->get();
-
-        if ($request->makupclass == 0) {
-
-        }
-        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
-
-
-        if ($request->teacher_id != $session->teacher_id) {
-            $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
-        }
-
-        $final_result = ["status" => 1, "sessions" => ["conflict_number" => 0, "conflicted_sessions" => []], "courses" => ["conflict_number" => 0, "conflicted_courses" => []]];
-
-        $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
-
-        if (!$result[0]) {
-            $final_result["sessions"]["conflict_number"] += $result[1]["conflicted_sessions_number"];
-            foreach ($result[1]["sessions"] as $session_conflict) {
-                $final_result["sessions"]["conflicted_sessions"][] = $session_conflict;
-            }
-
-            $final_result["courses"]["conflict_number"] += $result[2]["conflicted_courses_number"];
-            foreach ($result[2]["courses"] as $course_conflict) {
-                $final_result["courses"]["conflicted_courses"][] = $course_conflict;
-            }
-
-            $final_result["status"] = 0;
-        }
-
-        $msg = "Teacher " . teacher_name($request->teacher_id) . " has " . ($final_result["sessions"]["conflict_number"] != 0 ? "<b>" . $final_result["sessions"]["conflict_number"] . " session" . ($final_result["sessions"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . ($final_result["courses"]["conflict_number"] != 0 ? ($final_result["sessions"]["conflict_number"] != 0 ? " and " : null) . "<b>" . $final_result["courses"]["conflict_number"] . " default course" . ($final_result["courses"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . " conflicting with schedule";
-
-        if ($final_result["sessions"]["conflict_number"] == 1 and $final_result["courses"]["conflict_number"] == 0) {
-            $msg = $final_result["sessions"]["conflicted_sessions"][0];
-        }
-
-        if ($final_result["sessions"]["conflict_number"] == 0 and $final_result["courses"]["conflict_number"] == 1) {
-            $msg = $final_result["courses"]["conflicted_courses"][0];
-        }
 
         return response()->json([
             "msg" => $msg,
@@ -841,17 +769,17 @@ class MemberCourseDetailsController extends Controller
             ]);
 
             $session = MemberCourseDetails::findOrFail($request->session_id);
+            $teacher_tz = teacher_tz($request->teacher_id);
             $duration_diff = $request->duration - $session->duration;
 
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
-
             if ($request->teacher_id != $session->teacher_id) {
-                $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+                $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, $teacher_tz));
             }
 
-            $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, system_tz()));
-            $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($session->teacher->timezone, $session->parent->timezone));
+            $admin_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($teacher_tz, system_tz()));
+            $student_datetime = $teacher_datetime->copy()->addHours($this->getTimezoneDiff($teacher_tz, $session->parent->timezone));
 
             $data = [
                 "teacher_date" => $teacher_datetime->format("Y-m-d"),
