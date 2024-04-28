@@ -5,6 +5,7 @@
     <link rel="stylesheet"
           href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 @endsection
 @extends('management.layouts.app')
 @php
@@ -487,7 +488,12 @@
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
+        $('.select2').select2({
+            dropdownParent: $('#editClass')
+        });
+
         $('.course_details').on('click', function (e) {
             e.preventDefault();
             var num = $(this).data('id');

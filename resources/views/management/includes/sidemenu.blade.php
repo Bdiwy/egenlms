@@ -191,7 +191,7 @@
 
         @permission('reports')
         <!-- Invoices -->
-        <li class="menu-item {{ active_route('reports', true) }}">
+        <li class="menu-item {{ active_route('reports', true) }} {{ active_route('invoices', true) }} {{ active_route('accountant', true) }} {{ active_route('salaries', true) }}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
                 <div> Reports</div>
@@ -212,9 +212,16 @@
                 </li>
                 @endpermission
                 @permission('view-invoices-list')
-                <li class="menu-item {{ active_route('invoices', true) }}">
+                <li class="menu-item {{ active_route('/invoices', true) }}">
                     <a class="menu-link" href="{{ route('management.invoices.index') }}">
                         <div> List of Invoices</div>
+                    </a>
+                </li>
+                @endpermission
+                @permission('view-invoices-list')
+                <li class="menu-item {{ active_route('monthly-invoices', true) }}">
+                    <a class="menu-link" href="{{ route('management.invoices.monthly.index') }}">
+                        <div> List of Monthly Invoices</div>
                     </a>
                 </li>
                 @endpermission
