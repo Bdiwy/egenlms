@@ -31,7 +31,7 @@
         {{ Form::model($user, ['method' => 'GET', 'route' => [$resource['route'] . '.index'], 'class' => 'ms-0 me-0', 'files' => true, 'password' => $password]) }}
 
         @include('teacher.views.' . $resource['view'] . '.form')
-        <a href="{{route('management.profile.edit')}}" type="submit" class="btn btn-primary ms-2 mb-4">Edit</a>
+        <a href="{{route('teacher.profile.edit')}}" type="submit" class="btn btn-primary ms-2 mb-4">Edit</a>
         {!! Form::close() !!}
     </div>
     <!-- /Account -->

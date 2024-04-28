@@ -278,11 +278,13 @@
                                 <td class="actions{{ $item->id }}">
                                     <div class="d-flex">
                                         @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
+                                            @if($today_search == $item->teacher_date)
                                             <a type='button' class='btn btn-label-info enter_class'
                                                target='_blank'
                                                data-session_id='{{ $item->id }}' data-check='ture'
                                                href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
                                                     class='bx bx-door-open me-1'></i> Enter again</a>
+                                            @endif
                                             @php
                                                 if ($item->type == 3) {
                                                     $students = FamilyMembers::whereIn('id', array_keys($item->group->students))->get();
@@ -298,8 +300,7 @@
                                             </button>
                                         @endif
 
-                                        @if ($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
-                                                    Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5)))
+                                        @if ($today_search == $item->teacher_date)
                                             @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
                                                 <a type='button' class='btn btn-label-info enter_class refresh-link'
                                                    target='_blank' data-session_id='{{ $item->id }}' data-check='ture'
