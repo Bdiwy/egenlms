@@ -72,10 +72,6 @@
                                     </div>
                                     <div class="card-body">
                                         <div class="d-flex flex-sm-row flex-column">
-
-
-                                            <div class="d-flex flex-sm-row flex-column">
-
                                                 <img src="{{ $pers->image }}" class="rounded me-3 mb-sm-0 mb-2"
                                                     alt="doughnut" height="64" width="64" />
                                                 <div>
@@ -94,7 +90,6 @@
                             {{ \Carbon\Carbon::parse($discussion['created_at'])->format('h:i') }}</span>
                     </div>
             </div>
-        </div>
     </div>
     <div class="timeline-event-time">
         {{ \Carbon\Carbon::parse($discussion['created_at'])->format('jS F') }}
