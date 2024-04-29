@@ -2,11 +2,16 @@
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
        data-bs-auto-close="outside" aria-expanded="false">
         <i class="bx bx-bell bx-sm"></i>
-        @php $requesty_classes = App\Models\Cancel_request::where([['user_id',\Auth::guard('teacher')->user()->id],['user_type','2']])
-             ->whereExists(function ($query) {
-                    $query->selectRaw(1)
-                    ->from('member_course_details')
-                    ->whereColumn('member_course_details.id', 'cancel_requests.class_id');});
+        @php
+            $timezone = Auth::guard('teacher')->user()->timezone;
+            $requesty_classes = App\Models\Cancel_request::where('to_user',Auth::guard('teacher')->user()->id)->orWhere('user_id',Auth::guard('teacher')->user()->id)
+                        ->whereExists(function ($query) {
+                            $query->selectRaw(1)
+                            ->from('member_course_details')
+                            ->whereColumn('member_course_details.id', 'cancel_requests.class_id');
+                        })->where('status', 0)
+                        ->orWhere([['status', 1], ['updated_at', '<=', Carbon\Carbon::now()->subDay()]])
+                        ->orWhere([['status', 2], ['updated_at', '<=', Carbon\Carbon::now()->subDay()]]);
         @endphp
 
         @if ($requesty_classes->count() > 0)
@@ -48,8 +53,8 @@
                                             <span class="badge bg-success">Accepted</span>
                                         @elseif($reqy->status =='2')
                                             <span class="badge bg-danger">rejected</span>
-                                            <div>{{$reqy->message}}</div>
-                                        @endif
+                                    <div>{{$reqy->message}}</div>
+                                    @endif
                                     </p>
                                     <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
                                 </div>

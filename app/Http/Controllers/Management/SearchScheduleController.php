@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\Conflicts;
+use App\Models\Language;
+use App\Models\MemberCourse;
+use App\Models\Student;
 use Carbon\Carbon;
 use App\Models\Course;
 use App\Models\Teacher;
@@ -47,7 +51,7 @@ class SearchScheduleController extends Controller
             $teachers = Teacher::select('id', 'last_name', 'first_name')->where('status', 'Active')->get();
         } else {
             $categories_members = UserCategory::whereIn('id', $category_selected)->get();
-            $uniqueMemberIds  = [];
+            $uniqueMemberIds = [];
             foreach ($categories_members as $oneCat) {
                 $memberIds = json_decode($oneCat->members); // Assuming members are stored as a JSON array
                 $uniqueMemberIds = array_merge($uniqueMemberIds, $memberIds);
@@ -71,15 +75,15 @@ class SearchScheduleController extends Controller
                         </td>
                     </tr>";
             return response()->json([
-                'msg'       => $oo,
-                'status'    => 1
+                'msg' => $oo,
+                'status' => 1
             ]);
         }
         if (collect($category_selected)->contains('all')) {
             $teachers = Teacher::select('id', 'last_name', 'first_name')->where('status', 'Active')->get();
         } else {
             $categories_members = UserCategory::whereIn('id', $category_selected)->get();
-            $uniqueMemberIds  = [];
+            $uniqueMemberIds = [];
             foreach ($categories_members as $oneCat) {
                 $memberIds = json_decode($oneCat->members); // Assuming members are stored as a JSON array
                 $uniqueMemberIds = array_merge($uniqueMemberIds, $memberIds);
@@ -106,12 +110,12 @@ class SearchScheduleController extends Controller
                         var checkedCheckboxes = $('.permision_input:checked').length;
             // console.log(totalCheckboxes)
             // console.log('checkedCheckboxes')
-            
+
             $('.select_all_btn').prop('checked', totalCheckboxes === checkedCheckboxes);
         });</script>";
         return response()->json([
-            'msg'       => $dd,
-            'status'    => 1
+            'msg' => $dd,
+            'status' => 1
         ]);
     }
 
@@ -155,7 +159,7 @@ class SearchScheduleController extends Controller
                 "schedule" => $transformedJson,
                 "type" => $request->request_type
             ]);
-            
+
 
             $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone', 'timezone')->whereIn('id', $request->teachers)->get();
             $student = FamilyMembers::select('name', 'age')->where('id', $request->student_id)->first();
@@ -173,11 +177,11 @@ class SearchScheduleController extends Controller
                     if ($convertedTime->isSameDay()) {
                         $day = day_name(day_code($item["value"]));
                     } else if ($convertedTime->isNextDay()) {
-                        $day = day_name((day_code($item["value"])==6)?0:day_code($item["value"])+1);
+                        $day = day_name((day_code($item["value"]) == 6) ? 0 : day_code($item["value"]) + 1);
                     } else {
-                        $day = day_name(day_code($item["value"])-1);
+                        $day = day_name(day_code($item["value"]) - 1);
                     }
-                    
+
                     $time = $convertedTime->format('h:i A');
                     $duration = $item["duration"] . " min";
                     $output .= "*Day* : $day\n*Time* : $time\n*Duration* : $duration\n\n";
@@ -185,7 +189,7 @@ class SearchScheduleController extends Controller
 
                 $message = "Asslam Alikum T. *$teachername*\n*Regular Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\n" . $output . "*Course* :" . course_name($request->course_id) . "\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
-                $data = $this->whatsappSender(["$teacher->group_id","$teacher->phone"], "$message");
+                $data = $this->whatsappSender(["$teacher->group_id", "$teacher->phone"], "$message");
 
             }
             session()->flash('success', "Request sent successfully");
@@ -227,7 +231,7 @@ class SearchScheduleController extends Controller
                 $teacherDateTime = convertTimezone($datetime, $fromTimezone, $toTimezone);
                 $message = "Asslam Alikum *$teachername*\n*Trial Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\nDate: *" . date('Y-m-d', strtotime($teacherDateTime)) . "*\nTime: *" . date('h:i A', strtotime($teacherDateTime)) . "*\nCourse:" . course_name($request->course_id) . "\n\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
-                $data = $this->whatsappSender(["$teacher->group_id","$teacher->phone"], "$message");
+                $data = $this->whatsappSender(["$teacher->group_id", "$teacher->phone"], "$message");
 
             }
             session()->flash('success', "Request sent successfully");
@@ -235,37 +239,37 @@ class SearchScheduleController extends Controller
         }
     }
 
-    public function show_memebrs_request ()
+    public function show_memebrs_request()
     {
         #1->classes ## 2->trial
-        $data = Schedule_request::select('id','student_id','parent_id','members','members_accepted','message','course_id','duration','date','time','start_date','total_hours','schedule', 'accountant_statment','status','type')->where('type','2')->get();
-        	
-        return view('management.views.searchschedule.request_response_trial',compact('data'));
-    } 
+        $data = Schedule_request::select('id', 'student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '2')->get();
 
-    public function show_memebrs_request_sessions ()
+        return view('management.views.searchschedule.request_response_trial', compact('data'));
+    }
+
+    public function show_memebrs_request_sessions()
     {
         #1->classes ## 2->trial
-        $data = Schedule_request::select('id','student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
+        $data = Schedule_request::select('id', 'student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '1')->get();
 
-        return view('management.views.searchschedule.request_response_classes',compact('data'));
-    } 
+        return view('management.views.searchschedule.request_response_classes', compact('data'));
+    }
 
-    public function get_request_members (Request $request)
+    public function get_request_members(Request $request)
     {
         // return $request;
         $request_ID = $request->id;
         if ($request->type == "1") {
             // is want to show members
             $memebrs = Schedule_request::select('members')->find($request_ID);
-            $arr='';
+            $arr = '';
 
             // return $memebr;
 
-            $teachers = Teacher::select('id','first_name','last_name')->whereIn('id', $memebrs->members)->get(); 
-            $counter =1;
+            $teachers = Teacher::select('id', 'first_name', 'last_name')->whereIn('id', $memebrs->members)->get();
+            $counter = 1;
             foreach ($teachers as $teacher) {
-                $arr .= "<tr><td>" . $counter++ ."</td><td>". $teacher->first_name .' '. $teacher->last_name ."</td></tr>";
+                $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td></tr>";
             }
 
             return response()->json([
@@ -273,26 +277,26 @@ class SearchScheduleController extends Controller
                 "msg" => $arr
             ]);
         } else if ($request->type == "2") {
-            $memebrs = Schedule_request::select('status','members_accepted')->find($request_ID);
+            $memebrs = Schedule_request::select('status', 'members_accepted')->find($request_ID);
             $counter = 1;
-            $arr='';
+            $arr = '';
             if ($memebrs->status == '1') {
                 $status = true;
-            } else {   
+            } else {
                 $status = false;
             }
             // return $memebrs->members_accepted;
             foreach ($memebrs->members_accepted as $member) {
-                foreach ($member as $id => $message){
+                foreach ($member as $id => $message) {
                     $teacher = Teacher::select('id', 'first_name', 'last_name')->where('id', $id)->first();
-                    $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td><td>". $message ."</td><td>";
-                    if($status) {
-                        $arr .= "<a href class='btn btn-label-primary'><i class='me-1 fa-regular fa-user'></i> Approve</a>";
+                    $arr .= "<tr><td>" . $counter++ . "</td><td>" . $teacher->first_name . ' ' . $teacher->last_name . "</td><td>" . $message . "</td><td>";
+                    if ($status) {
+                        $arr .= "<a href='" . route('management.' . ($request->mode == 1 ? 'trial_request.approve' : 'schedule_request.approve'), ["teacher_id" => $id, "request-id" => $request_ID]) . "' class='btn btn-label-primary'" . '><i class="me-1 fa-regular fa-user"></i> Approve</a>';
                     } else {
                         $arr .= "<span class='badge bg-label-danger'>Closed</span>";
                     }
-                    
-                    
+
+
                     $arr .= "</td></tr>";
                 }
             }
@@ -302,7 +306,56 @@ class SearchScheduleController extends Controller
             ]);
 
         }
- 
 
+
+    }
+
+    public function approveTeacherTrial(Request $request)
+    {
+        return $request;
+    }
+
+    public function approveTeacherSchedule(Request $request)
+    {
+        return $request;
+    }
+
+    public function create_new_copy($user_id, $student_id, $course_member_id)
+    {
+        $resource = $this->resource;
+        $parent_id = $user_id;
+        $resource['new_action'] = 'Create New Copy';
+        $item = FamilyMembers::find($student_id);
+        $memberCourse = MemberCourse::findOrFail($course_member_id);
+        $memberCourse->start_date = null;
+        $languages = Language::select('id', 'code', 'name', 'name_native')->get();
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
+        $courses = Course::all();
+        $teachers = Teacher::where('status', 'Active')->get();
+        $teacher =
+        $parent = Student::find($parent_id);
+        $parent_total_hours = $parent->total_hour;
+        $parent_family_member_count = $parent->familyMembers;
+        $parent_family_member_count = count($parent_family_member_count);
+        $hours_average = $parent_total_hours / $parent_family_member_count;
+        $parent_member_courses = $parent->member_course()->where('status', 1)->get();
+        $total_used_hours_of_parent_member_courses = 0;
+        foreach ($parent_member_courses as $parent_member_course) {
+            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
+        }
+        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
+        $resource['action'] = 'Edit';
+        $array_of_days = [];
+        foreach ($memberCourse->member_course_details as $member_course_details_item) {
+            if (!in_array($member_course_details_item->day, $array_of_days)) {
+                $array_of_days[] = $member_course_details_item->day;
+            }
+        }
+        $memberCourse->member_course_details;
+        $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+
+        //  return $array_of_days;
+        // return $memberCourse;
+        return view('management.views.member_courses.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
     }
 }

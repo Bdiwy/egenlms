@@ -12,6 +12,7 @@ use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Course;
 use App\Models\Invoice;
+use App\Models\BounsFine;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Currency;
@@ -28,6 +29,7 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use PhpParser\Node\Expr\FuncCall;
 use Spatie\Activitylog\Models\Activity;
 
 
@@ -256,7 +258,43 @@ class TeacherController extends Controller
             return redirect()->back()->withInput();
         }
     }
+    public function editbouns($id)
+    {
+        $boun = BounsFine::find($id);
+        return view('management.views.teachers.editbonus_fine', compact('boun'));
+    }
+    public function editboun_update(Request $request){
 
+        $request->validate([
+
+            'descreption' => 'required',
+            'month' => 'required',
+            'type' => 'required',
+            'amount' => 'required',
+        ]);
+        $bouns = BounsFine::find($request->id);
+
+        try {
+            DB::beginTransaction();
+            $bouns->update([
+
+                'descreption' => $request->descreption,
+                'month' => $request->month,
+                'type' => $request->type,
+                'amount' => $request->amount,
+            ]);
+
+            DB::commit();
+            session()->flash('success', "Successfully Update");
+            return redirect()->route('management.teachers.bouns_fine', $bouns->teacher_id);
+                } catch (Exception $e) {
+            DB::rollBack();
+
+            session()->flash('danger', 'Error Update');
+            return redirect()->route('management.teachers.bouns_fine', $bouns->teacher_id);
+        }
+
+        }
     public function restore($id)
     {
         $student = Teacher::withTrashed()->find($id)->restore();
@@ -400,7 +438,6 @@ class TeacherController extends Controller
                                     $newindex = (day_name_fun($index) + 6) % 7;
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
-
                             }
                         }
                     }
@@ -539,11 +576,49 @@ class TeacherController extends Controller
     {
         return view('management.views.teachers.onvacation');
     }
+    function bouns_fine()
+    {
+
+        return view('management.views.teachers.bonus_fine');
+    }
 
     // add schedual from his profile
+    public function onebouns($id)
+    {
+        $bouns = BounsFine::findOrFail($id);
+        $bouns->delete();
+        return redirect()->back();
+    }
+    public function teacher_bouns_fine_store(Request $request)
+    {
+        // return $request;
+        $request->validate([
+            'teacher_id' => 'required',
+            'descreption' => 'required',
+            'month' => 'required',
+            'type' => 'required',
+            'amount' => 'required',
 
-    public
-    function teacher_on_vacation_store(Request $request)
+        ]);
+        try {
+            DB::beginTransaction();
+            $bouns = BounsFine::create([
+                'teacher_id' => $request->teacher_id,
+                'descreption' => $request->descreption,
+                'month' => $request->month,
+                'type' => $request->type,
+                'amount' => $request->amount,
+            ]);
+            DB::commit();
+            session()->flash('success', "Successfully");
+            return redirect()->back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Error');
+            return redirect()->back();
+        }
+    }
+    public function teacher_on_vacation_store(Request $request)
     {
         // return $request;
         // return $request;

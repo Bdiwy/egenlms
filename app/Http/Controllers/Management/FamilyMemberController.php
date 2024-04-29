@@ -44,30 +44,31 @@ class FamilyMemberController extends Controller
     {
         $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
-        $titleOfTable =  "Active Student";
+        $titleOfTable = "Active Students";
 
 
         // return $data;
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data','titleOfTable','resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
         //        return $data = FamilyMembers::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
         // $data = FamilyMembers::orderBy('id', 'DESC')->with('parent')->paginate(100);
         // $resource = $this->resource;
 
     }
+
     public function studentScope($id)
     {
-
         if ($id == 'SoftDelete') {
             $data['Active'] = FamilyMembers::onlyTrashed()->orderBy('id')->paginate(50);
-            $titleOfTable = "Deleted Student";
+            $titleOfTable = "Deleted Students";
         } else {
-            $titleOfTable = $id . " Studenties";
+            $titleOfTable = $id . " Students";
             $data['Active'] = FamilyMembers::where('status', $id)->orderBy('id')->paginate(50);
         }
         $resource = $this->resource;
 
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
+
     public function export_transaction()
     {
         return Excel::download(new StudentsExport(), 'Students.xlsx');
@@ -143,6 +144,13 @@ class FamilyMemberController extends Controller
             session()->flash('success', "Force delete successfully");
         }
         return back();
+    }
+
+    public function restore($id)
+    {
+        $student = FamilyMembers::withTrashed()->find($id)->restore();
+        session()->flash('success', "Restored successfully");
+        return redirect()->back();
     }
 
     public function create_certificate(Request $request)
@@ -246,7 +254,7 @@ class FamilyMemberController extends Controller
             ]);
 
             $data = FamilyMembers::findOrFail($id);
-            $data->update(['status' => 'Stop']);
+            $data->update(['status' => 'Suspended']);
             $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id)->get();
             $course_status = [];
             $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
@@ -685,9 +693,9 @@ class FamilyMemberController extends Controller
     public function show($id)
     {
 
-        $UserInfo = FamilyMembers::with(
+        $UserInfo = FamilyMembers::withTrashed()->with(
             ['courses' => function ($query) {
-                $query->orderBy('id', 'desc')->withTrashed()->get();
+                $query->orderBy('id', 'desc')->get();
             }]
         )->findOrFail($id);
         $data = $UserInfo;
