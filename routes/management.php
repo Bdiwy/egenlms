@@ -383,8 +383,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('/supports/formate/{id}', 'SupportController@update_id')->name('update_id');
     Route::post('/supports/formate/{id}', 'SupportController@forms_update')->name('forms_update');
     Route::delete('/delete-photo/{id}','SupportController@deleteImage')->name('delete.photo');
-    Route::get('/delete-message/{id}','SupportController@deleteMessage')->name('delete.message');
-    // Route::get('/supports    /discussions', 'SupportController@')->name('explane');
+    Route::delete('/delete-message/{id}', 'SupportController@deleteMessage')->name('delete.message');    // Route::get('/supports    /discussions', 'SupportController@')->name('explane');
     // Route::get('/supports/progress/{id}', 'SupportController@progress')->name('progress');
     // Route::get('/supports/wating/{id}', 'SupportController@wating')->name('wating');
     // Route::post('supports/send-data', 'SupportController@send_data')->name('send_data');
