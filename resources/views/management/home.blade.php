@@ -101,8 +101,8 @@
                                     <div class="dateRangePicker">
                                         <div class="input-group input-daterange" id="bs-datepicker-daterange">
                                             <span class="input-group-text">Range</span>
-                                            <input type="date" name="date_range" value="2024-02-07+tobasicFlatpickr+2024-02-22"
-                                                   placeholder="MM/DD/YYYY" class=" form-control">
+                                            <input type="date" name="date_range" value="{{date('Y-m-d',time())}}"
+                                                   placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -187,7 +187,7 @@
                             </thead>
                             <tbody class="table-border-bottom-0">
                             @forelse ($data as $item)
-                                <tr>
+                                <tr class="">
                                     <td>{{ $counter++ }}</td>
                                     <td>
                                         <div>@if($isfilter)

@@ -70,6 +70,7 @@
                                         <th>Parent name</th>
                                         <th>Timezone</th>
                                         <th>Whatsapp Group</th>
+                                        <th>Language</th>
                                         <th>Gender</th>
                                         <th>Age</th>
                                         <th>Status</th>
@@ -95,6 +96,7 @@
                                         </td>
                                         <td>{{ $item->parent->timezone }}</td>
                                         <td>{{ $item->parent->group_id }}</td>
+                                        <td>{{ App\Models\Language::find($item->language)->name }}</td>
                                         <td>{{ $item->gender }}</td>
                                         <td>{{ $item->age }}</td>
                                         <td>
