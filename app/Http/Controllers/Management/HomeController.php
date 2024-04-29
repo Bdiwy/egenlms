@@ -37,7 +37,51 @@ class HomeController extends Controller
         'action' => "",
         'header' => "home"
     ];
+    public function public_advertisement()
+    {
+        $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+        $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
+        // return $teachercategory;
+        return view('management.views.publicAdvertisement.create', compact('teachercategory','studentcategory'));
+    }
 
+    public function public_advertisement_store(Request $request)
+    {
+        // return $request;
+        $request->validate([
+            'date' => 'required',
+            'teachers' => 'required|array|min:1',
+            // 'teachermessage' => 'nullable|string',
+            // 'studentmessage' => 'nullable|string',
+        ]);
+        try {
+            DB::beginTransaction();
+
+            if (str_contains($request->date, 'to')) {
+                $newDate = explode(' to ', $request->input('date'));
+                $date1 = $newDate[0];
+                $date2 = $newDate[1];
+                $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('teacher_date', '>=', $date1)->where('teacher_date', '<=', $date2)->get();
+            } else {
+                $date1 = $request->date;
+                $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('teacher_date', $date1)->get();
+            }
+
+            foreach ($sesions as $session) {
+                MemberCourseDetails::find($session->id)->update(['status' => '7']);
+                $this->automakup_classes($session);
+            }
+
+            DB::commit();
+            session()->flash('success', "Sent successfully");
+            return back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Error');
+            // session()->flash('danger', "Try again later");
+            return back();
+        }
+    }
     public function index(Request $request)
     {
 //        return $request;
@@ -49,7 +93,7 @@ class HomeController extends Controller
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
-        
+
         $parameter = '';
         $type = '';
         $filter = '';
@@ -799,7 +843,9 @@ class HomeController extends Controller
     public function public_holiday()
     {
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
-        return view('management.views.publicHoliday.create', compact('teachercategory'));
+        $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
+    //    dd($teachercategory);
+        return view('management.views.publicHoliday.create', compact('studentcategory'));
     }
 
     public function public_holiday_store(Request $request)

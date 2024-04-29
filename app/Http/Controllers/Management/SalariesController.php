@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 // use DateTime;
 use Carbon\Carbon;
 use App\Models\Invoice;
+use App\Models\BounsFine;
 use App\Models\Student;
 use App\Models\Teacher;
 use Carbon\CarbonTimeZone;
@@ -265,14 +266,30 @@ class SalariesController extends Controller
                 } else {
                     $fixed_salay = 0;
                 }
+                // return $teacher->id;
                 // fine teacher absent per seesion
                 $fine = $teacher->fine_per_hour * ($teacher_absent_number + $teacher_absent_number_trial);
-
+                $bonus_fines = BounsFine::where([
+                    ['teacher_id', $teacher->id],
+                    ['month', $request->month]
+                ])->get();
+// return $bonus_fines;
+                $bonus=0;
+foreach($bonus_fines as $bonus_fine)
+{
+   if($bonus_fine->type == 1){
+    $bonus +=$bonus_fine->amount;
+   }
+   else
+   {
+    $fine +=$bonus_fine->amount;
+   }
+}
                 $data = array(
                     'total_amount' => $total_price,
                     'fixed' => $fixed_salay,
                     'fine' => $fine,
-                    'gift' => 0,
+                    'gift' =>$bonus,
                     'total_hours' => $total_hours_number,
                     'student_absent_hours_trial' => $student_absent_hours_trial,
                     'teacher_absent_hours_trial' => $teacher_absent_hours_trial,

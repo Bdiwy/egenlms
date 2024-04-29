@@ -47,6 +47,7 @@ class SearchScheduleController extends Controller
         $to = $request->to;
         $category_selected = $request->category_selected;
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+
         if (collect($category_selected)->contains('all')) {
             $teachers = Teacher::select('id', 'last_name', 'first_name')->where('status', 'Active')->get();
         } else {
@@ -116,6 +117,60 @@ class SearchScheduleController extends Controller
         return response()->json([
             'msg' => $dd,
             'status' => 1
+        ]);
+    }
+    public function search_in_category_student(Request $request)
+    {
+        $category_selected = $request->category;
+        $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
+        if (empty($category_selected)) {
+            $oo = "<tr>
+                        <td colspan='3'>
+                            <div class='alert alert-info'>Select categories to send request</div>
+                        </td>
+                    </tr>";
+            return response()->json([
+                'msg' => $oo,
+                'status' => 2
+            ]);
+        }
+        if (collect($category_selected)->contains('all student')) {
+            $students = Student::select('id', 'last_name', 'first_name')->where('status', 'Active')->get();
+        } else {
+            $categories_members = UserCategory::whereIn('id', $category_selected)->get();
+            $uniqueMemberIds = [];
+            foreach ($categories_members as $oneCat) {
+                $memberIds = json_decode($oneCat->members); // Assuming members are stored as a JSON array
+                $uniqueMemberIds = array_merge($uniqueMemberIds, $memberIds);
+            }
+            $finalUniqueMemberIds = array_values(array_unique($uniqueMemberIds));
+
+            $students = Student::select('id', 'last_name', 'first_name')->whereIn('id', $finalUniqueMemberIds)->get();
+        }
+        $dd = '';
+
+
+        $counter = 1;
+        foreach ($students as $key => $student) {
+
+            $dd .= "<tr>
+                        <td>" . $counter++ . " </td>
+                        <td><input class='form-check-input permision_input me-1' id='sdasdasdas" . $key . "'
+                                type='checkbox' name='students[]' value='" . $student->id . "'><label for='sdasdasdas" . $key . "'> Select</label></td>
+                        <td>" . $student['first_name'] . ' ' . $student['last_name'] . "</td>
+                    </tr>";
+        }
+        $dd .= "<script>$('.permision_input').on('change', function() {
+                        var totalCheckboxes = $('.permision_input').length;
+                        var checkedCheckboxes = $('.permision_input:checked').length;
+            // console.log(totalCheckboxes)
+            // console.log('checkedCheckboxes')
+
+            $('.select_all_btn').prop('checked', totalCheckboxes === checkedCheckboxes);
+        });</script>";
+        return response()->json([
+            'msg' => $dd,
+            'status' => 2
         ]);
     }
 

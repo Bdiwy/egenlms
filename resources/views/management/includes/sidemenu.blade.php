@@ -270,7 +270,12 @@
             </a>
         </li>
         @endpermission
-
+        <li class="menu-item {{ active_route('public-advertisement') }}">
+            <a href="{{ route('management.public_advertisement.create') }}" class="menu-link ">
+                <i class="menu-icon fa-solid fa-mug-hot"></i>
+                <div>Public Advertisement</div>
+            </a>
+        </li>
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Settings</span>
         </li>
