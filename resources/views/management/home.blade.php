@@ -101,8 +101,9 @@
                                     <div class="dateRangePicker">
                                         <div class="input-group input-daterange" id="bs-datepicker-daterange">
                                             <span class="input-group-text">Range</span>
-                                            <input type="date" name="date_range" value="2024-02-07+tobasicFlatpickr+2024-02-22"
-                                                   placeholder="MM/DD/YYYY" class=" form-control">
+                                            <input type="date" name="date_range"
+                                                   value="{{date('Y-m-d', time())}}"
+                                                   placeholder="MM/DD/YYYY" class="form-control basicFlatpickr">
                                         </div>
                                     </div>
                                 </div>
@@ -248,7 +249,8 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if (!is_null($item->teacher) and in_array($item->status, [1, 2, 10]))
-                                                <a target="_blank" class="btn btn-label-success me-2" data-session_id="{{ $item->id }}"
+                                                <a target="_blank" class="btn btn-label-success me-2"
+                                                   data-session_id="{{ $item->id }}"
                                                    href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
                                                         class='bx bx-door-open'></i>
                                                 </a>
@@ -276,15 +278,14 @@
                                                             Add Queue
                                                         </a>
                                                         @if (in_array($item->status, [1, 2, 10]))
-                                                        <a class="dropdown-item markAsAttended"
-                                                           data-bs-toggle="modal"
-                                                           data-bs-target="#markAsAttended"
-                                                           data-session_id="{{ $item->id }}"
-                                                           href="javascript:void(0);"><i class='bx bx-check'></i>
-                                                            Attend Class</a>
+                                                            <a class="dropdown-item markAsAttended"
+                                                               data-bs-toggle="modal"
+                                                               data-bs-target="#markAsAttended"
+                                                               data-session_id="{{ $item->id }}"
+                                                               href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                                Attend Class</a>
                                                         @endif
                                                         @if (in_array($item->status, [1, 2]))
-
 
                                                             @php
                                                                 if (is_null($item->group_id)) {
@@ -309,20 +310,6 @@
                                                                data-type="{{ $item->type }}"
                                                                href="javascript:void(0);"><i class='bx bx-x'></i>
                                                                 Cancel Class</a>
-                                                            @if($item->type != 3)
-                                                                <a class="dropdown-item editClass"
-                                                                   data-bs-toggle="modal" data-bs-target="#editClass"
-                                                                   data-class_date="{{ $item->teacher_date }}"
-                                                                   data-class_time="{{ $item->teacher_time }}"
-                                                                   data-parent_id="{{ $item->parent_id }}"
-                                                                   data-teacher_id="{{ $item->teacher_id }}"
-                                                                   data-duration="{{ $item->duration }}"
-                                                                   data-session_id="{{ $item->id }}"
-                                                                   data-type="{{ $item->type }}"
-                                                                   href="javascript:void(0);"><i
-                                                                        class='bx bx-edit-alt'></i>
-                                                                    Edit Class</a>
-                                                            @endif
                                                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                                data-bs-target="#markAsabsent"
                                                                data-session_id="{{ $item->id }}"
@@ -332,15 +319,6 @@
                                                         @endif
                                                     @endif
                                                     @if (in_array($item->status, [1, 2]))
-                                                        <a class="dropdown-item sendWhatsappMessage"
-                                                           data-bs-toggle="modal"
-                                                           data-bs-target="#sendWhatsappMessage"
-                                                           data-teacher_id="{{ $item->teacher_id }}"
-                                                           data-parent_id="{{ $item->parent_id }}"
-                                                           data-session_id="{{ $item->id }}"
-                                                           data-session-type="{{ $item->type }}"
-                                                           href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                            Send WA Message</a>
                                                         <a class="dropdown-item sendTeacherLogin"
                                                            data-csrf_token="{{ csrf_token() }}"
                                                            data-user_id="{{ $item->teacher_id }}"
@@ -355,25 +333,18 @@
                                                                href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                                 Send Student Login</a>
                                                         @endif
-                                                        @if (!in_array($item->status, ['4', '8']))
-                                                            <li>
-                                                                <form
-                                                                    action="{{ route('management.members.member_course_details.delete_session', $item->id) }}"
-                                                                    style="display: block" method="POST">
-                                                                    @csrf
-                                                                    @method('DELETE')
-                                                                    <input name="member_course_id" type="hidden"
-                                                                           value="{{$item->member_course_id}}"/>
-                                                                    <input name="session_id" type="hidden"
-                                                                           value="{{$item->id}}"/>
-                                                                    <a href="#" class="deleteStud dropdown-item">
-                                                                        <i class="me-2 fa-regular fa-trash-can"></i>
-                                                                        Delete
-                                                                    </a>
-                                                                </form>
-                                                            </li>
-                                                        @endif
                                                     @endif
+                                                    @if($item->status == 2)
+                                                        <a class="dropdown-item sendReminder"
+                                                           data-csrf_token="{{ csrf_token() }}"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                            Send Reminder</a>
+                                                    @endif
+                                                    <a class="dropdown-item"
+                                                       href="{{ route('management.ClassHistory', $item->id) }}"><i
+                                                            class='bx bxs-detail'></i>
+                                                        More Actions</a>
                                                 </div>
                                             </div>
                                         </div>
@@ -426,6 +397,58 @@
 
             $('.select2').select2({
                 dropdownParent: $('#editClass')
+            });
+
+            $(".sendReminder").on('click', function name(e) {
+                e.preventDefault();
+                let csrf_token = $(this).data('csrf_token');
+                let session_id = $(this).data('session_id');
+                Swal.fire({
+                    html: `Are you sure ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes!",
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var routey = "/management/send-session-reminder";
+
+                        $.ajax({
+                            url: link + routey,
+                            type: 'post',
+                            data: {
+                                session_id: session_id,
+                                _token: csrf_token,
+                            },
+                            success: function (data) {
+                                if (data.status == 1) {
+                                    Swal.fire(
+                                        'Successfully',
+                                        data.msg,
+                                        'success'
+                                    );
+                                } else if (data.status == 2) {
+                                    Swal.fire(
+                                        'Warning',
+                                        data.notes,
+                                        'warning'
+                                    )
+                                } else {
+                                    Swal.fire(
+                                        'Error',
+                                        data.msg,
+                                        'error'
+                                    )
+                                }
+                            },
+                        });
+                    }
+                });
             });
 
             $('.deleteStud').on('click', function (e) {

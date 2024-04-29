@@ -383,7 +383,7 @@ class StudentController extends Controller
             'fees' => 'required|min:0',
         ]);
 
-        if ($request->course_type){
+        if ($request->course_type == 2){
             $request->validate([
                 'invoice_day' => 'required',
             ]);

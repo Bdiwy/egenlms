@@ -33,8 +33,8 @@ class ClassSession extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Class Session"),
-            subject: 'Class Session',
+            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Class Update"),
+            subject: 'Class Update',
         );
     }
 

@@ -339,6 +339,8 @@
                                                            data-class_date="{{ $item->teacher_date }}"
                                                            data-class_time="{{ $item->teacher_time }}"
                                                            data-parent_id="{{ $item->parent_id }}"
+                                                           data-type="{{$item->type}}"
+                                                           data-course_type="{{$item->parent->course_type}}"
                                                            data-class_id="{{ $item->id }}"><i
                                                                 class='bx bxs-user-x me-1'></i>
                                                             Cancel</a>
@@ -503,6 +505,8 @@
                                                                    data-class_date="{{ $item->teacher_date }}"
                                                                    data-class_time="{{ $item->teacher_time }}"
                                                                    data-parent_id="{{ $item->parent_id }}"
+                                                                   data-type="{{$item->type}}"
+                                                                   data-course_type="{{$item->parent->course_type}}"
                                                                    data-class_id="{{ $item->id }}"><i
                                                                         class='bx bxs-user-x me-1'></i>
                                                                     Cancel</a>
@@ -797,12 +801,10 @@
                 $('#reschadualData').val(classDate);
                 var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
                 $('#reschadualTime').val(convertedTime);
-                if ($(this).data('type') != 1) {
+                if ($(this).data('type') != 1 || $(this).data('course_type') == 0) {
                     $('#automakup').attr('disabled', true);
                     $('#reschedual').attr('checked', true);
                     $('.markClassClass__parent').show();
-                } else {
-                    $('#automakup').attr('disabled', false);
                 }
             })
 
