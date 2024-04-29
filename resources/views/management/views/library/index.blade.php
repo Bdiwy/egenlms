@@ -161,7 +161,6 @@ $counter = 1;
         </form>
     </div>
 </div>
-
 <!-- Modal -->
 <div class="modal fade" id="materialexample" tabindex="-1" aria-labelledby="materialexampleLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">

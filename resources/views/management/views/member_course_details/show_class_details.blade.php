@@ -199,6 +199,12 @@
                                 <td>Status:</td>
                                 <td><span data-status="{{ $data->id }}">
                                         {!! getStatusBadge($data->status) !!}
+
+                                        @php $allowedValues = [5, 6, 7]; @endphp
+                                        @if (in_array($data->status, $allowedValues))
+                                           <a href="{{route('management.ClassHistory', App\Models\MemberCourseDetails::select('id')->where('reschedual_from',$data->id)->first()->id)}}">(to)</a> 
+                                        @endif
+
                                         {!! !is_null($data->re_status)
                                             ? getStatusBadge($data->re_status) .
                                                 '<a href="' .

@@ -68,18 +68,19 @@
                         <div class="widget-content widget-content-area br-8">
                             <table class="table table-striped">
                                 <thead>
-                                <tr>
-                                    <th> #</th>
-                                    <th>Student name</th>
-                                    <th>Parent name</th>
-                                    <th>Timezone</th>
-                                    <th>Whatsapp Group</th>
-                                    <th>Gender</th>
-                                    <th>Age</th>
-                                    <th>Status</th>
-                                    <th>Options</th>
-                                </tr>
-                                <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
+                                    <tr>
+                                        <th> # </th>
+                                        <th>Student name</th>
+                                        <th>Parent name</th>
+                                        <th>Timezone</th>
+                                        <th>Whatsapp Group</th>
+                                        <th>Language</th>
+                                        <th>Gender</th>
+                                        <th>Age</th>
+                                        <th>Status</th>
+                                        <th>Options</th>
+                                    </tr>
+                                    <tr aria-hidden="true" class="mt-3 d-block table-row-hidden"></tr>
                                 </thead>
                                 <tbody>
 
@@ -100,6 +101,7 @@
                                         </td>
                                         <td>{{ $item->parent->timezone }}</td>
                                         <td>{{ $item->parent->group_name }}</td>
+                                        <td>{{ App\Models\Language::find($item->language)->name }}</td>
                                         <td>{{ $item->gender }}</td>
                                         <td>{{ $item->age }}</td>
                                         <td>

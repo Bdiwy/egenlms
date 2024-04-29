@@ -357,17 +357,18 @@ class HomeController extends Controller
     public function history($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->whereDate('teacher_date', '<=', now(teacher_tz($this->id()))->format("Y-m-d"))->orderBy('teacher_date', 'DESC')->orderBy('teacher_time', 'DESC')->get();
+        $studentName = student_name($id);
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id], ['status', '!=', '1']])->orderBy('student_date', 'DESC')->get();
 
-        return view('teacher.views.history', compact('data'));
+        return view('teacher.views.history', compact('data', 'studentName'));
     }
 
     public function history_lesson($id)
     {
-
+        $studentName = student_name($id);
         $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id], ['status', '!=', '1']])->orderBy('student_date', 'DESC')->get();
 
-        return view('teacher.views.history', compact('data'));
+        return view('teacher.views.history', compact('data', 'studentName'));
     }
 
     public function salary_details($id)
@@ -547,9 +548,9 @@ class HomeController extends Controller
         DB::beginTransaction();
         $request->validate([
             'class_id' => 'required|numeric',
-            'homework' => 'required|string',
-            'summary' => 'required|string',
-            'notes' => 'nullable|string',
+            'homework' => 'required|string|max:255',
+            'summary' => 'required|string|max:255',
+            'notes' => 'nullable|string|max:255',
             'attendance' => 'nullable|array|min:2',
             'images.*' => 'nullable|image|mimes:jpeg,png,pdf|max:2048',
         ]);
@@ -588,7 +589,7 @@ class HomeController extends Controller
 
         $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: $request->attendance);
 
-        $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->find($request->class_id);
+        $member_course_id = $session;
         if (!is_null($member_course_id)) {
             if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                 //sth
@@ -596,7 +597,8 @@ class HomeController extends Controller
                 if ($member_course_id->type != "2") {
                     $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
                     $last_session = $total_course__sessions->last();
-                    $student = Student::where('course_type', 2)->first();
+                    // $student = Student::where('course_type', 2)->first();
+                    $student = $session->parent;
                     $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
                     $course_member_ids = [];
                     foreach ($distinct_course_ids as $course_id) {
