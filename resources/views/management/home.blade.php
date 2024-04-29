@@ -275,14 +275,17 @@
                                                             <i class='bx bx-plus'></i>
                                                             Add Queue
                                                         </a>
-                                                        @if ($item->status == "1")
+                                                        @if (in_array($item->status, [1, 2, 10]))
+                                                        <a class="dropdown-item markAsAttended"
+                                                           data-bs-toggle="modal"
+                                                           data-bs-target="#markAsAttended"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                            Attend Class</a>
+                                                        @endif
+                                                        @if (in_array($item->status, [1, 2]))
 
-                                                            <a class="dropdown-item markAsAttended"
-                                                               data-bs-toggle="modal"
-                                                               data-bs-target="#markAsAttended"
-                                                               data-session_id="{{ $item->id }}"
-                                                               href="javascript:void(0);"><i class='bx bx-check'></i>
-                                                                Attend Class</a>
+
                                                             @php
                                                                 if (is_null($item->group_id)) {
                                                                     if ($item->parent->course_type == 0) {
@@ -328,7 +331,7 @@
                                                                 Absent Class</a>
                                                         @endif
                                                     @endif
-                                                    @if ($item->status == "1")
+                                                    @if (in_array($item->status, [1, 2]))
                                                         <a class="dropdown-item sendWhatsappMessage"
                                                            data-bs-toggle="modal"
                                                            data-bs-target="#sendWhatsappMessage"
