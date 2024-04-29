@@ -80,7 +80,10 @@ class Teacher extends Authenticatable implements JWTSubject
         return $this->hasMany(GroupSessions::class, 'teacher_id');
     }
 
-
+    public function bouns_fine()
+    {
+        return $this->hasMany(BounsFine::class, 'teacher_id');
+    }
     public function teacher_salary()
     {
         return $this->hasMany(TeacherSalary::class, 'teacher_id');

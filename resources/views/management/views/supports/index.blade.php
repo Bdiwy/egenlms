@@ -95,6 +95,7 @@
                             <th>Serail</th>
                             <th>Message</th>
                             <th>Status</th>
+                            <th>Show Details</th>
                             <th>Delivery Time</th>
                             <th>Actions</th>
                         </tr>
@@ -116,6 +117,8 @@
                                 </h6>
                             </td>
                             <td> <span>{{ $item['status'] }}</span></td>
+                            <td> <a href="{{ route('management.show_issues', $item['id']) }}"><span>Show</span></a> </td>
+
                             <td> <span>{{ $item['delevery'] }}</span></td>
                             <td>
                                 <div class="dropdown">
