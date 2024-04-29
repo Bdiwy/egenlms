@@ -426,9 +426,10 @@ class HomeController extends Controller
             ]);
             $date = date("Y-m-d", strtotime($request->date));
             $time = date("H:i", strtotime($request->time));
-            $class_duration = MemberCourseDetails::select('id', 'duration', 'member_course_id')->find($request->class_id);
+            $class_duration = MemberCourseDetails::select('id', 'duration', 'member_course_id', 'teacher_id', 'parent_id')->find($request->class_id);
 
             $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+            $student_time = convertTimezone($teacher_time, $class_duration->teacher->timezone, $class_duration->parent->timezone);
             $duration = $class_duration->duration;
 
             $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
@@ -458,7 +459,7 @@ class HomeController extends Controller
                     "user_type" => '2', # 1-> student # 2-> teacher
                 ]);
 
-                $this->sendClassUpdateByAllMethods($request->class_id, "9", $date, $time);  // student
+                $this->sendClassUpdateByAllMethods($request->class_id, "9", date('Y-m-d', strtotime($student_time)), date('H:i', strtotime($student_time)));  // student
 
                 return response()->json([
                     'msg' => "Sent request successfully, You still have to be in the class on time until you receive a response from Admin ",

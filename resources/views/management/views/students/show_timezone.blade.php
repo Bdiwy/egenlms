@@ -1,3 +1,4 @@
+@php use App\Models\Timezone; @endphp
 @extends('management.views.students.showtemplate')
 @section('show_parent_content')
     <div class="card mb-4">
@@ -8,14 +9,17 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-10 fv-row">
-                            <label class="fw-bolder" for="country_select">Student Country<b class="text-danger">*</b></label>
+                            <label class="fw-bolder" for="country_select">Student Country<b
+                                    class="text-danger">*</b></label>
                             <select name="country" id="country_select"
-                                class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}"
-                                required data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
-                                data-placeholder="Choose country">
+                                    class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}"
+                                    required data-token="{{ csrf_token() }}" data-control="select2"
+                                    data-hide-search="true"
+                                    data-placeholder="Choose country">
                                 <option disabled selected>Choose country</option>
                                 @foreach ($countries as $country)
-                                    <option @if (isset($data) && $data->country == $country->id) selected @endif value="{{ $country->id }}">
+                                    <option @if (isset($data) && $data->country == $country->id) selected
+                                            @endif value="{{ $country->id }}">
                                         {{ $country->name }}</option>
                                 @endforeach
                             </select>
@@ -25,14 +29,15 @@
                         <div class="mb-10 fv-row">
                             <label class="fw-bolder" for="city_select">Student city<b class="text-danger">*</b></label>
                             <select name="city" id="city_select" required
-                                class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
-                                data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                                    class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
+                                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                                 <option disabled selected>Choose country first</option>
-                                @if (isset($data))
-                                    <option selected value="{{ $data->city }}">
-                                        {{ App\Models\City::where('id', $data->city)->first()->name }}
+                                @foreach(App\Models\State::select('id', 'name')->where('country_id', $data->country)->get() as $city)
+                                    <option @if (isset($data) and $data->city == $city->id) selected
+                                            @endif value="{{ $city->id }}">
+                                        {{ $city->name }}
                                     </option>
-                                @endif
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -44,13 +49,15 @@
                             <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From
                                 UTC)</small>
                             <select name="timezone" id="timezone_select" data-token="{{ csrf_token() }}" required
-                                class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
-                                data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                                    class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
+                                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                                 <option disabled selected>Choose country first</option>
-                                @if (isset($data))
-                                    <option selected value="{{ $data->timezone }}">
-                                        {{ $data->timezone }}</option>
-                                @endif
+                                @foreach(Timezone::select('id', 'name')->where('country_id', $data->country)->get() as $timezone)
+                                    <option @if (isset($data) and $timezone->name == $data->timezone) selected
+                                            @endif value="{{ $timezone->name }}">
+                                        {{$timezone->name}} ({{ (new Carbon\CarbonTimeZone($timezone->name))->toOffsetName() }})
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                     </div>

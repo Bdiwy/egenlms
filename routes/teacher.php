@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Teacher\HomeController;
+use App\Http\Controllers\Teacher\SalaryClassReportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartMeetingController;
@@ -62,6 +63,8 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::get('teacher-history/{id}', 'HomeController@history')->name('history');
         Route::get('course-history/{id}', 'HomeController@history_lesson')->name('history.lesson');
         Route::get('salary-history/{id}', 'HomeController@salary_details')->name('salary.details');
+        Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
+        Route::get('salary-class-report', 'SalaryClassReportController@index')->name('salary_class_report');
         Route::post('cancel-request-form', 'HomeController@Cancel_request');
         Route::post('enter-class', 'HomeController@change_class_status');
         Route::post('classes-end', 'HomeController@classes_end')->name('classes.end');
