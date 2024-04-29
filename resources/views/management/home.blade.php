@@ -101,7 +101,7 @@
                                     <div class="dateRangePicker">
                                         <div class="input-group input-daterange" id="bs-datepicker-daterange">
                                             <span class="input-group-text">Range</span>
-                                            <input type="date" name="date_range" value="2024-02-07+to+2024-02-22"
+                                            <input type="date" name="date_range" value="{{date('Y-m-d',time())}}"
                                                    placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                                         </div>
                                     </div>
@@ -187,7 +187,7 @@
                             </thead>
                             <tbody class="table-border-bottom-0">
                             @forelse ($data as $item)
-                                <tr>
+                                <tr class="">
                                     <td>{{ $counter++ }}</td>
                                     <td>
                                         <div>@if($isfilter)
@@ -275,14 +275,17 @@
                                                             <i class='bx bx-plus'></i>
                                                             Add Queue
                                                         </a>
-                                                        @if ($item->status == "1")
+                                                        @if (in_array($item->status, [1, 2, 10]))
+                                                        <a class="dropdown-item markAsAttended"
+                                                           data-bs-toggle="modal"
+                                                           data-bs-target="#markAsAttended"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                            Attend Class</a>
+                                                        @endif
+                                                        @if (in_array($item->status, [1, 2]))
 
-                                                            <a class="dropdown-item markAsAttended"
-                                                               data-bs-toggle="modal"
-                                                               data-bs-target="#markAsAttended"
-                                                               data-session_id="{{ $item->id }}"
-                                                               href="javascript:void(0);"><i class='bx bx-check'></i>
-                                                                Attend Class</a>
+
                                                             @php
                                                                 if (is_null($item->group_id)) {
                                                                     if ($item->parent->course_type == 0) {
@@ -328,7 +331,7 @@
                                                                 Absent Class</a>
                                                         @endif
                                                     @endif
-                                                    @if ($item->status == "1")
+                                                    @if (in_array($item->status, [1, 2]))
                                                         <a class="dropdown-item sendWhatsappMessage"
                                                            data-bs-toggle="modal"
                                                            data-bs-target="#sendWhatsappMessage"

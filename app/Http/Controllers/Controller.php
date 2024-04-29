@@ -535,8 +535,8 @@ class Controller extends BaseController
                     } elseif ($type == "3") {
                         // canceled class / cancel request approved
                         $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
-                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled, it will be rescheduled at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be on time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null). "\n\n*" . system_details()->company_name . " Support team*";
-                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled, it will be rescheduled at $newData " . date('h:i A', strtotime($newTime)) . " Please be on time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null). "<br><br><b>" . system_details()->company_name . "</b> Support team";
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled, it will be rescheduled at *$newData " . date('h:i A', strtotime($newTime)) . "* Please be on time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null) . "\n\n*" . system_details()->company_name . " Support team*";
+                        $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled, it will be rescheduled at $newData " . date('h:i A', strtotime($newTime)) . " Please be on time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null) . "<br><br><b>" . system_details()->company_name . "</b> Support team";
                     } elseif ($type == "4") {
                         // student absent
                         $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
@@ -1367,33 +1367,26 @@ class Controller extends BaseController
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
             $duration = $schedual_item['duration'];
             $teacher_id = $teacher->id;
-            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-            if ($checkTeacher[0]) {
-                # this is mean no classes found in this date and time according to teacher
-                $classesinputs['parent_id'] = $parent->id;
-                $classesinputs['student_id'] = $course_memebr_id->student_id;
-                $classesinputs['teacher_id'] = $teacher_id;
-                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                $classesinputs['student_date'] = $student_time;
-                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                $classesinputs['student_time'] = $student_time;
-                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                $classesinputs['day'] = day_code($schedual_item['name']);
-                $classesinputs['duration'] = $duration;
-                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-                $classesinputs['class_status'] = 2; # Status of payment (course status)
-                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                $classesinputs['active_course_id'] = $old_course->course_id;
-                $classesinputs['member_course_id'] = $new_course->id;
-                MemberCourseDetails::create($classesinputs);
-            } else {
-                # this is mean classes found in this date and time according to teacher
-                session()->flash('danger', "$checkTeacher[1]");
-                // return redirect()->route('management.members.show', $student_id)->withInput();
-                return redirect()->back()->withInput();
-            }
+
+            # this is mean no classes found in this date and time according to teacher
+            $classesinputs['parent_id'] = $parent->id;
+            $classesinputs['student_id'] = $course_memebr_id->student_id;
+            $classesinputs['teacher_id'] = $teacher_id;
+            $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+            $classesinputs['student_date'] = $student_time;
+            $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+            $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+            $classesinputs['student_time'] = $student_time;
+            $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+            $classesinputs['day'] = day_code($schedual_item['name']);
+            $classesinputs['duration'] = $duration;
+            $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+            $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+            $classesinputs['class_status'] = 2; # Status of payment (course status)
+            $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+            $classesinputs['active_course_id'] = $old_course->course_id;
+            $classesinputs['member_course_id'] = $new_course->id;
+            MemberCourseDetails::create($classesinputs);
         }
         if ($parent->invoice_payment_type == '1') {
             //For Every Student
@@ -1754,24 +1747,25 @@ class Controller extends BaseController
         if (is_null($customMessage)) {
             if ($flag == 0) {
                 // waiting
-                $AppMessage = "Welcome , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Welcome , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Welcome , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+
+                $AppMessage ="Assalam Alaikum , " . $parentName . "Course is Created Successfuly";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
+                $emailMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Active Successfuly";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . " Exciting news! We're thrilled to announce that the course is now Active and ready for you to dive into." ;
+                $emailMessage = "Assalam Alaikum , " . $parentName . "Exciting news! We're thrilled to announce that the course  is now Active and ready for you to dive into. ";
             } elseif ($status == "Deactive") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been deactivated.";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated. We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey ";
+                $emailMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated.  We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey";
             } elseif ($status == "Suspended") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
-                $emailMessage = "Assalam Alaikum , " . $parentName . " " . system_details()->company_name . " Your Status Is " . $studentstatus;
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been Suspended";
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
+                $emailMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
             }
         } else {
             $whatsappMessage = $customMessage;

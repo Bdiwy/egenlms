@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Teacher;
 
+use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
@@ -71,7 +72,12 @@ class HomeController extends Controller
             ['teacher_date', Carbon::parse(now(), $st_timezone)->addDay()->format('Y-m-d')]
         ])->whereTime('teacher_time', '>=', '00:00')->whereTime('teacher_time', '<=', '01:00')->orderBy('teacher_time')->get();
 
-        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions'));
+        $yesterday_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
+            ['teacher_id', $teacher_id],
+            ['teacher_date', Carbon::parse(now(), $st_timezone)->subDay()->format('Y-m-d')]
+        ])->whereIn('status', [2, 10])->orderBy('teacher_time')->get();
+
+        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions'));
     }
 
     public function id()
@@ -351,17 +357,18 @@ class HomeController extends Controller
     public function history($id)
     {
 
-        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where('member_course_id', $id)->whereDate('teacher_date', '<=', now(teacher_tz($this->id()))->format("Y-m-d"))->orderBy('teacher_date', 'DESC')->orderBy('teacher_time', 'DESC')->get();
+        $studentName = student_name($id);
+        $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id], ['status', '!=', '1']])->orderBy('student_date', 'DESC')->get();
 
-        return view('teacher.views.history', compact('data'));
+        return view('teacher.views.history', compact('data', 'studentName'));
     }
 
     public function history_lesson($id)
     {
-
+        $studentName = student_name($id);
         $data = MemberCourseDetails::select('teacher_date', 'teacher_time', 'teacher_id', 'active_course_id', 'student_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['student_id', $id], ['status', '!=', '1']])->orderBy('student_date', 'DESC')->get();
 
-        return view('teacher.views.history', compact('data'));
+        return view('teacher.views.history', compact('data', 'studentName'));
     }
 
     public function salary_details($id)
@@ -419,12 +426,26 @@ class HomeController extends Controller
             ]);
             $date = date("Y-m-d", strtotime($request->date));
             $time = date("H:i", strtotime($request->time));
-            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
+            $class_duration = MemberCourseDetails::select('id', 'duration', 'member_course_id')->find($request->class_id);
 
             $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
             $duration = $class_duration->duration;
-            $checkTeacher = checkAvailablitiyTeacher($this->id(), $teacher_time, $duration);
-            if ($checkTeacher[0]) {
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['member_course_id', '!=', $class_duration->member_course_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where('teacher_id', $request->teacher_id)
+                ->where('id', '!=', $class_duration->id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
+            $result = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+
+            if ($result[0]) {
                 Cancel_request::create([
                     "class_id" => $request->class_id,
                     "user_id" => $this->id(),
@@ -526,9 +547,9 @@ class HomeController extends Controller
         DB::beginTransaction();
         $request->validate([
             'class_id' => 'required|numeric',
-            'homework' => 'required|string',
-            'summary' => 'required|string',
-            'notes' => 'nullable|string',
+            'homework' => 'required|string|max:255',
+            'summary' => 'required|string|max:255',
+            'notes' => 'nullable|string|max:255',
             'attendance' => 'nullable|array|min:2',
             'images.*' => 'nullable|image|mimes:jpeg,png,pdf|max:2048',
         ]);
@@ -567,7 +588,7 @@ class HomeController extends Controller
 
         $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: $request->attendance);
 
-        $member_course_id = MemberCourseDetails::select('member_course_id', 'group_id', 'type')->find($request->class_id);
+        $member_course_id = $session;
         if (!is_null($member_course_id)) {
             if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                 //sth
@@ -575,7 +596,8 @@ class HomeController extends Controller
                 if ($member_course_id->type != "2") {
                     $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
                     $last_session = $total_course__sessions->last();
-                    $student = Student::where('course_type', 2)->first();
+                    // $student = Student::where('course_type', 2)->first();
+                    $student = $session->parent;
                     $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
                     $course_member_ids = [];
                     foreach ($distinct_course_ids as $course_id) {
