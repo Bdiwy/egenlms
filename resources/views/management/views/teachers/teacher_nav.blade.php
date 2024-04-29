@@ -44,7 +44,12 @@
                             class='bx bxs-plane-alt'></i> On Vacation </a>
 
                 </li>
+                <li>
 
+                    <a href="{{ route('management.teachers.bouns_fine', $data->id) }}" class="dropdown-item"><i
+                            class='bx bx-plus'></i> Bouns & Fine </a>
+
+                </li>
                 @if ($data->status == 'Active')
                     @permission('family-status')
                         <li>
