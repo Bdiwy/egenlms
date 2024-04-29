@@ -180,7 +180,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('salaries', 'SalariesController');
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
-
+    Route::delete('teacher/delete/bouns/{id}','TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
@@ -416,6 +416,12 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/monthly-classes/{id}', 'TeacherController@monthly_classes')->name('teachers.monthly-class');
     Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
+    Route::get('teacher-bouns-fine/{id}', 'TeacherController@bouns_fine')->name('teachers.bouns_fine');
+    Route::post('teacher-bouns-fine-store', 'TeacherController@teacher_bouns_fine_store')->name('teachers.teacher_bouns_fine_store');
+    Route::get('teacher-bouns-fine/edit/{id}', 'TeacherController@editbouns')->name('teachers.editbouns');
+    Route::post('teacher-bouns-fine-edit', 'TeacherController@editboun_update')->name('teachers.teacher_bouns_fine_edit');
+
+    // Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
     Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
     Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
 
