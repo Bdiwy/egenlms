@@ -7,38 +7,34 @@
     <!-- Hoverable Table rows -->
     <div class="col-12">
         <div class="card">
-            <h5 class="card-header">Course details</h5>
+            <h5 class="card-header">Classes History Details of <span class="badge bg-label-primary">{{$studentName}}</span></h5>
             <div class="table-responsive">
                 <table class="table table-hover">
                     <thead>
                     <tr>
-                        <th class="text-nowrap">Class Date & Time</th>
-                        <th class="text-nowrap">Student Name</th>
-                        <th class="text-nowrap">Teacher Name</th>
-                        <th class="text-nowrap">Course Name</th>
-                        <th class="text-nowrap">Class Summary</th>
+                        <th class="">Class Date & Time</th>
+                        <th class="">Teacher Name</th>
+                        <th class="">Class Summary</th>
                         <th>Homework</th>
                         <th>Note</th>
                         <th>Files</th>
-                        <th>Status</th>
                     </tr>
                     </thead>
                     <tbody class="table-border-bottom-0">
                     @foreach ($data as $item)
                         <tr>
                             <td>{{ date('M, d o ', strtotime($item->teacher_date)) }}
-                                <p>
+                                <div>
                                     {{ date('g:i A', strtotime($item->teacher_time)) }}
-                                </p>
+                                </div>
+                                <span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
                             </td>
-                            <td>{{ student_name($item->student_id) }}</td>
                             @php
                                 $user = Auth::guard('teacher')->user();
                             @endphp
-                            <td>{{ teacher_name($item->teacher_id) != $user->first_name . " " . $user->last_name ? 'Another Teacher' : teacher_name($item->teacher_id) }}</td>
-                            <td>{{ course_name($item->active_course_id) }}<p><small>Duration
-                                        ({{ $item->duration }})
-                                        m</small></p>
+                            <td>{{ $item->teacher_id != $user->id  ? 'Another Teacher' : $user->first_name }}
+                                <div>------------</div>
+                            {{ course_name($item->active_course_id) }}<p><small>Duration({{ $item->duration }}m)</small></p>
                             </td>
                             <td> {{ $item->summary??'--' }} </td>
                             <td> {{ $item->homework??'--' }} </td>
@@ -64,7 +60,6 @@
                                     --
                                 @endif
                             </td>
-                            <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
                         </tr>
                     @endforeach
                     </tbody>

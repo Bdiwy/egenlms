@@ -109,7 +109,6 @@
 
                             <th>Course Name</th>
                             <th>Class Status</th>
-                            <th>Type</th>
                             <th>History</th>
                             <th></th>
                         </tr>
@@ -143,16 +142,17 @@
                                 </td>
 
 
-                                <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
-                                </td>
                                 <td>
-                                    @if ($item->type == '1')
-                                        <span class="badge bg-label-info">Session</span>
-                                    @elseif ($item->type == '2')
-                                        <span class="badge bg-label-warning">Trial</span>
-                                    @else
-                                        <span class="badge bg-label-dark">Group</span>
-                                    @endif
+                                    <div>
+                                        @if ($item->type == '1')
+                                        Session
+                                        @elseif ($item->type == '2')
+                                        Trial
+                                        @else
+                                        Group
+                                        @endif
+                                    </div>
+                                    <span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
                                 </td>
 
                                 <td>
@@ -549,7 +549,9 @@
                 e.preventDefault()
                 let enterLink = $(this).attr('href')
                 window.open(enterLink, "_blank");
-                location.reload()
+                setTimeout(function(){
+                    location.reload();
+                }, 3000);
             })
 
             // end class
