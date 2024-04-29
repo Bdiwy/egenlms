@@ -218,7 +218,8 @@
                     type: 'get',
                     data: {
                         "id": items,
-                        "type": "2"
+                        "type": "2",
+                        "mode": "1",
                     },
                     beforeSend: function() {
                         $('#trDataAccept').html(

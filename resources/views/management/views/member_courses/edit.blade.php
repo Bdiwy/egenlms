@@ -19,7 +19,7 @@
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                @if(isset($resource['new_action']) &&$resource['new_action'] == 'Create New Copy')
+                @if((isset($resource['new_action']) && $resource['new_action'] == 'Create New Copy' or isset($resource['action']) && $resource['action'] == "Approve Schedule Request"))
                     {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store', [$parent_id,$item->id ]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form')) }}
                 @else
                     {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form')) }}
@@ -29,7 +29,6 @@
                     @include('management.views.' .$resource['view']. '.form')
                 </div>
                 <button type="submit" class="btn btn-primary mt-4 sbmit_btn" id="sbmtBtn"> Submit</button>
-
 
                 {!!Form::close()!!}
             </div>
@@ -98,8 +97,12 @@
             }
             formData["parent_id"] = "{{$parent_id}}"
             formData["mode"] = 0 // student
-            formData["type"] = 1 // update
-            formData["member_course_id"] = "{{$memberCourse->id}}" // member_course_id
+            @if(isset($resource['action']) && $resource['action'] == "Approve Schedule Request" or isset($resource['new_action']) && $resource['new_action'] == 'Create New Copy')
+                formData["type"] = 0 // store
+            @else
+                formData["type"] = 1 // update
+                formData["member_course_id"] = "{{$memberCourse->id}}" // member_course_id
+            @endif
             const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
             $('.day-select').each(function (index) {
@@ -124,7 +127,6 @@
             });
 
             var form = $(this).parents('form');
-            console.log(formData)
             $.ajax({
                 url: link + "/management/check-teacher-availability",
                 method: "POST",

@@ -64,12 +64,12 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <a href="#" class="btn btn-label-primary" data-bs-toggle="modal"
-                                            data-bs-target="#basicModal">Requests
+                                        <a href="#" class="btn btn-label-primary members" data-bs-toggle="modal"
+                                           data-bs-target="#basicModal" data-id="{{ $item->id }}">Requests
                                             ({{ is_null($item->members) ? '0' : count($item->members) }})
                                         </a>
-                                        <a href="#" class="btn btn-label-success" data-bs-toggle="modal"
-                                            data-bs-target="#basicModal">Accepted
+                                        <a href="#" class="btn btn-label-success accepted" data-bs-toggle="modal"
+                                           data-bs-target="#acceptedModal" data-id="{{ $item->id }}">Accepted
                                             ({{ is_null($item->members_accepted) ? '0' : count($item->members_accepted) }})
                                         </a>
                                     </td>
@@ -109,22 +109,133 @@
     </div>
 
 
+
     <div class="modal fade" id="basicModal" tabindex="-1" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog" role="document">
+        <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel1">Result</h5>
+                    <h5 class="modal-title" id="exampleModalLabel1">Teachers you sent</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <table class="table-bordered table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Teacher name</th>
+                        </tr>
+                        </thead>
+                        <tbody id="trData">
+
+                        </tbody>
+                    </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
-                    <button type="button" class="btn btn-primary">Save changes</button>
                 </div>
             </div>
         </div>
     </div>
+    <div class="modal fade" id="acceptedModal" tabindex="-1" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel1">Accepted Teachers</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table-bordered table">
+                        <thead>
+
+                        <tr>
+                            <th>#</th>
+                            <th>Teacher name</th>
+                            <th>Message from teacher</th>
+                            <th>Options</th>
+                        </tr>
+                        </thead>
+                        <tbody id="trDataAccept">
+
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('scripts')
+<script>
+    $('.members').on('click', function() {
+        var items = $(this).data('id');
+        $.ajax({
+            url: "{{ route('management.request.members') }}",
+            type: 'get',
+            data: {
+                "id": items,
+                "type": "1",
+                "mode": "2"
+            },
+            beforeSend: function() {
+                $('#trData').html(
+                    `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                );
+            },
+            success: function(data) {
+                if (data.status == '1') {
+                    $('#trData').html('').append(data.msg);
+                } else {
+                    $('#trData').html('').append(`
+                            <tr>
+                                <td colspan='2'>
+                                    <div>Something wrong please try again</div>
+                                </td>
+                            </tr>
+                            `);
+                }
+            }
+
+        });
+
+    });
+
+    $('.accepted').on('click', function() {
+        var items = $(this).data('id');
+        $.ajax({
+            url: "{{ route('management.request.members') }}",
+            type: 'get',
+            data: {
+                "id": items,
+                "type": "2",
+                "mode": "2"
+            },
+            beforeSend: function() {
+                $('#trDataAccept').html(
+                    `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                );
+            },
+            success: function(data) {
+                if (data.status == '1') {
+                    $('#trDataAccept').html('').append(data.msg);
+                } else {
+                    $('#trDataAccept').html('').append(`
+                            <tr>
+                                <td colspan='2'>
+                                    <div>Something wrong please try again</div>
+                                </td>
+                            </tr>
+                            `);
+                }
+            }
+
+        });
+    });
+</script>
 @endsection
