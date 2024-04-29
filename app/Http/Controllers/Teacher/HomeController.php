@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Teacher;
 
+use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use App\Models\Invoice;
 use App\Models\Student;
@@ -71,7 +72,12 @@ class HomeController extends Controller
             ['teacher_date', Carbon::parse(now(), $st_timezone)->addDay()->format('Y-m-d')]
         ])->whereTime('teacher_time', '>=', '00:00')->whereTime('teacher_time', '<=', '01:00')->orderBy('teacher_time')->get();
 
-        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions'));
+        $yesterday_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
+            ['teacher_id', $teacher_id],
+            ['teacher_date', Carbon::parse(now(), $st_timezone)->subDay()->format('Y-m-d')]
+        ])->whereIn('status', [2, 10])->orderBy('teacher_time')->get();
+
+        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions'));
     }
 
     public function id()
@@ -420,12 +426,26 @@ class HomeController extends Controller
             ]);
             $date = date("Y-m-d", strtotime($request->date));
             $time = date("H:i", strtotime($request->time));
-            $class_duration = MemberCourseDetails::select('duration')->find($request->class_id);
+            $class_duration = MemberCourseDetails::select('id', 'duration', 'member_course_id')->find($request->class_id);
 
             $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
             $duration = $class_duration->duration;
-            $checkTeacher = checkAvailablitiyTeacher($this->id(), $teacher_time, $duration);
-            if ($checkTeacher[0]) {
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['member_course_id', '!=', $class_duration->member_course_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where('teacher_id', $request->teacher_id)
+                ->where('id', '!=', $class_duration->id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
+            $result = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+
+            if ($result[0]) {
                 Cancel_request::create([
                     "class_id" => $request->class_id,
                     "user_id" => $this->id(),
