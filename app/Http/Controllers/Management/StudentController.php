@@ -378,19 +378,12 @@ class StudentController extends Controller
             'fees' => 'required|min:0',
         ]);
 
-        switch ($request->course_type) {
-            case '0':
-                $request->validate([
-                    'invoice_day' => 'required',
-                ]);
-                break;
-            case '1':
-                break;
-            case '2':
-                break;
-            default:
-                break;
+        if ($request->course_type){
+            $request->validate([
+                'invoice_day' => 'required',
+            ]);
         }
+
         ////////////////////email .///////////////////////
         $email = $request['email'];
         $emailArray = json_decode($email, true);
@@ -512,6 +505,11 @@ class StudentController extends Controller
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
+
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
         $total_invoice = Invoice::with('manual_invoices')->where([['parent_id', $id], ['belong_to', null]])->get();
@@ -524,7 +522,8 @@ class StudentController extends Controller
             'payment_mode',
             'resource',
             'total_invoice',
-            'deleted_invoices'
+            'deleted_invoices',
+            'total_hours'
         ));
     }
 
@@ -538,6 +537,10 @@ class StudentController extends Controller
         $notes = $UserData->notes;
         $resource['action'] = 'Show';
 
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
 
         $data = $UserData;
 
@@ -548,7 +551,8 @@ class StudentController extends Controller
             'payment_mode',
             'staff_members',
             'tasks',
-            'notes'
+            'notes',
+            'total_hours'
         ));
     }
 
@@ -559,6 +563,10 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
 
         $data = $UserData;
 
@@ -566,7 +574,8 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.show_notifications', compact(
             'data',
             'resource',
-            'payment_mode'
+            'payment_mode',
+            'total_hours'
         ));
     }
 
@@ -592,6 +601,10 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
 
         $data = $UserData;
 
@@ -599,7 +612,8 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.show_settings   ', compact(
             'data',
             'resource',
-            'payment_mode'
+            'payment_mode',
+            'total_hours'
         ));
     }
 
@@ -788,7 +802,14 @@ class StudentController extends Controller
         $resource = $this->resource;
         $data = Student::FindOrFail($id);
         $countries = Country::select('id', 'name')->get();
-        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries'));
+        $payment_mode = Payment_mode::select('id', 'name')->get();
+
+        $total_hours = 0;
+        if ($data->course_type == 2) {
+            $total_hours = $data->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
+
+        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries', 'payment_mode', 'total_hours'));
     }
 
     public function updateTimeZoneParent(Request $request, $id)

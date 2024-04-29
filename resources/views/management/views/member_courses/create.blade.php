@@ -49,9 +49,14 @@
 
             $('#sbmtBtn').on('click', function (e) {
                 e.preventDefault()
-                let teacher_id = $('#teacher').val();
                 let scheduleData = [];
-                // Array mapping index to short names of days of the week
+                let formData = {};
+                for (var pair of new FormData(document.getElementById('students_form'))) {
+                    formData[pair[0]] = pair[1];
+                }
+                formData["parent_id"] = "{{$parent_id}}"
+                formData["mode"] = 0 // student
+                formData["type"] = 0 // store
                 const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
                 $('.day-select').each(function (index) {
@@ -80,7 +85,7 @@
                 $.ajax({
                     url: link + "/management/check-teacher-availability",
                     method: "POST",
-                    data: {'_token': "{{csrf_token()}}", 'teacher_id': teacher_id, 'schedule': scheduleData, 'parent_id': "{{$parent_id}}"},
+                    data: formData,
                     breforeSend: function () {
                         $('#sbmtBtn').text('Checking...');
                     },
@@ -100,13 +105,12 @@
                             form.submit();
                         } else {
                             Swal.fire({
-                                html: `Are you sure you want to <strong>Add Course</strong> ?`,
-                                text: data.msg,
+                                html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
                                 icon: "question",
                                 buttonsStyling: false,
                                 showCancelButton: true,
-                                confirmButtonText: "Yes, Delete!",
-                                cancelButtonText: 'Nope, cancel it',
+                                confirmButtonText: "Yes!",
+                                cancelButtonText: 'Cancel',
                                 customClass: {
                                     confirmButton: "btn btn-primary mr-2",
                                     cancelButton: "btn btn-danger ml-3"

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\MemberCourseDetails;
 use Carbon\Carbon;
 
 function convertTimezone($datetime, $fromTimezone, $toTimezone)
@@ -33,15 +34,10 @@ function checkAvailablitiyTeacher($newClassStartTime, $duration, $default_course
     $endTime = date('Y-m-d H:i:s', strtotime($newClassStartTime) + ($duration * 60));
 
     $sessions_result = checkSessions($newTime, $endTime, $sessions);
-
-    if (!$sessions_result[0]) {
-        return $sessions_result;
-    }
-
     $courses_result = checkCourses($newTime, $endTime, $default_courses);
 
-    if (!$courses_result[0]) {
-        return $courses_result;
+    if (!$sessions_result["status"] or !$courses_result["status"]) {
+        return [false, $sessions_result, $courses_result];
     }
 
     return [true, 'No Overlapping'];
@@ -51,6 +47,12 @@ function checkSessions($newTime, $endTime, $sessions)
 {
     $newTimeUnix = strtotime($newTime);
     $endTimeUnix = strtotime($endTime);
+
+    $result = [
+        "status" => true,
+        "conflicted_sessions_number" => 0,
+        "sessions" => []
+    ];
 
     foreach ($sessions as $session) {
         $existStartTime = date('Y-m-d H:i:s', strtotime("$session->teacher_date $session->teacher_time"));
@@ -72,15 +74,24 @@ function checkSessions($newTime, $endTime, $sessions)
                 $type = "Group session";
             }
 
-            $message = "Teacher is not available he has a <b>$type</b> from <b>" . date('l h:i A', strtotime("$session->teacher_date $session->teacher_time")) . "</b> to <b>" . date('l h:i A', strtotime("$session->teacher_date $session->teacher_time") + ($session->duration * 60)) . "</b> (in teacher timezone) " . $stu;
-            return [false, "$message"];
+            $message = "Teacher is not available he has a <b>$type</b> from <b>" . date('Y-m-d h:i A', strtotime("$session->teacher_date $session->teacher_time")) . "</b> to <b>" . date('Y-m-d h:i A', strtotime("$session->teacher_date $session->teacher_time") + ($session->duration * 60)) . "</b> (in teacher timezone) " . $stu;
+            $result["status"] = false;
+            $result["conflicted_sessions_number"] += 1;
+            $result["sessions"][] = "$message";
         }
     }
-    return [true, 'no overlapping'];
+
+    return $result;
 }
 
 function checkCourses($newTime, $endTime, $default_courses)
 {
+    $result = [
+        "status" => true,
+        "conflicted_courses_number" => 0,
+        "courses" => []
+    ];
+
     foreach ($default_courses as $course) {
         $schedule = json_decode($course->schedule);
 
@@ -95,9 +106,12 @@ function checkCourses($newTime, $endTime, $default_courses)
                 || ($newTime >= $teacherScheduleStart && $endTime <= $teacherScheduleEnd)
             ) {
                 $message = "Teacher is not available he has a <b>Default Course Class</b> from <b>" . $teacherScheduleStart->format('l, H:i') . "</b> to <b>" . $teacherScheduleEnd->format('l, H:i') . "</b> (in teacher timezone) " . "with <a target='_blank' href='" . route('management.members.show', $course->family_member_id) . "'>" . student_name($course->family_member_id) . "</a>";
-                return [false, "$message"];
+                $result["status"] = false;
+                $result["conflicted_courses_number"] += 1;
+                $result["courses"][] = "$message";
             }
         }
     }
-    return [true, 'no overlapping'];
+
+    return $result;
 }

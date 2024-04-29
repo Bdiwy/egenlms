@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\DefaultMemberCourse;
 use Auth;
 use Carbon\Carbon;
 use App\Models\Student;
@@ -147,7 +148,7 @@ class CancelrequestController extends Controller
 
     public function automackeupMethod($sessionID)
     {
-        $sourse__id_session = MemberCourseDetails::select('active_course_id', 'id', 'teacher_time', 'student_time', 'class_status', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->find($sessionID);
+        $sourse__id_session = MemberCourseDetails::select('active_course_id', 'id', 'teacher_time', 'student_time', 'class_status', 'student_id', 'teacher_id', 'parent_id', 'member_course_id', 'duration')->find($sessionID);
         $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
 
         $total_course__sessions = MemberCourseDetails::select('id', 'admin_date', 'student_date', 'teacher_date', 'admin_time', 'student_time', 'teacher_time', 'day', 'active_course_id')->where('member_course_id', $memebr_course__id)->orderBy('student_date', 'ASC')->get();
@@ -161,7 +162,7 @@ class CancelrequestController extends Controller
         $messageParent = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *$studentTime* is marked as canceled it will be *made up at the end-of-course*\n\njazakallah khayrn";
 
 
-        $teacherDate = Teacher::select('id', 'timezone','phone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
+        $teacherDate = Teacher::select('id', 'timezone', 'phone', 'group_id')->where('id', $sourse__id_session->teacher_id)->first();
         $sendToGroupTeacher = $teacherDate->group_id;
         $sendToPhoneTeacher = $teacherDate->phone;
         $teacherTime = date('h:i A', strtotime($sourse__id_session->teacher_time));
@@ -224,10 +225,21 @@ class CancelrequestController extends Controller
             $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $teacherDate->id], ['member_course_id', '!=', $sourse__id_session->member_course_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where('teacher_id', $teacherDate->id)
+                ->where('id', '!=', $sourse__id_session->id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
 
-            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+            $result = checkAvailablitiyTeacher($teacher_time, $sourse__id_session->duration, $default_courses, $check_sessions);
 
-            if ($checkTeacher[0]) {
+            if ($result[0]) {
                 # this is mean no classes found in this date and time according to teacher
                 $classesinputs['parent_id'] = $sourse__id_session->parent_id;
                 $classesinputs['student_id'] = $sourse__id_session->student_id;
@@ -287,10 +299,21 @@ class CancelrequestController extends Controller
             $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $teacherDate->id], ['member_course_id', '!=', $sourse__id_session->member_course_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where('teacher_id', $teacherDate->id)
+                ->where('id', '!=', $sourse__id_session->id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
 
-            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+            $result = checkAvailablitiyTeacher($teacher_time, $sourse__id_session->duration, $default_courses, $check_sessions);
 
-            if ($checkTeacher[0]) {
+            if ($result[0]) {
                 # this is mean no classes found in this date and time according to teacher
                 $classesinputs['parent_id'] = $sourse__id_session->parent_id;
                 $classesinputs['student_id'] = $sourse__id_session->student_id;
@@ -323,20 +346,20 @@ class CancelrequestController extends Controller
 
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender(["$sendToGroupParent","$sendTonumberParent"], "$messageParent");
-        $data2 = $this->whatsappSender(["$sendToGroupTeacher","$sendToPhoneTeacher"], "$messageTeacher");
+        $this->whatsappSender(["$sendToGroupParent", "$sendTonumberParent"], "$messageParent");
+        $this->whatsappSender(["$sendToGroupTeacher", "$sendToPhoneTeacher"], "$messageTeacher");
     }
 
     public function setreschedualMethod($sessionID, $newdate, $newtime)
     {
         // no make-up it is reschdual
-        $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($sessionID);
+        $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date', 'member_course_id')->find($sessionID);
 
-        $parentData = Student::select('timezone', 'phone','group_id')->find($classDetails->parent_id);
+        $parentData = Student::select('timezone', 'phone', 'group_id')->find($classDetails->parent_id);
         $sendToGroupParent = $parentData->group_id;
         $sendTonumberParent = $parentData->phone;
 
-        $teacherDate = Teacher::select('timezone', 'phone','group_id')->find($classDetails->teacher_id);
+        $teacherDate = Teacher::select('timezone', 'phone', 'group_id')->find($classDetails->teacher_id);
         $sendToGroupTeacher = $teacherDate->group_id;
         $sendToPhoneTeacher = $teacherDate->phone;
 
@@ -355,9 +378,21 @@ class CancelrequestController extends Controller
         $duration = $classDetails->duration;
         $teacher_id = $classDetails->teacher_id;
 
-        $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
-        if ($checkTeacher[0]) {
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where([['teacher_id', $teacher_id], ['member_course_id', '!=', $classDetails->member_course_id]])
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+            ->where('teacher_id', $teacher_id)
+            ->where('id', '!=', $classDetails->id)
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
 
+        $result = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+
+        if ($result[0]) {
             $newClass = MemberCourseDetails::find($sessionID)->replicate();
 
             // MemberCourseDetails::find($request->class_id)->update([
@@ -392,7 +427,7 @@ class CancelrequestController extends Controller
         $messageTeacher = "*DETAILS OF LESSON*\n\nSession of *$studentName* at *$oldTeacherTime* is marked as canceled it will be made up at *$teacherNewDate $teacherNewtime* Please Be in time\n\njazakallah khayrn";
 
         // send message two times for parent and teacher
-        $data1 = $this->whatsappSender(["$sendToGroupParent","$sendTonumberParent"], "$messageParent");
-        $data2 = $this->whatsappSender(["$sendToGroupTeacher","$sendToPhoneTeacher"], "$messageTeacher");
+        $this->whatsappSender(["$sendToGroupParent", "$sendTonumberParent"], "$messageParent");
+        $this->whatsappSender(["$sendToGroupTeacher", "$sendToPhoneTeacher"], "$messageTeacher");
     }
 }

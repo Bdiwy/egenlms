@@ -292,6 +292,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('send-session-reminder', 'MemberCourseDetailsController@send_session_reminder');
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     Route::post('edit-class', 'MemberCourseDetailsController@edit_one_class')->name('edit.class');
+    Route::post('check-edit-class', 'MemberCourseDetailsController@checkAvailabilityClass');
+    Route::post('check-trial-availability', 'TrialController@checkTrialAvailability');
     Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
     Route::post('send-whatsapp-test', 'HomeController@sendWhatsappTest');
     // sessions actions
@@ -322,6 +324,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
     Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
     Route::get('invoices/download/{id}', 'InvoiceController@invoiceDownload')->name('invoices.download');
+    Route::get('monthly-invoices', 'InvoiceController@monthlyInvoices')->name('invoices.monthly.index');
     Route::PUT('invoices/{id}/restore', 'InvoiceController@restore')->name('invoices.restore');
     Route::get('invoices/status/{id}', 'InvoiceController@oneScope')->name('invoices.status');
 

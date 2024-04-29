@@ -10,6 +10,10 @@
             {!!Form::text('email', null, array( 'id' => 'email', 'placeholder'=>'joe@egensolve.com', 'class'=>'form-control'. ($errors->has('email') ? ' is-invalid' : null), $resource['action'] != "edit" ? 'readonly' : null))!!}
         </div>
         <div class="mb-3 col-md-6">
+            <label class="form-label" for="username">Username</label>
+            {!!Form::text('username', null, array( 'id' => 'username', 'placeholder'=>'Hassan Ali', 'class'=>'form-control'. ($errors->has('username') ? ' is-invalid' : null), $resource['action'] != "edit" ? 'readonly' : null))!!}
+        </div>
+        <div class="mb-3 col-md-6">
             <label class="form-label" for="phone">Password</label>
             {!!Form::text('password', $password, array( 'id' => 'password', 'placeholder'=>'&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;', 'class'=>'form-control'. ($errors->has('password') ? ' is-invalid' : null), $resource['action'] != "edit" ? 'readonly' : null))!!}
         </div>
