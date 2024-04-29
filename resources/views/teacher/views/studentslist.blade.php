@@ -38,7 +38,7 @@
                                     <td> {{ student_name($item->family_member_id) }} </td>
                                     <td> {{ course_name($item->course_id) }} </td>
                                     <td><a href="{{ route('teacher.history', $item->id) }}" title="View Notes"
-                                            class="btn btn-label-success " target="_blank"><i
+                                            class="btn btn-label-success"><i
                                                 class="fa-regular fa-eye me-1"></i> View history</a></td>
                                     <td><a href="javascript:;" title="View Schedule" data-session_id="{{ $item->id }}"
                                             class="get_schedual_teacher btn btn-label-primary" data-bs-toggle="modal"
