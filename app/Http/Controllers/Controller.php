@@ -1621,9 +1621,9 @@ class Controller extends BaseController
             $emailMessage = "<b>Course Update</b><br> Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been marked as ";
 
             if ($status == 0) {
-                $AppMessage .= "Inactive";
-                $whatsappMessage .= "*Inactive*\n";
-                $emailMessage .= "<b>Inactive</b><br>";
+                $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
+                $whatsappMessage = "*Course Created*\n Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!\n";
+                $emailMessage = "<b>Course Created</b><br> Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!<br>";
             } elseif ($status == 1) {
                 $AppMessage .= "Active";
                 $whatsappMessage .= "*Active*\n";

@@ -123,6 +123,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('search-in-category-teacher', 'SearchScheduleController@search_in_category_teacher')->name('search.search_in_category_teacher');
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
     Route::get('schedule-trials-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
+    Route::get('approve-trials-response', 'SearchScheduleController@approveTeacherTrial')->name('trial_request.approve');
+    Route::get('approve-schedule-response', 'SearchScheduleController@approveTeacherSchedule')->name('schedule_request.approve');
     Route::get('schedule-sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
     Route::get('get-request-teacher', 'SearchScheduleController@get_request_members')->name('request.members');
 
@@ -203,6 +205,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+    Route::PUT('family/members/restore/{id}', 'FamilyMemberController@restore')->name('members.familyMembers.restore');
     Route::get('family/members/status/{id}', 'FamilyMemberController@studentScope')->name('members.studentScope');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
     Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');

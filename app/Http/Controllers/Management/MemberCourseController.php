@@ -1853,7 +1853,9 @@ class MemberCourseController extends Controller
         $item = FamilyMembers::find($id);
         $courses = Course::select('id', 'name')->get();
         $teachers = Teacher::where('status', 'Active')->get();
+        $parent = Student::findOrFail($parentID);
+        $conflict = null;
         $resource = $this->resource;
-        return view('management.views.' . $this->resource['view'] . '.free_course', compact('item', 'courses', 'teachers', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.free_course', compact('item', 'courses', 'teachers', 'resource', 'parent', 'conflict'));
     }
 }
