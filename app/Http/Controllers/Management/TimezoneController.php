@@ -178,15 +178,6 @@ class TimezoneController extends Controller
     }
 
     private
-    function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
-    }
-
-    private
     function isDaylightSavingTime($timezone)
     {
         $currentDate = $this->getCurrentTimeInTimezone($timezone);

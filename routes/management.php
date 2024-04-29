@@ -123,6 +123,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('search-in-category-teacher', 'SearchScheduleController@search_in_category_teacher')->name('search.search_in_category_teacher');
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
     Route::get('schedule-trials-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
+    Route::get('approve-trials-response', 'SearchScheduleController@approveTeacherTrial')->name('trial_request.approve');
+    Route::get('approve-schedule-response', 'SearchScheduleController@approveTeacherSchedule')->name('schedule_request.approve');
     Route::get('schedule-sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
     Route::get('get-request-teacher', 'SearchScheduleController@get_request_members')->name('request.members');
 
@@ -180,7 +182,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('salaries', 'SalariesController');
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
-
+    Route::delete('teacher/delete/bouns/{id}','TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
@@ -203,6 +205,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('family/members', 'FamilyMemberController@index')->name('members.index');
     Route::get('family/members/{id}', 'FamilyMemberController@show')->name('members.show');
+    Route::PUT('family/members/restore/{id}', 'FamilyMemberController@restore')->name('members.familyMembers.restore');
     Route::get('family/members/status/{id}', 'FamilyMemberController@studentScope')->name('members.studentScope');
     Route::post('create-certificate', [FamilyMemberController::class, 'create_certificate'])->name('create_certificate');
     Route::post('upload-certificate', [FamilyMemberController::class, 'upload_certificate'])->name('upload-certificate');
@@ -416,6 +419,12 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/monthly-classes/{id}', 'TeacherController@monthly_classes')->name('teachers.monthly-class');
     Route::get('teacher-on-vacation/{id}', 'TeacherController@on_vacation')->name('teachers.on_vacation');
     Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
+    Route::get('teacher-bouns-fine/{id}', 'TeacherController@bouns_fine')->name('teachers.bouns_fine');
+    Route::post('teacher-bouns-fine-store', 'TeacherController@teacher_bouns_fine_store')->name('teachers.teacher_bouns_fine_store');
+    Route::get('teacher-bouns-fine/edit/{id}', 'TeacherController@editbouns')->name('teachers.editbouns');
+    Route::post('teacher-bouns-fine-edit', 'TeacherController@editboun_update')->name('teachers.teacher_bouns_fine_edit');
+
+    // Route::post('teacher-on-vacation-store', 'TeacherController@teacher_on_vacation_store')->name('teachers.teacher_on_vacation_store');
     Route::PUT('teacher/restore/{id}', 'TeacherController@restore')->name('teachers.restore');
     Route::post('teacher/get-changes/', 'TeacherController@history_getdetails')->name('teacher.history.getdetails');
 

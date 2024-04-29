@@ -1,4 +1,4 @@
-<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme pb-5">
     <div class="app-brand demo">
         <a href="{{ route('management.home') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
@@ -471,7 +471,8 @@
     {{-- @permission('system-support') --}}
     <li class="menu-item">
         <a href="{{ route('management.supports.index') }}" class="menu-link">
-            <i class="menu-icon fa-solid fa-people-roof fa-lg"></i>
+            {{-- <i class="menu-icon fa-solid fa-people-roof fa-lg"></i> --}}
+            <i class="menu-icon tf-icons bx bx-support fa-lg"></i>
             <div>System Support</div>
         </a>
     </li>
