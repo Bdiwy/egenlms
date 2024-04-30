@@ -91,6 +91,7 @@
                             <tr>
                                 <td>{{ $counter++ }}</td>
                                 <td>
+
                                     <a class="fw-bolder"
                                        href="{{ route('management.teachers.showy', $teacher_salary->teacher_id) }}">
                                         {{teacher_name($teacher_salary->teacher_id)}}
