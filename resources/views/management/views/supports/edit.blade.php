@@ -30,12 +30,11 @@
                         </div>
                         @foreach ($support['attachments'] as $attachment)
 
-                            <div class="col-12"
+                            <div class="col-12 attachment-item"
                                 style="width: 100px; height: 70px; display: flex; align-items: center; margin-left:10px; background:rgb(246, 243, 243)">
                                 <img src="{{$attachment['path']}}" style="width: 70px; height:70px "
                                     alt="Attachment">
-
-                                <button style="margin-left:10px " type="button" data-id="{{ $attachment['id'] }}" class="btn-close deletbtn"
+                                <button style="margin-left:10px " type="button" data-id="{{ $attachment['id'] }}" class="btn-close delete-btn"
                                     aria-label="Close"></button>
                             </div>
                         @endforeach
@@ -57,29 +56,47 @@
                     <p>Are you sure you want to delete this attachment?</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <form id="deleteAttachmentForm" method="POST">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" id="confirmActionBtn" class="btn btn-danger">Delete</button>
-                    </form>
+                    <button type="button" class="btn btn-secondary" id="confirmdelete" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="confirmActionBtn" class="btn btn-danger">Delete</button>
                 </div>
             </div>
         </div>
     </div>
 @endsection
 @section('scripts')
-    <script>
-        $(document).ready(function() {
-            $(document).on('click', '.deletbtn', function() {
-                var attachmentId = $(this).data('id');
-                var deleteUrl = "{{ route('management.delete.photo', ':id') }}"; // Route with parameter placeholder
-                deleteUrl = deleteUrl.replace(':id',
-                attachmentId); // Replace placeholder with attachment ID
-                $('#deleteAttachmentForm').attr('action',
-                deleteUrl); // Set the form action with attachment ID
-                $('#confirmationModal').modal('show'); // Show the modal
+<script>
+    $(document).ready(function() {
+        $(document).on('click', '.delete-btn', function() {
+            var attachmentId = $(this).data('id');
+            $('#confirmationModal').modal('show'); // Show the modal
+
+            $('#confirmActionBtn').off('click').on('click', function() {
+                // Send AJAX request to delete the attachment
+                $.ajax({
+                    type: 'DELETE',
+                    url: "{{ route('management.delete.photo', '') }}/" + attachmentId,
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Remove the attachment from the DOM
+                            $('.attachment-item[data-id="' + attachmentId + '"]').remove();
+                            $('#confirmActionBtn').off('click'); // Hide the modal
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(xhr.responseText);
+                    }
+                });
             });
         });
-    </script>
+
+        // Close the modal if the cancel button is clicked
+        $('#confirmationModal').on('hide.bs.modal', function() {
+            $('#confirmActionBtn').off('click'); // Unbind the click event handler
+        });
+    });
+</script>
+
 @endsection

@@ -67,8 +67,9 @@
                                             @if ($pers->id == $discussion['persoin_id'])
                                                 <h6 class="mb-0"> {{ $pers->name }}
                                                 </h6>
-                                                <a href="{{ route('management.delete.message', $discussion['id']) }}"
-                                                    class="btn btn-label-danger">Delete</a>
+                                                <button type="button" class="btn btn-label-danger deleteButton" data-bs-toggle="modal" data-bs-target="#confirmationModal" data-boun-id="{{$discussion['id']}}">Delete</button>                                        </tr>
+
+
                                     </div>
                                     <div class="card-body">
                                         <div class="d-flex flex-sm-row flex-column">
@@ -157,7 +158,44 @@
             </div>
         </div>
     @endif
+    <div class="modal" id="confirmationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="deleteForm" class="d-inline" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <input type="submit" class="btn btn-label-danger" value="Delete">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
+<script>
+    document.querySelectorAll('.deleteButton').forEach(button => {
+        button.addEventListener('click', function() {
+            const messageId = this.getAttribute('data-boun-id');
+            const form = document.getElementById('deleteForm');
+            const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+
+            // Set the form action URL dynamically
+            form.action = "{{ route('management.delete.message', '') }}" + '/' + messageId;
+
+            // Show the modal
+            modal.show();
+        });
+    });
+</script>
+
 <script>
     function openFullScreen(imageElement) {
         if (imageElement.requestFullscreen) {

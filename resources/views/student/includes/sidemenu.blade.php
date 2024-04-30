@@ -56,6 +56,7 @@
                 <div style="padding-left: 5px">Library</div>
             </a>
         </li>
+
         @if (!empty(system_details()->blog_link))
             <li class="menu-item {{ active_route('offers') }}">
                 <a href="{{ system_details()->blog_link }}" class="menu-link">
