@@ -60,11 +60,17 @@
                 <option value="{{ $course->id }}"
                         @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->course_id == $course->id)
                             selected @endif
+                        @elseif(isset($resource['action']) && $resource['action'] == "Approve Schedule Request")
+                            @if ($course_id == $course->id) selected @endif
                     @endif
                     {{ old('course_id') == $course->id ? 'selected' : '' }}
                 >{{ $course->name }}</option>
             @endforeach
         </select>
+
+        @if(isset($resource['action']) && $resource['action'] == "Approve Schedule Request")
+            <input type="hidden" name="schedule_request_id" value="{{$request_id}}">
+        @endif
 
         <label class="fw-bolder mt-3">Teacher</label>
         <select name="teacher_id" required id="teacher"
@@ -74,6 +80,8 @@
                 <option value="{{ $teacher->id }}"
                         @if (isset($resource['action']) && $resource['action'] == 'Edit') @if ($memberCourse->teacher_id == $teacher->id)
                             selected @endif
+                        @elseif(isset($resource['action']) && $resource['action'] == "Approve Schedule Request")
+                            @if ($teacher_id == $teacher->id) selected @endif
                 @else
                     {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}
                     @endif
@@ -89,6 +97,8 @@
                        class="basicFlatpickr form-control {{ $errors->has('start_date') ? ' is-invalid' : null }}"
                        required name="start_date" placeholder="Date Time"
                        @if (isset($resource['action']) && $resource['action'] == 'Edit') value="{{ $memberCourse->start_date }}"
+                       @elseif(isset($resource['action']) && $resource['action'] == "Approve Schedule Request")
+                           value="{{$start_date}}"
                        @else
                            value="{{ old('start_date') }}" @endif
                        class="form-control"/>
@@ -218,6 +228,8 @@
         @php
             if (isset($resource['action']) && $resource['action'] == 'Edit') {
                 $data_schedule = json_decode($memberCourse->schedule, true);
+                $edit = true;
+            } else if (isset($resource['action']) && $resource['action'] == 'Approve Schedule Request') {
                 $edit = true;
             } else {
                 $edit = false;

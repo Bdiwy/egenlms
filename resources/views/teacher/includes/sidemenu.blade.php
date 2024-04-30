@@ -72,7 +72,6 @@
 
             </a>
         </li>
-
         </li>
         @if (!empty(system_details()->teacherprivacy))
             <li class="menu-item {{ active_route('policy') }}">

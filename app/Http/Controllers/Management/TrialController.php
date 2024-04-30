@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use App\Models\DefaultMemberCourse;
+use App\Models\Schedule_request;
 use Auth;
 use Exception;
 use Validator;
@@ -168,6 +169,15 @@ class TrialController extends Controller
             $trailinputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
             MemberCourseDetails::create($trailinputs);
 
+            if ($request->has('schedule_request_id')) {
+                $schedule_request = Schedule_request::find($request->schedule_request_id);
+                if (!is_null($schedule_request)) {
+                    $schedule_request->update([
+                        "status" => 2
+                    ]);
+                }
+            }
+
             DB::commit();
             session()->flash('success', "Added successfully");
             // return redirect()->route('management.families.showy', $$parent_details->parent_id);
@@ -175,8 +185,8 @@ class TrialController extends Controller
         } catch (Exception $e) {
 
             DB::rollBack();
-//            session()->flash('danger', "$e");
-            session()->flash('danger', "Something is wrong try again");
+            session()->flash('danger', "$e");
+//            session()->flash('danger', "Something is wrong try again");
             return redirect()->back();
             // return redirect()->route('management.families.showy', $$parent_details->parent_id);
         }
