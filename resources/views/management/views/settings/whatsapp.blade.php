@@ -32,7 +32,7 @@
                 </div>
                 <div id="whatsapp-controllers">
                     <a href="javascript:void(0)" id="restartController"
-                       class="btn btn-label-gray">Restart</a>
+                       class="btn btn-label-secondary">Restart</a>
                     <a href="javascript:void(0)" id="falseController" style="display: none"
                        class="btn btn-label-success alertDone">Connect</a>
                     <a href="javascript:void(0)" id="trueController" style="display: none"

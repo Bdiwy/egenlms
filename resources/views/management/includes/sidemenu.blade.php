@@ -433,11 +433,11 @@
                 </li>
                 @endpermission
 
-                @permission('media-settings')
+                {{-- @permission('media-settings')
                 <li class="menu-item {{ active_route('system/socila-media') }}">
                     <a href="{{ route('management.socila-media') }}" class="menu-link">Social Media Settings</a>
                 </li>
-                @endpermission
+                @endpermission --}}
 
                 @permission('whatsapp-settings')
                 <li class="menu-item {{ active_route('system/whatsapp') }}">
@@ -445,11 +445,11 @@
                 </li>
                 @endpermission
 
-                @permission('email-settings')
+                {{-- @permission('email-settings')
                 <li class="menu-item {{ active_route('system/emails') }}">
                     <a href="{{ route('management.emails-settings') }}" class="menu-link">Emails Settings</a>
                 </li>
-                @endpermission
+                @endpermission --}}
 
                 @permission('notification-settings')
                 <li class="menu-item {{ active_route('system/notification') }}">
