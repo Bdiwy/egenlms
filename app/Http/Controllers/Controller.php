@@ -1574,18 +1574,18 @@ class Controller extends BaseController
                         $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
                         $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
                         // Convert the time to the desired timezone
-                        $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                        $convertedTime = $currentDate->addHours($this->getTimezoneDiff(parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id)));
                         // Format the converted time as 'h:i a'
                         $formattedTime = $convertedTime->format('H:i');
                         if ($convertedTime->isSameDay()) {
-                            $arry[day_name($index)] = $formattedTime;
+                            $newindex = $index;
                         } else if ($convertedTime->isNextDay()) {
                             $newindex = (day_name_fun($index) + 8) % 7;
-                            $arry[day_name($newindex)] = $formattedTime;
                         } else {
                             $newindex = (day_name_fun($index) + 6) % 7;
-                            $arry[day_name($newindex)] = $formattedTime;
                         }
+
+                        $arry[] = ["value" => day_name($newindex), "time" => $formattedTime, "duration" => $sched->duration];
                     }
                 }
             }
@@ -1599,8 +1599,8 @@ class Controller extends BaseController
         $student_schedule_msg = substr($student_schedule_msg, 0, -2);
 
         $teacher_schedule_msg = "";
-        foreach ($arry as $key => $value) {
-            $teacher_schedule_msg .= $key . " " . $value . " for " . $entry->duration . " mins" . ", ";
+        foreach ($arry as $entry) {
+            $teacher_schedule_msg .= $entry["value"] . " " . date("H:i", strtotime($entry["time"])) . " for " . $entry["duration"] . " mins" . ", ";
         }
         $teacher_schedule_msg = substr($teacher_schedule_msg, 0, -2);
 
@@ -1655,8 +1655,8 @@ class Controller extends BaseController
                     $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
                 }
             }
-            $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $teacher_schedule_msg) : str_replace(',', "\n", $student_schedule_msg));
-            $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $teacher_schedule_msg) : str_replace(',', "<br>", $student_schedule_msg));
+            $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
+            $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg));
         } else {
             $whatsappMessage = $customMessage;
             $AppMessage = $customMessage;
@@ -1668,7 +1668,7 @@ class Controller extends BaseController
             "studentName" => $studentName,
             "message" => $emailMessage,
             "teacherName" => $teacherName,
-            "schedual" => ($reciever == 0 ? str_replace(',', "<br>", $teacher_schedule_msg) : str_replace(',', "<br>", $student_schedule_msg)),
+            "schedual" => ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg)),
         ];
 
         $invoicey = SystemNotify::select($courseupdate, 'appnotifiy')->first();
@@ -1748,13 +1748,13 @@ class Controller extends BaseController
             if ($flag == 0) {
                 // waiting
 
-                $AppMessage ="Assalam Alaikum , " . $parentName . "Course is Created Successfuly";
+                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Created Successfuly";
                 $whatsappMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
                 $emailMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
                 $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Active Successfuly";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " Exciting news! We're thrilled to announce that the course is now Active and ready for you to dive into." ;
+                $whatsappMessage = "Assalam Alaikum , " . $parentName . " Exciting news! We're thrilled to announce that the course is now Active and ready for you to dive into.";
                 $emailMessage = "Assalam Alaikum , " . $parentName . "Exciting news! We're thrilled to announce that the course  is now Active and ready for you to dive into. ";
             } elseif ($status == "Deactive") {
                 // canceled class / cancel request approved
