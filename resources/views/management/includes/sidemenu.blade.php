@@ -1,4 +1,4 @@
-<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme pb-5">
     <div class="app-brand demo">
         <a href="{{ route('management.home') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
@@ -81,6 +81,12 @@
                     </a>
                 </li>
                 @endpermission
+
+                <li class="menu-item {{ active_route('family_member_courses') }}">
+                    <a class="menu-link" href="{{ route('management.family_member_courses.index') }}">
+                        <div> List of Courses</div>
+                    </a>
+                </li>
                 {{-- @permission('show-member-courses-list') --}}
                 {{--
                     <li class="menu-item">
@@ -185,7 +191,7 @@
 
         @permission('reports')
         <!-- Invoices -->
-        <li class="menu-item {{ active_route('reports', true) }}">
+        <li class="menu-item {{ active_route('reports', true) }} {{ active_route('invoices', true) }} {{ active_route('accountant', true) }} {{ active_route('salaries', true) }}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
                 <div> Reports</div>
@@ -206,9 +212,16 @@
                 </li>
                 @endpermission
                 @permission('view-invoices-list')
-                <li class="menu-item {{ active_route('invoices', true) }}">
+                <li class="menu-item {{ active_route('/invoices', true) }}">
                     <a class="menu-link" href="{{ route('management.invoices.index') }}">
                         <div> List of Invoices</div>
+                    </a>
+                </li>
+                @endpermission
+                @permission('view-invoices-list')
+                <li class="menu-item {{ active_route('monthly-invoices', true) }}">
+                    <a class="menu-link" href="{{ route('management.invoices.monthly.index') }}">
+                        <div> List of Monthly Invoices</div>
                     </a>
                 </li>
                 @endpermission
@@ -229,15 +242,15 @@
             </ul>
         </li>
         @endpermission
-        @permission('span-class-badge-bg-primary-show-groups-span')
-        <li class="menu-item {{ active_route('groups', true) }}">
+        @permission('show-groups')
+        <li class="menu-item {{ active_route('groups', true) }} {{ active_route('group', true) }} {{ active_route('group-details', true) }}">
             <a class="menu-link menu-toggle" href="javascript:void(0);">
                 <i class="menu-icon fa-solid fa-people-group"></i>
                 <div> Groups</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ active_route('groups', true) }}">
-                    <a class="menu-link" href="{{ route('management.groups.index') }}">
+                <li class="menu-item {{ active_route('group/index', true) }} {{ active_route('group-details', true) }}">
+                    <a class="menu-link" href="{{ route('management.groupsz.index') }}">
                         <div>Show Groups</div>
                     </a>
                 </li>
@@ -439,11 +452,11 @@
                         Settings</a>
                 </li>
                 @endpermission
-                @permission('basic-settings')
-                <li class="menu-item {{ active_route('system/timezone') }}">
-                    <a href="{{ route('management.timezone') }}" class="menu-link">Timezone Settings</a>
-                </li>
-                @endpermission
+            {{-- @permission('basic-settings')
+            <li class="menu-item {{ active_route('system/timezone') }}">
+                <a href="{{ route('management.timezone') }}" class="menu-link">Timezone Settings</a>
+            </li>
+            @endpermission --}}
         </li>
     </ul>
     @endpermission
@@ -455,6 +468,15 @@
         </a>
     </li>
     @endpermission
+    {{-- @permission('system-support') --}}
+    <li class="menu-item">
+        <a href="{{ route('management.supports.index') }}" class="menu-link">
+            {{-- <i class="menu-icon fa-solid fa-people-roof fa-lg"></i> --}}
+            <i class="menu-icon tf-icons bx bx-support fa-lg"></i>
+            <div>System Support</div>
+        </a>
+    </li>
+    {{-- @endpermission --}}
 
 
     </ul>

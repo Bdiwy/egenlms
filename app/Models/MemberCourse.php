@@ -5,11 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Activitylog\Facades\CauserResolver;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class MemberCourse extends Model
 {
-    use HasFactory, softDeletes;
+    use HasFactory, HasApiTokens,LogsActivity,SoftDeletes;
     public $table = 'member_courses';
     protected $guarded = [];
 
@@ -18,6 +23,32 @@ class MemberCourse extends Model
         'status_value', 'has_invoice_value'
 
     ];
+
+    public function getCauser()
+    {
+        // Detect the guard name based on your conditions (e.g., user roles)
+
+
+        if (Auth::guard('teacher')->check()) {
+            return Auth::guard('teacher')->user();
+        } elseif (Auth::guard('student')->check()) {
+            return Auth::guard('student')->user();
+        } else {
+            return Auth::user();
+        }
+
+        return null; // Return null if no valid guard is detected
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        CauserResolver::setCauser($this->getCauser());
+        return LogOptions::defaults()
+            ->useLogName('MemberCourses')
+            ->logOnly(["student_id", "teacher_id", "status",'laststatus', "accounting_statement", "active_course_id", "start_date", "total_hours", "price", "stop_at", "teacher_id", "parent_id", "family_member_id", "parent_hour_rate", "teacher_hour_rate", "course_id", "has_invoice", "schedule", "deleted_at"])
+            ->logOnlyDirty(true)
+            ->dontSubmitEmptyLogs();
+    }
 
     public function getStatusValueAttribute()
     {
@@ -83,5 +114,9 @@ class MemberCourse extends Model
     public function invoice()
     {
         return $this->belongsTo(Invoice::class, 'has_invoice', 'id');
+    }
+
+    public function default_course() {
+        return $this->hasOne(DefaultMemberCourse::class, 'member_course_id', 'id');
     }
 }

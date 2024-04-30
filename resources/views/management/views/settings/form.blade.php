@@ -67,10 +67,10 @@
             <div class="col-12">
                 <label class="fw-bolder mt-3 form-label">Management Whatsapp Group</label>
                 <div class="mb-10 fv-row col-12">
-                    {!! Form::text('group_id', null, [
+                    {!! Form::text('group_name', null, [
                         'id' => 'name',
                         'placeholder' => 'Management',
-                        'class' => 'form-control' . ($errors->has('group_id') ? ' is-invalid' : null),
+                        'class' => 'form-control' . ($errors->has('group_name') ? ' is-invalid' : null),
                     ]) !!}
                 </div>
             </div>

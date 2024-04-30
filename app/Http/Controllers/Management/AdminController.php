@@ -27,6 +27,34 @@ class AdminController extends Controller
     ];
 
 
+    public function suportindex(Request $request)
+    {
+        // return User::with('roles')->get();
+        // Check if the 'category' parameter is provided in the URL
+        $category = $request->query('role');
+        if ($category == 'developer' || $category == 'owner') {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
+                $query->where([['name', '!=', 'developer'], ['name', '!=', 'owner']]);
+            })->orderBy('id', 'ASC')->paginate(50);
+            $resource = $this->resource;
+            return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
+        }
+        // Fetch posts based on the category if it's provided
+        if (!empty($category)) {
+            $data = User::whereHas('roles', function ($query) use ($category) {
+                $query->where('name', $category);
+            })->orderBy('id', 'ASC')->paginate(50);
+        } else {
+            $data = User::with('roles')->whereHas('roles', function ($query) {
+                $query->where([['name', '!=', 'developer'], ['name', '!=', 'owner']]);
+            })->orderBy('id', 'ASC')->paginate(50);
+        }
+
+
+
+        $resource = $this->resource;
+        return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
+    }
     public function index(Request $request)
     {
         // return User::with('roles')->get();
@@ -50,7 +78,7 @@ class AdminController extends Controller
             })->orderBy('id', 'ASC')->paginate(50);
         }
 
-        
+
 
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
@@ -78,6 +106,7 @@ class AdminController extends Controller
             'password' => 'min:6',
             'role' => 'required',
             'phone' => 'required',
+            'status' => 'required',
             'salary' => 'required',
         ]);
 
@@ -95,6 +124,7 @@ class AdminController extends Controller
             'username' => $request->username,
             'password' => $request->password,
             'phone' => $request->phone,
+            'status' => $request->status,
             'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
             'salary' => $request->salary,
 
@@ -102,7 +132,7 @@ class AdminController extends Controller
         $user->attachRole($request->role);
         // if ($request->has('permisions') && is_array($request->input('permisions')) && count($request->input('permisions')) > 0) {
         //     $user->attachPermissions($request->permisions);
-        // } 
+        // }
         passwordsUpdate::updateOrCreate(
             [
                 'user_id'     => $user->id,
@@ -114,7 +144,7 @@ class AdminController extends Controller
 
         session()->flash('success', "Create successfully");
         return redirect()->route($this->resource['route'] . '.index');
-        
+
         DB::rollBack();
         session()->flash('danger', "Error try again");
         return redirect()->route($this->resource['route'] . '.index');
@@ -124,7 +154,7 @@ class AdminController extends Controller
     public function addpermission ($id)
     {
         // return $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
-         $roles =  Permission::all();
+        $roles =  Permission::with('options')->whereNull('section_id')->get();
         $resource = $this->resource;
         $item = User::with('roles', 'permissions')->findOrFail($id);
 
@@ -146,7 +176,7 @@ class AdminController extends Controller
 
         session()->flash('success', "Edit permissions successfully");
         return redirect()->route($this->resource['route'] . '.index');
-        
+
 
     }
 
@@ -216,6 +246,7 @@ class AdminController extends Controller
             'password' => 'nullable|min:6',
             'role' => 'required',
             'phone' => 'required',
+            'status' => 'required',
             'salary' => 'required',
 
         ]);
@@ -229,6 +260,7 @@ class AdminController extends Controller
             'username' => $request->username,
             'password' => $request->password,
             'phone' => $request->phone,
+            'status' => $request->status,
             'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
             'salary' => $request->salary
 

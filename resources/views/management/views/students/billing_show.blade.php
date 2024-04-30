@@ -369,6 +369,21 @@
                                 </div>
                             </div>
                         </li>
+                        <li class="list-group-item">
+                            <div class="">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="h5 fw-bold">Custom</div>
+                                    <button class="btn btn-primary copy-button" data-linkid="link3"><i
+                                            class="fa-regular fa-copy me-2"></i> Copy
+                                    </button>
+                                </div>
+                                <div class="">
+                                    <input type="text" class="form-control mt-2" name="" id="link3"
+                                           value="https://example.com/link3">
+
+                                </div>
+                            </div>
+                        </li>
                         <!-- Add more links as needed -->
                     </ul>
                 </div>
@@ -486,8 +501,10 @@
                 var serial = $(this).data("serial");
                 var Copylinkpaypal = "{{ url('student/pay-invoices/paypal/') }}" + "/" + serial;
                 var Copylinkstripe = "{{ url('student/pay-invoices/online-payment/') }}" + "/" + serial;
+                var Copylinkcustom = "{{ url('student/pay-invoices/payment/') }}" + "/" + serial;
                 $('#link1').val(Copylinkpaypal)
                 $('#link2').val(Copylinkstripe)
+                $('#link3').val(Copylinkcustom)
             });
 
             $(".copy-button").on("click", function () {

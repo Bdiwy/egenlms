@@ -69,6 +69,7 @@
                                         $student_courses = $student
                                             ->courses()
                                             ->where('teacher_id', $data->id)
+                                            ->whereIn('status', ['0', '1', '2'])
                                             ->get();
                                     @endphp
                                     <td class="text-nowrap">

@@ -104,7 +104,7 @@
                     </li>
                     <li class="mb-3">
                         <i class="bx bxl-whatsapp"></i><span class="fw-bold"> Whatsapp Group:</span>
-                        <span>{!! $data->group_id??'<span class="badge bg-danger">Not added</span>' !!}</span>
+                        <span>{!! $data->group_name??'<span class="badge bg-danger">Not added</span>' !!}</span>
                     </li>
                     <li class="mb-3">
                         <i class="bx bx-flag"></i><span class="fw-bold  "> Timezone:</span>

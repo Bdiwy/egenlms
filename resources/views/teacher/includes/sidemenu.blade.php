@@ -6,8 +6,8 @@
                 <img src="{{ asset('storage/' . system_details()->logo) }}" style="width:30px" alt="">
 
             </span>
-            <span
-                class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
+            <span style="font-size:1.25rem"
+                  class="app-brand-text demo menu-text text-capitalize fw-bolder ms-2">{{ system_details()->company_name }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -45,13 +45,23 @@
         </li>
 
         <!-- Salary -->
-        <li class="menu-item {{ active_route('salary') }}">
-            <a href="{{ route('teacher.salary') }}" class="menu-link">
-                <i class="menu-icon fa-solid fa-sack-dollar"></i>
-                <div style="padding-left: 5px">Salary</div>
-
-
+        <li class="menu-item {{ active_route('reports', true) }} {{ active_route('salary') }}{{ active_route('salaries', true) }}">
+            <a class="menu-link menu-toggle" href="javascript:void(0);">
+                <i class="menu-icon fa-solid fa-magnifying-glass-chart"></i>
+                <div>Reports</div>
             </a>
+            <ul class="menu-sub">
+                <li class="menu-item {{ active_route('salary', true) }}">
+                    <a class="menu-link" href="{{ route('teacher.salary') }}">
+                        <div>Salaries</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ active_route('salary-class-report', true) }}">
+                    <a class="menu-link" href="{{ route('teacher.salary_class_report') }}">
+                        <div>My Salary</div>
+                    </a>
+                </li>
+            </ul>
         </li>
 
 
@@ -76,7 +86,7 @@
         <li class="menu-item">
 
             <a class="menu-link" href="{{ route('teacher.logout') }}"
-                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="menu-icon fa-solid fa-arrow-right-from-bracket"></i>
                 <div style="padding-left: 5px">Log Out</div>
             </a>

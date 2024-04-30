@@ -49,6 +49,7 @@ class HomeController extends Controller
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
+        
         $parameter = '';
         $type = '';
         $filter = '';
@@ -66,8 +67,9 @@ class HomeController extends Controller
                 $to_date = $array_of_dates[1];
             }
             $flatpicker = "['" . $from_date . "','" . $to_date . "']";
+            $dateViews = $from_date . " : " . $to_date ;
             $filter = "&date_range=$from_date+to+$to_date&from_time={$request->from_time}&to_time={$request->to_time}&teacher_id={$request->teacher_id}&student_id={$request->student_id}";
-            
+
             $const_data = MemberCourseDetails::when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
                 return $query->whereBetween('admin_date', [$from_date, $to_date]);
             })
@@ -83,11 +85,11 @@ class HomeController extends Controller
                 ->when($request->filled('teacher_id'), function ($query) use ($request) {
                     return $query->where('teacher_id', $request->teacher_id);
                 })
-                ->select('id', 'teacher_id', 'student_id', 'admin_time', 'admin_date', 'student_time', 'student_date', 'teacher_time', 'teacher_date', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
                 ->with('teacher', 'student', 'course_material')
                 ->orderBy('admin_date');
-            } else {
-            $const_data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')->with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
+        } else {
+            $const_data = MemberCourseDetails::with('teacher', 'student', 'course_material')->where([['admin_date', $today]]);
+            $dateViews = $today;
         }
 
         $final_data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
@@ -281,9 +283,8 @@ class HomeController extends Controller
         ];
 
         $returning = $this->getReturningStundents();
-
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'parameter', 'type', 'filter'));
+        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
     }
 
     public function search(Request $request)
@@ -309,15 +310,17 @@ class HomeController extends Controller
                 ->orWhere('alt_phone', 'like', "%$query%")
                 ->orWhere('timezone', 'like', "%$query%")
                 ->orWhere('currency', 'like', "%$query%")
-                ->orWhere('group_id', 'like', "%$query%")->get();
+                ->orWhere('group_name', 'like', "%$query%")->get();
+
             $students = FamilyMembers::select('id', 'name', 'age', 'gender', 'status', 'parent_id')
-                ->with(['parent' => function ($query) {
-                    $query->select('id', 'first_name', 'last_name', 'timezone');
-                }])
-                ->where('name', 'like', "%$query%")
+                ->whereHas('parent', function ($innerquery) use ($query) {
+                    $innerquery->where('phone', 'like', "%$query%")->where('group_name', 'like', "%$query%");
+                })
+                ->orWhere('name', 'like', "%$query%")
                 ->orWhere('gender', 'like', "%$query%")
                 ->orWhere('status', 'like', "%$query%")
                 ->get();
+
 
             $teachers = Teacher::select('id', 'first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'timezone', 'currency', 'group_id', 'image')
                 ->where('first_name', 'like', "%$query%")
@@ -332,7 +335,7 @@ class HomeController extends Controller
                 ->orWhere('alt_phone', 'like', "%$query%")
                 ->orWhere('timezone', 'like', "%$query%")
                 ->orWhere('currency', 'like', "%$query%")
-                ->orWhere('group_id', 'like', "%$query%")
+                ->orWhere('group_name', 'like', "%$query%")
                 ->get();
             $groups = Group::select('serial', 'name', 'status', 'teacher_id', 't_hour_rate')
                 ->with(['teacher' => function ($query) {
@@ -710,7 +713,7 @@ class HomeController extends Controller
             ]);
         }
 
-        $session = MemberCourseDetails::with('parent', 'teacher')->find($request->class_id);
+        $session = MemberCourseDetails::with('parent', 'teacher')->select('id', 'teacher_id', 'parent_id', 'type', 'group_id')->find($request->class_id);
         if (is_null($session)) {
             return response()->json([
                 "status" => 0,
@@ -725,13 +728,21 @@ class HomeController extends Controller
         }
         $data = null;
         if ($request->send_student == 'on') {
-            $data = $this->whatsappSender([$session->parent->group_id,$session->parent->phone],
-            "$request->wa_message", "veryhigh");
+            if ($session->type == 3) {
+                $group_sessions = $session->groupSessions;
+                foreach ($group_sessions as $group_session) {
+                    $data = $this->whatsappSender([$group_session->parent->group_id, $group_session->parent->phone],
+                        "$request->wa_message", "veryhigh");
+                }
+            } else {
+                $data = $this->whatsappSender([$session->parent->group_id, $session->parent->phone],
+                    "$request->wa_message", "veryhigh");
+            }
         }
         if ($request->send_teacher == 'on') {
-            $data = $this->whatsappSender([$session->teacher->group_id,$session->teacher->phone],
-            "$request->wa_message",
-            "veryhigh");
+            $data = $this->whatsappSender([$session->teacher->group_id, $session->teacher->phone],
+                "$request->wa_message",
+                "veryhigh");
         }
 
         if (!is_null($data)) {
@@ -1016,6 +1027,43 @@ class HomeController extends Controller
                     'status' => 0
                 ], 200);
             }
+        }
+    }
+
+    public function sendWhatsappTest(Request $request)
+    {
+        $main_validator = Validator::make($request->all(), [
+            'type' => 'required|numeric|min:1|max:2'
+        ]);
+
+        if ($main_validator->fails()) {
+            return response()->json([
+               "msg" => "Type is required",
+               "status" => 0
+            ], 200);
+        }
+
+        if ($request->type == 1) {
+            $result = $this->whatsappSender(null, "This is a test from " . system_details()->company_name, 'high', mustManagementGroup: true);
+        }
+
+        if ($request->type == 2) {
+            $request->validate([
+                "phone" => "required|numeric"
+            ]);
+            $result = $this->whatsappSender($request->phone . "@c.us", "This is a test from " . system_details()->company_name, 'high', mustPrivate: true);
+        }
+
+        if (!$result) {
+            return response()->json([
+                "msg" => "Something Went Wrong, try again later",
+                "status" => 0
+            ], 200);
+        } else {
+            return response()->json([
+                "msg" => "Message Sent Successfully",
+                "status" => 1
+            ], 200);
         }
     }
 }

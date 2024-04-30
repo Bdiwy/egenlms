@@ -184,7 +184,8 @@
                     type: 'get',
                     data: {
                         "id": items,
-                        "type": "1"
+                        "type": "1",
+                        "mode": "1"
                     },
                     beforeSend: function() {
                         $('#trData').html(
