@@ -46,11 +46,43 @@ class InvoiceController extends Controller
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
+    public function monthlyInvoices(Request $request)
+    {
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+        $flatpicker = "['" . $today . "']";
+
+        if ($request->has('date')) {
+            $array_of_dates = explode(' to ', $request->date);
+            $count_of_array_of_dates = count($array_of_dates);
+            if ($count_of_array_of_dates == 1) {
+                $from_date = $array_of_dates[0];
+                $to_date = $from_date;
+                $flatpicker = "['" . $from_date . "']";
+            } else {
+                $from_date = $array_of_dates[0];
+                $to_date = $array_of_dates[1];
+                $flatpicker = "['" . $from_date . "','" . $to_date . "']";
+            }
+
+            $data = Student::whereBetween('invoice_day', [Carbon::parse($from_date)->day, Carbon::parse($to_date)->day])
+                ->orderBy('id', 'DESC')
+                ->paginate(100);
+        } else {
+            $data = Student::where('invoice_day', date('d'))
+                ->orderBy('id', 'DESC')
+                ->paginate(100);
+        }
+
+        $resource = $this->resource;
+        $titleOfTable = "Monthly Invoices";
+        return view('management.views.' . $this->resource['view'] . '.monthly_invoices', compact('data', 'titleOfTable', 'resource', 'flatpicker'));
+    }
+
     // ShowParentInvoice
     public function ShowParentInvoice($student_id)
     {
         $student = Student::find($student_id);
-        return $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
+        $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -76,7 +108,7 @@ class InvoiceController extends Controller
         }
         $resource = $this->resource;
 
-        return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
 
     public function export_transaction()
@@ -159,67 +191,68 @@ class InvoiceController extends Controller
 
         $parent = Student::find($request->parent_id);
         $currency = $parent->currency;
+        try {
+            DB::beginTransaction();
 
-        DB::beginTransaction();
+            $collective_invoice = new Invoice();
+            $collective_invoice->serial = $request->serial;
+            $collective_invoice->belong_to = null;
+            $collective_invoice->price = round($request->price, 1);
+            $collective_invoice->currency = $currency;
+            $collective_invoice->status = 0;
 
-        $collective_invoice = new Invoice();
-        $collective_invoice->serial = $request->serial;
-        $collective_invoice->belong_to = null;
-        $collective_invoice->price = round($request->price, 1);
-        $collective_invoice->currency = $currency;
-        $collective_invoice->status = 0;
+            $collective_invoice->fees = round($request->fees, 1) / 100 ?? 0;
+            $collective_invoice->discount = round($request->discount, 1) / 100 ?? 0;
+            $collective_invoice->additional = round($request->additional, 1) ?? 0;
 
-        $collective_invoice->fees = round($request->fees , 1)/ 100 ?? 0;
-        $collective_invoice->discount = round($request->discount, 1) / 100 ?? 0;
-        $collective_invoice->additional = round($request->additional, 1) ?? 0;
+            $collective_invoice->due_date = $request->due_date;
+            $collective_invoice->parent_id = $request->parent_id;
+            $collective_invoice->note = $request->note;
+            $collective_invoice->gateway = $request->paymentMethod;
+            $collective_invoice->member_course_id = $request->member_course_id;
+            $collective_invoice->save();
 
-        $collective_invoice->due_date = $request->due_date;
-        $collective_invoice->parent_id = $request->parent_id;
-        $collective_invoice->note = $request->note;
-        $collective_invoice->gateway = $request->paymentMethod;
-        $collective_invoice->member_course_id = $request->member_course_id;
-        $collective_invoice->save();
-
-        if ($request->has('member_course_id') && !is_null($request->member_course_id)) {
-            MemberCourse::whereIn('id', $request->member_course_id)->update([
-                "has_invoice" => $collective_invoice->id,
-            ]);
-        }
-        if ($request->custom_invoices) {
-            foreach ($request->custom_invoices as $index => $custom_invoice) {
-                $invoice = new Invoice();
-                $invoice->serial = null;
-                $invoice->belong_to = $request->serial;
-                $invoice->price = $custom_invoice["price"];
-                $invoice->currency = $currency;
-                $invoice->status = 0;
-
-                $invoice->fees = round($custom_invoice["fee"], 1) / 100 ?? 0;
-                $invoice->discount = round($custom_invoice["discount"], 1) / 100 ?? 0;
-                $invoice->additional = $custom_invoice["additional"] ?? 0;
-
-                $invoice->due_date = $request->due_date;
-                $invoice->parent_id = $request->parent_id;
-                $invoice->gateway = $request->paymentMethod;
-                $invoice->note = $request->note;
-                $invoice->member_course_id = $custom_invoice["item"];
-                $invoice->save();
+            if ($request->has('member_course_id') && !is_null($request->member_course_id)) {
+                MemberCourse::whereIn('id', $request->member_course_id)->update([
+                    "has_invoice" => $collective_invoice->id,
+                ]);
             }
+            if ($request->custom_invoices) {
+                foreach ($request->custom_invoices as $index => $custom_invoice) {
+                    $invoice = new Invoice();
+                    $invoice->serial = null;
+                    $invoice->belong_to = $request->serial;
+                    $invoice->price = $custom_invoice["price"];
+                    $invoice->currency = $currency;
+                    $invoice->status = 0;
+
+                    $invoice->fees = round($custom_invoice["fee"], 1) / 100 ?? 0;
+                    $invoice->discount = round($custom_invoice["discount"], 1) / 100 ?? 0;
+                    $invoice->additional = $custom_invoice["additional"] ?? 0;
+
+                    $invoice->due_date = $request->due_date;
+                    $invoice->parent_id = $request->parent_id;
+                    $invoice->gateway = $request->paymentMethod;
+                    $invoice->note = $request->note;
+                    $invoice->member_course_id = $custom_invoice["item"];
+                    $invoice->save();
+                }
+            }
+
+
+            if ($request->has('sendMessage') and $request->sendMessage == '1') {
+                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
+            }
+
+            DB::commit();
+
+            session()->flash('success', 'Store Payment Successfully');
+            return redirect()->route($this->resource['route'] . '.index');
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Something is wrong try again');
+            return redirect()->back();
         }
-
-
-        if ($request->has('sendMessage') and $request->sendMessage == '1') {
-            $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
-        }
-
-        DB::commit();
-
-        session()->flash('success', 'Store Payment Successfully');
-        return redirect()->route($this->resource['route'] . '.index');
-
-        DB::rollBack();
-        session()->flash('danger', 'Something is wrong try again');
-        return redirect()->back();
     }
 
     public function update(Request $request, $id)
@@ -281,7 +314,7 @@ class InvoiceController extends Controller
             DB::commit();
 
             session()->flash('success', 'Edit invoice Successfully');
-            return redirect()->route($this->resource['route'] . '.index');
+            return redirect()->route($this->resource['route'] . '.show', $id);
 
         } catch (Exception $e) {
             DB::rollBack();
@@ -320,10 +353,10 @@ class InvoiceController extends Controller
         $parent_id = $invoice->parent->id;
         $dat = $this->sendInvoiceNotificationByAllMethods($parent_id, $request->id, null, $invoice->paymentMethod);
         // if ($dat) {
-            return response()->json([
-                'msg' => 'Send Successfully',
-                'status' => 1
-            ]);
+        return response()->json([
+            'msg' => 'Send Successfully',
+            'status' => 1
+        ]);
         // } else {
         //     return response()->json([
         //         'msg' => 'Something wrong, try again later',

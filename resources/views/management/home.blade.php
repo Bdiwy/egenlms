@@ -1,5 +1,5 @@
 @php
-    $headers = [
+    use Carbon\Carbon;$headers = [
         $resource['header'] => '#',
     ];
     $counter = 1;
@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 
     <style>
         .report-list-item span {
@@ -95,18 +96,18 @@
                                 <div class="col-12">
                                     <h5>Filter classes</h5>
                                 </div>
-                                <div class="col-3">
+                                <div class="col-md-3 mt-2 mt-md-0">
 
                                     <div class="dateRangePicker">
                                         <div class="input-group input-daterange" id="bs-datepicker-daterange">
                                             <span class="input-group-text">Range</span>
-                                            <input type="date" name="date_range" value="2024-02-07+to+2024-02-22"
+                                            <input type="date" name="date_range" value="{{date('Y-m-d',time())}}"
                                                    placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="col-3 d-flex">
+                                <div class="col-md-3 d-flex mt-2 mt-md-0">
                                     <div class="input-group">
                                         <input type="time" name="from_time" value="{{ request()->from_time }}"
                                                class="form-control time-picker" placeholder="HH:MM">
@@ -116,7 +117,7 @@
                                 </div>
 
 
-                                <div class="group col-3">
+                                <div class="group col-md-3 mt-2 mt-md-0">
 
                                     <select class="form-select col-3" name="teacher_id"
                                             aria-label="Default select example">
@@ -131,7 +132,7 @@
                                     </select>
 
                                 </div>
-                                <div class="group col-3">
+                                <div class="group col-md-3 mt-2 mt-md-0">
                                     <select class="form-select col-3" name="student_id"
                                             aria-label="Default select example">
                                         <option value="">Select Family</option>
@@ -163,7 +164,10 @@
                 <div class="card">
                     <div class="card-header d-flex justify-content-between">
                         <div>
-                            <h5 class="card-title mb-0">Classes Today</h5>
+                            <h5 class="card-title mb-0">
+                                Classes Of
+                                <span class="badge bg-label-primary">{{$dateViews}}</span>
+                            </h5>
                         </div>
 
                     </div>
@@ -183,7 +187,7 @@
                             </thead>
                             <tbody class="table-border-bottom-0">
                             @forelse ($data as $item)
-                                <tr>
+                                <tr class="">
                                     <td>{{ $counter++ }}</td>
                                     <td>
                                         <div>@if($isfilter)
@@ -244,13 +248,15 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             @if (!is_null($item->teacher) and in_array($item->status, [1, 2, 10]))
-                                                <a class="btn btn-label-success me-2" data-session_id="{{ $item->id }}"
+                                                <a target="_blank" class="btn btn-label-success me-2"
+                                                   data-session_id="{{ $item->id }}"
                                                    href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
                                                         class='bx bx-door-open'></i>
-                                                    </a>
+                                                </a>
                                             @endif
                                             <div class="dropdown">
-                                                <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                <button type="button"
+                                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                                                         data-bs-toggle="dropdown" aria-expanded="false">
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
@@ -270,48 +276,74 @@
                                                             <i class='bx bx-plus'></i>
                                                             Add Queue
                                                         </a>
-                                                        <a class="dropdown-item markAsAttended" data-bs-toggle="modal"
-                                                           data-bs-target="#markAsAttended"
-                                                           data-session_id="{{ $item->id }}"
-                                                           href="javascript:void(0);"><i class='bx bx-check'></i>
-                                                            Attend Class</a>
+                                                        @if (in_array($item->status, [1, 2, 10]))
+                                                            <a class="dropdown-item markAsAttended"
+                                                               data-bs-toggle="modal"
+                                                               data-bs-target="#markAsAttended"
+                                                               data-session_id="{{ $item->id }}"
+                                                               href="javascript:void(0);"><i class='bx bx-check'></i>
+                                                                Attend Class</a>
+                                                        @endif
+                                                        @if (in_array($item->status, [1, 2]))
 
-                                                        <a class="dropdown-item cancelMarkClass"
-                                                           data-class_date="{{ $item->student_date }}"
-                                                           data-class_time="{{ $item->student_time }}"
-                                                           data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                           data-session_id="{{ $item->id }}"
-                                                           href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                            Cancel Class</a>
-
-                                                        <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
-                                                           data-bs-target="#markAsabsent"
-                                                           data-session_id="{{ $item->id }}"
-                                                           href="javascript:void(0);"><i class='bx bxs-user-x'></i>
-                                                            Absent Class</a>
+                                                            @php
+                                                                if (is_null($item->group_id)) {
+                                                                    if ($item->parent->course_type == 0) {
+                                                                    $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                                }
+                                                                }
+                                                            @endphp
+                                                            <a class="dropdown-item cancelMarkClass"
+                                                               data-class_date="{{ $item->student_date }}"
+                                                               data-class_time="{{ $item->student_time }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
+                                                               @if(is_null($item->group_id))
+                                                                   data-course_type="{{$item->parent->course_type}}"
+                                                               @if($item->parent->course_type == 0)
+                                                                   data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                               @endif
+                                                               @endif
+                                                               data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-type="{{ $item->type }}"
+                                                               href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                                Cancel Class</a>
+                                                            <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
+                                                               data-bs-target="#markAsabsent"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-session_type="{{$item->type}}"
+                                                               href="javascript:void(0);"><i class='bx bxs-user-x'></i>
+                                                                Absent Class</a>
+                                                        @endif
                                                     @endif
-                                                    <a class="dropdown-item sendWhatsappMessage"
-                                                       data-bs-toggle="modal"
-                                                       data-bs-target="#sendWhatsappMessage"
-                                                       data-teacher_id="{{ $item->teacher_id }}"
-                                                       data-parent_id="{{ $item->parent_id }}"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                        Send WA Message</a>
-                                                    <a class="dropdown-item sendTeacherLogin"
-                                                       data-csrf_token="{{ csrf_token() }}"
-                                                       data-user_id="{{ $item->teacher_id }}"
-                                                       data-session_id="{{ $item->id }}"
-                                                       href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                        Send Teacher Login</a>
-                                                    @if ($isGroup === false)
-                                                        <a class="dropdown-item sendParentLogin"
+                                                    @if (in_array($item->status, [1, 2]))
+                                                        <a class="dropdown-item sendTeacherLogin"
                                                            data-csrf_token="{{ csrf_token() }}"
-                                                           data-user_id="{{ $item->parent_id }}"
+                                                           data-user_id="{{ $item->teacher_id }}"
                                                            data-session_id="{{ $item->id }}"
                                                            href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                            Send Student Login</a>
+                                                            Send Teacher Login</a>
+                                                        @if ($isGroup === false)
+                                                            <a class="dropdown-item sendParentLogin"
+                                                               data-csrf_token="{{ csrf_token() }}"
+                                                               data-user_id="{{ $item->parent_id }}"
+                                                               data-session_id="{{ $item->id }}"
+                                                               href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                                Send Student Login</a>
+                                                        @endif
                                                     @endif
+                                                    @if($item->status == 2)
+                                                        <a class="dropdown-item sendReminder"
+                                                           data-csrf_token="{{ csrf_token() }}"
+                                                           data-session_id="{{ $item->id }}"
+                                                           href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                            Send Reminder</a>
+                                                    @endif
+                                                    <a class="dropdown-item"
+                                                       href="{{ route('management.ClassHistory', $item->id) }}"><i
+                                                            class='bx bxs-detail'></i>
+                                                        More Actions</a>
                                                 </div>
                                             </div>
                                         </div>
@@ -345,6 +377,8 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+
     <script>
         $(document).ready(function () {
 
@@ -352,10 +386,91 @@
                 mode: 'range',
                 defaultDate: {!! $flatpicker !!}
             })
+
+            $('.basicFlatpickr_reschedual').flatpickr({})
+
             $('.time-picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,
             })
+
+            $('.select2').select2({
+                dropdownParent: $('#editClass')
+            });
+
+            $(".sendReminder").on('click', function name(e) {
+                e.preventDefault();
+                let csrf_token = $(this).data('csrf_token');
+                let session_id = $(this).data('session_id');
+                Swal.fire({
+                    html: `Are you sure ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes!",
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        var routey = "/management/send-session-reminder";
+
+                        $.ajax({
+                            url: link + routey,
+                            type: 'post',
+                            data: {
+                                session_id: session_id,
+                                _token: csrf_token,
+                            },
+                            success: function (data) {
+                                if (data.status == 1) {
+                                    Swal.fire(
+                                        'Successfully',
+                                        data.msg,
+                                        'success'
+                                    );
+                                } else if (data.status == 2) {
+                                    Swal.fire(
+                                        'Warning',
+                                        data.notes,
+                                        'warning'
+                                    )
+                                } else {
+                                    Swal.fire(
+                                        'Error',
+                                        data.msg,
+                                        'error'
+                                    )
+                                }
+                            },
+                        });
+                    }
+                });
+            });
+
+            $('.deleteStud').on('click', function (e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+
+            });
 
             function getcurrentHoursSessions(type, element) {
                 $.ajax({

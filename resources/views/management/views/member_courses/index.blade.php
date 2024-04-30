@@ -43,35 +43,35 @@
                                     </div>
                                 </li>
                                 <li>
-                                    <div class="form-check form-check-success ms-3 mt-2 me-2">
+                                    <div class="form-check form-check-primary ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="1"
-                                               id="hpc"
+                                               id="act"
                                                checked/>
-                                        <label class="form-check-label" for="hpc">Active</label>
+                                        <label class="form-check-label" for="act">Active</label>
                                     </div>
                                 </li>
                                 <li>
                                     <div class="form-check form-check-secondary ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="3"
-                                               id="hpc"
+                                               id="sus"
                                                checked/>
-                                        <label class="form-check-label" for="hpc">Suspended</label>
+                                        <label class="form-check-label" for="sus">Suspended</label>
                                     </div>
                                 </li>
                                 <li>
                                     <div class="form-check form-check-info ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="4"
-                                               id="h_sub"
+                                               id="indebt"
                                                checked/>
-                                        <label class="form-check-label" for="h_sub">In Debt</label>
+                                        <label class="form-check-label" for="indebt">In Debt</label>
                                     </div>
                                 </li>
                                 <li>
-                                    <div class="form-check form-check-primary ms-3 mt-2 me-2">
+                                    <div class="form-check form-check-success ms-3 mt-2 me-2">
                                         <input name="course_type" class="form-check-input" type="checkbox" value="5"
-                                               id="h_sub"
+                                               id="comp"
                                                checked/>
-                                        <label class="form-check-label" for="h_sub">Completed</label>
+                                        <label class="form-check-label" for="comp">Completed</label>
                                     </div>
                                 </li>
                             </ul>
@@ -100,8 +100,7 @@
                             </thead>
                             <tbody>
                             @foreach($data as $item)
-
-                                <tr>
+                                <tr class="course_status-{{$item->status}}">
                                     <td>{{ $counter++}}</td>
                                     <td class="text-center">
                                         @if ($item->family_member_id)
@@ -240,5 +239,13 @@
             });
 
         });
+
+        $('input[name="course_type"]').on('change', function() {
+            if ($(this).is(":checked")) {
+                $('.course_status-'+$(this).val()).show()
+            } else {
+                $('.course_status-'+$(this).val()).hide()
+            }
+        })
     </script>
 @endsection

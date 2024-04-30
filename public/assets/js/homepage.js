@@ -2,7 +2,7 @@ $(function () {
     'use strict';
 
     // add form to database ajax
-    function saveWithAjax(route, form, element, input ) {
+    function saveWithAjax(route, form, element, input) {
         var formData = new FormData($('#' + form)[0]);
         var sttstt = '0';
         $.ajax({
@@ -117,11 +117,11 @@ $(function () {
                     success: function (data) {
 
                         if (data.status == 1) {
-                            Swal.fire(
-                                'Successfully',
-                                data.msg,
-                                'success'
-                            );
+                            // Swal.fire(
+                            //     'Successfully',
+                            //     data.msg,
+                            //     'success'
+                            // );
                             var elementsWithStatus1 = $('[data-status="' + session_class_id + '"]');
                             elementsWithStatus1.find('span:first').remove();
                             elementsWithStatus1.prepend('<span class="badge bg-primary">Pending</span>')
@@ -166,7 +166,7 @@ $(function () {
 
     });
 
-    $('#sendWhatsappMessage_form').on('submit', function(e) {
+    $('#sendWhatsappMessage_form').on('submit', function (e) {
         e.preventDefault();
         saveWithAjax('/management/send-whatsapp-msg', 'sendWhatsappMessage_form', 'textqueue', 'textqueue');
     });
@@ -204,6 +204,9 @@ $(function () {
     $('.markAsAbsent').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
+        if ($(this).data('session_type') == 3) {
+            $("select[name='absent_by'] option[value='4']").remove();
+        }
         // alert(session_class_id);
         $('.class_id_form_add_queue').val(session_class_id);
 
@@ -234,7 +237,7 @@ $(function () {
     // End edit sessions
 
 
-    $(".sendTeacherLogin").on('click',function name(e) {
+    $(".sendTeacherLogin").on('click', function name(e) {
         e.preventDefault();
         var user_id__to_send = $(this).data('user_id');
         var csrf_token = $(this).data('csrf_token');
@@ -257,7 +260,7 @@ $(function () {
                     url: link + routey,
                     type: 'post',
                     data: {
-                        type:'teacher',
+                        type: 'teacher',
                         id: user_id__to_send,
                         _token: csrf_token,
                     },
@@ -334,26 +337,163 @@ $(function () {
     });
 
 
-
     // mark session as cancel
     $('.markClassAbsentBtnRadio__class').on('change', function () {
-        $('.markClassAbsent__class').toggle();
+        if ($(this).val() == "1") {
+            $('.markClassAbsent__class').show();
+        } else {
+            $('.markClassAbsent__class').hide();
+        }
     });
     $('.cancelMarkClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');
+        var teacher_id = $(this).data('teacher_id');
+        var duration = $(this).data('duration');
+        if ($(this).data('type') == 3) {
+            $("select[name='cancel_by'] option[value='6']").remove();
+        }
+        if ($(this).data('course_type') == 0) {
+            $('#flexCheckDefault5').attr('disabled', true);
+            $('#flexCheckDefault5').attr('checked', false);
+            $('#flexCheckDefault7').attr('checked', true);
+            if ($('.markClassAbsentBtnRadio__class:checked').val() == "1") {
+                $('.markClassAbsent__class').show();
+            } else {
+                $('.markClassAbsent__class').hide();
+            }
+            $('.basicFlatpickr_reschedual').flatpickr({
+                minDate: 'today',
+                maxDate: $(this).data('invoice_date')
+            });
+        }
         var classDate = $(this).data('class_date');
         var ClassTime = $(this).data('class_time');
         // alert(session_class_id);
         $('.class_id_form_add_queue').val(session_class_id);
         $('#reschadualData').val(classDate);
+        $('#cancel_teacher_id').val(teacher_id);
+        $('#cancel_duration').val(duration);
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $('#reschadualTime').val(convertedTime);
     });
-    $('#cancelClass_form').on('submit', function (e) {
+
+    $('.editClass').on('click', function (e) {
         e.preventDefault();
-        saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');
-        // anotherFunction();
+        var session_class_id = $(this).data('session_id');
+        var classDate = $(this).data('class_date');
+        var ClassTime = $(this).data('class_time');
+        var duration = $(this).data('duration');
+        var teacher_id = $(this).data('teacher_id');
+        var parent_id = $(this).data('parent_id');
+        // alert(session_class_id);
+        $('#reschadualData').val(classDate);
+        $('#editDuration').val(duration);
+        $('input[name="session_id"]').val(session_class_id);
+        $('#edit_teacher_id').val(teacher_id);
+        $('#parentId').val(parent_id);
+
+        var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
+        $('#editTimeinput').val(convertedTime);
+    });
+
+    $('#editClass_sbmtBtn').on('click', function (event) {
+        event.preventDefault()
+        let formData = {};
+        for (var pair of new FormData(document.getElementById('editClass_form'))) {
+            if (pair[0] !== '_method') {
+                formData[pair[0]] = pair[1];
+            }
+        }
+
+        var form = $(this).parents('form');
+
+        $.ajax({
+            url: link + "/management/check-edit-class",
+            method: "POST",
+            data: formData,
+            breforeSend: function () {
+            },
+            success: function (data) {
+                if (data.status === 1) {
+                    form.submit();
+                } else if (data.status === -1) {
+                    Swal.fire({
+                        title: "Error",
+                        html: `Something went wrong, session was not found`,
+                        icon: "error",
+                        buttonsStyling: false,
+                    })
+                } else {
+                    Swal.fire({
+                        html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes!",
+                        cancelButtonText: 'Cancel',
+                        customClass: {
+                            confirmButton: "btn btn-primary mr-2",
+                            cancelButton: "btn btn-danger ml-3"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                }
+            }
+        })
+    })
+
+    $('#cancel_sbmt_btn').on('click', function (e) {
+        e.preventDefault()
+        let formData = {};
+
+        for (var pair of new FormData(document.getElementById('cancelClass_form'))) {
+            if (pair[0] !== '_method') {
+                formData[pair[0]] = pair[1];
+            }
+        }
+
+        $.ajax({
+            url: link + "/management/check-edit-class",
+            method: "POST",
+            data: formData,
+            breforeSend: function () {
+            },
+            success: function (data) {
+                if (data.status === 1) {
+                    e.preventDefault();
+                    saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');
+                } else if (data.status === -1) {
+                    Swal.fire({
+                        title: "Error",
+                        html: data.msg,
+                        icon: "error",
+                        buttonsStyling: false,
+                    })
+                } else {
+                    Swal.fire({
+                        html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
+                        icon: "question",
+                        buttonsStyling: false,
+                        showCancelButton: true,
+                        confirmButtonText: "Yes!",
+                        cancelButtonText: 'Cancel',
+                        customClass: {
+                            confirmButton: "btn btn-primary mr-2",
+                            cancelButton: "btn btn-danger ml-3"
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            e.preventDefault();
+                            saveWithAjax('/management/cancel-classes-reschdual', 'cancelClass_form', 'textqueue', 'textqueue');
+                        }
+                    });
+                }
+            }
+        })
     })
     // End mark session as attended
 })

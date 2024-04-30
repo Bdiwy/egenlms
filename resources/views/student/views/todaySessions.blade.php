@@ -23,9 +23,9 @@
                 <form action="" method="GET">
                     <div class="col-4 d-flex">
                         <div class="input-group">
-                            <div class="input-group-text"> Date </div>
+                            <div class="input-group-text"> Date</div>
                             <input type="date" name="date" value="{{ $today }}" placeholder="MM/DD/YYYY"
-                                class="basicFlatpickr form-control">
+                                   class="basicFlatpickr form-control">
                         </div>
                         <button type="submit" class="btn btn-label-primary ms-2">Search</button>
                     </div>
@@ -36,62 +36,64 @@
                 <div class="table-responsive text-nowrap">
                     <table class="table table-hover">
                         <thead>
-                            <tr>
-                                <th>Class Date</th>
-                                <th>Class Time</th>
-                                <th>Student Name</th>
-                                <th>Teacher Name</th>
-                                <th>Course Name</th>
-                                <th>Subscription</th>
-                                <th>Class Status</th>
-                                <th>History</th>
-                                <th></th>
-                            </tr>
+                        <tr>
+                            <th>Class Date</th>
+                            <th>Class Time</th>
+                            <th>Student Name</th>
+                            <th>Teacher Name</th>
+                            <th>Course Name</th>
+                            <th>Subscription</th>
+                            <th>Class Status</th>
+                            <th>History</th>
+                            <th></th>
+                        </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
-                            @foreach ($sname as $item)
-                                <tr>
-                                    <td>{{ date('Y-m-d', strtotime($item->student_date)) }}</td>
-                                    <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
-                                    <td>{{ student_name($item->student_id) }}</td>
-                                    <td>{{ teacher_name($item->teacher_id) }}</td>
-                                    <td>
-                                        {{ course_name($item->active_course_id) }}
-                                        <div>
-                                            <small>Duration <span class="badge bg-primary">({{ $item->duration }})
+                        @foreach ($sname as $item)
+                            <tr>
+                                <td>{{ date('Y-m-d', strtotime($item->student_date)) }}</td>
+                                <td>{{ date('g:i A', strtotime($item->student_time)) }}</td>
+                                <td>{{ student_name($item->student_id) }}</td>
+                                <td>{{ teacher_name($item->teacher_id) }}</td>
+                                <td>
+                                    {{ course_name($item->active_course_id) }}
+                                    <div>
+                                        <small>Duration <span class="badge bg-primary">({{ $item->duration }})
                                                     m</span></small>
-                                        </div>
-                                    </td>
+                                    </div>
+                                </td>
 
-                                    <td>{!! hours_left($item->member_course_id, $item->type) !!}</td>
+                                <td>{!! hours_left($item->member_course_id, $item->type??3) !!}</td>
 
-                                    <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span></td>
+                                <td><span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
+                                </td>
 
 
-                                    <td><a href="{{ route('student.history', $item->student_id) }}" title="View Notes"
-                                            class="ms-2">View</a></td>
-                                    <td class="actions{{ $item->id }}">
-                                        @if ($today_search == $item->student_date)
-                                            @if ($item->status == '1')
-                                                <a type="button" class="btn btn-label-primary enter_class"
-                                                    data-session_id="{{ $item->id }}"
-                                                    href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
-                                                <a type="button" class="btn btn-label-secondary cancel__btn"
-                                                    data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                    data-class_date="{{ $item->student_date }}"
-                                                    data-class_time="{{ $item->student_time }}"
-                                                    data-teacher_id="{{ $item->teacher_id }}"
-                                                    data-class_id="{{ $item->id }}">Cancel</a>
-                                            @endif
-                                            @if ($item->status == '2' or $item->status == '10')
-                                                <a type="button" class="btn btn-label-primary enter_class"
-                                                    data-session_id="{{ $item->id }}"
-                                                    href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
-                                            @endif
+                                <td><a href="{{ route('student.history', $item->student_id) }}" title="View Notes"
+                                       class="ms-2">View</a></td>
+                                <td class="actions{{ $item->id }}">
+                                    @if ($today_search == $item->student_date)
+                                        @if ($item->status == '1')
+                                            <a type="button" class="btn btn-label-primary enter_class"
+                                               data-session_id="{{ $item->id }}"
+                                               href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
+                                            <a type="button" class="btn btn-label-secondary cancel__btn"
+                                               data-bs-toggle="modal" data-bs-target="#modalTop"
+                                               data-class_date="{{ $item->student_date }}"
+                                               data-class_time="{{ $item->student_time }}"
+                                               data-type="{{ $item->type }}"
+                                               data-teacher_id="{{ $item->teacher_id }}"
+                                               data-class_id="{{ $item->id }}">Cancel</a>
                                         @endif
-                                    </td>
-                                </tr>
-                            @endforeach
+                                        @if ($item->status == '2' or $item->status == '10')
+                                            <a type="button" class="btn btn-label-primary enter_class"
+                                               data-session_id="{{ $item->id }}"
+                                               href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
+                                        @endif
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -118,18 +120,19 @@
                         <div class="input-group">
                             <div class="input-group-text">
                                 <input name="type" id="reschedual" class="form-check-input changeOption" value="0"
-                                    type="radio">
+                                       type="radio">
                                 <label for="reschedual" class="h6 ms-2 mb-0 ">Reschedule Class</label>
                             </div>
                         </div>
                         <div class="input-group">
                             <div class="input-group-text">
                                 <input id="automakup" name="type" class="form-check-input changeOption" value="1"
-                                    type="radio" checked>
+                                       type="radio" checked>
 
                                 <label for="automakup" class="h6 ms-2 mb-0 ">
                                     Auto Make-up Class
-                                    <small class="d-block" style="font-size: 11px">This option will add new session in end
+                                    <small class="d-block" style="font-size: 11px">This option will add new session in
+                                        end
                                         of course</small>
                                 </label>
                             </div>
@@ -141,11 +144,11 @@
                         <label class="fw-bolder mt-3">Select new date and time</label>
                         <div class="d-flex justify-content-between">
                             <input type="date" placeholder="MM/DD/YYYY" id="reschadualData"
-                                class="form-control basicFlatpickr_scheduaal" name="date">
+                                   class="form-control basicFlatpickr_scheduaal" name="date">
                             <small class="text-danger" id="dateErrors"></small>
                             <input type="time" id="reschadualTime"
-                                class="form-control our_time_picker flatpickr-input  ms-2" placeholder="HH:MM"
-                                name='time'>
+                                   class="form-control our_time_picker flatpickr-input  ms-2" placeholder="HH:MM"
+                                   name='time'>
                             <small class="text-danger" id="timeErrors"></small>
 
                         </div>
@@ -153,7 +156,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary modalCancel"
-                        data-bs-dismiss="modal">Close</button>
+                            data-bs-dismiss="modal">Close
+                    </button>
                     <button type="submit" class="btn btn-label-primary">Send</button>
                 </div>
             </form>
@@ -170,7 +174,7 @@
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script>
-        $(function() {
+        $(function () {
 
             $('.basicFlatpickr').flatpickr({
                 mode: 'range',
@@ -182,7 +186,7 @@
                 noCalendar: true,
             })
 
-            $('.enter_class').on('click', function(e) {
+            $('.enter_class').on('click', function (e) {
                 var session_class_id = $(this).data('session_id');
                 var check = $(this).data('check');
 
@@ -193,7 +197,7 @@
                         "class_id": session_class_id,
                         "_token": "{{ csrf_token() }}",
                     },
-                    success: function(respo) {
+                    success: function (respo) {
                         if (respo.status == "2") {
                             // is wating
                             var elementsWithStatus1 = $('[data-status="' + session_class_id +
@@ -222,8 +226,6 @@
                                                 `);
 
 
-
-
                     },
 
 
@@ -231,7 +233,7 @@
             })
 
 
-            $('.cancel__btn').on('click', function(e) {
+            $('.cancel__btn').on('click', function (e) {
                 var session_class_id = $(this).data('class_id');
                 var session_teacher_id = $(this).data('teacher_id');
                 $('.class_id_form_add_queue').val(session_class_id);
@@ -241,9 +243,16 @@
                 $('#reschadualData').val(classDate);
                 var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
                 $('#reschadualTime').val(convertedTime);
+                if ($(this).data('type') != 1) {
+                    $('#automakup').attr('disabled', true);
+                    $('#reschedual').attr('checked', true);
+                    $('.markClassClass__parent').show();
+                } else {
+                    $('#automakup').attr('disabled', false);
+                }
             })
 
-            $('#cancel_form__request').on('submit', function(e) {
+            $('#cancel_form__request').on('submit', function (e) {
                 e.preventDefault();
                 var route = "/student/cancel-request-form";
                 var form = "cancel_form__request";
@@ -259,14 +268,14 @@
                     processData: false,
                     contentType: false,
                     cache: false,
-                    beforeSend: function() {
+                    beforeSend: function () {
 
                         $('.sbmit_btn_form_data').html(
                             `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                         );
 
                     }, // before
-                    success: function(data) {
+                    success: function (data) {
                         if (data.status == "1") {
                             Swal.fire({
                                 title: 'Done !',
@@ -287,7 +296,6 @@
                                 '<span class="badge bg-danger">cancel</span>')
 
 
-
                         } else {
                             Swal.fire({
                                 title: 'Error',
@@ -300,7 +308,7 @@
                         }
 
                     }, // success
-                    error: function(data) {
+                    error: function (data) {
                         $('.' + element).html('');
                         var response = JSON.parse(data.responseText);
 
@@ -312,7 +320,7 @@
                         })
                         $('.sbmit_btn_form_data').html(`Save changes`);
 
-                        $.each(response.errors, function(key, val) {
+                        $.each(response.errors, function (key, val) {
                             $("#" + key + "Errors").text(val);
                         })
 
@@ -322,9 +330,19 @@
 
                 // anotherFunction();
             })
-            $('.changeOption').on('click', function(e) {
-                $('.markClassClass__parent').toggle();
+            $('#automakup').on('click', function (e) {
+                $('.markClassClass__parent').hide();
             });
+            $('#reschedual').on('click', function (e) {
+                $('.markClassClass__parent').show();
+            });
+        })
+
+        $('.enter_class').on('click', function (e) {
+            e.preventDefault()
+            let enterLink = $(this).attr('href')
+            window.open(enterLink, "_blank");
+            location.reload()
         })
     </script>
 @endsection

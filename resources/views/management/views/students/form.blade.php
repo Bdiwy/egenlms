@@ -1,3 +1,4 @@
+@php use App\Models\State;use App\Models\Timezone; @endphp
 <div class="row">
     <div class="col-12">
         <div class="">
@@ -23,52 +24,34 @@
                 ]) !!}
             </div>
         </div>
-
-        <div class="row">
-            <div class="col-md-6">
-                <label class="fw-bolder mt-3">Email<b class="text-danger">*</b></label>
-                {!! Form::email('email', null, [
-                    'id' => 'email',
-                    'placeholder' => 'Email',
-                    'class' => 'form-control' . ($errors->has('email') ? ' is-invalid' : null),
-                ]) !!}
-            </div>
-            <div class="col-md-6">
-                <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>
-                {!! Form::password('password', [
-                    'id' => 'password',
-                    'placeholder' => 'Password',
-                    'class' => 'form-control' . ($errors->has('password') ? ' is-invalid' : null),
-                ]) !!}
-            </div>
+        <div class="col-md-12">
+            <label for="TagifyBasic1" class="fw-bolder mt-3">Email</label>
+            @php
+                $mainEmail = isset($item->email) ? $item->email . ',' : '';
+                $otherEmails = isset($item->emails) ? $item->emails : '';
+            @endphp
+            <input id="TagifyBasic1" class="form-control" name="email" placeholder="Press Enter To Add More  Email(s)"
+                   value="{{ $mainEmail . $otherEmails }}"/>
         </div>
     </div>
 
     <div class="col-md-6">
-        <label class="fw-bolder ">Username to login<b class="text-danger">*</b></label>
+        <label class="fw-bolder  ">Username to login<b class="text-danger">*</b></label>
         {!! Form::text('user_name', null, [
             'id' => 'user_name',
             'placeholder' => 'Username',
             'class' => 'form-control' . ($errors->has('user_name') ? ' is-invalid' : null),
         ]) !!}
-        <div class="row">
-            <div class="col-md-6">
-                <label class="fw-bolder mt-3">Main Phone<b class="text-danger">*</b></label>
-                {!! Form::number('phone', null, [
-                    'id' => 'phone',
-                    'placeholder' => 'Phone',
-                    'class' => 'form-control' . ($errors->has('phone') ? ' is-invalid' : null),
-                ]) !!}
-            </div>
-            <div class="col-md-6">
-                <label class="fw-bolder mt-3">Alt-Phone </label><small> [optional]</small>
-                {!! Form::number('alt_phone', null, [
-                    'id' => 'altphone',
-                    'placeholder' => 'Alternative Phone',
-                    'class' => 'form-control',
-                ]) !!}
-            </div>
+        {{-- <div class="row"> --}}
+        <div class="col-md-12">
+            {{-- <div class="col-md-6 mb-4"> --}}
+            <label for="TagifyBasic" class="fw-bolde mt-3">Phone</label>
+            <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
+                   value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}"/>
+            {{-- </div> --}}
         </div>
+
+        {{-- </div> --}}
     </div>
 
     <div class="col-md-6">
@@ -103,13 +86,21 @@
             </select>
         </div>
     @endif
-
+    <div class="col-md-6">
+        <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>
+        {!! Form::password('password', [
+            'id' => 'password',
+            'placeholder' => 'Password',
+            'class' => 'form-control' . ($errors->has('password') ? ' is-invalid' : null),
+            'value' => old('password'),
+        ]) !!}
+    </div>
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger"></b></label>
-        {!! Form::text('group_id', null, [
+        {!! Form::text('group_name', null, [
             'id' => 'group_id',
             'placeholder' => 'Whatsapp Group name',
-            'class' => 'form-control' . ($errors->has('group_id') ? ' is-invalid' : null),
+            'class' => 'form-control' . ($errors->has('group_name') ? ' is-invalid' : null),
         ]) !!}
     </div>
 
@@ -134,11 +125,10 @@
                         data-placeholder="Choose country">
                     <option disabled selected>Choose country</option>
                     @foreach ($countries as $country)
-                        <option @if (isset($item) && $item->country == $country->id) selected
+                        <option @if (old('country') == $country->id) selected
                                 @endif value="{{ $country->id }}">
                             {{ $country->name }}</option>
                     @endforeach
-
                 </select>
             </div>
         </div>
@@ -149,13 +139,15 @@
                         class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
                         data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                     <option disabled selected>Choose country first</option>
-                    @if (isset($item))
-                        <option selected value="{{ $item->city }}">
-                            @if ($item->city)
-                                {{ App\Models\City::find('id', $item->city)->name }}
-                            @endif
-
-                        </option>
+                    @if (old('country'))
+                        @php
+                            $cities = State::select('id', 'name')->where('country_id', old('country'))->get();
+                        @endphp
+                        @foreach($cities as $city)
+                            <option @if($city->id == old('city')) selected @endif value="{{ $city->id }}">
+                                {{ $city->name }}
+                            </option>
+                        @endforeach
                     @endif
                 </select>
             </div>
@@ -167,9 +159,13 @@
                         class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
                         data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                     <option disabled selected>Choose country first</option>
-                    @if (isset($item))
-                        <option selected value="{{ $item->timezone }}">{{ $item->timezone }}</option>
-                    @endif
+                    @php
+                        $timezones = Timezone::select('id', 'name')->where('country_id', old('country'))->get();
+                    @endphp
+                    @foreach($timezones as $timezone)
+                        <option @if($timezone->name == old('timezone')) selected
+                                @endif value="{{ $timezone->name }}">{{ $timezone->name }}</option>
+                    @endforeach
                 </select>
             </div>
         </div>
@@ -266,21 +262,18 @@
         <div class="d-grid gap-1 mt-3 d-flex">
             <div class="form-check form-check-success me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="0" id="monthly"
-                       @if (old('course_type') == 0 or (isset($item) and $item->course_type == 0)) checked
-                    @endif />
+                       @if (old('course_type') == 0 or isset($item) and $item->course_type == 0) checked @endif />
                 <label class="form-check-label" for="monthly">Monthly Subscription</label>
             </div>
             <div class="form-check form-check-warning me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc"
-                       @if (old('course_type') == 1 or (isset($item) and $item->course_type == 1)) checked
-                    @endif />
+                       @if (old('course_type') == 1 or isset($item) and $item->course_type == 1) checked @endif />
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
-                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub" disabled
-                       @if (old('course_type') == 2 or (isset($item) and $item->course_type == 2)) checked
-                    @endif />
-                <label class="form-check-label" for="h_sub">Hours Subscription<small> (soon) </small></label>
+                <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
+                       @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
+                <label class="form-check-label" for="h_sub">Hours Subscription</label>
             </div>
         </div>
     </div>
@@ -290,7 +283,7 @@
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger">*</b></label>
             {!! Form::number('hour_rate', null, [
                 'id' => 'hour_rate',
-                'step' => '0.01',
+                'step' => '0.001',
                 'placeholder' => 'Hour Rate',
                 'class' => 'form-control',
             ]) !!}
@@ -344,3 +337,17 @@
 
 
 </div>
+<script>
+    document.getElementById('addEmailButton').addEventListener('click', function () {
+        // Clone the last email input
+        const lastEmailInput = document.querySelector('.tagify-email-list:last-child');
+        const clonedEmailInput = lastEmailInput.cloneNode(true);
+
+        // Clear the value of the cloned email input
+        clonedEmailInput.value = '';
+
+        // Append the cloned email input to the container
+        const emailInputsContainer = document.getElementById('emailInputsContainer');
+        emailInputsContainer.appendChild(clonedEmailInput);
+    });
+</script>

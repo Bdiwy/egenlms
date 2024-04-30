@@ -1,26 +1,43 @@
 <?php
 
-namespace App\Http\Controllers\Management;
+namespace App\Console\Commands;
 
-use App\Http\Controllers\Controller;
-use App\Models\Conflicts;
+use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
-use Carbon\Carbon;
-use DateTime;
-use DateTimeZone;
-use Exception;
-use Illuminate\Http\Request;
+use Illuminate\Console\Command;
+use App\Http\Controllers\Controller;
 
-class TestController extends Controller
+class Conflicts extends Command
 {
-    public function index()
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'conflicts:store';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Command description';
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
     {
-        $timezones = Student::distinct()->pluck('timezone');
+        $timezones = Student::distinct()->where('status', "Active")->pluck('timezone');
         $timezones_with_possible_conflicts = [];
-        $timezones_with_possible_conflicts[] = "Europe/London";
+
+        $controller = new Controller;
+
         foreach ($timezones as $timezone) {
-            $today = $this->getCurrentTimeInTimezone($timezone);
+            $today = $controller->getCurrentTimeInTimezone($timezone)->startOfDay();
             $transitionDate = $this->getNextTransitionDate($timezone);
             if ($transitionDate !== false && $transitionDate->between($today, $today->copy()->addWeek(), true)) {
                 $timezones_with_possible_conflicts[] = $timezone;
@@ -40,7 +57,7 @@ class TestController extends Controller
                         $time = $day->time;
                         $duration = $day->duration;
                         $student_time = Carbon::parse($time, 'UTC');
-                        $teacher_time = $student_time->copy()->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz));
+                        $teacher_time = $student_time->copy()->addHours($controller->getTimezoneDiff($parent_tz, $teacher_tz));
 
                         // check/get teacher day
                         $day_diff = $student_time->diffInDays($teacher_time);
@@ -55,13 +72,13 @@ class TestController extends Controller
                             if ($this->isDaylightSavingTime($parent_tz)) {
                                 // Add 1 hour if DST is observed
                                 $teacher_time->addHour();
-                                if (!$teacher_time->isSameDay($student_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz)))) {
+                                if (!$teacher_time->isSameDay($student_time->addHours($controller->getTimezoneDiff($parent_tz, $teacher_tz)))) {
                                     $day_code = ($day_code + 8) % 7; //get tomorrow
                                 }
                             } else {
                                 // Subtract 1 hour if DST is not observed
                                 $teacher_time->subHour();
-                                if (!$teacher_time->isSameDay($student_time->addHours($this->getTimezoneDiff($parent_tz, $teacher_tz)))) {
+                                if (!$teacher_time->isSameDay($student_time->addHours($controller->getTimezoneDiff($parent_tz, $teacher_tz)))) {
                                     $day_code = ($day_code + 6) % 7; //get yesterday
                                 }
                             }
@@ -109,7 +126,7 @@ class TestController extends Controller
             }
 
             foreach ($conflicts as $conflict) {
-                Conflicts::updateOrCreate([
+                \App\Models\Conflicts::updateOrCreate([
                     "conflicting_member_course_id" => $conflict['new_entry']['course_id'],
                     "existing_member_course_id" => $conflict['existing_entry']['course_id'],
                     "day" => $conflict['existing_entry']['day'],
@@ -117,7 +134,6 @@ class TestController extends Controller
                     "conflict_date" => $conflict['conflict_date'],
                 ]);
             }
-            return $conflicts;
         }
     }
 
@@ -152,7 +168,9 @@ class TestController extends Controller
 
     private function isDaylightSavingTime($timezone)
     {
-        $currentDate = $this->getCurrentTimeInTimezone($timezone);
+        $controller = new Controller;
+
+        $currentDate = $controller->getCurrentTimeInTimezone($timezone);
 
         // Get the transition dates for daylight saving time
         $transitions = array_chunk(timezone_transitions_get(timezone_open($timezone)), 2);
@@ -174,32 +192,5 @@ class TestController extends Controller
             }
         }
         return false; // It's standard time
-    }
-
-    private function getTimezoneDiff($tz1, $tz2 = 'UTC')
-    {
-        // Get the time difference from $tz1 to $tz2
-        $diff1 = $this->getDifferenceInHours($tz1, $tz2);
-
-        // Get the time difference from $tz2 to $tz1
-        $diff2 = $this->getDifferenceInHours($tz2, $tz1);
-
-        // Return the maximum absolute difference
-        return max(abs($diff1), abs($diff2)) * ($diff1 <=> $diff2);
-    }
-
-    private function getDifferenceInHours($tz1, $tz2)
-    {
-        $tz1_time = $this->getCurrentTimeInTimezone($tz1);
-        $tz2_time = $this->getCurrentTimeInTimezone($tz2);
-        return $tz1_time->diffInHours($tz2_time);
-    }
-
-    private function getCurrentTimeInTimezone($timezone)
-    {
-        $local = Carbon::now($timezone);
-        $local_offset = $local->getOffset() / 3600;
-        $local->addHours($local_offset);
-        return $local;
     }
 }

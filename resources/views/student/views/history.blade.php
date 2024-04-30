@@ -16,7 +16,7 @@
 <!-- Hoverable Table rows -->
 <div class="card">
     <h5 class="card-header">{{$sname}}'s History</h5>
-    <div class="table-responsive text-nowrap">
+    <div class="table-responsive">
         <table class="table table-hover">
             <thead>
                 <tr>
@@ -49,7 +49,7 @@
                     <td>
                         <a href="{{$item->files}}">{{$item->files}}</a> 
                     </td>
-                    <td><span data-status="{{$item->id}}">{!! $item->status !!}</span></td>
+                    <td><span data-status="{{$item->id}}">{!! getStatusBadge($item->status) !!}</span></td>
                 </tr>
 
                 @endforeach

@@ -88,69 +88,72 @@
                         </thead>
                         <tbody>
                         @foreach ($conflicts as $item)
-                            <tr>
-                                <td>{{ $counter++ }}</td>
-                                <td>
-                                    <a class="badge bg-label-info d-block mb-2"
-                                       href="{{ route('management.CourseHistory', $item->conflicting_member_course_id) }}">{{ $item->conflicting_member_course->serial }}</a>
-                                    <a class="badge bg-label-info d-block mb-2"
-                                       href="{{ route('management.CourseHistory', $item->existing_member_course_id) }}">{{ $item->existing_member_course->serial }}</a>
-                                </td>
-                                <td>{{ Carbon::parse($item->conflict_date)->format('Y-m-d') }}</td>
-                                <td>
-                                    @php
-                                        switch ($item->status) {
-                                            case 0:
-                                                $badge = "danger";
-                                                $status = "Unresolved";
-                                                break;
-                                            case 1:
-                                                $badge = "success";
-                                                $status = "Resolved";
-                                                break;
-                                            case 2:
-                                                $badge = "secondary";
-                                                $status = "Ignored";
-                                                break;
-                                            default:
-                                                $badge = "";
-                                        }
-                                    @endphp
-                                    <div class="badge bg-label-{{$badge}}">
-                                        {{$status}}
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="dropdown">
-                                        <button type="button"
-                                                class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                                data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bx bx-dots-vertical-rounded"></i>
-                                        </button>
-                                        <div class="dropdown-menu">
-                                            <a href="javascript:"
-                                               data-token="{{csrf_token()}}"
-                                               data-item="{{$item}}"
-                                               data-time="{{Carbon::parse($item->teacher_time)->format('H:i')}}"
-                                               class="dropdown-item conflictbtn" data-bs-toggle="modal"
-                                               data-bs-target="#showDetails">
-                                                <i class="fa-regular fa-eye"></i>
-                                                Show Details
-                                            </a>
-                                            <a href="javascript:" class="dropdown-item" style="pointer-events: none">
-                                                <form
-                                                    style="" class="d-block deletForm" method="POST">
-                                                    @csrf
-                                                    @method('PUT')
-                                                    <span class="d-block ignoreStud">
+                            @if (!is_null($item->conflicting_member_course) and !is_null($item->existing_member_course))
+                                <tr>
+                                    <td>{{ $counter++ }}</td>
+                                    <td>
+                                        <a class="badge bg-label-info d-block mb-2"
+                                           href="{{ route('management.CourseHistory', $item->conflicting_member_course_id) }}">{{ $item->conflicting_member_course->serial }}</a>
+                                        <a class="badge bg-label-info d-block mb-2"
+                                           href="{{ route('management.CourseHistory', $item->existing_member_course_id) }}">{{ $item->existing_member_course->serial }}</a>
+                                    </td>
+                                    <td>{{ Carbon::parse($item->conflict_date)->format('Y-m-d') }}</td>
+                                    <td>
+                                        @php
+                                            switch ($item->status) {
+                                                case 0:
+                                                    $badge = "danger";
+                                                    $status = "Unresolved";
+                                                    break;
+                                                case 1:
+                                                    $badge = "success";
+                                                    $status = "Resolved";
+                                                    break;
+                                                case 2:
+                                                    $badge = "secondary";
+                                                    $status = "Ignored";
+                                                    break;
+                                                default:
+                                                    $badge = "";
+                                            }
+                                        @endphp
+                                        <div class="badge bg-label-{{$badge}}">
+                                            {{$status}}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="dropdown">
+                                            <button type="button"
+                                                    class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div class="dropdown-menu">
+                                                <a href="javascript:"
+                                                   data-token="{{csrf_token()}}"
+                                                   data-item="{{$item}}"
+                                                   data-time="{{Carbon::parse($item->teacher_time)->format('H:i')}}"
+                                                   class="dropdown-item conflictbtn" data-bs-toggle="modal"
+                                                   data-bs-target="#showDetails">
+                                                    <i class="fa-regular fa-eye"></i>
+                                                    Show Details
+                                                </a>
+                                                <a href="javascript:" class="dropdown-item"
+                                                   style="pointer-events: none">
+                                                    <form
+                                                        style="" class="d-block deletForm" method="POST">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <span class="d-block ignoreStud">
                                                                  <i class="fa-regular fa-trash-can"></i> Ignore
                                                             </span>
-                                                </form>
-                                            </a>
+                                                    </form>
+                                                </a>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+                                </tr>
+                            @endif
                         @endforeach
                         </tbody>
                     </table>

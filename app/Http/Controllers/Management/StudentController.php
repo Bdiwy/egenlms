@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\OTP;
+use App\Models\WhatsappReviews;
+use Exception;
 use Validator;
 use Carbon\Carbon;
 use App\Models\City;
@@ -55,16 +58,14 @@ class StudentController extends Controller
     {
         $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
         $resource = $this->resource;
-        $titleOfTable =  "Active Families";
+        $titleOfTable = "Active Families";
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-
     public function search_teacher()
     {
 
         return view('management.views.students.search_teacher');
     }
-
     public function oneScope($id)
     {
         if ($id == 'SoftDelete') {
@@ -75,34 +76,8 @@ class StudentController extends Controller
             $data['Active'] = Student::where('status', $id)->orderBy('id')->paginate(50);
         }
         $resource = $this->resource;
-
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-
-    public function create()
-    {
-        $countries = DB::table('countries')->select('id', 'name')->get();
-        $resource = $this->resource;
-        $resource['action'] = 'Create Family';
-        $status = FamilyOwnerStatus::all();
-        $payment_mode = Payment_mode::select('id', 'name')->get();
-        $currency = Currency::orderBy('id')->get();
-        return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
-    }
-
-
-    // public function createStudentFromRequest($request_id)
-    // {
-    //     $countries = DB::table('countries')->select('id', 'name')->get();
-    //     $resource = $this->resource;
-    //     $resource['action'] = 'Create Family';
-    //     $status = FamilyOwnerStatus::all();
-    //     $payment_mode = Payment_mode::select('code', 'name')->get();
-    //     $currency = Currency::orderBy('id')->get();
-    //     return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
-    // }
-
-
     public function createStudentFromRequest($id)
     {
         $countries = DB::table('countries')->select('id', 'name')->get();
@@ -123,6 +98,16 @@ class StudentController extends Controller
             'resource'
         ));
     }
+    // public function createStudentFromRequest($request_id)
+    // {
+    //     $countries = DB::table('countries')->select('id', 'name')->get();
+    //     $resource = $this->resource;
+    //     $resource['action'] = 'Create Family';
+    //     $status = FamilyOwnerStatus::all();
+    //     $payment_mode = Payment_mode::select('code', 'name')->get();
+    //     $currency = Currency::orderBy('id')->get();
+    //     return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
+    // }
 
     public function getCityTimezone(Request $request)
     {
@@ -144,8 +129,8 @@ class StudentController extends Controller
 
 
         return response()->json([
-            "status"    => '1',
-            "msg"       => [$newState, $newZone]
+            "status" => '1',
+            "msg" => [$newState, $newZone]
         ]);
     }
 
@@ -169,7 +154,6 @@ class StudentController extends Controller
         return $diff;
     }
 
-    // combiendInvoice
     public function combiendInvoice($user_id)
     {
         // $parent_id= $user_id;
@@ -179,15 +163,15 @@ class StudentController extends Controller
         $data['Date'] = Carbon::now()->format('Y-m-d');
         $data['MemberCourses'] = $UserInfo->member_course;
         $data['TotalAmount'] = $UserInfo->member_course()->get()->sum('price');
-        $data['Currency'] =  $UserInfo->currency;
+        $data['Currency'] = $UserInfo->currency;
         // $data['UserCourses'] = $UserInfo->courses()->where('status',1)->get();
         $resource = $this->resource;
         $resource['action'] = 'combiendInvoice';
         return view('management.views.invoice.combined', compact('data', 'resource'));
     }
 
+    // combiendInvoice
 
-    // detailedInvoice
     public function detailedInvoice($user_id, $student_id)
     {
         // $parent_id= $user_id;
@@ -198,7 +182,7 @@ class StudentController extends Controller
         $data['Date'] = Carbon::now()->format('Y-m-d');
         $data['MemberCourses'] = $UserInfo->member_course()->where('family_member_id', $student_id)->get();
         $data['TotalAmount'] = $UserInfo->member_course()->where('family_member_id', $student_id)->get()->sum('price');
-        $data['Currency'] =  $UserInfo->currency;
+        $data['Currency'] = $UserInfo->currency;
         // $data['UserCourses'] = $UserInfo->courses()->where('status',1)->get();
         $resource = $this->resource;
         $resource['action'] = 'detailedInvoice';
@@ -206,8 +190,8 @@ class StudentController extends Controller
     }
 
 
+    // detailedInvoice
 
-    // suspend
     public function suspend($user_id)
     {
         // $parent_id= $user_id;
@@ -219,6 +203,9 @@ class StudentController extends Controller
         $resource['action'] = 'Suspend';
         return view('management.views.' . $this->resources . '.suspend', compact('data', 'resource'));
     }
+
+
+    // suspend
 
     public function store_stop(Request $request, $parent_id)
     {
@@ -232,6 +219,7 @@ class StudentController extends Controller
 
             $user = Student::find($parent_id);
             $user->update(['status' => 'Suspended']);
+            $this->sendFamilyStatusByAllMethods($parent_id, status: 'Suspended', flag: 1);
             foreach ($user->familyMembers as $student) {
                 $data = FamilyMembers::findOrFail($student->id);
                 $data->update(['status' => 'Stop']);
@@ -250,23 +238,26 @@ class StudentController extends Controller
                     } else {
                         $courseObject->update(['status' => '4', 'stop_at' => $today]);
                     }
+
+                    $this->sendCourseUpdateByAllMethods($courseObject->id, $courseObject->satatus, courseupdate: "courseupdates_student", reciever: 0);
+                    $this->sendCourseUpdateByAllMethods($courseObject->id, $courseObject->satatus, courseupdate: "course_updates", reciever: 1);
                 }
 
                 $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
 
                 Stopstudent::create([
-                    'parent_id'         => $parent_id,
-                    'student_id'        => $student->id,
-                    'user_id'           => Auth::user()->id,
-                    'courses_status'    => $course_status,
-                    'returned_at'       => $return_date,
-                    'note'              => $request->note,
+                    'parent_id' => $parent_id,
+                    'student_id' => $student->id,
+                    'user_id' => Auth::user()->id,
+                    'courses_status' => $course_status,
+                    'returned_at' => $return_date,
+                    'note' => $request->note,
                 ]);
             }
             DB::commit();
             session()->flash('success', "Stop successfully");
             return redirect()->back();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             // session()->flash('danger', "Error, try again");
             session()->flash('danger', "$e");
@@ -274,41 +265,149 @@ class StudentController extends Controller
         }
     }
 
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'user_name' => 'required|unique:students,user_name,' . $id,
+            'email' => 'required|unique:teachers',
+            'password' => 'nullable|min:6',
+            'phone' => 'required',
+            // 'city' => 'required',
+            // 'country' => 'required',
+            // 'timezone' => 'required',
+            'group_name' => 'nullable',
+            'fees' => 'required|numeric|min:0'
+        ]);
+
+        $item = Student::find($id);
+        $email = $request['email'];
+        $emailArray = json_decode($email, true);
+        $firstEmail = array_shift($emailArray);
+        $emailrequest = $firstEmail['value']; /// 1
+        $otherEmails = $emailArray;
+        $other = [];
+        foreach ($otherEmails as $otherEmail) {
+            $other[] = $otherEmail['value'];
+        }
+        $else = implode(',', $other); ////// 2
+
+        //////////////////////////// phone .///////////////////////
+        $phone = $request['phone'];
+        $phoneArray = json_decode($phone, true);
+        $firstPhone = array_shift($phoneArray);
+        $phonerequest = $firstPhone['value']; /// 1
+        $otherphons = $phoneArray;
+
+        $otherphone = [];
+        foreach ($otherphons as $otherphon) {
+            $otherphone[] = $otherphon['value'];
+        }
+        $elsephone = implode(',', $otherphone); ////// 2
+        $inputs = $request->all();
+
+        if ($inputs['course_type'] != "0") {
+            $inputs['invoice_day'] = null;
+        }
+
+        if ($request->has('password') && !empty($request->password)) {
+            passwordsUpdate::updateOrCreate(
+                ['user_id' => $id, 'user_type' => '1'],
+                ['password' => $request->password]
+            );
+        }
+
+        if ($this->isWhatsappAvailable()) {
+            if ($request->group_name != $item->group_name) {
+                if (!is_null($inputs['group_name'])) {
+                    $groupID = $this->getGroupId($inputs['group_name']);
+                    $inputs['group_id'] = $groupID;
+                    $inputs['group_name'] = $request->group_name;
+                } else {
+                    $inputs['group_id'] = null;
+                    $inputs['group_name'] = null;
+                }
+            }
+        } else {
+            $review_inputs = [
+                "user_id" => $item->id,
+                "user_type" => 0,
+            ];
+            WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
+        }
+
+        $inputs['email'] = $emailrequest;
+        $inputs['emails'] = $else;
+        $inputs['phone'] = $phonerequest;
+        $inputs['alt_phone'] = $elsephone;
+        $item->update($inputs);
+
+        session()->flash('success', "Updated successfully");
+        return redirect()->route($this->resource['route'] . '.show', $id);
+    }
+
+    public function create()
+    {
+        $countries = DB::table('countries')->select('id', 'name')->get();
+        $resource = $this->resource;
+        $resource['action'] = 'Create Family';
+        $status = FamilyOwnerStatus::all();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
+        $currency = Currency::orderBy('id')->get();
+        return view('management.views.' . $this->resources . '.create', compact('currency', 'payment_mode', 'resource', 'countries', 'status'));
+    }
+
     public function store(Request $request)
     {
-        // dd($request);
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required|unique:students|unique:teachers',
-            'email' => 'required|email|unique:students|unique:users|unique:teachers',
+            'email' => 'required|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required|unique:students|unique:users|unique:teachers',
             'city' => 'required',
             'country' => 'required',
             'timezone' => 'required',
             'status' => 'required',
-            'group_id' => 'nullable',
+            'group_name' => 'nullable',
             'course_type' => 'required',
             'hour_rate' => 'required|numeric',
             'total_hour' => 'required|numeric',
             'fees' => 'required|min:0',
         ]);
 
-        switch ($request->course_type) {
-            case '0':
-                $request->validate([
-                    'invoice_day' => 'required',
-                ]);
-                break;
-            case '1':
-                break;
-            case '2':
-                break;
-            default:
-                break;
+        if ($request->course_type == 2){
+            $request->validate([
+                'invoice_day' => 'required',
+            ]);
         }
 
+        ////////////////////email .///////////////////////
+        $email = $request['email'];
+        $emailArray = json_decode($email, true);
+        $firstEmail = array_shift($emailArray);
+        $emailrequest = $firstEmail['value']; /// 1
+        $otherEmails = $emailArray;
+        $other = [];
+        foreach ($otherEmails as $otherEmail) {
+            $other[] = $otherEmail['value'];
+        }
+        $else = implode(',', $other); ////// 2
+        //////////////////////////// phone .///////////////////////
+        $phone = $request['phone'];
+        $phoneArray = json_decode($phone, true);
+        $firstPhone = array_shift($phoneArray);
+        $phonerequest = $firstPhone['value']; /// 1
+        $otherphons = $phoneArray;
+
+        $otherphone = [];
+        foreach ($otherphons as $otherphon) {
+            $otherphone[] = $otherphon['value'];
+        }
+        $elsephone = implode(',', $otherphone); ////// 2
+        // return  $phonerequest;
         $inputs = $request->except('timezone_diff');
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
@@ -318,16 +417,48 @@ class StudentController extends Controller
         $selectTz = $newTz->toOffsetName();
 
         $inputs['timezone_diff'] = $selectTz;
+
+        $inputs['email'] = $emailrequest;
+        $inputs['emails'] = $else;
+        $inputs['phone'] = $phonerequest;
+        $inputs['alt_phone'] = $elsephone;
         // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
         $newUser = Student::create($inputs);
 
+        $notifications_default_arr = ["invoice_by_whatsapp" => 1, "class_reminders_by_whatsapp" => 1, "class_updates_by_whatsapp" => 1, "course_updates_by_whatsapp" => 1, "certificate_by_whatsapp" => 1, "family_status_by_whatsapp" => 1];
 
+        foreach ($notifications_default_arr as $key => $item) {
+            $newUser->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
+        }
+
+        if ($this->isWhatsappAvailable()) {
+            if (!is_null($inputs['group_name'])) {
+                $groupID = $this->getGroupId($inputs['group_name']);
+                $data = [
+                    "group_id" => $groupID,
+                    "group_name" => $request->group_name,
+                ];
+            } else {
+                $data = [
+                    "group_id" => null,
+                    "group_name" => null,
+                ];
+            }
+            $newUser->update($data);
+        } else {
+            $review_inputs = [
+                "user_id" => $newUser->id,
+                "user_type" => 0,
+            ];
+            WhatsappReviews::create($review_inputs);
+        }
+        $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag: 0);
         passwordsUpdate::updateOrCreate(
             [
-                'user_id'     => $newUser->id,
-                'user_type'     => '1'
+                'user_id' => $newUser->id,
+                'user_type' => '1'
             ],
-            ['password'          => $request->password]
+            ['password' => $request->password]
         );
 
         session()->flash('success', 'New Family added');
@@ -338,6 +469,7 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Active']);
+        $this->sendFamilyStatusByAllMethods($id, status: 'Active', flag: 1);
         Stopstudent::where('parent_id', $id)->update(['status' => false]);
         return redirect()->back();
     }
@@ -346,21 +478,25 @@ class StudentController extends Controller
     {
         $data = Student::findOrFail($id);
         $data->update(['status' => 'Deactive']);
+        $this->sendFamilyStatusByAllMethods($id, status: 'Deactive', flag: 1);
         return redirect()->back();
     }
 
     public function show($id)
     {
         $data = Student::withTrashed()->with('familyMembers')->find($id);
+        $total_hours = 0;
+        if ($data->course_type == 2) {
+            $total_hours = $data->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
         //    $children = FamilyMembers::where('parent_id', $id)->get();
-
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Parent']])->orderBy('id', 'DESC')->paginate(150);
 
 
-        return view('management.views.' . $this->resources . '.show', compact('data', 'timeline', 'resource', 'payment_mode'));
+        return view('management.views.' . $this->resources . '.show', compact('data', 'timeline', 'resource', 'payment_mode', 'total_hours'));
     }
 
     public function show_billing($id)
@@ -369,6 +505,11 @@ class StudentController extends Controller
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
+
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
         $total_invoice = Invoice::with('manual_invoices')->where([['parent_id', $id], ['belong_to', null]])->get();
@@ -381,9 +522,11 @@ class StudentController extends Controller
             'payment_mode',
             'resource',
             'total_invoice',
-            'deleted_invoices'
+            'deleted_invoices',
+            'total_hours'
         ));
     }
+
     public function show_task_notes($id)
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
@@ -394,6 +537,10 @@ class StudentController extends Controller
         $notes = $UserData->notes;
         $resource['action'] = 'Show';
 
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
 
         $data = $UserData;
 
@@ -404,9 +551,11 @@ class StudentController extends Controller
             'payment_mode',
             'staff_members',
             'tasks',
-            'notes'
+            'notes',
+            'total_hours'
         ));
     }
+
     public function show_notifications($id)
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
@@ -414,6 +563,10 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
 
         $data = $UserData;
 
@@ -421,7 +574,8 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.show_notifications', compact(
             'data',
             'resource',
-            'payment_mode'
+            'payment_mode',
+            'total_hours'
         ));
     }
 
@@ -438,6 +592,7 @@ class StudentController extends Controller
         session()->flash('success', 'Notification settings updated successfully');
         return redirect()->back();
     }
+
     public function show_settings($id)
     {
         $UserData = Student::with('familyMembers')->where('id', $id)->first();
@@ -446,6 +601,10 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $resource['action'] = 'Show';
 
+        $total_hours = 0;
+        if ($UserData->course_type == 2) {
+            $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
 
         $data = $UserData;
 
@@ -453,7 +612,8 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.show_settings   ', compact(
             'data',
             'resource',
-            'payment_mode'
+            'payment_mode',
+            'total_hours'
         ));
     }
 
@@ -471,50 +631,15 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.edit', compact('status', 'item', 'currency', 'payment_mode', 'countries', 'resource'));
     }
 
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'user_name' => 'required|unique:students,user_name,' . $id,
-            'email' => 'required|email|unique:teachers,email,' . $id,
-            'password' => 'nullable|min:6',
-            'phone' => 'required',
-            // 'city' => 'required',
-            // 'country' => 'required',
-            // 'timezone' => 'required',
-            'group_id' => 'nullable',
-            'fees' => 'required|numeric|min:0'
-        ]);
-
-        $item = Student::find($id);
-        $inputs = $request->all();
-
-        if ($inputs['course_type'] != "0") {
-            $inputs['invoice_day'] = null;
-        }
-
-        if ($request->has('password') && !empty($request->password)) {
-            passwordsUpdate::updateOrCreate(
-                ['user_id'     => $id, 'user_type'     => '1'],
-                ['password'          => $request->password]
-            );
-        }
-        $item->update($inputs);
-
-        session()->flash('success', "Updated successfully");
-        return redirect()->route($this->resource['route'] . '.show', $id);
-    }
-
     public function add_missing_data(Request $request, $id)
     {
         $request->validate([
-            "age"   => 'nullable|numeric',
+            "age" => 'nullable|numeric',
             "alt_phone" => 'nullable|numeric',
-            "gender"    => 'nullable|string',
+            "gender" => 'nullable|string',
             "hour_rate" => 'nullable|numeric',
-            "total_hour"    => 'nullable|numeric',
-            "payment_method"    => 'nullable|numeric',
+            "total_hour" => 'nullable|numeric',
+            "payment_method" => 'nullable|numeric',
         ]);
 
         $item = Student::find($id);
@@ -531,7 +656,7 @@ class StudentController extends Controller
     {
         $from_date = $request->from_date;
         $to_date = $request->to_date;
-        $returning = $this->getReturningStundents($from_date, $to_date)->with(['parent' => fn ($query) => $query->select('id', 'first_name', 'last_name'), 'student' => fn ($query) => $query->select('id', 'name')])->get();
+        $returning = $this->getReturningStundents($from_date, $to_date)->with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name'), 'student' => fn($query) => $query->select('id', 'name')])->get();
         return view('management.views.' . $this->resources . '.returning', compact('returning'));
     }
 
@@ -546,7 +671,6 @@ class StudentController extends Controller
         session()->flash('success', 'Updated Successfully');
         return redirect()->back();
     }
-
 
 
     public function add_task_data(Request $request, $id)
@@ -567,7 +691,6 @@ class StudentController extends Controller
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
     }
-
 
 
     public function add_note_data(Request $request, $id)
@@ -609,6 +732,7 @@ class StudentController extends Controller
             session()->flash('success', "Deleted successfully");
         } else {
             $student->forceDelete();
+            OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
             FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
             $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
             $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();
@@ -627,7 +751,6 @@ class StudentController extends Controller
     {
         return Excel::download(new FamiliesExport(), 'Families.xlsx');
     }
-
 
     public function history_getdetails(Request $request)
     {
@@ -662,25 +785,38 @@ class StudentController extends Controller
                     </table>
                     ";
         return response()->json([
-            "status"    => '1',
-            "msg"       => $de
+            "status" => '1',
+            "msg" => $de
         ]);
     }
 
+    public function getParentHourRate(Request $request)
+    {
+        return response()->json([
+            "hour_rate" => Student::select('hour_rate')->find($request->parent_id)->hour_rate ?? 0,
+        ]);
+    }
 
     public function editTimeZoneParent($id)
     {
         $resource = $this->resource;
         $data = Student::FindOrFail($id);
-        $countries  = Country::select('id', 'name')->get();
-        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries'));
+        $countries = Country::select('id', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
+
+        $total_hours = 0;
+        if ($data->course_type == 2) {
+            $total_hours = $data->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        }
+
+        return view('management.views.students.show_timezone', compact('resource', 'data', 'countries', 'payment_mode', 'total_hours'));
     }
 
     public function updateTimeZoneParent(Request $request, $id)
     {
         try {
             return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'parent');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
             // return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
             return redirect()->route('management.editTimeZoneParent', $id)->with('danger', "$e");

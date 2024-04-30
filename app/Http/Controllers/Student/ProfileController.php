@@ -46,7 +46,7 @@ class ProfileController extends Controller
             'first_name' => 'required|min:6',
             'last_name' => 'required|min:6',
             'email' => 'required|email',
-            'password' => 'required|string',
+            'password' => 'required|string|min:6|max:255',
             'image' => 'nullable|file',
             'onlineImage' => 'nullable|string'
         ]);
@@ -62,10 +62,8 @@ class ProfileController extends Controller
 
         $user = Auth::guard('student')->user();
         $user->update($inputs);
-        $resource = $this->resource;
-        $resource['action'] = 'index';
-        $password = passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 1]])->first()->password;
+        passwordsUpdate::select('password')->where([['user_id', $user->id], ['user_type', 3]])->update(["password" => $request->password]);
         session()->flash('success', 'Profile Updated Successfully!');
-        return view('student.views.profile.index', compact('user', 'resource', 'password'));
+        return redirect()->route('student.profile.index');
     }
 }
