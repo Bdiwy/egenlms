@@ -31,18 +31,38 @@ class HomeController extends Controller
 {
     private $id;
     private $timezone;
+    public function deleteStudent($id)
+    {
+        Advertis::where('id', $id)->update([
+            'close_teacher' => json_encode(array_merge(
+                json_decode(Advertis::find($id)->close_teacher, true) ?? [],
+                [auth('teacher')->user()->id]
+            )),
+        ]);
 
+        return redirect()->back();
+    }
     public function index(Request $request)
     {
         $id_teacher =Auth::guard('teacher')->user()->id;
+        $arr_teacher = [];
         $categories = Advertis::get();
+        foreach ($categories as $entr) {
+            $teachersArray = json_decode($entr->close_teacher);
+            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
+                $arr_teacher[] = $entr->id; // Store IDs of closed advertisements
+            }
+        }
+        $categor = Advertis::whereNotIn('id', $arr_teacher)
+        ->get();
         $teachers = [];
-        foreach ($categories as $entry) {
+        foreach ($categor as $entry) {
             $teachersArray = json_decode($entry->teachers);
-            if (in_array($id_teacher, $teachersArray)) {
+            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
                 $teachers[] = $entry;
             }
         }
+
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
