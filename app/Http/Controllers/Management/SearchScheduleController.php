@@ -131,7 +131,7 @@ class SearchScheduleController extends Controller
                     </tr>";
             return response()->json([
                 'msg' => $oo,
-                'status' => 2
+                'status' => 1
             ]);
         }
         if (collect($category_selected)->contains('all student')) {
@@ -155,22 +155,22 @@ class SearchScheduleController extends Controller
 
             $dd .= "<tr>
                         <td>" . $counter++ . " </td>
-                        <td><input class='form-check-input permision_input me-1' id='sdasdasdas" . $key . "'
-                                type='checkbox' name='students[]' value='" . $student->id . "'><label for='sdasdasdas" . $key . "'> Select</label></td>
+                        <td><input class='form-check-input permision_input_ me-1' id='sdasdas" . $key . "'
+                                type='checkbox' name='students[]' value='" . $student->id . "'><label for='sdasdas" . $key . "'> Select</label></td>
                         <td>" . $student['first_name'] . ' ' . $student['last_name'] . "</td>
                     </tr>";
         }
-        $dd .= "<script>$('.permision_input').on('change', function() {
-                        var totalCheckboxes = $('.permision_input').length;
-                        var checkedCheckboxes = $('.permision_input:checked').length;
+        $dd .= "<script>$('.permision_input_').on('change', function() {
+                        var totalCheckboxe = $('.permision_input_').length;
+                        var checkedCheckboxe = $('.permision_input_:checked').length;
             // console.log(totalCheckboxes)
             // console.log('checkedCheckboxes')
 
-            $('.select_all_btn').prop('checked', totalCheckboxes === checkedCheckboxes);
+            $('.select_all_student_btn').prop('checked', totalCheckboxe === checkedCheckboxe);
         });</script>";
         return response()->json([
             'msg' => $dd,
-            'status' => 2
+            'status' => 1
         ]);
     }
 

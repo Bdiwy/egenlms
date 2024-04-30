@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Invoice;
+use App\Models\Advertis;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Shortcut;
@@ -47,31 +48,26 @@ class HomeController extends Controller
 
     public function public_advertisement_store(Request $request)
     {
-        // return $request;
+
         $request->validate([
-            'date' => 'required',
-            'teachers' => 'required|array|min:1',
-            // 'teachermessage' => 'nullable|string',
-            // 'studentmessage' => 'nullable|string',
+            'type' => 'required',
+            'message' => 'required',
+            'teachers' => 'nullable|array',
+            'students' => 'nullable|array',
+
         ]);
+        $jsonTeacherIds = json_encode($request->teachers);
+        $jsonStudentIds = json_encode($request->students);
+
         try {
             DB::beginTransaction();
-
-            if (str_contains($request->date, 'to')) {
-                $newDate = explode(' to ', $request->input('date'));
-                $date1 = $newDate[0];
-                $date2 = $newDate[1];
-                $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('teacher_date', '>=', $date1)->where('teacher_date', '<=', $date2)->get();
-            } else {
-                $date1 = $request->date;
-                $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->where('teacher_date', $date1)->get();
-            }
-
-            foreach ($sesions as $session) {
-                MemberCourseDetails::find($session->id)->update(['status' => '7']);
-                $this->automakup_classes($session);
-            }
-
+                $advertis = Advertis::create([
+                    'type'=>$request->type,
+                    'message'=>$request->message,
+                    'teachers'=>$jsonTeacherIds,
+                    'students'=>$jsonStudentIds,
+                ]);
+                // return $advertis;
             DB::commit();
             session()->flash('success', "Sent successfully");
             return back();
@@ -843,9 +839,9 @@ class HomeController extends Controller
     public function public_holiday()
     {
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
-        $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
+
     //    dd($teachercategory);
-        return view('management.views.publicHoliday.create', compact('studentcategory'));
+        return view('management.views.publicHoliday.create', compact('teachercategory'));
     }
 
     public function public_holiday_store(Request $request)

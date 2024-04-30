@@ -77,11 +77,29 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
                             @endif
-                            
                         </div>
+                        @foreach ($students as $student)
+                        {{$student->close_teacher}}
+                        @if ($student->type == 1 )
+                            <div class="alert alert-primary alert-dismissible fade show">
+                            <span style=""> <i class="menu-icon fa-solid fa-bullhorn"></i> Advertisement</span>
+                            <form method="POST" action="{{ route('student.delet_adverts', $student->id) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit">Dismiss</button>
+                            </form>
+                            <br> <span style="">{{ $student->message }}</span><br>
+                        </div>
+                        @else
+                          <div class="alert alert-secondary  alert-dismissible fade show">
+                          <span style=""> <i class="menu-icon fa-solid fa-bullhorn"></i> Notification</span>
+                          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                          <br> {{ $student->message }} <br>
+                        </div>
+                       @endif
+                           @endforeach
                         @yield('content')
                     </div>
-
                 </div>
                 <!-- / Content -->
 
@@ -106,7 +124,7 @@
 @include('student.includes.scripts')
 <!-- END GLOBAL MANDATORY SCRIPTS -->
 
-<!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
+
 @yield('scripts')
 </body>
 </html>

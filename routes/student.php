@@ -45,6 +45,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
 
         Route::middleware(['phoneVerified'])->group(function () {
             Route::get('home', 'HomeController@home')->name('home');
+            Route::delete('deleteStudent/{id}', 'HomeController@deleteStudent')->name('delet_adverts');
             Route::get('request-trial', 'StudentTrialController@index')->name('trial');
             Route::post('request-trial', 'StudentTrialController@store')->name('request-trial');
             Route::get('timetable', 'HomeController@timetable')->name('timetable');

@@ -9,7 +9,7 @@ use App\Models\Group;
 use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\Teacher;
-
+use App\Models\Advertis;
 use App\Models\Libirary;
 use Stripe\PaymentIntent;
 use App\Models\Transaction;
@@ -80,9 +80,29 @@ class HomeController extends Controller
     {
         return $this->id = Auth::guard('student')->user()->id;
     }
+    public function deleteStudent($id)
+    {
+        Advertis::where('id', $id)->update([
+            'close_student' => json_encode(array_merge(
+                json_decode(Advertis::find($id)->close_student, true) ?? [],
+                [auth('student')->user()->id]
+            )),
+        ]);
 
+        return redirect()->back();
+    }
     public function home()
     {
+        $id_student = auth('student')->user()->id;
+        $categories = Advertis::get();
+        $students = [];
+        foreach ($categories as $entry) {
+            $studentsArray = json_decode($entry->students);
+            if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
+                $students[] = $entry;
+            }
+        }
+        // return $studentsArray;
         $parentid = $this->id();
         $user = Auth::guard('student')->user();
         $st_timezone = $user->timezone;
@@ -91,7 +111,7 @@ class HomeController extends Controller
         $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
         $data = $this->getParentCoursesData($today_search);
 
-        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
+        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data', 'students'));
     }
 
     private function getTeachersAndStudents($user_courses)
@@ -319,7 +339,7 @@ class HomeController extends Controller
         $val = 0;
         $dura = 0;
         $mergedDetails = [];
-/////////////////////////////////////////////////////////////l
+        /////////////////////////////////////////////////////////////l
         foreach ($data as $detail) {
             if ($detail->status != 1) {
                 $counter += $detail->duration;

@@ -29,7 +29,7 @@
                                     <div class="row">
                                         <div class="col-12 mb-4">
                                             <label class="form-label">Type</label>
-                                            <select class="form-control">
+                                            <select class="form-control" name="type">
                                                 <option value="1">Advertisement</option>
                                                 <option value="2">Notification</option>
                                             </select>
@@ -52,7 +52,7 @@
                                             {{ collect(old('category_selected'))->contains('all') ? 'selected' : '' }}>All
                                             teachers</option>
 
-                                        @foreach ($studentcategory as $cate)
+                                        @foreach ($teachercategory as $cate)
                                         <option value="{{ $cate->id }}"
                                             {{ collect(old('category_selected'))->contains($cate->id) ? 'selected' : '' }}>
                                             {{ $cate->name }}</option>
@@ -71,7 +71,7 @@
                                             All
                                             students</option>
 
-                                        @foreach ($teachercategory as $cate)
+                                        @foreach ($studentcategory as $cate)
                                             <option value="{{ $cate->id }}"
                                                 {{ collect(old('student_category_selected'))->contains($cate->id) ? 'selected' : '' }}>
                                                 {{ $cate->name }}</option>
@@ -79,15 +79,12 @@
                                     </select>
                                 </div>
                                 <div class="button mt-4">
-                                    <button type="submit" class="btn btn-primary">Submit Public holiday</button>
+                                    <button type="submit" class="btn btn-primary">Submit</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-
-
                 <div class="col-md-6 ">
                     <div class="card">
                         <div class="card-header">
@@ -207,7 +204,7 @@
                 );
             },
             success: function(data) {
-                if (data.status == '2') {
+                if (data.status == '1') {
                     $('#get_student_in_categories').html('').append(data.msg);
                 } else {
                     $('#get_student_in_categories').html('').append(
@@ -223,6 +220,14 @@
 
         // Set the state of all permission checkboxes
         $('.permision_input').prop('checked', isChecked);
+        // $('.permision_input_').prop('checked', isChecked);
+    });
+    $('.select_all_student_btn').on('click', function() {
+        var isChecked = $(this).prop('checked'); // Get the state of the "Select All" checkbox
+
+        // Set the state of all permission checkboxes
+        // $('.permision_input').prop('checked', isChecked);
+        $('.permision_input_').prop('checked', isChecked);
     });
     </script>
 @endsection
