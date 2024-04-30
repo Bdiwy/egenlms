@@ -5,6 +5,7 @@ use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
+use App\Models\DefaultMemberCourse;
 use App\Models\Setting;
 use Carbon\Carbon;
 use App\Models\OTP;
@@ -125,6 +126,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('schedule-trials-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
     Route::get('approve-trials-response', 'SearchScheduleController@approveTeacherTrial')->name('trial_request.approve');
     Route::get('approve-schedule-response', 'SearchScheduleController@approveTeacherSchedule')->name('schedule_request.approve');
+    Route::DELETE('delete-request/{id}', 'SearchScheduleController@destroy')->name('request.destroy');
+    Route::PUT('close-request/{id}', 'SearchScheduleController@close')->name('request.close');
     Route::get('schedule-sessions-response', 'SearchScheduleController@show_memebrs_request_sessions')->name('sessions_response');
     Route::get('get-request-teacher', 'SearchScheduleController@get_request_members')->name('request.members');
 
@@ -182,7 +185,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::resource('salaries', 'SalariesController');
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
-    Route::delete('teacher/delete/bouns/{id}','TeacherController@onebouns')->name('onebouns');
+    Route::delete('teacher/delete/bouns/{id}', 'TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
@@ -379,8 +382,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('/supports/show_issues/{id}', 'SupportController@show_issues')->name('show_issues');
     Route::get('/supports/formate/{id}', 'SupportController@update_id')->name('update_id');
     Route::post('/supports/formate/{id}', 'SupportController@forms_update')->name('forms_update');
-    Route::delete('/delete-photo/{id}','SupportController@deleteImage')->name('delete.photo');
-    Route::get('/delete-message/{id}','SupportController@deleteMessage')->name('delete.message');
+    Route::delete('/delete-photo/{id}', 'SupportController@deleteImage')->name('delete.photo');
+    Route::get('/delete-message/{id}', 'SupportController@deleteMessage')->name('delete.message');
     // Route::get('/supports    /discussions', 'SupportController@')->name('explane');
     // Route::get('/supports/progress/{id}', 'SupportController@progress')->name('progress');
     // Route::get('/supports/wating/{id}', 'SupportController@wating')->name('wating');

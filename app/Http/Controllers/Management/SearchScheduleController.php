@@ -397,4 +397,18 @@ class SearchScheduleController extends Controller
         return view('management.views.member_courses.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'data_schedule', 'total_courses_hour_count', 'conflict', 'start_date', 'teacher_id', 'course_id', 'request_id'));
     }
 
+    public function close($id)
+    {
+        Schedule_request::findOrFail($id)->update(["status" => 2]);
+        session("success", "Request Closed Successfully");
+        return back();
+    }
+
+    public function destroy($id)
+    {
+        Schedule_request::findOrFail($id)->forceDelete();
+        session("success", "Request Deleted Successfully");
+        return back();
+    }
+
 }

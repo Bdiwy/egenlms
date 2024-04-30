@@ -1,5 +1,8 @@
 @extends('management.layouts.app')
 
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+@endsection
 
 @section('content')
     <div class="col-12">
@@ -22,85 +25,100 @@
                 <div class="table-responsive text-nowrap">
                     <table class="table table-hover">
                         <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Parent</th>
-                                <th>Course Name</th>
-                                <th>start Date</th>
-                                <th>Total Hours</th>
-                                <th>Timetable</th>
-                                <th>Status</th>
-                                <th>Requests</th>
-                                <th></th>
-                            </tr>
+                        <tr>
+                            <th>Student</th>
+                            <th>Parent</th>
+                            <th>Course Name</th>
+                            <th>start Date</th>
+                            <th>Total Hours</th>
+                            <th>Timetable</th>
+                            <th>Status</th>
+                            <th>Requests</th>
+                            <th></th>
+                        </tr>
                         </thead>
                         <tbody class="table-border-bottom-0">
-                            @forelse ($data as $item)
-                                <tr>
-                                    <td>
-                                        <a href="{{ route('management.members.show', $item->student_id) }}"
-                                            >{{ student_name($item->student_id) }}</a>
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('management.families.showy', $item->parent_id) }}"
-                                            >{{ parent_name($item->parent_id) }}</a>
-                                    </td>
+                        @forelse ($data as $item)
+                            <tr>
+                                <td>
+                                    <a href="{{ route('management.members.show', $item->student_id) }}"
+                                    >{{ student_name($item->student_id) }}</a>
+                                </td>
+                                <td>
+                                    <a href="{{ route('management.families.showy', $item->parent_id) }}"
+                                    >{{ parent_name($item->parent_id) }}</a>
+                                </td>
 
-                                    <td>{{ course_name($item->course_id) }}</td>
-                                    <td>{{ $item->start_date }}</td>
+                                <td>{{ course_name($item->course_id) }}</td>
+                                <td>{{ $item->start_date }}</td>
 
-                                    <td style="text-align:center">
-                                        <span class="badge bg-label-primary">{{ $item->total_hours }}</span>
-                                    </td>
+                                <td style="text-align:center">
+                                    <span class="badge bg-label-primary">{{ $item->total_hours }}</span>
+                                </td>
 
-                                    <td style="text-align:center">
-                                        <a href="#" data-bs-toggle="modal"data-bs-target="#basicModal">View</a>
-                                    </td>
-                                    <td>
-                                        @if ($item->status == '1')
-                                            <span class="badge bg-label-success">Opend</span>
-                                        @else
-                                            <span class="badge bg-label-danger">CLosed</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <a href="#" class="btn btn-label-primary members" data-bs-toggle="modal"
-                                           data-bs-target="#basicModal" data-id="{{ $item->id }}">Requests
-                                            ({{ is_null($item->members) ? '0' : count($item->members) }})
-                                        </a>
-                                        <a href="#" class="btn btn-label-success accepted" data-bs-toggle="modal"
-                                           data-bs-target="#acceptedModal" data-id="{{ $item->id }}">Accepted
-                                            ({{ is_null($item->members_accepted) ? '0' : count($item->members_accepted) }})
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <div class="dropdown">
-                                            <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
+                                <td style="text-align:center">
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#basicModal">View</a>
+                                </td>
+                                <td>
+                                    @if ($item->status == '1')
+                                        <span class="badge bg-label-success">Opend</span>
+                                    @else
+                                        <span class="badge bg-label-danger">CLosed</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="#" class="btn btn-label-primary members" data-bs-toggle="modal"
+                                       data-bs-target="#basicModal" data-id="{{ $item->id }}">Requests
+                                        ({{ is_null($item->members) ? '0' : count($item->members) }})
+                                    </a>
+                                    <a href="#" class="btn btn-label-success accepted" data-bs-toggle="modal"
+                                       data-bs-target="#acceptedModal" data-id="{{ $item->id }}">Accepted
+                                        ({{ is_null($item->members_accepted) ? '0' : count($item->members_accepted) }})
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="dropdown">
+                                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow"
                                                 data-bs-toggle="dropdown">
-                                                <i class="bx bx-dots-vertical-rounded"></i>
-                                            </button>
-                                            <div class="dropdown-menu">
-                                                @if ($item->status == '1')
-                                                    <a class="dropdown-item" href="javascript:void(0);"><i
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            @if ($item->status == '1')
+                                                <form
+                                                    action="{{ route('management.request.close', $item->id) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <a class="dropdown-item closeStud" href="javascript:void(0);"><i
                                                             class="bx bx-x me-1"></i>
-                                                        Close</a>
-                                                @endif
-                                                {{-- <a class="dropdown-item" href="javascript:void(0);"><i
-                                                        class="bx bx-edit-alt me-1"></i> Edit</a> --}}
-                                                <a class="dropdown-item" href="javascript:void(0);"><i
-                                                        class="bx bx-trash me-1"></i> Delete</a>
-                                            </div>
+                                                        Close
+                                                    </a>
+                                                </form>
+                                            @endif
+                                            {{-- <a class="dropdown-item" href="javascript:void(0);"><i
+                                                    class="bx bx-edit-alt me-1"></i> Edit</a> --}}
+                                            <form
+                                                action="{{ route('management.request.destroy', $item->id) }}"
+                                                style="" class="deletForm" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <a class="dropdown-item deleteStud" href="javascript:void(0);"><i
+                                                        class="bx bx-trash me-1"></i>
+                                                    Delete
+                                                </a>
+                                            </form>
                                         </div>
-                                    </td>
+                                    </div>
+                                </td>
 
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="9">
-                                        <div class="alert alert-danger">No schedule requests</div>
-                                    </td>
-                                </tr>
-                            @endforelse
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9">
+                                    <div class="alert alert-danger">No schedule requests</div>
+                                </td>
+                            </tr>
+                        @endforelse
                         </tbody>
                     </table>
                 </div>
@@ -172,70 +190,116 @@
 @endsection
 
 @section('scripts')
-<script>
-    $('.members').on('click', function() {
-        var items = $(this).data('id');
-        $.ajax({
-            url: "{{ route('management.request.members') }}",
-            type: 'get',
-            data: {
-                "id": items,
-                "type": "1",
-                "mode": "2"
-            },
-            beforeSend: function() {
-                $('#trData').html(
-                    `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
-                );
-            },
-            success: function(data) {
-                if (data.status == '1') {
-                    $('#trData').html('').append(data.msg);
-                } else {
-                    $('#trData').html('').append(`
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+    <script>
+        $('.members').on('click', function () {
+            var items = $(this).data('id');
+            $.ajax({
+                url: "{{ route('management.request.members') }}",
+                type: 'get',
+                data: {
+                    "id": items,
+                    "type": "1",
+                    "mode": "2"
+                },
+                beforeSend: function () {
+                    $('#trData').html(
+                        `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                    );
+                },
+                success: function (data) {
+                    if (data.status == '1') {
+                        $('#trData').html('').append(data.msg);
+                    } else {
+                        $('#trData').html('').append(`
                             <tr>
                                 <td colspan='2'>
                                     <div>Something wrong please try again</div>
                                 </td>
                             </tr>
                             `);
+                    }
                 }
-            }
+
+            });
 
         });
 
-    });
+        $('.deleteStud').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
 
-    $('.accepted').on('click', function() {
-        var items = $(this).data('id');
-        $.ajax({
-            url: "{{ route('management.request.members') }}",
-            type: 'get',
-            data: {
-                "id": items,
-                "type": "2",
-                "mode": "2"
-            },
-            beforeSend: function() {
-                $('#trDataAccept').html(
-                    `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
-                );
-            },
-            success: function(data) {
-                if (data.status == '1') {
-                    $('#trDataAccept').html('').append(data.msg);
-                } else {
-                    $('#trDataAccept').html('').append(`
+        $('.closeStud').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Close</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+
+
+        $('.accepted').on('click', function () {
+            var items = $(this).data('id');
+            $.ajax({
+                url: "{{ route('management.request.members') }}",
+                type: 'get',
+                data: {
+                    "id": items,
+                    "type": "2",
+                    "mode": "2"
+                },
+                beforeSend: function () {
+                    $('#trDataAccept').html(
+                        `<tr><td colspan='2'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                    );
+                },
+                success: function (data) {
+                    if (data.status == '1') {
+                        $('#trDataAccept').html('').append(data.msg);
+                    } else {
+                        $('#trDataAccept').html('').append(`
                             <tr>
                                 <td colspan='2'>
                                     <div>Something wrong please try again</div>
                                 </td>
                             </tr>
                             `);
+                    }
                 }
-            }
 
+            });
         });
-    });
-</script>
+    </script>
 @endsection
