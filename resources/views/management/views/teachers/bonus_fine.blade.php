@@ -42,72 +42,25 @@
                                             $hidden = true; // Set flag to true if course is to be hidden
                                         @endphp
                                         <tr>
-                                            @switch($boun->month)
-                                                @case(1)
-                                                    <td>January</td>
-                                                @break
-
-                                                @case(2)
-                                                    <td>February</td>
-                                                @break
-
-                                                @case(3)
-                                                    <td>March</td>
-                                                @break
-
-                                                @case(4)
-                                                    <td>April</td>
-                                                @break
-
-                                                @case(5)
-                                                    <td>May</td>
-                                                @break
-
-                                                @case(6)
-                                                    <td>June</td>
-                                                @break
-
-                                                @case(7)
-                                                    <td>July</td>
-                                                @break
-
-                                                @case(8)
-                                                    <td>August</td>
-                                                @break
-
-                                                @case(9)
-                                                    <td>September</td>
-                                                @break
-
-                                                @case(10)
-                                                    <td>October</td>
-                                                @break
-
-                                                @case(11)
-                                                    <td>November</td>
-                                                @break
-
-                                                @case(12)
-                                                    <td>December</td>
-                                                @break
-                                            @endswitch
+                                           <td>{{ $boun->month}}</td>
                                             <td> {{ $boun->descreption }}</td>
                                             <td> {{ $boun->amount }}</td>
                                             <td class="">
-                                            @if ($boun->type == 1)
+                                                @if ($boun->type == 1)
                                                     <span class="badge bg-label-success">Bonus</span>
-
-                                            @else
-
+                                                @else
                                                     <span class="badge bg-label-danger">
-                                                    Fine
-                                                </span>
+                                                        Fine
+                                                    </span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <a href="{{route('management.teachers.editbouns',$boun->id)}}" class="btn btn-label-primary">Edit</a>
-                                                <button type="button" class="btn btn-label-danger deleteButton" data-bs-toggle="modal" data-bs-target="#confirmationModal" data-boun-id="{{ $boun->id }}">Delete</button>                                        </tr>
-
+                                                <a href="{{ route('management.teachers.editbouns', $boun->id) }}"
+                                                    class="btn btn-label-primary">Edit</a>
+                                                <button type="button" class="btn btn-label-danger deleteButton"
+                                                    data-bs-toggle="modal" data-bs-target="#confirmationModal"
+                                                    data-boun-id="{{ $boun->id }}">Delete</button>
+                                        </tr>
                                     @endforeach
                                     @unless ($hidden)
                                         <td colspan="8">
@@ -144,19 +97,20 @@
                                     <div class="col-12 mb-4">
                                         <label for="" class="form-label">Month</label>
                                         <select class="form-control" name="month">
-                                            <option value="1">January</option>
-                                            <option value="2">February</option>
-                                            <option value="3">March</option>
-                                            <option value="4">April</option>
-                                            <option value="5">May</option>
-                                            <option value="6">June</option>
-                                            <option value="7">July</option>
-                                            <option value="8">August</option>
-                                            <option value="9">September</option>
-                                            <option value="10">October</option>
-                                            <option value="11">November</option>
-                                            <option value="12">December</option>
+                                            <option value="January-2024">January 2024</option>
+                                            <option value="February-2024">February 2024</option>
+                                            <option value="March-2024">March 2024</option>
+                                            <option value="April-2024">April 2024</option>
+                                            <option value="May-2024">May 2024</option>
+                                            <option value="June-2024">June 2024</option>
+                                            <option value="July-2024">July 2024</option>
+                                            <option value="August-2024">August 2024</option>
+                                            <option value="September-2024">September 2024</option>
+                                            <option value="October-2024">October 2024</option>
+                                            <option value="November-2024">November 2024</option>
+                                            <option value="December-2024">December 2024</option>
                                         </select>
+
                                     </div>
 
                                     <div class="col-12 mb-4">
@@ -203,25 +157,25 @@
     @endsection
 @endpermission
 @section('scripts')
-<script>
-   document.querySelectorAll('.deleteButton').forEach(button => {
-    button.addEventListener('click', function() {
-        const bounId = this.getAttribute('data-boun-id');
-        const form = document.getElementById('deleteForm');
-        const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+    <script>
+        document.querySelectorAll('.deleteButton').forEach(button => {
+            button.addEventListener('click', function() {
+                const bounId = this.getAttribute('data-boun-id');
+                const form = document.getElementById('deleteForm');
+                const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
 
-        // Set the form action URL dynamically
-        form.action = "{{ route('management.onebouns', '') }}" + '/' + bounId;
+                // Set the form action URL dynamically
+                form.action = "{{ route('management.onebouns', '') }}" + '/' + bounId;
 
-        // Show the modal
-        modal.show();
+                // Show the modal
+                modal.show();
+            });
+        });
+        document.querySelector('.modal-footer .btn-secondary').addEventListener('click', function() {
+                    const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+                    modal.hide(); // Hide the modal
+    </script>
     });
-});
-document.querySelector('.modal-footer .btn-secondary').addEventListener('click', function() {
-    const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
-    modal.hide(); // Hide the modal
-</script>
-});
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
@@ -231,7 +185,4 @@ document.querySelector('.modal-footer .btn-secondary').addEventListener('click',
             $('.basicFlatpickr').flatpickr();
         });
     </script>
-
-
-
 @endsection

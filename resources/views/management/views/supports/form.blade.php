@@ -6,6 +6,8 @@
     $user = Role::find($id); // Assuming you are getting the currently authenticated user
     $prfix = substr(system_details()->company_name, 0, 3);
     $serialNumber__course = '#' . $prfix . random_int(100000, 999999);
+
+
 @endphp
 @permission('add-members')
 
@@ -15,6 +17,7 @@
             @include('management.components.header')
             <div class="card mt-4">
                 <div class="card-body">
+
                     <form action="{{ route('management.supports.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="row">
@@ -23,6 +26,7 @@
                                 <input type="text" name="serial" value="{{ $serialNumber__course }}" class="form-control"
                                     readonly>
                             </div>
+                            <input type="hidden" name="company_name" value="{{system_details()->company_name}}" class="form-control">
 
                             <input type="hidden" name="domin" value="{{ $domain }}" class="form-control">
                             <!-- Hidden input for 'role' -->

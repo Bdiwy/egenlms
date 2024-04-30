@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Invoice;
+use App\Models\Advertis;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Shortcut;
@@ -37,7 +38,46 @@ class HomeController extends Controller
         'action' => "",
         'header' => "home"
     ];
+    public function public_advertisement()
+    {
+        $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+        $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
+        // return $teachercategory;
+        return view('management.views.publicAdvertisement.create', compact('teachercategory','studentcategory'));
+    }
 
+    public function public_advertisement_store(Request $request)
+    {
+
+        $request->validate([
+            'type' => 'required',
+            'message' => 'required',
+            'teachers' => 'nullable|array',
+            'students' => 'nullable|array',
+
+        ]);
+        $jsonTeacherIds = json_encode($request->teachers);
+        $jsonStudentIds = json_encode($request->students);
+
+        try {
+            DB::beginTransaction();
+                $advertis = Advertis::create([
+                    'type'=>$request->type,
+                    'message'=>$request->message,
+                    'teachers'=>$jsonTeacherIds,
+                    'students'=>$jsonStudentIds,
+                ]);
+                // return $advertis;
+            DB::commit();
+            session()->flash('success', "Sent successfully");
+            return back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', 'Error');
+            // session()->flash('danger', "Try again later");
+            return back();
+        }
+    }
     public function index(Request $request)
     {
 //        return $request;
@@ -49,7 +89,7 @@ class HomeController extends Controller
         $teachers = Teacher::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $families = Student::select('id', 'first_name', 'last_name')->where('status', 'Active')->get();
         $flatpicker = "['" . $today . "']";
-        
+
         $parameter = '';
         $type = '';
         $filter = '';
@@ -799,6 +839,8 @@ class HomeController extends Controller
     public function public_holiday()
     {
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
+
+    //    dd($teachercategory);
         return view('management.views.publicHoliday.create', compact('teachercategory'));
     }
 

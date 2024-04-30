@@ -14,7 +14,7 @@
         <div class="middle-content container-xxl p-0">
             <div class="card mt-4">
                 <div class="card-body">
-                    {{ Form::open(array('route'=>[$resource['route']. '.store',$parent_id],'files'=>false ,'class' => 'students_form', 'id'=>'students_form')) }}
+                    {{ Form::open(array('route'=>[$resource['route']. '.store', $student->id],'files'=>false ,'class' => 'students_form', 'id'=>'students_form')) }}
                     @include('management.views.' .$resource['view']. '.form')
                     <button type="submit" class="btn btn-primary mt-4 sbmit_btn" id="sbmtBtn"> Submit</button>
                     {!!Form::close()!!}

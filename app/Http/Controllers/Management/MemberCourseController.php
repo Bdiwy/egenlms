@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use App\Models\Conflicts;
 use App\Models\DefaultMemberCourse;
+use App\Models\Schedule_request;
 use DateTime;
 use Exception;
 use Spatie\Activitylog\Models\Activity;
@@ -202,7 +203,7 @@ class MemberCourseController extends Controller
 
         if ($course_type == "0") {
             $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-            if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+            if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                 $invoice_date->addMonth();
             }
             $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -372,7 +373,7 @@ class MemberCourseController extends Controller
             // $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -541,8 +542,8 @@ class MemberCourseController extends Controller
             // $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
             $default_course->save();
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "courseupdates_student", reciever: 0);
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "course_updates", reciever: 1);
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student");
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "course_updates", reciever: 1);
 
             // create sessions in member course details
             foreach ($dates as $schedual_item) {
@@ -611,14 +612,23 @@ class MemberCourseController extends Controller
                 }
             }
 
+            if ($request->has('schedule_request_id')) {
+                $schedule_request = Schedule_request::find($request->schedule_request_id);
+                if (!is_null($schedule_request)) {
+                    $schedule_request->update([
+                        "status" => 2
+                    ]);
+                }
+            }
+
             DB::commit();
             session()->flash('success', "Create Course successfully");
             return redirect()->route('management.members.show', $student_id);
         } catch (Exception $e) {
 
             DB::rollBack();
-//            session()->flash('danger', $e->getMessage());
-            session()->flash('danger', "Something is error try again later");
+            session()->flash('danger', $e->getMessage());
+//            session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
@@ -648,666 +658,6 @@ class MemberCourseController extends Controller
         $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
         // return$hours_average;
         return view('management.views.' . $this->resource['view'] . '.create', compact('resource', 'parent_id', 'hours_average', 'parent', 'languages', 'courses', 'teachers', 'item', 'available_hours_count', 'total_courses_hour_count'));
-    }
-
-    public function store_free_course(Request $request, $id, $student_id)
-    {
-        // return $request;
-        $student = FamilyMembers::find($student_id);
-        $request->validate([
-            'start_date' => 'required|after:yesterday',
-            'suggested_total_hours' => 'required|numeric',
-            'teacher_id' => 'required|numeric',
-            'course_id' => 'required|numeric',
-            'schedule' => 'required|array',
-            's_hour_rate' => 'required|numeric',
-            't_hour_rate' => 'required|numeric'
-            // 'value.*' => 'required',
-        ]);
-        try {
-
-            $containsValue = false;
-            foreach ($request->schedule as $item) {
-                if (isset($item['value'])) {
-                    $containsValue = true;
-                    break;
-                }
-            }
-
-            if (!$containsValue) {
-                session()->flash('danger', 'Please Select At Least 1 Day');
-                return redirect()->back()->withInput();
-            }
-
-            DB::beginTransaction();
-            $parent = Student::find($id);
-            $parent_hour_rate = $parent->hour_rate; # total parent hours
-            $course_type = $parent->course_type;
-            $total_hour_parent_duration = $parent->total_hour * 60;
-            $max_course_duration = $request->suggested_total_hours * 60;
-
-            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-                ->where('teacher_id', $request->teacher_id)
-                ->whereHas('member_course', function ($query) {
-                    $query->whereIn('status', ['0', '1', '2', '3']);
-                })
-                ->get();
-            $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
-                ->whereIn('class_status', ['0', '1', '2', '3'])
-                ->where('teacher_id', $request->teacher_id)->get();
-
-
-            $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
-            $total_course_duration = 0;
-            $unseen_total_course_duration = 0;
-            $currentDate = $startDate->copy();
-            $dates = [];
-            $counter = 0;
-            if ($course_type == "0") {
-                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth();
-                }
-                // return $invoice_date;
-                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-            } else if ($course_type == "1") {
-                $condition = $total_course_duration < $max_course_duration;
-            } else if ($course_type == "2") {
-                // subscription
-                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-            } else {
-                session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
-                return redirect()->back()->withInput();
-            }
-            while ($condition) {
-                foreach ($request->schedule as $item) {
-                    // Check if the value is present and matches the current day's English day name
-                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
-                        if (!$item['time']) {
-                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
-                            return back()->withInput();
-                        }
-
-                        if (!$item['duration']) {
-                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
-                            return back()->withInput();
-                        }
-
-                        if ($course_type == "2") {
-                            if ($total_course_duration >= $max_course_duration) {
-                                if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
-                                    $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
-                                    $dates[$counter]['duration'] = $remaining;
-                                    $unseen_total_course_duration += $remaining;
-                                } else {
-                                    $unseen_total_course_duration += $item['duration'];
-                                    $dates[$counter]['duration'] = $item['duration'];
-                                }
-                            } else {
-                                if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                                    $remaining = $max_course_duration - $total_course_duration;
-                                    $dates[$counter]['duration'] = $remaining;
-                                    $total_course_duration += $remaining;
-                                } else {
-                                    $total_course_duration += $item['duration'];
-                                    $dates[$counter]['duration'] = $item['duration'];
-                                }
-                            }
-                        } else if ($course_type == "1") {
-                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                                $remaining = $max_course_duration - $total_course_duration;
-                                $dates[$counter]['duration'] = $remaining;
-                                $total_course_duration += $remaining;
-                            } else {
-                                $total_course_duration += $item['duration'];
-                                $dates[$counter]['duration'] = $item['duration'];
-                            }
-                        } else {
-                            $total_course_duration += $item['duration'];
-                            $dates[$counter]['duration'] = $item['duration'];
-                        }
-                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
-                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
-                        $dates[$counter]['time'] = $item['time'];
-                        // $dates[$counter]['duration'] = $item['duration'];
-                        $counter++;
-                    }
-                }
-                $currentDate->addDay();
-                if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-                } else if ($course_type == "1") {
-                    $condition = $total_course_duration < $max_course_duration;
-                } else if ($course_type == "2") {
-                    // subscription
-                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-                }
-            }
-
-            $total_member_course_hours = $total_course_duration / 60;
-            if ($course_type == "0") {
-                if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
-                } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
-                }
-            } else if ($course_type == "1") {
-                if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
-                } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
-                }
-            } else if ($course_type == "2") {
-                // subscription
-                if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
-                } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
-                }
-            }
-
-            $prfix = substr(system_details()->company_name, 0, 2);
-            $serialNumber__course = $prfix . random_int(10000, 99999);
-            while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
-                $serialNumber__course = $prfix . random_int(10000, 99999);
-            }
-            // create member course
-            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
-            $inputs['serial'] = $serialNumber__course;
-            $inputs['total_hours'] = $total_member_course_hours;
-            $inputs['price'] = $total_member_course_price;
-            $inputs['start_date'] = $request['start_date'];
-            $inputs['family_member_id'] = $student_id;
-            $inputs['teacher_id'] = $request['teacher_id'];
-            $inputs['course_id'] = $request['course_id'];
-            $inputs['parent_id'] = $parent->id;
-            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
-            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
-            $inputs['status'] = 1;
-            $member_course = MemberCourse::create($inputs);
-            $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
-            $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
-            $filteredInputs['member_course_id'] = $member_course->id;
-            $default_course = DefaultMemberCourse::create($filteredInputs);
-
-            $mesg = "update active course";
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->satatus, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
-
-
-            $originalArray = $request['schedule'];
-            // Filter the array to keep only the items with the "value" key
-            $filteredArray = array_filter($originalArray, function ($item) {
-                return isset($item['value']);
-            });
-
-            // If you need the filtered array to be re-indexed with consecutive numeric keys
-            $filteredArray = array_values($filteredArray);
-            // Now, $filteredArray will only contain the items with the "value" key
-            $member_course->schedule = $filteredArray;
-            $default_course->schedule = $filteredArray;
-            $member_course->has_invoice = '-1';
-            $member_course->save();
-            $default_course->save();
-            // create sessions in member course details
-            foreach ($dates as $schedual_item) {
-
-                $date = date("Y-m-d", strtotime($schedual_item['date']));
-                $time = date("H:i", strtotime($schedual_item['time']));
-
-                $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
-                $parent_tz = $parent->timezone; # get parent tz from DB
-                $system_tz = system_tz(); # get system tz from DB
-
-                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
-
-                $duration = $schedual_item['duration'];
-                $teacher_id = $inputs['teacher_id'];
-                $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $sessions);
-
-
-                if ($checkTeacher[0]) {
-                    # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['parent_id'] = $id;
-                    $classesinputs['student_id'] = $student_id;
-                    $classesinputs['teacher_id'] = $teacher_id;
-                    $classesinputs['user_id'] = Auth::user()->id;
-                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
-                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['student_time'] = date('H:i', strtotime($student_time));
-                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
-                    $classesinputs['duration'] = $duration;
-                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-                    $classesinputs['class_status'] = 1; # Status of payment (course status)
-                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
-                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id'] = $inputs['course_id'];
-                    $classesinputs['member_course_id'] = $member_course->id;
-                    MemberCourseDetails::create($classesinputs);
-                } else {
-                    # this is mean classes found in this date and time according to teacher
-                    session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->back()->withInput();
-                }
-            }
-
-
-            DB::commit();
-            session()->flash('success', __('dashboard.created'));
-            return redirect()->route('management.members.show', $student_id);
-        } catch (Exception $e) {
-
-            DB::rollBack();
-            session()->flash('danger', "Something is error try again later");
-            // return redirect()->route('management.members.show', $student_id)->withInput();
-            return redirect()->back()->withInput();
-        }
-    }
-
-
-    public function show($user_id, $student_id, $course_member_id)
-    {
-        $UserInfo = FamilyMembers::findOrFail($student_id);
-        $CourseInfo = MemberCourse::findOrFail($course_member_id);
-        $data['UserInfo'] = $UserInfo;
-        $data['CourseInfo'] = $CourseInfo;
-        $data['UserCourseDetails'] = $CourseInfo->member_course_details;
-        $resource = $this->resource;
-        $resource['action'] = 'Show';
-        // return $data['UserInfo']->parent;
-        return view('management.views.' . $this->resources . '.show', compact('data', 'resource'));
-    }
-
-
-    public function member_courses($id)
-    {
-        $UserInfo = MemberCourse::findOrFail($id);
-        // $familyMembers = MemberCourse::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
-        $data['UserInfo'] = $UserInfo;
-        $resource = $this->resource;
-        $resource['action'] = 'Show ';
-        // return $data['UserInfo']->parent;
-        return view('management.views.' . $this->resources . '.courses', compact('data', 'resource'));
-    }
-
-    public function edit($user_id, $student_id, $course_member_id)
-    {
-        $resource = $this->resource;
-        $parent_id = $user_id;
-        $resource['action'] = 'Create Member Course';
-        $item = FamilyMembers::find($student_id);
-        $memberCourse = MemberCourse::findOrFail($course_member_id);
-        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
-        // $languages = Language::select('id','code','name','name_native')->get();
-        $courses = Course::all();
-        $teachers = Teacher::where('status', 'Active')->get();
-        $parent = Student::find($parent_id);
-        $parent_total_hours = $parent->total_hour;
-        $parent_family_member_count = $parent->familyMembers;
-        $parent_family_member_count = count($parent_family_member_count);
-        $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice', '!=', '-1')->get();
-        $total_used_hours_of_parent_member_courses = 0;
-        foreach ($parent_member_courses as $parent_member_course) {
-            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
-        }
-        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
-        $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
-        $resource['action'] = 'Edit';
-        $array_of_days = [];
-        foreach ($memberCourse->member_course_details as $member_course_details_item) {
-            if (!in_array($member_course_details_item->day, $array_of_days)) {
-                $array_of_days[] = $member_course_details_item->day;
-            }
-        }
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
-    }
-
-    public function activateCourse($user_id, $student_id, $course_member_id)
-    {
-        $resource = $this->resource;
-        $parent_id = $user_id;
-        $resource['action'] = 'Create Member Course';
-        $item = FamilyMembers::find($student_id);
-        $memberCourse = MemberCourse::findOrFail($course_member_id);
-        // $languages = Language::select('id','code','name','name_native')->get();
-        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
-        $courses = Course::all();
-        $teachers = Teacher::where('status', 'Active')->get();
-        $parent = Student::find($parent_id);
-        $parent_total_hours = $parent->total_hour;
-        $parent_family_member_count = $parent->familyMembers;
-        $parent_family_member_count = count($parent_family_member_count);
-        $hours_average = $parent_total_hours / $parent_family_member_count;
-        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice', '!=', '-1')->get();
-        $total_used_hours_of_parent_member_courses = 0;
-        foreach ($parent_member_courses as $parent_member_course) {
-            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
-        }
-        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
-        $resource['action'] = 'Edit';
-        $array_of_days = [];
-        foreach ($memberCourse->member_course_details as $member_course_details_item) {
-            if (!in_array($member_course_details_item->day, $array_of_days)) {
-                $array_of_days[] = $member_course_details_item->day;
-            }
-        }
-        $memberCourse->member_course_details;
-        //  return $array_of_days;
-        // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'conflict'));
-    }
-
-    public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
-    {
-        $request->validate([
-            'start_date' => 'required',
-            'suggested_total_hours' => 'required|numeric',
-            'teacher_id' => 'required|numeric',
-            'course_id' => 'required|numeric',
-            'schedule' => 'required|array',
-            's_hour_rate' => 'required|numeric',
-            't_hour_rate' => 'required|numeric',
-            'course_edit_type' => 'required'  // 0 => current | 1 => default
-        ]);
-        try {
-            DB::beginTransaction();
-
-            $containsValue = false;
-            foreach ($request->schedule as $item) {
-                if (isset($item['value'])) {
-                    $containsValue = true;
-                    break;
-                }
-            }
-
-            if (!$containsValue) {
-                session()->flash('danger', 'Please Select At Least 1 Day');
-                return redirect()->back()->withInput();
-            }
-
-            $course_member = MemberCourse::find($member_course_id);
-            $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
-            $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
-            $parent = Student::find($id);
-            $parent_hour_rate = $parent->hour_rate; # total parent hours
-            $course_type = $parent->course_type;
-            $total_hour_parent_duration = $parent->total_hour * 60;
-            $unseen_total_course_duration = 0;
-
-            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
-                ->whereHas('member_course', function ($query) {
-                    $query->whereIn('status', ['0', '1', '2', '3']);
-                })
-                ->get();
-            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
-                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
-                ->whereIn('class_status', ['0', '1', '2', '3'])
-                ->get();
-
-            $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
-            $total_course_duration = 0;
-            $currentDate = $startDate->copy();
-            $dates = [];
-            $counter = 0;
-            if ($course_type == "0") {
-                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
-                }
-                // return $invoice_date;
-                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-            } else if ($course_type == "1") {
-                $condition = $total_course_duration < $max_course_duration;
-            } else if ($course_type == "2") {
-                // subscription
-                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-            } else {
-                session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
-                return redirect()->back()->withInput();
-            }
-            while ($condition) {
-                foreach ($request->schedule as $item) {
-                    // Check if the value is present and matches the current day's English day name
-                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
-                        if (!$item['time']) {
-                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
-                            return back()->withInput();
-                        }
-
-                        if (!$item['duration']) {
-                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
-                            return back()->withInput();
-                        }
-
-                        if ($course_type == "2") {
-                            if ($total_course_duration >= $max_course_duration) {
-                                if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
-                                    $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
-                                    $dates[$counter]['duration'] = $remaining;
-                                    $unseen_total_course_duration += $remaining;
-                                } else {
-                                    $unseen_total_course_duration += $item['duration'];
-                                    $dates[$counter]['duration'] = $item['duration'];
-                                }
-                            } else {
-                                if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                                    $remaining = $max_course_duration - $total_course_duration;
-                                    $dates[$counter]['duration'] = $remaining;
-                                    $total_course_duration += $remaining;
-                                } else {
-                                    $total_course_duration += $item['duration'];
-                                    $dates[$counter]['duration'] = $item['duration'];
-                                }
-                            }
-                        } else if ($course_type == "1") {
-                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                                $remaining = $max_course_duration - $total_course_duration;
-                                $dates[$counter]['duration'] = $remaining;
-                                $total_course_duration += $remaining;
-                            } else {
-                                $total_course_duration += $item['duration'];
-                                $dates[$counter]['duration'] = $item['duration'];
-                            }
-                        } else {
-                            $total_course_duration += $item['duration'];
-                            $dates[$counter]['duration'] = $item['duration'];
-                        }
-
-                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
-                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
-                        $dates[$counter]['time'] = $item['time'];
-                        $counter++;
-                    }
-                }
-                $currentDate->addDay();
-                if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
-                } else if ($course_type == "1") {
-                    $condition = $total_course_duration < $max_course_duration;
-                } else if ($course_type == "2") {
-                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-                }
-            }
-
-            $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
-            if ($course_type == "0") {
-                if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
-                } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
-                }
-            } else if ($course_type == "1" or $course_type == "2") {
-                if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
-                } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
-                }
-            }
-
-            // create member course
-            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
-            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
-            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
-            $inputs['price'] = $total_member_course_price;
-            if ($usedHours > 0) {
-                $inputs['start_date'] = $request['start_date'];
-            }
-            if (in_array(0, $request->course_edit_type)) {
-                $course_member->update($inputs);
-            }
-
-            $stopCourses = Stopstudent::where('student_id', $student_id)->get();
-            $old__status = '';
-            foreach ($stopCourses as $stopcourse) {
-                $collection = collect($stopcourse->courses_status);
-                foreach ($collection as $item) {
-                    if (array_key_exists($member_course_id, $item)) {
-                        $value = $item[$member_course_id];
-                        $old__status = $value;
-                    }
-                }
-            }
-            // create member course
-            $inputs['total_hours'] = $total_member_course_hours;
-            $inputs['price'] = $total_member_course_price;
-            $inputs['start_date'] = $request['start_date'];
-            $inputs['teacher_id'] = $request['teacher_id'];
-            $inputs['course_id'] = $request['course_id'];
-            $inputs['status'] = $old__status;
-            $inputs['stop_at'] = null;
-            if (in_array(0, $request->course_edit_type)) {
-                $course_member->update($inputs);
-            }
-
-            if (in_array(1, $request->course_edit_type)) {
-                // -------
-                $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
-                $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
-                $course_member->default_course->update($filteredInputs);
-                // -------
-            }
-
-            if (in_array(0, $request->course_edit_type)) {
-                $mesg = "update active course";
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->satatus, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->satatus, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
-            }
-
-            $originalArray = $request['schedule'];
-            // Filter the array to keep only the items with the "value" key
-            $filteredArray = array_filter($originalArray, function ($item) {
-                return isset($item['value']);
-            });
-
-            // If you need the filtered array to be re-indexed with consecutive numeric keys
-            $filteredArray = array_values($filteredArray);
-            $filteredArray_new = [];
-            foreach ($filteredArray as $filteredArr) {
-                $teacher_tz = teacher_tz($request->teacher_id);
-                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
-
-                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
-                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
-                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
-
-                if ($convertedTime->isSameDay()) {
-                    $new_filter_arr_value = $filteredArr['value'];
-                } else if ($convertedTime->isNextDay()) {
-                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
-                    $new_filter_arr_value = day_name($newindex, 'short');
-                } else {
-                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
-                    $new_filter_arr_value = day_name($newindex, 'short');
-                }
-
-                $filteredArr['time'] = $new_filter_arr_time;
-                $filteredArr['value'] = $new_filter_arr_value;
-                $filteredArray_new[] = $filteredArr;
-            }
-
-            // Now, $filteredArray will only contain the items with the "value" key
-            $course_member->schedule = $filteredArray;
-            // $course_member->t_schedule = $filteredArray_new;
-            if (in_array(0, $request->course_edit_type)) {
-                $course_member->save();
-            }
-
-            if (in_array(1, $request->course_edit_type)) {
-                // ------
-                $course_member->default_course->schedule = $filteredArray;
-                $course_member->default_course->save();
-                // ------
-            }
-
-            if (in_array(0, $request->course_edit_type)) {
-                // create sessions in member course details
-                foreach ($dates as $schedual_item) {
-
-                    $date = date("Y-m-d", strtotime($schedual_item['date']));
-                    $time = date("H:i", strtotime($schedual_item['time']));
-
-                    $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
-                    $parent_tz = $parent->timezone; # get parent tz from DB
-                    $system_tz = system_tz(); # get system tz from DB
-
-                    $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-                    $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-                    $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
-
-                    $duration = $schedual_item['duration'];
-                    $teacher_id = $inputs['teacher_id'];
-                    $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
-
-
-                    if ($checkTeacher[0]) {
-                        # this is mean no classes found in this date and time according to teacher
-                        $classesinputs['parent_id'] = $id;
-                        $classesinputs['student_id'] = $student_id;
-                        $classesinputs['teacher_id'] = $teacher_id;
-                        $classesinputs['user_id'] = Auth::user()->id;
-                        $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                        $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
-                        $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                        $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                        $classesinputs['student_time'] = date('H:i', strtotime($student_time));
-                        $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                        $classesinputs['day'] = day_code($schedual_item['name']);
-                        $classesinputs['duration'] = $duration;
-                        $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                        $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-                        $classesinputs['class_status'] = $course_member->status; # Status of payment (course status)
-                        $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
-                        $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                        $classesinputs['active_course_id'] = $inputs['course_id'];
-                        $classesinputs['member_course_id'] = $course_member->id;
-                        MemberCourseDetails::create($classesinputs);
-                    } else {
-                        # this is mean classes found in this date and time according to teacher
-                        session()->flash('danger', "$checkTeacher[1]");
-                        // return redirect()->route('management.members.show', $student_id)->withInput();
-                        return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
-                    }
-                }
-            }
-
-            DB::commit();
-            session()->flash('success', "Edit Successfully");
-            return redirect()->back();
-        } catch (Exception $e) {
-            DB::rollBack();
-            session()->flash('danger', "$e");
-            // session()->flash('danger', 'Error, try again');
-            return redirect()->back();
-        }
     }
 
     public function update(Request $request, $id, $student_id, $member_course_id)
@@ -1345,10 +695,9 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
-                // return $invoice_date;
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
                 $condition = $total_course_duration < $max_course_duration;
@@ -1564,6 +913,664 @@ class MemberCourseController extends Controller
 
             DB::commit();
             session()->flash('success', "Updated Successfully");
+            return redirect()->back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "$e");
+            // session()->flash('danger', 'Error, try again');
+            return redirect()->back();
+        }
+    }
+
+    public function store_free_course(Request $request, $id, $student_id)
+    {
+        // return $request;
+        $student = FamilyMembers::find($student_id);
+        $request->validate([
+            'start_date' => 'required|after:yesterday',
+            'suggested_total_hours' => 'required|numeric',
+            'teacher_id' => 'required|numeric',
+            'course_id' => 'required|numeric',
+            'schedule' => 'required|array',
+            's_hour_rate' => 'required|numeric',
+            't_hour_rate' => 'required|numeric'
+            // 'value.*' => 'required',
+        ]);
+        try {
+
+            $containsValue = false;
+            foreach ($request->schedule as $item) {
+                if (isset($item['value'])) {
+                    $containsValue = true;
+                    break;
+                }
+            }
+
+            if (!$containsValue) {
+                session()->flash('danger', 'Please Select At Least 1 Day');
+                return redirect()->back()->withInput();
+            }
+
+            DB::beginTransaction();
+            $parent = Student::find($id);
+            $parent_hour_rate = $parent->hour_rate; # total parent hours
+            $course_type = $parent->course_type;
+            $total_hour_parent_duration = $parent->total_hour * 60;
+            $max_course_duration = $request->suggested_total_hours * 60;
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where('teacher_id', $request->teacher_id)
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->where('teacher_id', $request->teacher_id)->get();
+
+
+            $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
+            $total_course_duration = 0;
+            $unseen_total_course_duration = 0;
+            $currentDate = $startDate->copy();
+            $dates = [];
+            $counter = 0;
+            if ($course_type == "0") {
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth();
+                }
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+            } else if ($course_type == "1") {
+                $condition = $total_course_duration < $max_course_duration;
+            } else if ($course_type == "2") {
+                // subscription
+                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
+            } else {
+                session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
+                return redirect()->back()->withInput();
+            }
+            while ($condition) {
+                foreach ($request->schedule as $item) {
+                    // Check if the value is present and matches the current day's English day name
+                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
+                        if (!$item['time']) {
+                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
+                            return back()->withInput();
+                        }
+
+                        if (!$item['duration']) {
+                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
+                            return back()->withInput();
+                        }
+
+                        if ($course_type == "2") {
+                            if ($total_course_duration >= $max_course_duration) {
+                                if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
+                                    $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $unseen_total_course_duration += $remaining;
+                                } else {
+                                    $unseen_total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            } else {
+                                if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                    $remaining = $max_course_duration - $total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $total_course_duration += $remaining;
+                                } else {
+                                    $total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            }
+                        } else if ($course_type == "1") {
+                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                $remaining = $max_course_duration - $total_course_duration;
+                                $dates[$counter]['duration'] = $remaining;
+                                $total_course_duration += $remaining;
+                            } else {
+                                $total_course_duration += $item['duration'];
+                                $dates[$counter]['duration'] = $item['duration'];
+                            }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
+                        }
+                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                        $dates[$counter]['time'] = $item['time'];
+                        // $dates[$counter]['duration'] = $item['duration'];
+                        $counter++;
+                    }
+                }
+                $currentDate->addDay();
+                if ($course_type == "0") {
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                } else if ($course_type == "1") {
+                    $condition = $total_course_duration < $max_course_duration;
+                } else if ($course_type == "2") {
+                    // subscription
+                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
+                }
+            }
+
+            $total_member_course_hours = $total_course_duration / 60;
+            if ($course_type == "0") {
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
+            } else if ($course_type == "1") {
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
+            } else if ($course_type == "2") {
+                // subscription
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
+            }
+
+            $prfix = substr(system_details()->company_name, 0, 2);
+            $serialNumber__course = $prfix . random_int(10000, 99999);
+            while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
+                $serialNumber__course = $prfix . random_int(10000, 99999);
+            }
+            // create member course
+            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs['serial'] = $serialNumber__course;
+            $inputs['total_hours'] = $total_member_course_hours;
+            $inputs['price'] = $total_member_course_price;
+            $inputs['start_date'] = $request['start_date'];
+            $inputs['family_member_id'] = $student_id;
+            $inputs['teacher_id'] = $request['teacher_id'];
+            $inputs['course_id'] = $request['course_id'];
+            $inputs['parent_id'] = $parent->id;
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
+            $inputs['status'] = 1;
+            $member_course = MemberCourse::create($inputs);
+            $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
+            $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
+            $filteredInputs['member_course_id'] = $member_course->id;
+            $default_course = DefaultMemberCourse::create($filteredInputs);
+
+            $mesg = "update active course";
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
+
+
+            $originalArray = $request['schedule'];
+            // Filter the array to keep only the items with the "value" key
+            $filteredArray = array_filter($originalArray, function ($item) {
+                return isset($item['value']);
+            });
+
+            // If you need the filtered array to be re-indexed with consecutive numeric keys
+            $filteredArray = array_values($filteredArray);
+            // Now, $filteredArray will only contain the items with the "value" key
+            $member_course->schedule = $filteredArray;
+            $default_course->schedule = $filteredArray;
+            $member_course->has_invoice = '-1';
+            $member_course->save();
+            $default_course->save();
+            // create sessions in member course details
+            foreach ($dates as $schedual_item) {
+
+                $date = date("Y-m-d", strtotime($schedual_item['date']));
+                $time = date("H:i", strtotime($schedual_item['time']));
+
+                $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
+                $parent_tz = $parent->timezone; # get parent tz from DB
+                $system_tz = system_tz(); # get system tz from DB
+
+                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+                $duration = $schedual_item['duration'];
+                $teacher_id = $inputs['teacher_id'];
+                $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $sessions);
+
+
+                if ($checkTeacher[0]) {
+                    # this is mean no classes found in this date and time according to teacher
+                    $classesinputs['parent_id'] = $id;
+                    $classesinputs['student_id'] = $student_id;
+                    $classesinputs['teacher_id'] = $teacher_id;
+                    $classesinputs['user_id'] = Auth::user()->id;
+                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                    $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
+                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                    $classesinputs['student_time'] = date('H:i', strtotime($student_time));
+                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                    $classesinputs['day'] = day_code($schedual_item['name']);
+                    $classesinputs['duration'] = $duration;
+                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                    $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                    $classesinputs['class_status'] = 1; # Status of payment (course status)
+                    $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
+                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                    $classesinputs['active_course_id'] = $inputs['course_id'];
+                    $classesinputs['member_course_id'] = $member_course->id;
+                    MemberCourseDetails::create($classesinputs);
+                } else {
+                    # this is mean classes found in this date and time according to teacher
+                    session()->flash('danger', "$checkTeacher[1]");
+                    // return redirect()->route('management.members.show', $student_id)->withInput();
+                    return redirect()->back()->withInput();
+                }
+            }
+
+
+            DB::commit();
+            session()->flash('success', __('dashboard.created'));
+            return redirect()->route('management.members.show', $student_id);
+        } catch (Exception $e) {
+
+            DB::rollBack();
+            session()->flash('danger', "Something is error try again later");
+            // return redirect()->route('management.members.show', $student_id)->withInput();
+            return redirect()->back()->withInput();
+        }
+    }
+
+    public function show($user_id, $student_id, $course_member_id)
+    {
+        $UserInfo = FamilyMembers::findOrFail($student_id);
+        $CourseInfo = MemberCourse::findOrFail($course_member_id);
+        $data['UserInfo'] = $UserInfo;
+        $data['CourseInfo'] = $CourseInfo;
+        $data['UserCourseDetails'] = $CourseInfo->member_course_details;
+        $resource = $this->resource;
+        $resource['action'] = 'Show';
+        // return $data['UserInfo']->parent;
+        return view('management.views.' . $this->resources . '.show', compact('data', 'resource'));
+    }
+
+    public function member_courses($id)
+    {
+        $UserInfo = MemberCourse::findOrFail($id);
+        // $familyMembers = MemberCourse::where( 'parent_id', $UserInfo->parent_id)->get()->except($id);
+        $data['UserInfo'] = $UserInfo;
+        $resource = $this->resource;
+        $resource['action'] = 'Show ';
+        // return $data['UserInfo']->parent;
+        return view('management.views.' . $this->resources . '.courses', compact('data', 'resource'));
+    }
+
+    public function edit($user_id, $student_id, $course_member_id)
+    {
+        $resource = $this->resource;
+        $parent_id = $user_id;
+        $resource['action'] = 'Create Member Course';
+        $item = FamilyMembers::find($student_id);
+        $memberCourse = MemberCourse::findOrFail($course_member_id);
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
+        // $languages = Language::select('id','code','name','name_native')->get();
+        $courses = Course::all();
+        $teachers = Teacher::where('status', 'Active')->get();
+        $parent = Student::find($parent_id);
+        $parent_total_hours = $parent->total_hour;
+        $parent_family_member_count = $parent->familyMembers;
+        $parent_family_member_count = count($parent_family_member_count);
+        $hours_average = $parent_total_hours / $parent_family_member_count;
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice', '!=', '-1')->get();
+        $total_used_hours_of_parent_member_courses = 0;
+        foreach ($parent_member_courses as $parent_member_course) {
+            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
+        }
+        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
+        $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+        $resource['action'] = 'Edit';
+        $array_of_days = [];
+        foreach ($memberCourse->member_course_details as $member_course_details_item) {
+            if (!in_array($member_course_details_item->day, $array_of_days)) {
+                $array_of_days[] = $member_course_details_item->day;
+            }
+        }
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
+    }
+
+    public function activateCourse($user_id, $student_id, $course_member_id)
+    {
+        $resource = $this->resource;
+        $parent_id = $user_id;
+        $resource['action'] = 'Create Member Course';
+        $item = FamilyMembers::find($student_id);
+        $memberCourse = MemberCourse::findOrFail($course_member_id);
+        // $languages = Language::select('id','code','name','name_native')->get();
+        $conflict = Conflicts::where('existing_member_course_id', $memberCourse->id)->orWhere('conflicting_member_course_id', $memberCourse->id)->where('status', 0)->first();
+        $courses = Course::all();
+        $teachers = Teacher::where('status', 'Active')->get();
+        $parent = Student::find($parent_id);
+        $parent_total_hours = $parent->total_hour;
+        $parent_family_member_count = $parent->familyMembers;
+        $parent_family_member_count = count($parent_family_member_count);
+        $hours_average = $parent_total_hours / $parent_family_member_count;
+        $parent_member_courses = $parent->member_course()->whereIn('status', ['0', '1', '2'])->where('has_invoice', '!=', '-1')->get();
+        $total_used_hours_of_parent_member_courses = 0;
+        foreach ($parent_member_courses as $parent_member_course) {
+            $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
+        }
+        $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
+        $resource['action'] = 'Edit';
+        $array_of_days = [];
+        foreach ($memberCourse->member_course_details as $member_course_details_item) {
+            if (!in_array($member_course_details_item->day, $array_of_days)) {
+                $array_of_days[] = $member_course_details_item->day;
+            }
+        }
+        $memberCourse->member_course_details;
+        //  return $array_of_days;
+        // return $memberCourse;
+        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'conflict'));
+    }
+
+    public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
+    {
+        $request->validate([
+            'start_date' => 'required',
+            'suggested_total_hours' => 'required|numeric',
+            'teacher_id' => 'required|numeric',
+            'course_id' => 'required|numeric',
+            'schedule' => 'required|array',
+            's_hour_rate' => 'required|numeric',
+            't_hour_rate' => 'required|numeric',
+            'course_edit_type' => 'required'  // 0 => current | 1 => default
+        ]);
+        try {
+            DB::beginTransaction();
+
+            $containsValue = false;
+            foreach ($request->schedule as $item) {
+                if (isset($item['value'])) {
+                    $containsValue = true;
+                    break;
+                }
+            }
+
+            if (!$containsValue) {
+                session()->flash('danger', 'Please Select At Least 1 Day');
+                return redirect()->back()->withInput();
+            }
+
+            $course_member = MemberCourse::find($member_course_id);
+            $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
+            $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
+            $parent = Student::find($id);
+            $parent_hour_rate = $parent->hour_rate; # total parent hours
+            $course_type = $parent->course_type;
+            $total_hour_parent_duration = $parent->total_hour * 60;
+            $unseen_total_course_duration = 0;
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
+            $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
+            $total_course_duration = 0;
+            $currentDate = $startDate->copy();
+            $dates = [];
+            $counter = 0;
+            if ($course_type == "0") {
+                $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth(1);
+                }
+                // return $invoice_date;
+                $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+            } else if ($course_type == "1") {
+                $condition = $total_course_duration < $max_course_duration;
+            } else if ($course_type == "2") {
+                // subscription
+                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
+            } else {
+                session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
+                return redirect()->back()->withInput();
+            }
+            while ($condition) {
+                foreach ($request->schedule as $item) {
+                    // Check if the value is present and matches the current day's English day name
+                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
+                        if (!$item['time']) {
+                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
+                            return back()->withInput();
+                        }
+
+                        if (!$item['duration']) {
+                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
+                            return back()->withInput();
+                        }
+
+                        if ($course_type == "2") {
+                            if ($total_course_duration >= $max_course_duration) {
+                                if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
+                                    $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $unseen_total_course_duration += $remaining;
+                                } else {
+                                    $unseen_total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            } else {
+                                if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                    $remaining = $max_course_duration - $total_course_duration;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $total_course_duration += $remaining;
+                                } else {
+                                    $total_course_duration += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+                                }
+                            }
+                        } else if ($course_type == "1") {
+                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                $remaining = $max_course_duration - $total_course_duration;
+                                $dates[$counter]['duration'] = $remaining;
+                                $total_course_duration += $remaining;
+                            } else {
+                                $total_course_duration += $item['duration'];
+                                $dates[$counter]['duration'] = $item['duration'];
+                            }
+                        } else {
+                            $total_course_duration += $item['duration'];
+                            $dates[$counter]['duration'] = $item['duration'];
+                        }
+
+                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                        $dates[$counter]['time'] = $item['time'];
+                        $counter++;
+                    }
+                }
+                $currentDate->addDay();
+                if ($course_type == "0") {
+                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                } else if ($course_type == "1") {
+                    $condition = $total_course_duration < $max_course_duration;
+                } else if ($course_type == "2") {
+                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
+                }
+            }
+
+            $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
+            if ($course_type == "0") {
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                }
+            } else if ($course_type == "1" or $course_type == "2") {
+                if ($request->s_hour_rate_type == 0) {
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
+                } else if ($request->s_hour_rate_type == 1) {
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
+                }
+            }
+
+            // create member course
+            $inputs = $request->only(['duration', 'teacher_id', 'course_id']);
+            $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+            $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
+            $inputs['price'] = $total_member_course_price;
+            if ($usedHours > 0) {
+                $inputs['start_date'] = $request['start_date'];
+            }
+            if (in_array(0, $request->course_edit_type)) {
+                $course_member->update($inputs);
+            }
+
+            $stopCourses = Stopstudent::where('student_id', $student_id)->get();
+            $old__status = '';
+            foreach ($stopCourses as $stopcourse) {
+                $collection = collect($stopcourse->courses_status);
+                foreach ($collection as $item) {
+                    if (array_key_exists($member_course_id, $item)) {
+                        $value = $item[$member_course_id];
+                        $old__status = $value;
+                    }
+                }
+            }
+            // create member course
+            $inputs['total_hours'] = $total_member_course_hours;
+            $inputs['price'] = $total_member_course_price;
+            $inputs['start_date'] = $request['start_date'];
+            $inputs['teacher_id'] = $request['teacher_id'];
+            $inputs['course_id'] = $request['course_id'];
+            $inputs['status'] = $old__status;
+            $inputs['stop_at'] = null;
+            if (in_array(0, $request->course_edit_type)) {
+                $course_member->update($inputs);
+            }
+
+            if (in_array(1, $request->course_edit_type)) {
+                // -------
+                $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
+                $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
+                $course_member->default_course->update($filteredInputs);
+                // -------
+            }
+
+            if (in_array(0, $request->course_edit_type)) {
+                $mesg = "update active course";
+                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
+                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
+            }
+
+            $originalArray = $request['schedule'];
+            // Filter the array to keep only the items with the "value" key
+            $filteredArray = array_filter($originalArray, function ($item) {
+                return isset($item['value']);
+            });
+
+            // If you need the filtered array to be re-indexed with consecutive numeric keys
+            $filteredArray = array_values($filteredArray);
+            $filteredArray_new = [];
+            foreach ($filteredArray as $filteredArr) {
+                $teacher_tz = teacher_tz($request->teacher_id);
+                $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $parent->timezone, $teacher_tz);
+
+                $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($parent->timezone, $teacher_tz));
+
+                if ($convertedTime->isSameDay()) {
+                    $new_filter_arr_value = $filteredArr['value'];
+                } else if ($convertedTime->isNextDay()) {
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                } else {
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
+                    $new_filter_arr_value = day_name($newindex, 'short');
+                }
+
+                $filteredArr['time'] = $new_filter_arr_time;
+                $filteredArr['value'] = $new_filter_arr_value;
+                $filteredArray_new[] = $filteredArr;
+            }
+
+            // Now, $filteredArray will only contain the items with the "value" key
+            $course_member->schedule = $filteredArray;
+            // $course_member->t_schedule = $filteredArray_new;
+            if (in_array(0, $request->course_edit_type)) {
+                $course_member->save();
+            }
+
+            if (in_array(1, $request->course_edit_type)) {
+                // ------
+                $course_member->default_course->schedule = $filteredArray;
+                $course_member->default_course->save();
+                // ------
+            }
+
+            if (in_array(0, $request->course_edit_type)) {
+                // create sessions in member course details
+                foreach ($dates as $schedual_item) {
+
+                    $date = date("Y-m-d", strtotime($schedual_item['date']));
+                    $time = date("H:i", strtotime($schedual_item['time']));
+
+                    $teacher_tz = teacher_tz($inputs['teacher_id']); # get tz from DB
+                    $parent_tz = $parent->timezone; # get parent tz from DB
+                    $system_tz = system_tz(); # get system tz from DB
+
+                    $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                    $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                    $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+
+                    $duration = $schedual_item['duration'];
+                    $teacher_id = $inputs['teacher_id'];
+                    $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+
+
+                    if ($checkTeacher[0]) {
+                        # this is mean no classes found in this date and time according to teacher
+                        $classesinputs['parent_id'] = $id;
+                        $classesinputs['student_id'] = $student_id;
+                        $classesinputs['teacher_id'] = $teacher_id;
+                        $classesinputs['user_id'] = Auth::user()->id;
+                        $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                        $classesinputs['student_date'] = date('Y-m-d', strtotime($student_time));
+                        $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                        $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                        $classesinputs['student_time'] = date('H:i', strtotime($student_time));
+                        $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                        $classesinputs['day'] = day_code($schedual_item['name']);
+                        $classesinputs['duration'] = $duration;
+                        $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                        $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                        $classesinputs['class_status'] = $course_member->status; # Status of payment (course status)
+                        $classesinputs['price'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate * $duration / 60 : null;
+                        $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                        $classesinputs['active_course_id'] = $inputs['course_id'];
+                        $classesinputs['member_course_id'] = $course_member->id;
+                        MemberCourseDetails::create($classesinputs);
+                    } else {
+                        # this is mean classes found in this date and time according to teacher
+                        session()->flash('danger', "$checkTeacher[1]");
+                        // return redirect()->route('management.members.show', $student_id)->withInput();
+                        return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
+                    }
+                }
+            }
+
+            DB::commit();
+            session()->flash('success', "Edit Successfully");
             return redirect()->back();
         } catch (Exception $e) {
             DB::rollBack();
