@@ -31,14 +31,14 @@ class SupportController extends Controller
     ];
     public function show_issues($id)
     {
-        $support = Http::get(env("APP_URL").'/api/show/' . $id);
+        $support = Http::get(env('SUPPORT_LINK').'/api/show/' . $id);
         return view('management.views.supports.show', compact('support'));
     }
     public function index(Request $request)
     {
         $resource = $this->resource;
         try {
-            $response = Http::get(env("APP_URL").'/api/get_req');
+            $response = Http::get(env('SUPPORT_LINK').'/api/get_req');
             if ($response->successful()) {
                 $datas = [];
                 $data = $response->json();
@@ -71,7 +71,7 @@ class SupportController extends Controller
 
         try {
             // Create the HTTP POST request
-            $response = Http::post(env("APP_URL").'/api/discussion/'.$id, $data);
+            $response = Http::post(env('SUPPORT_LINK').'/api/discussion/'.$id, $data);
             // Handle the response as needed
             // return $response;
             if ($response['status'] == 1) {
@@ -93,7 +93,7 @@ class SupportController extends Controller
     public function update_id($id)
     {
         // Create the HTTP POST request
-        $support = Http::post(env("APP_URL").'/api/update_data/' . $id);
+        $support = Http::post(env('SUPPORT_LINK').'/api/update_data/' . $id);
         // return $support['id'];
         return view('management.views.supports.edit', compact('support'));
         // return 1;
@@ -116,7 +116,8 @@ class SupportController extends Controller
         }
         try {
             // Create the HTTP POST request
-            $response = Http::post(env("APP_URL").'/api/get_data', $data);
+            $response = Http::post(env('SUPPORT_LINK').'/api/get_data', $data);
+            // return $response;
             // Handle the response as needed
             if ($response['status'] == 1) {
                 session()->flash('success', "Data sent successfully");
@@ -136,13 +137,13 @@ class SupportController extends Controller
     }
     public function deleteImage($id)
     {
-        $support = Http::post(env("APP_URL").'/api/delete_image/' . $id);
+        $support = Http::post(env('SUPPORT_LINK').'/api/delete_image/' . $id);
         return redirect()->back();
     }
     public function deleteMessage($id)
     {
 
-        $support = Http::post(env("APP_URL").'/api/delete_message/' . $id);
+        $support = Http::post(env('SUPPORT_LINK').'/api/delete_message/' . $id);
         // return $support;
         return redirect()->back();
     }
@@ -163,7 +164,7 @@ class SupportController extends Controller
             }
         }
         try {
-            $response = Http::post(env("APP_URL").'/api/form_update/' . $id, $data);
+            $response = Http::post(env('SUPPORT_LINK').'/api/form_update/' . $id, $data);
             // return $response;
             // Handle the response as needed
             if ($response['status'] == 1) {
