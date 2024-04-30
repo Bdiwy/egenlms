@@ -127,7 +127,6 @@ class MemberCourseController extends Controller
         ]);
         $this->sendClassUpdateByAllMethods($request->session__id, 5);
         return redirect()->back();
-
     }
 
     public function getCourseSchedule($id)
@@ -141,7 +140,7 @@ class MemberCourseController extends Controller
 
     public function checkScheduleAvailability(Request $request)
     {
-//        return $request;
+        //        return $request;
         $containsValue = false;
         foreach ($request->schedule as $item) {
             if (isset($item['value'])) {
@@ -342,7 +341,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-//        return $request;
+        //        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -380,7 +379,6 @@ class MemberCourseController extends Controller
             } else if ($course_type == "1") {
 
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 // Add condition to check if the current date is not equal to the date after four weeks
@@ -628,7 +626,7 @@ class MemberCourseController extends Controller
 
             DB::rollBack();
             session()->flash('danger', $e->getMessage());
-//            session()->flash('danger', "Something is error try again later");
+            //            session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
@@ -1698,7 +1696,6 @@ class MemberCourseController extends Controller
             $this->mark_as_active($request->member_course_id);
         } elseif ($request->input('status') == 5) {
             $this->mark_as_completed($request->member_course_id);
-
         }
         // Redirect back or return a response as needed
         return back();
@@ -1818,11 +1815,13 @@ class MemberCourseController extends Controller
             $member_course = MemberCourse::withTrashed()->find($member_course_id);
             if (is_null($member_course->deleted_at)) {
                 $member_course->delete();
+                $member_course->default_course->delete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->delete();
                 session()->flash('success', "Deleted successfully");
             } else {
                 $member_course->forceDelete();
+                $member_course->default_course->forceDelete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
                 session()->flash('success', "Force delete successfully");
@@ -1840,15 +1839,16 @@ class MemberCourseController extends Controller
     {
         try {
             DB::beginTransaction();
-            MemberCourse::withTrashed()->find($member_course_id)->restore();
+            $member_course = MemberCourse::withTrashed()->find($member_course_id);
+            $member_course->restore();
+            $member_course->default_course()->withTrashed()->restore();
             MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
-            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->update(['deleted_at' => null]);
             DB::commit();
             session()->flash('success', "Restore successfully");
             return back();
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', "Restore failed");
+            session()->flash('danger', "Restore failed $e");
             return back();
         }
     }
