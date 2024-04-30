@@ -95,6 +95,14 @@ class HomeController extends Controller
     {
         $id_student = auth('student')->user()->id;
         $categories = Advertis::get();
+        $student= [];
+        foreach ($categories as $entr) {
+            $studentsArray = json_decode($entr->close_student);
+            if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
+                $student[] = $entr;
+            }
+        }
+        return $student;
         $students = [];
         foreach ($categories as $entry) {
             $studentsArray = json_decode($entry->students);
