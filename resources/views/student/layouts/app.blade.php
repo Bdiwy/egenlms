@@ -79,7 +79,8 @@
                             @endif
                         </div>
                         @foreach ($students as $student)
-                        {{$student->close_teacher}}
+                        {{$student->id}}
+                        {{$student->id}}
                         @if ($student->type == 1 )
                             <div class="alert alert-primary alert-dismissible fade show">
                             <span style=""> <i class="menu-icon fa-solid fa-bullhorn"></i> Advertisement</span>
