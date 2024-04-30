@@ -44,24 +44,7 @@ class HomeController extends Controller
     }
     public function index(Request $request)
     {
-        $id_teacher =Auth::guard('teacher')->user()->id;
-        $arr_teacher = [];
-        $categories = Advertis::get();
-        foreach ($categories as $entr) {
-            $teachersArray = json_decode($entr->close_teacher);
-            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
-                $arr_teacher[] = $entr->id; // Store IDs of closed advertisements
-            }
-        }
-        $categor = Advertis::whereNotIn('id', $arr_teacher)
-        ->get();
-        $teachers = [];
-        foreach ($categor as $entry) {
-            $teachersArray = json_decode($entry->teachers);
-            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
-                $teachers[] = $entry;
-            }
-        }
+
 
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
@@ -90,7 +73,7 @@ class HomeController extends Controller
                     ->get();
                 $today = "['$date1']";
             }
-            return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data','teachers'));
+            return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
@@ -107,7 +90,7 @@ class HomeController extends Controller
             ['teacher_date', Carbon::parse(now(), $st_timezone)->subDay()->format('Y-m-d')]
         ])->whereIn('status', [2, 10])->orderBy('teacher_time')->get();
 
-        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions','teachers'));
+        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions'));
     }
 
     public function id()

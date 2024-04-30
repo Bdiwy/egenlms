@@ -79,7 +79,27 @@
                                 @endif
                             </div>
 
-
+@php
+use App\Models\Advertis;
+    $id_teacher =Auth::guard('teacher')->user()->id;
+        $arr_teacher = [];
+        $categories = Advertis::get();
+        foreach ($categories as $entr) {
+            $teachersArray = json_decode($entr->close_teacher);
+            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
+                $arr_teacher[] = $entr->id; // Store IDs of closed advertisements
+            }
+        }
+        $categor = Advertis::whereNotIn('id', $arr_teacher)
+        ->get();
+        $teachers = [];
+        foreach ($categor as $entry) {
+            $teachersArray = json_decode($entry->teachers);
+            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
+                $teachers[] = $entry;
+            }
+        }
+@endphp
 {{--  --}}
 
 @foreach ($teachers as $student)

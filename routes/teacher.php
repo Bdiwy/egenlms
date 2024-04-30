@@ -55,7 +55,7 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
 
     Route::middleware(['phoneVerified:teacher'])->group(function () {
         Route::get('home', 'HomeController@index')->name('home');
-        Route::delete('deleteStudent/{id}', 'HomeController@deleteStudent')->name('delet_adverts');
+        Route::delete('deleteTeacher/{id}', 'HomeController@deleteStudent')->name('delet_adverts');
         Route::get('timetable', 'HomeController@timetable')->name('timetable');
         Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
         Route::get('salary', 'HomeController@salary')->name('salary');

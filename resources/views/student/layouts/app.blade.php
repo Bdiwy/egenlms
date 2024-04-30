@@ -75,6 +75,28 @@
                                     </div>
                                 @endif
                             </div>
+                            @php
+                                use App\Models\Advertis;
+                                $id_student = auth('student')->user()->id;
+
+                                // Retrieve advertisements closed by the student
+                                $arr_stuy = [];
+                                $categor = Advertis::get();
+                                foreach ($categor as $entr) {
+                                    $studentsArray = json_decode($entr->close_student);
+                                    if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
+                                        $arr_stuy[] = $entr->id; // Store IDs of closed advertisements
+                                    }
+                                }
+                                $categories = Advertis::whereNotIn('id', $arr_stuy)->get();
+                                $students = [];
+                                foreach ($categories as $entry) {
+                                    $studentsArray = json_decode($entry->students);
+                                    if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
+                                        $students[] = $entry;
+                                    }
+                                }
+                            @endphp
                             @foreach ($students as $student)
                                 @if ($student->type == 1)
                                     <div class="alert alert-primary alert-dismissible fade show position-relative">
@@ -86,11 +108,13 @@
                                             action="{{ route('student.delet_adverts', $student->id) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button style=" position: absolute;
+                                            <button
+                                                style=" position: absolute;
                                             top: 20px;
                                             right: 20px;
                                             margin-top: -0.5rem;
-                                            margin-right: -0.5rem; " class="btn btn-danger btn-dismiss" type="submit">Dismiss</button>
+                                            margin-right: -0.5rem; "
+                                                class="btn btn-danger btn-dismiss" type="submit">Dismiss</button>
                                         </form>
                                         <br>
                                         <span>{{ $student->message }}</span>
@@ -103,12 +127,13 @@
                                             action="{{ route('student.delet_adverts', $student->id) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button style=" position: absolute;
+                                            <button
+                                                style=" position: absolute;
                                             top: 20px;
                                             right: 20px;
                                             margin-top: -0.5rem;
                                             margin-right: -0.5rem; "
-                                            class="btn btn-danger" type="submit">Dismiss</button>
+                                                class="btn btn-danger" type="submit">Dismiss</button>
                                         </form>
                                         <br> {{ $student->message }} <br>
                                     </div>

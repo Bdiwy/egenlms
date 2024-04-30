@@ -93,26 +93,7 @@ class HomeController extends Controller
     }
     public function home()
     {
-        $id_student = auth('student')->user()->id;
 
-        // Retrieve advertisements closed by the student
-        $arr_stuy = [];
-        $categor = Advertis::get();
-        foreach ($categor as $entr) {
-            $studentsArray = json_decode($entr->close_student);
-            if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
-                $arr_stuy[] = $entr->id; // Store IDs of closed advertisements
-            }
-        }
-        $categories = Advertis::whereNotIn('id', $arr_stuy)
-        ->get();
-        $students = [];
-        foreach ($categories as $entry) {
-            $studentsArray = json_decode($entry->students);
-            if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
-                $students[] = $entry;
-            }
-        }
         $parentid = $this->id();
         $user = Auth::guard('student')->user();
         $st_timezone = $user->timezone;
@@ -121,7 +102,7 @@ class HomeController extends Controller
         $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
         $data = $this->getParentCoursesData($today_search);
 
-        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data', 'students'));
+        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
     }
 
     private function getTeachersAndStudents($user_courses)
