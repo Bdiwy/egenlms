@@ -42,19 +42,18 @@
                                     <div class="col-12 mb-4">
                                         <label for="" class="form-label">Month</label>
                                         <select class="form-control" name="month">
-                                            <option value="1" {{ $boun->month == 1 ? 'selected' : '' }}>January</option>
-                                            <option value="2" {{ $boun->month == 2 ? 'selected' : '' }}>February</option>
-                                            <option value="3" {{ $boun->month == 3 ? 'selected' : '' }}>March</option>
-                                            <option value="4" {{ $boun->month == 4 ? 'selected' : '' }}>April</option>
-                                            <option value="5" {{ $boun->month == 5 ? 'selected' : '' }}>May</option>
-                                            <option value="6" {{ $boun->month == 6 ? 'selected' : '' }}>June</option>
-                                            <option value="7" {{ $boun->month == 7 ? 'selected' : '' }}>July</option>
-                                            <option value="8" {{ $boun->month == 8 ? 'selected' : '' }}>August</option>
-                                            <option value="9" {{ $boun->month == 9 ? 'selected' : '' }}>September</option>
-                                            <option value="10" {{ $boun->month == 10 ? 'selected' : '' }}>October</option>
-                                            <option value="11" {{ $boun->month == 11 ? 'selected' : '' }}>November</option>
-                                            <option value="12" {{ $boun->month == 12 ? 'selected' : '' }}>December</option>
-
+                                            <option value="January-2024" {{ $boun->month == "January-2024" ? 'selected' : '' }}>January 2024</option>
+                                            <option value="February-2024"{{ $boun->month =="February-2024" ? 'selected' : '' }}>February 2024</option
+                                            <option value="March-2024"{{ $boun->month =="March-2024" ? 'selected' : '' }}>March 2024</option>
+                                            <option value="April-2024"{{ $boun->month =="April-2024" ? 'selected' : '' }}>April 2024</option>
+                                            <option value="May-2024"{{ $boun->month == "May-2024" ? 'selected' : '' }}>May 2024</option>
+                                            <option value="June-2024"{{ $boun->month =="June-2024" ? 'selected' : '' }}>June 2024</option>
+                                            <option value="July-2024"{{ $boun->month == "July-2024" ? 'selected' : '' }}>July 2024</option>
+                                            <option value="August-2024"{{ $boun->month == "August-2024" ? 'selected' : '' }}>August 2024</option>
+                                            <option value="September-2024"{{ $boun->month == "September-2024" ? 'selected' : '' }}>September 2024</option>
+                                            <option value="October-2024"{{ $boun->month == "October-2024" ? 'selected' : '' }}>October 2024</option>
+                                            <option value="November-2024"{{ $boun->month == "November-2024" ? 'selected' : '' }}>November 2024</option>
+                                            <option value="December-2024"{{ $boun->month == "December-2024" ? 'selected' : '' }}>December 2024</option>
                                         </select>
                                     </div>
 

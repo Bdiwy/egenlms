@@ -121,6 +121,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('request-schedule/{parent_id}/{student_id}', 'SearchScheduleController@request_schedule')->name('request-schedule');
     Route::post('search-available-teacher', 'SearchScheduleController@search_available_teacher')->name('search.teacher_available');
     Route::get('search-in-category-teacher', 'SearchScheduleController@search_in_category_teacher')->name('search.search_in_category_teacher');
+    Route::get('search-in-category-student', 'SearchScheduleController@search_in_category_student')->name('search.search_in_category_student');
     Route::post('store-request-schedule', 'SearchScheduleController@store_request_schedule')->name('store_request_schedule');
     Route::get('schedule-trials-response', 'SearchScheduleController@show_memebrs_request')->name('trial_response');
     Route::get('approve-trials-response', 'SearchScheduleController@approveTeacherTrial')->name('trial_request.approve');
@@ -304,6 +305,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // public holiday
     Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
     Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
+    Route::get('public-advertisement', 'HomeController@public_advertisement')->name('public_advertisement.create');
+    Route::post('public-advertisement-submit', 'HomeController@public_advertisement_store')->name('public_advertisement_store.store');
     Route::post('members/member_courses/session', 'MemberCourseController@seesion_homework')->name('members.member_courses.seesion_homework');
     // Route::DELETE('delete-session/{member_course_details_id}', 'MemberCourseDetailsController@delete_session')->name('members.member_course_details.delete_session');
     # All Family Member Courses Route
@@ -380,8 +383,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('/supports/formate/{id}', 'SupportController@update_id')->name('update_id');
     Route::post('/supports/formate/{id}', 'SupportController@forms_update')->name('forms_update');
     Route::delete('/delete-photo/{id}','SupportController@deleteImage')->name('delete.photo');
-    Route::get('/delete-message/{id}','SupportController@deleteMessage')->name('delete.message');
-    // Route::get('/supports    /discussions', 'SupportController@')->name('explane');
+    Route::delete('/delete-message/{id}', 'SupportController@deleteMessage')->name('delete.message');    // Route::get('/supports    /discussions', 'SupportController@')->name('explane');
     // Route::get('/supports/progress/{id}', 'SupportController@progress')->name('progress');
     // Route::get('/supports/wating/{id}', 'SupportController@wating')->name('wating');
     // Route::post('supports/send-data', 'SupportController@send_data')->name('send_data');
