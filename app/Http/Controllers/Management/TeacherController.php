@@ -258,12 +258,15 @@ class TeacherController extends Controller
             return redirect()->back()->withInput();
         }
     }
+
     public function editbouns($id)
     {
         $boun = BounsFine::find($id);
         return view('management.views.teachers.editbonus_fine', compact('boun'));
     }
-    public function editboun_update(Request $request){
+
+    public function editboun_update(Request $request)
+    {
 
         $request->validate([
 
@@ -287,14 +290,15 @@ class TeacherController extends Controller
             DB::commit();
             session()->flash('success', "Successfully Update");
             return redirect()->route('management.teachers.bouns_fine', $bouns->teacher_id);
-                } catch (Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
 
             session()->flash('danger', 'Error Update');
             return redirect()->route('management.teachers.bouns_fine', $bouns->teacher_id);
         }
 
-        }
+    }
+
     public function restore($id)
     {
         $student = Teacher::withTrashed()->find($id)->restore();
@@ -576,6 +580,7 @@ class TeacherController extends Controller
     {
         return view('management.views.teachers.onvacation');
     }
+
     function bouns_fine()
     {
 
@@ -589,6 +594,7 @@ class TeacherController extends Controller
         $bouns->delete();
         return redirect()->back();
     }
+
     public function teacher_bouns_fine_store(Request $request)
     {
         // return $request;
@@ -618,6 +624,7 @@ class TeacherController extends Controller
             return redirect()->back();
         }
     }
+
     public function teacher_on_vacation_store(Request $request)
     {
         // return $request;
@@ -1073,7 +1080,7 @@ class TeacherController extends Controller
 
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -1432,7 +1439,7 @@ class TeacherController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
                 // return $invoice_date;
