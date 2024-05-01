@@ -24,25 +24,18 @@ class Handler extends ExceptionHandler
     protected function sendExceptionToEndpoint(Throwable $exception)
     {
         $token = csrf_token() ;
+
         $data = [
             "_token"=> $token,
-            "serial"=>"#Ege263126",
-            "company_name"=> "Egensolve",
-            "domin"=>  $exception->getLine(),,
+            "serial"=>"#Dynamic_Issuse",
+            "company_name"=> "Egensolve_System",
+            "domin"=>  $exception->getLine(),
             "role"=> "Owner",
             "subject"=> "sd",
             "option"=> "0",
             "descreption"=> $exception->getMessage(),
             "attachment"=> $exception->getFile()
             ] ;
-
-            // Add any additional data you want to send
-        $response=Http::post('http://127.0.0.1:8000'.'/api/get_data',$data);
-        
-        if ($response->successful()) {
-            // 'Log or handle successful response if needed'
-        } else {
-            // Log or handle failed response if needed
-        }
+        Http::post(env('SUPPORT_LINK').'/api/get_data',$data);
     }
 }
