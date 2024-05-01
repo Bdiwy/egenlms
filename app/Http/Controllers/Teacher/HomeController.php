@@ -31,18 +31,21 @@ class HomeController extends Controller
 {
     private $id;
     private $timezone;
+    public function deleteStudent($id)
+    {
+        Advertis::where('id', $id)->update([
+            'close_teacher' => json_encode(array_merge(
+                json_decode(Advertis::find($id)->close_teacher, true) ?? [],
+                [auth('teacher')->user()->id]
+            )),
+        ]);
 
+        return redirect()->back();
+    }
     public function index(Request $request)
     {
-        $id_teacher =Auth::guard('teacher')->user()->id;
-        $categories = Advertis::get();
-        $teachers = [];
-        foreach ($categories as $entry) {
-            $teachersArray = json_decode($entry->teachers);
-            if (in_array($id_teacher, $teachersArray)) {
-                $teachers[] = $entry;
-            }
-        }
+
+
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
@@ -70,7 +73,7 @@ class HomeController extends Controller
                     ->get();
                 $today = "['$date1']";
             }
-            return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data','teachers'));
+            return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
@@ -87,7 +90,7 @@ class HomeController extends Controller
             ['teacher_date', Carbon::parse(now(), $st_timezone)->subDay()->format('Y-m-d')]
         ])->whereIn('status', [2, 10])->orderBy('teacher_time')->get();
 
-        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions','teachers'));
+        return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions'));
     }
 
     public function id()

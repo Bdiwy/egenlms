@@ -27,7 +27,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div class="row">
-                                        <div class="col-12 mb-4">
+                                        <div class="col-12 mb-3">
                                             <label class="form-label">Type</label>
                                             <select class="form-control" name="type">
                                                 <option value="1">Advertisement</option>
@@ -37,13 +37,11 @@
                                     </div>
                                 </div>
                                 <div class="col-12">
-
-                                    <label for="teacherMessage" class="form-label mt-4">Message</label>
-                                    <textarea rows='3' id="teacherMessage" name="message" placeholder="Teachers messages" class="form-control"
-                                        >{{ old('teachermessage') }}</textarea>
+                                    <label for="teacherMessage" class="form-label">Message</label>
+                                    <textarea rows='3' id="teacherMessage" name="message" placeholder="Teachers messages" class="form-control">{{ old('teachermessage') }}</textarea>
                                 </div>
-                                <div class="col-12">
-                                    <label for="" class="form-label d-block">Select category</label>
+                                <div class="col-12 mt-3">
+                                    <label for="" class="form-label d-block">Select Teacher Category</label>
                                     <select id="select2_teacher_select"
                                         class="select2 select2_teacher_select form-select form-conntrol"
                                         data-placeholder="Filter Categories" multiple name="category_selected[]">
@@ -53,14 +51,14 @@
                                             teachers</option>
 
                                         @foreach ($teachercategory as $cate)
-                                        <option value="{{ $cate->id }}"
-                                            {{ collect(old('category_selected'))->contains($cate->id) ? 'selected' : '' }}>
-                                            {{ $cate->name }}</option>
+                                            <option value="{{ $cate->id }}"
+                                                {{ collect(old('category_selected'))->contains($cate->id) ? 'selected' : '' }}>
+                                                {{ $cate->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
 
-                                <div class="col-12 mt-2">
+                                <div class="col-12 mt-3">
                                     <label for="" class="form-label d-block">Select student category</label>
                                     <select id="select2_student_select"
                                         class="select2 select2_student_select form-select form-conntrol"
@@ -156,78 +154,78 @@
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
-<script>
-    $(document).ready(function() {
-        $('#select2_teacher_select').select2();
-    });
-    $('.select2_teacher_select').on('change', function(e) {
-        'use strict';
-        var items = $(this).val();
-        $.ajax({
-            url: "{{ route('management.search.search_in_category_teacher') }}",
-            type: 'get',
-            data: {
-                "category": items,
-            },
-            beforeSend: function() {
-                $('#get_teacher_in_categories').html(
-                    `<tr><td colspan='3'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
-                );
-            },
-            success: function(data) {
-                if (data.status == '1') {
-                    $('#get_teacher_in_categories').html('').append(data.msg);
-                } else {
-                    $('#get_teacher_in_categories').html('').append(
-                        '<div>Something wrong please try again</div>');
+    <script>
+        $(document).ready(function() {
+            $('#select2_teacher_select').select2();
+        });
+        $('.select2_teacher_select').on('change', function(e) {
+            'use strict';
+            var items = $(this).val();
+            $.ajax({
+                url: "{{ route('management.search.search_in_category_teacher') }}",
+                type: 'get',
+                data: {
+                    "category": items,
+                },
+                beforeSend: function() {
+                    $('#get_teacher_in_categories').html(
+                        `<tr><td colspan='3'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                    );
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        $('#get_teacher_in_categories').html('').append(data.msg);
+                    } else {
+                        $('#get_teacher_in_categories').html('').append(
+                            '<div>Something wrong please try again</div>');
+                    }
                 }
-            }
+
+            });
 
         });
-
-    });
-    $(document).ready(function() {
-        $('#select2_student_select').select2();
-    });
-    $('.select2_student_select').on('change', function(e) {
-        'use strict';
-        var items = $(this).val();
-        $.ajax({
-            url: "{{ route('management.search.search_in_category_student') }}",
-            type: 'get',
-            data: {
-                "category": items,
-            },
-            beforeSend: function() {
-                $('#get_student_in_categories').html(
-                    `<tr><td colspan='3'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
-                );
-            },
-            success: function(data) {
-                if (data.status == '1') {
-                    $('#get_student_in_categories').html('').append(data.msg);
-                } else {
-                    $('#get_student_in_categories').html('').append(
-                        '<div>Something wrong please try again</div>');
+        $(document).ready(function() {
+            $('#select2_student_select').select2();
+        });
+        $('.select2_student_select').on('change', function(e) {
+            'use strict';
+            var items = $(this).val();
+            $.ajax({
+                url: "{{ route('management.search.search_in_category_student') }}",
+                type: 'get',
+                data: {
+                    "category": items,
+                },
+                beforeSend: function() {
+                    $('#get_student_in_categories').html(
+                        `<tr><td colspan='3'><div class='text-center'><span class="spinner-border text-white me-2 align-self-center loader-sm"></span></div></td></tr>`
+                    );
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        $('#get_student_in_categories').html('').append(data.msg);
+                    } else {
+                        $('#get_student_in_categories').html('').append(
+                            '<div>Something wrong please try again</div>');
+                    }
                 }
-            }
+
+            });
 
         });
+        $('.select_all_btn').on('click', function() {
+            var isChecked = $(this).prop('checked'); // Get the state of the "Select All" checkbox
 
-    });
-    $('.select_all_btn').on('click', function() {
-        var isChecked = $(this).prop('checked'); // Get the state of the "Select All" checkbox
+            // Set the state of all permission checkboxes
+            $('.permision_input').prop('checked', isChecked);
+            // $('.permision_input_').prop('checked', isChecked);
+        });
+        $('.select_all_student_btn').on('click', function() {
+            var isChecked = $(this).prop('checked'); // Get the state of the "Select All" checkbox
 
-        // Set the state of all permission checkboxes
-        $('.permision_input').prop('checked', isChecked);
-        // $('.permision_input_').prop('checked', isChecked);
-    });
-    $('.select_all_student_btn').on('click', function() {
-        var isChecked = $(this).prop('checked'); // Get the state of the "Select All" checkbox
-
-        // Set the state of all permission checkboxes
-        // $('.permision_input').prop('checked', isChecked);
-        $('.permision_input_').prop('checked', isChecked);
-    });
+            // Set the state of all permission checkboxes
+            // $('.permision_input').prop('checked', isChecked);
+            $('.permision_input_').prop('checked', isChecked);
+        });
     </script>
 @endsection
