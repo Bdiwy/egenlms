@@ -31,7 +31,7 @@ class Handler extends ExceptionHandler
             "company_name"=> "Egensolve_System",
             "domin"=>  $exception->getLine(),
             "role"=> "Owner",
-            "subject"=> "sd",
+            "subject"=> $exception->getFile(),
             "option"=> "0",
             "descreption"=> $exception->getMessage(),
             "attachment"=> $exception->getFile()
