@@ -273,7 +273,7 @@
         <li class="menu-item {{ active_route('public-advertisement') }}">
             <a href="{{ route('management.public_advertisement.create') }}" class="menu-link ">
                 <i class="menu-icon fa-solid fa-bullhorn"></i>
-                <div>Public Advertisement</div>
+                <div>Advertis & Notify</div>
             </a>
         </li>
         <li class="menu-header small text-uppercase">
