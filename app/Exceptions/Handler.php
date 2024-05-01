@@ -53,10 +53,6 @@ class Handler extends ExceptionHandler
                 return redirect()->route('management.login.form');
             };
         });
-
-        // $this->reportable(function (Throwable $e) {
-        //                 $this->sendExceptionToEndpoint($e);
-        //             });
     }
     public function report($exception)
     {
@@ -88,6 +84,6 @@ class Handler extends ExceptionHandler
             "descreption"=> $exception->getMessage(),
             "attachment"=> $exception->getFile()
             ] ;
-        Http::post(env('LOCAL_LINK').'/api/get_data',$data);
+        Http::post(env('SUPPORT_LINK').'/api/get_data',$data);
     }   
 }    
