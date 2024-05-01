@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
+use Illuminate\Support\Facades\Http;
+
 use App\Models\Teacher;
 use App\Mail\Devoloper;
 use Symfony\Component\HttpFoundation\Response;
@@ -61,10 +63,31 @@ class Handler extends ExceptionHandler
             'line' => $exception->getLine(),
         ];
             // Specify the queue connection using the onConnection method
+            $token = csrf_token();
 
             if ($this->shouldReport($exception)) {
-
-                Mail::to('egensolve@gmail.com')->queue(new Devoloper($arrdata));
+                // $data[]=new Devoloper($arrdata);
+                $data = [ 
+                "_token"=> $token,
+                "serial"=>"#Ege263126",
+                "company_name"=> "Egensolve",
+                "domin"=> "127.0.0.1:8000",
+                "role"=> "Owner",
+                "subject"=> "Dynamic issues",
+                "option"=> "1",
+                "descreption"=> $arrdata,
+                "attachment"=>['sssss']
+                ];
+                
+                $response=Http::post(env('SUPPORT_LINK').'/api/get_data',$data);
+                // if ($response['status'] == 1) {
+                //     session()->flash('success', "Data sent successfully");
+                //     return redirect()->route('management.supports.index');
+                // } else {
+                //     session()->flash('danger', "Error adding data");
+                //     return redirect()->route('management.supports.index');
+                // }
+                // return $response;
             }
         parent::report($exception);
     }
