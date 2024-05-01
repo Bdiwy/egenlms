@@ -104,7 +104,10 @@ class HomeController extends Controller
 
         return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
     }
-
+public function attachement()
+{
+return "attachement";
+}
     private function getTeachersAndStudents($user_courses)
     {
         $teachersAndStudents = [];
