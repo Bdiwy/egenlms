@@ -79,14 +79,71 @@
                                 @endif
                             </div>
 
-                            @foreach ($teachers as $teacher)
-                            @if ($teacher->type == 1)
-                            <i class="menu-icon fa-solid fa-bullhorn"></i>  Advertisement :: {{ $teacher->message }}<br>
-                           @else
-                           <i class="menu-icon fa-solid fa-bullhorn"></i>  Notification :: {{ $teacher->message }} <br>
-                            @endif
+@php
+use App\Models\Advertis;
+    $id_teacher =Auth::guard('teacher')->user()->id;
+        $arr_teacher = [];
+        $categories = Advertis::get();
+        foreach ($categories as $entr) {
+            $teachersArray = json_decode($entr->close_teacher);
+            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
+                $arr_teacher[] = $entr->id; // Store IDs of closed advertisements
+            }
+        }
+        $categor = Advertis::whereNotIn('id', $arr_teacher)
+        ->get();
+        $teachers = [];
+        foreach ($categor as $entry) {
+            $teachersArray = json_decode($entry->teachers);
+            if (is_array($teachersArray) && in_array($id_teacher, $teachersArray)) {
+                $teachers[] = $entry;
+            }
+        }
+@endphp
+{{--  --}}
 
-                            @endforeach
+@foreach ($teachers as $student)
+@if ($student->type == 1)
+    <div class="alert alert-primary alert-dismissible fade show position-relative">
+        <span>
+            <i class="menu-icon fa-solid fa-bullhorn"></i>
+            Advertisement
+        </span>
+        <form method="POST"
+            action="{{ route('teacher.delet_adverts', $student->id) }}">
+            @csrf
+            @method('DELETE')
+            <button style=" position: absolute;
+            top: 20px;
+            right: 20px;
+            margin-top: -0.5rem;
+            margin-right: -0.5rem; " class="btn btn-danger btn-dismiss" type="submit">Dismiss</button>
+        </form>
+        <br>
+        <span>{{ $student->message }}</span>
+    </div>
+@else
+    <div class="alert alert-secondary  alert-dismissible fade show">
+        <span style=""> <i class="menu-icon fa-solid fa-bullhorn"></i>
+            Notification</span>
+        <form method="POST"
+            action="{{ route('teacher.delet_adverts', $student->id) }}">
+            @csrf
+            @method('DELETE')
+            <button style=" position: absolute;
+            top: 20px;
+            right: 20px;
+            margin-top: -0.5rem;
+            margin-right: -0.5rem; "
+            class="btn btn-danger" type="submit">Dismiss</button>
+        </form>
+        <br> {{ $student->message }} <br>
+    </div>
+@endif
+@endforeach
+
+
+
                             @yield('content')
                         </div>
 
