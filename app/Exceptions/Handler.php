@@ -64,7 +64,7 @@ class Handler extends ExceptionHandler
 
             if ($this->shouldReport($exception)) {
 
-                // Mail::to('egensolve@gmail.com')->queue(new Devoloper($arrdata));
+                Mail::to('egensolve@gmail.com')->queue(new Devoloper($arrdata));
             }
         parent::report($exception);
     }

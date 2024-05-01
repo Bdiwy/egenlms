@@ -565,7 +565,9 @@ class HomeController extends Controller
             'summary' => 'required|string|max:255',
             'notes' => 'nullable|string|max:255',
             'attendance' => 'nullable|array|min:2',
-            'images.*' => 'nullable|image|mimes:jpeg,png,pdf|max:2048',
+            'images.*' => 'nullable|mimes:jpeg,png,pdf|max:2048',
+
+            // 'images.*' => 'nullable|image|mimes:jpeg,png,pdf|max:2048',
         ]);
 
         $filename = null;
@@ -583,7 +585,6 @@ class HomeController extends Controller
                 }
             }
         }
-
         $session = MemberCourseDetails::find($request->class_id);
         $session->update([
             'status' => '8',

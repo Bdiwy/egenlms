@@ -104,9 +104,12 @@ class HomeController extends Controller
 
         return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
     }
-public function attachement()
+public function attachement($id)
 {
-return "attachement";
+    // $id = "NA==";
+    $id_=base64_decode($id);
+$session=MemberCourseDetails::find($id_);
+    return view('student.views.attachement',compact('session'));
 }
     private function getTeachersAndStudents($user_courses)
     {
