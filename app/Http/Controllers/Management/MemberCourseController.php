@@ -127,7 +127,6 @@ class MemberCourseController extends Controller
         ]);
         $this->sendClassUpdateByAllMethods($request->session__id, 5);
         return redirect()->back();
-
     }
 
     public function getCourseSchedule($id)
@@ -141,7 +140,7 @@ class MemberCourseController extends Controller
 
     public function checkScheduleAvailability(Request $request)
     {
-//        return $request;
+        //        return $request;
         $containsValue = false;
         foreach ($request->schedule as $item) {
             if (isset($item['value'])) {
@@ -342,7 +341,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-//        return $request;
+        //        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -380,7 +379,6 @@ class MemberCourseController extends Controller
             } else if ($course_type == "1") {
 
                 $condition = $total_course_duration < $max_course_duration;
-
             } else if ($course_type == "2") {
                 // subscription
                 // Add condition to check if the current date is not equal to the date after four weeks
@@ -628,7 +626,7 @@ class MemberCourseController extends Controller
 
             DB::rollBack();
             session()->flash('danger', $e->getMessage());
-//            session()->flash('danger', "Something is error try again later");
+            //            session()->flash('danger', "Something is error try again later");
             // return redirect()->route('management.members.show', $student_id)->withInput();
             return redirect()->route('management.members.member_courses.create', [$parent->id, $student_id])->withInput();
         }
@@ -1237,7 +1235,90 @@ class MemberCourseController extends Controller
                 $array_of_days[] = $member_course_details_item->day;
             }
         }
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict'));
+
+        $data = $memberCourse;
+        $mergedDetails = $data->member_course_details;
+
+        if ($data->parent->course_type == 2) {
+            $student = Student::where('id', $data->parent_id)->first(); ///good
+            $parent = Student::find($student->id);
+            $FAMI_student = FamilyMembers::where('parent_id', $parent->id)->get();
+            $id_student = [];
+            foreach ($FAMI_student as $FAMI_studen) {
+                $id_student[] = $FAMI_studen->id;
+            }
+            $data_shows = MemberCourse::with(['member_course_details' => function ($query) {
+                $query->orderBy('student_date', 'ASC');
+            }])->whereIn('status', [0, 1, 2])->whereIn('family_member_id', $id_student)->get();
+
+            $sum = 0;
+            $array_all = [];
+            foreach ($data_shows as $distinct_course) {
+                foreach ($distinct_course->member_course_details as $jgh) {
+                    $array_all[] = $jgh;
+                }
+            }
+            $sumduration_attand_absent = 0;
+
+            $array_ones = [];
+            $dura = 0;
+            $Duration = 0;
+            $total_hpours_student = $data->total_hours * 60;
+            foreach ($array_all as $arr_one) {
+
+                if ($arr_one->status == 8 || $arr_one->status == 4) {
+                    $sumduration_attand_absent += $arr_one->duration;
+                }
+                if ($arr_one->student_id == $data->family_member_id) {
+                    $array_ones[] = $arr_one;
+                }
+            }
+            ////////////////////////////////////// spicallo //////////////
+            foreach ($array_ones as $to_all) {
+                if ($Duration < $total_hpours_student) {
+                    $Duration += $to_all->duration;
+                }
+            }
+            ///////////////////////////////////////////////////////////// good //////////////////////////
+            $val = 0;
+            $parent_hours_total = $student->total_hour; //8 * 60
+            $total_duration_parent = $parent_hours_total * 60;
+            $data->load(['member_course_details' => function ($query) {
+                $query->orderBy('student_date', 'ASC');
+            }]);
+            $counter = 0;
+            $mergedDetails = [];
+            /////////////////////////////////////////////////////////////l
+            foreach ($data->member_course_details as $detail) {
+                if ($detail->status != 1) {
+                    $counter += $detail->duration;
+                }
+                if ($detail->status == 8 || $detail->status == 4) {
+                    $dura += $detail->duration;
+                }
+                if ($val < $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
+                    $val += $detail->duration;
+                    $mergedDetails[] = $detail;
+                } elseif ($sumduration_attand_absent < $total_duration_parent && $counter >= $total_hpours_student || in_array($detail->status, [8, 5, 4, 3,])) {
+                    if ($detail->status == 1) {
+                        $mergedDetails[] = $detail;
+                        $data->update(['update_hours' => $dura]);
+                        break;
+                    }
+                } else {
+                    $data->member_course_details->pop();
+                }
+            }
+            $duration_student = $dura / 60;
+            $new_price = $duration_student * $student->hour_rate;
+            if ($data->status == 5) {
+                $data->update([
+                    'update_hours' => $duration_student,
+                    'price' => $new_price,
+                ]);
+            }
+        }
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'total_courses_hour_count', 'conflict', 'mergedDetails'));
     }
 
     public function activateCourse($user_id, $student_id, $course_member_id)
@@ -1270,13 +1351,97 @@ class MemberCourseController extends Controller
             }
         }
         $memberCourse->member_course_details;
+
+        $data= $memberCourse;
+        $mergedDetails = $data->member_course_details;
+
+        if ($data->parent->course_type == 2) {
+            $student = Student::where('id', $data->parent_id)->first(); ///good
+            $parent = Student::find($student->id);
+            $FAMI_student = FamilyMembers::where('parent_id', $parent->id)->get();
+            $id_student = [];
+            foreach ($FAMI_student as $FAMI_studen) {
+                $id_student[] = $FAMI_studen->id;
+            }
+            $data_shows = MemberCourse::with(['member_course_details' => function ($query) {
+                $query->orderBy('student_date', 'ASC');
+            }])->whereIn('status', [0, 1, 2])->whereIn('family_member_id', $id_student)->get();
+
+            $sum = 0;
+            $array_all = [];
+            foreach ($data_shows as $distinct_course) {
+                foreach ($distinct_course->member_course_details as $jgh) {
+                    $array_all[] = $jgh;
+                }
+            }
+            $sumduration_attand_absent = 0;
+
+            $array_ones = [];
+            $dura = 0;
+            $Duration = 0;
+            $total_hpours_student = $data->total_hours * 60;
+            foreach ($array_all as $arr_one) {
+
+                if ($arr_one->status == 8 || $arr_one->status == 4) {
+                    $sumduration_attand_absent += $arr_one->duration;
+                }
+                if ($arr_one->student_id == $data->family_member_id) {
+                    $array_ones[] = $arr_one;
+                }
+            }
+            ////////////////////////////////////// spicallo //////////////
+            foreach ($array_ones as $to_all) {
+                if ($Duration < $total_hpours_student) {
+                    $Duration += $to_all->duration;
+                }
+            }
+            ///////////////////////////////////////////////////////////// good //////////////////////////
+            $val = 0;
+            $parent_hours_total = $student->total_hour; //8 * 60
+            $total_duration_parent = $parent_hours_total * 60;
+            $data->load(['member_course_details' => function ($query) {
+                $query->orderBy('student_date', 'ASC');
+            }]);
+            $counter = 0;
+            $mergedDetails = [];
+            /////////////////////////////////////////////////////////////l
+            foreach ($data->member_course_details as $detail) {
+                if ($detail->status != 1) {
+                    $counter += $detail->duration;
+                }
+                if ($detail->status == 8 || $detail->status == 4) {
+                    $dura += $detail->duration;
+                }
+                if ($val < $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
+                    $val += $detail->duration;
+                    $mergedDetails[] = $detail;
+                } elseif ($sumduration_attand_absent < $total_duration_parent && $counter >= $total_hpours_student || in_array($detail->status, [8, 5, 4, 3,])) {
+                    if ($detail->status == 1) {
+                        $mergedDetails[] = $detail;
+                        $data->update(['update_hours' => $dura]);
+                        break;
+                    }
+                } else {
+                    $data->member_course_details->pop();
+                }
+            }
+            $duration_student = $dura / 60;
+            $new_price = $duration_student * $student->hour_rate;
+            if ($data->status == 5) {
+                $data->update([
+                    'update_hours' => $duration_student,
+                    'price' => $new_price,
+                ]);
+            }
+        }
         //  return $array_of_days;
         // return $memberCourse;
-        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'conflict'));
+        return view('management.views.' . $this->resource['view'] . '.activatecourse', compact('resource', 'parent_id', 'hours_average', 'parent', 'courses', 'teachers', 'item', 'available_hours_count', 'memberCourse', 'array_of_days', 'conflict', 'mergedDetails'));
     }
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
     {
+        // return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'required|numeric',
@@ -1313,7 +1478,7 @@ class MemberCourseController extends Controller
             $unseen_total_course_duration = 0;
 
             $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-                ->where([['teacher_id', $request->teacher_id], ['student_id', '!=', $course_member->family_member_id]])
+                ->where([['teacher_id', $request->teacher_id], ['family_member_id', '!=', $course_member->family_member_id]])
                 ->whereHas('member_course', function ($query) {
                     $query->whereIn('status', ['0', '1', '2', '3']);
                 })
@@ -1698,7 +1863,6 @@ class MemberCourseController extends Controller
             $this->mark_as_active($request->member_course_id);
         } elseif ($request->input('status') == 5) {
             $this->mark_as_completed($request->member_course_id);
-
         }
         // Redirect back or return a response as needed
         return back();
@@ -1818,11 +1982,13 @@ class MemberCourseController extends Controller
             $member_course = MemberCourse::withTrashed()->find($member_course_id);
             if (is_null($member_course->deleted_at)) {
                 $member_course->delete();
+                $member_course->default_course->delete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->delete();
                 session()->flash('success', "Deleted successfully");
             } else {
                 $member_course->forceDelete();
+                $member_course->default_course->forceDelete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
                 session()->flash('success', "Force delete successfully");
@@ -1840,15 +2006,16 @@ class MemberCourseController extends Controller
     {
         try {
             DB::beginTransaction();
-            MemberCourse::withTrashed()->find($member_course_id)->restore();
+            $member_course = MemberCourse::withTrashed()->find($member_course_id);
+            $member_course->restore();
+            $member_course->default_course()->withTrashed()->restore();
             MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
-            Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->update(['deleted_at' => null]);
             DB::commit();
             session()->flash('success', "Restore successfully");
             return back();
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', "Restore failed");
+            session()->flash('danger', "Restore failed $e");
             return back();
         }
     }

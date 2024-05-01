@@ -112,7 +112,7 @@
             <label class="fw-bolder mt-3 form-label">Country</label>
             <div class="input-group">
 
-                <label class="input-group-text bg-label-info" for="country_select">Select Country</label>
+                {{-- <label class="input-group-text bg-label-info" for="country_select">Select Country</label> --}}
                 <select name="country" id="country_select"
                     class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}" required
                     data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
@@ -128,7 +128,7 @@
 
             <label class="fw-bolder mt-3 form-label">City</label>
             <div class="input-group">
-                <label class="input-group-text bg-label-warning" for="city_select">Select City</label>
+                {{-- <label class="input-group-text bg-label-warning" for="city_select">Select City</label> --}}
                 <select name="city" id="city_select" required
                     class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose city">
