@@ -1599,6 +1599,7 @@ class MemberCourseDetailsController extends Controller
 
     public function member_course_details($id)
     {
+        
         $data = MemberCourse::findOrFail($id);
 
         $mergedDetails = $data->member_course_details;
