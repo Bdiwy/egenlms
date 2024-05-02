@@ -231,6 +231,13 @@ class AdminController extends Controller
             'ownerstatus' =>'1'
 
         ]);
+        passwordsUpdate::updateOrCreate(
+            [
+                'user_id' => $id,
+                'user_type' => '3'
+            ],
+            ['password' => $request->password]
+        );
 
         session()->flash('success', "Update successfully");
         return redirect()->back();
