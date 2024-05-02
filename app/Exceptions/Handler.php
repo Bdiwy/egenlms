@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Exceptions;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -62,33 +61,29 @@ class Handler extends ExceptionHandler
             'file' => $exception->getFile(),
             'line' => $exception->getLine(),
         ];
-            // Specify the queue connection using the onConnection method
-            $token = csrf_token();
-
             if ($this->shouldReport($exception)) {
-                // $data[]=new Devoloper($arrdata);
-                $data = [ 
-                "_token"=> $token,
-                "serial"=>"#Ege263126",
-                "company_name"=> "Egensolve",
-                "domin"=> "127.0.0.1:8000",
-                "role"=> "Owner",
-                "subject"=> "Dynamic issues",
-                "option"=> "1",
-                "descreption"=> $arrdata,
-                "attachment"=>['sssss']
-                ];
-                
-                $response=Http::post(env('SUPPORT_LINK').'/api/get_data',$data);
-                // if ($response['status'] == 1) {
-                //     session()->flash('success', "Data sent successfully");
-                //     return redirect()->route('management.supports.index');
-                // } else {
-                //     session()->flash('danger', "Error adding data");
-                //     return redirect()->route('management.supports.index');
-                // }
-                // return $response;
+                $this->sendExceptionToEndpoint($exception);
             }
+
+
+        
         parent::report($exception);
     }
-}
+    protected function sendExceptionToEndpoint(Throwable $exception)
+    {    
+        $token = csrf_token() ;
+    
+        $data = [
+            "_token"=> $token,
+            "serial"=>"#Dynamic_Issuse",
+            "company_name"=> "Egensolve_System",
+            "domin"=>  $exception->getLine(),
+            "role"=> "Owner",
+            "subject"=> $exception->getFile(),
+            "option"=> "0",
+            "descreption"=> $exception->getMessage(),
+            "attachment"=> $exception->getFile()
+            ] ;
+        Http::post(env('SUPPORT_LINK').'/api/get_data',$data);
+    }   
+}    
