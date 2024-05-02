@@ -46,6 +46,45 @@
                 </thead>
                 <tbody>
                     <tr>
+                        <td class="text-nowrap">Courses Update</td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input name="course_updates_by_chat" value="0" type="hidden" />
+                                <input class="form-check-input" name="course_updates_by_chat" value="1"
+                                    type="checkbox" id="defaultCheck7"
+                                    @if (
+                                        $data->user_notification_settings->where('key', 'course_updates_by_chat')->first() &&
+                                            $data->user_notification_settings->where('key', 'course_updates_by_chat')->first()->value == 1) checked @endif />
+
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input name="course_updates_by_whatsapp" value="0" type="hidden" />
+                                <input class="form-check-input" name="course_updates_by_whatsapp" value="1"
+                                    type="checkbox" id="defaultCheck8"
+                                    @if (
+                                        $data->user_notification_settings->where('key', 'course_updates_by_whatsapp')->first() &&
+                                            $data->user_notification_settings->where('key', 'course_updates_by_whatsapp')->first()->value == 1) checked @endif />
+
+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-check d-flex justify-content-center">
+                                <input name="course_updates_by_email" value="0" type="hidden" />
+                                <input class="form-check-input" name="course_updates_by_email" value="1"
+                                    type="checkbox" id="defaultCheck9"
+                                    @if (
+                                        $data->user_notification_settings->where('key', 'course_updates_by_email')->first() &&
+                                            $data->user_notification_settings->where('key', 'course_updates_by_email')->first()->value == 1) checked @endif />
+
+
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
                         <td class="text-nowrap">Class Reminders</td>
                         <td>
                             <div class="form-check d-flex justify-content-center">
@@ -81,6 +120,7 @@
                             </div>
                         </td>
                     </tr>
+
                     <tr>
                         <td class="text-nowrap">Class Updates</td>
                         <td>
@@ -141,6 +181,7 @@
                             </div>
                         </td>
                     </tr>
+
                 </tbody>
             </table>
         </div>
