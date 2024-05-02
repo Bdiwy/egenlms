@@ -93,24 +93,7 @@ class HomeController extends Controller
     }
     public function home()
     {
-        $id_student = auth('student')->user()->id;
-        $categories = Advertis::get();
-        $student= [];
-        foreach ($categories as $entr) {
-            $studentsArray = json_decode($entr->close_student);
-            if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
-                $student[] = $entr;
-            }
-        }
-        return $student;
-        $students = [];
-        foreach ($categories as $entry) {
-            $studentsArray = json_decode($entry->students);
-            if (is_array($studentsArray) && in_array($id_student, $studentsArray)) {
-                $students[] = $entry;
-            }
-        }
-        // return $studentsArray;
+
         $parentid = $this->id();
         $user = Auth::guard('student')->user();
         $st_timezone = $user->timezone;
@@ -119,9 +102,15 @@ class HomeController extends Controller
         $teachersAndStudents = $this->getTeachersAndStudents($user->member_course);
         $data = $this->getParentCoursesData($today_search);
 
-        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data', 'students'));
+        return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
     }
-
+public function attachement($id)
+{
+    // $id = "NA==";
+    $id_=base64_decode($id);
+$session=MemberCourseDetails::find($id_);
+    return view('student.views.attachement',compact('session'));
+}
     private function getTeachersAndStudents($user_courses)
     {
         $teachersAndStudents = [];

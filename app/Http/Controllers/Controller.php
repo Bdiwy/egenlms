@@ -112,7 +112,7 @@ class Controller extends BaseController
                             500
                         );
                     } elseif ($statusCode === 404) {
-                        return "404";
+                        return "404"."\n\n" . system_details()->company_name . " Support team";
                     } else {
                         return response()->json(['error' => 'Unexpected Error'], 500);
                     }
@@ -511,8 +511,9 @@ class Controller extends BaseController
     {
         // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
         // $reciever [0=>student, 1=>teacher]
-        $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
-        if ($session->type == 3) {
+
+       $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
+       if ($session->type == 3) {
             $group_sessions = $session->groupSessions()->whereIn('student_id', $attendance)->get();
             foreach ($group_sessions as $group_session) {
                 $studentName = $group_session->student->name;
@@ -525,7 +526,9 @@ class Controller extends BaseController
                 $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
                 $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
                 $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
-
+                if($session->files){
+                    $domain = route('student.attachement',base64_encode($session->id));
+                }
                 if (is_null($customMessage)) {
                     if ($type == "1") {
                         // waiting
@@ -544,12 +547,13 @@ class Controller extends BaseController
                         $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                     } elseif ($type == "5") {
                         // teacher ended class
-                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n*" . system_details()->company_name . " Support team*";
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n". (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
+
                         $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . system_details()->company_name . " Support team";
+                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null). (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null)  . system_details()->company_name . " Support team";
                     } elseif ($type == "6") {
                         // teacher absent
-                        $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
+                        $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n*" . system_details()->company_name . "* Support team";
                         $AppMessage = "Session with " . $studentName . " has been marked as absent";
                         $emailMessage = "*Assalamu Alikum...*<br>Please keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.<br>Please check out policy for more details:<br>" . route('teacher.privacy') . "<br>Jzakom Allah khairan.<br>" . system_details()->company_name . " Support team";
                     } elseif ($type == "7") {
@@ -561,7 +565,7 @@ class Controller extends BaseController
                         // rejected cancel request
                         $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
                         $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
-                        $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn<br><br>" . system_details()->company_name . " Support team";
+                        $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn <br><br><b>" . system_details()->company_name . "</b> Support team";
                     } elseif ($type == "9") {
                         // cancel request
                         $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
@@ -578,6 +582,7 @@ class Controller extends BaseController
                         }
 
                     } else {
+
                         // nothing
                         return false;
                     }
@@ -641,6 +646,10 @@ class Controller extends BaseController
                 }
             }
         } else {
+            // $domain = "http:://".request()->getHttpHost()."/student/attachemet/".$session->id;
+            if($session->files){
+                $domain = route('student.attachement',base64_encode($session->id));
+            }
             $studentName = $session->student->name;
             $studentTime = date('h:i A', strtotime($session->student_time));
             $teacher_id = $session->teacher_id;
@@ -671,9 +680,9 @@ class Controller extends BaseController
                     $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                 } elseif ($type == "5") {
                     // teacher ended class
-                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . system_details()->company_name . " Support team*";
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
                     $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                    $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . system_details()->company_name . " Support team";
+                    $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team";
                 } elseif ($type == "6") {
                     // teacher absent
                     $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
@@ -688,7 +697,7 @@ class Controller extends BaseController
                     // rejected cancel request
                     $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
                     $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
-                    $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn<br><br>" . system_details()->company_name . " Support team";
+                    $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn <br><br><b>" . system_details()->company_name . "</b> Support team";
                 } elseif ($type == "9") {
                     // cancel request
                     $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
@@ -1748,24 +1757,24 @@ class Controller extends BaseController
             if ($flag == 0) {
                 // waiting
 
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Created Successfuly";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
-                $emailMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
+                $AppMessage = "*Assalam Alaikum* , \n".$parentName."Account is Created Successfuly";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName." We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course."."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course.! <br><br><b>" . system_details()->company_name . "</b> Support team";
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Active Successfuly";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " Exciting news! We're thrilled to announce that the course is now Active and ready for you to dive into.";
-                $emailMessage = "Assalam Alaikum , " . $parentName . "Exciting news! We're thrilled to announce that the course  is now Active and ready for you to dive into. ";
+                $AppMessage = "*Assalam Alaikum* , \n".$parentName."Account is Active Successfuly";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName." We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course"."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course <br><br><b>" . system_details()->company_name . "</b> Support team";
             } elseif ($status == "Deactive") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been deactivated.";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated. We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey ";
-                $emailMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated.  We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey";
+                $AppMessage = "*Assalam Alaikum* , \n".$parentName."Account has been deactivated.";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName."We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. "."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. <br><br><b>" . system_details()->company_name . "</b> Support team";
             } elseif ($status == "Suspended") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been Suspended";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
-                $emailMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
+                $AppMessage = "*Assalam Alaikum* , ".$parentName."Account has been Suspended";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName." We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us"."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us <br><br><b>" . system_details()->company_name . "</b> Support team";
             }
         } else {
             $whatsappMessage = $customMessage;
