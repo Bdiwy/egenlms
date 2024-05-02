@@ -18,15 +18,42 @@
             @include('management.components.header')
             <div class="card mt-4">
                 <div class="card-body">
-                    {{ Form::model($item, ['method' => 'PATCH', 'route' => ['management.members.member_courses.updateActivatecourse', $parent_id, $item->id, $memberCourse->id], 'class' => 'students_form', 'files' => false]) }}
+                    {{ Form::model($item, ['method' => 'PATCH', 'route' => ['management.members.member_courses.updateActivatecourse', $parent_id, $item->id, $memberCourse->id], 'class' => 'students_form', 'id' => 'students_form', 'files' => false]) }}
                     <div class="box-body">
 
 
                         <div class="row">
-                            <h4 class="fw-bolder text-center"> Schedule for Student : {{ $item->name }}
-                                {{ $parent->first_name }}</h4>
-                            <h5 class="text-center">Available Hours Count <span class="badge bg-primary">
-                                    {{ $available_hours_count }}</span></h5>
+                            <h4 class="fw-bolder text-center"> Schedule for Student :
+                                <a
+                                    href="{{ route('management.members.show', ['id' => $item->id]) }}">{{ $item->name }}</a>
+                                <a
+                                    href="{{ route('management.families.showy', ['id' => $parent->id]) }}">{{ $parent->first_name }}</a>
+                                <div><span style="font-size: medium;">
+                                        @if (is_null($parent->course_type))
+                                            <span class="badge bg-danger">Not added</span>
+                                        @else
+                                            <span class="badge bg-secondary">
+                                                @if ($parent->course_type == 0)
+                                                    Monthly
+                                                @elseif($parent->course_type == 1)
+                                                    Hourse per Course
+                                                @else
+                                                    Subscription
+                                                @endif
+                                            </span>
+                                        @endif
+                                    </span></div>
+
+                            </h4>
+                            @if ($parent->course_type == '2')
+                                <h5 class="text-center">Available Hours Count <span class="badge bg-primary">
+                                        {{ $available_hours_count }}</span>
+                                </h5>
+                            @elseif($parent->course_type == '0' or $parent->course_type == '1')
+                                <h5 class="text-center">Courses Hours Count <span class="badge bg-primary">
+                                        {{ $total_courses_hour_count }}</span>
+                                </h5>
+                            @endif
                             <div class="col-md-6">
                                 @php
                                     if (isset($resource['action']) && $resource['action'] == 'Edit') {
@@ -34,14 +61,16 @@
                                         $available_hours_count += $memberCourse->total_hours;
                                     }
                                 @endphp
-                                <label class="fw-bolder">Total Hours</label>
-                                {!! Form::number('suggested_total_hours', $hours_average, [
-                                    'id' => 'age',
-                                    'step' => '0.01',
-                                    'required',
-                                    'min' => '0',
-                                    'class' => "form-control {{ $errors->has('suggested_total_hours') ? 'is-invalid' : null }}",
-                                ]) !!}
+                                @if (in_array($parent->course_type, [1, 2]))
+                                    <label class="fw-bolder">Total Hours</label>
+                                    {!! Form::number('suggested_total_hours', $hours_average, [
+                                        'id' => 'age',
+                                        'step' => '0.01',
+                                        'required',
+                                        'min' => '0',
+                                        'class' => $errors->has('suggested_total_hours') ? 'form-control is-invalid' : 'form-control',
+                                    ]) !!}
+                                @endif
 
                                 <label class="fw-bolder mt-3">Courses</label>
                                 <select name="course_id" required
@@ -58,7 +87,7 @@
                                 </select>
 
                                 <label class="fw-bolder mt-3">Teacher</label>
-                                <select name="teacher_id" required
+                                <select name="teacher_id" required id='teacher'
                                         class="form-select {{ $errors->has('teacher_id') ? ' is-invalid' : null }}">
                                     <option selected disabled>Choose teacher</option>
                                     @foreach ($teachers as $teacher)
@@ -86,21 +115,16 @@
                                                class="form-control"/>
                                     </div>
                                 </div>
-
-                                <div class="d-none">
+                                <div class="">
                                     <label class="fw-bolder mt-3" for="s_hour_rate">Student Hour Rate</label>
                                     <div class="my-2">
                                         <div class="d-grid gap-1 mt-2 d-flex">
                                             <div class="form-check form-check-primary me-3">
                                                 <input name="s_hour_rate_type" class="form-check-input" type="radio"
-                                                       value="0"
-                                                       id="hour_rate_as_parent"
-                                                       @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                           @if (is_null($memberCourse->parent_hour_rate)) checked
+                                                       value="0" id="hour_rate_as_parent"
+                                                       @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->parent_hour_rate)) checked
                                                        @endif
-                                                       @else
-                                                           checked
-                                                    @endif
+                                                       @else checked @endif
                                                 />
                                                 <label class="form-check-label" for="hour_rate_as_parent">As Parent
                                                     Profile</label>
@@ -108,9 +132,7 @@
                                             <div class="form-check form-check-primary me-3">
                                                 <input name="s_hour_rate_type" class="form-check-input" type="radio"
                                                        value="1" id="hour_rate_custom"
-                                                       @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                           @if (!is_null($memberCourse->parent_hour_rate)) checked
-                                                    @endif
+                                                       @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (!is_null($memberCourse->parent_hour_rate)) checked @endif
                                                     @endif />
                                                 <label class="form-check-label" for="hour_rate_custom">Custom</label>
                                             </div>
@@ -121,11 +143,9 @@
                                             <input
                                                 class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
                                                 id="s_hour_rate" type="number" required name="s_hour_rate" step=".001"
-                                                @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                                                    @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
+                                                @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
                                                 disabled @else value="{{ $memberCourse->parent_hour_rate }}" @endif
-                                                @else
-                                                    value="{{$parent->hour_rate}}" disabled @endif
+                                                @else value="{{ $parent->hour_rate }}" disabled @endif
                                             />
                                         </div>
                                     </div>
@@ -135,25 +155,18 @@
                                         <div class="d-grid gap-1 mt-2 d-flex">
                                             <div class="form-check form-check-primary me-3">
                                                 <input name="t_hour_rate_type" class="form-check-input" type="radio"
-                                                       value="0"
-                                                       id="hour_rate_as_teacher"
-                                                       @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                           @if (is_null($memberCourse->teacher_hour_rate)) checked
+                                                       value="0" id="hour_rate_as_teacher"
+                                                       @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->teacher_hour_rate)) checked
                                                        @endif
-                                                       @else
-                                                           checked
-                                                    @endif
+                                                       @else checked @endif
                                                 />
                                                 <label class="form-check-label" for="hour_rate_as_teacher">As Teacher
                                                     Profile</label>
                                             </div>
                                             <div class="form-check form-check-primary me-3">
                                                 <input name="t_hour_rate_type" class="form-check-input" type="radio"
-                                                       value="1"
-                                                       id="t_hour_rate_custom"
-                                                       @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                           @if (!is_null($memberCourse->teacher_hour_rate)) checked
-                                                    @endif
+                                                       value="1" id="t_hour_rate_custom"
+                                                       @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (!is_null($memberCourse->teacher_hour_rate)) checked @endif
                                                     @endif />
                                                 <label class="form-check-label" for="t_hour_rate_custom">Custom</label>
                                             </div>
@@ -164,13 +177,32 @@
                                             <input
                                                 class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
                                                 id="t_hour_rate" type="number" required name="t_hour_rate" step=".001"
-                                                @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                                                    @if (is_null($memberCourse->teacher_hour_rate)) disabled
+                                                @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->teacher_hour_rate)) disabled
                                                 @else value="{{ $memberCourse->teacher_hour_rate }}" @endif
-                                                @else
-                                                    value="0" disabled
-                                                @endif
+                                                @else value="0" disabled @endif
                                             />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="fw-bolder mt-3">Course Edit Type</label>
+                                    <div class="my-2">
+                                        <div class="d-grid gap-1 mt-2 d-flex">
+                                            <div class="form-check form-check-primary me-3">
+                                                <input name="course_edit_type[]" class="form-check-input"
+                                                       type="checkbox"
+                                                       value="0" id="course_edit_current" checked/>
+                                                <label class="form-check-label" for="course_edit_current">Current
+                                                    Course</label>
+                                            </div>
+                                            <div class="form-check form-check-primary me-3">
+                                                <input name="course_edit_type[]" class="form-check-input"
+                                                       type="checkbox"
+                                                       value="1" id="course_edit_default"/>
+                                                <label class="form-check-label" for="course_edit_default">Default
+                                                    Course</label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -297,7 +329,7 @@
 
 
                     </div>
-                    <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+                    <button type="submit" class="btn btn-primary mt-4 sbmit_btn" id="sbmtBtn"> Submit</button>
 
                     {!! Form::close() !!}
                 </div>
@@ -311,9 +343,12 @@
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
-        @if(!is_null($conflict))
+        @if (!is_null($conflict))
         $('.sbmit_btn').on('click', function (e) {
             e.preventDefault();
             var form = $(this).parents('form');
@@ -363,8 +398,111 @@
                 enableTime: true,
                 noCalendar: true,
             });
+
+            $('#sbmtBtn').on('click', function (e) {
+                e.preventDefault()
+                let scheduleData = [];
+                let formData = {};
+                for (var pair of new FormData(document.getElementById('students_form'))) {
+                    if (pair[0] !== '_method') {
+                        formData[pair[0]] = pair[1];
+                    }
+                }
+                formData["parent_id"] = "{{$parent_id}}"
+                formData["mode"] = 0 // student
+                @if(isset($resource['action']) && $resource['action'] == "Approve Schedule Request" or isset($resource['new_action']) && $resource['new_action'] == 'Create New Copy')
+                    formData["type"] = 0 // store
+                @else
+                    formData["type"] = 1 // update
+                formData["member_course_id"] = "{{$memberCourse->id}}" // member_course_id
+                @endif
+                const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+                $('.day-select').each(function (index) {
+                    if ($(this).prop('checked')) {
+                        // Get the index of the checkbox (represents the day)
+                        let dayIndex = $(this).attr('name').match(/\d+/)[0];
+
+                        // Convert dayIndex to short name
+                        let dayShortName = daysOfWeekShort[dayIndex];
+
+                        // Get the time input value corresponding to the checked checkbox
+                        let time = $('input[name="schedule[' + dayIndex + '][time]"]').val();
+                        let duration = $('select[name="schedule[' + dayIndex + '][duration]"]').val();
+
+                        // Push the short name, time input value, and duration to the scheduleData array
+                        scheduleData.push({
+                            value: dayShortName,
+                            time: time,
+                            duration: duration
+                        });
+                    }
+                });
+
+                var form = $(this).parents('form');
+                $.ajax({
+                    url: link + "/management/check-teacher-availability",
+                    method: "POST",
+                    data: formData,
+                    breforeSend: function () {
+                        $('#sbmtBtn').text('Checking...');
+                    },
+                    success: function (data) {
+                        $('#sbmtBtn').text('Submit');
+                        if (data.status === 1) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 's_hour_rate',
+                                value: $('#s_hour_rate').val()
+                            }).appendTo('#students_form');
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 't_hour_rate',
+                                value: $('#t_hour_rate').val()
+                            }).appendTo('#students_form');
+                            form.submit();
+                        } else if (data.status === -1) {
+                            Swal.fire({
+                                title: "Error",
+                                html: data.msg,
+                                icon: "error",
+                                buttonsStyling: false,
+                            })
+                        } else {
+                            Swal.fire({
+                                html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
+                                icon: "question",
+                                buttonsStyling: false,
+                                showCancelButton: true,
+                                confirmButtonText: "Yes!",
+                                cancelButtonText: 'Cancel',
+                                customClass: {
+                                    confirmButton: "btn btn-primary mr-2",
+                                    cancelButton: "btn btn-danger ml-3"
+                                }
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $('<input>').attr({
+                                        type: 'hidden',
+                                        name: 's_hour_rate',
+                                        value: $('#s_hour_rate').val()
+                                    }).appendTo('#students_form');
+                                    $('<input>').attr({
+                                        type: 'hidden',
+                                        name: 't_hour_rate',
+                                        value: $('#t_hour_rate').val()
+                                    }).appendTo('#students_form');
+                                    form.submit();
+                                }
+                            });
+                        }
+                    }
+                })
+            })
+
         });
     </script>
+
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             // Get radio buttons and corresponding forms

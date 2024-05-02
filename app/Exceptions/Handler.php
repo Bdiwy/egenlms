@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Exceptions;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -7,6 +6,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
+
+use Illuminate\Support\Facades\Http;
 
 use App\Models\Teacher;
 use App\Mail\Devoloper;
@@ -60,12 +61,29 @@ class Handler extends ExceptionHandler
             'file' => $exception->getFile(),
             'line' => $exception->getLine(),
         ];
-            // Specify the queue connection using the onConnection method
-
             if ($this->shouldReport($exception)) {
-
-                Mail::to('egensolve@gmail.com')->queue(new Devoloper($arrdata));
+                $this->sendExceptionToEndpoint($exception);
             }
+
+
+        
         parent::report($exception);
     }
-}
+    protected function sendExceptionToEndpoint(Throwable $exception)
+    {    
+        $token = csrf_token() ;
+    
+        $data = [
+            "_token"=> $token,
+            "serial"=>"#Dynamic_Issuse",
+            "company_name"=> "Egensolve_System",
+            "domin"=>  $exception->getLine(),
+            "role"=> "Owner",
+            "subject"=> $exception->getFile(),
+            "option"=> "0",
+            "descreption"=> $exception->getMessage(),
+            "attachment"=> $exception->getFile()
+            ] ;
+        Http::post(env('SUPPORT_LINK').'/api/get_data',$data);
+    }   
+}    
