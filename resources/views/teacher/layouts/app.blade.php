@@ -101,6 +101,8 @@ use App\Models\Advertis;
         }
 @endphp
 {{--  --}}
+<div class="col-12">
+
 
 @foreach ($teachers as $student)
 @if ($student->type == 1)
@@ -114,10 +116,10 @@ use App\Models\Advertis;
             @csrf
             @method('DELETE')
             <button style=" position: absolute;
-            top: 20px;
-            right: 20px;
-            margin-top: -0.5rem;
-            margin-right: -0.5rem; " class="btn btn-danger btn-dismiss" type="submit">Dismiss</button>
+            top: 7px;
+            right: 7px;
+             "
+            class="btn-label-danger btn rounded" type="submit"><i class="fa-solid fa-xmark me-1"></i></button>
         </form>
         <br>
         <span>{{ $student->message }}</span>
@@ -131,18 +133,17 @@ use App\Models\Advertis;
             @csrf
             @method('DELETE')
             <button style=" position: absolute;
-            top: 20px;
-            right: 20px;
-            margin-top: -0.5rem;
-            margin-right: -0.5rem; "
-            class="btn btn-danger" type="submit">Dismiss</button>
+            top: 7px;
+            right: 7px;
+             "
+            class="btn-label-danger btn rounded" type="submit"><i class="fa-solid fa-xmark me-1"></i></button>
         </form>
         <br> {{ $student->message }} <br>
     </div>
 @endif
 @endforeach
 
-
+</div>
 
                             @yield('content')
                         </div>
