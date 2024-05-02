@@ -123,6 +123,7 @@ class TrialController extends Controller
 
     public function store(Request $request, $id)
     {
+        // return $request;
         try {
             DB::beginTransaction();
 

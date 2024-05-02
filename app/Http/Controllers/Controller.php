@@ -112,7 +112,7 @@ class Controller extends BaseController
                             500
                         );
                     } elseif ($statusCode === 404) {
-                        return "404";
+                        return "404"."\n\n" . system_details()->company_name . " Support team";
                     } else {
                         return response()->json(['error' => 'Unexpected Error'], 500);
                     }
@@ -1756,24 +1756,24 @@ class Controller extends BaseController
             if ($flag == 0) {
                 // waiting
 
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Created Successfuly";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
-                $emailMessage = "Assalam Alaikum , " . $parentName . "We're excited to inform you that you've been successfully enrolled in a new course , Congratulations on taking this step toward furthering your knowledge and skills!";
+                $AppMessage = "*Assalam Alaikum* , \n".$parentName."Account is Created Successfuly";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName." We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course."."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course.!<br><br>" . system_details()->company_name . " Support team";
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course is Active Successfuly";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " Exciting news! We're thrilled to announce that the course is now Active and ready for you to dive into.";
-                $emailMessage = "Assalam Alaikum , " . $parentName . "Exciting news! We're thrilled to announce that the course  is now Active and ready for you to dive into. ";
+                $AppMessage = "*Assalam Alaikum* , \n".$parentName."Account is Active Successfuly"."\n\n" . system_details()->company_name . " Support team";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName." We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course"."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course <br><br>" . system_details()->company_name . " Support team";
             } elseif ($status == "Deactive") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been deactivated.";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated. We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey ";
-                $emailMessage = "Assalam Alaikum , " . $parentName . "We regret to inform you that the course has been deactivated.  We understand this may inconvenience you, and we sincerely apologize for any disruption this may cause to your learning journey";
+                $AppMessage = "*Assalam Alaikum* , \n".$parentName."Account has been deactivated."."\n\n" . system_details()->company_name . " Support team";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName."We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. "."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us.<br><br>" . system_details()->company_name . " Support team";
             } elseif ($status == "Suspended") {
                 // canceled class / cancel request approved
-                $AppMessage = "Assalam Alaikum , " . $parentName . "Course has been Suspended";
-                $whatsappMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
-                $emailMessage = "Assalam Alaikum , " . $parentName . " We regret to inform you that the course has been temporarily Suspended During this suspension period, access to course materials and activities will be temporarily unavailable";
+                $AppMessage = "*Assalam Alaikum* , ".$parentName."Account has been Suspended"."\n\n" . system_details()->company_name . " Support team";
+                $whatsappMessage = "*Assalam Alaikum* , \n".$parentName." We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us"."\n\n" . system_details()->company_name . " Support team";
+                $emailMessage = "*Assalam Alaikum* , \n".$parentName."We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us<br><br>" . system_details()->company_name . " Support team";
             }
         } else {
             $whatsappMessage = $customMessage;
