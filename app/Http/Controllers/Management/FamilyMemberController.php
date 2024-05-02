@@ -354,7 +354,8 @@ class FamilyMemberController extends Controller
 
             $teacher_id = $request['teacher_id'];
             $duration = $request['duration'];
-            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+            // $checkTeacher = checkAvailablitiyTeacher($teacher_time,$duration,8);
+            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time,$duration);
 
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher

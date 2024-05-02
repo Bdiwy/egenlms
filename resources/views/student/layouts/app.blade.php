@@ -78,7 +78,6 @@
                             @php
                                 use App\Models\Advertis;
                                 $id_student = auth('student')->user()->id;
-
                                 // Retrieve advertisements closed by the student
                                 $arr_stuy = [];
                                 $categor = Advertis::get();
