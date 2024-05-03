@@ -8,7 +8,7 @@
 @endphp
 
 @extends('management.layouts.app')
-@permission('add-members')
+
 @section('content')
 <div class="col-12">
     @include('management.components.header')
@@ -41,7 +41,6 @@
     // });
 </script>
 @endsection
-@endpermission
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Get the form element
