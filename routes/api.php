@@ -26,5 +26,8 @@ use App\Http\Controllers\Management\SupportController;
 
 
 use App\Http\Controllers\API\Management\HomeController;
+use App\Http\Controllers\Management\NewRequestController;
 
 Route::prefix('whatsapp')->post('reviews', [HomeController::class, 'whatsappReviews']);
+
+Route::post('/store-new-request', [NewRequestController::class, 'storeFromWordPress']);
