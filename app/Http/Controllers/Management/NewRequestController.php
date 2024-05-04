@@ -17,6 +17,7 @@ use App\Models\MemberCourseDetails;
 // use Illuminate\Support\Facades\Date;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
+use Symfony\Contracts\Service\Attribute\Required;
 
 class NewRequestController extends Controller
 {
@@ -32,77 +33,77 @@ class NewRequestController extends Controller
         'header' => "New Request"
     ];
 
-    public function __construct(Request $request){
-        if($request->date_range){
+    public function __construct(Request $request)
+    {
+        if ($request->date_range) {
             $array_of_dates = explode(' to ', $request->date_range);
-            $count_of_array_of_dates= count($array_of_dates);
-            if($count_of_array_of_dates == 1){
+            $count_of_array_of_dates = count($array_of_dates);
+            if ($count_of_array_of_dates == 1) {
                 $from_date = explode(' to ', $request->date_range)[0];
-                $to_date = $from_date ;
-            }else{
+                $to_date = $from_date;
+            } else {
                 $from_date = explode(' to ', $request->date_range)[0];
                 $to_date = explode(' to ', $request->date_range)[1];
             }
-        }else{
+        } else {
             $from_date = null;
-            $to_date = null ;
+            $to_date = null;
         }
 
 
         $this->statVariable = [
             // regular classes
-            'totalRequests'      => NewRequest::
-            when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
-            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-            //     return $query->WhereDate('created_at', $today);
-            // })
-            ->count(),
+            'totalRequests'      => NewRequest::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                    return $query->whereBetween('created_at', [$from_date, $to_date]);
+                })
+                // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                //     return $query->WhereDate('created_at', $today);
+                // })
+                ->count(),
             'pendingRequests'    => NewRequest::whereIn('status', ['0'])
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
-            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-            //     return $query->WhereDate('created_at', $today);
-            // })
-            ->count(),
+                ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                    return $query->whereBetween('created_at', [$from_date, $to_date]);
+                })
+                // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                //     return $query->WhereDate('created_at', $today);
+                // })
+                ->count(),
             'onTrialRequests'    => NewRequest::whereIn('status', ['1'])
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
-            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-            //     return $query->WhereDate('created_at', $today);
-            // })
-            ->count(),
+                ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                    return $query->whereBetween('created_at', [$from_date, $to_date]);
+                })
+                // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                //     return $query->WhereDate('created_at', $today);
+                // })
+                ->count(),
             'paidRequests'     => NewRequest::whereIn('status', ['2'])
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
+                ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                    return $query->whereBetween('created_at', [$from_date, $to_date]);
+                })
 
-            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-            //     return $query->WhereDate('created_at', $today);
-            // })
-            ->count(),
+                // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                //     return $query->WhereDate('created_at', $today);
+                // })
+                ->count(),
             'unpaidRequests'     => NewRequest::whereIn('status', ['3'])
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
+                ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                    return $query->whereBetween('created_at', [$from_date, $to_date]);
+                })
 
-            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-            //     return $query->WhereDate('created_at', $today);
-            // })
-            ->count(),
+                // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                //     return $query->WhereDate('created_at', $today);
+                // })
+                ->count(),
 
             'archiveRequests'     => NewRequest::whereIn('status', ['4'])
-            ->when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-                    return $query->whereBetween('created_at', [$from_date , $to_date]);
-            })
+                ->when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                    return $query->whereBetween('created_at', [$from_date, $to_date]);
+                })
 
-            // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
-            //     return $query->WhereDate('created_at', $today);
-            // })
-            ->count(),
+                // ->when((!$request->has('date_range')||$request->date_range==null) , function ($query) use ($today) {
+                //     return $query->WhereDate('created_at', $today);
+                // })
+                ->count(),
 
 
 
@@ -116,26 +117,25 @@ class NewRequestController extends Controller
     {
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $array_of_dates = explode(' to ', $request->date_range);
-        $count_of_array_of_dates= count($array_of_dates);
-        if($count_of_array_of_dates == 1){
+        $count_of_array_of_dates = count($array_of_dates);
+        if ($count_of_array_of_dates == 1) {
             $from_date = explode(' to ', $request->date_range)[0];
-            $to_date = $from_date ;
-        }else{
+            $to_date = $from_date;
+        } else {
             $from_date = explode(' to ', $request->date_range)[0];
             $to_date = explode(' to ', $request->date_range)[1];
         }
 
         $stat = $this->statVariable;
-        $new_requests = NewRequest::
-        when($request->has('date_range')&&$request->date_range!=null, function ($query) use ($from_date , $to_date) {
-            return $query->whereBetween('created_at', [$from_date , $to_date]);
-        })
+        $new_requests = NewRequest::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+                return $query->whereBetween('created_at', [$from_date, $to_date]);
+            })
 
-        ->get();
+            ->get();
         $data = $new_requests;
         $resource = $this->resource;
         $titleOfTable =  $this->resource['title'];
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data','stat', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'stat', 'titleOfTable', 'resource'));
 
         // return view('management.views.salaries.index');
     }
@@ -146,17 +146,16 @@ class NewRequestController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Create New Request';
 
-        return view('management.views.' . $this->resource['view'] . '.create', compact( 'resource', 'countries', ));
+        return view('management.views.' . $this->resource['view'] . '.create', compact('resource', 'countries',));
     }
 
 
-    public function changeStatus(Request $request,$id)
+    public function changeStatus(Request $request, $id)
     {
         $new_request = NewRequest::findOrfail($id);
-        $new_request->update(['status'=>$request->status]);
-        session()->flash('success','Update New Request Status Successfully');
+        $new_request->update(['status' => $request->status]);
+        session()->flash('success', 'Update New Request Status Successfully');
         return redirect()->back();
-
     }
 
 
@@ -168,11 +167,11 @@ class NewRequestController extends Controller
         // $countries = DB::table('countries')->select('id','name')->get();
         // $currency = Currency::orderBy('id')->get();
         $date = NewRequest::count();
-        return view('management.views.' .$this->resource['view']. '.edit', compact('item', 'resource','date',));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'date',));
     }
 
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
 
         $rules =  [
@@ -183,8 +182,8 @@ class NewRequestController extends Controller
         ];
 
         $validator = Validator::make($request->all(), $rules);
-        if($validator->fails()) {
-            session()->flash('danger',$validator->errors()->all()[0]);
+        if ($validator->fails()) {
+            session()->flash('danger', $validator->errors()->all()[0]);
             return back();
         }
 
@@ -193,7 +192,7 @@ class NewRequestController extends Controller
         $item->update($inputs);
 
         session()->flash('success', __('teacher.salary.updated'));
-        return redirect()->route($this->resource['route'].'.index');
+        return redirect()->route($this->resource['route'] . '.index');
 
         // return view('management.views.' .$this->resource['view']. '.edit', compact('item', 'resource','date',));
     }
@@ -201,6 +200,8 @@ class NewRequestController extends Controller
 
     public function store(Request $request)
     {
+
+        // Output the subdomain
         $request->validate([
             'first_name' => 'required',
             'email' => 'required|email|unique:new_requests|unique:students|unique:users|unique:teachers',
@@ -216,39 +217,48 @@ class NewRequestController extends Controller
 
     public function storeFromWordPress(Request $request)
     {
+        $url = $request->url();
+        $parsedUrl = parse_url($url);
+        // Get the host
+        $host = $parsedUrl['host'];
+        // Split the host by dots
+        $parts = explode('.', $host);
+        // Extract the subdomain
+        $subdomain = $parts[count($parts) - 2] . '.' . $parts[count($parts) - 1];
+        $subdomain;
         // Validate the incoming data
         $validator = Validator::make($request->all(), [
             'first_name' => 'required',
-            'email' => 'required|email|unique:new_requests|unique:students|unique:users|unique:teachers',
             'phone' => 'required|unique:students',
-            'country' => 'required',
-            'course_name' => 'required',
+            'email' => 'required|email|unique:new_requests|unique:students|unique:users|unique:teachers',
+            'last_name' => 'nullable',
+            'country' => 'nullable',
+            'age' => 'nullable',
+            'gender' => 'nullable',
+            'status' => 'nullable',
+            'trial_date' => 'nullable',
+            'trial_time' => 'nullable',
+            'teacher' => 'nullable',
+            'course_name' => 'nullable',
+            'note' => 'nullable',
         ]);
-
         // Check if validation fails
         if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+            return redirect()->route('tray-again');
         }
-
         // If validation passes, create the record
-        $newRequest = NewRequest::create($request->all());
-
+        $newRequest = NewRequest::create($request->only([
+            'first_name', 'last_name', 'phone', 'country', 'email', 'gender', 'age', 'status',
+            'trial_date', 'trial_time', 'teacher', 'course_name', 'note'
+        ]));
         // Return success response
-        return response()->json(['message' => 'New Request added successfully'], 201);
+        return redirect()->url($subdomain.'/Thank-you');
     }
-
-
-
     public function destroy($id)
     {
-
         $teacher_salary = NewRequest::find($id);
         $teacher_salary->delete();
         session()->flash('success', "Deleted successfully");
-
         return back();
-
-
     }
-
 }
