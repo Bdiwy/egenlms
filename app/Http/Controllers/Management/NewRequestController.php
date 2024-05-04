@@ -207,13 +207,34 @@ class NewRequestController extends Controller
             'phone' => 'required|unique:students',
             'country' => 'required',
             'course_name' => 'required',
-
-
         ]);
         $inputs = $request->except('timezone_diff');
         $newUser = NewRequest::create($inputs);
         session()->flash('success', 'New Request added');
         return redirect()->route($this->resource['route'] . '.index');
+    }
+
+    public function storeFromWordPress(Request $request)
+    {
+        // Validate the incoming data
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required',
+            'email' => 'required|email|unique:new_requests|unique:students|unique:users|unique:teachers',
+            'phone' => 'required|unique:students',
+            'country' => 'required',
+            'course_name' => 'required',
+        ]);
+
+        // Check if validation fails
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        // If validation passes, create the record
+        $newRequest = NewRequest::create($request->all());
+
+        // Return success response
+        return response()->json(['message' => 'New Request added successfully'], 201);
     }
 
 
