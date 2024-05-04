@@ -233,54 +233,55 @@
         {{-- <div class="pagination-no_spacing mt-4">
             {!! $data->links() !!}
         </div> --}}
-        @endsection
+    </div>
+@endsection
 
-        @section('scripts')
-            <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-            <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+@section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
-            <script>
-                $('.deleteStud').on('click', function (e) {
+    <script>
+        $('.deleteStud').on('click', function (e) {
 
-                    e.preventDefault();
-                    var form = $(this).parents('form');
-                    Swal.fire({
-                        html: `Are you sure you want to <strong>Delete</strong> ?`,
-                        icon: "question",
-                        buttonsStyling: false,
-                        showCancelButton: true,
-                        confirmButtonText: "Ok!",
-                        cancelButtonText: 'Nope, cancel it',
-                        customClass: {
-                            confirmButton: "btn btn-primary mr-2",
-                            cancelButton: "btn btn-danger ml-3"
-                        }
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            form.submit();
-                        }
-                    });
-                });
-                $('.restoreStud').on('click', function (e) {
-                    e.preventDefault();
-                    var form = $(this).parents('form');
-                    Swal.fire({
-                        html: `Are you sure you want to <strong>Restore</strong> ?`,
-                        icon: "question",
-                        buttonsStyling: false,
-                        showCancelButton: true,
-                        confirmButtonText: "Ok!",
-                        cancelButtonText: 'Nope, cancel it',
-                        customClass: {
-                            confirmButton: "btn btn-primary mr-2",
-                            cancelButton: "btn btn-danger ml-3"
-                        }
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            form.submit();
-                        }
-                    });
-                });
-            </script>
-        @endsection
-        @endpermission
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+        $('.restoreStud').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Restore</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    </script>
+@endsection
+@endpermission
