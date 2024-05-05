@@ -184,8 +184,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
+    Route::resource('staff-salaries', 'StaffSalariesController');
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
+    Route::get('staff-salaries/filter/{id?}', 'StaffSalariesController@onescope')->name('staff-salaries.onscope');
     Route::delete('teacher/delete/bouns/{id}', 'TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended

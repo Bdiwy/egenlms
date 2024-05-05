@@ -7,6 +7,8 @@ use App\Models\Setting;
 use App\Mail\BackupEmail;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
+use Spatie\DbDumper\Databases\MySql;
+use Spatie\DbDumper\Compressors\GzipCompressor;
 
 class DatabaseBackup extends Command
 {
@@ -32,13 +34,15 @@ class DatabaseBackup extends Command
     public function handle()
     {
         $filename = "backup-" . Carbon::now()->format('Y-m-d') . ".gz";
-        $command = "mysqldump -u " . env('DB_USERNAME') . " -p'" . env('DB_PASSWORD') . "' " . env('DB_DATABASE') . "  --no-tablespaces -C | gzip > " . public_path("DBbackup\/") . $filename;
-        $returnVar = NULL;
-        $output  = NULL;
 
-        exec($command, $output, $returnVar);
+        MySql::create()
+            ->setDbName(env('DB_DATABASE'))
+            ->setUserName(env('DB_USERNAME'))
+            ->setPassword(env('DB_PASSWORD'))
+            ->useCompressor(new GzipCompressor())
+            ->dumpToFile(public_path("DBbackup/") . $filename);
 
         $email = Setting::first()->backup_email;
-        Mail::to($email)->queue(new BackupEmail(asset("DBbackup/$filename")));
+        Mail::to($email)->queue(new BackupEmail(public_path("DBbackup/") . $filename));
     }
 }
