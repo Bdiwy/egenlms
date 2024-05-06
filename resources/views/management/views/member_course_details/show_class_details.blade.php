@@ -1,4 +1,5 @@
 @php
+    use Carbon\Carbon;
     $haspermissionClassAction = false;
     @endphp
 
@@ -202,7 +203,7 @@
 
                                         @php $allowedValues = [5, 6, 7]; @endphp
                                         @if (in_array($data->status, $allowedValues))
-                                           <a href="{{route('management.ClassHistory', App\Models\MemberCourseDetails::select('id')->where('reschedual_from',$data->id)->first()->id)}}">(to)</a> 
+                                           <a href="{{route('management.ClassHistory', App\Models\MemberCourseDetails::select('id')->where('reschedual_from',$data->id)->first()->id)}}">(to)</a>
                                         @endif
 
                                         {!! !is_null($data->re_status)
@@ -372,7 +373,7 @@
                                         <div class="timeline-header mb-1">
                                             <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
                                             <small
-                                                class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
+                                                class="text-muted">{{ Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
                                         </div>
                                         <p class="mb-2">
                                             @if ($timelines->causer_type == 'App\Models\Teacher')
