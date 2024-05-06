@@ -60,13 +60,25 @@
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
        data-bs-auto-close="outside" aria-expanded="false">
         <i class="bx bx-bell bx-sm"></i>
-        @php $requesty_classes = App\Models\Cancel_request::where('to_user',Auth::guard('student')->user()->id)->orWhere('user_id',Auth::guard('student')->user()->id)->whereExists(function ($query) {
-                        $query->selectRaw(1)
+        @php 
+        
+        $today = Carbon\Carbon::today(); // Use Carbon for clear date handling
+            $requesty_classes = App\Models\Cancel_request::where('to_user', Auth::guard('student')->user()->id)
+                ->orWhere('user_id', Auth::guard('student')->user()->id)
+                ->whereExists(function ($query) use ($today) {
+                    $query
+                        ->selectRaw(1)
                         ->from('member_course_details')
                         ->whereColumn('member_course_details.id', 'cancel_requests.class_id');
-                    })->where('status', 0)
-                        ->orWhere([['status', 1], ['updated_at', '<=', Carbon\Carbon::now()->subDay()]])
-                        ->orWhere([['status', 2], ['updated_at', '<=', Carbon\Carbon::now()->subDay()]]); @endphp
+                })
+                ->where(function ($query) use ($today) {
+                    // Handle both '0' and non-'0' status within the same day
+                    $query->where('status', '0');
+                    $query->orWhere(function ($subQuery) use ($today) {
+                        $subQuery->where('status', '!=', '0')->whereDate('updated_at','>=', $today); // Filter non-'0' by created date
+                    });
+                });
+                        @endphp
 
         @if ($requesty_classes->count() > 0)
             <span class="badge bg-danger rounded-pill badge-notifications">{{ $requesty_classes->count() }}</span>

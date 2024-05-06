@@ -18,7 +18,7 @@
                 <h5 class="card-title mt-3" >System Support - All Issues </h5>
             </div>
             <div class="card-header d-flex justify-content-end">
-                
+
                 <div class="d-flex justify-content-between" style="margin-right:16px;">
                     <select name="role" id="filter_select" class="form-control">
                         <option value="all" selected>All</option>
@@ -53,7 +53,7 @@
                     <tbody class="table-border-bottom-0">
                         @foreach ($datas as $item)
                         @if ($item['option'] == 0)
-                        <tr id="issuesTable" > 
+                        <tr id="issuesTable" >
                             <td class="ps-0" style="padding-top:30px;">
                                 <div class="d-flex align-items-center">
                                     <div class="avatar me-2">
@@ -65,12 +65,12 @@
                                 <h6 class="mb-0">{{ $item['descreption'] }}</h6>
                             </td>
                             <td>
-                                <span class="{{ 
-                                    $item['status'] === 'Complete' ? 'badge bg-success' : 
-                                    ($item['status'] === 'Progress' || $item['status'] === 'Pending' ? 'badge bg-warning' : 
-                                    ($item['status'] === 'Waiting' ? 'badge bg-primary' : 
-                                    ($item['status'] === 'Reject' ? 'badge bg-danger' : 
-                                    ($item['status'] === 'Accept' ? 'badge bg-info' : 'badge bg-primary')))) 
+                                <span class="{{
+                                    $item['status'] === 'Complete' ? 'badge bg-success' :
+                                    ($item['status'] === 'Progress' || $item['status'] === 'Pending' ? 'badge bg-warning' :
+                                    ($item['status'] === 'Waiting' ? 'badge bg-primary' :
+                                    ($item['status'] === 'Reject' ? 'badge bg-danger' :
+                                    ($item['status'] === 'Accept' ? 'badge bg-info' : 'badge bg-primary'))))
                                 }}">
                                     {{ $item['status'] }}
                                 </span>
@@ -102,7 +102,7 @@
                         </tr>
                         @endif
                         @endforeach
-            
+
                         @foreach ($datas as $item)
                         @if ($item['option'] == 1)
                         <tr id="suggestionTable" >
@@ -117,12 +117,12 @@
                                 <h6 class="mb-0">{{ $item['descreption'] }}</h6>
                             </td>
                             <td>
-                                <span class="{{ 
-                                    $item['status'] === 'Complete' ? 'badge bg-success' : 
-                                    ($item['status'] === 'Progress' || $item['status'] === 'Pending' ? 'badge bg-warning' : 
-                                    ($item['status'] === 'Waiting' ? 'badge bg-primary' : 
-                                    ($item['status'] === 'Reject' ? 'badge bg-danger' : 
-                                    ($item['status'] === 'Accept' ? 'badge bg-info' : 'badge bg-primary')))) 
+                                <span class="{{
+                                    $item['status'] === 'Complete' ? 'badge bg-success' :
+                                    ($item['status'] === 'Progress' || $item['status'] === 'Pending' ? 'badge bg-warning' :
+                                    ($item['status'] === 'Waiting' ? 'badge bg-primary' :
+                                    ($item['status'] === 'Reject' ? 'badge bg-danger' :
+                                    ($item['status'] === 'Accept' ? 'badge bg-info' : 'badge bg-primary'))))
                                 }}">
                                     {{ $item['status'] }}
                                 </span>
@@ -157,7 +157,7 @@
                     </tbody>
                 </table>
             </div>
-            
+
             </div>
         </div>
     </div>
@@ -192,7 +192,7 @@
         }
     });
 
-    
+
 });
 
 </script>
