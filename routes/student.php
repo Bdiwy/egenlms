@@ -15,7 +15,9 @@ use App\Http\Controllers\StartMeetingController;
 | is assigned the "web" middleware group. Enjoy building your Student!
 |
 */
-
+Route::prefix('student')->namespace('Student')->name('student.')->group(function () {
+    Route::get('attachement/{id}', 'HomeController@attachement')->name('attachement');
+});
 Route::get('/student', function () {
     return redirect('/student/signin');
 });
@@ -46,7 +48,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
         Route::middleware(['phoneVerified'])->group(function () {
             Route::get('home', 'HomeController@home')->name('home');
             Route::delete('deleteStudent/{id}', 'HomeController@deleteStudent')->name('delet_adverts');
-            Route::get('attachement/{id}', 'HomeController@attachement')->name('attachement');
+
             Route::get('request-trial', 'StudentTrialController@index')->name('trial');
             Route::post('request-trial', 'StudentTrialController@store')->name('request-trial');
             Route::get('timetable', 'HomeController@timetable')->name('timetable');

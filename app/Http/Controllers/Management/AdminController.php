@@ -109,13 +109,6 @@ class AdminController extends Controller
             'status' => 'required',
             'salary' => 'required',
         ]);
-
-        // $validator = Validator::make($request->all(), $rules);
-        // if($validator->fails()) {
-        //     session()->flash('danger',$validator->errors()->all()[0]);
-        //     return back()->withInput();
-        // }
-
         DB::beginTransaction();
 
         $user = User::create([
