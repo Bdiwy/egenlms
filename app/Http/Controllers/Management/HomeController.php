@@ -136,15 +136,18 @@ class HomeController extends Controller
 
         if (is_null($is_status) && is_null($is_trial) && is_null($is_helper)) {
             $data = $const_data->whereIn('class_status', ['1', '2', '5'])->orderBy('admin_time', 'ASC')->get();
+            // return $data;
         } else if (!is_null($is_trial)) {
             $parameter = $is_trial;
             $type = 'trial';
             if ($is_trial == 0) {
                 $data = $const_data->whereIn('class_status', ['1', '2', '5'])
                     ->where('type', '2')->orderBy('admin_time', 'ASC')->get();
+
             } else {
                 $data = $const_data->whereIn('class_status', ['1', '2', '5'])
                     ->where([['status', $is_trial]])->where('type', '2')->orderBy('admin_time', 'ASC')->get();
+
             }
         } elseif (!is_null($is_status)) {
             $parameter = $is_status;
@@ -173,12 +176,15 @@ class HomeController extends Controller
                 default:
                     $data = $const_data->whereIn('class_status', ['1', '2', '5'])->where([['status', $is_status]])->orderBy('admin_time', 'ASC')->get();
             }
+
         } elseif (!is_null($is_helper)) {
             $data = [];
+
             $parameter = $is_helper;
             $type = 'helper';
             switch ($is_helper) {
                 case 1:
+
                     foreach ($const_data as $session) {
                         $last_session = MemberCourseDetails::with('teacher')->select('id')->where('member_course_id', $session->member_course_id)->orderBy('admin_date', 'desc')->first();
                         if ($session->id == $last_session->id) {
@@ -187,6 +193,7 @@ class HomeController extends Controller
                     }
                     break;
                 case 2:
+
                     $currentHour = Carbon::now();
                     foreach ($const_data as $session) {
                         $session_time = Carbon::parse($session->admin_time);
@@ -197,6 +204,7 @@ class HomeController extends Controller
                     break;
             }
         }
+
         $totalClasses = 0;
         $pendingClasses = 0;
         $waitingClasses = 0;

@@ -561,8 +561,8 @@ class HomeController extends Controller
         DB::beginTransaction();
         $request->validate([
             'class_id' => 'required|numeric',
-            'homework' => 'required|string|max:255',
-            'summary' => 'required|string|max:255',
+            'homework' => 'required|string|max:600',
+            'summary' => 'required|string|max:600',
             'notes' => 'nullable|string|max:255',
             'attendance' => 'nullable|array|min:2',
             'images.*' => 'nullable|mimes:jpeg,png,pdf|max:2048',

@@ -273,23 +273,20 @@ class SalariesController extends Controller
                     ['teacher_id', $teacher->id],
                     ['month', $request->month]
                 ])->get();
-// return $bonus_fines;
-                $bonus=0;
-foreach($bonus_fines as $bonus_fine)
-{
-   if($bonus_fine->type == 1){
-    $bonus +=$bonus_fine->amount;
-   }
-   else
-   {
-    $fine +=$bonus_fine->amount;
-   }
-}
+                // return $bonus_fines;
+                $bonus = 0;
+                foreach ($bonus_fines as $bonus_fine) {
+                    if ($bonus_fine->type == 1) {
+                        $bonus += $bonus_fine->amount;
+                    } else {
+                        $fine += $bonus_fine->amount;
+                    }
+                }
                 $data = array(
-                    'total_amount' => $total_price,
+                    'total_amount' => ($total_price + $bonus - $fine),
                     'fixed' => $fixed_salay,
                     'fine' => $fine,
-                    'gift' =>$bonus,
+                    'gift' => $bonus,
                     'total_hours' => $total_hours_number,
                     'student_absent_hours_trial' => $student_absent_hours_trial,
                     'teacher_absent_hours_trial' => $teacher_absent_hours_trial,
@@ -316,8 +313,8 @@ foreach($bonus_fines as $bonus_fine)
                     'to_date' => $to_date,
                 );
                 $teacher_salary = TeacherSalary::create($data);
-                $message = "*Assalamu Alaikum*\n\n*Teacher:* ".$teacher->first_name."\n\n"."This message contains all the details of your Salary for the month of :*".$data['month']."*\n\n*From Day:* ".$data['from_date']. "*To Day:* ".$data['to_date']."\n*Student Absent Hours:* ".$student_absent_hours."\n*Attended Hours:* ".$attended_hours."\n*Total Hours:* ".$total_hours_number."\n*Total Amount:* ". $total_price.$teacher->currency."\n\n*".system_details()->company_name."* Support team";
-               $this->sendSAlaryTeacherByAllMethods($teacher->id, $message);
+                $message = "*Assalamu Alaikum*\n\n*Teacher:* " . $teacher->first_name . "\n\n" . "This message contains all the details of your Salary for the month of :*" . $data['month'] . "*\n\n*From Day:* " . $data['from_date'] . "*To Day:* " . $data['to_date'] . "\n*Student Absent Hours:* " . $student_absent_hours . "\n*Attended Hours:* " . $attended_hours . "\n*Total Hours:* " . $total_hours_number . "\n*Total Amount:* " . $total_price . $teacher->currency . "\n\n*" . system_details()->company_name . "* Support team";
+                $this->sendSAlaryTeacherByAllMethods($teacher->id, $message);
             }
             session()->flash('success', 'Salary Generated Successfully');
             return redirect()->back();
