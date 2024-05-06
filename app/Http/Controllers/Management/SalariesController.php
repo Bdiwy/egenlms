@@ -133,7 +133,7 @@ class SalariesController extends Controller
             $all_teachers = Teacher::whereIn('id', $request->teachers)->get();
             foreach ($all_teachers as $teacher) {
 
-                $teacher_salaries = TeacherSalary::select("teacher_id")->where([['teacher_id', $teacher->id], ['month', $request->month], ['type', 1]]);
+                $teacher_salaries = TeacherSalary::select("teacher_id")->where([['teacher_id', $teacher->id], ['month', $request->month]]);
 
                 if ($teacher_salaries->count() != 0) {
                     foreach ($teacher_salaries->get() as $value) {
