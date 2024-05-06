@@ -33,16 +33,18 @@ class DatabaseBackup extends Command
      */
     public function handle()
     {
-        $filename = "backup-" . Carbon::now()->format('Y-m-d') . ".gz";
-
-        MySql::create()
-            ->setDbName(env('DB_DATABASE'))
-            ->setUserName(env('DB_USERNAME'))
-            ->setPassword(env('DB_PASSWORD'))
-            ->useCompressor(new GzipCompressor())
-            ->dumpToFile(public_path("DBbackup/") . $filename);
-
         $email = Setting::first()->backup_email;
-        Mail::to($email)->queue(new BackupEmail(public_path("DBbackup/") . $filename));
+
+        if (!is_null($email)) {
+            $filename = "backup-" . Carbon::now()->format('Y-m-d') . ".gz";
+
+            MySql::create()
+                ->setDbName(env('DB_DATABASE'))
+                ->setUserName(env('DB_USERNAME'))
+                ->setPassword(env('DB_PASSWORD'))
+                ->useCompressor(new GzipCompressor())
+                ->dumpToFile(public_path("DBbackup/") . $filename);
+            Mail::to($email)->queue(new BackupEmail(public_path("DBbackup/") . $filename));
+        }
     }
 }

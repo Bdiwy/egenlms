@@ -1497,6 +1497,7 @@ class MemberCourseDetailsController extends Controller
 
     public function add_classes(Request $request)
     {
+//        return $request;
         $request->validate([
             'member_course_id' => 'required|numeric',
             'date' => 'required|date',
@@ -1599,7 +1600,7 @@ class MemberCourseDetailsController extends Controller
 
     public function member_course_details($id)
     {
-        
+
         $data = MemberCourse::findOrFail($id);
 
         $mergedDetails = $data->member_course_details;
