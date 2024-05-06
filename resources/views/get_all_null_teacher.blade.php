@@ -47,7 +47,7 @@
                                     <tr>
                                         <td>{{ $counter++ }}</td>
                                         <td class="ps-0">
-                                            <a href="{{ 'management.families.showy', $item->id) }}">
+                                            <a href="{{ route('management.teachers.showy', $item->id) }}">
 
                                                 <div class="d-flex">
                                                     <div class="avatar me-2">
