@@ -78,10 +78,7 @@ $(function () {
     }
 
     $('.basicFlatpickr').flatpickr();
-    $('.basicFlatpickr_reschedual').flatpickr({
-        minDate: 'today',
-
-    });
+    $('.basicFlatpickr_reschedual').flatpickr();
     $('.flatbicker__reschedual').flatpickr({
         enableTime: true,
         noCalendar: true,

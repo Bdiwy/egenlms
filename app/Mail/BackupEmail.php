@@ -48,7 +48,7 @@ class BackupEmail extends Mailable
      *
      * @return \Illuminate\Mail\Mailables\Content
      */
-    public function content()
+    public function content() 
     {
         return new Content(
             view: 'management.emails.dbbackup',
