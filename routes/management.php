@@ -69,6 +69,14 @@ Route::get('run', function () {
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
+
+    Route::get('nullable-group', function () {
+        return view('get_all_null');
+    });
+    Route::get('nullable-group-teacher', function () {
+        return view('get_all_null_teahcer');
+    });
+
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
