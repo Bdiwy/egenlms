@@ -1495,6 +1495,63 @@ class MemberCourseDetailsController extends Controller
         return redirect()->route('management.members.show', $id);
     }
 
+    public function addClassCheckAvailability(Request $request)
+    {
+//        return $request;
+        if (is_null($request->date) or is_null($request->time)) {
+            return response()->json([
+                "msg" => "Please provide a date and time",
+                "status" => -1
+            ]);
+        }
+
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where('teacher_id', $request->teacher_id)
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+            ->where('teacher_id', $request->teacher_id)
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
+
+        $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+
+        $final_result = ["status" => 1, "sessions" => ["conflict_number" => 0, "conflicted_sessions" => []], "courses" => ["conflict_number" => 0, "conflicted_courses" => []]];
+
+        $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
+
+        if (!$result[0]) {
+            $final_result["sessions"]["conflict_number"] += $result[1]["conflicted_sessions_number"];
+            foreach ($result[1]["sessions"] as $session_conflict) {
+                $final_result["sessions"]["conflicted_sessions"][] = $session_conflict;
+            }
+
+            $final_result["courses"]["conflict_number"] += $result[2]["conflicted_courses_number"];
+            foreach ($result[2]["courses"] as $course_conflict) {
+                $final_result["courses"]["conflicted_courses"][] = $course_conflict;
+            }
+
+            $final_result["status"] = 0;
+        }
+
+        $msg = "You have " . ($final_result["sessions"]["conflict_number"] != 0 ? "<b>" . $final_result["sessions"]["conflict_number"] . " session" . ($final_result["sessions"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . ($final_result["courses"]["conflict_number"] != 0 ? ($final_result["sessions"]["conflict_number"] != 0 ? " and " : null) . "<b>" . $final_result["courses"]["conflict_number"] . " default course" . ($final_result["courses"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . " conflicting with this date and time";
+
+        if ($final_result["sessions"]["conflict_number"] == 1 and $final_result["courses"]["conflict_number"] == 0) {
+            $msg = $final_result["sessions"]["conflicted_sessions"][0];
+        }
+
+        if ($final_result["sessions"]["conflict_number"] == 0 and $final_result["courses"]["conflict_number"] == 1) {
+            $msg = $final_result["courses"]["conflicted_courses"][0];
+        }
+
+        return response()->json([
+            "msg" => $msg,
+            "status" => $final_result["status"]
+        ]);
+    }
+
     public function add_classes(Request $request)
     {
 //        return $request;
@@ -1527,41 +1584,57 @@ class MemberCourseDetailsController extends Controller
         $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
         $duration = $request['duration'];
-        $teacher_id = $teacherID;
-        $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
 
+        $datefor = Carbon::parse($date); // Replace with your date
+        $shortDayName = $datefor->format('D');
+        # this is mean no classes found in this date and time according to teacher
+        $classesinputs['parent_id'] = $parentID;
+        $classesinputs['student_id'] = $childID;
+        $classesinputs['teacher_id'] = $teacherID;
+        $classesinputs['user_id'] = Auth::user()->id;
+        $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+        $classesinputs['student_date'] = $student_time;
+        $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+        $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+        $classesinputs['student_time'] = $student_time;
+        $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+        $classesinputs['day'] = day_code($shortDayName);
+        $classesinputs['duration'] = $duration;
+        $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+        $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+        $classesinputs['class_status'] = $memberCourse->status; # Status of payment (course status)
+        $classesinputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+        $classesinputs['active_course_id'] = $memberCourse->course_id;
+        $classesinputs['member_course_id'] = $request->member_course_id;
+        MemberCourseDetails::create($classesinputs);
 
-        if ($checkTeacher[0]) {
-            $datefor = Carbon::parse($date); // Replace with your date
-            $shortDayName = $datefor->format('D');
-            # this is mean no classes found in this date and time according to teacher
-            $classesinputs['parent_id'] = $parentID;
-            $classesinputs['student_id'] = $childID;
-            $classesinputs['teacher_id'] = $teacherID;
-            $classesinputs['user_id'] = Auth::user()->id;
-            $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-            $classesinputs['student_date'] = $student_time;
-            $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-            $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-            $classesinputs['student_time'] = $student_time;
-            $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-            $classesinputs['day'] = day_code($shortDayName);
-            $classesinputs['duration'] = $duration;
-            $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-            $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-            $classesinputs['class_status'] = $memberCourse->status; # Status of payment (course status)
-            $classesinputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-            $classesinputs['active_course_id'] = $memberCourse->course_id;
-            $classesinputs['member_course_id'] = $request->member_course_id;
-            MemberCourseDetails::create($classesinputs);
-            session()->flash('success', "Added successfully");
-            return redirect()->back();
-        } else {
-            # this is mean classes found in this date and time according to teacher
-            session()->flash('danger', "$checkTeacher[1]");
-            // return redirect()->route('management.members.show', $student_id)->withInput();
-            return redirect()->back()->withInput();
+        if ($request->accounting_statement == 1) {
+            $course_hours = $memberCourse->total_hours;
+            $course_price = $memberCourse->price;
+
+            if (!is_null($course_price)) {
+                $course_hour_rate = $memberCourse->price / $memberCourse->total_hours;
+            } else if (!is_null($memberCourse->parent_hour_rate)) {
+                $course_hour_rate = $memberCourse->parent_hour_rate;
+            } else {
+                $course_hour_rate = $memberCourse->parent->hour_rate;
+            }
+
+            $memberCourse->total_hours = $course_hours + $duration / 60;
+            $memberCourse->price = $course_price + $course_hour_rate * $duration / 60;
+            $memberCourse->save();
+
+            if (!is_null($memberCourse->has_invoice) && $memberCourse->has_invoice != 0) {
+                if ($memberCourse->invoice->status == 0) {
+                    $invoice_price = $memberCourse->invoice->price;
+                    $memberCourse->invoice->price = $invoice_price + $course_hour_rate * $duration / 60;
+                    $memberCourse->invoice->save();
+                }
+            }
         }
+
+        session()->flash('success', "Added successfully");
+        return redirect()->back();
     }
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
