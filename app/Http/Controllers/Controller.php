@@ -235,6 +235,7 @@ class Controller extends BaseController
                 $parent->id
             ]])->get();
             foreach ($settingsOFUser as $userSetting) {
+          if($system_notify== "invoice"){
                 if ($userSetting->key == 'invoice_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
                     $this->whatsappSender([$sendToGroup, $sendToPhone], "$message", "low");
@@ -245,6 +246,19 @@ class Controller extends BaseController
                     Mail::to($email)->queue(new InvoiceEmail($emailData));
                     return true;
                 }
+            }
+            else{
+                if ($userSetting->key == 'invoice_reminders_by_whatsapp' && $userSetting->value == '1') {
+                    // parent want invoice to whatsapp
+                    $this->whatsappSender([$sendToGroup, $sendToPhone], "$message", "low");
+                }
+
+                if ($userSetting->key == 'invoice_reminders_by_email' && $userSetting->value == '1') {
+                    // parent want invoice to email
+                    Mail::to($email)->queue(new InvoiceEmail($emailData));
+                    return true;
+                }
+            }
             }
         } elseif ($invoicey[$system_notify] == '2') {
             // system chat
