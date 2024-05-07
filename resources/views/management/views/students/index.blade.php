@@ -101,6 +101,7 @@
                                             <th scope="col">Phone</th>
                                         @endpermission
                                         <th class="text-center" scope="col">Username</th>
+                                        <th class="text-center" scope="col">No. Children</th>
                                         <th class="text-center" scope="col">Country</th>
                                         <th class="text-center" scope="col">Hour rate</th>
                                         <th class="text-center" scope="col">Total hours</th>
@@ -139,6 +140,7 @@
                                             @endpermission
 
                                             <td class="text-center">{{ $item->user_name }}</td>
+                                            <td class="text-center">{{ $item->familyMembers->count() }}</td>
                                             <td class="text-center">
                                                 {{ App\Models\Country::find($item->country)->name }}</td>
                                             <td class="text-center">

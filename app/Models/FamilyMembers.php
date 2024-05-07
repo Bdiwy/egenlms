@@ -17,7 +17,7 @@ class FamilyMembers extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Student::class, 'parent_id');
+        return $this->belongsTo(Student::class, 'parent_id')->withTrashed();
     }
 
     public function languages()
