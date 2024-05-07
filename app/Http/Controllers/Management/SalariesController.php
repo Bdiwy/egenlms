@@ -283,7 +283,7 @@ class SalariesController extends Controller
                     }
                 }
                 $data = array(
-                    'total_amount' => ($total_price + $bonus - $fine),
+                    'total_amount' => $total_price,
                     'fixed' => $fixed_salay,
                     'fine' => $fine,
                     'gift' => $bonus,

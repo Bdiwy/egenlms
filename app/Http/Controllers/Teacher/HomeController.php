@@ -24,6 +24,7 @@ use App\Models\Schedule_request;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 
 
@@ -48,11 +49,13 @@ class HomeController extends Controller
 
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
+        $setting_date=Setting::first();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
         $teacher_data = $this->salaryCoursesData();
 
         if (!empty($request->input('date'))) {
             if (str_contains($request->input('date'), 'to')) {
+
                 $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
@@ -65,6 +68,7 @@ class HomeController extends Controller
                     ->get();
                 $today = "['$date1' , '$date2']";
             } else {
+
                 $date1 = $request->input('date');
                 $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])
                     ->where('teacher_id', $teacher_id)
@@ -75,6 +79,7 @@ class HomeController extends Controller
             }
             return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data'));
         }
+
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
         $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
@@ -106,9 +111,12 @@ class HomeController extends Controller
     private function salaryCoursesData()
     {
         $teacher = Auth::guard('teacher')->user();
+        $setting =Setting::select('start_date','end_date')->first();
+
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
-            ->whereMonth('teacher_date', Carbon::parse(now($teacher->timezone))->month)
+            ->whereDate('teacher_date','>=', $setting->start_date)
+            ->whereDate('teacher_date', '<=',$setting->end_date)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
             ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
             ->get();

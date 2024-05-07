@@ -59,8 +59,10 @@
                 <label class="fw-bolder mt-3 form-label">Send message on whatsapp</label>
                 <div class="mb-10 fv-row col-12">
                     <select name="send_group" class="form-control" id="">
-                        <option value="1" {{($item->send_group==1)?'selected':''}}>Send All Message To Group</option>
-                        <option value="2" {{($item->send_group==2)?'selected':''}}>Send All Message Private</option>
+                        <option value="1" {{ $item->send_group == 1 ? 'selected' : '' }}>Send All Message To Group
+                        </option>
+                        <option value="2" {{ $item->send_group == 2 ? 'selected' : '' }}>Send All Message Private
+                        </option>
                     </select>
                 </div>
             </div>
@@ -156,8 +158,19 @@
                     @endforeach
                 </select>
                 {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
-
             </div>
+        </div>
+        <div class="col-md-3">
+            <label class="fw-bolder mt-3">Start Date </label>
+            <input class="form-control basicFlatpickr flatpickr-input  {{ $errors->has('date') ? ' is-invalid' : null }}"
+                name="start_date" type="date"
+                @if ((isset($item) && $item->class_status == 0) || $resource['action'] == "Edit") value="{{ $item->student_date }}" @elseif (isset($start_date)) value="{{$start_date}}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
+        </div>
+        <div class="col-md-3">
+            <label class="fw-bolder mt-3">Start Date </label>
+            <input class="form-control basicFlatpickr flatpickr-input  {{ $errors->has('date') ? ' is-invalid' : null }}"
+                name="end_date" type="date"
+                @if ((isset($item) && $item->class_status == 0) || $resource['action'] == "Edit") value="{{ $item->student_date }}" @elseif (isset($start_date)) value="{{$start_date}}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
         </div>
     </div>
 </div>

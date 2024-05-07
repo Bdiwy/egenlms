@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\FamilyMembers;
 use App\Models\MemberCourse;
 use App\Models\Class_queue;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Constraint\Count;
 use Illuminate\Support\Collection;
@@ -35,10 +36,11 @@ class SalaryClassReportController extends Controller
     public function index(Request $request)
     {
         $resource = $this->resource;
+        $setting =Setting::first();
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $today = "['$today']";
         $filter = '';
-        return view('teacher.views.salary_class_report.index', compact('resource', 'filter', 'today'));
+        return view('teacher.views.salary_class_report.index', compact('resource', 'filter', 'today','setting'));
     }
 
 
