@@ -195,12 +195,12 @@ $session=MemberCourseDetails::find($id_);
 
         return [$total_hours, $remaining_hours, $taken_hours, $today_sessions, $group_sessions];
     }
-
+/*
     public function timetable()
     {
         $student = Auth::guard('student')->user();
-        $arry_of_days = collect(['Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null]);
-        $arry = array('Sat' => null, 'Sun' => null, 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null);
+        $arry_of_days = collect([ 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null,'Sat' => null, 'Sun' => null]);
+        $arry = array( 'Mon' => null, 'Tue' => null, 'Wed' => null, 'Thu' => null, 'Fri' => null ,'Sat' => null, 'Sun' => null);
         // return $arry_of_days;
         if ($student->member_course) {
             $member_courses = $student->member_course;
@@ -243,7 +243,94 @@ $session=MemberCourseDetails::find($id_);
         // return response()->json($data, 200);
         return view('student.views.timetable', compact('data'));
     }
+*/
+public function timetable()
+{
+    $id = Auth::guard('student')->user()->id;
+    $teacher_schedule = $this->getTeacherSchedule($id);
+    $data = Student::findOrFail($id);
+    $resource['action'] = 'Timetable';
 
+    return view('student.views.timetable', compact(
+        'data',
+        // 'total_teaching_hours',
+        'resource',
+        // 'count_of_teacher_students',
+        // 'list_of_teacher_students',
+        'teacher_schedule'
+    ));
+}
+
+public function getTeacherSchedule($teacher_id)
+{
+    $data = Student::find($teacher_id);
+    $arr_of_hours = [];
+
+    $startTime = strtotime('23:45');
+    for ($i = 0; $i < 96; $i++) {
+
+        $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
+        $arr_of_hours[] = $hour;
+    }
+    $arry_of_days = collect([
+        'Sat' => $arr_of_hours, 'Sun' => $arr_of_hours, 'Mon' => $arr_of_hours,
+        'Tue' => $arr_of_hours, 'Wed' => $arr_of_hours, 'Thu' => $arr_of_hours, 'Fri' => $arr_of_hours
+    ]);
+    // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
+    $arry = array(
+        '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
+        '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
+    );
+    $courses = $data->member_course()->whereIn('status', [1, 2])->get();
+    if ($courses) {
+        $member_courses = $courses;
+        foreach ($member_courses as $member_course) {
+            $schedule = $member_course->schedule;
+            $schedule = json_decode($schedule);
+            if ($schedule) {
+                foreach ($schedule as $sched) {
+                    foreach ($arry_of_days as $index => $arry_of_day) {
+                        if (day_name_fun($sched->value) == day_name_fun($index)) {
+
+                            $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
+
+
+                            $timeParts = explode(':', $sched->time);
+
+                            // Create a Carbon instance for the current date and set the time
+                            // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                            // $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+
+                            // $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+
+                            // // Convert the time to the desired timezone
+                            // $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+
+                            // Format the converted time as 'h:i a'
+                            // $formattedTime = $sched->time->format('H:i');
+                            $formattedTime = date('H:i',strtotime($sched->time));
+
+                            // if ($convertedTime->isSameDay()) {
+                            $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                            // } else if ($convertedTime->isNextDay()) {
+                            //     $newindex = (day_name_fun($index) + 8) % 7;
+                            //     $arry[$newindex][$formattedTime] = $new_data_v1;
+                            // } else {
+                            //     $newindex = (day_name_fun($index) + 6) % 7;
+                            //     $arry[$newindex][$formattedTime] = $new_data_v1;
+                            // }
+                        } else {
+                        }
+                    }
+                }
+            }
+        }
+        // return $member_courses =$arry;
+        return $arry;
+    } else {
+        $member_courses = null;
+    }
+}
     public function studentslist()
     {
         $data = FamilyMembers::where('parent_id', $this->id())->get();
@@ -320,7 +407,7 @@ $session=MemberCourseDetails::find($id_);
     public function history($id)
     {
         $sname = student_name($id);
-        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'DESC')->paginate(30);
+        $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'ASC')->paginate(30);
 
         return view('student.views.history', compact('data', 'sname'));
     }

@@ -58,7 +58,7 @@
                 </li>
                 <li class="menu-item {{ active_route('salary-class-report', true) }}">
                     <a class="menu-link" href="{{ route('teacher.salary_class_report') }}">
-                        <div>My Salary</div>
+                        <div>Salary Class Report</div>
                     </a>
                 </li>
             </ul>

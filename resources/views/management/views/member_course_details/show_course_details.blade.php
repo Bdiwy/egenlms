@@ -21,76 +21,37 @@
         <div class="card">
             <div class="d-flex justify-content-between">
                 <h5 class="card-header">Course Details</h5>
-                <div class="card-header dropdown">
-                    <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                {{-- <div class="card-header dropdown"> --}}
+                    {{-- <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
                             data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bx bx-dots-vertical-rounded"></i>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                        @if (is_null($data->stop_at))
-                            @permission('copy-course')
-                            <li>
-                                <a href="{{ route('management.members.member_courses.create_new_copy', [$data->parent_id, $data->family_member_id, $data->id]) }} "
-                                   class="dropdown-item"><i class='bx bx-copy'></i>
-                                    Copy Course Data</a>
-                            </li>
-                            @endpermission
-                            @permission('add-free-class')
-                            <li>
-                                <a href="#" class="dropdown-item free_course"
-                                   data-free_course="{{ $data->id }}"
-                                   data-bs-toggle="modal"
-                                   data-bs-target="#basicModal"><i
-                                        class='bx bx-plus'></i>
-                                    Add Classes</a>
-                            </li>
-                            @endpermission
-                            <li>
-                                <a href=""></a>
-                                <a href="{{ route('management.defaultCourseHistory', $data->id) }}"
-                                   class="dropdown-item course_status">
-                                    <i class='bx bxs-calendar'></i> Show Default Course</a>
-                            </li>
-                            @permission('edit-course-status')
-                            <li>
-                                <a href="#" class="dropdown-item course_status"
-                                   data-course_id="{{ $data->id }}"
-                                   data-bs-toggle="modal" data-bs-target="#statusModal">
-                                    <i class='bx bx-check'></i> Change Status</a>
-                            </li>
+                    </button> --}}
+                    {{-- <div class="dropdown-menu dropdown-menu-end"> --}}
+                        <div style="display: flex; margin-bottom: 5px; margin-right: 15px;">
+                            <button class="btn btn-primary custom-btn">
+                                <form action="{{ route('management.members.member_course.restore', [$data->parent_id, $data->family_member_id, $data->id]) }}" class="deletForm" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <a href="javascript:" class="dropdown-item restoreStud">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                        Restore
+                                    </a>
+                                </form>
+                            </button>
+                            <button class="btn btn-danger custom-btn " style=" margin-left: 15px;>
+                                <form action="{{ route('management.members.member_courses.destroy', [$data->parent_id, $data->family_member_id, $data->id]) }}" class="deletForm" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <a href="javascript:" class="dropdown-item deleteStud">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                        Delete
+                                    </a>
+                                </form>
+                            </button>
+                        </div>
 
-                            <li>
-                                <a href="{{ route('management.members.member_courses.edit', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                   class="dropdown-item"><i
-                                        class="bx bx-edit-alt me-1"></i>
-                                    Edit</a>
-                            </li>
-                            @endpermission
-                        @endif
-                        @if (!is_null($data->stop_at))
-                            <li>
-                                <a href="{{ route('management.members.member_courses.activateCourse', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                   class="dropdown-item"><i
-                                        class="bx bx-check me-1"></i>
-                                    Activate course</a>
-                            </li>
-                        @endif
-
-                        <li>
-
-                            <form
-                                action="{{ route('management.members.member_courses.destroy', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                style="" class="deletForm" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <a href="javascript:" class="dropdown-item deleteStud">
-                                    <i class="fa-regular fa-trash-can"></i>
-                                    Delete
-                                </a>
-                            </form>
-                        </li>
-                    </div>
-                </div>
+                    {{-- </div> --}}
+                {{-- </div> --}}
             </div>
 
             <div class="card-body">
@@ -565,6 +526,26 @@
                 }
             });
 
+        });
+        $('.restoreStud').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Restore</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
         });
         $('.getDetaislData').on('click', function (e) {
             var token = $(this).data('token');

@@ -46,9 +46,34 @@
                     <td> {{$item->summary}} </td>
                     <td> {{$item->homework}} </td>
                     <td>{{$item->note}}</td>
-                    <td>
-                        <a href="{{$item->files}}">{{$item->files}}</a> 
-                    </td>
+
+                    {{-- <td>
+                        <a href="{{$item->files}}">{{$item->files}}</a>
+                    </td> --}}
+{{-- dejhfglhdfklrhreh//////////////// --}}
+<td>
+    @if (!is_null($item->files))
+        @if ($newfiles = explode(',', $item->files))
+            @php $lastitem = end($newfiles); @endphp
+            @foreach ($newfiles as $key => $file)
+                <a class="badge mb-1 bg-primary text-white"
+                    href="{{ asset('storage/' . $file) }}" target="_blank">File
+                    ({{ ++$key }})</a>
+                @if ($lastitem != $file)
+                    <span class="">,</span>
+                @endif
+            @endforeach
+        @else
+            <a class="" href="{{ asset('storage/homework/' . $file) }}"
+                target="_blank">File (1)</a>
+        @endif
+    @else
+        --
+    @endif
+</td>
+
+
+{{-- d//////////////////////////////////// --}}
                     <td><span data-status="{{$item->id}}">{!! getStatusBadge($item->status) !!}</span></td>
                 </tr>
 
