@@ -1066,7 +1066,7 @@ class Controller extends BaseController
                 $new_course->has_invoice = '0';
                 $default_course->member_course_id = $new_course->id;
                 $new_course->save();
-//                $default_course->save();
+                //$default_course->save();
 
                 $last_session = $course_memebr_id;  # last session in previous course
                 $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
@@ -1244,32 +1244,33 @@ class Controller extends BaseController
                 }
 
                 if ($parent->invoice_payment_type == '1') {
-                    //For Every Student
+                    //it is automaticly
                     $prfix = substr(system_details()->company_name, 0, 2);
                     $serialNumber = $prfix . random_int(10000, 99999);
                     while (Invoice::where('serial', $serialNumber)->exists()) {
                         $serialNumber = $prfix . random_int(10000, 99999);
                     }
-                    if (!is_null($old_course->has_invoice)) {
-                        $invoice = new Invoice();
-                        $invoice->serial = $serialNumber;
-                        $invoice->price = $new_course->price;
-                        $invoice->additional = 0;
-                        $invoice->discount = 0;
-                        $invoice->currency = $parent->currency;
-                        $invoice->fees = $parent->fees / 100;
-                        $invoice->status = 0;
-                        $invoice->due_date = date('Y-m-d', time());
-                        $invoice->parent_id = $parent->id;
-                        $invoice->member_course_id = ["$new_course->id"];
-                        $invoice->save();
-                        $new_course->has_invoice = $invoice->id;
-                        $new_course->save();
-                    }
+                    $invoice = new Invoice();
+                    $invoice->serial = $serialNumber;
+                    $invoice->price = $new_course->price;
+                    $invoice->additional = 0;
+                    $invoice->discount = 0;
+                    $invoice->currency = $parent->currency;
+                    $invoice->fees = $parent->fees / 100;
+                    $invoice->status = 0;
+                    $invoice->due_date = date('Y-m-d', time());
+                    $invoice->parent_id = $parent->id;
+                    $invoice->member_course_id = ["$new_course->id"];
+                    $invoice->save();
+                    $new_course->has_invoice = $invoice->id;
+                    $new_course->save();
                 } else {
-                    // is 2 => Combined
+                    // is 2 => manually invoice
+                    
 
                 }
+            } else {
+                
             }
             DB::commit();
         } catch (Exception $e) {
@@ -1412,7 +1413,7 @@ class Controller extends BaseController
             MemberCourseDetails::create($classesinputs);
         }
         if ($parent->invoice_payment_type == '1') {
-            //For Every Student
+            //It is automatic invoice
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber = $prfix . random_int(10000, 99999);
             while (Invoice::where('serial', $serialNumber)->exists()) {
@@ -1446,7 +1447,8 @@ class Controller extends BaseController
                 }
             }
         } else {
-            // is 2 => Combined
+            //It is Manuall invoice
+
 
         }
     }

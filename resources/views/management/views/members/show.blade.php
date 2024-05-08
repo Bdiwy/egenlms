@@ -887,9 +887,12 @@
                 </div>
             </div>
         </div>
-        <div class="modal" id="stop" tabindex="-1">
-            <div class="modal-dialog">
-                <form action="{{ route('management.student.stop.store', $data->id) }}" method="POST">
+    </div>
+
+    <div class="modal fade" id="basicModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form method="POST" id="addClass_form" action="{{ route('management.add.classes') }}">
                     @csrf
                     <div class="modal-content">
                         <div class="modal-header">
@@ -981,17 +984,14 @@
 
                                 </div>
                             </div>
-
-
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                                Close
-                            </button>
-                            <button type="submit" class="btn btn-primary">Submit</button>
-                        </div>
-                    </form>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="add_classes_sbmt_btn">Submit</button>
+                    </div>
+                </form>
             </div>
         </div>
         <!-- Form with Image horizontal Modal -->
@@ -1104,8 +1104,56 @@
     </script>
 
     <script>
-        $('.deleteStud').on('click', function(e) {
+        $('#add_classes_sbmt_btn').on('click', function (event) {
+            event.preventDefault()
+            let formData = {};
+            for (var pair of new FormData(document.getElementById('addClass_form'))) {
+                if (pair[0] !== '_method') {
+                    formData[pair[0]] = pair[1];
+                }
+            }
 
+            var form = $(this).parents('form');
+
+            $.ajax({
+                url: link + "/management/check-add-class",
+                method: "POST",
+                data: formData,
+                breforeSend: function () {
+                },
+                success: function (data) {
+                    if (data.status === 1) {
+                        form.submit();
+                    } else if (data.status === -1) {
+                        Swal.fire({
+                            title: "Error",
+                            html: `Something went wrong, session was not found`,
+                            icon: "error",
+                            buttonsStyling: false,
+                        })
+                    } else {
+                        Swal.fire({
+                            html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
+                            icon: "question",
+                            buttonsStyling: false,
+                            showCancelButton: true,
+                            confirmButtonText: "Yes!",
+                            cancelButtonText: 'Cancel',
+                            customClass: {
+                                confirmButton: "btn btn-primary mr-2",
+                                cancelButton: "btn btn-danger ml-3"
+                            }
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                form.submit();
+                            }
+                        });
+                    }
+                }
+            })
+        })
+
+        $('.deleteStud').on('click', function (e) {
             e.preventDefault();
             var form = $(this).parents('form');
             Swal.fire({

@@ -69,6 +69,14 @@ Route::get('run', function () {
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
+
+    Route::get('nullable-group', function () {
+        return view('get_all_null');
+    });
+    Route::get('nullable-group-teacher', function () {
+        return view('get_all_null_teacher');
+    });
+
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
@@ -184,8 +192,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
+    Route::resource('staff-salaries', 'StaffSalariesController');
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
+    Route::get('staff-salaries/filter/{id?}', 'StaffSalariesController@onescope')->name('staff-salaries.onscope');
     Route::delete('teacher/delete/bouns/{id}', 'TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
@@ -300,6 +310,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     Route::post('edit-class', 'MemberCourseDetailsController@edit_one_class')->name('edit.class');
     Route::post('check-edit-class', 'MemberCourseDetailsController@checkAvailabilityClass');
+    Route::post('check-add-class', 'MemberCourseDetailsController@addClassCheckAvailability');
     Route::post('check-trial-availability', 'TrialController@checkTrialAvailability');
     Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
     Route::post('send-whatsapp-test', 'HomeController@sendWhatsappTest');
