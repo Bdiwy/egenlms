@@ -134,7 +134,7 @@ class TeacherDailyReminder extends Command
                                 // user want invoice to email
 
                                 Mail::to($email)->queue(new ClassReminderNew($msgs));
-                                return true;
+                                
                             }
                         }
                     } elseif ($invoicey->classreminderteacher == '2') {
@@ -147,7 +147,7 @@ class TeacherDailyReminder extends Command
                     } elseif ($invoicey->classreminderteacher == '4') {
                         // dd( $msgs);
                         Mail::to($email)->queue(new ClassReminderNew($msgs));
-                        return true;
+                       
                     }
                     // $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n\n";
 
