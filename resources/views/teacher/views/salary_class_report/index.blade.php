@@ -28,7 +28,8 @@
                                 <div class="input-group input-daterange" id="bs-datepicker-daterange">
                                     <span class="input-group-text">Range</span>
                                     <input type="date" name="date_range" placeholder="MM/DD/YYYY"
-                                           class="basicFlatpickr form-control">
+                                           class="form-control"
+                                          >
                                 </div>
                             </div>
                         </div>

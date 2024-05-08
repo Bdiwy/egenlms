@@ -62,23 +62,25 @@
                 </div>
                 <div class="col-12 col-md-4 ps-md-3 ps-lg-5 pt-3 pt-md-0">
                     <div class="d-flex justify-content-between align-items-center">
+                       <a  href="{{ route('teacher.salary_class_report') }}"> <div>
+                       {{-- {{ $teacher_data[1]}} --}}
                         <div>
+                            <h5 class="mb-2">Your Salary</h5>
+                            <p class="mb-4">Salary til today</p>
+                        </div>
+                        <div class="time-spending-chart">
+                            <h3 class="mb-2">{{ $teacher_data[1] }}<span
+                                    class="ms-1 text-muted">{{ $user->currency }}</span>
+                            </h3>
                             <div>
-                                <h5 class="mb-2">Your Salary</h5>
-                                <p class="mb-4">Salary til today</p>
-                            </div>
-                            <div class="time-spending-chart">
-                                <h3 class="mb-2">{{ $teacher_data[1] }}<span
-                                        class="ms-1 text-muted">{{ $user->currency }}</span>
-                                </h3>
-                                <div>
-                                    <span class="badge bg-label-primary">Estimated:
-                                        {{ $teacher_data[0] . ' ' . $user->currency }}</span>
-                                    <span class="badge bg-label-danger ms-3">Fines:
-                                        {{ $teacher_data[2] }} {{ $user->currency }}</span>
-                                </div>
+                                <span class="badge bg-label-primary">Estimated:
+                                    {{ $teacher_data[0] . ' ' . $user->currency }}</span>
+                                <span class="badge bg-label-danger ms-3">Fines:
+                                    {{ $teacher_data[2] }} {{ $user->currency }}</span>
                             </div>
                         </div>
+                    </div></a>
+
                     </div>
                 </div>
             </div>
