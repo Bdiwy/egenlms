@@ -14,7 +14,9 @@ return new class extends Migration
     public function up()
     {
         Schema::table('settings', function (Blueprint $table) {
-            $table->date('start_date')->nullable();
+            // $table->dropColumn('end_date');
+            // Add new integer column
+            $table->string('end_date')->nullable();
         });
     }
 
@@ -26,7 +28,9 @@ return new class extends Migration
     public function down()
     {
         Schema::table('settings', function (Blueprint $table) {
-            //
+            // $table->dropColumn('end_date');
+            // Add back the old date column
+            $table->date('end_date')->nullable();
         });
     }
 };
