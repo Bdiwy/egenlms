@@ -74,7 +74,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         return view('get_all_null');
     });
     Route::get('nullable-group-teacher', function () {
-        return view('get_all_null_teahcer');
+        return view('get_all_null_teacher');
     });
 
     Route::get('home', 'HomeController@index')->name('home');

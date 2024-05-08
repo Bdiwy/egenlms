@@ -46,7 +46,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
         Route::middleware(['phoneVerified'])->group(function () {
             Route::get('home', 'HomeController@home')->name('home');
             Route::delete('deleteStudent/{id}', 'HomeController@deleteStudent')->name('delet_adverts');
-            Route::get('attachement/{id}', 'HomeController@attachement')->name('attachement');
+
             Route::get('request-trial', 'StudentTrialController@index')->name('trial');
             Route::post('request-trial', 'StudentTrialController@store')->name('request-trial');
             Route::get('timetable', 'HomeController@timetable')->name('timetable');
@@ -72,7 +72,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
     Route::get('pay-invoices/online-payment/{id}', 'HomeController@pay_strip_invoice')->name('pay_strip_invoices');
     Route::get('pay-invoices/payment/{id}', 'HomeController@pay_custom')->name('pay_custom');
     Route::post('pay-invoices/strip/get-payment-intents/{invoice_serial}', 'HomeController@createStripeOrderSecetKey')->name('paymentIntents');
-
+    Route::get('attachement/{id}', 'HomeController@attachement')->name('attachement');
     Route::post('invoices/status/success', 'HomeController@success');
     Route::get('invoices/strip/payment/success/{payment_callback}/{secret_key}', 'HomeController@confirm_strip')->name('stripe.success.payment');
 
