@@ -5,6 +5,7 @@
 
 @endphp
 @extends('management.layouts.app')
+@permission('show-students-details')
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/page-profile.css') }}">
@@ -15,13 +16,11 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
 @endsection
-@permission('show-students-details')
     @section('content')
         <div class="col-12">
             <div class="mb-4">
                 @include('management.components.header')
             </div>
-
             <!-- Header -->
             <div class="row">
                 <div class="col-12">
@@ -322,14 +321,7 @@
                                                             <i class="fa-solid fa-plus fa-lg"></i>
                                                         </a>
                                                         <ul class="dropdown-menu">
-                                                            <li><a class="dropdown-item teacher_id"
-                                                                    data-teacher_id="{{ $item->teacher_id }}"
-                                                                    data-course_id="{{ $item->id }}"
-                                                                    data-teacher_name="{{ teacher_name($item->teacher_id) }}"
-                                                                    href="#" data-bs-toggle="modal"
-                                                                    data-bs-target="#onboardHorizontalImageModal"><i
-                                                                        class="bx bx-plus me-2"></i> Create Certificate</a>
-                                                            </li>
+                                                            
                                                             <li>
                                                                 <form
                                                                     action="{{ route('management.trials.restore', [$item->parent_id, $item->id]) }}"
@@ -575,10 +567,6 @@
                                                                             Delete
                                                                         </a>
                                                                     </form>
-                                                                    {{-- <a href="{{   }}" class="dropdown-item DeleteStud"><i
-
-                                    class="bx bx-x"></i>
-                                Delete</a> --}}
                                                                 </li>
                                                                 {{-- @endpermission --}}
 
@@ -586,170 +574,170 @@
                                                             </div>
 
                                                         </div>
+                                                    </td>
+                                                </tr>
+                                            @else
+                                            @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
-                            </td>
-                            </tr>
-                        @else
-            @endif
-            @endforeach
-            </tbody>
-            </table>
-        </div>
-        </div>
-        </div>
-        @endif
-        @if (!empty($deletedCourses))
-            <div class="col-md-12 mt-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>List of Deleted Courses</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive text-nowrap">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Start Date</th>
-                                        <th>Student Name</th>
-                                        <th>Teacher Name</th>
-                                        <th>Course Name/SER</th>
-                                        <th>Total Hours</th>
-                                        <th>Courses Status</th>
-                                        <th>Certificates</th>
-                                        <th>History</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-border-bottom-0">
-                                    @foreach ($deletedCourses as $item)
-                                        <tr>
-                                            <td>{{ $item->start_date }}</td>
-                                            <td>{{ $data->name }}</td>
-                                            <td><a
-                                                    href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
-                                            </td>
-                                            <td><a type="button" class="course_details" data-bs-toggle="modal"
-                                                    data-id="{{ $item->id }}" data-bs-target="#modalTop">
-                                                    {{ course_name($item->course_id) }}</a>
-                                                <p><small>({{ $item->serial }}) </small></p>
-                                            </td>
-                                            <td><span class="badge bg-label-primary">{{ $item->total_hours }}H</span>
-                                            </td>
-                                            <td>
-                                                @if ($item->status == '0')
-                                                    <span class="badge bg-label-danger">Inactive</span>
-                                                @elseif($item->status == '1')
-                                                    <span class="badge bg-label-primary">Active</span>
-                                                @elseif($item->status == '2')
-                                                    <span class="badge bg-label-warning">Active&Unpaid</span>
-                                                @elseif($item->status == '3')
-                                                    <span class="badge bg-label-danger">Suspended</span>
-                                                @elseif($item->status == '4')
-                                                    <span class="badge bg-label-danger">Indebted</span>
-                                                @elseif($item->status == '5')
-                                                    <span class="badge bg-label-success">Completed</span>
-                                                @endif
-                                                @if ($item->has_invoice == '-1')
-                                                    <span class="badge bg-label-success">Free</span>
-                                                @endif
-                                            </td>
-                                            <td>
-
-                                                <a href="#" type="button"
-                                                    class="badge bg-label-primary getDetailesCertificates"
-                                                    data-id="{{ $item->id }}" data-bs-toggle="modal"
-                                                    data-token="{{ csrf_token() }}" id="cer"
-                                                    data-bs-target="#create-certificate">
-                                                    <p class="mb-0">
-                                                        {{ App\Models\Certificates::where('member_course_id', $item->id)->count() }}
-                                                    </p>
-                                                </a>
-
-
-                                                <div class="dropdown d-inline-block">
-                                                    <a class="badge bg-label-primary" type="button"
-                                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="fa-solid fa-plus fa-lg"></i>
-                                                    </a>
-                                                    <ul class="dropdown-menu">
-                                                        <li><a class="dropdown-item teacher_id"
-                                                                data-teacher_id="{{ $item->teacher_id }}"
-                                                                data-course_id="{{ $item->id }}"
-                                                                data-teacher_name="{{ teacher_name($item->teacher_id) }}"
-                                                                href="#" data-bs-toggle="modal"
-                                                                data-bs-target="#onboardHorizontalImageModal"><i
-                                                                    class="bx bx-plus me-2"></i> Create Certificate</a>
-                                                        </li>
-                                                        <li>
-                                                            {{-- <a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a> --}}
-
-                                                            <form action="{{ route('management.upload-certificate') }}"
-                                                                method="POST" id="uploadForm"
-                                                                style="position: relative;display:inline-block"
-                                                                enctype="multipart/form-data">
-                                                                <input type="file" id="fileInput" name="fileInput"
-                                                                    style="position: absolute;opacity:0;width:100%;height:100%"
-                                                                    class="">
-                                                                @csrf
-                                                                <input type="hidden" name="family_member_id"
-                                                                    value="{{ $data->id }}">
-                                                                <input type="hidden" name="member_course_id"
-                                                                    value="{{ $item->id }}">
-                                                                <a class="dropdown-item" href="#"><i
-                                                                        class='bx bxs-file-doc me-2'></i>Upload
-                                                                    Certificate</a>
-                                                            </form>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </td>
-
-                                            <td><a href="{{ route('management.CourseHistory', $item->id) }}">View</a>
-                                            </td>
-                                            <td>
-                                                <div class="dropdown">
-                                                    <button type="button"
-                                                        class="btn btn-label-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                                        <i class="bx bx-dots-vertical-rounded"></i>
-                                                    </button>
-                                                    <div class="dropdown-menu dropdown-menu-end">
-                                                        <li>
-                                                            <form
-                                                                action="{{ route('management.members.member_course.restore', [$item->parent_id, $item->family_member_id, $item->id]) }}"
-                                                                style="" class="deletForm" method="POST">
-                                                                @csrf
-                                                                @method('PUT')
-                                                                <a href="javascript:" class="dropdown-item restoreStud">
-                                                                    <i class="fa-solid fa-rotate-right"></i>
-                                                                    Restore
-                                                                </a>
-                                                            </form>
-                                                        </li>
-                                                        <li>
-                                                            <form
-                                                                action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
-                                                                style="" class="deletForm" method="POST">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <a href="javascript:" class="dropdown-item deleteStud">
-                                                                    <i class="fa-regular fa-trash-can"></i>
-                                                                    Delete
-                                                                </a>
-                                                            </form>
-                                                        </li>
-                                                    </div>
-                                                </div>
                         </div>
-                        </td>
-                        </tr>
-        @endforeach
-        </tbody>
-        </table>
-        </div>
-        </div>
-        </div>
-        @endif
+                    </div>
+                </div>
+            @endif
+            @if (!empty($deletedCourses))
+                <div class="col-md-12 mt-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>List of Deleted Courses</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive text-nowrap">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Start Date</th>
+                                            <th>Student Name</th>
+                                            <th>Teacher Name</th>
+                                            <th>Course Name/SER</th>
+                                            <th>Total Hours</th>
+                                            <th>Courses Status</th>
+                                            <th>Certificates</th>
+                                            <th>History</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="table-border-bottom-0">
+                                        @foreach ($deletedCourses as $item)
+                                            <tr>
+                                                <td>{{ $item->start_date }}</td>
+                                                <td>{{ $data->name }}</td>
+                                                <td><a
+                                                        href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
+                                                </td>
+                                                <td><a type="button" class="course_details" data-bs-toggle="modal"
+                                                        data-id="{{ $item->id }}" data-bs-target="#modalTop">
+                                                        {{ course_name($item->course_id) }}</a>
+                                                    <p><small>({{ $item->serial }}) </small></p>
+                                                </td>
+                                                <td><span class="badge bg-label-primary">{{ $item->total_hours }}H</span>
+                                                </td>
+                                                <td>
+                                                    @if ($item->status == '0')
+                                                        <span class="badge bg-label-danger">Inactive</span>
+                                                    @elseif($item->status == '1')
+                                                        <span class="badge bg-label-primary">Active</span>
+                                                    @elseif($item->status == '2')
+                                                        <span class="badge bg-label-warning">Active&Unpaid</span>
+                                                    @elseif($item->status == '3')
+                                                        <span class="badge bg-label-danger">Suspended</span>
+                                                    @elseif($item->status == '4')
+                                                        <span class="badge bg-label-danger">Indebted</span>
+                                                    @elseif($item->status == '5')
+                                                        <span class="badge bg-label-success">Completed</span>
+                                                    @endif
+                                                    @if ($item->has_invoice == '-1')
+                                                        <span class="badge bg-label-success">Free</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+
+                                                    <a href="#" type="button"
+                                                        class="badge bg-label-primary getDetailesCertificates"
+                                                        data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                        data-token="{{ csrf_token() }}" id="cer"
+                                                        data-bs-target="#create-certificate">
+                                                        <p class="mb-0">
+                                                            {{ App\Models\Certificates::where('member_course_id', $item->id)->count() }}
+                                                        </p>
+                                                    </a>
+
+
+                                                    <div class="dropdown d-inline-block">
+                                                        <a class="badge bg-label-primary" type="button"
+                                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                                            <i class="fa-solid fa-plus fa-lg"></i>
+                                                        </a>
+                                                        <ul class="dropdown-menu">
+                                                            <li><a class="dropdown-item teacher_id"
+                                                                    data-teacher_id="{{ $item->teacher_id }}"
+                                                                    data-course_id="{{ $item->id }}"
+                                                                    data-teacher_name="{{ teacher_name($item->teacher_id) }}"
+                                                                    href="#" data-bs-toggle="modal"
+                                                                    data-bs-target="#onboardHorizontalImageModal"><i
+                                                                        class="bx bx-plus me-2"></i> Create Certificate</a>
+                                                            </li>
+                                                            <li>
+                                                                {{-- <a class="dropdown-item" href="#"><i class='bx bxs-file-doc me-2'></i>Upload Certificate</a> --}}
+
+                                                                <form action="{{ route('management.upload-certificate') }}"
+                                                                    method="POST" id="uploadForm"
+                                                                    style="position: relative;display:inline-block"
+                                                                    enctype="multipart/form-data">
+                                                                    <input type="file" id="fileInput" name="fileInput"
+                                                                        style="position: absolute;opacity:0;width:100%;height:100%"
+                                                                        class="">
+                                                                    @csrf
+                                                                    <input type="hidden" name="family_member_id"
+                                                                        value="{{ $data->id }}">
+                                                                    <input type="hidden" name="member_course_id"
+                                                                        value="{{ $item->id }}">
+                                                                    <a class="dropdown-item" href="#"><i
+                                                                            class='bx bxs-file-doc me-2'></i>Upload
+                                                                        Certificate</a>
+                                                                </form>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </td>
+
+                                                <td><a href="{{ route('management.CourseHistory', $item->id) }}">View</a>
+                                                </td>
+                                                <td>
+                                                    <div class="dropdown">
+                                                        <button type="button"
+                                                            class="btn btn-label-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                                        </button>
+                                                        <div class="dropdown-menu dropdown-menu-end">
+                                                            <li>
+                                                                <form
+                                                                    action="{{ route('management.members.member_course.restore', [$item->parent_id, $item->family_member_id, $item->id]) }}"
+                                                                    style="" class="deletForm" method="POST">
+                                                                    @csrf
+                                                                    @method('PUT')
+                                                                    <a href="javascript:" class="dropdown-item restoreStud">
+                                                                        <i class="fa-solid fa-rotate-right"></i>
+                                                                        Restore
+                                                                    </a>
+                                                                </form>
+                                                            </li>
+                                                            <li>
+                                                                <form
+                                                                    action="{{ route('management.members.member_courses.destroy', [$item->parent_id, $item->family_member_id, $item->id]) }}"
+                                                                    style="" class="deletForm" method="POST">
+                                                                    @csrf
+                                                                    @method('DELETE')
+                                                                    <a href="javascript:" class="dropdown-item deleteStud">
+                                                                        <i class="fa-regular fa-trash-can"></i>
+                                                                        Delete
+                                                                    </a>
+                                                                </form>
+                                                            </li>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <div class="modal" id="create-certificate" tabindex="-1">
@@ -825,7 +813,7 @@
                     @csrf
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id=""><span class="badge bg-primary">Suspend Student</span>
+                            <h5 class="modal-title" id=""><span class="badge bg-danger">Suspend Student</span>
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
@@ -887,35 +875,36 @@
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="modal fade" id="basicModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <form method="POST" id="addClass_form" action="{{ route('management.add.classes') }}">
-                    @csrf
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id=""><span class="badge bg-danger">Stop Student</span>
-                            </h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal fade" id="stop" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <form method="POST" id="" action="{{ route('management.add.classes') }}">
+                        @csrf
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id=""><span class="badge bg-danger">Stop Student</span>
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="text-danger">*Please note when you stop student all courses will <b>Suspended</b> if
+                                    invoices paid and will <b>indept</b> if invoices due </p>
+                                <label for=""> Note<b class="text-danger">*</b></label>
+                                <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-label-primary">
+                                    Submit
+                                </button>
+                                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                                    Close
+                                </button>
+                            </div>
                         </div>
-                        <div class="modal-body">
-                            <p class="text-danger">*Please note when you stop student all courses will <b>Suspended</b> if
-                                invoices paid and will <b>indept</b> if invoices due </p>
-                            <label for=""> Note<b class="text-danger">*</b></label>
-                            <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" class="btn btn-label-primary">
-                                Submit
-                            </button>
-                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
 
@@ -928,14 +917,16 @@
                         <div class="modal-header">
                             <h5 class="modal-title" id="exampleModalLabel1">Free Lesson <span
                                     class="badge bg-label-primary">Student Timezone</span></h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-12 mb-3">
                                     <label for="roleEx7" class="form-label">Date</label>
                                     <input type="date" class="form-control basicFlatpickr_add_classes"
-                                        value="{{ old('date') }}" name="date" placeholder="YYYY-MM-DD" id="roleEx7">
+                                        value="{{ old('date') }}" name="date" placeholder="YYYY-MM-DD"
+                                        id="roleEx7">
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="roleEx7w" class="form-label">Time</label>
@@ -950,8 +941,10 @@
                                         <option value="30" {{ old('duration') == '30' ? 'selected' : '' }}
                                             {{ is_null(old('duration')) ? 'selected' : '' }}>30
                                         </option>
-                                        <option value="45" {{ old('duration') == '45' ? 'selected' : '' }}>45</option>
-                                        <option value="60" {{ old('duration') == '60' ? 'selected' : '' }}>60</option>
+                                        <option value="45" {{ old('duration') == '45' ? 'selected' : '' }}>45
+                                        </option>
+                                        <option value="60" {{ old('duration') == '60' ? 'selected' : '' }}>60
+                                        </option>
                                     </select>
                                 </div>
                             </div>
@@ -984,88 +977,90 @@
 
                                 </div>
                             </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                            Close
-                        </button>
-                        <button type="submit" class="btn btn-primary" id="add_classes_sbmt_btn">Submit</button>
-                    </div>
-                </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                                Close
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="add_classes_sbmt_btn">Submit</button>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
-        <!-- Form with Image horizontal Modal -->
-        <div class="modal-onboarding modal fade animate__animated" id="onboardHorizontalImageModal" tabindex="-1"
-            aria-hidden="true">
-            <div class="modal-dialog modal-xl" role="document">
-                <div class="modal-content text-center">
-                    <div class="modal-header border-0">
-                    </div>
-                    <div class="modal-body onboarding-horizontal p-0">
-                        <div class="onboarding-media">
-                            <img src="../../assets/img/illustrations/boy-verify-email-light.png" alt="boy-verify-email-light"
-                                width="273" class="img-fluid" data-app-dark-img="illustrations/boy-verify-email-dark.png"
-                                data-app-light-img="illustrations/boy-verify-email-light.png" />
+            <!-- Form with Image horizontal Modal -->
+            <div class="modal-onboarding modal fade animate__animated" id="onboardHorizontalImageModal" tabindex="-1"
+                aria-hidden="true">
+                <div class="modal-dialog modal-xl" role="document">
+                    <div class="modal-content text-center">
+                        <div class="modal-header border-0">
                         </div>
-                        <div class="onboarding-content mb-0">
-                            <h4 class="onboarding-title text-body">Certificate information</h4>
-                            <div class="onboarding-info">
-                                In this certificate, you can add additional information
-                                including description.
+                        <div class="modal-body onboarding-horizontal p-0">
+                            <div class="onboarding-media">
+                                <img src="../../assets/img/illustrations/boy-verify-email-light.png"
+                                    alt="boy-verify-email-light" width="273" class="img-fluid"
+                                    data-app-dark-img="illustrations/boy-verify-email-dark.png"
+                                    data-app-light-img="illustrations/boy-verify-email-light.png" />
                             </div>
-                            <form action="{{ route('management.create_certificate') }}" method="POST">
-                                @csrf
-                                <div class="row">
-                                    {{-- <input type="text" name="teacher_id" class="teacher_id_input" value=""> --}}
-                                    <input type="hidden" name="teacher_id" class="teacher_id_input" value="">
+                            <div class="onboarding-content mb-0">
+                                <h4 class="onboarding-title text-body">Certificate information</h4>
+                                <div class="onboarding-info">
+                                    In this certificate, you can add additional information
+                                    including description.
+                                </div>
+                                <form action="{{ route('management.create_certificate') }}" method="POST">
+                                    @csrf
+                                    <div class="row">
+                                        {{-- <input type="text" name="teacher_id" class="teacher_id_input" value=""> --}}
+                                        <input type="hidden" name="teacher_id" class="teacher_id_input" value="">
 
-                                    <input type="hidden" name="family_member_id" value="{{ $data->id }}">
-                                    <input type="hidden" name="member_course_id" id="member_course_id"
-                                        class="member_course_id_input" value="">
-                                    <div class="col-sm-6">
-                                        <div class="mb-3">
-                                            <label for="nameEx7" class="form-label">Student Name</label>
-                                            <input class="form-control" type="text" name='student_name'
-                                                value="{{ student_name($data->id) }}" />
+                                        <input type="hidden" name="family_member_id" value="{{ $data->id }}">
+                                        <input type="hidden" name="member_course_id" id="member_course_id"
+                                            class="member_course_id_input" value="">
+                                        <div class="col-sm-6">
+                                            <div class="mb-3">
+                                                <label for="nameEx7" class="form-label">Student Name</label>
+                                                <input class="form-control" type="text" name='student_name'
+                                                    value="{{ student_name($data->id) }}" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="mb-3">
+                                                <label for="nameEx7" class="form-label">Teacher Name</label>
+                                                <input class="form-control teacher_name_input" type="text"
+                                                    name='teacher_name' tabindex="0" id="nameEx7" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="mb-3">
+                                                <label for="nameEx7" class="form-label">Description</label>
+                                                <textarea class="form-control" id="exampleFormControlTextarea1" name='description' rows="1"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="mb-3">
+                                                <label for="roleEx7" class="form-label">Date</label>
+                                                <input type="date" name="date_certificate"
+                                                    class="form-control flatpickrdate" placeholder="YYYY-MM-DD"
+                                                    id="flatpickr-date">
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6">
-                                        <div class="mb-3">
-                                            <label for="nameEx7" class="form-label">Teacher Name</label>
-                                            <input class="form-control teacher_name_input" type="text" name='teacher_name'
-                                                tabindex="0" id="nameEx7" />
-                                        </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
+                                            Close
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">Submit</button>
                                     </div>
-                                    <div class="col-sm-6">
-                                        <div class="mb-3">
-                                            <label for="nameEx7" class="form-label">Description</label>
-                                            <textarea class="form-control" id="exampleFormControlTextarea1" name='description' rows="1"></textarea>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <div class="mb-3">
-                                            <label for="roleEx7" class="form-label">Date</label>
-                                            <input type="date" name="date_certificate" class="form-control flatpickrdate"
-                                                placeholder="YYYY-MM-DD" id="flatpickr-date">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="modal-footer border-0">
-                                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">
-                                        Close
-                                    </button>
-                                    <button type="submit" class="btn btn-primary">Submit</button>
-                                </div>
-                            </form>
+                                </form>
+                            </div>
                         </div>
-                    </div>
 
+                    </div>
                 </div>
             </div>
         </div>
-        <!--/ Form with Image horizontal Modal -->
-    @endsection
-@endpermission
+                <!--/ Form with Image horizontal Modal -->
+@endsection
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
@@ -1104,7 +1099,7 @@
     </script>
 
     <script>
-        $('#add_classes_sbmt_btn').on('click', function (event) {
+        $('#add_classes_sbmt_btn').on('click', function(event) {
             event.preventDefault()
             let formData = {};
             for (var pair of new FormData(document.getElementById('addClass_form'))) {
@@ -1119,9 +1114,8 @@
                 url: link + "/management/check-add-class",
                 method: "POST",
                 data: formData,
-                breforeSend: function () {
-                },
-                success: function (data) {
+                breforeSend: function() {},
+                success: function(data) {
                     if (data.status === 1) {
                         form.submit();
                     } else if (data.status === -1) {
@@ -1153,7 +1147,7 @@
             })
         })
 
-        $('.deleteStud').on('click', function (e) {
+        $('.deleteStud').on('click', function(e) {
             e.preventDefault();
             var form = $(this).parents('form');
             Swal.fire({
@@ -1327,10 +1321,10 @@
                         if (allCourseSchedule.length) {
                             allCourseSchedule.forEach((schedule) => {
                                 let element = `<tr>
-                            <td> ${schedule.value}</td>
-                            <td> ${schedule.time}</td>
-                            <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
-                            </tr>`
+                    <td> ${schedule.value}</td>
+                    <td> ${schedule.time}</td>
+                    <td> <span class='badge bg-label-primary'>${schedule.duration} mins</span> </td>
+                    </tr>`
                                 $("#schedule-body").append(element);
                             });
                         } else {
@@ -1384,3 +1378,4 @@
         });
     </script>
 @endsection
+@endpermission
