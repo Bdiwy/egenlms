@@ -111,7 +111,7 @@ class HomeController extends Controller
     private function salaryCoursesData()
     {
         $teacher = Auth::guard('teacher')->user();
-        $setting =Setting::select('start_date','end_date')->first();
+        $setting = Setting::select('start_date','end_date')->first();
 
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
