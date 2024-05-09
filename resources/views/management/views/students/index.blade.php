@@ -5,7 +5,6 @@
     $counter = 1;
     use App\Models\Student;
 @endphp
-
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
@@ -21,155 +20,129 @@
                                 <li class="breadcrumb-item active" aria-current="page">Families list</li>
                             </ol>
                         </nav>
-
                     </div>
                 </div>
             </div>
-            <div class="row g-4 mb-4">
+            <div class="row g-4 mt-2">
                 <div class="col-sm-6 col-xl-3">
                     <a class="dropdown-item" href="{{ route('management.members.status', 'Trial') }}">
-                  <div class="card">
-                    <div class="card-body">
-                      <div class="d-flex align-items-start justify-content-between">
-                        <div class="content-left">
-                            @permission('show-suspended-student')
-
-                                    <i class="fa-regular fa-circle-check"></i> On trial
-
-                        @endpermission
-                          <div class="d-flex align-items-end mt-2">
-                            <h4 class="mb-0 me-2">{{ Student::where('status', 'Trial')->count() }}</h4>
-
-                          </div>
-
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start justify-content-between">
+                                    <div class="content-left">
+                                        @permission('show-suspended-student')
+                                          On trial
+                                        @endpermission
+                                        <div class="d-flex align-items-end mt-2">
+                                            <h4 class="mb-0 me-2">{{ Student::where('status', 'Trial')->count() }}</h4>
+                                        </div>
+                                    </div>
+                                    <div class="avatar">
+                                        <span class="avatar-initial rounded bg-label-primary">
+                                            <i class="fa-regular fa-circle-check"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="avatar">
-                          <span class="avatar-initial rounded bg-label-primary">
-                            <i class="bx bx-user bx-sm"></i>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-                </a>
+                    </a>
                 </div>
                 @permission('show-active-student')
-                <div class="col-sm-6 col-xl-2">
-                    <a class="dropdown-item" href="{{ route('management.members.status', 'Active') }}">
-                    <div class="card">
+                    <div class="col-sm-6 col-xl-2">
+                        <a class="dropdown-item" href="{{ route('management.members.status', 'Active') }}">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start justify-content-between">
+                                        <div class="content-left">
+                                        Active
+                                            <div class="d-flex align-items-end mt-2">
+                                                <h4 class="mb-0 me-2"> {{ Student::where('status', 'Active')->count() }}</h4>
 
-                    <div class="card-body">
-                      <div class="d-flex align-items-start justify-content-between">
-                        <div class="content-left">
-
-                                <i class="fa-regular fa-circle-check"></i> Active
-
-
-                          <div class="d-flex align-items-end mt-2">
-                            <h4 class="mb-0 me-2">   {{ Student::where('status', 'Active')->count() }}</h4>
-
-                          </div>
-
-                        </div>
-                        <div class="avatar">
-                          <span class="avatar-initial rounded bg-label-danger">
-                            <i class="bx bx-user-check bx-sm"></i>
-                          </span>
-                        </div>
-                      </div>
+                                            </div>
+                                        </div>
+                                        <div class="avatar">
+                                            <span class="avatar-initial rounded bg-label-success">
+                                                <i class="fa-regular fa-circle-check"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
                     </div>
-
-                  </div>
-                </a>
-                </div>
                 @endpermission
                 @permission('show-suspended-student')
-                <div class="col-sm-6 col-xl-2">
-                    <a href="{{ route('management.members.status', 'Suspended') }}" class=" dropdown-item">
-                  <div class="card">
-                    <div class="card-body">
-                      <div class="d-flex align-items-start justify-content-between">
-                        <div class="content-left">
+                    <div class="col-sm-6 col-xl-2">
+                        <a href="{{ route('management.members.status', 'Suspended') }}" class=" dropdown-item">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start justify-content-between">
+                                        <div class="content-left">
+                                             Suspended
+                                            <div class="d-flex align-items-end mt-2">
+                                                <h4 class="mb-0 me-2">{{ Student::where('status', 'Suspended')->count() }}</h4>
 
-                                <i class="fa-solid fa-circle-exclamation"></i> Suspended
-
-
-                          <div class="d-flex align-items-end mt-2">
-                            <h4 class="mb-0 me-2">{{ Student::where('status', 'Suspended')->count() }}</h4>
-
-                          </div>
-
-                        </div>
-                        <div class="avatar">
-                          <span class="avatar-initial rounded bg-label-success">
-                            <i class="bx bx-group bx-sm"></i>
-                          </span>
-                        </div>
-                      </div>
+                                            </div>
+                                        </div>
+                                        <div class="avatar">
+                                            <span class="avatar-initial rounded bg-label-warning ">
+                                                {{-- <i class="bx bx-group bx-sm"></i> --}}
+                                                <i class="fa-solid fa-circle-exclamation"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
                     </div>
-                  </div>
-                </a>
-                </div>
                 @endpermission
                 @permission('show-deactivated-student')
-                <div class="col-sm-6 col-xl-3">
-                    <a class="dropdown-item" href="{{ route('management.members.status', 'Deactive') }}">
-                  <div class="card">
-                    <div class="card-body">
-                      <div class="d-flex align-items-start justify-content-between">
-                        <div class="content-left">
-
-                                <i class="fa-regular fa-circle-xmark"></i> Deactive Families
-
-
-                          <div class="d-flex align-items-end mt-2">
-                            <h4 class="mb-0 me-2">{{ Student::where('status', 'Deactive')->count() }}</h4>
-
-                          </div>
-
-                        </div>
-                        <div class="avatar">
-                          <span class="avatar-initial rounded bg-label-warning">
-                            <i class="bx bx-user-voice bx-sm"></i>
-                          </span>
-                        </div>
-                      </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <a class="dropdown-item" href="{{ route('management.members.status', 'Deactive') }}">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start justify-content-between">
+                                        <div class="content-left">
+                                            Deactive
+                                            <div class="d-flex align-items-end mt-2">
+                                                <h4 class="mb-0 me-2">{{ Student::where('status', 'Deactive')->count() }}</h4>
+                                        </div>
+                                        </div>
+                                        <div class="avatar">
+                                            <span class="avatar-initial rounded bg-label-danger">
+                                                <i class="fa-regular fa-circle-xmark"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
                     </div>
-                  </div>
-                </a>
-                </div>
                 @endpermission
                 @permission('show-deleted-student')
-                <div class="col-sm-6 col-xl-2">
-                    <a class="dropdown-item" href="{{ route('management.members.status', 'SoftDelete') }}">
-                    <div class="card">
-                      <div class="card-body">
-                        <div class="d-flex align-items-start justify-content-between">
-                          <div class="content-left">
-
-                                <i class="fa-regular fa-trash-can"></i> Deleted
-
-
-                            <div class="d-flex align-items-end mt-2">
-                              <h4 class="mb-0 me-2">{{ Student::onlyTrashed()->count() }}</h4>
-
+                    <div class="col-sm-6 col-xl-2">
+                        <a class="dropdown-item" href="{{ route('management.members.status', 'SoftDelete') }}">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start justify-content-between">
+                                        <div class="content-left">
+                                            Deleted
+                                            <div class="d-flex align-items-end mt-2">
+                                                <h4 class="mb-0 me-2">{{ Student::onlyTrashed()->count() }}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="avatar">
+                                            <span class="avatar-initial rounded bg-label-danger">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-
-                          </div>
-                          <div class="avatar">
-                            <span class="avatar-initial rounded bg-label-warning">
-                              <i class="bx bx-time-five"></i>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                        </a>
                     </div>
-                  </div>
-                </a>
-              </div>
-              @endpermission
-            <div class="mt-4">
+                @endpermission
+            <div class="">
                 <div class="card">
                     <div class="card-body">
                         <div class="row">
@@ -214,7 +187,8 @@
                                     @endpermission
                                     @permission('show-deleted-student')
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('management.members.status', 'SoftDelete') }}">
+                                            <a class="dropdown-item"
+                                                href="{{ route('management.members.status', 'SoftDelete') }}">
                                                 <i class="fa-regular fa-trash-can"></i> Deleted Families
                                                 ({{ Student::onlyTrashed()->count() }})
                                             </a>
@@ -256,7 +230,6 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($data['Active'] as $item)
-
                                         <tr>
                                             <td>{{ $counter++ }}</td>
                                             <td class="ps-0">
@@ -268,7 +241,8 @@
                                                                 class="rounded-circle" />
                                                         </div>
                                                         <div class="media-body align-self-center">
-                                                            <h6 class="mb-0">{{ $item->first_name . ' ' . $item->last_name }}
+                                                            <h6 class="mb-0">
+                                                                {{ $item->first_name . ' ' . $item->last_name }}
                                                             </h6>
                                                             @permission('parent-email')
                                                                 <span>{{ $item->email }} </span>
@@ -290,15 +264,15 @@
                                             <td class="text-center">
                                                 {!! is_null($item->hour_rate)
                                                     ? '
-                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                    '
                                                     : $item->hour_rate . ' ' . $item->currency !!}
                                             </td>
                                             <td class="text-center">
                                                 {!! is_null($item->total_hour)
                                                     ? '
-                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                    '
                                                     : $item->total_hour . ' hours' !!}
                                             </td>
 
@@ -330,8 +304,7 @@
                                                             @endpermission
                                                             @permission('force-delete-families')
                                                                 <li>
-                                                                    <a href="javascript:;"
-                                                                        class="dropdown-item">
+                                                                    <a href="javascript:;" class="dropdown-item">
                                                                         <form
                                                                             action="{{ route($resource['route'] . '.destroy', $item->id) }}"
                                                                             class="d-block" method="POST">
@@ -426,6 +399,7 @@
                 </div>
             </div>
         </div>
+    </div>
     @endsection
 
 @endpermission

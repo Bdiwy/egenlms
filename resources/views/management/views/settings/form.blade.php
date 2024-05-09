@@ -1,7 +1,7 @@
-@php 
+@php
 use App\Models\Setting;
 $setting =Setting :: first();
-$lastDayOfMonth = date('t');
+
 @endphp
 <div class="row">
     <div class="col-12">
@@ -196,12 +196,12 @@ $lastDayOfMonth = date('t');
                         {{ $formattedNumber }}
                     </option>
                 @endfor
-                    <option value="{{ $lastDayOfMonth }}" {{ $setting->end_date == $lastDayOfMonth ? 'selected' : '' }}>
+                    <option value="{{ 0 }}" {{ $setting->end_date == 0 ? 'selected' : '' }}>
                         last Day Of Month</option>
                 </select>
             </div>
         </div>
-        
-        
+
+
     </div>
 </div>

@@ -49,7 +49,7 @@ class HomeController extends Controller
 
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
-        $setting_date=Setting::first();
+        $setting_date = Setting::first();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
         $teacher_data = $this->salaryCoursesData();
 
@@ -111,12 +111,14 @@ class HomeController extends Controller
     private function salaryCoursesData()
     {
         $teacher = Auth::guard('teacher')->user();
-        $setting = Setting::select('start_date','end_date')->first();
-
+        $setting = Setting::select('start_date', 'end_date')->first();
+        if ($setting->end_date == '0') {
+            $setting->end_date= date('t');
+        }
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
-            ->whereDate('teacher_date','>=', $setting->start_date)
-            ->whereDate('teacher_date', '<=',$setting->end_date)
+            ->whereDate('teacher_date', '>=', $setting->start_date)
+            ->whereDate('teacher_date', '<=', $setting->end_date)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
             ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
             ->get();
@@ -727,7 +729,6 @@ class HomeController extends Controller
             session()->flash('danger', 'Error marking class as absent. Please try again.');
             return redirect()->route('teacher.home');
         }
-
     }
 
     public function enroll_session_request($id)
