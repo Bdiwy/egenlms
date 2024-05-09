@@ -17,10 +17,10 @@
            <a href="{{ route('management.timezone') }}" style="padding-right:10px ">
             <button type="button" class="my-2 btn btn-primary"> Timezone Settings</button>
         </a>
-        <a href="{{ route('management.timezone.conv') }}">
+        {{-- <a href="{{ route('management.timezone.conv') }}">
             <button type="button" class="my-2 btn btn-primary">
                 Timezone Settings Converter</button>
-        </a>
+        </a> --}}
         </div>
     </div>
         <div class="col-md-6 mb-4">

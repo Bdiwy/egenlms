@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" dir="ltr" data-theme="theme-default"
+<html lang="en" class="layout-navbar-fixed dark-style layout-menu-fixed sf-js-enabled layout-menu-collapsed"  dir="ltr" data-theme="theme-default"
     data-assets-path="{{ asset('storage/assets') . '/' }}" data-template="vertical-menu-template-free">
 
 <head>
@@ -22,7 +22,11 @@
 
     @include('teacher.includes.styles')
     @yield('styles')
-
+<style>
+            .table th {
+    font-weight: bold;
+}
+    </style>
     <script>
         var link = "{{ url('/') }}";
     </script>

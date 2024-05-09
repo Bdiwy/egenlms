@@ -71,6 +71,9 @@
                             @for ($i = 0; $i < 7; $i++)
                                 <th class="py-1 px-1 text-center @if (Carbon::now()->format('l') == day_name($i)) bg-label-warning @endif">{{ day_name($i) }}</th>
                             @endfor
+                            {{-- <th class="py-1 px-1 text-center @if (Carbon::now()->format('l') == day_name(0)) bg-label-warning @endif">{{ day_name(0) }}</th>
+                            <th class="py-1 px-1 text-center @if (Carbon::now()->format('l') == day_name(0)) bg-label-warning @endif">{{ day_name(0) }}</th> --}}
+
                         </tr>
                         </thead>
                         <tbody>
@@ -79,13 +82,15 @@
                             $previous_days = [];
                             $left_rowspans = 0;
                             $spans = [
-                                'Saturday' => 1,
+                              
+                            'Saturday' => 1,    
                                 'Sunday' => 1,
                                 'Monday' => 1,
                                 'Tuesday' => 1,
                                 'Wednesday' => 1,
                                 'Thursday' => 1,
                                 'Friday' => 1,
+                                
                             ];
                         @endphp
                         @for ($i = 0; $i < 96; $i++)

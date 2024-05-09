@@ -6,10 +6,20 @@
 @endsection
 
 
+
 @section('content')
-    <!-- Content -->
+<div>
+    <div class="button d-flex justify-content-start">
+
+    <a href="{{ route('management.timezone.conv') }}">
+        <button type="button" class="my-2 btn btn-primary">
+            Time Convertor</button>
+    </a>
+    </div>
+</div>
+<div class="card">
     <div class="col-12">
-        <div class="card">
+
             <div class="ms-4 mt-4 mb-5 me-4">
                 {{-- <form action="{{route('management.update_timezone')}}" method="POST"> --}}
                     @csrf
