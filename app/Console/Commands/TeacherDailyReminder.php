@@ -39,26 +39,6 @@ class TeacherDailyReminder extends Command
      */
     public function handle()
     {
-        // // delete backup files
-        // $path = public_path('DBbackup');
-        // try {
-        //     $it = new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS);
-        //     $files = new RecursiveIteratorIterator($it,
-        //         RecursiveIteratorIterator::CHILD_FIRST);
-        //     foreach($files as $file) {
-        //         if ($file->isDir()){
-        //             rmdir($file->getPathname());
-        //         } else {
-        //             unlink($file->getPathname());
-        //         }
-        //     }
-        // } catch (UnexpectedValueException) { // folder not found
-        // }
-        // //end deletion
-
-
-        // $tz = system_tz();
-
         $teachers = Teacher::select('id', 'first_name', 'last_name', 'timezone', 'group_id', 'phone', 'email',)->where('status', 'Active')->get();
 
         $send = new Controller;
@@ -83,9 +63,9 @@ class TeacherDailyReminder extends Command
                     $make_ups = [];
                     $group_sessions = [];
                     foreach ($sessions->get() as $session) {
-                        $msg .= $countery++ . " - " . "*" . $session->student->name
-                            . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time))
-                            . ") \r\n";
+                        // $msg .= $countery++ . " - " . "*" . $session->student->name
+                        //     . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time))
+                        //     . ") \r\n";
                         $msgs = [
                             "student" => $session->student->name,
                             "duration" => $session->duration,
@@ -97,7 +77,7 @@ class TeacherDailyReminder extends Command
                         } else if ($session->type == 3) {
                             $group_sessions[] = $session;
                         } else {
-                            $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n\n";
+                            $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n";
                         }
                     }
 
@@ -115,43 +95,27 @@ class TeacherDailyReminder extends Command
                             $msg .= $countery++ . " - " . "*" . $group_session->student->name . "* - *" . $group_session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\r\n";
                         }
                     }
-
                     $msg .= "\r\nJazaka Allah khyran\r\n\r\n*" . system_details()->company_name . "* Support team";
-
-
                     if ($invoicey->classreminderteacher == '1') {
                         // as user profile
-
                         $settingsOFUser = UserSetting::where([['user_type', 'App\Models\Teacher'], [
                             'user_id', $teacher->id
                         ]])->get();
                         foreach ($settingsOFUser as $userSetting) {
                             if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
-                                // user want invoice to whatsapp
-                                $this->whatsappSender([$teacher->group_id, $teacher->phone], "$msg", "low");
+                                $send->whatsappSender([$teacher->group_id, $teacher->phone], "$msg", "low");
                             }
                             if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
-                                // user want invoice to email
-
                                 Mail::to($email)->queue(new ClassReminderNew($msgs));
-                                
                             }
                         }
                     } elseif ($invoicey->classreminderteacher == '2') {
                         // system chat
-
                     } elseif ($invoicey->classreminderteacher == '3') {
-                        // whatsapp
-
-                        $this->whatsappSender([$teacher->group_id, $teacher->phone], "$msg", "low");
+                        $send->whatsappSender([$teacher->group_id, $teacher->phone], "$msg", "low");
                     } elseif ($invoicey->classreminderteacher == '4') {
-                        // dd( $msgs);
                         Mail::to($email)->queue(new ClassReminderNew($msgs));
-                       
                     }
-                    // $msg .= $countery++ . " - " . "*" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ") \r\n\n";
-
-                    // $send->whatsappSender([$teacher->group_id,$teacher->phone], "$msg", "low");
                 }
             }
         }

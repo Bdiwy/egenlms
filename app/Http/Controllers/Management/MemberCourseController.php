@@ -1961,11 +1961,11 @@ class MemberCourseController extends Controller
                 session()->flash('success', "Force delete successfully");
             }
             DB::commit();
-            return redirect()->to('management/family/members/' . $id);
+            return redirect()->to('management/family/members/' . $student_id);
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Action failed");
-            return redirect()->to('management/family/members/' . $id);
+            return redirect()->to('management/family/members/' . $student_id);
         }
     }
 
@@ -1979,11 +1979,11 @@ class MemberCourseController extends Controller
             MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
             DB::commit();
             session()->flash('success', "Restore successfully");
-            return redirect()->to('management/family/members/' . $id);
+            return redirect()->to('management/family/members/' . $student_id);
                 } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Restore failed $e");
-            return redirect()->to('management/family/members/' . $id);
+            return redirect()->to('management/family/members/' . $student_id);
         }
     }
 
