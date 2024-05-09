@@ -1,7 +1,6 @@
-@php 
-use App\Models\Setting;
-$setting =Setting :: first();
-$lastDayOfMonth = date('t');
+@php
+    use App\Models\Setting;
+    $setting = Setting::first();
 @endphp
 <div class="row">
     <div class="col-12">
@@ -165,43 +164,45 @@ $lastDayOfMonth = date('t');
                 {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
             </div>
         </div>
-        <div class="">
-            <label class="fw-bolder mt-3 form-label">Start Date</label>
-            <div class="mb-10 fv-row col-12">
-                <select name="start_date" id="select2_fromtimezone"
-                    class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
-                    data-placeholder="Pick Timezone">
-                    @for ($i = 01; $i <= 28; $i++)
-                    @php
-                        $formattedNumber = sprintf("%02d", $i);
-                    @endphp
-                    <option value="{{ $formattedNumber }}" {{ $setting->start_date == $formattedNumber ? 'selected' : '' }}>
-                        {{ $formattedNumber }}</option>
-                @endfor
-                </select>
-                {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3 form-label">Start Date</label>
+                <div class="mb-10 fv-row col-12">
+                    <select name="start_date"
+                        class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
+                        data-placeholder="Pick Timezone">
+                        @for ($i = 01; $i <= 28; $i++)
+                            @php
+                                $formattedNumber = sprintf('%02d', $i);
+                            @endphp
+                            <option value="{{ $formattedNumber }}"
+                                {{ $setting->start_date == $formattedNumber ? 'selected' : '' }}>
+                                {{ $formattedNumber }}</option>
+                        @endfor
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3 form-label">End Date</label>
+                <div class="mb-10 fv-row col-12">
+                    <select name="end_date"
+                        class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
+                        data-placeholder="Pick Timezone">
+                        @for ($i = 1; $i <= 28; $i++)
+                            @php
+                                $formattedNumber = sprintf('%02d', $i);
+                            @endphp
+                            <option value="{{ $formattedNumber }}"
+                                {{ $setting->end_date == $formattedNumber ? 'selected' : '' }}>
+                                {{ $formattedNumber }}
+                            </option>
+                        @endfor
+                        <option value="{{ 0 }}" {{ $setting->end_date == 0 ? 'selected' : '' }}>
+                            last Day Of Month</option>
+                    </select>
+                </div>
             </div>
         </div>
-        <div class="">
-            <label class="fw-bolder mt-3 form-label">End Date</label>
-            <div class="mb-10 fv-row col-12">
-                <select name="end_date" id="select2_fromtimezone"
-                    class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
-                    data-placeholder="Pick Timezone">
-                    @for ($i = 1; $i <= 28; $i++)
-                    @php
-                        $formattedNumber = sprintf("%02d", $i);
-                    @endphp
-                    <option value="{{ $formattedNumber }}" {{ $setting->end_date == $formattedNumber ? 'selected' : '' }}>
-                        {{ $formattedNumber }}
-                    </option>
-                @endfor
-                    <option value="{{ $lastDayOfMonth }}" {{ $setting->end_date == $lastDayOfMonth ? 'selected' : '' }}>
-                        last Day Of Month</option>
-                </select>
-            </div>
-        </div>
-        
-        
     </div>
+
 </div>

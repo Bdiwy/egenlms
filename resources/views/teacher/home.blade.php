@@ -6,18 +6,25 @@
        $setting =Setting::first();
        $currentMonth = date('m');
        $currentYear = date('Y');
-       if($setting->start_date > $setting->end_date){
+       if($setting->start_date > $setting->end_date && $setting->end_date != 0){
         $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-        $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);  
+        $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);
        }
        else
        {
+        if($setting->end_date == 0){
+        $lastDayOfMonth = date('t');
         $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-       $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date); 
-       }
-                      
-@endphp
+        $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $lastDayOfMonth);
+        }
+        else {
+               $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+       $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date);
+        }
 
+       }
+
+@endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
@@ -39,7 +46,8 @@
             <div class="card-body row p-0 pb-3">
                 <div class="col-12 col-md-8 card-separator">
                     <div class="d-flex justify-content-between mb-2">
-                        <h3>Welcome back, {{ $user->first_name }} 👋🏻</h3>
+                        <h3>Welcome back, {{ $user->first_name }} 👋🏻
+                           </h3>
                     </div>
                     <div class="col-12 col-lg-7">
                         <p>Your progress this week is Awesome. let's keep it up !</p>
@@ -77,14 +85,18 @@
                 <div class="col-12 col-md-4 ps-md-3 ps-lg-5 pt-3 pt-md-0">
                     <div class="d-flex justify-content-between align-items-center">
 
-                       
+
                         <a href="{{ url('teacher/update-result?date_range=' .$start_date . '+to+' .$end_date     . '&filter=1') }}"><div>
 
                        {{-- <a  href="{{ url('teacher/update-result?date_range=2024-05-01+to+2024-05-31&filter=1') }}"> <div> --}}
                        {{-- {{ $teacher_data[1]}} --}}
-                        <div>
-                            <h5 class="mb-2">Your Salary</h5>
-                            <p class="mb-4">Salary til today</p>
+                       <div >
+
+
+
+                        <h5 class="mb-2">Your Salary
+                           </h5>
+                            <p class="mb-4">Salary til today <i class="fa-solid fa-arrow-up-right-from-square"></i></p>
                         </div>
                         <div class="time-spending-chart">
                             <h3 class="mb-2">{{ $teacher_data[1] }}<span

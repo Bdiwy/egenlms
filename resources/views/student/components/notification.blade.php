@@ -42,19 +42,17 @@
                     </li>
                 @empty
                     <li class="list-group-item list-group-item-action">
-                        <div class="alert alert-danger">No invoices due
+                        <div class="alert alert-danger">No invoices due</div>
                     </li>
+                @endforelse
+            </ul>
         </li>
-        @endforelse
-
+        <li class="dropdown-menu-footer border-top">
+            <a href="{{ route('student.billing') }}" class="dropdown-item d-flex justify-content-center p-3">
+                View all invoices
+            </a>
+        </li>
     </ul>
-</li>
-<li class="dropdown-menu-footer border-top">
-    <a href="{{ route('student.billing') }}" class="dropdown-item d-flex justify-content-center p-3">
-        View all invoices
-    </a>
-</li>
-</ul>
 </li>
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
@@ -63,25 +61,25 @@
         @php
 
             $today = Carbon\Carbon::today(); // Use Carbon for clear date handling
-                $requesty_classes = App\Models\Cancel_request::where('to_user', Auth::guard('student')->user()->id)
-                    ->orWhere('user_id', Auth::guard('student')->user()->id)
-                    ->whereExists(function ($query) use ($today) {
-                        $query
-                            ->selectRaw(1)
-                            ->from('member_course_details')
-                            ->whereColumn('member_course_details.id', 'cancel_requests.class_id');
-                    })
-                    ->where(function ($query) use ($today) {
-                        // Handle both '0' and non-'0' status within the same day
-                        $query->where('status', '0');
-                        $query->orWhere(function ($subQuery) use ($today) {
-                            $subQuery->where('status', '!=', '0')->whereDate('updated_at','>=', $today); // Filter non-'0' by created date
-                        });
-                    });
+            $requesty_classes = App\Models\Cancel_request::where('to_user', Auth::guard('student')->user()->id)
+                ->orWhere('user_id', Auth::guard('student')->user()->id)
+                ->whereExists(function ($query) use ($today) {
+                    $query
+                        ->selectRaw(1)
+                        ->from('member_course_details')
+                        ->whereColumn('member_course_details.id', 'cancel_requests.class_id');
+                });
+            $final_requests = [];
+            foreach ($requesty_classes->get() as $request) {
+                $ssy = App\Models\MemberCourseDetails::select('student_id')->find($request->class_id);
+                if ((($request->status == 0) or (in_array($request->status, [1,2]) and Carbon\Carbon::parse($request->updated_at)->diffInDays($today) < 0)) and !is_null($ssy)) {
+                    $final_requests[] = $request;
+                }
+            }
         @endphp
 
-        @if ($requesty_classes->count() > 0)
-            <span class="badge bg-danger rounded-pill badge-notifications">{{ $requesty_classes->count() }}</span>
+        @if (count($final_requests) > 0)
+            <span class="badge bg-danger rounded-pill badge-notifications">{{ count($final_requests) }}</span>
         @endif
     </a>
     <ul class="dropdown-menu dropdown-menu-end py-0">
@@ -92,7 +90,7 @@
                    data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
             </div>
         </li>
-        @foreach($requesty_classes->get() as $reqy)
+        @foreach ($final_requests as $reqy)
             <li class="dropdown-notifications-list scrollable-container">
                 <ul class="list-group list-group-flush">
 
@@ -113,8 +111,8 @@
                                         <span class="badge bg-success">Accepted</span>
                                     @elseif($reqy->status =='2')
                                         <span class="badge bg-danger">rejected</span>
-                                <div>{{$reqy->message}}</div>
-                                @endif
+                                        <div>{{$reqy->message}}</div>
+                                    @endif
                                 </p>
                                 <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
                             </div>
