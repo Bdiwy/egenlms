@@ -109,7 +109,7 @@
     <ul>
       <li><strong>parentName:</strong> {{$emailData['parentName']}}</li>
       <li><strong>studentName:</strong> {{$emailData['studentName']}}</li>
-      <li><strong>message:</strong> {{$emailData['message']}}</li>
+      <li><strong>message:</strong> {!!$emailData['message']!!}</li>
       <li><strong>teacherName:</strong> {{$emailData['teacherName']}}</li>
       <li><strong>schedual:</strong> {{$emailData['schedual']}}</li>
 

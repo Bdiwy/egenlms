@@ -275,7 +275,7 @@ class HomeController extends Controller
 
     public function studentslist()
     {
-        $data = MemberCourse::select('family_member_id', 'course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
+        $data = MemberCourse::select('family_member_id','course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
         return view('teacher.views.studentslist', compact('data'));
     }
 

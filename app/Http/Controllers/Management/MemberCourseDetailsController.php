@@ -1756,7 +1756,7 @@ class MemberCourseDetailsController extends Controller
                 ]);
             }
         }
-
+        $mergedDetails = $mergedDetails->sortBy('student_date');
         $timeline = Activity::where([['log_name', 'MemberCourses'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
         return view('management.views.member_course_details.show_course_details', compact('data', 'timeline', 'mergedDetails'));
