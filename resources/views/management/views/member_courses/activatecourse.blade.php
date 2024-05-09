@@ -397,7 +397,26 @@
             $('.timeFlatpickr').flatpickr({
                 enableTime: true,
                 noCalendar: true,
+                minuteIncrement: 15,
+                format: "H:i",
             });
+
+            $('.timeFlatpickr').on('change', function () {
+                var inputValue = $(this).val();
+                var time = inputValue.split(":");
+                var hours = parseInt(time[0]);
+                var minutes = parseInt(time[1]);
+                // Round minutes to the nearest 15-minute interval
+                var roundedMinutes = Math.round(minutes / 15) * 15;
+                // Adjust hours if necessary
+                hours += Math.floor(roundedMinutes / 60);
+                // Normalize minutes to 0, 15, 30, or 45
+                minutes = roundedMinutes % 60;
+                // Format the adjusted time
+                var adjustedTime = hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2, '0');
+                // Set the adjusted time in the input field
+                $(this).val(adjustedTime);
+            })
 
             $('#sbmtBtn').on('click', function (e) {
                 e.preventDefault()
