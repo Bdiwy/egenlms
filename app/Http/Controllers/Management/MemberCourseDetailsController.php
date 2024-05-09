@@ -1675,7 +1675,7 @@ class MemberCourseDetailsController extends Controller
     {
         $data = MemberCourse::withTrashed()->findOrFail($id);
 
-        $mergedDetails = $data->member_course_details;
+        $mergedDetails = $data->member_course_details()->orderBy('student_date','ASC')->get();
 
         if ($data->parent->course_type == 2) {
             $student = Student::where('id', $data->parent_id)->first(); ///good
@@ -1727,7 +1727,7 @@ class MemberCourseDetailsController extends Controller
             $counter = 0;
             $mergedDetails = [];
             /////////////////////////////////////////////////////////////l
-            foreach ($data->member_course_details as $detail) {
+            foreach ($data->member_course_details()->orderBy('student_date','ASC')->get() as $detail) {
                 if ($detail->status != 1) {
                     $counter += $detail->duration;
                 }
@@ -1756,7 +1756,7 @@ class MemberCourseDetailsController extends Controller
                 ]);
             }
         }
-        $mergedDetails = $mergedDetails->sortBy('student_date');
+
         $timeline = Activity::where([['log_name', 'MemberCourses'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
         return view('management.views.member_course_details.show_course_details', compact('data', 'timeline', 'mergedDetails'));

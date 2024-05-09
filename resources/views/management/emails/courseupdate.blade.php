@@ -98,7 +98,7 @@
   <div class="container">
     <div class="header">
       <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
-      <h2>Class Reminder</h2>
+      <h2>Course Update</h2>
     </div>
 
     <p>Dear</p>
@@ -107,11 +107,11 @@
 
     <h3>Course Update</h3>
     <ul>
-      <li><strong>parentName:</strong> {{$emailData['parentName']}}</li>
-      <li><strong>studentName:</strong> {{$emailData['studentName']}}</li>
-      <li><strong>message:</strong> {!!$emailData['message']!!}</li>
-      <li><strong>teacherName:</strong> {{$emailData['teacherName']}}</li>
-      <li><strong>schedual:</strong> {{$emailData['schedual']}}</li>
+      <li><strong>Parent name:</strong> {!!$emailData['parentName']!!}</li>
+      <li><strong>Student name:</strong> {!!$emailData['studentName']!!}</li>
+      <li><strong>Message:</strong> {!!$emailData['message']!!}</li>
+      <li><strong>Teacher name:</strong> {!!$emailData['teacherName']!!}</li>
+      <li><strong>Schedual:</strong> {!!$emailData['schedual']!!}</li>
 
     </ul>
 

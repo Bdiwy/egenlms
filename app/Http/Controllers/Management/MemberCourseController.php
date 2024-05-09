@@ -1842,6 +1842,7 @@ class MemberCourseController extends Controller
             'status' => '2'
         ]);
         $this->sendCourseUpdateByAllMethods($id, 2, courseupdate: "courseupdates_student", reciever: 0);
+        
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '2'
