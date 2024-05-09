@@ -1,4 +1,4 @@
-<div class="card-body">
+<div class="card-body collapse">
     <div class="report-list">
         <div class="row">
             <div class="col-md-6">

@@ -1,3 +1,8 @@
+@php 
+use App\Models\Setting;
+$setting =Setting :: first();
+$lastDayOfMonth = date('t');
+@endphp
 <div class="row">
     <div class="col-12">
         <div class="">
@@ -160,17 +165,43 @@
                 {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
             </div>
         </div>
-        <div class="col-md-3">
-            <label class="fw-bolder mt-3">Start Date </label>
-            <input class="form-control basicFlatpickr flatpickr-input  {{ $errors->has('date') ? ' is-invalid' : null }}"
-                name="start_date" type="date"
-                @if ((isset($item) && $item->class_status == 0) || $resource['action'] == "Edit") value="{{ $item->student_date }}" @elseif (isset($start_date)) value="{{$start_date}}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
+        <div class="">
+            <label class="fw-bolder mt-3 form-label">Start Date</label>
+            <div class="mb-10 fv-row col-12">
+                <select name="start_date" id="select2_fromtimezone"
+                    class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
+                    data-placeholder="Pick Timezone">
+                    @for ($i = 01; $i <= 28; $i++)
+                    @php
+                        $formattedNumber = sprintf("%02d", $i);
+                    @endphp
+                    <option value="{{ $formattedNumber }}" {{ $setting->start_date == $formattedNumber ? 'selected' : '' }}>
+                        {{ $formattedNumber }}</option>
+                @endfor
+                </select>
+                {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
+            </div>
         </div>
-        <div class="col-md-3">
-            <label class="fw-bolder mt-3">Start Date </label>
-            <input class="form-control basicFlatpickr flatpickr-input  {{ $errors->has('date') ? ' is-invalid' : null }}"
-                name="end_date" type="date"
-                @if ((isset($item) && $item->class_status == 0) || $resource['action'] == "Edit") value="{{ $item->student_date }}" @elseif (isset($start_date)) value="{{$start_date}}" @else value="{{ old('date') ? old('date') : date('Y-m-d', time()) }}" @endif>
+        <div class="">
+            <label class="fw-bolder mt-3 form-label">End Date</label>
+            <div class="mb-10 fv-row col-12">
+                <select name="end_date" id="select2_fromtimezone"
+                    class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
+                    data-placeholder="Pick Timezone">
+                    @for ($i = 1; $i <= 28; $i++)
+                    @php
+                        $formattedNumber = sprintf("%02d", $i);
+                    @endphp
+                    <option value="{{ $formattedNumber }}" {{ $setting->end_date == $formattedNumber ? 'selected' : '' }}>
+                        {{ $formattedNumber }}
+                    </option>
+                @endfor
+                    <option value="{{ $lastDayOfMonth }}" {{ $setting->end_date == $lastDayOfMonth ? 'selected' : '' }}>
+                        last Day Of Month</option>
+                </select>
+            </div>
         </div>
+        
+        
     </div>
 </div>

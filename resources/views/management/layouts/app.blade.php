@@ -29,6 +29,9 @@
         .swal2-backdrop-show {
             z-index: 99999 !important;
         }
+        .table th {
+    font-weight: bold;
+}
     </style>
 </head>
 

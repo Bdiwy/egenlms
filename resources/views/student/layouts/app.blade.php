@@ -22,7 +22,11 @@
         var link = "{{ url('/') }}";
     </script>
     @yield('styles')
-
+    <style>
+        .table th {
+font-weight: bold;
+}
+</style>
 </head>
 
 <body>

@@ -1,7 +1,21 @@
 @php use App\Models\FamilyMembers; @endphp
 @extends('teacher.layouts.app')
 @php
+  use App\Models\Setting;
     $user = Auth::guard('teacher')->user();
+       $setting =Setting::first();
+       $currentMonth = date('m');
+       $currentYear = date('Y');
+       if($setting->start_date > $setting->end_date){
+        $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+        $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);  
+       }
+       else
+       {
+        $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+       $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date); 
+       }
+                      
 @endphp
 
 @section('styles')
@@ -62,7 +76,11 @@
                 </div>
                 <div class="col-12 col-md-4 ps-md-3 ps-lg-5 pt-3 pt-md-0">
                     <div class="d-flex justify-content-between align-items-center">
-                       <a  href="{{ route('teacher.salary_class_report') }}"> <div>
+
+                       
+                        <a href="{{ url('teacher/update-result?date_range=' .$start_date . '+to+' .$end_date     . '&filter=1') }}"><div>
+
+                       {{-- <a  href="{{ url('teacher/update-result?date_range=2024-05-01+to+2024-05-31&filter=1') }}"> <div> --}}
                        {{-- {{ $teacher_data[1]}} --}}
                         <div>
                             <h5 class="mb-2">Your Salary</h5>

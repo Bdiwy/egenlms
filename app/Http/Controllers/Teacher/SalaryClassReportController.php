@@ -35,17 +35,18 @@ class SalaryClassReportController extends Controller
 
     public function index(Request $request)
     {
+      
         $resource = $this->resource;
-        $setting =Setting::first();
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $today = "['$today']";
         $filter = '';
-        return view('teacher.views.salary_class_report.index', compact('resource', 'filter', 'today','setting'));
+        return view('teacher.views.salary_class_report.index', compact('resource', 'filter', 'today'));
     }
 
 
     public function filterResult(Request $request)
     {
+        // return $request;
         $request->validate([
             'date_range' => [
                 'required', function ($attribute, $value, $fail) {
