@@ -50,10 +50,10 @@
                         <div>
                             <h5 class="card-title mb-0">Regular Classes Report</h5>
                         </div>
-                        
+
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
-                    
+
                     @include('management.components.regularClasses')
                 </div>
             </div>
@@ -64,10 +64,10 @@
                         <div>
                             <h5 class="card-title mb-0">Trial Classes Report</h5>
                         </div>
-                        
+
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
-                    
+
                     @include('management.components.trialClasses')
                 </div>
             </div>
@@ -79,10 +79,10 @@
                         <div>
                             <h5 class="card-title mb-0">Helpers</h5>
                         </div>
-                        
+
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
-                    
+
                     @include('management.components.helpers')
                 </div>
             </div>
@@ -96,10 +96,10 @@
                         <div>
                             <h5 class="card-title mb-0">Filter classes</h5>
                         </div>
-                        
+
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
-                    
+
 
                     <div class="card-body collapse">
                         <form action="{{ route('management.home') }}">
@@ -107,8 +107,8 @@
                                 name="{{$type}}"
                                 value="{{$parameter}}" hidden>
                             <div class="row">
-                                
-                              
+
+
                                 <div class="col-md-3 mt-2 mt-md-0">
 
                                     <div class="dateRangePicker">
@@ -118,7 +118,7 @@
                                                    placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                                         </div>
                                     </div>
-                                  
+
                                 </div>
 
                                 <div class="col-md-3 d-flex mt-2 mt-md-0">
@@ -393,8 +393,7 @@
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <!-- Main JS -->
-    <script src="{{ asset('storage/assets/js/main.js') }}"></script>
-
+    <scrip src="{{ asset('storage/assets/js/main.js') }}"></script>
     <!-- Page JS -->
     <script src="{{ asset('storage/assets/js/cards-actions.js') }}"></script>
     <script>
@@ -407,7 +406,7 @@
 
             $('.basicFlatpickr_reschedual').flatpickr({})
 
-            $('.time-picker').flatpickr({
+            $('.time-picker').flatpickr({   
                 enableTime: true,
                 noCalendar: true,
             })
@@ -632,27 +631,6 @@
             */
         })
     </script>
-    {{-- <script>
-        'use strict';
 
-(function () {
-  const collapseElementList = [].slice.call(document.querySelectorAll('.card-collapsible'));
-  // Collapsible card
-  // --------------------------------------------------------------------
-  if (collapseElementList) {
-    collapseElementList.map(function (collapseElement) {
-      collapseElement.addEventListener('click', event => {
-        event.preventDefault();
-        // Collapse the element
-        new bootstrap.Collapse(collapseElement.closest('.card').querySelector('.collapse'));
-        // Toggle collapsed class in `.card-header` element
-        collapseElement.closest('.card-header').classList.toggle('collapsed');
-        // Toggle class bx-chevron-down & bx-chevron-up
-        Helpers._toggleClass(collapseElement.firstElementChild, 'bx-chevron-down', 'bx-chevron-up');
-      });
-    });
-  }
-});
-        </script> --}}
 @endsection
 @endpermission

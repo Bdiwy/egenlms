@@ -1675,7 +1675,7 @@ class MemberCourseDetailsController extends Controller
     {
         $data = MemberCourse::withTrashed()->findOrFail($id);
 
-        $mergedDetails = $data->member_course_details;
+        $mergedDetails = $data->member_course_details()->orderBy('student_date','ASC')->get();
 
         if ($data->parent->course_type == 2) {
             $student = Student::where('id', $data->parent_id)->first(); ///good
@@ -1727,7 +1727,7 @@ class MemberCourseDetailsController extends Controller
             $counter = 0;
             $mergedDetails = [];
             /////////////////////////////////////////////////////////////l
-            foreach ($data->member_course_details as $detail) {
+            foreach ($data->member_course_details()->orderBy('student_date','ASC')->get() as $detail) {
                 if ($detail->status != 1) {
                     $counter += $detail->duration;
                 }
