@@ -279,7 +279,7 @@ class HomeController extends Controller
 
     public function get_schedual(Request $request)
     {
-        $data = MemberCourse::select('schedule', 'parent_id', 't_schedule')->find($request->id);
+        $data = MemberCourse::select('schedule', 'parent_id')->find($request->id);
         $schedule = json_decode($data->schedule);
 
         $ffe = '<table class="table table-hover">
