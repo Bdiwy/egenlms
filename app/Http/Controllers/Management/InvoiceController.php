@@ -40,6 +40,7 @@ class InvoiceController extends Controller
 
     public function index()
     {
+
         $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
@@ -81,6 +82,7 @@ class InvoiceController extends Controller
     // ShowParentInvoice
     public function ShowParentInvoice($student_id)
     {
+
         $student = Student::find($student_id);
         $data = Invoice::where('student_id', $student->id)->orderBy('id', 'DESC')->paginate(50);
         $resource = $this->resource;
@@ -110,7 +112,58 @@ class InvoiceController extends Controller
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
+    public function fillter_day(Request $request,$name)
+    {
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+        $array_of_dates = explode(' to ', $request->date_range);
+        $count_of_array_of_dates = count($array_of_dates);
+        if ($count_of_array_of_dates == 1) {
+            $from_date = explode(' to ', $request->date_range)[0];
+            $to_date = $from_date;
+        } else {
+            $from_date = explode(' to ', $request->date_range)[0];
+            $to_date = explode(' to ', $request->date_range)[1];
+        }
 
+
+        $new_fillter = Invoice::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
+            return $query->whereBetween('created_at', [$from_date, $to_date]);
+        })->get();
+
+       $data = $new_fillter;
+        $resource = $this->resource;
+        $titleOfTable =  $this->resource['title'];
+        $name = 'SoftDelete';
+        if ($name == 'SoftDelete') {
+            $data = Invoice::onlyTrashed()
+                ->orderBy('id')
+                ->where('belong_to', null)
+                ->whereBetween('created_at', [$from_date, $to_date])
+                ->paginate(50);
+            $titleOfTable = "Deleted Invoices";
+        } else {
+            $titleOfTable = $name . " Invoices";
+            if ($name == "All") {
+                $data = Invoice::where('belong_to', null)
+                    ->orderBy('id')
+                    ->whereBetween('created_at', [$from_date, $to_date])
+                    ->paginate(50);
+                $data = Invoice::where("belong_to", null)->orderBy('id')->paginate(50);
+            } else {
+                if ($name == "Paid") {
+                    $status = 1;
+                } elseif ($name == "Unpaid") {
+                    $status = 0;
+                }
+                $data = Invoice::where([['status', $status], ["belong_to", null]])
+                    ->orderBy('id')
+                    ->whereBetween('created_at', [$from_date, $to_date])
+                    ->paginate(50);
+            }
+        }
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','name', 'titleOfTable', 'resource'));
+        // return view('management.views.salaries.index');
+    }
     public function export_transaction()
     {
         return Excel::download(new InvoicesExport(), 'Invoices.xlsx');

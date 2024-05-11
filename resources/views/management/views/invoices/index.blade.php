@@ -7,6 +7,9 @@
 @endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}"/>
+    <link rel="stylesheet"
+          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
 @endsection
 @permission('view-invoices-list')
     @section('content')
@@ -20,10 +23,27 @@
                         <li class="breadcrumb-item active" aria-current="page">Invoice list</li>
                     </ol>
                 </nav>
-
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="group d-flex" style="justify-content: space-between">
+                        <h5>Fillter by Day</h5>
+                        <div class="dateRangePicker col-md-4 ">
+                            <form action="{{ route('management.fillter_day','all') }}">
+                            <div class="input-group input-daterange" id="bs-datepicker-daterange">
+                                <span class="input-group-text">Range</span>
+                                <input type="date" name="date_range" placeholder="MM/DD/YYYY"
+                                       class="basicFlatpickr form-control">
+                                <button type="submit" class="btn btn-primary">Submit</button>
+                            </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="mt-4 card">
                 <div class="card-body">
+
                     <div class="table-responsive">
                         <div class="container">
                             <div class="row">
@@ -33,16 +53,17 @@
                                         type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                         <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
                                     </button>
+
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <a href="{{ route('management.invoices.status', 'All') }}" class=" dropdown-item">
+                                            <a href="{{ route('management.fillter_day', 'All') }}" class=" dropdown-item">
                                                 <i class='bx bx-money-withdraw'></i> All Invoices
                                                 ({{ Invoice::where('belong_to', null)->count() }}
                                                 )
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="{{ route('management.invoices.status', 'Unpaid') }}"
+                                            <a href="{{ route('management.fillter_day', 'Unpaid') }}"
                                                 class=" dropdown-item">
                                                 <i class="fa-solid fa-circle-exclamation"></i> Unpaid Invoices
                                                 ({{ Invoice::where([['status', '0'], ['belong_to', null]])->count() }}
@@ -50,16 +71,15 @@
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('management.invoices.status', 'Paid') }}">
+                                            <a class="dropdown-item" href="{{ route('management.fillter_day', 'Paid') }}">
                                                 <i class='bx bxs-check-circle'></i> Paid Invoices
                                                 ({{ Invoice::where([['status', '1'], ['belong_to', null]])->count() }}
                                                 )
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item"
-                                                href="{{ route('management.invoices.status', 'SoftDelete') }}">
-                                                <i class="fa-regular fa-trash-can"></i> Deleted Invoices
+                                            <a class="dropdown-item" href="{{ route('management.fillter_day','SoftDelete') }}">
+                                            <i class="fa-regular fa-trash-can"></i> Deleted Invoices
                                                 ({{ Invoice::onlyTrashed()->count() }})
                                             </a>
                                         </li>
@@ -399,10 +419,18 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
 
+    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
 
     <script>
-        // const button = document.getElementById('kt_docs_sweetalert_html');
+
+            $('.basicFlatpickr').flatpickr({
+                mode: 'range',
+
+            })
+
+            // const button = document.getElementById('kt_docs_sweetalert_html');
         $('.deleteStud').on('click', function(e) {
             e.preventDefault();
             var form = $(this).parents('form');

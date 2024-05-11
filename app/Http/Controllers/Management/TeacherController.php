@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use App\Models\DefaultMemberCourse;
 use App\Models\OTP;
+use App\Models\UserCategory;
 use App\Models\WhatsappReviews;
 use Exception;
 use Validator;
@@ -97,6 +98,7 @@ class TeacherController extends Controller
 
     public function store(Request $request)
     {
+
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
@@ -123,7 +125,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
+        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
 
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
 
@@ -132,6 +134,7 @@ class TeacherController extends Controller
 
         $inputs['timezone_diff'] = $selectTz;
 
+        $inputs['member_id'] = json_encode($request->member_id);
 
         $teacher = Teacher::create($inputs);
 
@@ -176,18 +179,20 @@ class TeacherController extends Controller
         $countries = DB::table('countries')->select('id', 'name')->get();
         //        $date = Teacher::count();
         $currency = Currency::orderBy('id')->get();
-
-        return view('management.views.' . $this->resources . '.create', compact('resource', 'currency', 'countries'));
+        $category =UserCategory::where('type',1)->get();
+        return view('management.views.' . $this->resources . '.create', compact('resource', 'currency', 'countries','category'));
     }
 
     public function update(Request $request, $id)
     {
+
         $rules = [
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
+
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
             'city' => 'required',
@@ -212,9 +217,10 @@ class TeacherController extends Controller
 
             DB::beginTransaction();
 
-            $teacher = Teacher::find($id);
-
+           $teacher = Teacher::find($id);
             $inputs = $request->all();
+            $inputs['member_id'] = json_encode($request->input('member_id', []));
+
 
             // if ($request->image) {
             //     if (strpos($teacher->image, '/uploads/') !== false) {
@@ -248,7 +254,7 @@ class TeacherController extends Controller
                 ];
                 WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
             }
-            $teacher->update($inputs);
+         $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");
             return redirect()->route($this->resource['route'] . '.show', $id);
@@ -566,13 +572,15 @@ class TeacherController extends Controller
     public
     function edit($id)
     {
+
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = Teacher::findOrFail($id);
+        $category =UserCategory::where('type',1)->get();
         $countries = DB::table('countries')->select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         $date = Teacher::count();
-        return view('management.views.' . $this->resources . '.edit', compact('item', 'resource', 'date', 'countries', 'currency'));
+        return view('management.views.' . $this->resources . '.edit', compact('item', 'resource', 'date', 'countries', 'currency' ,'category'));
     }
 
     public
