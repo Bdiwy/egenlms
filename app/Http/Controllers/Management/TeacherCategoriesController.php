@@ -43,6 +43,7 @@ class TeacherCategoriesController extends Controller
 
     public function createMember($category_id)
     {
+//        return $category_id;
         $category = UserCategory::findOrFail($category_id);
         // return  gettype(json_decode($category->members));
         $members = Teacher::where('status','Active')->get();

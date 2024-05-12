@@ -112,13 +112,29 @@ class HomeController extends Controller
     {
         $teacher = Auth::guard('teacher')->user();
         $setting = Setting::select('start_date', 'end_date')->first();
-        if ($setting->end_date == '0') {
-            $setting->end_date= date('t');
+        $currentMonth = date('m');
+        $currentYear = date('Y');
+        if($setting->start_date > $setting->end_date && $setting->end_date != 0){
+            $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+            $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);
+        }
+        else
+        {
+            if($setting->end_date =='0'){
+                $lastDayOfMonth = date('t');
+                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+                $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $lastDayOfMonth);
+            }
+            else {
+                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+                $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date);
+            }
+
         }
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
-            ->whereDate('teacher_date', '>=', $setting->start_date)
-            ->whereDate('teacher_date', '<=', $setting->end_date)
+            ->whereDate('teacher_date', '>=', $start_date)
+            ->whereDate('teacher_date', '<=', $end_date)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
             ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
             ->get();

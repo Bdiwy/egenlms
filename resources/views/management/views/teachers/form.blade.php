@@ -93,6 +93,19 @@
         {!!Form::text('group_name', null, array( 'id' => 'group_id', 'placeholder'=>'Whatsapp Group name',
                 'class'=>'form-control'. ($errors->has('group_name') ? ' is-invalid' : null)))!!}
     </div>
+{{--    <label class="fw-bolder mt-2"> Select Category Members </label>--}}
+{{--        <select id="select2_course_select" class="select2 form-select col-md-12" data-placeholder="Filter Categories"--}}
+{{--                name="member_id[]" multiple="multiple">--}}
+{{--            @foreach ($category as $categoryies)--}}
+{{--                    <option @if ($categoryies->members != null )--}}
+{{--                                selected--}}
+{{--                            @endif--}}
+{{--                            value="{{ $categoryies->id }}">--}}
+{{--                        {{ $categoryies->name }}--}}
+{{--                    </option>--}}
+{{--            @endforeach--}}
+{{--        </select>--}}
+
 
     <div class="col-12 my-2">
         <hr class="">

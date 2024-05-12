@@ -56,6 +56,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
             Route::post('enter-class', 'HomeController@change_class_status');
             Route::get('billing', 'HomeController@billing')->name('billing');
             Route::get('student-history/{id}', 'HomeController@history')->name('history');
+            Route::get('student-history-fillter', 'HomeController@history_fillter')->name('history_fillter');
             Route::get('course-history/{id}', 'HomeController@course_details')->name('course_details');
             Route::post('cancel-request-form', 'HomeController@Cancel_request');
             Route::get('logout', 'LoginController@logout')->name('logout');
