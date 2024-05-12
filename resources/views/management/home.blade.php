@@ -191,7 +191,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Class Time</th>
-                                <th>Student Name</th>
+                                <th>Student/Group Name</th>
                                 <th>Teacher Name</th>
                                 <th>Course Details</th>
                                 <th>Left hours</th>
@@ -215,7 +215,7 @@
                                             @php
                                                 $isGroup = true;
                                             @endphp
-                                            <span class="badge bg-label-warning">Group</span>
+                                            <span class="badge bg-label-warning">{{$item->group->name}}</span>
                                         @else
                                             @php
                                                 $isGroup = false;

@@ -347,8 +347,15 @@ $(function () {
         var session_class_id = $(this).data('session_id');
         var teacher_id = $(this).data('teacher_id');
         var duration = $(this).data('duration');
-        if ($(this).data('type') == 3) {
+        if ($(this).data("type") == 3) {
             $("select[name='cancel_by'] option[value='6']").remove();
+            $("#flexCheckDefault5").attr("disabled", true);
+            $("#flexCheckDefault5").attr("checked", false);
+            $("#flexCheckDefault6").attr("checked", true);
+            $(".markClassAbsent__class").toggle();
+            $(".basicFlatpickr_reschedual").flatpickr({
+                minDate: "today",
+            });
         }
         if ($(this).data('course_type') == 0) {
             $('#flexCheckDefault5').attr('disabled', true);
