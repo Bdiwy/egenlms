@@ -62,6 +62,11 @@ class MemberCourseDetailsController extends Controller
                 'files' => NULL,
                 's_start_at' => Null,
                 't_start_at' => Null,
+                'teacher_url' => Null,
+                'student_url' => Null,
+                'meeting_no' => Null,
+                'room_code' => Null,
+                'session_records' => Null,
             ]
         );
         // return redirect()->back();
