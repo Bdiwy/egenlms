@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::table('settings', function (Blueprint $table) {
             // $table->dropColumn('start_date');
             // Add new integer column
-            $table->string('start_date')->nullable();
+            $table->string('start_date')->default("01");
         });
     }
 

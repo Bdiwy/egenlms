@@ -2,6 +2,7 @@
 
 @php
     $counter = 1;
+
 @endphp
 
 @section('styles')
@@ -33,11 +34,12 @@
                         </thead>
                         <tbody class="table-border-bottom-0">
                             @foreach ($data as $item)
+
                                 <tr>
                                     <td> {{ $counter++ }} </td>
                                     <td> {{ student_name($item->family_member_id) }} </td>
                                     <td> {{ course_name($item->course_id) }} </td>
-                                    <td><a href="{{ route('teacher.history', $item->id) }}" title="View Notes"
+                                    <td><a href="{{ route('teacher.history', $item->family_member_id) }}" title="View Notes"
                                             class="btn btn-label-success"><i
                                                 class="fa-regular fa-eye me-1"></i> View history</a></td>
                                     <td><a href="javascript:;" title="View Schedule" data-session_id="{{ $item->id }}"
@@ -63,7 +65,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="show_schedual_details">
-                    
+
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>

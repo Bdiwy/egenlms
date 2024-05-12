@@ -62,6 +62,11 @@ class MemberCourseDetailsController extends Controller
                 'files' => NULL,
                 's_start_at' => Null,
                 't_start_at' => Null,
+                'teacher_url' => Null,
+                'student_url' => Null,
+                'meeting_no' => Null,
+                'room_code' => Null,
+                'session_records' => Null,
             ]
         );
         // return redirect()->back();
@@ -587,6 +592,8 @@ class MemberCourseDetailsController extends Controller
             $username = $parentData->user_name;
             $password = passwordsUpdate::select('password')->where([['user_type', '2'], ['user_id', $request->id]])->first()->password;
             $linkDirect = route('teacher.login.form');
+            $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n-------------------------" ."\n"."*Our Privacy:* " .route('teacher.privacy') ."\n\n*". system_details()->company_name. "* Support team";
+
         }
         if ($request->type == 'parent') {
             $parentData = Student::select('phone', 'user_name', 'group_id')->where('id', $request->id)->first();
@@ -594,9 +601,10 @@ class MemberCourseDetailsController extends Controller
             $username = $parentData->user_name;
             $password = passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $request->id]])->first()->password;
             $linkDirect = route('student.login.form');
+            $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n------------------------" ."\n"."*Our Privacy:* ". route('student.privacy') ."\n\n*". system_details()->company_name. "* Support team";
+
         }
 
-        $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n\n" . system_details()->company_name . " Support team";
 
         // $message = "*Loginde"
         // $data = Whatsapp_sender::create([
@@ -1680,7 +1688,7 @@ class MemberCourseDetailsController extends Controller
     {
         $data = MemberCourse::withTrashed()->findOrFail($id);
 
-        $mergedDetails = $data->member_course_details;
+        $mergedDetails = $data->member_course_details()->orderBy('student_date','ASC')->get();
 
         if ($data->parent->course_type == 2) {
             $student = Student::where('id', $data->parent_id)->first(); ///good
@@ -1732,7 +1740,7 @@ class MemberCourseDetailsController extends Controller
             $counter = 0;
             $mergedDetails = [];
             /////////////////////////////////////////////////////////////l
-            foreach ($data->member_course_details as $detail) {
+            foreach ($data->member_course_details()->orderBy('student_date','ASC')->get() as $detail) {
                 if ($detail->status != 1) {
                     $counter += $detail->duration;
                 }
