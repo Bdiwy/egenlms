@@ -49,7 +49,7 @@ class HomeController extends Controller
 
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
-        $setting_date=Setting::first();
+        $setting_date = Setting::first();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');
         $teacher_data = $this->salaryCoursesData();
 
@@ -111,12 +111,30 @@ class HomeController extends Controller
     private function salaryCoursesData()
     {
         $teacher = Auth::guard('teacher')->user();
-        $setting = Setting::select('start_date','end_date')->first();
+        $setting = Setting::select('start_date', 'end_date')->first();
+        $currentMonth = date('m');
+        $currentYear = date('Y');
+        if($setting->start_date > $setting->end_date && $setting->end_date != 0){
+            $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+            $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);
+        }
+        else
+        {
+            if($setting->end_date =='0'){
+                $lastDayOfMonth = date('t');
+                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+                $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $lastDayOfMonth);
+            }
+            else {
+                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+                $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date);
+            }
 
+        }
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
-            ->whereDate('teacher_date','>=', $setting->start_date)
-            ->whereDate('teacher_date', '<=',$setting->end_date)
+            ->whereDate('teacher_date', '>=', $start_date)
+            ->whereDate('teacher_date', '<=', $end_date)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
             ->select('member_course_details.*', 'groups.t_hour_rate as hour_rate')
             ->get();
@@ -273,7 +291,7 @@ class HomeController extends Controller
 
     public function studentslist()
     {
-        $data = MemberCourse::select('family_member_id', 'course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
+        $data = MemberCourse::select('family_member_id','course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
         return view('teacher.views.studentslist', compact('data'));
     }
 
@@ -727,7 +745,6 @@ class HomeController extends Controller
             session()->flash('danger', 'Error marking class as absent. Please try again.');
             return redirect()->route('teacher.home');
         }
-
     }
 
     public function enroll_session_request($id)

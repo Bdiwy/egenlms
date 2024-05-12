@@ -1266,11 +1266,11 @@ class Controller extends BaseController
                     $new_course->save();
                 } else {
                     // is 2 => manually invoice
-                    
+
 
                 }
             } else {
-                
+
             }
             DB::commit();
         } catch (Exception $e) {
@@ -1619,13 +1619,13 @@ class Controller extends BaseController
         $student_schedule_msg = '';
         foreach ($schedule as $entry) {
             // Concatenate the "value" and "time" properties into the result string
-            $student_schedule_msg .= $entry->value . " " . date("H:i", strtotime($entry->time)) . " for " . $entry->duration . "mins" . ", ";
+            $student_schedule_msg .= "<b>".day_name(day_name_fun($entry->value)) . " " . date("h:i A", strtotime($entry->time)) . " - (" . $entry->duration . " mins)</b>" . ", ";
         }
         $student_schedule_msg = substr($student_schedule_msg, 0, -2);
 
         $teacher_schedule_msg = "";
         foreach ($arry as $entry) {
-            $teacher_schedule_msg .= $entry["value"] . " " . date("H:i", strtotime($entry["time"])) . " for " . $entry["duration"] . " mins" . ", ";
+            $teacher_schedule_msg .= "<b>".day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)</b>" . ", ";
         }
         $teacher_schedule_msg = substr($teacher_schedule_msg, 0, -2);
 
@@ -1673,15 +1673,15 @@ class Controller extends BaseController
                 if ($member_course->default_course->teacher_id == $member_course->teacher_id) {
                     $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
                     $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "\n";
-                    $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "<b>Course Update</b> with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "<br>";
+                    // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "<b>Course Update</b> with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "<br>";
                 } else {
                     $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
                     $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".\nTeacher has changed and your new teacher is " . teacher_name($teacher_id) . "\n";
-                    $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
+                    // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
                 }
             }
-            $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
-            $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg));
+            // $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
+            // $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg));
         } else {
             $whatsappMessage = $customMessage;
             $AppMessage = $customMessage;
@@ -1693,7 +1693,7 @@ class Controller extends BaseController
             "studentName" => $studentName,
             "message" => $emailMessage,
             "teacherName" => $teacherName,
-            "schedual" => ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg)),
+            "schedual" => "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>",$student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg)),
         ];
 
         $invoicey = SystemNotify::select($courseupdate, 'appnotifiy')->first();
@@ -1715,7 +1715,7 @@ class Controller extends BaseController
             ]);
         }
 
-        if ($invoicey->$courseupdate == '1') {
+        if ($invoicey[$courseupdate] == '1') {
             // as parent profile
             $settingsOFUser = UserSetting::where([['user_type', $reciever == 0 ? 'App\Models\Student' : 'App\Models\Teacher'], [
                 'user_id',
@@ -1734,15 +1734,15 @@ class Controller extends BaseController
                     return true;
                 }
             }
-        } elseif ($invoicey->$courseupdate == '2') {
+        } elseif ($invoicey[$courseupdate] == '2') {
             // system chat
-        } elseif ($invoicey->$courseupdate == '3') {
+        } elseif ($invoicey[$courseupdate] == '3') {
             // whatsapp
             $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
-        } elseif ($invoicey->$courseupdate == '4') {
+        } elseif ($invoicey[$courseupdate] == '4') {
             // email
             Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
-            return true;
+            // return true;
         }
         return true;
     }

@@ -270,84 +270,64 @@
                             <div class="table-responsive text-nowrap">
                                 <table class="table table-hover">
                                     <thead>
+                                        <tr>
+                                            <th>Date&Time <span class="badge bg-label-primary">student time</span></th>
+                                            <th>Teacher Name</th>
+                                            <th>Course Name/Dur</th>
+                                            <th>Status</th>
+                                            <th>History</th>
+                                            <th>Setting</th>
+                                        </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody class="table-border-bottom-0">
                                         @foreach ($deleted_trials as $item)
                                             <tr>
-                                                <td>{{ $item->start_date }}</td>
+                                                <td>
+                                                    {{ date('d M o ', strtotime($item->student_date)) }}
+                                                    {{ date('h:i A', strtotime($item->student_time)) }}
+                                                </td>
                                                 <td><a
-                                                        href="{{ route('management.teachers.showy', $item->teacher_id) }}">{{ teacher_name($item->teacher_id) }}</a>
+                                                        href="{{ route('management.teachers.showy', $item->teacher_id ?? 'Not Attached') }}">{{ teacher_name($item->teacher_id) }}</a>
                                                 </td>
-                                                <td><a type="button" class="course_details" data-bs-toggle="modal"
-                                                        data-id="{{ $item->id }}" data-bs-target="#modalTop">
-                                                        {{ course_name($item->course_id) }}</a>
-                                                    <p><small>({{ $item->serial }}) </small></p>
+                                                <td>{{ course_name($item->active_course_id) }} ({{ $item->duration }}
+                                                    m)
                                                 </td>
-                                                <td><span class="badge bg-label-primary">{{ $item->update_hours }}H</span>
-                                                </td>
-                                                <td>
-                                                    @if ($item->status == '0')
-                                                        <span class="badge bg-label-danger">Inactive</span>
-                                                    @elseif($item->status == '1')
-                                                        <span class="badge bg-label-primary">Active</span>
-                                                    @elseif($item->status == '2')
-                                                        <span class="badge bg-label-warning">Active&Unpaid</span>
-                                                    @elseif($item->status == '3')
-                                                        <span class="badge bg-label-danger">Suspended</span>
-                                                    @elseif($item->status == '4')
-                                                        <span class="badge bg-label-danger">Indebted</span>
-                                                    @elseif($item->status == '5')
-                                                        <span class="badge bg-label-success">Completed</span>
-                                                    @endif
-                                                    @if ($item->has_invoice == '-1')
-                                                        <span class="badge bg-label-success">Free</span>
-                                                    @endif
+                                                <td>{!! getStatusBadge($item->status) !!}</td>
+                                                <td><a href="{{ route('management.ClassHistory', $item->id) }}">View</a>
                                                 </td>
                                                 <td>
+                                                    <button type="button"
+                                                        class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown" aria-expanded="false"><i
+                                                            class="bx bx-dots-vertical-rounded"></i></button>
+                                                            <ul class="dropdown-menu">
 
-                                                    <a href="#" type="button"
-                                                        class="badge bg-label-primary getDetailesCertificates"
-                                                        data-id="{{ $item->id }}" data-bs-toggle="modal"
-                                                        data-token="{{ csrf_token() }}" id="cer"
-                                                        data-bs-target="#create-certificate">
-                                                        <p class="mb-0">
-                                                            {{ App\Models\Certificates::where('member_course_id', $item->id)->count() }}
-                                                        </p>
-                                                    </a>
+                                                                <li>
+                                                                    <form
+                                                                        action="{{ route('management.trials.restore', [$item->parent_id, $item->id]) }}"
+                                                                        style="" class="deletForm" method="POST">
+                                                                        @csrf
+                                                                        @method('PUT')
+                                                                        <a href="javascript:" class="dropdown-item restoreStud">
+                                                                            <i class="fa-solid fa-rotate-right"></i>
+                                                                            Restore Trail
+                                                                        </a>
+                                                                    </form>
+                                                                </li>
 
-                                                    <div class="dropdown d-inline-block">
-                                                        <a class="badge bg-label-primary" type="button"
-                                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                                            <i class="fa-solid fa-plus fa-lg"></i>
-                                                        </a>
-                                                        <ul class="dropdown-menu">
-                                                            
-                                                            <li>
                                                                 <form
-                                                                    action="{{ route('management.trials.restore', [$item->parent_id, $item->id]) }}"
+                                                                    action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
                                                                     style="" class="deletForm" method="POST">
                                                                     @csrf
-                                                                    @method('PUT')
-                                                                    <a href="javascript:" class="dropdown-item restoreStud">
-                                                                        <i class="fa-solid fa-rotate-right"></i>
-                                                                        Restore
-                                                                    </a>
+                                                                    @method('DELETE')
+                                                                    <li>
+                                                                        <button class="ms-1 dropdown-item deleteStud">
+                                                                            <i class="fa-regular fa-trash-can me-2"></i> ForceDelete Trail
+                                                                        </button>
+                                                                    </li>
                                                                 </form>
-                                                            </li>
 
-                                                            <form
-                                                                action="{{ route('management.trials.delete', [$item->student_id, $item->id]) }}"
-                                                                style="" class="deletForm" method="POST">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <li>
-                                                                    <button class="ms-1 dropdown-item deleteStud">
-                                                                        <i class="fa-regular fa-trash-can me-2"></i> Delete
-                                                                    </button>
-                                                                </li>
-                                                            </form>
-
-                                                        </ul>
+                                                            </ul>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -710,7 +690,7 @@
                                                                     @method('PUT')
                                                                     <a href="javascript:" class="dropdown-item restoreStud">
                                                                         <i class="fa-solid fa-rotate-right"></i>
-                                                                        Restore
+                                                                        Restore Course
                                                                     </a>
                                                                 </form>
                                                             </li>
@@ -722,7 +702,7 @@
                                                                     @method('DELETE')
                                                                     <a href="javascript:" class="dropdown-item deleteStud">
                                                                         <i class="fa-regular fa-trash-can"></i>
-                                                                        Delete
+                                                                        ForceDelete Course
                                                                     </a>
                                                                 </form>
                                                             </li>
