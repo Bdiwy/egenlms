@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\MemberCourseDetails;
 use App\Models\Payment_mode;
+use App\Models\Teacher;
 use Carbon\Carbon;
 use App\Models\Group;
 use App\Models\Invoice;
@@ -40,11 +42,11 @@ class InvoiceController extends Controller
 
     public function index()
     {
-
-        $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
+        $filter ="";
+         $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable','filter', 'resource'));
     }
 
     public function monthlyInvoices(Request $request)
@@ -112,56 +114,90 @@ class InvoiceController extends Controller
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-    public function fillter_day(Request $request,$name)
+    public function fillter_day(Request $request)
     {
+        $resource = $this->resource;
+        $titleOfTable =  $this->resource['title'];
+        $status = $request->query('status');
+        $dat_range = $request->query('date_range');
+        $filter = '';
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $array_of_dates = explode(' to ', $request->date_range);
         $count_of_array_of_dates = count($array_of_dates);
-        if ($count_of_array_of_dates == 1) {
-            $from_date = explode(' to ', $request->date_range)[0];
-            $to_date = $from_date;
-        } else {
-            $from_date = explode(' to ', $request->date_range)[0];
-            $to_date = explode(' to ', $request->date_range)[1];
+        $dataall = Invoice::where("belong_to", null)
+            ->orderBy('id')
+            ->get();
+        if ($request->has('date_range')) {
+            if ($count_of_array_of_dates == 1 ) {
+                $from_date = explode(' to ', $request->date_range)[0];
+                $to_date = $from_date;
+                $filter = "&date_range=$from_date";
+            }
+
+            else {
+                $from_date = explode(' to ', $request->date_range)[0];
+                $to_date = explode(' to ', $request->date_range)[1];
+                $filter = "&date_range=$from_date+to+$to_date";
+            }
+
         }
 
-
-        $new_fillter = Invoice::when($request->has('date_range') && $request->date_range != null, function ($query) use ($from_date, $to_date) {
-            return $query->whereBetween('created_at', [$from_date, $to_date]);
-        })->get();
-
-       $data = $new_fillter;
-        $resource = $this->resource;
-        $titleOfTable =  $this->resource['title'];
-        $name = 'SoftDelete';
-        if ($name == 'SoftDelete') {
-            $data = Invoice::onlyTrashed()
+        if ($status == 'SoftDelete') {
+                $data = Invoice::onlyTrashed()
                 ->orderBy('id')
                 ->where('belong_to', null)
-                ->whereBetween('created_at', [$from_date, $to_date])
+                ->whereBetween('due_date', [$from_date, $to_date])
                 ->paginate(50);
             $titleOfTable = "Deleted Invoices";
+
         } else {
-            $titleOfTable = $name . " Invoices";
-            if ($name == "All") {
-                $data = Invoice::where('belong_to', null)
+            $titleOfTable = $status . " Invoices";
+            if ($status == "All") {
+                   $data = Invoice::where('belong_to', null)
                     ->orderBy('id')
-                    ->whereBetween('created_at', [$from_date, $to_date])
+                    ->whereBetween('due_date', [$from_date, $to_date])
                     ->paginate(50);
-                $data = Invoice::where("belong_to", null)->orderBy('id')->paginate(50);
             } else {
-                if ($name == "Paid") {
-                    $status = 1;
-                } elseif ($name == "Unpaid") {
-                    $status = 0;
+                if ($status == "Paid") {
+                    $stat = 1;
+                    $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                        ->orderBy('id')
+                        ->whereBetween('due_date', [$from_date, $to_date])
+                        ->paginate(50);
+                } elseif ($status == "Unpaid") {
+                    $stat = 0;
+                    $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                        ->orderBy('id')
+                        ->whereBetween('due_date', [$from_date, $to_date])
+                        ->paginate(50);
+                }else{
+                    $data = Invoice::where("belong_to", null)
+                        ->orderBy('id')
+                        ->where('due_date', '>=',$from_date)
+                        ->where('due_date', '<=',$to_date)
+                        ->paginate(50);
                 }
-                $data = Invoice::where([['status', $status], ["belong_to", null]])
-                    ->orderBy('id')
-                    ->whereBetween('created_at', [$from_date, $to_date])
-                    ->paginate(50);
+
             }
         }
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data','name', 'titleOfTable', 'resource'));
+//        return "s";
+        $Paid=0;
+        $Unpaid=0;
+        $SoftDelete=0;
+        $all=0;
+        foreach ($dataall as $item) {
+        if ($item->status == '0' )
+            $Unpaid += 1;
+        elseif ($item->status == '1') {
+            $Paid += 1;
+        }
+        elseif ($item->belong_to == "null") {
+            $SoftDelete += 1;
+        }
+
+    }
+           $all = $SoftDelete + $Paid +$Unpaid;
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','all','SoftDelete','Unpaid','Paid','status','filter', 'titleOfTable', 'resource'));
         // return view('management.views.salaries.index');
     }
     public function export_transaction()

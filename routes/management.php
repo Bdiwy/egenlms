@@ -211,7 +211,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('studentsexportData', 'FamilyMemberController@export_transaction')->name('export_students');
     Route::get('invoicesexportData', 'InvoiceController@export_transaction')->name('export_invoices');
 
-    Route::get('management/invoices/{name}', 'InvoiceController@fillter_day')->name('fillter_day');
+    Route::get('management/invoices', 'InvoiceController@fillter_day')->name('fillter_day');
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data', 'StudentController@getCityTimezone');
     Route::post('/get-timezone', 'StudentController@getTimeDifference');

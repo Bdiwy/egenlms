@@ -56,31 +56,48 @@
 
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <a href="{{ route('management.fillter_day', 'All') }}" class=" dropdown-item">
+                                            <a href="invoices?status=All{{$filter}}" class=" dropdown-item">
                                                 <i class='bx bx-money-withdraw'></i> All Invoices
-                                                ({{ Invoice::where('belong_to', null)->count() }}
-                                                )
+                                                @if(isset($all))
+                                                   ( {{$all}})
+                                                    @else
+                                                    ({{ Invoice::where('belong_to', null)->count() }})
+                                                @endif
+
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="{{ route('management.fillter_day', 'Unpaid') }}"
+                                            <a href="invoices?status=Unpaid{{$filter}}"
                                                 class=" dropdown-item">
                                                 <i class="fa-solid fa-circle-exclamation"></i> Unpaid Invoices
-                                                ({{ Invoice::where([['status', '0'], ['belong_to', null]])->count() }}
-                                                )
+                                                @if(isset($Unpaid))
+                                                    ( {{$Unpaid}})
+                                                @else
+                                                 ({{ Invoice::where([['status', '0'], ['belong_to', null]])->count() }})
+                                                @endif
+
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('management.fillter_day', 'Paid') }}">
+                                            <a class="dropdown-item" href="invoices?status=Paid{{$filter}}">
                                                 <i class='bx bxs-check-circle'></i> Paid Invoices
-                                                ({{ Invoice::where([['status', '1'], ['belong_to', null]])->count() }}
-                                                )
+                                                @if(isset($Paid))
+                                                    ( {{$Paid}})
+                                                @else
+                                                ({{ Invoice::where([['status', '1'], ['belong_to', null]])->count()}})
+                                                @endif
+
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('management.fillter_day','SoftDelete') }}">
+                                            <a class="dropdown-item" href="invoices?status=SoftDelete{{$filter}}">
                                             <i class="fa-regular fa-trash-can"></i> Deleted Invoices
-                                                ({{ Invoice::onlyTrashed()->count() }})
+                                                @if(isset($SoftDelete))
+                                                    ( {{$SoftDelete}})
+                                                @else
+                                               ({{ Invoice::onlyTrashed()->count() }})
+                                                @endif
+
                                             </a>
                                         </li>
                                     </ul>

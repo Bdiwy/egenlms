@@ -411,6 +411,33 @@ public function getTeacherSchedule($teacher_id)
 
         return view('student.views.history', compact('data', 'sname'));
     }
+    public function history_fillter(Request $request)
+    {
+        $filter = $request->filter;
+            $parentid = $this->id();
+            $students = FamilyMembers::where('parent_id', $parentid)->get();
+            // Get the student's ID from the request
+            $id = $request->id;
+            // Get the student's name
+            $sname = student_name($filter);
+            // Retrieve historical data if student ID is provided
+            $data = $data = MemberCourseDetails::where([
+                ['status', '!=', '1'],
+                ['parent_id', $parentid]
+            ])->whereIn('class_status', ['1', '2'])
+                ->orderBy('student_date', 'ASC')
+                ->paginate(30);
+            if ($filter) {
+                $data = MemberCourseDetails::where([
+                    ['status', '!=', '1'],
+                    ['student_id', $filter]
+                ])->whereIn('class_status', ['1', '2'])
+                    ->orderBy('student_date', 'ASC')
+                    ->paginate(30);
+            }
+            return view('student.views.history', compact('data', 'sname', 'students'));
+
+    }
 
     public function course_details($id)
     {

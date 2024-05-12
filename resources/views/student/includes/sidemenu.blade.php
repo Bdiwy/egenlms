@@ -32,7 +32,13 @@
                 <div style="padding-left: 7px">Schedule</div>
             </a>
         </li>
-
+        {{--history      --}}
+        <li class="menu-item {{ active_route('history') }}">
+            <a href="{{route('student.history_fillter',Auth::guard('student')->user()->id)}}" class="menu-link">
+                <i class="menu-icon fa-regular fa-calendar"></i>
+                <div style="padding-left: 7px">Classes Summary</div>
+            </a>
+        </li>
         <!-- List Of Students -->
         <li class="menu-item {{ active_route('studentslist') }}">
             <a href="{{ route('student.studentslist') }}" class="menu-link">

@@ -318,12 +318,12 @@
                                                             @endpermission
                                                         @else
                                                             <li>
-                                                            <a class="dropdown-item sendParentLogin"
-                                                               data-csrf_token="{{ csrf_token() }}"
-                                                               data-user_id="{{ $item->parent_id }}"
-                                                               data-session_id="{{ $item->parent_id }}"
-                                                               href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                                Send Student Login</a>
+
+                                                                <a class="dropdown-item sendParentLogin"
+                                                                   data-csrf_token="{{ csrf_token() }}"
+                                                                   data-user_id="{{ $item->id }}"
+                                                                   href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                                    Send Student Login</a>
                                                             </li>
                                                                 @permission('show-families-details')
                                                                 <li>
@@ -437,7 +437,7 @@
                         type: 'post',
                         data: {
                             type: 'parent',
-                            id: user_id,
+                            id: user_id__to_send,
                             _token: csrf_token,
                         },
                         success: function (data) {

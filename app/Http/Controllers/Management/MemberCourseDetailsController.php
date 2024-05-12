@@ -588,7 +588,7 @@ class MemberCourseDetailsController extends Controller
             $username = $parentData->user_name;
             $password = passwordsUpdate::select('password')->where([['user_type', '2'], ['user_id', $request->id]])->first()->password;
             $linkDirect = route('teacher.login.form');
-            $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n-------------------------" ."\n"."*Our privicy:*" .route('teacher.privacy') ."\n\n". system_details()->company_name. " Support team";
+            $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n-------------------------" ."\n"."*Our Privacy:* " .route('teacher.privacy') ."\n\n*". system_details()->company_name. "* Support team";
 
         }
         if ($request->type == 'parent') {
@@ -597,7 +597,7 @@ class MemberCourseDetailsController extends Controller
             $username = $parentData->user_name;
             $password = passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $request->id]])->first()->password;
             $linkDirect = route('student.login.form');
-            $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n------------------------" ."\n"."*Our privicy:*". route('student.privacy') ."\n\n". system_details()->company_name. " Support team";
+            $message = "*Your Login Details*\n\n*Direct link:* " . $linkDirect . "\n\n*Username:* $username\n*Password:* $password\n------------------------" ."\n"."*Our Privacy:* ". route('student.privacy') ."\n\n*". system_details()->company_name. "* Support team";
 
         }
 
