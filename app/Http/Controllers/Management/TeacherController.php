@@ -126,35 +126,26 @@ class TeacherController extends Controller
 
 
         $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
-
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
-
         $newTz = new CarbonTimeZone($request->timezone);
         $selectTz = $newTz->toOffsetName();
-
         $inputs['timezone_diff'] = $selectTz;
-//return $request->member_id;
-        // Create a new Teacher record
-//      return  $inputs['member_id'] = json_encode($request->member_id);
+        $inputs['member_id'] = json_encode($request->member_id);
         $teacher = Teacher::create($inputs);
+       $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+        foreach ($categories as $category) {
+            // Decode the existing member IDs JSON to an array
+            $existingMembers = json_decode($category->members, true) ?? [];
 
-// Get all UserCategories where type is 1
-//        $categories = UserCategory::where('type', 1)->get();
-//
-//        foreach ($categories as $category) {
-//            // Decode the existing member IDs JSON to an array
-//            $existingMembers = json_decode($category->members, true) ?? [];
-//
-//            // Add the new member ID to the existing array
-//            $existingMembers[] =(string)$teacher->id;
-//
-//            // Encode the array back to JSON
-//            $updatedMembers = json_encode($existingMembers);
-//
-//            // Update the "members" attribute of the category with the updated member IDs
-//            $category->update(['members' => $updatedMembers]);
-//        }
-//        //////////////
+            // Add the new member ID to the existing array
+            $existingMembers[] =(string)$teacher->id;
+
+            // Encode the array back to JSON
+            $updatedMembers = json_encode($existingMembers);
+
+            // Update the "members" attribute of the category with the updated member IDs
+            $category->update(['members' => $updatedMembers]);
+        }
         if ($this->isWhatsappAvailable()) {
             if (!is_null($inputs['group_name'])) {
                 $groupID = $this->getGroupId($inputs['group_name']);
@@ -191,13 +182,14 @@ class TeacherController extends Controller
     public function create()
     {
 
-        $resource = $this->resource;
+       $resource = $this->resource;
         $resource['action'] = 'Create';
         $countries = DB::table('countries')->select('id', 'name')->get();
+        $categories = UserCategory::where('type', 1)->get();
         //        $date = Teacher::count();
         $currency = Currency::orderBy('id')->get();
         $category =UserCategory::where('type',1)->get();
-        return view('management.views.' . $this->resources . '.create', compact('resource', 'currency', 'countries','category'));
+        return view('management.views.' . $this->resources . '.create', compact('resource','categories', 'currency', 'countries','category'));
     }
 
     public function update(Request $request, $id)
@@ -233,30 +225,50 @@ class TeacherController extends Controller
 
 
             DB::beginTransaction();
-//            $inputs['member_id'] = json_encode($request->input('member_id', []));
-// Get all UserCategories where type is 1
-//            $categories = UserCategory::where('type', 1)->get();
-//
-//            foreach ($categories as $category) {
-//                // Decode the existing member IDs JSON to an array
-//                $existingMembers = json_decode($category->members, true) ?? [];
-//
-//                // Add the new member ID to the existing array
-//                $existingMembers[] =(string)$teacher->id;
-//
-//                // Encode the array back to JSON
-//                $updatedMembers = json_encode($existingMembers);
-//
-//                // Update the "members" attribute of the category with the updated member IDs
-//                $category->update(['members' => $updatedMembers]);
-//            }
-//
-//            ///////////////
-
-           $teacher = Teacher::find($id);
+            $teacher = Teacher::find($id);
             $inputs = $request->all();
 
 
+            $inputs['member_id'] = json_encode($request->input('member_id', []));
+
+// Get all UserCategories where type is 1
+            $categories = UserCategory::where('type', 1)->get();
+
+            foreach ($categories as $category) {
+                // Decode the existing member IDs JSON to an array
+                $existingMembers = json_decode($category->members, true) ?? [];
+
+                // Remove all occurrences of $teacher->id from the existing array
+                $existingMembers = array_diff($existingMembers, [(string)$teacher->id]);
+
+                // Add the new member ID to the existing array
+
+
+                // Encode the array back to JSON
+                $updatedMembers = json_encode($existingMembers);
+
+                // Update the "members" attribute of the category with the updated member IDs
+                $category->update(['members' => $updatedMembers]);
+            }
+     if ($request->member_id){
+     $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+     foreach ($categories as $category) {
+        // Decode the existing member IDs JSON to an array
+        $existingMembers = json_decode($category->members, true) ?? [];
+
+        // Add the new member ID to the existing array
+        $existingMembers[] =(string)$teacher->id;
+
+        // Encode the array back to JSON
+        $updatedMembers = json_encode($existingMembers);
+
+        // Update the "members" attribute of the category with the updated member IDs
+        $category->update(['members' => $updatedMembers]);
+    }
+}
+
+
+            $categories = UserCategory::where('type', 1)->get();
 
             // if ($request->image) {
             //     if (strpos($teacher->image, '/uploads/') !== false) {
@@ -613,14 +625,14 @@ class TeacherController extends Controller
         $resource['action'] = 'Edit';
         $item = Teacher::findOrFail($id);
 
-        $category=[];
+//        $categories=[];
 //         $id;
         $categories = UserCategory::where('type', 1)->get();
-//        foreach ($categories as $categor) {
+//        foreach ($category as $categor) {
 //            $members = json_decode($categor->members); // Decode the JSON string to get an array of member IDs
 //            foreach ($members as $member) {
 //                if ($member == $id) {
-//                    $category [] =$categor; // Return the member if it matches the provided ID
+//                    $categories [] =$categor; // Return the member if it matches the provided ID
 //                }
 //            }
 //        }
@@ -628,7 +640,7 @@ class TeacherController extends Controller
         $countries = DB::table('countries')->select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         $date = Teacher::count();
-        return view('management.views.' . $this->resources . '.edit', compact('item','members','categories', 'resource', 'date', 'countries', 'currency' ,'category'));
+        return view('management.views.' . $this->resources . '.edit', compact('item','members','categories', 'resource', 'date', 'countries', 'currency' ));
     }
 
     public

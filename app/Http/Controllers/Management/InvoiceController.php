@@ -43,10 +43,27 @@ class InvoiceController extends Controller
     public function index()
     {
         $filter ="";
-         $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
+         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+         $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->where('due_date',$today)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable','filter', 'resource'));
+        $Paid=0;
+        $Unpaid=0;
+        $SoftDelete=0;
+        $all=0;
+        foreach ($data as $item) {
+            if ($item->status == '0' )
+                $Unpaid += 1;
+            elseif ($item->status == '1') {
+                $Paid += 1;
+            }
+            elseif ($item->belong_to == "null") {
+                $SoftDelete += 1;
+            }
+
+        }
+        $all = $SoftDelete + $Paid +$Unpaid;
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','all','SoftDelete','Unpaid','Paid','titleOfTable','filter', 'resource'));
     }
 
     public function monthlyInvoices(Request $request)
