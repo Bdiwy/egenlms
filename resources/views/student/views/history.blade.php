@@ -14,8 +14,33 @@
 @section('content')
 <div class="col-12">
 <!-- Hoverable Table rows -->
+
 <div class="card">
-    <h5 class="card-header">{{$sname}}'s History</h5>
+    <h5 class="card-header ">{{$sname}}'s History</h5>
+
+
+        <form action="{{ route('student.history_fillter') }}" method="GET">
+            <div class="card-header">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="form-select">Select Student</label>
+                        <select class="form-select col-3" id="filter" name="filter" aria-label="Default select example">
+                            @foreach($students as $student)
+                                <option value="{{ $student->id }}" {{ request()->has('filter') && request()->filter == $student->id ? 'selected' : '' }}>
+                                    {{ $student->name }} <!-- Assuming there's a "name" attribute for the student -->
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </div>
+        </form>
+
     <div class="table-responsive">
         <table class="table table-hover">
             <thead>
@@ -27,7 +52,7 @@
                     <th>Homework</th>
                     <th>Note</th>
                     <th>Files</th>
-                    
+
                 </tr>
             </thead>
             <tbody class="table-border-bottom-0">
@@ -40,7 +65,7 @@
                         <span data-status="{{$item->id}}">{!! getStatusBadge($item->status) !!}</span>
 
                     </td>
-                
+
                     <td>{{teacher_name($item->teacher_id)}}
                         <div>------------</div>
                        {{course_name($item->active_course_id)}}<p><small>Duration <span class="badge bg-primary">({{$item->duration}} m)</span></small> </p>

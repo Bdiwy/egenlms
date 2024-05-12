@@ -147,6 +147,11 @@
                                                                 </form>
                                                             </a>
                                                         @else
+                                                            <a class="dropdown-item sendTeacherLogin"
+                                                               data-csrf_token="{{ csrf_token() }}"
+                                                               data-user_id="{{ $item->id }}"
+                                                               href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                                Send Teacher Login</a>
                                                             <a href="{{ route($resource['route'] . '.show', $item->id) }}"
                                                                 class="dropdown-item">
                                                                 <i class="fa-regular fa-eye"></i>
@@ -193,6 +198,53 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
+        $(".sendTeacherLogin").on('click', function name(e) {
+            e.preventDefault();
+            var user_id__to_send = $(this).data('user_id');
+            var csrf_token = $(this).data('csrf_token');
+            Swal.fire({
+                html: `Are you sure ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes!",
+                cancelButtonText: 'Cancel',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var routey = "/management/send-login-data";
+
+                    $.ajax({
+                        url: link + routey,
+                        type: 'post',
+                        data: {
+                            type: 'teacher',
+                            id: user_id__to_send,
+                            _token: csrf_token,
+                        },
+                        success: function (data) {
+
+                            if (data.status == 1) {
+                                Swal.fire(
+                                    'Successfully',
+                                    data.msg,
+                                    'success'
+                                );
+                            } else {
+                                Swal.fire(
+                                    'Error',
+                                    data.msg,
+                                    'error'
+                                )
+                            }
+                        },
+                    });
+                }
+            });
+        });
         // const button = document.getElementById('kt_docs_sweetalert_html');
         $('.deleteStud').on('click', function(e) {
             e.preventDefault();

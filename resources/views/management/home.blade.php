@@ -341,7 +341,7 @@
                                                         @if ($isGroup === false)
                                                             <a class="dropdown-item sendParentLogin"
                                                                data-csrf_token="{{ csrf_token() }}"
-                                                               data-user_id="{{ $item->parent_id }}"
+                                                               data-user_id="{{ $item->id }}"
                                                                data-session_id="{{ $item->id }}"
                                                                href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                                 Send Student Login</a>
@@ -406,7 +406,7 @@
 
             $('.basicFlatpickr_reschedual').flatpickr({})
 
-            $('.time-picker').flatpickr({   
+            $('.time-picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,
             })
