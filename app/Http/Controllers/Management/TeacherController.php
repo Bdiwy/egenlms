@@ -1745,8 +1745,8 @@ class TeacherController extends Controller
                 $image = str_replace(asset('') . 'storage/', '', $student->image);
                 Storage::disk('public')->delete($image);
             }
-            $student->forceDelete();
             OTP::where([['user_id', $student->id], ['user_type', '2']])->forceDelete();
+            $student->forceDelete();
             session()->flash('success', "Force delete successfully");
         }
         return redirect()->back();

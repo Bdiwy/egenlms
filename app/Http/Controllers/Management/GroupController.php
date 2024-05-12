@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use App\Models\Group;
 use App\Models\Course;
@@ -37,6 +38,145 @@ class GroupController extends Controller
 
         $data = Group::with('teacher')->paginate(100);
         return view('management.views.' . $resource['view'] . '.index', compact('data', 'resource'));
+    }
+
+    public function checkGroupScheduleAvailability(Request $request)
+    {
+//                return $request;
+        $containsValue = false;
+        foreach ($request->schedule as $item) {
+            if (isset($item['value'])) {
+                $containsValue = true;
+                break;
+            }
+        }
+
+        if (!$containsValue) {
+            return response()->json([
+                "msg" => "Please provide a date and time",
+                "status" => -1
+            ]);
+        }
+
+        if (is_null($request->start_date)) {
+            return response()->json([
+                "msg" => "Please provide a start date",
+                "status" => -1
+            ]);
+        }
+        if (is_null($request->teacher)) {
+            return response()->json([
+                "msg" => "Please choose a teacher",
+                "status" => -1
+            ]);
+        }
+
+        switch ($request->type) {
+            case 0: //store
+                $max_course_duration = $request->suggested_total_hours * 60;
+
+                $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                    ->where('teacher_id', $request->teacher)
+                    ->whereHas('member_course', function ($query) {
+                        $query->whereIn('status', ['0', '1', '2', '3']);
+                    })
+                    ->get();
+                $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration', 'member_course_id')
+                    ->whereIn('class_status', ['0', '1', '2', '3'])
+                    ->where('teacher_id', $request->teacher)->get();
+
+                break;
+            case 1: // update
+                $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $request->group_id)->sum('duration');
+                $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
+                $default_courses = [];
+                $sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                    ->where([['teacher_id', $request->teacher], ['group_id', '!=', $request->group_id]])
+                    ->whereIn('class_status', ['0', '1', '2', '3'])
+                    ->get();
+                break;
+        }
+
+        $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']); # start date of course getting from user
+        $total_course_duration = 0;
+        $dates = [];
+        $counter = 0;
+        $currentDate = $startDate->copy();
+        $condition = $total_course_duration < $max_course_duration;
+
+        while ($condition) {
+            foreach ($request->schedule as $item) {
+                // Check if the value is present and matches the current day's English day name
+                if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
+                    if (!$item['time']) {
+                        return response()->json([
+                            "msg" => "someting went wrong times field on schedual is missing",
+                            "status" => 0
+                        ]);
+                    }
+
+                    if (!$item['duration']) {
+                        return response()->json([
+                            "msg" => "someting went wrong duration field on schedual is missing",
+                            "status" => 0
+                        ]);
+                    }
+
+                    if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                        $remaining = $max_course_duration - $total_course_duration;
+                        $dates[$counter]['duration'] = $remaining;
+                        $total_course_duration += $remaining;
+                    } else {
+                        $total_course_duration += $item['duration'];
+                        $dates[$counter]['duration'] = $item['duration'];
+                    }
+
+                    $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                    $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                    $dates[$counter]['time'] = $item['time'];
+                    $counter++;
+                }
+            }
+            $currentDate->addDay();
+            $condition = $total_course_duration < $max_course_duration;
+        }
+
+        $final_result = ["status" => 1, "sessions" => ["conflict_number" => 0, "conflicted_sessions" => []], "courses" => ["conflict_number" => 0, "conflicted_courses" => []]];
+
+        foreach ($dates as $date) {
+            $duration = $date['duration'];
+            $teacher_time = date("Y-m-d H:i", strtotime($date['date'] . " " . $date['time'])); # get teacher time from student time (helper function in  public_helper.php)
+            $result = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $sessions);
+
+            if (!$result[0]) {
+                $final_result["sessions"]["conflict_number"] += $result[1]["conflicted_sessions_number"];
+                foreach ($result[1]["sessions"] as $session_conflict) {
+                    $final_result["sessions"]["conflicted_sessions"][] = $session_conflict;
+                }
+
+                $final_result["courses"]["conflict_number"] += $result[2]["conflicted_courses_number"];
+                foreach ($result[2]["courses"] as $course_conflict) {
+                    $final_result["courses"]["conflicted_courses"][] = $course_conflict;
+                }
+
+                $final_result["status"] = 0;
+            }
+        }
+
+        $msg = "Teacher " . teacher_name($request->teacher) . " has " . ($final_result["sessions"]["conflict_number"] != 0 ? "<b>" . $final_result["sessions"]["conflict_number"] . " session" . ($final_result["sessions"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . ($final_result["courses"]["conflict_number"] != 0 ? ($final_result["sessions"]["conflict_number"] != 0 ? " and " : null) . "<b>" . $final_result["courses"]["conflict_number"] . " default course" . ($final_result["courses"]["conflict_number"] > 1 ? "s" : null) . "</b>" : null) . " conflicting with schedule";
+
+        if ($final_result["sessions"]["conflict_number"] == 1 and $final_result["courses"]["conflict_number"] == 0) {
+            $msg = $final_result["sessions"]["conflicted_sessions"][0];
+        }
+
+        if ($final_result["sessions"]["conflict_number"] == 0 and $final_result["courses"]["conflict_number"] == 1) {
+            $msg = $final_result["courses"]["conflicted_courses"][0];
+        }
+
+        return response()->json([
+            "msg" => $msg,
+            "status" => $final_result["status"]
+        ]);
     }
 
     public function store(Request $request)
@@ -169,60 +309,51 @@ class GroupController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $request->teacher;
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['teacher_id'] = $teacher_id;
+                $classesinputs['user_id'] = Auth::user()->id;
+                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $classesinputs['day'] = day_code($schedual_item['name']);
+                $classesinputs['duration'] = $duration;
+                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type'] = 3; # 1 => Class || 2 => Trial || 3 => Group
+                $classesinputs['class_status'] = 1; # Status of payment (course status)
+                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id'] = $request->course_id;
+                $classesinputs['group_id'] = $newGroup->id;
+
+                $Groupsession = MemberCourseDetails::create($classesinputs);
+
+                foreach ($students as $student) {
+                    // $student var have id and name and parent id and parent first and last name
+                    $parent_tz = $student->parent->timezone;
+                    $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
+                    $carbonDatetime->setTimezone($parent_tz);
+
+                    $student_time = $carbonDatetime->toDateTimeString();
+
+                    $NewGroupsession['session_id'] = $Groupsession->id;
+                    $NewGroupsession['group_id'] = $newGroup->id;
+                    $NewGroupsession['parent_id'] = $student->parent->id;
+                    $NewGroupsession['student_id'] = $student->id;
+                    $NewGroupsession['user_id'] = Auth::user()->id;
+                    $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
+                    $NewGroupsession['student_time'] = date('H:i', strtotime($student_time));
+                    // $NewGroupsession['day']
+                    $NewGroupsession['duration'] = $duration;
+                    $NewGroupsession['status'] = 1; # stauts of class and trial from 1 to 11
+                    $NewGroupsession['class_status'] = 1;
+
+                    GroupSessions::create($NewGroupsession);
 
 
-                if ($checkTeacher[0]) {
-                    # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['teacher_id'] = $teacher_id;
-                    $classesinputs['user_id'] = Auth::user()->id;
-                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
-                    $classesinputs['duration'] = $duration;
-                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type'] = 3; # 1 => Class || 2 => Trial || 3 => Group
-                    $classesinputs['class_status'] = 1; # Status of payment (course status)
-                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id'] = $request->course_id;
-                    $classesinputs['group_id'] = $newGroup->id;
-
-                    $Groupsession = MemberCourseDetails::create($classesinputs);
-
-                    foreach ($students as $student) {
-                        // $student var have id and name and parent id and parent first and last name
-                        $parent_tz = $student->parent->timezone;
-                        $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
-                        $carbonDatetime->setTimezone($parent_tz);
-
-                        $student_time = $carbonDatetime->toDateTimeString();
-
-                        $NewGroupsession['session_id'] = $Groupsession->id;
-                        $NewGroupsession['group_id'] = $newGroup->id;
-                        $NewGroupsession['parent_id'] = $student->parent->id;
-                        $NewGroupsession['student_id'] = $student->id;
-                        $NewGroupsession['user_id'] = Auth::user()->id;
-                        $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
-                        $NewGroupsession['student_time'] = date('H:i', strtotime($student_time));
-                        // $NewGroupsession['day']
-                        $NewGroupsession['duration'] = $duration;
-                        $NewGroupsession['status'] = 1; # stauts of class and trial from 1 to 11
-                        $NewGroupsession['class_status'] = 1;
-
-                        GroupSessions::create($NewGroupsession);
+                    // Check if the key exists in the array
 
 
-                        // Check if the key exists in the array
-
-
-                    }
-                } else {
-                    # this is mean classes found in this date and time according to teacher
-                    session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->back()->withInput();
                 }
             }
             foreach ($students as $student) {
@@ -493,55 +624,45 @@ class GroupController extends Controller
 
                 $duration = $schedual_item['duration'];
                 $teacher_id = $request->teacher;
-                $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time, $duration);
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['teacher_id'] = $teacher_id;
+                $classesinputs['user_id'] = Auth::user()->id;
+                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $classesinputs['day'] = day_code($schedual_item['name']);
+                $classesinputs['duration'] = $duration;
+                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type'] = 3; # 1 => Class || 2 => Trial || 3 => Group
+                $classesinputs['class_status'] = 1; # Status of payment (course status)
+                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id'] = $request->course_id;
+                $classesinputs['group_id'] = $group->id;
 
+                $Groupsession = MemberCourseDetails::create($classesinputs);
 
-                if ($checkTeacher[0]) {
-                    # this is mean no classes found in this date and time according to teacher
-                    $classesinputs['teacher_id'] = $teacher_id;
-                    $classesinputs['user_id'] = Auth::user()->id;
-                    $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                    $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                    $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-                    $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                    $classesinputs['day'] = day_code($schedual_item['name']);
-                    $classesinputs['duration'] = $duration;
-                    $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-                    $classesinputs['type'] = 3; # 1 => Class || 2 => Trial || 3 => Group
-                    $classesinputs['class_status'] = 1; # Status of payment (course status)
-                    $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                    $classesinputs['active_course_id'] = $request->course_id;
-                    $classesinputs['group_id'] = $group->id;
+                foreach ($students as $student) {
+                    // $student var have id and name and parent id and parent first and last name
+                    $parent_tz = $student->parent->timezone;
+                    $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
+                    $carbonDatetime->setTimezone($parent_tz);
 
-                    $Groupsession = MemberCourseDetails::create($classesinputs);
+                    $student_time = $carbonDatetime->toDateTimeString();
 
-                    foreach ($students as $student) {
-                        // $student var have id and name and parent id and parent first and last name
-                        $parent_tz = $student->parent->timezone;
-                        $carbonDatetime = Carbon::parse($teacher_time, $teacher_tz);
-                        $carbonDatetime->setTimezone($parent_tz);
+                    $NewGroupsession['session_id'] = $Groupsession->id;
+                    $NewGroupsession['group_id'] = $group->id;
+                    $NewGroupsession['parent_id'] = $student->parent->id;
+                    $NewGroupsession['student_id'] = $student->id;
+                    $NewGroupsession['user_id'] = Auth::user()->id;
+                    $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
+                    $NewGroupsession['student_time'] = date('H:i', strtotime($student_time));
+                    // $NewGroupsession['day']
+                    $NewGroupsession['duration'] = $duration;
+                    $NewGroupsession['status'] = 1; # stauts of class and trial from 1 to 11
+                    $NewGroupsession['class_status'] = 1;
 
-                        $student_time = $carbonDatetime->toDateTimeString();
-
-                        $NewGroupsession['session_id'] = $Groupsession->id;
-                        $NewGroupsession['group_id'] = $group->id;
-                        $NewGroupsession['parent_id'] = $student->parent->id;
-                        $NewGroupsession['student_id'] = $student->id;
-                        $NewGroupsession['user_id'] = Auth::user()->id;
-                        $NewGroupsession['student_date'] = date('Y-m-d', strtotime($student_time));
-                        $NewGroupsession['student_time'] = date('H:i', strtotime($student_time));
-                        // $NewGroupsession['day']
-                        $NewGroupsession['duration'] = $duration;
-                        $NewGroupsession['status'] = 1; # stauts of class and trial from 1 to 11
-                        $NewGroupsession['class_status'] = 1;
-
-                        GroupSessions::create($NewGroupsession);
-                    }
-                } else {
-                    # this is mean classes found in this date and time according to teacher
-                    session()->flash('danger', "$checkTeacher[1]");
-                    // return redirect()->route('management.members.show', $student_id)->withInput();
-                    return redirect()->back()->withInput();
+                    GroupSessions::create($NewGroupsession);
                 }
             }
 
@@ -551,7 +672,7 @@ class GroupController extends Controller
         } catch (Exception $e) {
             DB::rollback();
 //            session()->flash('danger', $e->getMessage());
-             session()->flash('danger', "Something is wrong, please try again");
+            session()->flash('danger', "Something is wrong, please try again");
             return redirect()->back()->withInput();
         }
     }

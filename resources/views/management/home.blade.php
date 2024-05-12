@@ -57,7 +57,7 @@
                     @include('management.components.regularClasses')
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-4 my-2 my-md-0">
                 <div class="card">
                     <div class="card-header collapsed ">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">

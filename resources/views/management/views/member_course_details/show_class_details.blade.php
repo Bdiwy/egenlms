@@ -249,6 +249,54 @@
                     Show Queues ({{ Count($queues) }})
                 </button>
 
+                <button class="btn btn-label-warning mt-3" type="button" data-bs-toggle="modal"
+                    data-bs-target="#showLinksModal">
+                    Direct  Links 
+                </button>
+                <div class="modal fade" id="showLinksModal" tabindex="-1" aria-labelledby="showLinksModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="showLinksModalLabel">Direct links for sessions</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Account</th>
+                                            <th>Link</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Student</td>
+                                                <td>{{route('student.session.classRoom', [base64_encode($data->id), '1'])}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Teacher</td>
+                                                <td>{{route('teacher.session.classRoom', [base64_encode($data->id), '2'])}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>Admin</td>
+                                                <td>{{route('management.session.classRoom', [base64_encode($data->id), '3'])}}</td>
+                                            </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="modal fade" id="showQueuesModal" tabindex="-1" aria-labelledby="showQueuesModalLabel"
                     aria-hidden="true">
                     <div class="modal-dialog modal-lg">
