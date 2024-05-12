@@ -40,29 +40,73 @@ class InvoiceController extends Controller
         'header' => "Invoices"
     ];
 
-    public function index()
+    public function index(Request $request)
     {
         $filter ="";
+        $status = $request->query('status');
          $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
-         $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->where('due_date',$today)->orderBy('id', 'DESC')->paginate(100);
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
+        $from_date = explode(' to ', $today)[0];
+        $to_date = $from_date;
+        $filter = "&date_range=$from_date";
+        if ($status == 'SoftDelete') {
+            $data = Invoice::onlyTrashed()
+                ->orderBy('id')
+                ->where('belong_to', null)
+                ->whereBetween('due_date', [$from_date, $to_date])
+                ->paginate(50);
+            $titleOfTable = "Deleted Invoices";
+
+        } else {
+            $titleOfTable = $status . " Invoices";
+            if ($status == "All") {
+                $data = Invoice::where('belong_to', null)
+                    ->orderBy('id')
+                    ->whereBetween('due_date', [$from_date, $to_date])
+                    ->paginate(50);
+            } else {
+                if ($status == "Paid") {
+                    $stat = 1;
+                    $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                        ->orderBy('id')
+                        ->whereBetween('due_date', [$from_date, $to_date])
+                        ->paginate(50);
+                } elseif ($status == "Unpaid") {
+                    $stat = 0;
+                    $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                        ->orderBy('id')
+                        ->whereBetween('due_date', [$from_date, $to_date])
+                        ->paginate(50);
+                }else{
+                    $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->where('due_date',$today)->orderBy('id', 'DESC')->paginate(100);
+
+                }
+
+            }
+        }
+        $data2 = Invoice::onlyTrashed()
+            ->orderBy('id')
+            ->where('belong_to', null)
+            ->whereBetween('due_date', [$from_date, $to_date])
+            ->paginate(50);
+        $SoftDelete=0;
+        $datas = Invoice::with('manual_invoices')->where('serial', '!=', null)->where('due_date',$today)->orderBy('id', 'DESC')->paginate(100);
+        foreach ($data2 as $item) {
+                $SoftDelete += 1;
+            }
         $Paid=0;
         $Unpaid=0;
-        $SoftDelete=0;
         $all=0;
-        foreach ($data as $item) {
+        foreach ($datas as $item) {
             if ($item->status == '0' )
                 $Unpaid += 1;
             elseif ($item->status == '1') {
                 $Paid += 1;
             }
-            elseif ($item->belong_to == "null") {
-                $SoftDelete += 1;
-            }
 
         }
-        $all = $SoftDelete + $Paid +$Unpaid;
+        $all = $Paid +$Unpaid;
         return view('management.views.' . $this->resource['view'] . '.index', compact('data','all','SoftDelete','Unpaid','Paid','titleOfTable','filter', 'resource'));
     }
 
@@ -197,10 +241,8 @@ class InvoiceController extends Controller
 
             }
         }
-//        return "s";
         $Paid=0;
         $Unpaid=0;
-        $SoftDelete=0;
         $all=0;
         foreach ($dataall as $item) {
         if ($item->status == '0' )
@@ -208,12 +250,18 @@ class InvoiceController extends Controller
         elseif ($item->status == '1') {
             $Paid += 1;
         }
-        elseif ($item->belong_to == "null") {
-            $SoftDelete += 1;
-        }
-
     }
-           $all = $SoftDelete + $Paid +$Unpaid;
+           $all =  $Paid +$Unpaid;
+        $SoftDelete=0;
+        $data2 = Invoice::onlyTrashed()
+            ->orderBy('id')
+            ->where('belong_to', null)
+            ->whereBetween('due_date', [$from_date, $to_date])
+            ->paginate(50);
+
+        foreach ($data2 as $ite){
+            $SoftDelete++;
+        }
         return view('management.views.' . $this->resource['view'] . '.index', compact('data','all','SoftDelete','Unpaid','Paid','status','filter', 'titleOfTable', 'resource'));
         // return view('management.views.salaries.index');
     }
