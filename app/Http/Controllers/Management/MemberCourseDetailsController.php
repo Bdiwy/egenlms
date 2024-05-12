@@ -34,7 +34,6 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use App\Http\Controllers\Teacher\HomeController;
 use App\Models\GroupSessions;
-use Google\Service\CloudSearch\Member;
 
 class MemberCourseDetailsController extends Controller
 {
@@ -63,6 +62,11 @@ class MemberCourseDetailsController extends Controller
                 'files' => NULL,
                 's_start_at' => Null,
                 't_start_at' => Null,
+                'teacher_url' => Null,
+                'student_url' => Null,
+                'meeting_no' => Null,
+                'room_code' => Null,
+                'session_records' => Null,
             ]
         );
         // return redirect()->back();
@@ -483,7 +487,7 @@ class MemberCourseDetailsController extends Controller
 
     public function mark_as_absent(Request $request)
     {
-//            return $request;
+        //            return $request;
         $request->validate([
             'class_id' => 'required|numeric',
             'absent_by' => 'required|numeric',
@@ -497,7 +501,7 @@ class MemberCourseDetailsController extends Controller
                 'note' => $request->note,
             ]);
 
-//            return $session;
+            //            return $session;
             $member_course = $session->member_course;
             if (!is_null($member_course)) {
                 if ($member_course->group_id != null && $member_course->type == 3) {
@@ -569,7 +573,7 @@ class MemberCourseDetailsController extends Controller
             DB::rollBack();
             return response()->json([
                 'msg' => "Something is wrong try again later",
-//                'msg' => "$e",
+                //                'msg' => "$e",
                 'status' => 0
             ], 200);
         }
@@ -681,7 +685,7 @@ class MemberCourseDetailsController extends Controller
 
     public function checkAvailabilityClass(Request $request)
     {
-//        return $request;
+        //        return $request;
         if (!is_null($request->makupclass)) {
             if ($request->makupclass == 2 or $request->makupclass == 0) {
                 return response()->json([
@@ -706,12 +710,17 @@ class MemberCourseDetailsController extends Controller
             ]);
         }
 
-        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-            ->where([['teacher_id', $request->teacher_id], ['member_course_id', '!=', $session->member_course_id]])
-            ->whereHas('member_course', function ($query) {
-                $query->whereIn('status', ['0', '1', '2', '3']);
-            })
-            ->get();
+        if (!is_null($request->makupclass) and $session->type == 3) {
+            $default_courses = [];
+        } else {
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                ->where([['teacher_id', $request->teacher_id], ['member_course_id', '!=', $session->member_course_id]])
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+        }
+
         $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
             ->where('teacher_id', $request->teacher_id)
             ->where('id', '!=', $session->id)
@@ -852,6 +861,7 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
+        //        return $request;
         $request->validate([
             "cancel_by" => "required|numeric",
             "session_id" => "required|numeric",
@@ -1278,7 +1288,7 @@ class MemberCourseDetailsController extends Controller
         $parent_hour_rate = $parent->hour_rate;
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']);
         $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d'));
-        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+        $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         $arry_of_dates = [];
         $final_schedual = [];
         $total_member_course_duration = 0;
@@ -1500,7 +1510,7 @@ class MemberCourseDetailsController extends Controller
 
     public function addClassCheckAvailability(Request $request)
     {
-//        return $request;
+        //        return $request;
         if (is_null($request->date) or is_null($request->time)) {
             return response()->json([
                 "msg" => "Please provide a date and time",
@@ -1557,7 +1567,7 @@ class MemberCourseDetailsController extends Controller
 
     public function add_classes(Request $request)
     {
-//        return $request;
+        //        return $request;
         $request->validate([
             'member_course_id' => 'required|numeric',
             'date' => 'required|date',

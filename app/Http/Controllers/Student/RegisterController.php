@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Student;
 
-use App\Models\State;
 use Carbon\Carbon;
 use App\Models\OTP;
 use App\Models\City;
+use App\Models\State;
 use GuzzleHttp\Client;
 use App\Models\Country;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\Timezone;
 use Illuminate\Http\Request;
 use App\Models\passwordsUpdate;
@@ -44,8 +45,12 @@ class RegisterController extends Controller
                 'phone' => 'required|unique:students|unique:users|unique:teachers|unique:otp,phone_number',
             ]);
 
-            $phoneNumbers = Student::pluck('phone')->toArray();
-            if (in_array($request->countryCode . $request->phone, $phoneNumbers)) {
+            if (!is_null(Teacher::where('phone', $request->countryCode . $request->phone)->first())) {
+                session()->flash("danger", "Number Already In Use");
+                return redirect()->back()->withInput();
+            }
+
+            if (Student::where('phone', $request->countryCode . $request->phone)->exists() or OTP::where('phone_number', $request->countryCode . $request->phone)->exists()) {
                 return redirect()->back()->withErrors(['phone' => 'Phone number already exists'])->withInput();
             }
 

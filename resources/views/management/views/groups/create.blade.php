@@ -10,12 +10,14 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+
 @endsection
 
 @permission("create-group")
 @section('content')
     {{-- ----------------------------------------- --}}
-    <form action="{{ route('management.groups.store') }}" method="POST">
+    <form id="students_form" action="{{ route('management.groups.store') }}" method="POST">
         @csrf
         <div class="col-12 mb-4">
             <div class="card">
@@ -122,7 +124,7 @@
                         </div>
                     </div>
                     <div class="mt-4">
-                        <button class="btn btn-primary" type="submit">Submit </button>
+                        <button class="btn btn-primary" type="submit" id="sbmtBtn">Submit </button>
                     </div>
                 </div>
             </div>
@@ -157,6 +159,98 @@
                 noCalendar: true,
             })
             $('.select2_course_select').select2();
+
+            $('#sbmtBtn').on('click', function (e) {
+                e.preventDefault()
+                let scheduleData = [];
+                let formData = {};
+                for (var pair of new FormData(document.getElementById('students_form'))) {
+                    formData[pair[0]] = pair[1];
+                }
+                formData["type"] = 0 // store
+                const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+                $('.day-select').each(function (index) {
+                    if ($(this).prop('checked')) {
+                        // Get the index of the checkbox (represents the day)
+                        let dayIndex = $(this).attr('name').match(/\d+/)[0];
+
+                        // Convert dayIndex to short name
+                        let dayShortName = daysOfWeekShort[dayIndex];
+
+                        // Get the time input value corresponding to the checked checkbox
+                        let time = $('input[name="schedule[' + dayIndex + '][time]"]').val();
+                        let duration = $('select[name="schedule[' + dayIndex + '][duration]"]').val();
+
+                        // Push the short name, time input value, and duration to the scheduleData array
+                        scheduleData.push({
+                            value: dayShortName,
+                            time: time,
+                            duration: duration
+                        });
+                    }
+                });
+
+                var form = $(this).parents('form');
+
+                $.ajax({
+                    url: link + "/management/check-group-availability",
+                    method: "POST",
+                    data: formData,
+                    breforeSend: function () {
+                        $('#sbmtBtn').text('Checking...');
+                    },
+                    success: function (data) {
+                        $('#sbmtBtn').text('Submit');
+                        if (data.status === 1) {
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 's_hour_rate',
+                                value: $('#s_hour_rate').val()
+                            }).appendTo('#students_form');
+                            $('<input>').attr({
+                                type: 'hidden',
+                                name: 't_hour_rate',
+                                value: $('#t_hour_rate').val()
+                            }).appendTo('#students_form');
+                            form.submit();
+                        } else if (data.status === -1) {
+                            Swal.fire({
+                                html: `${data.msg}`,
+                                icon: "error",
+                            })
+                        } else {
+                            Swal.fire({
+                                html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
+                                icon: "question",
+                                buttonsStyling: false,
+                                showCancelButton: true,
+                                confirmButtonText: "Yes!",
+                                cancelButtonText: 'Cancel',
+                                customClass: {
+                                    confirmButton: "btn btn-primary mr-2",
+                                    cancelButton: "btn btn-danger ml-3"
+                                }
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $('<input>').attr({
+                                        type: 'hidden',
+                                        name: 's_hour_rate',
+                                        value: $('#s_hour_rate').val()
+                                    }).appendTo('#students_form');
+                                    $('<input>').attr({
+                                        type: 'hidden',
+                                        name: 't_hour_rate',
+                                        value: $('#t_hour_rate').val()
+                                    }).appendTo('#students_form');
+                                    form.submit();
+                                }
+                            });
+                        }
+                    }
+                })
+            })
+
         });
     </script>
 @endsection

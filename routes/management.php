@@ -316,6 +316,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('send-whatsapp-test', 'HomeController@sendWhatsappTest');
     // sessions actions
     Route::post('check-teacher-availability', 'MemberCourseController@checkScheduleAvailability');
+    Route::post('check-group-availability', 'GroupController@checkGroupScheduleAvailability');
     // public holiday
     Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
     Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');

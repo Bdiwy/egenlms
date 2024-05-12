@@ -101,7 +101,7 @@
                            value="{{$start_date}}"
                        @else
                            value="{{ old('start_date') }}" @endif
-                       class="form-control"/>
+                       />
             </div>
         </div>
 
@@ -248,7 +248,7 @@
                 <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]"
                        @if ($edit) value="{{ getTimeChecked($i, $data_schedule) }}"
                        @else
-                           value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
+                           value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : '' }}" @endif>
 
                 <select name="schedule[{{ $i }}][duration]" required class="form-control">
                     <option
