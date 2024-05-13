@@ -540,7 +540,7 @@ class MemberCourseController extends Controller
             // $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
             $default_course->save();
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student");
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student",reciever: 0);
             $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "course_updates", reciever: 1);
 
             // create sessions in member course details
