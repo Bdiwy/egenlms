@@ -30,17 +30,16 @@
             <div class="card-header">
                 <div class="group d-flex" style="justify-content: space-between">
                     <h5>Fillter by Day</h5>
-                    <div class="dateRangePicker col-md-4 ">
-                        <form action="{{ route('management.fillter_day','all') }}">
-
+                    <div class="dateRangePicker col-md-4">
+                        <form action="{{ route('management.fillter_day', 'all') }}" method="GET">
                             <div class="col-md-6 col-12 mb-4">
                                 <label for="bs-rangepicker-range" class="form-label">Ranges</label>
-                                <input type="text" id="bs-rangepicker-range" name="date_range" class="form-control">
+                                <input type="text" id="bs-rangepicker-range" name="date_range" class="form-control" value="{{ request('date_range') }}">
                             </div>
                             <button type="submit" class="btn btn-primary">Submit</button>
-
                         </form>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -452,31 +451,28 @@
         <script src="{{ asset('storage/assets/js/forms-pickers.js') }}"></script>
 
 <script>
-        var  bsRangePickerRange = $('#bs-rangepicker-range');
-        if (bsRangePickerRange.length) {
+    var bsRangePickerRange = $('#bs-rangepicker-range');
+    if (bsRangePickerRange.length) {
         bsRangePickerRange.daterangepicker({
-
-        ranges: {
-        Today: [moment(), moment()],
-        Yesterday: [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-        'This Month': [moment().startOf('month'), moment().endOf('month')],
-        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-        },
-        opens: isRtl ? 'left' : 'right'
+            ranges: {
+                Today: [moment(), moment()],
+                Yesterday: [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                'This Month': [moment().startOf('month'), moment().endOf('month')],
+                'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            },
+            locale: {
+                format: 'MM/DD/YYYY'  // Ensure the format matches the backend expectation
+            },
+            opens: isRtl ? 'left' : 'right'
         });
-        // Attach change event listener to the date range picker input field
-        // bsRangePickerRange.on('change', function() {
-        //     var selectedRange = $(this).val();
-        //     var formattedRange = selectedRange.replace(/ - /g, ' to ');
-        //     $(this).val(formattedRange);
-        // });
-        }
-            // $('.basicFlatpickr').flatpickr({
-            //     mode: 'range',
-            //
-            // })
+    }
+
+    $('.basicFlatpickr').flatpickr({
+                mode: 'range',
+
+            })
 
             // const button = document.getElementById('kt_docs_sweetalert_html');
             $('.deleteStud').on('click', function(e) {

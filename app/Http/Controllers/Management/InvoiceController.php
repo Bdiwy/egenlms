@@ -44,17 +44,17 @@ class InvoiceController extends Controller
     {
         $filter ="";
         $status = $request->query('status');
-         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+//         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $resource = $this->resource;
         $titleOfTable = $resource['title'];
-        $from_date = explode(' to ', $today)[0];
-        $to_date = $from_date;
-        $filter = "&date_range=$from_date";
+//        $from_date = explode(' to ', $today)[0];
+//        $to_date = $from_date;
+//        $filter = "&date_range=$from_date";
         if ($status == 'SoftDelete') {
             $data = Invoice::onlyTrashed()
                 ->orderBy('id')
                 ->where('belong_to', null)
-                ->whereBetween('due_date', [$from_date, $to_date])
+//                ->whereBetween('due_date', [$from_date, $to_date])
                 ->paginate(50);
             $titleOfTable = "Deleted Invoices";
 
@@ -63,24 +63,23 @@ class InvoiceController extends Controller
             if ($status == "All") {
                 $data = Invoice::where('belong_to', null)
                     ->orderBy('id')
-                    ->whereBetween('due_date', [$from_date, $to_date])
+//                    ->whereBetween('due_date', [$from_date, $to_date])
                     ->paginate(50);
             } else {
                 if ($status == "Paid") {
                     $stat = 1;
                     $data = Invoice::where([['status', $stat], ["belong_to", null]])
                         ->orderBy('id')
-                        ->whereBetween('due_date', [$from_date, $to_date])
+//                        ->whereBetween('due_date', [$from_date, $to_date])
                         ->paginate(50);
                 } elseif ($status == "Unpaid") {
                     $stat = 0;
                     $data = Invoice::where([['status', $stat], ["belong_to", null]])
                         ->orderBy('id')
-                        ->whereBetween('due_date', [$from_date, $to_date])
+//                        ->whereBetween('due_date', [$from_date, $to_date])
                         ->paginate(50);
                 }else{
-                    $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->where('due_date',$today)->orderBy('id', 'DESC')->paginate(100);
-
+                    $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
                 }
 
             }
@@ -88,10 +87,10 @@ class InvoiceController extends Controller
         $data2 = Invoice::onlyTrashed()
             ->orderBy('id')
             ->where('belong_to', null)
-            ->whereBetween('due_date', [$from_date, $to_date])
+//            ->whereBetween('due_date', [$from_date, $to_date])
             ->paginate(50);
         $SoftDelete=0;
-        $datas = Invoice::with('manual_invoices')->where('serial', '!=', null)->where('due_date',$today)->orderBy('id', 'DESC')->paginate(100);
+              $datas = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
         foreach ($data2 as $item) {
                 $SoftDelete += 1;
             }
@@ -182,16 +181,16 @@ class InvoiceController extends Controller
         $status = $request->query('status');
         $dat_range = $request->query('date_range');
         $filter = '';
-//        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
-//        $array_of_dates = explode(' - ', $request->date_range);
-//        $count_of_array_of_dates = count($array_of_dates);
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+        $array_of_dates = explode(' - ', $request->date_range);
+        $count_of_array_of_dates = count($array_of_dates);
         $dataall = Invoice::where("belong_to", null)
             ->orderBy('id')
             ->get();
         if ($request->has('date_range')) {
                 $from_date = explode(' - ', $request->date_range)[0];
                 $to_date = explode(' - ', $request->date_range)[1];
-                $filter = "&date_range=$from_date+-+$to_date";
+              $filter = "&date_range=$from_date+-+$to_date";
         }
         $date = \DateTime::createFromFormat('m/d/Y', $from_date);
         $formattedDate = $date->format('Y-m-d');
@@ -231,7 +230,7 @@ class InvoiceController extends Controller
                         ->paginate(50);
                 }else{
 //                    return "$from_date";
-               $data = Invoice::where("belong_to", null)
+             $data = Invoice::where("belong_to", null)
                         ->orderBy('id')
                          ->whereBetween('due_date', [$from_date, $to_date])
                         ->paginate(50);
@@ -242,7 +241,7 @@ class InvoiceController extends Controller
         $Paid=0;
         $Unpaid=0;
         $all=0;
-        foreach ($dataall as $item) {
+        foreach ($data as $item) {
         if ($item->status == '0' )
             $Unpaid += 1;
         elseif ($item->status == '1') {
