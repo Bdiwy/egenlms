@@ -211,7 +211,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('studentsexportData', 'FamilyMemberController@export_transaction')->name('export_students');
     Route::get('invoicesexportData', 'InvoiceController@export_transaction')->name('export_invoices');
 
-    Route::get('management/invoices', 'InvoiceController@fillter_day')->name('fillter_day');
+
     # send ajax to get city and timezone when select country (family Form)
     Route::post('/get-country-data', 'StudentController@getCityTimezone');
     Route::post('/get-timezone', 'StudentController@getTimeDifference');
@@ -340,7 +340,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // calculate-member-courses-total-price
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
 
-    # Invoices Route
+    # Invoices Route\
+//    Route::get('invoices', 'InvoiceController@fillter_day')->name('fillter_day');
+
     Route::resource('invoices', 'InvoiceController');
     Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
     Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
@@ -348,7 +350,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('monthly-invoices', 'InvoiceController@monthlyInvoices')->name('invoices.monthly.index');
     Route::PUT('invoices/{id}/restore', 'InvoiceController@restore')->name('invoices.restore');
     Route::get('invoices/status/{id}', 'InvoiceController@oneScope')->name('invoices.status');
-
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
     // createParentInvoice
