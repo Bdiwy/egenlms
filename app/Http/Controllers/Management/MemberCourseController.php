@@ -502,9 +502,9 @@ class MemberCourseController extends Controller
             $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
             $filteredInputs['member_course_id'] = $member_course->id;
             $default_course = DefaultMemberCourse::create($filteredInputs);
-            $originalArray = $request['schedule'];
+             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
-            $filteredArray = array_filter($originalArray, function ($item) {
+               $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
             // If you need the filtered array to be re-indexed with consecutive numeric keys

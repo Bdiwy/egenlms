@@ -26,91 +26,92 @@
                 </ol>
             </nav>
         </div>
-        <div class="card mb-4">
-            <div class="card-header">
-                <div class="group d-flex" style="justify-content: space-between">
-                    <h5>Fillter by Day</h5>
-                    <div class="dateRangePicker col-md-4">
-                        <form action="{{ route('management.fillter_day', 'all') }}" method="GET">
-                            <div class="col-md-6 col-12 mb-4">
-                                <label for="bs-rangepicker-range" class="form-label">Ranges</label>
-                                <input type="text" id="bs-rangepicker-range" name="date_range" class="form-control" value="{{ request('date_range') }}">
-                            </div>
-                            <button type="submit" class="btn btn-primary">Submit</button>
-                        </form>
-                    </div>
-
-                </div>
-            </div>
-        </div>
         <div class="mt-4 card">
             <div class="card-body">
-
                 <div class="table-responsive">
                     <div class="container">
                         <div class="row">
-                            <div class="col-6 h5">{{ $titleOfTable }}</div>
-                            <div class="col-6 text-end">
-                                <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
-                                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
-                                </button>
 
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a href="invoices?status=All{{$filter}}" class=" dropdown-item">
-                                            <i class='bx bx-money-withdraw'></i> All Invoices
-                                            @if(isset($all))
-                                                ( {{$all}})
-                                            @else
-                                            ({{ Invoice::where('belong_to', null)->count() }})
-                                            @endif
+                            <div class="d-flex flex-end ">
+                                <div class="d-flex align-items-center col-6">{{ $titleOfTable }}</div>
+                                <div class="d-flex align-items-center">
+                                    <form id="myForm" action="{{ route('management.invoices.index') }}" method="GET" class="input-group d-flex align-items-center ">
+                                        <input type="hidden"  name="status" value="{{ request('status') }}">
 
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="invoices?status=Unpaid{{$filter}}"
-                                           class=" dropdown-item">
-                                            <i class="fa-solid fa-circle-exclamation"></i> Unpaid Invoices
-                                            @if(isset($Unpaid))
-                                                ( {{$Unpaid}})
-                                            @else
-                                             ({{ Invoice::where([['status', '0'], ['belong_to', null]])->count() }})
-                                            @endif
+                                        <label for="bs-rangepicker-range" class="input-group-text ">Ranges</label>
+                                        <input type="text" id="bs-rangepicker-range" name="date_range" class="form-control" value="{{ request('date_range') }}">
+                                        <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary me-3"
+                                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="fa-solid fa-sort me-2"></i>
+                                            <span>
+                                                @if(isset($_GET['status']))
+                                                    {{$_GET['status']}}  Invoices
+                                                @else
+                                                    Filter
+                                                  @endif
+                                            </span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a href="invoices?status=All{{$filter}}" class=" dropdown-item">
+                                                    <i class='bx bx-money-withdraw'></i> All Invoices
+                                                    @if(isset($all))
+                                                        ( {{$all}})
+                                                    @else
+                                                    ({{ Invoice::where('belong_to', null)->count() }})
+                                                    @endif
 
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="invoices?status=Paid{{$filter}}">
-                                            <i class='bx bxs-check-circle'></i> Paid Invoices
-                                            @if(isset($Paid))
-                                                ( {{$Paid}})
-                                            @else
-                                            ({{ Invoice::where([['status', '1'], ['belong_to', null]])->count()}})
-                                            @endif
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="invoices?status=Unpaid{{$filter}}"
+                                                   class=" dropdown-item">
+                                                    <i class="fa-solid fa-circle-exclamation"></i> Unpaid Invoices
+                                                    @if(isset($Unpaid))
+                                                        ( {{$Unpaid}})
+                                                    @else
+                                                     ({{ Invoice::where([['status', '0'], ['belong_to', null]])->count() }})
+                                                    @endif
 
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="invoices?status=SoftDelete{{$filter}}">
-                                            <i class="fa-regular fa-trash-can"></i> Deleted Invoices
-                                            @if(isset($SoftDelete))
-                                                ( {{$SoftDelete}})
-                                            @else
-                                           ({{ Invoice::onlyTrashed()->count() }})
-                                            @endif
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="invoices?status=Paid{{$filter}}">
+                                                    <i class='bx bxs-check-circle'></i> Paid Invoices
+                                                    @if(isset($Paid))
+                                                        ( {{$Paid}})
+                                                    @else
+                                                    ({{ Invoice::where([['status', '1'], ['belong_to', null]])->count()}})
+                                                    @endif
 
-                                        </a>
-                                    </li>
-                                </ul>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="invoices?status=SoftDelete{{$filter}}">
+                                                    <i class="fa-regular fa-trash-can"></i> Deleted Invoices
+                                                    @if(isset($SoftDelete))
+                                                        ( {{$SoftDelete}})
+                                                    @else
+                                                   ({{ Invoice::onlyTrashed()->count() }})
+                                                    @endif
+
+                                                </a>
+                                            </li>
+                                        </ul>
+
+                                    </form>
+                                </div>
+{{--                            <div class="col-6 text-end">--}}
+
+
                                 @role('owner')
                                 <a href="{{ route('management.export_invoices') }}" type="button"
                                    class="btn btn-label-primary">
                                     <i class="fa-solid fa-plus me-2"></i> Export Invoices
                                 </a>
                                 @endrole
+{{--                            </div>--}}
                             </div>
-
                         </div>
                     </div>
                     <table class="table table-striped">
@@ -468,11 +469,16 @@
             opens: isRtl ? 'left' : 'right'
         });
     }
+            // $('.basicFlatpickr').flatpickr({
+            //     mode: 'range',
+            //
+            // })
 
-    $('.basicFlatpickr').flatpickr({
-                mode: 'range',
 
-            })
+
+    $('#bs-rangepicker-range').on('change',function () {
+        $('#myForm').submit()
+    })
 
             // const button = document.getElementById('kt_docs_sweetalert_html');
             $('.deleteStud').on('click', function(e) {

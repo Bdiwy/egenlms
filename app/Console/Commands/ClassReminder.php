@@ -52,7 +52,6 @@ class ClassReminder extends Command implements ShouldQueue
         ->whereDate('admin_date', '=', $today)
         ->whereTime('admin_time','=',  $nowafter) /////
         ->get();
-
         // dd($sessions);
         $send = new Controller;
         foreach ($sessions as $session) {
