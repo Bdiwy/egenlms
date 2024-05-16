@@ -291,6 +291,44 @@ class FamilyMemberController extends Controller
         }
     }
 
+    public function store_stop_member(Request $request, $id)
+    {
+        // return $request;
+        try {
+            DB::beginTransaction();
+            $request->validate([
+                'note' => 'required|string',
+            ]);
+
+            $data = FamilyMembers::findOrFail($id);
+            $data->update(['status' => 'Stopped']);
+            $courses = MemberCourse::whereIn('status', ['0', '1', '2'])->where('family_member_id', $id)->get();
+            $course_status = [];
+            $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+            foreach ($courses as $course) {
+                array_push($course_status, [$course->id => $course->status]);
+                $courseObject = MemberCourse::find($course->id);
+                if ($course->status == '0') {
+                    $courseObject->update(['status' => '3', 'stop_at' => $today]);
+                } else if ($course->status == '1') {
+                    $courseObject->update(['status' => '3', 'stop_at' => $today]);
+                } else {
+                    $courseObject->update(['status' => '4', 'stop_at' => $today]);
+                }
+                MemberCourseDetails::where([['status', '1'], ['member_course_id', $course->id]])->forceDelete();
+            }
+
+            DB::commit();
+            session()->flash('success', "Stopped successfully");
+            return redirect()->back();
+        } catch (Exception $e) {
+            DB::rollBack();
+            // session()->flash('danger', "Error, try again");
+            session()->flash('danger', "$e");
+            return redirect()->back();
+        }
+    }
+
     public function create($id)
     {
 
@@ -304,7 +342,7 @@ class FamilyMemberController extends Controller
         return view('management.views.' . $this->resource['view'] . '.create', compact('resource', 'parent_id', 'languages', 'courses', 'teachers'));
     }
 
-// suspend
+    // suspend
 
     public function store(Request $request, $id)
     {
@@ -355,7 +393,20 @@ class FamilyMemberController extends Controller
             $teacher_id = $request['teacher_id'];
             $duration = $request['duration'];
             // $checkTeacher = checkAvailablitiyTeacher($teacher_time,$duration,8);
-            $checkTeacher = checkAvailablitiyTeacher($teacher_id, $teacher_time,$duration);
+
+            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where('teacher_id', $request->teacher_id)
+                ->whereHas('member_course', function ($query) {
+                    $query->whereIn('status', ['0', '1', '2', '3']);
+                })
+                ->get();
+
+            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+            ->where('teacher_id', $request->teacher_id)
+                ->whereIn('class_status', ['0', '1', '2', '3'])
+                ->get();
+
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
 
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher

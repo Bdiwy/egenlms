@@ -342,46 +342,49 @@ $(function () {
             $('.markClassAbsent__class').hide();
         }
     });
-    $('.cancelMarkClass').on('click', function (e) {
+    
+    $(".cancelMarkClass").on("click", function (e) {
         e.preventDefault();
-        var session_class_id = $(this).data('session_id');
-        var teacher_id = $(this).data('teacher_id');
-        var duration = $(this).data('duration');
+        var session_class_id = $(this).data("session_id");
+        $("#flexCheckDefault5").attr("disabled", false);
+        $("#flexCheckDefault145").attr("disabled", false);
+
         if ($(this).data("type") == 3) {
             $("select[name='cancel_by'] option[value='6']").remove();
             $("#flexCheckDefault5").attr("disabled", true);
             $("#flexCheckDefault5").attr("checked", false);
             $("#flexCheckDefault6").attr("checked", true);
-            $(".markClassAbsent__class").toggle();
+            $("#flexCheckDefault145").attr("disabled", true);
+            $("#flexCheckDefault145").attr("checked", false);
+            $("#flexCheckDefault5266").attr("checked", true);
+            $(".markClassAbsent__class").show();
             $(".basicFlatpickr_reschedual").flatpickr({
                 minDate: "today",
             });
         }
-        if ($(this).data('course_type') == 0) {
-            $('#flexCheckDefault5').attr('disabled', true);
-            $('#flexCheckDefault5').attr('checked', false);
-            $('#flexCheckDefault7').attr('checked', true);
-            if ($('.markClassAbsentBtnRadio__class:checked').val() == "1") {
-                $('.markClassAbsent__class').show();
+        if ($(this).data("course_type") == 0) {
+            $("#flexCheckDefault5").attr("disabled", true);
+            $("#flexCheckDefault5").attr("checked", false);
+            $("#flexCheckDefault6").attr("checked", true);
+            if ($(".markClassAbsentBtnRadio__class:checked").val() == "1") {
+                $(".markClassAbsent__class").show();
             } else {
-                $('.markClassAbsent__class').hide();
+                $(".markClassAbsent__class").hide();
             }
-            $('.basicFlatpickr_reschedual').flatpickr({
-                minDate: 'today',
-                maxDate: $(this).data('invoice_date')
+            $(".basicFlatpickr_reschedual").flatpickr({
+                minDate: "today",
+                maxDate: $(this).data("invoice_date"),
             });
         }
-        var classDate = $(this).data('class_date');
-        var ClassTime = $(this).data('class_time');
+        var classDate = $(this).data("class_date");
+        var ClassTime = $(this).data("class_time");
         // alert(session_class_id);
-        $('.class_id_form_add_queue').val(session_class_id);
-        $('#reschadualData').val(classDate);
-        $('#cancel_teacher_id').val(teacher_id);
-        $('#cancel_duration').val(duration);
+        $(".class_id_form_add_queue").val(session_class_id);
+        $("#reschadualData").val(classDate);
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
-        $('#reschadualTime').val(convertedTime);
+        $("#reschadualTime").val(convertedTime);
     });
-
+    
     $('.editClass').on('click', function (e) {
         e.preventDefault();
         var session_class_id = $(this).data('session_id');

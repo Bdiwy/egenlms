@@ -859,7 +859,7 @@
         <div class="modal fade" id="stop" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <form method="POST" id="" action="{{ route('management.add.classes') }}">
+                    <form method="POST" action="{{ route('management.stop.member.store', $data->id) }}">
                         @csrf
                         <div class="modal-content">
                             <div class="modal-header">
@@ -891,11 +891,11 @@
         <div class="modal fade" id="basicModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <form method="POST" action="{{ route('management.add.classes') }}">
+                    <form method="POST" id="addClass_form" action="{{ route('management.add.classes') }}">
                         @csrf
                         <input type="hidden" name="member_course_id" class="free_course_input" value="">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLabel1">Free Lesson <span
+                            <h5 class="modal-title" id="exampleModalLabel1">Add Lesson <span
                                     class="badge bg-label-primary">Student Timezone</span></h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"
                                 aria-label="Close"></button>
