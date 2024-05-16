@@ -71,6 +71,10 @@ class MemberCourseDetailsController extends Controller
         );
         // return redirect()->back();
         if ($data) {
+            $session = MemberCourseDetails::find($request->id);
+            if ($session->type == 3) {
+                $session->groupSessions()->update(["status" => "1", 's_start_at' => Null]);
+            }
             MemberCourseDetails::where('reschedual_from', $request->id)->forcedelete();
             return response()->json([
                 'msg' => "Reversed successfully",
@@ -399,12 +403,15 @@ class MemberCourseDetailsController extends Controller
 
                 ]);
             }
+
             $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
+
             if (!is_null($member_course_id)) {
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
-                    //sth
-                }
-                else if ($member_course_id->type == "1") {
+
+                    $member_course_id->groupSessions()->update(['status' => '8']);
+                } else if ($member_course_id->type == "1") {
+
                     $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
                     $student = Student::find($last_session->parent_id);
                     if ($student->course_type == 2) {
@@ -445,7 +452,7 @@ class MemberCourseDetailsController extends Controller
                     }
                 }
             }
-            $this->sendClassUpdateByAllMethods($request->class_id, "5");
+            $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: []);
             DB::commit();
             return response()->json([
                 'msg' => "Added successfully",
@@ -506,7 +513,7 @@ class MemberCourseDetailsController extends Controller
             $member_course = $session->member_course;
             if (!is_null($member_course)) {
                 if ($member_course->group_id != null && $member_course->type == 3) {
-                    //sth
+                    $session->groupSessions()->update(['status' => $request->absent_by]);
                 } else if ($member_course->type == "1") {
                     $last_session = MemberCourseDetails::where('member_course_id', $session->member_course_id)->orderBy('student_date', 'DESC')->first();
                     $student = Student::select('id', 'total_hour', 'course_type')->find($last_session->parent_id);
@@ -882,6 +889,7 @@ class MemberCourseDetailsController extends Controller
                 // auto make-up
 
                 $sourse__id_session = MemberCourseDetails::select('active_course_id', 'duration', 'id', 'day', 'teacher_time', 'student_time', 'class_status', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->find($request->session_id);
+
                 $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
                 $sourse__id_duration_cancle = $sourse__id_session->duration; ////  1
                 $sourse__id_session_day = MemberCourse::where('id', $sourse__id_session->member_course_id)->first();
@@ -1172,51 +1180,101 @@ class MemberCourseDetailsController extends Controller
                     "date" => "required|required|date",
                     "time" => "required|date_format:H:i",
                 ]);
-                $classDetails = MemberCourseDetails::select('student_id', 'duration', 'parent_id', 'teacher_id', 'teacher_time', 'teacher_date', 'student_time', 'student_date')->find($request->session_id);
+                $classDetails = MemberCourseDetails::find($request->session_id);
 
-                $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
-                $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+                if ($classDetails->type == 3) {
+                    $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+                    $date = date(
+                        "Y-m-d",
+                        strtotime($request->date)
+                    );
+                    $time = date("H:i", strtotime($request->time));
+                    $teacher_tz = $teacherDate->timezone; # get tz from DB
+                    $system_tz = system_tz(); # get system tz from DB
 
-                $date = date("Y-m-d", strtotime($request->date));
-                $time = date("H:i", strtotime($request->time));
-                $teacher_tz = $teacherDate->timezone; # get tz from DB
-                $parent_tz = $parentData->timezone; # get parent tz from DB
-
-                if ($request->cancelTzType == '1') {
-                    // Admin enter reschedual data and time in Student Timezone
-                    $student_time = date('Y-m-d H:i:s', strtotime("$date $time"));
-                    $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz);
-                } else {
-                    // Admin enter reschedual data and time in Teacher Timezone
                     $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
-                    $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
-                }
-                $system_tz = system_tz(); # get system tz from DB
-                $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
+                    $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz);
 
-                $newClass = MemberCourseDetails::find($request->session_id)->replicate();
+                    $newClass = $classDetails->replicate();
+                    $newClass->admin_date = date('Y-m-d', strtotime($system_time));
+                    $newClass->teacher_date = date('Y-m-d', strtotime($teacher_time));
+                    $newClass->admin_time = date('H:i', strtotime($system_time));
+                    $newClass->teacher_time = date('H:i', strtotime($teacher_time));
+                    $newClass->reschedual_from = $request->session_id;
+                    $newClass->status = '1';
+                    $newClass->re_status = "9";
 
-                // MemberCourseDetails::find($request->session_id)->update([
-                $newClass->admin_date = date('Y-m-d', strtotime($system_time));
-                $newClass->student_date = $student_time;
-                $newClass->teacher_date = date('Y-m-d', strtotime($teacher_time));
-                $newClass->admin_time = date('H:i', strtotime($system_time));
-                $newClass->student_time = $student_time;
-                $newClass->teacher_time = date('H:i', strtotime($teacher_time));
-                $newClass->reschedual_from = $request->session_id;
-                $newClass->status = '1';
-                $newClass->re_status = "9";
+                    $newClass->save();
+                    foreach ($classDetails->groupSessions as $group_session) {
+                        $group_session->update([
+                            'status' => $request->cancel_by,
+                        ]);
 
-                $newClass->save();
-                // ]);
+                        $parentData = Student::select('timezone', 'group_id')->find($group_session->parent_id);
+                        $date = date(
+                            "Y-m-d",
+                            strtotime($request->date)
+                        );
+                        $time = date("H:i", strtotime($request->time));
+                        $teacher_tz = $teacherDate->timezone; # get tz from DB
+                        $parent_tz = $parentData->timezone; # get parent tz from DB
 
-                if ($request->has('sendMessage') and $request->sendMessage == '1') {
-                    $request->validate([
-                        "sendMessage" => "required|numeric",
-                    ]);
-                    // send message two times for parent and teacher
-                    $this->sendClassUpdateByAllMethods($request->session_id, "3", $date, $time, null, 0);  // student
-                    $this->sendClassUpdateByAllMethods($request->session_id, "3", $newClass->teacher_date, $newClass->teacher_time, null, 1);  // teacher
+                        $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                        $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+
+                        $newGroupSession = $group_session->replicate();
+                        $newGroupSession->student_date = $student_time;
+                        $newGroupSession->student_time = $student_time;
+                        $newGroupSession->session_id = $newClass->id;
+                        $newGroupSession->status = '1';
+
+                        $newGroupSession->save();
+                    }
+                } else {
+                    $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
+                    $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+
+                    $date = date("Y-m-d", strtotime($request->date));
+                    $time = date("H:i", strtotime($request->time));
+                    $teacher_tz = $teacherDate->timezone; # get tz from DB
+                    $parent_tz = $parentData->timezone; # get parent tz from DB
+
+                    if ($request->cancelTzType == '1') {
+                        // Admin enter reschedual data and time in Student Timezone
+                        $student_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                        $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz);
+                    } else {
+                        // Admin enter reschedual data and time in Teacher Timezone
+                        $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                        $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+                    }
+                    $system_tz = system_tz(); # get system tz from DB
+                    $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
+
+                    $newClass = MemberCourseDetails::find($request->session_id)->replicate();
+
+                    // MemberCourseDetails::find($request->session_id)->update([
+                    $newClass->admin_date = date('Y-m-d', strtotime($system_time));
+                    $newClass->student_date = $student_time;
+                    $newClass->teacher_date = date('Y-m-d', strtotime($teacher_time));
+                    $newClass->admin_time = date('H:i', strtotime($system_time));
+                    $newClass->student_time = $student_time;
+                    $newClass->teacher_time = date('H:i', strtotime($teacher_time));
+                    $newClass->reschedual_from = $request->session_id;
+                    $newClass->status = '1';
+                    $newClass->re_status = "9";
+
+                    $newClass->save();
+                    // ]);
+
+                    if ($request->has('sendMessage') and $request->sendMessage == '1') {
+                        $request->validate([
+                            "sendMessage" => "required|numeric",
+                        ]);
+                        // send message two times for parent and teacher
+                        $this->sendClassUpdateByAllMethods($request->session_id, "3", $date, $time, null, 0);  // student
+                        $this->sendClassUpdateByAllMethods($request->session_id, "3", $newClass->teacher_date, $newClass->teacher_time, null, 1);  // teacher
+                    }
                 }
             }
             DB::commit();
