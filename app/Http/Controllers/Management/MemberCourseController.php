@@ -502,9 +502,9 @@ class MemberCourseController extends Controller
             $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
             $filteredInputs['member_course_id'] = $member_course->id;
             $default_course = DefaultMemberCourse::create($filteredInputs);
-            $originalArray = $request['schedule'];
+             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
-            $filteredArray = array_filter($originalArray, function ($item) {
+               $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
             // If you need the filtered array to be re-indexed with consecutive numeric keys
@@ -540,7 +540,7 @@ class MemberCourseController extends Controller
             // $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
             $default_course->save();
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student");
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student",reciever: 0);
             $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "course_updates", reciever: 1);
 
             // create sessions in member course details
@@ -1842,7 +1842,7 @@ class MemberCourseController extends Controller
             'status' => '2'
         ]);
         $this->sendCourseUpdateByAllMethods($id, 2, courseupdate: "courseupdates_student", reciever: 0);
-        
+
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '2'

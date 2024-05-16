@@ -34,16 +34,11 @@ class ClassReminder extends Command implements ShouldQueue
     public function handle()
     {
 
-
-
-
         // $course = MemberCourse::with('teacher','parent','family_member')->find(3);
         // $schedual = $course->schedule;
         // $course->teacher()
-        // dd( $schedual);
         $tz = system_tz();
         $today = Carbon::parse(now($tz))->format('Y-m-d');
-
         // Calculate the start of the next day
         $nextDayStart = Carbon::parse(now($tz))->addDay()->startOfDay();
         // return Carbon::parse(now($tz))->addHours(2)->format('H:i');
@@ -66,11 +61,8 @@ class ClassReminder extends Command implements ShouldQueue
                 }
             })
             ->get();
-
-        // dd($sessions);
         $send = new Controller;
         foreach ($sessions as $session) {
-            // dd($session->id);
             $send->sendClassReminderByAllMethods($session->id);
         }
     }
