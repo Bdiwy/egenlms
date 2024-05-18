@@ -376,6 +376,7 @@
                                             <th>Total Hours</th>
                                             <th>Courses Status</th>
                                             <th>Certificates</th>
+                                            <th>History</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -462,6 +463,7 @@
                                                             </ul>
                                                         </div>
                                                     </td>
+                                                    <td><a href="{{ route('management.CourseHistory', $item->id) }}">View</a>
                                                     <td>
                                                         <div class="dropdown">
                                                             <button type="button"

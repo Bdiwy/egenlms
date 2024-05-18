@@ -5,7 +5,9 @@ use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
+use App\Mail\ManagementEmail;
 use App\Models\DefaultMemberCourse;
+use App\Models\FamilyMembers;
 use App\Models\Setting;
 use Carbon\Carbon;
 use App\Models\OTP;
@@ -64,7 +66,24 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    return true;
+//    return true;
+    $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find(1);
+    $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find(48);
+    $group_seeting=Setting::first();
+    $student_name=FamilyMembers::where('id',1)->first();
+    $teacherName = $teacher->first_name . " " . $teacher->last_name;
+    $sendToGroup = $group_seeting->group_id;
+$send=new controller();
+    $sendToPhone = $group_seeting->phone;
+    $parentName = $parent->first_name . ' ' . $parent->last_name;
+    $email_manager =  $group_seeting->backup_email;
+    $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+    $emailMessage = [
+        "message"=>"Assalamu Alikum...<br>The course of $student_name->name from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . " Support team"
+    ];
+//    $send->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
+    Mail::to("Hoss123@gmail.com")->send(new ManagementEmail($emailMessage));
+
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
