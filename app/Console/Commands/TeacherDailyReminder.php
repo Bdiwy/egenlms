@@ -42,7 +42,7 @@ class TeacherDailyReminder extends Command
         $teachers = Teacher::select('id', 'first_name', 'last_name', 'timezone', 'group_id', 'phone', 'email',)->where('status', 'Active')->get();
 
         $send = new Controller;
-        $invoicey = SystemNotify::select('classreminderteacher')->first();
+        $invoicey = SystemNotify::select('classreminderteacher','appnotifiy')->first();
         if ($invoicey->classreminderteacher != '0') {
             foreach ($teachers as $teacher) {
                 $email = $teacher->email;
@@ -118,6 +118,9 @@ class TeacherDailyReminder extends Command
                     }
                 }
             }
+
         }
+
     }
+
 }
