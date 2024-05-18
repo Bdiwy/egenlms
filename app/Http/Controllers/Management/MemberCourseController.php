@@ -810,9 +810,8 @@ class MemberCourseController extends Controller
             // -------
             if (in_array(0, $request->course_edit_type)) {
                 // $mesg = "update status";
-
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student");
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "course_updates", reciever: 1);
+                $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
+                $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
             }
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key

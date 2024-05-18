@@ -19,6 +19,7 @@ use App\Models\FamilyMembers;
 use App\Models\Cancel_request;
 use App\Exports\StudentsExport;
 use Illuminate\Support\Facades\DB;
+use App\Models\DefaultMemberCourse;
 use App\Models\MemberCourseDetails;
 use Illuminate\Support\Facades\URL;
 use App\Http\Controllers\Controller;
@@ -107,13 +108,13 @@ class FamilyMemberController extends Controller
             'admin_note' => 'nullable',
         ]);
 
-//        return $request;
+        //        return $request;
         $item = FamilyMembers::find($id);
         // $inputs = $request->all();
         $inputs = $request->only(['name', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
 
 
-//        $inputs['parent_id'] = $user;
+        //        $inputs['parent_id'] = $user;
         $item->update($inputs);
 
         session()->flash('success', "Edit successfully");
@@ -346,106 +347,106 @@ class FamilyMemberController extends Controller
 
     public function store(Request $request, $id)
     {
-
-        $request->validate([
-            'name' => 'required|string',
-            'language' => 'required|numeric',
-            'age' => 'required|numeric',
-            'gender' => 'required|string',
-            'teacher_note' => 'nullable|string',
-            'admin_note' => 'nullable|string',
-        ]);
-
-        $inputs = $request->only(['name', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
-
-        $inputs['parent_id'] = $id;
-
-        DB::beginTransaction();
-        $memebrs = FamilyMembers::create($inputs);
-        $memebrs->update(['status' => 'Active']);
-        if ($request->has('hasTrial') and $request->hasTrial == 'on') {
+        try {
 
             $request->validate([
-                'date' => 'required|date',
-                'time' => 'required',
-                'teacher_id' => 'required|numeric',
-                'duration' => 'required|numeric',
-                'active_course' => 'required|numeric',
-                'accounting_statement' => 'required|numeric', # 1-> paid ** 2-> paid if contaunio ** 3-> free
+                'name' => 'required|string',
+                'language' => 'required|numeric',
+                'age' => 'required|numeric',
+                'gender' => 'required|string',
+                'teacher_note' => 'nullable|string',
+                'admin_note' => 'nullable|string',
             ]);
-            $trailinputs['active_course_id'] = $request->active_course;
 
-            $date = date("Y-m-d", strtotime($request['date'])); # student date
-            $date1 = $request['date']; # student date
-            $start_time2 = $request['time']; # student time
-            $start_time = date("H:i", strtotime($request['time'])); # student time
+            $inputs = $request->only(['name', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
 
-            $end_time = Carbon::parse($start_time)->addMinutes($request['duration']);
+            $inputs['parent_id'] = $id;
 
-            $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
-            $parent_tz = parent_tz($id); # get parent tz from DB
-            $system_tz = system_tz(); # get system tz from DB
+            DB::beginTransaction();
+            $memebrs = FamilyMembers::create($inputs);
+            $memebrs->update(['status' => 'Active']);
+            if ($request->has('hasTrial') and $request->hasTrial == 'on') {
 
-            $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
-            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $request->validate([
+                    'date' => 'required|date',
+                    'time' => 'required',
+                    'teacher_id' => 'required|numeric',
+                    'duration' => 'required|numeric',
+                    'active_course' => 'required|numeric',
+                    'accounting_statement' => 'required|numeric', # 1-> paid ** 2-> paid if contaunio ** 3-> free
+                ]);
+                $trailinputs['active_course_id'] = $request->active_course;
 
-            $teacher_id = $request['teacher_id'];
-            $duration = $request['duration'];
-            // $checkTeacher = checkAvailablitiyTeacher($teacher_time,$duration,8);
+                $date = date("Y-m-d", strtotime($request['date'])); # student date
+                $date1 = $request['date']; # student date
+                $start_time2 = $request['time']; # student time
+                $start_time = date("H:i", strtotime($request['time'])); # student time
 
-            $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
-            ->where('teacher_id', $request->teacher_id)
-                ->whereHas('member_course', function ($query) {
-                    $query->whereIn('status', ['0', '1', '2', '3']);
-                })
-                ->get();
+                $end_time = Carbon::parse($start_time)->addMinutes($request['duration']);
 
-            $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
-            ->where('teacher_id', $request->teacher_id)
-                ->whereIn('class_status', ['0', '1', '2', '3'])
-                ->get();
+                $teacher_tz = teacher_tz($request['teacher_id']); # get tz from DB
+                $parent_tz = parent_tz($id); # get parent tz from DB
+                $system_tz = system_tz(); # get system tz from DB
 
-            $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+                $student_time = date('Y-m-d H:i:s', strtotime("$date $start_time")); # date time to run in the function to get teacher time when equal student time
+                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
 
-            if ($checkTeacher[0]) {
-                # this is mean no classes found in this date and time according to teacher
-                $trailinputs['parent_id'] = $id;
-                $trailinputs['student_id'] = $memebrs->id;
-                $trailinputs['teacher_id'] = $teacher_id;
-                $trailinputs['user_id'] = Auth::user()->id;
-                $trailinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-                $trailinputs['student_date'] = $date;
-                $trailinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-                $trailinputs['admin_time'] = date('H:i', strtotime($system_time));
-                $trailinputs['student_time'] = $start_time;
-                $trailinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-                $trailinputs['duration'] = $duration;
-                $trailinputs['status'] = 1;
-                $trailinputs['type'] = 2; # 1 => Class || 2 => Trial
-                $trailinputs['class_status'] = 1; # Status of payment (course status)
-                $trailinputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-                MemberCourseDetails::create($trailinputs);
-            } else {
-                # this is mean classes found in this date and time according to teacher
-                session()->flash('danger', "$checkTeacher[1]");
+                $teacher_id = $request['teacher_id'];
+                $duration = $request['duration'];
+                // $checkTeacher = checkAvailablitiyTeacher($teacher_time,$duration,8);
 
-                return redirect()->route('management.members.create', $id)->withInput();
+                $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                    ->where('teacher_id', $request->teacher_id)
+                    ->whereHas('member_course', function ($query) {
+                        $query->whereIn('status', ['0', '1', '2', '3']);
+                    })
+                    ->get();
+
+                $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+                    ->where('teacher_id', $request->teacher_id)
+                    ->whereIn('class_status', ['0', '1', '2', '3'])
+                    ->get();
+
+                $checkTeacher = checkAvailablitiyTeacher($teacher_time, $duration, $default_courses, $check_sessions);
+
+                if ($checkTeacher[0]) {
+                    # this is mean no classes found in this date and time according to teacher
+                    $trailinputs['parent_id'] = $id;
+                    $trailinputs['student_id'] = $memebrs->id;
+                    $trailinputs['teacher_id'] = $teacher_id;
+                    $trailinputs['user_id'] = Auth::user()->id;
+                    $trailinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                    $trailinputs['student_date'] = $date;
+                    $trailinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                    $trailinputs['admin_time'] = date('H:i', strtotime($system_time));
+                    $trailinputs['student_time'] = $start_time;
+                    $trailinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                    $trailinputs['duration'] = $duration;
+                    $trailinputs['status'] = 1;
+                    $trailinputs['type'] = 2; # 1 => Class || 2 => Trial
+                    $trailinputs['class_status'] = 1; # Status of payment (course status)
+                    $trailinputs['accounting_statement'] = $request->accounting_statement; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                    MemberCourseDetails::create($trailinputs);
+                } else {
+                    # this is mean classes found in this date and time according to teacher
+                    session()->flash('danger', $checkTeacher[1]['sessions'][0] ?? $checkTeacher[2]['courses'][0]);
+
+                    return redirect()->route('management.members.create', $id)->withInput();
+                }
             }
+
+
+            DB::commit();
+            session()->flash('success', "Added successfully");
+            return redirect()->route('management.families.showy', $id);
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('danger', "Something is wrong try");
+            return redirect()->route('management.families.showy', $id);
         }
-
-
-        DB::commit();
-        session()->flash('success', "Added successfully");
-        return redirect()->route('management.families.showy', $id);
-
-
-        DB::rollBack();
-        session()->flash('danger', "Something is wrong try");
-        return redirect()->route('management.families.showy', $id);
     }
-
-// applySuspend
+    // applySuspend
 
     public function suspend($user_id, $student_id)
     {
@@ -478,7 +479,7 @@ class FamilyMemberController extends Controller
                 $parent_hour_rate = $parent->hour_rate;
                 $returnDate = Carbon::createFromFormat('Y-m-d', $request['return_date']);
                 $dateRange = CarbonPeriod::create($returnDate->format('Y-m-d'), $returnDate->addMonth(1)->format('Y-m-d'));
-                $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+                $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
                 $arry_of_dates = [];
                 $new_array = [];
                 $final_schedual = [];

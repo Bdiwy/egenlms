@@ -252,13 +252,14 @@
 
                 <select name="schedule[{{ $i }}][duration]" required class="form-control">
                     <option
-                        @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected
-                        @endif value="15"> 15
-                    </option>
-                    <option
                         @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected
                         @endif value="30"> 30
                     </option>
+                    <option
+                        @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected
+                        @endif value="15"> 15
+                    </option>
+
                     <option
                         @if (getDurationChecked($i, $data_schedule) == '45' or old('schedule[{{ $i }}][duration]') == '45') selected
                         @endif value="45"> 45

@@ -19,6 +19,7 @@ use GuzzleHttp\Exception\RequestException;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Mail\Devoloper;
+use App\Mail\ManagementEmail;
 use App\Mail\ClassReminder;
 use App\Models\Stopstudent;
 use App\Models\UserNotifay;
@@ -524,7 +525,7 @@ class Controller extends BaseController
     {
         // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
         // $reciever [0=>student, 1=>teacher]
-      
+
         $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
         if ($session->type == 3) {
             if (count($attendance) > 0) {
@@ -1038,9 +1039,18 @@ class Controller extends BaseController
                 'class_status' => '5',
             ]);
             # 1-> Non-Recurring ## 2-> Recurring
-            $parent = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees', 'hour_rate')->find($course_memebr_id->parent_id);
-            $teacher = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id);
-
+            $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees', 'hour_rate')->find($course_memebr_id->parent_id);
+            $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find($course_memebr_id->teacher_id);
+           ////////////////////
+            $group_seeting=Setting::first();
+            $student_name=FamilyMembers::where('id',$course_memebr_id->student_id)->first();
+            $teacherName = $teacher->first_name . " " . $teacher->last_name;
+            $sendToGroup = $group_seeting->group_id;
+            $sendToGroupName = $group_seeting->group_name;
+            $sendToPhone = $group_seeting->phone;
+            $parentName = $parent->first_name . ' ' . $parent->last_name;
+            $email_manager =  $group_seeting->backup_email;
+            ///////////////////
             $total_hour_parent_duration = $parent->total_hour * 60;
             $unseen_total_course_duration = 0;
             $teacher_tz = $teacher->timezone; # get tz from DB
@@ -1123,7 +1133,7 @@ class Controller extends BaseController
                 $counter = 0;
                 if ($course_type == "0") {
                     $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day)->startOfDay();
-                    if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                         $invoice_date->addMonth();
                     }
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -1213,6 +1223,7 @@ class Controller extends BaseController
                 $new_course->price = $total_member_course_price;
                 $new_course->total_hours = $total_member_course_hours;
                 $new_course->save();
+
                 foreach ($dates as $schedual_item) {
 
                     $date = date("Y-m-d", strtotime($schedual_item['date']));
@@ -1273,8 +1284,14 @@ class Controller extends BaseController
                 }
             } else {
             }
+            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+            $emailMessage = "*Assalamu Alikum...*<br>The course of *$student_name* from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . "<br> Support team";
+            $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
             DB::commit();
-        } catch (Exception $e) {
+
+        }
+
+        catch (Exception $e) {
             DB::rollBack();
         }
     }
@@ -1290,8 +1307,16 @@ class Controller extends BaseController
             'class_status' => '5',
         ]);
         # 1-> Non-Recurring ## 2-> Recurring
-        $parent = Student::select('id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id);
-        $teacher = Teacher::select('id', 'timezone')->find($course_memebr_id->teacher_id);
+        $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find($course_memebr_id->parent_id);
+        $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find($course_memebr_id->teacher_id);
+        $group_seeting=Setting::first();
+        $student_name=FamilyMembers::where('id',$course_memebr_id->student_id)->first();
+        $teacherName = $teacher->first_name . " " . $teacher->last_name;
+        $sendToGroup = $group_seeting->group_id;
+
+        $sendToPhone = $group_seeting->phone;
+        $parentName = $parent->first_name . ' ' . $parent->last_name;
+        $email_manager =  $group_seeting->backup_email;
         // $student = FamilyMembers::where('parent_id',$parent->id)->count();
         $stude = FamilyMembers::where('parent_id', $parent->id)->count();
         // $hour_for_student = $parent->total_hour / $stude;
@@ -1447,11 +1472,17 @@ class Controller extends BaseController
                     $new_course->save();
                 }
             }
-        } else {
+
+        }
+
+        else {
             //It is Manuall invoice
 
 
         }
+        $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+        $emailMessage = $emailMessage = "Assalamu Alikum...<br>The course of $student_name->name from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . "<br> Support team";
+        $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
     }
 
     public function Start_new_date()
@@ -1644,9 +1675,9 @@ class Controller extends BaseController
 
 
         if (is_null($customMessage)) {
-            $AppMessage = "Course Update, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been marked as ";
-            $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course Name: *$courseName*\n*" . ($reciever == 0 ? "Teacher Name " . $teacherName : "Student " . $studentName) . "*\n* has been marked as ";
-            $emailMessage = "<b>Course Update</b><br> Your course Name $courseName with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been marked as ";
+            $AppMessage = "Course Update, Your course with " . "Student " . $studentName. " has been marked as ";
+            $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course Name: *$courseName*\n*" ."Student ".$studentName . "*\n* has been marked as ";
+            $emailMessage = "<b>Course Update</b><br> Your course Name $courseName with " ."Student " . $studentName. " has been marked as ";
 
             if ($status == 0) {
                 $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
@@ -1673,9 +1704,10 @@ class Controller extends BaseController
                 $whatsappMessage .= "*Completed*\n\n*".system_details()->company_name. "* Support team";
                 $emailMessage .= "<b>Completed</b><br>";
             } elseif ($status == 6) {
-                if ($member_course->default_course->teacher_id == $member_course->teacher_id) {
+//                $member_course->default_course->teacher_id == $member_course->teacher_id
+                if (1) {
                     $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
-                    $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "\n";
+                    $whatsappMessage = "*Course Updated:*\n\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been updated!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
                     // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "<b>Course Update</b> with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "<br>";
                 } else {
                     $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
@@ -1906,6 +1938,20 @@ class Controller extends BaseController
         }
     }
 
+        public function sendRecurringAndNonRecurring($email = null,$sendToPhone = null,$sendToGroup = null ,$whatsappMessage = null,$emailData = null)
+    {
+
+        if ($sendToGroup) {
+            // whatsapp
+            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+        }
+//        return $email;
+        if ($email) {
+            // email
+            Mail::to($email)->queue(new ManagementEmail($emailData));
+            return true;
+        }
+    }
 
 
 // public function sendErrorByAllMethods($teacher_id,$customMessage)
