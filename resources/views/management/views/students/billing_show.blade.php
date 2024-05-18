@@ -93,7 +93,26 @@
 
                                             @permission('paid-invoice')
                                             <li>
-                                                <a href="javascript:;" data-id="{{ $invoice->id }}"
+                                                <a href="javascript:;" data-id="{{ $invoice->id }}" data-price="{{ $invoice->price }}"
+                                                   data-getway="{{ $invoice->gateway }}"
+                                                   data-currancy="{{ $invoice->currency }}"
+                                                   data-taxes="{{ $invoice->fees }}"
+                                                   data-additional="{{ $invoice->additional }}"
+                                                   @php
+                                                       $counter = 0;
+                                                       $totalPrice =
+                                                           $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) +
+                                                           $invoice->additional;
+                                                       foreach ($invoice->manual_invoices as $invoice) {
+                                                           $counter += 1;
+                                                           $totalPrice +=
+                                                               $invoice->price *
+                                                                   (1 - $invoice->discount) *
+                                                                   (1 + $invoice->fees) +
+                                                               $invoice->additional;
+                                                       }
+                                                   @endphp
+                                                   data-total="{{ $totalPrice }}"
                                                    class="dropdown-item invoiceIDbtn" data-bs-toggle="modal"
                                                    data-bs-target="#editUser">
                                                     <i class="fa-solid fa-check"></i>
@@ -175,7 +194,7 @@
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end">
                                                 <a href="javascript:;" class="dropdown-item">
-                                                    
+
                                                     <form action="{{ route('management.invoices.restore', $total_fee->id) }}"
                                                         class="d-block" method="POST">
                                                         @csrf
@@ -223,8 +242,10 @@
                     </div>
                     <form id="editUserForm" action="{{ route('management.accounntanttransaction') }}" method="POST"
                           class="row g-3">
+
                         @csrf
                         <div class="col-12">
+
                             <label class="form-label" for="modalEditUserFirstName">Transaction ID</label>
                             <input type="text" value="" name="transaction_id" class="form-control">
                         </div>
@@ -232,6 +253,7 @@
                             <label class="form-label" for="modalEditUserFirstName">TYPE</label>
                             {{-- <input type="text" id="modalEditUserFirstName" name="modalEditUserFirstName"
                             class="form-control" /> --}}
+
                             <input type="hidden" value="" name="invoiceID" class="invoiceID">
                             <input type="hidden" value="1" name="type">
                             <select name="head" class="form-control" id="">
@@ -253,29 +275,29 @@
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label">DESCRIPTION</label>
-                            <textarea class="form-control" name="description" rows="1"></textarea>
+                            <textarea class="form-control"  name="description" rows="1"></textarea>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label">BASIC</label>
-                            <input type="text" name="basic" value="0" class="form-control"/>
+                            <input type="text" name="basic"  value="0" class="form-control basic"/>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="modalEditUserEmail">ADDITIONAL</label>
-                            <input type="text" name="additional" value="0" class="form-control"/>
+                            <input type="text" name="additional" value="0" class="form-control additional"/>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label" for="modalEditUserStatus">TAXES</label>
-                            <input type="text" name="taxes" value="0" class="form-control"/>
+                            <label class="form-label" for="modalEditUserStatus">Fees</label>
+                            <input type="text" name="taxes" value="0" class="form-control taxes"/>
 
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="modalEditTaxID">TOTAL</label>
                             <input type="text" id="modalEditTaxID" value="0" name="total"
-                                   class="form-control modal-edit-tax-id"/>
+                                   class="form-control modal-edit-tax-id total"/>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="modalEditUserPhone">CURRENCY</label>
-                            <select id="modalEditUserStatus" name="currancy" class="form-select">
+                            <select id="modalEditUserStatus" name="currancy" class="form-select currancy">
                                 @foreach ($currency as $curre)
                                     <option value='{{ $curre->code }}'>{{ $curre->name }} ({{ $curre->code }})
                                     </option>
@@ -284,9 +306,9 @@
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="modalEditUserStatus">GATEWAY</label>
-                            <select id="modalEditUserStatus" name="getway" class="form-select">
+                            <select id="modalEditUserStatus" name="getway" class="form-select getway">
                                 @foreach ($getway as $pay)
-                                    <option value='{{ $pay->name }}'>{{ $pay->name }}</option>
+                                    <option value='{{ $pay->id }}' >{{ $pay->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -395,6 +417,29 @@
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var buttons = document.querySelectorAll('.invoiceIDbtn');
+            buttons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var invoiceID = this.getAttribute('data-id');
+                    document.querySelector('.invoiceID').value = invoiceID;
+                    var invoicePrice = this.getAttribute('data-price');
+                    document.querySelector('.basic').value = invoicePrice;
+                    var invoicePriceh = this.getAttribute('data-additional');
+                    document.querySelector('.additional').value = invoicePriceh;
+                    var invoicePricef = this.getAttribute('data-taxes');
+                    document.querySelector('.taxes').value = invoicePricef;
+                    var invoicePricey = this.getAttribute('data-currancy');
+                    document.querySelector('.currancy').value = invoicePricey;
+                    var invoicePricex = this.getAttribute('data-total');
+                    document.querySelector('.total').value = invoicePricex;
+                    var invoicegetway = this.getAttribute('data-getway');
+                    document.querySelector('.getway').value = invoicegetway;
+                });
+            });
+        });
+    </script>
     <script>
         $(function () {
             'use strict';

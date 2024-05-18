@@ -38,6 +38,7 @@ class TeacherLateReminder extends Command
         $today = Carbon::parse(now($tz));
         $newTime = $today->copy()->subMinutes(3);
         $time = $newTime->format('H:i:00');
+
         $invoicey = SystemNotify::select('classreminderteacher')->first();
         $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')->with('teacher', 'student')
             ->whereDate('admin_date', $today->toDateString())
@@ -48,7 +49,7 @@ class TeacherLateReminder extends Command
             ->get();
         if ($sessions->count() > 0) {
             $send = new Controller();
-            if ($invoicey->classreminder != '0') {
+            if ($invoicey->classreminderteacher != '0') {
             foreach ($sessions as $session) {
                 $teacherName = $session->teacher->first_name . ' ' . $session->teacher->last_name;
                 $teacherGroup = $session->teacher->group_id;
@@ -62,14 +63,14 @@ class TeacherLateReminder extends Command
                     "time"=>date("g:i A", strtotime($session->student_time)),
                     'msg'=> $msg,
                 ];
-                if ($invoicey->classreminder == '1') {
+                if ($invoicey->classreminderteacher == '1') {
                     // as user profile
                     $settingsOFUser = UserSetting::where([['user_type','App\Models\Teacher'], [
                         'user_id',$session->teacher->id]])->get();
                     foreach ($settingsOFUser as $userSetting) {
                         if ($userSetting->key == 'class_reminders_by_whatsapp' && $userSetting->value == '1') {
                             // user want invoice to whatsapp
-                            $this->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
+                            $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
                         }
                         if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
                             // user want invoice to email
@@ -78,16 +79,18 @@ class TeacherLateReminder extends Command
                         }
                     }
                 }
-                elseif ($invoicey->classreminder == '2') {
-                // system chat
-            } elseif ($invoicey->classreminder == '3') {
-                // whatsapp
-                $this->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
-            } elseif ($invoicey->classreminder == '4') {
-                // dd( $msgs);
-                Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
-                return true;
-            }
+                elseif ($invoicey->classreminderteacher == '2') {
+                    // system chat
+                }
+                elseif ($invoicey->classreminderteacher == '3') {
+                    // whatsapp
+                    $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
+                }
+                elseif ($invoicey->classreminderteacher == '4') {
+                    // dd( $msgs);
+                    Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
+                    return true;
+                }
                 $data = $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
 
                 // Update teacher_reminder_at only if the message is successfully sent

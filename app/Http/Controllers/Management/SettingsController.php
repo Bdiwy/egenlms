@@ -140,9 +140,6 @@ class SettingsController extends Controller
             $innputs['logo'] = $filename;
         }
 
-
-            $innputs['start_date'] = $request->start_date;
-            $innputs['end_date'] = $request->end_date;
         if ($this->isWhatsappAvailable()) {
             if ($request->group_name != $bank->group_name) {
                 if (!is_null($innputs['group_name'])) {
