@@ -19,3 +19,4 @@ yarn-error.log
 composer.lock
 dropDB.txt
 server.txt
+storage/
