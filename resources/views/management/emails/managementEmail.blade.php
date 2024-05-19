@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salary Teacher</title>
+  <title>course Complete</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -101,20 +101,15 @@
       <h2>Course Complete</h2>
     </div>
 
-    <p>Dear</p>
+    <p>Dear Management</p>
 
-    <p>We hope this email finds you well. This is a friendly courses that completed with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
+    <p>We hope this email finds you well.</p>
     <ul>
       <li><strong>Details:</strong> {!! $data['message'] !!}</li>
     </ul>
-
-    <p>If you have any questions or concerns, please feel free to <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">contact us</a>.</p>
-
-    <p>We look forward to having you in the class. Happy learning!</p>
-
     <p class="company-info">Thank you,<br>
 
-    <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}.com</a><br>
+    <a href="{{$system->domain}}" class="contact-link">{{$system->company_name}}</a><br>
     Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
     Phone: +{{$system->phone}}<br>
     WhatsApp: +{{$system->whatsapp}}</p>

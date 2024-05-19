@@ -19,7 +19,7 @@ use GuzzleHttp\Exception\RequestException;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Mail\Devoloper;
-use App\Mail\ManagementEmail;
+use App\Mail\ManagementCompleteStudents;
 use App\Mail\ClassReminder;
 use App\Models\Stopstudent;
 use App\Models\UserNotifay;
@@ -1284,9 +1284,16 @@ class Controller extends BaseController
                 }
             } else {
             }
+            $studentName = $student_name->name; // Replace with actual data
+            $emailMessage = "
+                         The course of <b>{$studentName}</b> from Family.<br>
+                         <b>{$parentName}</b> with Teacher  <b>{$teacherName} is completed </b>
+                        ";
+            $emailData = [
+                "message" => $emailMessage,
+            ];
             $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-            $emailMessage = "*Assalamu Alikum...*<br>The course of *$student_name* from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . "<br> Support team";
-            $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
+            $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
             DB::commit();
 
         }
@@ -1480,9 +1487,16 @@ class Controller extends BaseController
 
 
         }
+        $studentName = $student_name->name; // Replace with actual data
+        $emailMessage = "
+                         The course of <b>{$studentName}</b> from Family.<br>
+                         <b>{$parentName}</b> with Teacher  <b>{$teacherName} is completed </b>
+                        ";
+        $emailData = [
+            "message" => $emailMessage,
+        ];
         $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-        $emailMessage = $emailMessage = "Assalamu Alikum...<br>The course of $student_name->name from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . "<br> Support team";
-        $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
+        $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
     }
 
     public function Start_new_date()
@@ -1677,12 +1691,12 @@ class Controller extends BaseController
         if (is_null($customMessage)) {
             $AppMessage = "Course Update, Your course with " . "Student " . $studentName. " has been marked as ";
             $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course Name: *$courseName*\n*" ."Student ".$studentName . "*\n* has been marked as ";
-            $emailMessage = "<b>Course Update</b><br> Your course Name $courseName with " ."Student " . $studentName. " has been marked as ";
+            $emailMessage = "<b>Course Update </b>";
 
             if ($status == 0) {
                 $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
                 $whatsappMessage = "*Course Created:*\n Your course Name: *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
-                $emailMessage = "<b>Course Created</b><br> Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!<br>";
+                $emailMessage = "<b>Course Created</b>";
             } elseif ($status == 1) {
                 $AppMessage .= "Active";
                 $whatsappMessage .= "*Active*\n\n*".system_details()->company_name. "* Support team";
@@ -1948,7 +1962,7 @@ class Controller extends BaseController
 //        return $email;
         if ($email) {
             // email
-            Mail::to($email)->queue(new ManagementEmail($emailData));
+            Mail::to($email)->queue(new ManagementCompleteStudents($emailData));
             return true;
         }
     }

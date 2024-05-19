@@ -119,8 +119,7 @@
             href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">contact us</a>.</p>
     <p class="company-info">Thank you,<br>
 
-        <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com"
-           class="contact-link">{{$system->company_name}}.com</a><br>
+        <a href="{{$system->domain}}" class="contact-link">{{$system->company_name}}</a><br>
         Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
         Phone: +{{$system->phone}}<br>
         WhatsApp: +{{$system->whatsapp}}</p>
