@@ -810,8 +810,7 @@ class MemberCourseController extends Controller
             // -------
             if (in_array(0, $request->course_edit_type)) {
                 // $mesg = "update status";
-                $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
-                $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
+
             }
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
@@ -899,7 +898,6 @@ class MemberCourseController extends Controller
                     MemberCourseDetails::create($classesinputs);
                 }
             }
-
             // update invoice
             if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
                 $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
@@ -907,7 +905,8 @@ class MemberCourseController extends Controller
                     "price" => $final_price
                 ]);
             }
-
+            $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
+            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
             DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->back();
@@ -918,7 +917,6 @@ class MemberCourseController extends Controller
             return redirect()->back();
         }
     }
-
     public function store_free_course(Request $request, $id, $student_id)
     {
         // return $request;
