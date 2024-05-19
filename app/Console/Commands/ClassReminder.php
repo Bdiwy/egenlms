@@ -46,14 +46,14 @@ class ClassReminder extends Command implements ShouldQueue
                 $query->whereDate('admin_date', $today)
                     ->whereTime('admin_time', Carbon::parse(now($tz))->addHours(2)->format('H:i'));
 
-                $currentAdminDateTime = Carbon::now($tz)->addHours(2)->setSeconds(0);
-                if ($currentAdminDateTime->hour >= 0) {
+                $currentAdminDateTime = Carbon::now($tz)->setSeconds(0);
+                if ($currentAdminDateTime->hour >= 22 && $currentAdminDateTime->hour < 0) {
                     $query->orWhere(function ($query) use (
                         $nextDayStart,
                         $currentAdminDateTime
                     ) {
                         $query->whereDate('admin_date', $nextDayStart->format('Y-m-d'))
-                            ->whereTime('admin_time', $currentAdminDateTime->format('H:i'));
+                            ->whereTime('admin_time', $currentAdminDateTime->addHours(2)->format('H:i'));
                     });
                 }
             })

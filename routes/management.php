@@ -67,6 +67,32 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
 //    return true;
+    $tz = system_tz();
+    $today = Carbon::parse(now($tz))->format('Y-m-d');
+    // Calculate the start of the next day
+    $nextDayStart = Carbon::parse(now($tz))->addDay()->startOfDay();
+    // return Carbon::parse(now($tz))->addHours(2)->format('H:i');
+    return $sessions = MemberCourseDetails::select('id', 'status', 'class_status', 'admin_date')
+        ->whereIn('class_status', ['1', '2'])
+        ->whereIn('status', ['1', '2', '10'])
+        ->where(function ($query) use ($today, $nextDayStart, $tz) {
+            $query->whereDate('admin_date', $today)
+                ->whereTime('admin_time', Carbon::parse(now($tz))->addHours(2)->format('H:i'));
+
+            $controller = new Controller;
+            echo  $currentAdminDateTime = $controller->getCurrentTimeInTimezone($tz)->setSeconds(0);
+            if ($currentAdminDateTime->hour >= 22 && $currentAdminDateTime->hour < 0) {
+                $query->orWhere(function ($query) use (
+                    $nextDayStart,
+                    $currentAdminDateTime
+                ) {
+                    $query->whereDate('admin_date', $nextDayStart->format('Y-m-d'))
+                        ->whereTime('admin_time', $currentAdminDateTime->addHours(2)->format('H:i'));
+                });
+            }
+        })
+        ->get();
+    /*
     $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find(1);
     $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find(48);
     $group_seeting=Setting::first();
@@ -83,7 +109,7 @@ $send=new controller();
     ];
 //    $send->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
     Mail::to("Hoss123@gmail.com")->send(new ManagementEmail($emailMessage));
-
+*/
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
