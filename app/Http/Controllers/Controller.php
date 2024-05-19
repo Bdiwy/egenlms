@@ -1133,7 +1133,7 @@ class Controller extends BaseController
                 $counter = 0;
                 if ($course_type == "0") {
                     $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day)->startOfDay();
-                    if ($invoice_date->diffInDays($startDate, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                         $invoice_date->addMonth();
                     }
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
