@@ -745,7 +745,7 @@ class MemberCourseDetailsController extends Controller
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
         }
 
-        if ($request->teacher_id != $session->teacher_id) { // edit and changed teacher
+        if (is_null($request->makupclass) && $request->teacher_id != $session->teacher_id) { // edit and changed teacher
             $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
         }
 
