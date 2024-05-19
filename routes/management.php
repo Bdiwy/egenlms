@@ -67,6 +67,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
 //    return true;
+   
+
+    /*
     $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find(1);
     $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find(48);
     $group_seeting=Setting::first();
@@ -83,7 +86,7 @@ $send=new controller();
     ];
 //    $send->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
     Mail::to("Hoss123@gmail.com")->send(new ManagementEmail($emailMessage));
-
+*/
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {

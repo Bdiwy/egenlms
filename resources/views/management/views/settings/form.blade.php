@@ -28,7 +28,17 @@
                     {{-- <input type="text"  name="company_name" class='form-control {{($errors->has('company_name') ? ' is-invalid' : null)}}' placeholder='Company name' value="{{$item->company_name}}"> --}}
                 </div>
             </div>
-
+            <div class="col-12">
+                <label class="fw-bolder mt-3 form-label">Domain name</label>
+                <div class="mb-10 fv-row col-12">
+                    {!! Form::text('domain', null, [
+                        'id' => 'name',
+                        'placeholder' => 'Domain name',
+                        'class' => 'form-control' . ($errors->has('domain_name') ? ' is-invalid' : null),
+                    ]) !!}
+                    {{-- <input type="text"  name="company_name" class='form-control {{($errors->has('company_name') ? ' is-invalid' : null)}}' placeholder='Company name' value="{{$item->company_name}}"> --}}
+                </div>
+            </div>
             <div class="col-12">
                 <label class="fw-bolder mt-3 form-label">Phone</label>
                 <div class="mb-10 fv-row col-12">
