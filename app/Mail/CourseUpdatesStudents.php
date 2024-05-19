@@ -34,8 +34,8 @@ class CourseUpdatesStudents extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Course Update"),
-            subject: 'Course Updates Students',
+            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "The Courses"),
+            subject: 'Course',
         );
     }
 

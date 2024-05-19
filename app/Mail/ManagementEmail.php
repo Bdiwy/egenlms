@@ -33,7 +33,7 @@ class ManagementEmail extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Famiy Status"),
+            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "course Complete"),
             subject: 'course Complete',
         );
     }
