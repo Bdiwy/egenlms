@@ -898,7 +898,6 @@ class MemberCourseController extends Controller
                     MemberCourseDetails::create($classesinputs);
                 }
             }
-
             // update invoice
             if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
                 $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
@@ -918,7 +917,6 @@ class MemberCourseController extends Controller
             return redirect()->back();
         }
     }
-
     public function store_free_course(Request $request, $id, $student_id)
     {
         // return $request;

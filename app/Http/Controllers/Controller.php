@@ -1824,22 +1824,22 @@ class Controller extends BaseController
 
                 $AppMessage = "*Assalam Alaikum* , \n" . $parentName . "Account is Created Successfuly";
                 $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course." . "\n\n" . system_details()->company_name . " Support team";
-                $emailMessage = "*Assalam Alaikum* , \n" . $parentName . "We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course.! <br><br><b>" . system_details()->company_name . "</b> Support team";
+                $emailMessage =  $parentName . " We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course.! ";
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
                 $AppMessage = "*Assalam Alaikum* , \n" . $parentName . "Account is Active Successfuly";
                 $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course" . "\n\n" . system_details()->company_name . " Support team";
-                $emailMessage = "*Assalam Alaikum* , \n" . $parentName . "We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course <br><br><b>" . system_details()->company_name . "</b> Support team";
+                $emailMessage = $parentName . "We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course ";
             } elseif ($status == "Deactive") {
                 // canceled class / cancel request approved
                 $AppMessage = "*Assalam Alaikum* , \n" . $parentName . "Account has been deactivated.";
                 $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. " . "\n\n" . system_details()->company_name . " Support team";
-                $emailMessage = "*Assalam Alaikum* , \n" . $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. <br><br><b>" . system_details()->company_name . "</b> Support team";
+                $emailMessage =  $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us.";
             } elseif ($status == "Suspended") {
                 // canceled class / cancel request approved
                 $AppMessage = "*Assalam Alaikum* , " . $parentName . "Account has been Suspended";
                 $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us" . "\n\n" . system_details()->company_name . " Support team";
-                $emailMessage = "*Assalam Alaikum* , \n" . $parentName . "We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us <br><br><b>" . system_details()->company_name . "</b> Support team";
+                $emailMessage =  $parentName . "We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us ";
             }
         } else {
             $whatsappMessage = $customMessage;
