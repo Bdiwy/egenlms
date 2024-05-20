@@ -140,7 +140,7 @@ class MemberCourseController extends Controller
 
     public function checkScheduleAvailability(Request $request)
     {
-        //        return $request;
+        //    return $request;
         $containsValue = false;
         foreach ($request->schedule as $item) {
             if (isset($item['value'])) {
@@ -156,7 +156,64 @@ class MemberCourseController extends Controller
             ]);
         }
 
+        foreach ($request->schedule as $item) {
+            if (isset($item['value'])) {
+                switch ($request->mode) {
+                    case 0: // student
+                        $student_date = date("Y-m-d", strtotime(now()->format('Y-m-d')));
+                        $student_time = date("H:i", strtotime($item['time']));
+
+                        $student_datetime = date('Y-m-d H:i', strtotime("$student_date $student_time"));
+                        $teacher_datetime = convertTimezone($student_datetime, parent_tz($request->parent_id), teacher_tz($request->teacher_id));
+
+                        $student_datetime_carbon = Carbon::parse($student_datetime);
+                        $teacher_datetime_carbon = Carbon::parse($teacher_datetime);
+
+                        $original_day_code = day_code($item['value']);
+
+                        // Compare the dates
+                        if ($teacher_datetime_carbon->isSameDay($student_datetime_carbon)) {
+                            $adjusted_day_code = $original_day_code;
+                        } elseif ($teacher_datetime_carbon->isAfter($student_datetime_carbon)) {
+                            // If teacher time is on the next day
+                            $adjusted_day_code = ($original_day_code + 1) % 7; // Wrap around to 0 if it exceeds 6 (Saturday)
+                        } else {
+                            // If teacher time is on the previous day
+                            $adjusted_day_code = ($original_day_code - 1 + 7) % 7; // Ensure it stays within 0-6 range
+                        }
+
+                        break;
+
+                    case 1: // teacher
+                        // Get teacher time directly
+                        $teacher_datetime = date("Y-m-d H:i", strtotime(now()->format('Y-m-d') . " " . $item['time']));
+                        $teacher_datetime_carbon = Carbon::parse($teacher_datetime);
+                        $adjusted_day_code = day_code($item['value']);
+                        break;
+                }
+
+                // return [$adjusted_day_code, date('H:i', strtotime($teacher_datetime)), $teacher_datetime_carbon->addMinutes($item['duration'])->format('H:i'), $request->teacher_id];
+
+                $availability = checkAvailability(date('H:i', strtotime($teacher_datetime)), $teacher_datetime_carbon->addMinutes($item['duration'])->format('H:i'), $adjusted_day_code, $request->teacher_id);
+
+                if (!$availability) {
+                    return response()->json([
+                        "msg" => "This period is marked as <b>NOT</b> Available!",
+                        "status" => -1,
+                    ]);
+                }
+            }
+        }
+
         $parent = Student::find($request->parent_id);
+
+        if (is_null($parent)) {
+            return response()->json([
+                "msg" => "Parent Not Found, Please Choose A Parent!",
+                "status" => -1,
+            ]);
+        }
+
         $course_type = $parent->course_type;
         $total_hour_parent_duration = $parent->total_hour * 60;
 
@@ -502,9 +559,9 @@ class MemberCourseController extends Controller
             $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
             $filteredInputs['member_course_id'] = $member_course->id;
             $default_course = DefaultMemberCourse::create($filteredInputs);
-             $originalArray = $request['schedule'];
+            $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
-               $filteredArray = array_filter($originalArray, function ($item) {
+            $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
             // If you need the filtered array to be re-indexed with consecutive numeric keys
@@ -540,7 +597,7 @@ class MemberCourseController extends Controller
             // $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
             $default_course->save();
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student",reciever: 0);
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student", reciever: 0);
             $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "course_updates", reciever: 1);
 
             // create sessions in member course details
@@ -905,8 +962,8 @@ class MemberCourseController extends Controller
                     "price" => $final_price
                 ]);
             }
-            $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
-            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
+            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "course_updates", reciever: 1);
+            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student", reciever: 0);
             DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->back();
@@ -1437,7 +1494,7 @@ class MemberCourseController extends Controller
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
     {
-//         return $request;
+        //         return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -1697,7 +1754,7 @@ class MemberCourseController extends Controller
                 }
             }
 
-//            $course_member->update(["status" => 0]);
+            //            $course_member->update(["status" => 0]);
             DB::commit();
             session()->flash('success', "Edit Successfully");
             return redirect()->back();
@@ -1978,7 +2035,7 @@ class MemberCourseController extends Controller
             DB::commit();
             session()->flash('success', "Restore successfully");
             return redirect()->to('management/family/members/' . $student_id);
-                } catch (Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Restore failed $e");
             return redirect()->to('management/family/members/' . $student_id);

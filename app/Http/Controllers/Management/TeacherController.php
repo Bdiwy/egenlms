@@ -125,20 +125,20 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
+        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary', 'member_id']);
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
         $newTz = new CarbonTimeZone($request->timezone);
         $selectTz = $newTz->toOffsetName();
         $inputs['timezone_diff'] = $selectTz;
         $inputs['member_id'] = json_encode($request->member_id);
         $teacher = Teacher::create($inputs);
-       $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+        $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
         foreach ($categories as $category) {
             // Decode the existing member IDs JSON to an array
             $existingMembers = json_decode($category->members, true) ?? [];
 
             // Add the new member ID to the existing array
-            $existingMembers[] =(string)$teacher->id;
+            $existingMembers[] = (string)$teacher->id;
 
             // Encode the array back to JSON
             $updatedMembers = json_encode($existingMembers);
@@ -182,14 +182,14 @@ class TeacherController extends Controller
     public function create()
     {
 
-       $resource = $this->resource;
+        $resource = $this->resource;
         $resource['action'] = 'Create';
         $countries = DB::table('countries')->select('id', 'name')->get();
         $categories = UserCategory::where('type', 1)->get();
         //        $date = Teacher::count();
         $currency = Currency::orderBy('id')->get();
-        $category =UserCategory::where('type',1)->get();
-        return view('management.views.' . $this->resources . '.create', compact('resource','categories', 'currency', 'countries','category'));
+        $category = UserCategory::where('type', 1)->get();
+        return view('management.views.' . $this->resources . '.create', compact('resource', 'categories', 'currency', 'countries', 'category'));
     }
 
     public function update(Request $request, $id)
@@ -231,7 +231,7 @@ class TeacherController extends Controller
 
             $inputs['member_id'] = json_encode($request->input('member_id', []));
 
-// Get all UserCategories where type is 1
+            // Get all UserCategories where type is 1
             $categories = UserCategory::where('type', 1)->get();
 
             foreach ($categories as $category) {
@@ -250,22 +250,22 @@ class TeacherController extends Controller
                 // Update the "members" attribute of the category with the updated member IDs
                 $category->update(['members' => $updatedMembers]);
             }
-     if ($request->member_id){
-     $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
-     foreach ($categories as $category) {
-        // Decode the existing member IDs JSON to an array
-        $existingMembers = json_decode($category->members, true) ?? [];
+            if ($request->member_id) {
+                $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+                foreach ($categories as $category) {
+                    // Decode the existing member IDs JSON to an array
+                    $existingMembers = json_decode($category->members, true) ?? [];
 
-        // Add the new member ID to the existing array
-        $existingMembers[] =(string)$teacher->id;
+                    // Add the new member ID to the existing array
+                    $existingMembers[] = (string)$teacher->id;
 
-        // Encode the array back to JSON
-        $updatedMembers = json_encode($existingMembers);
+                    // Encode the array back to JSON
+                    $updatedMembers = json_encode($existingMembers);
 
-        // Update the "members" attribute of the category with the updated member IDs
-        $category->update(['members' => $updatedMembers]);
-    }
-}
+                    // Update the "members" attribute of the category with the updated member IDs
+                    $category->update(['members' => $updatedMembers]);
+                }
+            }
 
 
             $categories = UserCategory::where('type', 1)->get();
@@ -302,7 +302,7 @@ class TeacherController extends Controller
                 ];
                 WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
             }
-         $teacher->update($inputs);
+            $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");
             return redirect()->route($this->resource['route'] . '.show', $id);
@@ -350,7 +350,6 @@ class TeacherController extends Controller
             session()->flash('danger', 'Error Update');
             return redirect()->route('management.teachers.bouns_fine', $bouns->teacher_id);
         }
-
     }
 
     public function restore($id)
@@ -441,6 +440,80 @@ class TeacherController extends Controller
         ));
     }
 
+    public function updateTeacherAvailability(Request $request, $id)
+    {
+        $selectedCells = json_decode($request->selectedCells);
+        $status = $request->availability;
+
+        $teacher = Teacher::find($id);
+
+        if (is_null($teacher)) {
+            return response()->json(["msg" => "Teacher Not Found", "status" => -1]);
+        }
+
+        if ($status == 8) {
+            // Remove selected cells from both available and not available schedules
+            $availableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 6]])->first();
+            $notAvailableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 7]])->first();
+
+            if ($availableTeacherCourse) {
+                $availableTimes = json_decode($availableTeacherCourse->schedule);
+                $availableTimes = array_diff($availableTimes, $selectedCells);
+                $availableTeacherCourse->update([
+                    "schedule" => json_encode(array_values($availableTimes)),
+                ]);
+            }
+
+            if ($notAvailableTeacherCourse) {
+                $notAvailableTimes = json_decode($notAvailableTeacherCourse->schedule);
+                $notAvailableTimes = array_diff($notAvailableTimes, $selectedCells);
+                $notAvailableTeacherCourse->update([
+                    "schedule" => json_encode(array_values($notAvailableTimes)),
+                ]);
+            }
+
+            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
+        } else {
+            // Define the statuses
+            $availableStatus = 6;
+            $notAvailableStatus = 7;
+
+            // Define the opposite status
+            $oppositeStatus = $status == $availableStatus ? $notAvailableStatus : $availableStatus;
+
+            // Get the existing opposite schedule
+            $oppositeCourse = MemberCourse::where([["teacher_id", $id], ["status", $oppositeStatus]])->first();
+            if ($oppositeCourse) {
+                $oppositeSchedule = json_decode($oppositeCourse->schedule, true);
+                $updatedOppositeSchedule = array_diff($oppositeSchedule, $selectedCells);
+                $oppositeCourse->update([
+                    "schedule" => json_encode(array_values($updatedOppositeSchedule)),
+                ]);
+            }
+
+
+            // Handle available (status 6) and not available (status 7)
+            $existingAvailabilityCourse = MemberCourse::where([["teacher_id", $id], ["status", $status]])->first();
+
+            if (is_null($existingAvailabilityCourse)) {
+                MemberCourse::create([
+                    "teacher_id" => $id,
+                    "schedule" => json_encode($selectedCells),
+                    "status" => $status,
+                ]);
+            } else {
+                // Merge the new selected cells with the existing schedule
+                $currentSchedule = json_decode($existingAvailabilityCourse->schedule, true);
+                $updatedSchedule = array_unique(array_merge($currentSchedule, $selectedCells));
+                $existingAvailabilityCourse->update([
+                    "schedule" => json_encode(array_values($updatedSchedule)),
+                ]);
+            }
+
+            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
+        }
+    }
+
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -462,39 +535,48 @@ class TeacherController extends Controller
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
         if ($data->member_courses) {
-            $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2])->get();
+            $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2, 6, 7])->orderBy('status', 'DESC')->get();
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
+
                 if ($schedule) {
-                    foreach ($schedule as $sched) {
-                        foreach ($arry_of_days as $index => $arry_of_day) {
-                            if (day_name_fun($sched->value) == day_name_fun($index)) {
+                    if (in_array($member_course->status, [6, 7])) {
+                        $availability = $member_course->status == 6 ? true : false;
+                        foreach ($schedule as $int) {
+                            list($day, $time) = convertIntToDaytime($int);
+                            $arry[$day][$time] = ["availability" => $availability];
+                        }
+                    } else {
+                        foreach ($schedule as $sched) {
+                            foreach ($arry_of_days as $index => $arry_of_day) {
+                                if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
+                                    $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-                                $timeParts = explode(':', $sched->time);
+                                    $timeParts = explode(':', $sched->time);
 
-                                // Create a Carbon instance for the current date and set the time
-                                // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
-                                $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+                                    // Create a Carbon instance for the current date and set the time
+                                    // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                    $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
 
-                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                    $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-                                // Convert the time to the desired timezone
-                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                    // Convert the time to the desired timezone
+                                    $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
 
-                                // Format the converted time as 'h:i a'
-                                $formattedTime = $convertedTime->format('H:i');
+                                    // Format the converted time as 'h:i a'
+                                    $formattedTime = $convertedTime->format('H:i');
 
-                                if ($convertedTime->isSameDay()) {
-                                    $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                                } else if ($convertedTime->isNextDay()) {
-                                    $newindex = (day_name_fun($index) + 8) % 7;
-                                    $arry[$newindex][$formattedTime] = $new_data_v1;
-                                } else {
-                                    $newindex = (day_name_fun($index) + 6) % 7;
-                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                    if ($convertedTime->isSameDay()) {
+                                        $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                                    } else if ($convertedTime->isNextDay()) {
+                                        $newindex = (day_name_fun($index) + 8) % 7;
+                                        $arry[$newindex][$formattedTime] = $new_data_v1;
+                                    } else {
+                                        $newindex = (day_name_fun($index) + 6) % 7;
+                                        $arry[$newindex][$formattedTime] = $new_data_v1;
+                                    }
                                 }
                             }
                         }
@@ -620,27 +702,27 @@ class TeacherController extends Controller
     public
     function edit($id)
     {
-        $members = Teacher::where('status','Active')->where('id',$id)->get();
+        $members = Teacher::where('status', 'Active')->where('id', $id)->get();
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = Teacher::findOrFail($id);
 
-//        $categories=[];
-//         $id;
+        //        $categories=[];
+        //         $id;
         $categories = UserCategory::where('type', 1)->get();
-//        foreach ($category as $categor) {
-//            $members = json_decode($categor->members); // Decode the JSON string to get an array of member IDs
-//            foreach ($members as $member) {
-//                if ($member == $id) {
-//                    $categories [] =$categor; // Return the member if it matches the provided ID
-//                }
-//            }
-//        }
-////return $category;
+        //        foreach ($category as $categor) {
+        //            $members = json_decode($categor->members); // Decode the JSON string to get an array of member IDs
+        //            foreach ($members as $member) {
+        //                if ($member == $id) {
+        //                    $categories [] =$categor; // Return the member if it matches the provided ID
+        //                }
+        //            }
+        //        }
+        ////return $category;
         $countries = DB::table('countries')->select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         $date = Teacher::count();
-        return view('management.views.' . $this->resources . '.edit', compact('item','members','categories', 'resource', 'date', 'countries', 'currency' ));
+        return view('management.views.' . $this->resources . '.edit', compact('item', 'members', 'categories', 'resource', 'date', 'countries', 'currency'));
     }
 
     public
@@ -1657,11 +1739,10 @@ class TeacherController extends Controller
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
             }
-            $filteredArray_new;
             // Now, $filteredArray will only contain the items with the "value" key
-            $course_member->schedule = $filteredArray_new;
             // $course_member->t_schedule = $filteredArray;
             if (in_array(0, $request->course_edit_type)) {
+                $course_member->schedule = $filteredArray_new;
                 $course_member->save();
             }
             // ------
@@ -1714,7 +1795,7 @@ class TeacherController extends Controller
             }
             DB::commit();
             session()->flash('success', "Updated Successfully");
-            return redirect()->route('management.teachers.schedule', $teacher_id);
+            return redirect()->route('management.teachers.schedule', $request->teacher_id);
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "$e");

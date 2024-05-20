@@ -1,7 +1,8 @@
 <?php
 
-use App\Models\MemberCourseDetails;
 use Carbon\Carbon;
+use App\Models\MemberCourse;
+use App\Models\MemberCourseDetails;
 
 function convertTimezone($datetime, $fromTimezone, $toTimezone)
 {
@@ -41,6 +42,39 @@ function checkAvailablitiyTeacher($newClassStartTime, $duration, $default_course
     }
 
     return [true, 'No Overlapping'];
+}
+
+function checkAvailability($newTime, $endTime, $day, $teacher_id)
+{
+    $int_array = [];
+    $startDateTime = Carbon::parse($newTime);
+    $endDateTime = Carbon::parse($endTime);
+
+    // Loop through the time range in 15-minute intervals
+    while ($startDateTime < $endDateTime) {
+        // Get the current time in 'H:i' format
+        $currentTime = $startDateTime->format('H:i');
+
+        $int = convertDaytimeToInt($day, $currentTime);
+        $int_array[] = $int;
+        $startDateTime->addMinutes(15);
+    }
+
+    $existingAvailabilityCourse = MemberCourse::where([["teacher_id", $teacher_id], ["status", 7]])->first();
+
+    if ($existingAvailabilityCourse) {
+        $existingSchedule = json_decode($existingAvailabilityCourse->schedule);
+
+        // Check for intersection
+        $intersection = array_intersect($int_array, $existingSchedule);
+
+        // Return false if there is an intersection
+        if (!empty($intersection)) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 function checkSessions($newTime, $endTime, $sessions)
@@ -114,4 +148,26 @@ function checkCourses($newTime, $endTime, $default_courses)
     }
 
     return $result;
+}
+
+function convertIntToDaytime($int)  // 90
+{
+    $day = (int) ($int / 96);
+
+    $initial_time = Carbon::parse("12:00 AM");
+    $time = $initial_time->addMinutes(15 * ($int % 96))->format("H:i"); // will return time -2 hours   ^_^
+
+    return [$day, $time];
+}
+
+function convertDaytimeToInt($day, $time) // "13:45" , [0, 1, ...]
+{
+    $index = 0;
+
+    $index += $day * 96;
+
+    $initial_time = Carbon::parse("12:00 AM");
+    $index += $initial_time->diffInMinutes(Carbon::parse($time)) / 15;
+
+    return $index;
 }
