@@ -17,10 +17,10 @@ class ClassSession extends Mailable
      *
      * @return void
      */
-    public $emailData;
-    public function __construct($emailData)
+    public $message;
+    public function __construct($message)
     {
-        $this->emailData=$emailData;
+        $this->message=$message;
         $this->onQueue('low');
         //
     }
@@ -48,7 +48,7 @@ class ClassSession extends Mailable
         return new Content(
             view: 'management.emails.classSession',
             with:[
-                'emailData'=> $this->emailData,
+                'data'=> $this->message,
             ]
         );
     }

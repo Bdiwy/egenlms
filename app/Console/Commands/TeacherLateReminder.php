@@ -35,12 +35,11 @@ class TeacherLateReminder extends Command
     public function handle()
     {
         $tz = system_tz();
-        $today = Carbon::parse(now($tz));
-        $newTime = $today->copy()->subMinutes(3);
-        $time = $newTime->format('H:i:00');
-
+         $today = Carbon::parse(now($tz));
+         $newTime = $today->copy()->subMinutes(3);
+          $time = $newTime->format('H:i:00');
         $invoicey = SystemNotify::select('classreminderteacher')->first();
-        $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')->with('teacher', 'student')
+            $sessions = MemberCourseDetails::select('id', 'student_id', 'teacher_id')->with('teacher', 'student')
             ->whereDate('admin_date', $today->toDateString())
             ->whereIn('class_status', ['1', '2'])
             ->whereIn('status', ['1', '2'])
@@ -57,11 +56,12 @@ class TeacherLateReminder extends Command
                 $studentName = $session->student->name;
 
                 $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to log in to your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
+                $msgemail = "Student Name:<b>" . $studentName . "</b><br>It is to inform you that you have a class and you did not join yet.</br>You are 3 minutes late now.</b>Kindly use the following link to log in to your account:<br><br>" . route('teacher.home');
+
                 $msgs = [
-                    "student"=>$session->student->name,
-                    "duration" => $session->duration,
-                    "time"=>date("g:i A", strtotime($session->student_time)),
-                    'msg'=> $msg,
+                    "teacher" => $teacherName,
+//                    "time"=>date("g:i A", strtotime($session->teacher_time)),
+                    'msge'=> $msgemail,
                 ];
                 if ($invoicey->classreminderteacher == '1') {
                     // as user profile
@@ -75,7 +75,6 @@ class TeacherLateReminder extends Command
                         if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
                             // user want invoice to email
                             Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
-                            return true;
                         }
                     }
                 }
@@ -88,12 +87,11 @@ class TeacherLateReminder extends Command
                 }
                 elseif ($invoicey->classreminderteacher == '4') {
                     Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
-                    return true;
                 }
-                $data = $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
-
-                // Update teacher_reminder_at only if the message is successfully sent
-                MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $today->format('Y-m-d H:i')]);
+//                $data = $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
+//
+//                // Update teacher_reminder_at only if the message is successfully sent
+//                MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $today->format('Y-m-d H:i')]);
             }
         }
         }
