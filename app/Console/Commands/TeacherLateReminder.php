@@ -74,7 +74,7 @@ class TeacherLateReminder extends Command
                         }
                         if ($userSetting->key == 'class_reminders_by_email' && $userSetting->value == '1') {
                             // user want invoice to email
-                            Mail::to($session->teacher->email)->send(new LaterMail($msgs));
+                            Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
                             return true;
                         }
                     }
@@ -87,7 +87,6 @@ class TeacherLateReminder extends Command
                     $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
                 }
                 elseif ($invoicey->classreminderteacher == '4') {
-                    // dd( $msgs);
                     Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
                     return true;
                 }

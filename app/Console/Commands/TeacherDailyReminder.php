@@ -51,7 +51,7 @@ class TeacherDailyReminder extends Command
                 $first_name = $teacher->first_name;
                 $last_name = $teacher->last_name;
                 $teacherName =  $first_name . " " . $last_name;
-                $sessions = MemberCourseDetails::select('student_id', 'teacher_id', 'teacher_date', 'status', 'class_status', 'teacher_time', 'duration', 'reschedual_from', 'type', 'group_id')
+                 $sessions = MemberCourseDetails::select('student_id', 'teacher_id', 'teacher_date', 'status', 'class_status', 'teacher_time', 'duration', 'reschedual_from', 'type', 'group_id')
                     ->with('teacher')
                     ->where([['teacher_id', $teacherID], ['teacher_date', $today]])
                     ->whereIn('class_status', ['1', '2'])
