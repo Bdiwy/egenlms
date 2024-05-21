@@ -198,7 +198,8 @@
                                                     $totalDiscount += $invoice->discount;
                                                 }
                                             @endphp
-                                            @if ($courses)
+
+                                            @if ($data)
                                                 <div class="table-responsive">
                                                     <table class="table border-top m-0">
                                                         <thead>
@@ -212,7 +213,7 @@
                                                         </tr>
                                                         </thead>
                                                         <tbody>
-
+@if(!empty($courses))
                                                         <tr>
                                                             <td>
                                                                 @foreach ($courses as $course)
@@ -229,6 +230,7 @@
                                                             <td>{{ $data->price * (1 - $data->discount) * (1 + $data->fees) + $data->additional }} {{ $data->currency }}
                                                             </td>
                                                         </tr>
+@endif
                                                         @foreach ($manual_invoices as $invoice)
                                                             <tr>
                                                                 <td>

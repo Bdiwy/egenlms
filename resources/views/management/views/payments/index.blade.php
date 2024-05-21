@@ -49,6 +49,7 @@
                                         <th scope="col" width="5%"> #</th>
                                         <th class="text-center" scope="col">name</th>
                                         <th class="text-center" scope="col">Type</th>
+                                        <th class="text-center" scope="col">Number Of Family</th>
                                         <th class="text-center" scope="col">Key 1</th>
                                         <th class="text-center" scope="col">Key 2</th>
                                         <th class="text-center" scope="col">Settings</th>
@@ -73,6 +74,7 @@
                                                     @endif
                                                 </span>
                                             </td>
+                                            <td class="text-center">{{ $item->payment_mode->count() }} </td>
                                             <td class="text-center">{{ Str::limit($item->key1, 20) }}</td>
                                             <td class="text-center">{{ Str::limit($item->key2, 20) }}</td>
                                             <td class="text-center" colspan="2">

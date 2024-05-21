@@ -125,6 +125,15 @@
                                                                 ({{ $member_course->price }} {{ $student->currency }})
                                                             </option>
                                                         @endforeach
+                                                        @foreach($all_invoices as $all_invoice )
+                                                                <option data-price="{{ $all_invoice->price }}"
+                                                                        value="{{ $all_invoice->id }}"
+                                                                      >
+                                                                    {{ course_name($all_invoice->course_id) }}
+                                                                    ({{ student_name($all_invoice->family_member_id) }})
+                                                                    ({{ $all_invoice->price }} {{ $student->currency }})
+                                                                </option>
+                                                        @endforeach
                                                     </select>
                                                 </div>
                                                 <div class="col-md-2 col-12 mb-md-0 mb-3">

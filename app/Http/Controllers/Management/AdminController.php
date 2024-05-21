@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Management;
 
+use Google\Service\Bigquery\Resource\Models;
+use Google\Service\TPU\ActiveData;
 use Validator;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Admin;
+use Spatie\Activitylog\Models\Activity;
 use App\Models\Trial;
 use App\Models\Permission;
 use Illuminate\Http\Request;
@@ -25,7 +28,60 @@ class AdminController extends Controller
         'action' => "",
         'header' => "Admins"
     ];
+public function appear(Request $request,$id)
+{
+     $types= $request->query('action');
+    $ty= $request->query('type');
+    $resource = $this->resource;
+    if(is_null($ty)){
+        if (is_null($types) || $types=="all") {
+            $timeline=Activity::where('causer_id',$id)->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="All Activity ";
+        }
+        elseif ($types=="course") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'MemberCourses')->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Course Activity";
+        }
+        elseif ($types=="Parent") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Parent')->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Parent Activity";
+        }
+        elseif ($types=="Teacher") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Teacher')->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Teacher Activity";
+        }
+        elseif ($types=="class") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Classes')->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Class Activity";
+        }
+    }
+    else{
+        if (!is_null($types) && !is_null($ty)) {
+            if ($types=="all") {
+                $timeline = Activity::where('causer_id', $id)->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "All Activity ";
+            }
+        elseif ($types=="course" ) {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'MemberCourses')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Course Activity";
+        }
+        elseif ($types=="Parent") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Parent')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Parent Activity";
+        }
+        elseif ($types=="Teacher") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Teacher')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Teacher Activity";
+        }
+        elseif ($types=="class") {
+            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Classes')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
+            $titlelabel="Class Activity";
+        }
+        }
+    }
 
+return view('management.views.' . $this->resources . '.indexForMember', compact('timeline',  'resource','titlelabel','id','types'));
+}
 
     public function suportindex(Request $request)
     {

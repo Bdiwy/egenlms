@@ -169,9 +169,12 @@
                                        value="{{ date('h:i', strtotime('12:00')) }}">
 
                                 <select name="schedule[{{ $i }}][duration]" required class="form-control">
+
+                                    <option value="30"> 30
+                                    </option>
                                     <option value="15"> 15
                                     </option>
-                                    <option value="30"> 30
+                                    <option value="40"> 40
                                     </option>
                                     <option value="45"> 45
                                     </option>

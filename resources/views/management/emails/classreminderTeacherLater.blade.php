@@ -98,15 +98,15 @@
   <div class="container">
     <div class="header">
       <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
-      <h2>Class Reminder</h2>
+      <h2>Class Reminder </h2>
     </div>
 
-    <p>Dear</p>
+    <p>Dear {{$msgs['teacher']}}</p>
 
-    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
-    <h3>Class Details:</h3>
+    <p>We hope this email finds you well. This is a reminder message to inform you that you are 3 minutes late for class <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
+    <h3>Class Reminder:</h3>
     <ul>
-      <li><strong>Date:</strong> {!! $msgs['msg'] !!}</li>
+      <li><strong>Details:</strong> {!! $msgs['msge'] !!} </li>
     </ul>
     <p>If you have any questions or concerns, please feel free to <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">contact us</a>.</p>
 
