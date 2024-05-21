@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Class Reminder</title>
+  <title>The Courses</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -98,20 +98,19 @@
   <div class="container">
     <div class="header">
       <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
-      <h2>Class Reminder</h2>
+      <h2>Course</h2>
     </div>
 
-    <p>Dear</p>
+    <p>Dear ,</p>
 
-    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
-
-    <h3>Course Update</h3>
+    <p>We hope this email finds you well, This is information about course with teacher {!!$emailData['teacherName']!!} .<a
+            href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
     <ul>
-      <li><strong>parentName:</strong> {{$emailData['parentName']}}</li>
-      <li><strong>studentName:</strong> {{$emailData['studentName']}}</li>
-      <li><strong>message:</strong> {{$emailData['message']}}</li>
-      <li><strong>teacherName:</strong> {{$emailData['teacherName']}}</li>
-      <li><strong>schedual:</strong> {{$emailData['schedual']}}</li>
+      <li><strong>Parent name:</strong> {!!$emailData['parentName']!!}</li>
+      <li><strong>Student name:</strong> {!!$emailData['studentName']!!}</li>
+      <li><strong>Details:</strong> {!!$emailData['message']!!}</li>
+      <li><strong>Teacher name:</strong> {!!$emailData['teacherName']!!}</li>
+      <li><strong>Schedual:</strong> {!!$emailData['schedual']!!}</li>
 
     </ul>
 
@@ -121,10 +120,10 @@
 
     <p class="company-info">Thank you,<br>
 
-    <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}.com</a><br>
-    Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
-    Phone: +{{$system->phone}}<br>
-    WhatsApp: +{{$system->whatsapp}}</p>
+        <a href="{{$system->domain}}" class="contact-link">{{$system->company_name}}</a><br>
+        Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
+        Phone: {{$system->phone}}<br>
+        WhatsApp: {{$system->whatsapp}}</p>
 
     <div class="footer">
       <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>

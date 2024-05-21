@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Management;
 
 use App\Models\DefaultMemberCourse;
 use App\Models\OTP;
+use App\Models\UserCategory;
 use App\Models\WhatsappReviews;
 use Exception;
 use Validator;
@@ -97,6 +98,7 @@ class TeacherController extends Controller
 
     public function store(Request $request)
     {
+
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
@@ -123,18 +125,27 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary']);
-
+        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
-
         $newTz = new CarbonTimeZone($request->timezone);
         $selectTz = $newTz->toOffsetName();
-
         $inputs['timezone_diff'] = $selectTz;
-
-
+        $inputs['member_id'] = json_encode($request->member_id);
         $teacher = Teacher::create($inputs);
+       $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+        foreach ($categories as $category) {
+            // Decode the existing member IDs JSON to an array
+            $existingMembers = json_decode($category->members, true) ?? [];
 
+            // Add the new member ID to the existing array
+            $existingMembers[] =(string)$teacher->id;
+
+            // Encode the array back to JSON
+            $updatedMembers = json_encode($existingMembers);
+
+            // Update the "members" attribute of the category with the updated member IDs
+            $category->update(['members' => $updatedMembers]);
+        }
         if ($this->isWhatsappAvailable()) {
             if (!is_null($inputs['group_name'])) {
                 $groupID = $this->getGroupId($inputs['group_name']);
@@ -171,23 +182,26 @@ class TeacherController extends Controller
     public function create()
     {
 
-        $resource = $this->resource;
+       $resource = $this->resource;
         $resource['action'] = 'Create';
         $countries = DB::table('countries')->select('id', 'name')->get();
+        $categories = UserCategory::where('type', 1)->get();
         //        $date = Teacher::count();
         $currency = Currency::orderBy('id')->get();
-
-        return view('management.views.' . $this->resources . '.create', compact('resource', 'currency', 'countries'));
+        $category =UserCategory::where('type',1)->get();
+        return view('management.views.' . $this->resources . '.create', compact('resource','categories', 'currency', 'countries','category'));
     }
 
     public function update(Request $request, $id)
     {
+
         $rules = [
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
+
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
             'city' => 'required',
@@ -211,10 +225,50 @@ class TeacherController extends Controller
 
 
             DB::beginTransaction();
-
             $teacher = Teacher::find($id);
-
             $inputs = $request->all();
+
+
+            $inputs['member_id'] = json_encode($request->input('member_id', []));
+
+// Get all UserCategories where type is 1
+            $categories = UserCategory::where('type', 1)->get();
+
+            foreach ($categories as $category) {
+                // Decode the existing member IDs JSON to an array
+                $existingMembers = json_decode($category->members, true) ?? [];
+
+                // Remove all occurrences of $teacher->id from the existing array
+                $existingMembers = array_diff($existingMembers, [(string)$teacher->id]);
+
+                // Add the new member ID to the existing array
+
+
+                // Encode the array back to JSON
+                $updatedMembers = json_encode($existingMembers);
+
+                // Update the "members" attribute of the category with the updated member IDs
+                $category->update(['members' => $updatedMembers]);
+            }
+     if ($request->member_id){
+     $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+     foreach ($categories as $category) {
+        // Decode the existing member IDs JSON to an array
+        $existingMembers = json_decode($category->members, true) ?? [];
+
+        // Add the new member ID to the existing array
+        $existingMembers[] =(string)$teacher->id;
+
+        // Encode the array back to JSON
+        $updatedMembers = json_encode($existingMembers);
+
+        // Update the "members" attribute of the category with the updated member IDs
+        $category->update(['members' => $updatedMembers]);
+    }
+}
+
+
+            $categories = UserCategory::where('type', 1)->get();
 
             // if ($request->image) {
             //     if (strpos($teacher->image, '/uploads/') !== false) {
@@ -248,7 +302,7 @@ class TeacherController extends Controller
                 ];
                 WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
             }
-            $teacher->update($inputs);
+         $teacher->update($inputs);
             DB::commit();
             session()->flash('success', "Update successfully");
             return redirect()->route($this->resource['route'] . '.show', $id);
@@ -566,13 +620,27 @@ class TeacherController extends Controller
     public
     function edit($id)
     {
+        $members = Teacher::where('status','Active')->where('id',$id)->get();
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = Teacher::findOrFail($id);
+
+//        $categories=[];
+//         $id;
+        $categories = UserCategory::where('type', 1)->get();
+//        foreach ($category as $categor) {
+//            $members = json_decode($categor->members); // Decode the JSON string to get an array of member IDs
+//            foreach ($members as $member) {
+//                if ($member == $id) {
+//                    $categories [] =$categor; // Return the member if it matches the provided ID
+//                }
+//            }
+//        }
+////return $category;
         $countries = DB::table('countries')->select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         $date = Teacher::count();
-        return view('management.views.' . $this->resources . '.edit', compact('item', 'resource', 'date', 'countries', 'currency'));
+        return view('management.views.' . $this->resources . '.edit', compact('item','members','categories', 'resource', 'date', 'countries', 'currency' ));
     }
 
     public
@@ -1045,7 +1113,7 @@ class TeacherController extends Controller
     public
     function store_schedual(Request $request, $teacher_id)
     {
-        //         return $request;
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -1641,7 +1709,7 @@ class TeacherController extends Controller
 
                 $mesg = "update status";
 
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student", customMessage: $mesg);
+                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
                 $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
             }
             DB::commit();
@@ -1677,8 +1745,8 @@ class TeacherController extends Controller
                 $image = str_replace(asset('') . 'storage/', '', $student->image);
                 Storage::disk('public')->delete($image);
             }
-            $student->forceDelete();
             OTP::where([['user_id', $student->id], ['user_type', '2']])->forceDelete();
+            $student->forceDelete();
             session()->flash('success', "Force delete successfully");
         }
         return redirect()->back();

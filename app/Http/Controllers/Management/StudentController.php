@@ -378,7 +378,7 @@ class StudentController extends Controller
             'fees' => 'required|min:0',
         ]);
 
-        if ($request->course_type == 2){
+        if ($request->course_type == 0){
             $request->validate([
                 'invoice_day' => 'required',
             ]);
@@ -731,8 +731,8 @@ class StudentController extends Controller
 
             session()->flash('success', "Deleted successfully");
         } else {
-            $student->forceDelete();
             OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
+            $student->forceDelete();
             FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
             $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
             $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();

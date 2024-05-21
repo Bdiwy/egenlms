@@ -5,7 +5,9 @@ use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\StartMeetingController;
 use App\Mail\BackupEmail;
+use App\Mail\ManagementEmail;
 use App\Models\DefaultMemberCourse;
+use App\Models\FamilyMembers;
 use App\Models\Setting;
 use Carbon\Carbon;
 use App\Models\OTP;
@@ -64,11 +66,39 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-    return true;
+//    return true;
+
+
+    /*
+    $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find(1);
+    $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find(48);
+    $group_seeting=Setting::first();
+    $student_name=FamilyMembers::where('id',1)->first();
+    $teacherName = $teacher->first_name . " " . $teacher->last_name;
+    $sendToGroup = $group_seeting->group_id;
+$send=new controller();
+    $sendToPhone = $group_seeting->phone;
+    $parentName = $parent->first_name . ' ' . $parent->last_name;
+    $email_manager =  $group_seeting->backup_email;
+    $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+    $emailMessage = [
+        "message"=>"Assalamu Alikum...<br>The course of $student_name->name from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . " Support team"
+    ];
+//    $send->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
+    Mail::to("Hoss123@gmail.com")->send(new ManagementEmail($emailMessage));
+*/
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
     # Home page
+
+    Route::get('nullable-group', function () {
+        return view('get_all_null');
+    });
+    Route::get('nullable-group-teacher', function () {
+        return view('get_all_null_teacher');
+    });
+
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
@@ -184,8 +214,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('update-result', 'SalaryClassReportController@filterResult')->name('update.result');
 
     Route::resource('salaries', 'SalariesController');
+    Route::resource('staff-salaries', 'StaffSalariesController');
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
+    Route::get('staff-salaries/filter/{id?}', 'StaffSalariesController@onescope')->name('staff-salaries.onscope');
     Route::delete('teacher/delete/bouns/{id}', 'TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
@@ -222,6 +254,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::PUT('family/student-activate/{id}', 'FamilyMemberController@activate')->name('student.activate');
     // Route::get('family/student-stop/{id}', 'FamilyMemberController@stop')->name('student.stop');
     Route::post('family/student-stop-store/{id}', 'FamilyMemberController@store_stop')->name('student.stop.store');
+    Route::post('family/student-stop/{id}', 'FamilyMemberController@store_stop_member')->name('stop.member.store');
     Route::post('family/parent-stop-store/{id}', 'StudentController@store_stop')->name('family.stop.store');
     Route::PUT('family/parent-activate-store/{id}', 'StudentController@activate')->name('family.student.activate');
     Route::post('family/get-changes/', 'StudentController@history_getdetails')->name('family.history.getdetails');
@@ -300,11 +333,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('cancel-classes-reschdual', 'MemberCourseDetailsController@cancel_classes_reschdual');
     Route::post('edit-class', 'MemberCourseDetailsController@edit_one_class')->name('edit.class');
     Route::post('check-edit-class', 'MemberCourseDetailsController@checkAvailabilityClass');
+    Route::post('check-add-class', 'MemberCourseDetailsController@addClassCheckAvailability');
     Route::post('check-trial-availability', 'TrialController@checkTrialAvailability');
     Route::post('add-classes', 'MemberCourseDetailsController@add_classes')->name('add.classes');
     Route::post('send-whatsapp-test', 'HomeController@sendWhatsappTest');
     // sessions actions
     Route::post('check-teacher-availability', 'MemberCourseController@checkScheduleAvailability');
+    Route::post('check-group-availability', 'GroupController@checkGroupScheduleAvailability');
     // public holiday
     Route::get('public-holiday', 'HomeController@public_holiday')->name('public_holiday.create');
     Route::post('public-holiday-submit', 'HomeController@public_holiday_store')->name('public_holiday.store');
@@ -328,7 +363,9 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     // calculate-member-courses-total-price
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
 
-    # Invoices Route
+    # Invoices Route\
+//    Route::get('invoices', 'InvoiceController@fillter_day')->name('fillter_day');
+
     Route::resource('invoices', 'InvoiceController');
     Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
     Route::post('invoices/change-status/{id}', 'InvoiceController@changeStatus')->name('invoices.changeStatus');
@@ -336,7 +373,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('monthly-invoices', 'InvoiceController@monthlyInvoices')->name('invoices.monthly.index');
     Route::PUT('invoices/{id}/restore', 'InvoiceController@restore')->name('invoices.restore');
     Route::get('invoices/status/{id}', 'InvoiceController@oneScope')->name('invoices.status');
-
     // ShowParentInvoice
     Route::get('invoices/show-parent-invoice/{id}', 'InvoiceController@ShowParentInvoice')->name('invoices.ShowParentInvoice');
     // createParentInvoice
@@ -376,6 +412,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::delete('admins/multiDelete', 'AdminController@multiDelete')->name('admins.multiDelete');
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
     Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');
+    Route::get('admins/appear/{id}', 'AdminController@appear')->name('admins.appear');
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');
     Route::resource('admins', 'AdminController');
     Route::resource('supports', 'SupportController');

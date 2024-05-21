@@ -1,4 +1,5 @@
 @php
+    use Carbon\Carbon;
     $haspermissionClassAction = false;
     @endphp
 
@@ -202,7 +203,7 @@
 
                                         @php $allowedValues = [5, 6, 7]; @endphp
                                         @if (in_array($data->status, $allowedValues))
-                                           <a href="{{route('management.ClassHistory', App\Models\MemberCourseDetails::select('id')->where('reschedual_from',$data->id)->first()->id)}}">(to)</a> 
+                                           <a href="{{route('management.ClassHistory', App\Models\MemberCourseDetails::select('id')->where('reschedual_from',$data->id)->first()->id)}}">(to)</a>
                                         @endif
 
                                         {!! !is_null($data->re_status)
@@ -247,6 +248,54 @@
                     data-bs-target="#showQueuesModal">
                     Show Queues ({{ Count($queues) }})
                 </button>
+
+                <button class="btn btn-label-warning mt-3" type="button" data-bs-toggle="modal"
+                    data-bs-target="#showLinksModal">
+                    Direct  Links 
+                </button>
+                <div class="modal fade" id="showLinksModal" tabindex="-1" aria-labelledby="showLinksModalLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="showLinksModalLabel">Direct links for sessions</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Account</th>
+                                            <th>Link</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Student</td>
+                                                <td>{{route('student.session.classRoom', [base64_encode($data->id), '1'])}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Teacher</td>
+                                                <td>{{route('teacher.session.classRoom', [base64_encode($data->id), '2'])}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>Admin</td>
+                                                <td>{{route('management.session.classRoom', [base64_encode($data->id), '3'])}}</td>
+                                            </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="modal fade" id="showQueuesModal" tabindex="-1" aria-labelledby="showQueuesModalLabel"
                     aria-hidden="true">
@@ -372,7 +421,7 @@
                                         <div class="timeline-header mb-1">
                                             <h6 class="mb-0">{{ ucwords($timelines->description) }} </h6>
                                             <small
-                                                class="text-muted">{{ Carbon\Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
+                                                class="text-muted">{{ Carbon::parse($timelines->created_at)->isoFormat('Do MMMM YYYY, hh:mm A') }}</small>
                                         </div>
                                         <p class="mb-2">
                                             @if ($timelines->causer_type == 'App\Models\Teacher')

@@ -196,7 +196,7 @@
 
     <div class="col-md-6">
         <div class="mb-10 fv-row">
-            <label class="fw-bolder" for="country_select">Invoice Type<b class="text-danger"></b></label>
+            <label class="fw-bolder" for="country_select">Courses renew<b class="text-danger"></b></label>
             <select name="invoice_type" class="form-select form-select-solid" data-control="select2">
                 <option @if (isset($item) && $item->invoice_type == '2') selected @endif value="2">Recurring</option>
                 <option @if (isset($item) && $item->invoice_type == '1') selected @endif value="1">Non-Recurring
@@ -208,10 +208,10 @@
 
     <div class="col-md-6">
         <div class="mb-10 fv-row">
-            <label class="fw-bolder" for="country_select">Invoice Payment Type<b class="text-danger"></b></label>
+            <label class="fw-bolder" for="country_select">Send Invoice<b class="text-danger"></b></label>
             <select name="invoice_payment_type" class="form-select form-select-solid" data-control="select2">
-                <option @if (isset($item) && $item->invoice_payment_type == '1') selected @endif value="1">For Every
-                    Student
+                <option @if (isset($item) && $item->invoice_payment_type == '1') selected @endif value="1">
+                    Automatic
                 </option>
                 <option @if (isset($item) && $item->invoice_payment_type == '2') selected @endif value="2">Manual
                 </option>
@@ -238,10 +238,10 @@
             <select name="currency" id="currancy_select" class="form-select form-select-solid"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 @foreach ($currency as $cur)
-                    <option @if (isset($item) && $item->currency == $cur->code) selected
+                    <option @if ((isset($item) && $item->currency == $cur->code) ||$cur->code=='USD' ) selected
                             @endif value='{{ $cur->code }}'>
                         {{ $cur->name }} - {{ $cur->symbol }} ({{ $cur->symbol_native }})
-                    </option>\
+                    </option>
                 @endforeach
             </select>
         </div>

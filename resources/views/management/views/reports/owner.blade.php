@@ -233,7 +233,7 @@
                             <h5 class="card-title mb-0">Regular Classes</h5>
                         </div>
                     </div>
-                    @include('management.components.regularClasses')
+                    @include('management.components.regularClasses1')
                 </div>
             </div>
             <div class="col-md-4">
@@ -243,7 +243,7 @@
                             <h5 class="card-title mb-0">Trial Classes</h5>
                         </div>
                     </div>
-                    @include('management.components.trialClasses')
+                    @include('management.components.trialClasses1')
                 </div>
             </div>
             <div class="col-md-2">
@@ -285,7 +285,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                 </div>
                             </div>
                         </div>
@@ -435,7 +435,7 @@
                 </div>
             </div>
 
-            
+
         </div>
         <div class="col-md-2">
                 <div class="card">
@@ -511,7 +511,7 @@
                 mode: 'range',
                 defaultDate: {!! $flatpicker !!}
             })
-            
+
         })
     </script>
 @endsection

@@ -8,6 +8,13 @@
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/tagify/tagify.css') }}" />
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
+    <link rel="stylesheet"
+          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-select/bootstrap-select.css') }}" />
 @endsection
 
@@ -19,7 +26,7 @@
                 <div class="row ">
                     <div class="col-12">
                         <div class="middle-content container-xxl p-0">
-                            
+
                             <div class="card mt-4 mb-2">
                                 <div class="card-body">
                                     {{ Form::model($item, ['method' => 'PATCH', 'route' => [$resource['route'] . '.update', $item->id], 'files' => true]) }}
@@ -36,7 +43,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
         </div>
@@ -97,5 +104,12 @@
         </script>
         <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
         <script src="{{ asset('storage/assets/js/forms-selects.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+        <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+        <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     @endsection
 @endpermission

@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Class Reminder</title>
+  <title>Class Reminder Student</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -101,14 +101,14 @@
       <h2>Class Reminder</h2>
     </div>
 
-    <p>Dear {{$data['parentName']}},</p>
+    <p>Dear , {{$data['parentName']}},</p>
 
-    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
+    <p>We hope this email finds you well.
+        This is a reminder message to tell you that you have a class in two hours  <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
 
     <h3>Class Details:</h3>
     <ul>
       <li><strong>Student:</strong> {{$data['studentName']}}</li>
-      <li><strong>Date:</strong> {{$data['date']}}</li>
       <li><strong>Time:</strong> {{$data['time']}}</li>
       <li><strong>Course name:</strong> {{$data['coursename']}}</li>
       <li><strong>Teacher:</strong> {{$data['teacherName']}}</li>
@@ -119,11 +119,11 @@
     <p>We look forward to having you in the class. Happy learning!</p>
 
     <p class="company-info">Thank you,<br>
-    
-    <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}.com</a><br>
-    Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
-    Phone: +{{$system->phone}}<br>
-    WhatsApp: +{{$system->whatsapp}}</p>
+
+        <a href="{{$system->domain}}" class="contact-link">{{$system->company_name}}</a><br>
+        Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
+        Phone: {{$system->phone}}<br>
+        WhatsApp: {{$system->whatsapp}}</p>
 
     <div class="footer">
       <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>

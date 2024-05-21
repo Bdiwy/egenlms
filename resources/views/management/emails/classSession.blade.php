@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Class Reminder</title>
+    <title>Class Update</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -109,21 +109,20 @@
 
     <ul>
 
-        <li>{!! $emailData['message']!!}</li>
-        <li><strong>Parent Name:</strong> {{$emailData['parentName']}}</li>
-        <li><strong>Student Name:</strong> {{$emailData['studentName']}}</li>
-        <li><strong>Teacher Name:</strong> {{$emailData['teacherName']}}</li>
+{{--        <li>{!!  $data['message'] !!}</li>--}}
+{{--        <li><strong>Parent Name:</strong> {{$data['parentName']}}</li>--}}
+{{--        <li><strong>Student Name:</strong> {{$data['studentName']}}</li>--}}
+{{--        <li><strong>Teacher Name:</strong> {{$data['teacherName']}}</li>--}}
     </ul>
     <a href="{{env('APP_URL')}}/teacher/signin" class="login">Login</a>
     <p>If you have any questions or concerns, please feel free to <a
             href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">contact us</a>.</p>
     <p class="company-info">Thank you,<br>
 
-        <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com"
-           class="contact-link">{{$system->company_name}}.com</a><br>
+        <a href="{{$system->domain}}" class="contact-link">{{$system->company_name}}</a><br>
         Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
-        Phone: +{{$system->phone}}<br>
-        WhatsApp: +{{$system->whatsapp}}</p>
+        Phone: {{$system->phone}}<br>
+        WhatsApp: {{$system->whatsapp}}</p>
 
     <div class="footer">
         <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a

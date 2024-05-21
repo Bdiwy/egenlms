@@ -52,6 +52,20 @@ function teacher_name($id)
     }
 }
 
+function staff_name($id)
+{
+    // return $id;
+    if (is_null($id)) {
+        return "Unknown Staff";
+    }
+    $staff_member = User::select('name')->where('id', $id)->first();
+    if (is_null($staff_member)) {
+        return "Deleted Staff";
+    } else {
+        return $staff_member->name;
+    }
+}
+
 function teacher_tz($id)
 {
     // return $id;
@@ -90,6 +104,7 @@ function admin_name($id)
 
 function student_name($id)
 {
+
     $admin_name = FamilyMembers::select('name')->find($id);
     if (is_null($admin_name)) {
         return "Deleted student";

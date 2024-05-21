@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\FamilyMembers;
 use App\Models\MemberCourse;
 use App\Models\Class_queue;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Constraint\Count;
 use Illuminate\Support\Collection;
@@ -34,6 +35,7 @@ class SalaryClassReportController extends Controller
 
     public function index(Request $request)
     {
+      
         $resource = $this->resource;
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $today = "['$today']";
@@ -44,6 +46,7 @@ class SalaryClassReportController extends Controller
 
     public function filterResult(Request $request)
     {
+        // return $request;
         $request->validate([
             'date_range' => [
                 'required', function ($attribute, $value, $fail) {

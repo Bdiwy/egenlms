@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Class Reminder</title>
+  <title>Class Reminder Teacher</title>
   <style>
     body {
       font-family: 'Arial', sans-serif;
@@ -98,28 +98,26 @@
   <div class="container">
     <div class="header">
       <img src="{{asset('storage/'.$system->logo)}}" alt="Company Logo" class="logo">
-      <h2>Class Reminder</h2>
+      <h2>Class Reminder </h2>
     </div>
 
-    <p>Dear</p>
+    <p>Dear {{$msgs['teacher']}}</p>
 
-    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
-
-    <h3>Class Details:</h3>
+    <p>We hope this email finds you well. This is a reminder message to inform you that you are 3 minutes late for class <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
+    <h3>Class Reminder:</h3>
     <ul>
-      <li><strong>Date:</strong> {{$msgs['msg']}}</li>
+      <li><strong>Details:</strong> {!! $msgs['msge'] !!} </li>
     </ul>
-
     <p>If you have any questions or concerns, please feel free to <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">contact us</a>.</p>
 
     <p>We look forward to having you in the class. Happy learning!</p>
 
     <p class="company-info">Thank you,<br>
 
-    <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com" class="contact-link">{{$system->company_name}}.com</a><br>
-    Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
-    Phone: +{{$system->phone}}<br>
-    WhatsApp: +{{$system->whatsapp}}</p>
+        <a href="{{$system->domain}}" class="contact-link">{{$system->company_name}}</a><br>
+        Email: <a href="mailto:{{$system->email_info}}" class="contact-link">{{$system->email_info}}</a><br>
+    Phone: {{$system->phone}}<br>
+    WhatsApp: {{$system->whatsapp}}</p>
 
     <div class="footer">
       <p>Follow us on <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>

@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
 
     <style>
+
         .report-list-item span {
             font-size: 14px
         }
@@ -42,42 +43,46 @@
 @section('content')
     <div class="col-12">
         <div class="row">
-
-
             <div class="col-md-6">
                 <div class="card">
-                    <div class="card-header d-flex justify-content-between">
+                       <div class="card-header collapsed ">
+                        <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Regular Classes Report</h5>
                         </div>
-                        <div>
-                            {{-- <i class="fa-solid fa-chevron-up"></i>
-                <i class="fa-regular fa-circle-xmark"></i> --}}
-                        </div>
+
+                            <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
+
                     @include('management.components.regularClasses')
                 </div>
             </div>
-
-
-            <div class="col-md-4">
+            <div class="col-md-4 my-2 my-md-0">
                 <div class="card">
-                    <div class="card-header d-flex justify-content-between">
+                    <div class="card-header collapsed ">
+                        <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Trial Classes Report</h5>
                         </div>
+
+                            <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
+
                     @include('management.components.trialClasses')
                 </div>
             </div>
 
             <div class="col-md-2">
                 <div class="card">
-                    <div class="card-header d-flex justify-content-between">
+                    <div class="card-header collapsed ">
+                        <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Helpers</h5>
                         </div>
+
+                            <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
+
                     @include('management.components.helpers')
                 </div>
             </div>
@@ -85,17 +90,25 @@
 
             <!-- Tools -->
             <div class="mt-4 col-12">
-                <div class="card">
-                    {{-- <div class="card-header"> </div> --}}
-                    <div class="card-body">
+                <div class="card" >
+                    <div class="card-header collapsed ">
+                        <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
+                        <div>
+                            <h5 class="card-title mb-0">Filter classes</h5>
+                        </div>
+
+                            <i class="tf-icons bx bx-chevron-down"></i></a>
+                    </div>
+
+
+                    <div class="card-body collapse">
                         <form action="{{ route('management.home') }}">
                             <input
                                 name="{{$type}}"
                                 value="{{$parameter}}" hidden>
                             <div class="row">
-                                <div class="col-12">
-                                    <h5>Filter classes</h5>
-                                </div>
+
+
                                 <div class="col-md-3 mt-2 mt-md-0">
 
                                     <div class="dateRangePicker">
@@ -105,6 +118,7 @@
                                                    placeholder="MM/DD/YYYY" class="basicFlatpickr form-control">
                                         </div>
                                     </div>
+
                                 </div>
 
                                 <div class="col-md-3 d-flex mt-2 mt-md-0">
@@ -177,7 +191,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Class Time</th>
-                                <th>Student Name</th>
+                                <th>Student/Group Name</th>
                                 <th>Teacher Name</th>
                                 <th>Course Details</th>
                                 <th>Left hours</th>
@@ -201,7 +215,7 @@
                                             @php
                                                 $isGroup = true;
                                             @endphp
-                                            <span class="badge bg-label-warning">Group</span>
+                                            <span class="badge bg-label-warning">{{$item->group->name}}</span>
                                         @else
                                             @php
                                                 $isGroup = false;
@@ -327,7 +341,7 @@
                                                         @if ($isGroup === false)
                                                             <a class="dropdown-item sendParentLogin"
                                                                data-csrf_token="{{ csrf_token() }}"
-                                                               data-user_id="{{ $item->parent_id }}"
+                                                               data-user_id="{{ $item->id }}"
                                                                data-session_id="{{ $item->id }}"
                                                                href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                                 Send Student Login</a>
@@ -378,7 +392,10 @@
     <script src="{{ asset('assets/js/moment.js') }}"></script>
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
-
+    <!-- Main JS -->
+    <scrip src="{{ asset('storage/assets/js/main.js') }}"></script>
+    <!-- Page JS -->
+    <script src="{{ asset('storage/assets/js/cards-actions.js') }}"></script>
     <script>
         $(document).ready(function () {
 
@@ -614,5 +631,6 @@
             */
         })
     </script>
+
 @endsection
 @endpermission

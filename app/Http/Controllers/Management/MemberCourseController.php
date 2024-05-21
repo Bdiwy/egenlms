@@ -341,7 +341,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-        //        return $request;
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -502,9 +502,9 @@ class MemberCourseController extends Controller
             $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
             $filteredInputs['member_course_id'] = $member_course->id;
             $default_course = DefaultMemberCourse::create($filteredInputs);
-            $originalArray = $request['schedule'];
+             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
-            $filteredArray = array_filter($originalArray, function ($item) {
+               $filteredArray = array_filter($originalArray, function ($item) {
                 return isset($item['value']);
             });
             // If you need the filtered array to be re-indexed with consecutive numeric keys
@@ -540,7 +540,7 @@ class MemberCourseController extends Controller
             // $member_course->t_schedule = $filteredArray_new;
             $member_course->save();
             $default_course->save();
-            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student");
+            $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "courseupdates_student",reciever: 0);
             $this->sendCourseUpdateByAllMethods($member_course->id, $member_course->status, courseupdate: "course_updates", reciever: 1);
 
             // create sessions in member course details
@@ -598,11 +598,10 @@ class MemberCourseController extends Controller
                     $invoice->parent_id = $parent->id;
                     $invoice->member_course_id = ["$member_course->id"];
                     $invoice->save();
-
                     $member_course->has_invoice = $invoice->id;
                     $member_course->save();
 
-                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
+                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id );
                 } else {
                     session()->flash('danger', "Can't Send invoice becuase parent hasn't payment method");
                     // return redirect()->route('management.members.show', $student_id)->withInput();
@@ -809,10 +808,8 @@ class MemberCourseController extends Controller
             }
             // -------
             if (in_array(0, $request->course_edit_type)) {
-                $mesg = "update status";
+                // $mesg = "update status";
 
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student", customMessage: $mesg);
-                $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
             }
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
@@ -900,7 +897,6 @@ class MemberCourseController extends Controller
                     MemberCourseDetails::create($classesinputs);
                 }
             }
-
             // update invoice
             if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
                 $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
@@ -908,7 +904,8 @@ class MemberCourseController extends Controller
                     "price" => $final_price
                 ]);
             }
-
+            $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
+            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
             DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->back();
@@ -919,7 +916,6 @@ class MemberCourseController extends Controller
             return redirect()->back();
         }
     }
-
     public function store_free_course(Request $request, $id, $student_id)
     {
         // return $request;
@@ -1842,6 +1838,7 @@ class MemberCourseController extends Controller
             'status' => '2'
         ]);
         $this->sendCourseUpdateByAllMethods($id, 2, courseupdate: "courseupdates_student", reciever: 0);
+
         if ($data) {
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '2'
@@ -1961,11 +1958,11 @@ class MemberCourseController extends Controller
                 session()->flash('success', "Force delete successfully");
             }
             DB::commit();
-            return back();
+            return redirect()->to('management/family/members/' . $student_id);
         } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Action failed");
-            return back();
+            return redirect()->to('management/family/members/' . $student_id);
         }
     }
 
@@ -1979,11 +1976,11 @@ class MemberCourseController extends Controller
             MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->update(['deleted_at' => null]);
             DB::commit();
             session()->flash('success', "Restore successfully");
-            return back();
-        } catch (Exception $e) {
+            return redirect()->to('management/family/members/' . $student_id);
+                } catch (Exception $e) {
             DB::rollBack();
             session()->flash('danger', "Restore failed $e");
-            return back();
+            return redirect()->to('management/family/members/' . $student_id);
         }
     }
 

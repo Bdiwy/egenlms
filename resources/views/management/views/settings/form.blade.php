@@ -1,3 +1,7 @@
+@php
+    use App\Models\Setting;
+    $setting = Setting::first();
+@endphp
 <div class="row">
     <div class="col-12">
         <div class="">
@@ -24,7 +28,17 @@
                     {{-- <input type="text"  name="company_name" class='form-control {{($errors->has('company_name') ? ' is-invalid' : null)}}' placeholder='Company name' value="{{$item->company_name}}"> --}}
                 </div>
             </div>
-
+            <div class="col-12">
+                <label class="fw-bolder mt-3 form-label">Domain name</label>
+                <div class="mb-10 fv-row col-12">
+                    {!! Form::text('domain', null, [
+                        'id' => 'name',
+                        'placeholder' => 'Domain name',
+                        'class' => 'form-control' . ($errors->has('domain_name') ? ' is-invalid' : null),
+                    ]) !!}
+                    {{-- <input type="text"  name="company_name" class='form-control {{($errors->has('company_name') ? ' is-invalid' : null)}}' placeholder='Company name' value="{{$item->company_name}}"> --}}
+                </div>
+            </div>
             <div class="col-12">
                 <label class="fw-bolder mt-3 form-label">Phone</label>
                 <div class="mb-10 fv-row col-12">
@@ -59,8 +73,10 @@
                 <label class="fw-bolder mt-3 form-label">Send message on whatsapp</label>
                 <div class="mb-10 fv-row col-12">
                     <select name="send_group" class="form-control" id="">
-                        <option value="1" {{($item->send_group==1)?'selected':''}}>Send All Message To Group</option>
-                        <option value="2" {{($item->send_group==2)?'selected':''}}>Send All Message Private</option>
+                        <option value="1" {{ $item->send_group == 1 ? 'selected' : '' }}>Send All Message To Group
+                        </option>
+                        <option value="2" {{ $item->send_group == 2 ? 'selected' : '' }}>Send All Message Private
+                        </option>
                     </select>
                 </div>
             </div>
@@ -156,8 +172,47 @@
                     @endforeach
                 </select>
                 {{-- {!!Form::text('timezone', null, array( 'id' => 'name', 'placeholder'=>'Africa/Cairo','class'=>'form-control' )) !!} --}}
-
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3 form-label">Start Date</label>
+                <div class="mb-10 fv-row col-12">
+                    <select name="start_date"
+                        class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
+                        data-placeholder="Pick Timezone">
+                        @for ($i = 01; $i <= 28; $i++)
+                            @php
+                                $formattedNumber = sprintf('%02d', $i);
+                            @endphp
+                            <option value="{{ $formattedNumber }}"
+                                {{ $setting->start_date == $formattedNumber ? 'selected' : '' }}>
+                                {{ $formattedNumber }}</option>
+                        @endfor
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3 form-label">End Date</label>
+                <div class="mb-10 fv-row col-12">
+                    <select name="end_date"
+                        class="select2 form-select form-conntrol {{ $errors->has('date') ? ' is-invalid' : null }}"
+                        data-placeholder="Pick Timezone">
+                        @for ($i = 1; $i <= 28; $i++)
+                            @php
+                                $formattedNumber = sprintf('%02d', $i);
+                            @endphp
+                            <option value="{{ $formattedNumber }}"
+                                {{ $setting->end_date == $formattedNumber ? 'selected' : '' }}>
+                                {{ $formattedNumber }}
+                            </option>
+                        @endfor
+                        <option value="{{ 0 }}" {{ $setting->end_date == 0 ? 'selected' : '' }}>
+                            last Day Of Month</option>
+                    </select>
+                </div>
             </div>
         </div>
     </div>
+
 </div>

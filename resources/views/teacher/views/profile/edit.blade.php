@@ -4,7 +4,6 @@
     use Carbon\Carbon;
     $counter = 1;
 @endphp
-@permission('total-queues')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
@@ -130,4 +129,3 @@
         }
     </script>
 @endsection
-@endpermission
