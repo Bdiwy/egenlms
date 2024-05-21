@@ -88,10 +88,6 @@ class TeacherLateReminder extends Command
                 elseif ($invoicey->classreminderteacher == '4') {
                     Mail::to($session->teacher->email)->queue(new LaterMail($msgs));
                 }
-//                $data = $send->whatsappSender([$teacherGroup,$teacherPhone], "$msg", 'high');
-//
-//                // Update teacher_reminder_at only if the message is successfully sent
-//                MemberCourseDetails::find($session->id)->update(['teacher_reminder_at' => $today->format('Y-m-d H:i')]);
             }
         }
         }

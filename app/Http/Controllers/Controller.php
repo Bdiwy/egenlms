@@ -139,11 +139,9 @@ class Controller extends BaseController
     {
         $parent = Student::find($parent_id);
         $invoice = Invoice::with('manual_invoices')->find($invoice_id);
-
         $sendToGroup = $parent->group_id;
         $sendToPhone = $parent->phone;
         $currency = $parent->currency;
-
         $parentName = $parent->first_name . ' ' . $parent->last_name;
         $total_discount = $invoice->price * $invoice->discount;
         $total_fees = $invoice->price * (1 - $invoice->discount) * $invoice->fees;
@@ -196,9 +194,8 @@ class Controller extends BaseController
         $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
 
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F, Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1) . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F,Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1) . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
-        // dd( $email);
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
             "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
