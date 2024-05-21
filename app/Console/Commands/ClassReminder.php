@@ -38,13 +38,12 @@ class ClassReminder extends Command implements ShouldQueue
         $today = Carbon::parse(now($tz))->format('Y-m-d');
         // Calculate the start of the next day
         $nextDayStart = Carbon::parse(now($tz))->addDay()->startOfDay();
-        $x= "18:40";
         $sessions = MemberCourseDetails::select('id', 'status', 'class_status', 'admin_date')
         ->whereIn('class_status', ['1', '2'])
             ->whereIn('status', ['1', '2', '10'])
-            ->where(function ($query) use ($today, $nextDayStart, $tz,$x) {
+            ->where(function ($query) use ($today, $nextDayStart, $tz) {
                 $query->whereDate('admin_date', $today)
-                    ->whereTime('admin_time', $x);
+                    ->whereTime('admin_time', Carbon::parse(now($tz))->addHours(2)->format('H:i'));
 
                 $controller = new Controller;
                 $currentAdminDateTime = $controller->getCurrentTimeInTimezone($tz)->setSeconds(0);
