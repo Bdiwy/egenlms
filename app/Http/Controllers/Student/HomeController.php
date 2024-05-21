@@ -596,6 +596,7 @@ public function getTeacherSchedule($teacher_id)
         if ($payment_mode->payment_method != 1) {
             $payment_mode = Payment_mode::where('payment_method', 1)->first();
         }
+
         return view('student.views.payinvoice', compact('data', 'courses', 'payment_mode'));
     }
 

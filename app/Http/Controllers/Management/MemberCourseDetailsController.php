@@ -894,7 +894,7 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
-        //        return $request;
+//                return $request;
         $request->validate([
             "cancel_by" => "required|numeric",
             "session_id" => "required|numeric",
@@ -922,6 +922,7 @@ class MemberCourseDetailsController extends Controller
                 // $nextValue = null;
                 // $found = false;
                 // $nextTime = '';
+
                 $nextDurationSat = '';
                 $nextDurationSun = '';
                 $nextDurationMon = '';
@@ -1230,9 +1231,9 @@ class MemberCourseDetailsController extends Controller
                     $newClass->admin_time = date('H:i', strtotime($system_time));
                     $newClass->teacher_time = date('H:i', strtotime($teacher_time));
                     $newClass->reschedual_from = $request->session_id;
+
                     $newClass->status = '1';
                     $newClass->re_status = "9";
-
                     $newClass->save();
                     foreach ($classDetails->groupSessions as $group_session) {
                         $group_session->update([
@@ -1267,6 +1268,8 @@ class MemberCourseDetailsController extends Controller
                     $time = date("H:i", strtotime($request->time));
                     $teacher_tz = $teacherDate->timezone; # get tz from DB
                     $parent_tz = $parentData->timezone; # get parent tz from DB
+                    $dateyear = Carbon::parse($request->date);
+                    $shortDayName = date('D', strtotime($dateyear));
 
                     if ($request->cancelTzType == '1') {
                         // Admin enter reschedual data and time in Student Timezone
@@ -1291,6 +1294,7 @@ class MemberCourseDetailsController extends Controller
                     $newClass->teacher_time = date('H:i', strtotime($teacher_time));
                     $newClass->reschedual_from = $request->session_id;
                     $newClass->status = '1';
+                    $newClass->day = day_name_fun($shortDayName);
                     $newClass->re_status = "9";
 
                     $newClass->save();

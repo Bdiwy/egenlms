@@ -67,7 +67,6 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 Route::get('run', function () {
     return true;
-    // return convertDaytimeToInt(0, "03:00");
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -393,6 +392,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::delete('admins/multiDelete', 'AdminController@multiDelete')->name('admins.multiDelete');
     Route::any('admins/search', 'AdminController@search')->name('admins.search');
     Route::get('admins/permission/{id}', 'AdminController@addpermission')->name('admins.permission');
+    Route::get('admins/appear/{id}', 'AdminController@appear')->name('admins.appear');
     Route::post('admins/permission/store', 'AdminController@addpermissionstore')->name('admins.permession.store');
     Route::resource('admins', 'AdminController');
     Route::resource('supports', 'SupportController');

@@ -166,7 +166,6 @@
                                 </tbody>
                             </table>
                         </div>
-
                         <div class="card-body border-top" style="margin-top:10px ">
                             <div class="row">
                                 <div class="col-12 text-center">

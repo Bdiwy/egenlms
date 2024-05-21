@@ -398,7 +398,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-        //        return $request;
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -655,11 +655,10 @@ class MemberCourseController extends Controller
                     $invoice->parent_id = $parent->id;
                     $invoice->member_course_id = ["$member_course->id"];
                     $invoice->save();
-
                     $member_course->has_invoice = $invoice->id;
                     $member_course->save();
 
-                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
+                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id );
                 } else {
                     session()->flash('danger', "Can't Send invoice becuase parent hasn't payment method");
                     // return redirect()->route('management.members.show', $student_id)->withInput();

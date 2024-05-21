@@ -91,6 +91,10 @@
                                                     <i class="bx bx-dots-vertical-rounded"></i>
                                                 </button>
                                                 <div class="dropdown-menu">
+                                                    <a class="dropdown-item"
+                                                       href="{{ route('management.admins.appear', $item->id) }}">
+                                                        <i class='bx bx-show'></i>
+                                                        Show All Action</a>
                                                     @permission('show-member-permission')
                                                         <a class="dropdown-item"
                                                             href="{{ route('management.admins.permission', $item->id) }}">

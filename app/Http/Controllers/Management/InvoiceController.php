@@ -256,7 +256,7 @@ if ($request->has('date_range')){
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-    
+
     public function export_transaction()
     {
         return Excel::download(new InvoicesExport(), 'Invoices.xlsx');
@@ -488,8 +488,9 @@ if ($request->has('date_range')){
         } else {
             $member_courses = [];
         }
+        $all_invoices=MemberCourse::where('has_invoice', 0)->where('parent_id',$item->parent_id)->get();
         $todayDate = Carbon::now()->format('Y-m-d');
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource','all_invoices', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
     }
 
     public
