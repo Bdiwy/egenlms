@@ -103,12 +103,12 @@
 
     <p>Dear , {{$data['parentName']}},</p>
 
-    <p>We hope this email finds you well. This is a friendly reminder for your upcoming class with <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
+    <p>We hope this email finds you well.
+        This is a reminder message to tell you that you have a class in two hours  <a href="https://{{strtolower(str_replace(' ', '', $system->company_name))}}.com">{{$system->company_name}}</a>.</p>
 
     <h3>Class Details:</h3>
     <ul>
       <li><strong>Student:</strong> {{$data['studentName']}}</li>
-      <li><strong>Date:</strong> {{$data['date']}}</li>
       <li><strong>Time:</strong> {{$data['time']}}</li>
       <li><strong>Course name:</strong> {{$data['coursename']}}</li>
       <li><strong>Teacher:</strong> {{$data['teacherName']}}</li>

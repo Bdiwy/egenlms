@@ -46,7 +46,7 @@ class LaterMail extends Mailable
     public function content()
     {
         return new Content(
-            view: 'view.name.classreminderTeacherLater',
+            view: 'management.emails.classreminderTeacherLater',
             with: [
                 "msgs" => $this->msgs
             ]

@@ -94,18 +94,20 @@
                 'class'=>'form-control'. ($errors->has('group_name') ? ' is-invalid' : null)))!!}
     </div>
     <label class="fw-bolder mt-2"> Select Category Members </label>
-        <select id="select2_course_select" class="select2 form-select col-md-12" data-placeholder="Filter Categories"
-                name="member_id[]" multiple="multiple">
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}"
-                            @if (isset($item) && $category->members != null && in_array($item->id, json_decode($category->members)))
-                                selected
-                        @endif
-                    >
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-        </select>
+
+    <select id="select2_course_select" class="select2 form-select col-md-12" data-placeholder="Filter Categories"
+            name="member_id[]" multiple="multiple">
+        @foreach ($categories as $category)
+            <option value="{{ $category->id }}"
+                    @if (isset($item) && $category->members != null && in_array($item->id, json_decode($category->members, true)))
+                        selected
+                @endif
+            >
+                {{ $category->name }}
+            </option>
+        @endforeach
+    </select>
+
     <div class="col-12 my-2">
         <hr class="">
     </div>
@@ -133,7 +135,7 @@
             <select name="city" id="city_select" required class="form-select form-select-solid select2 {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
                 @if(isset($item))
-                    <option selected value="{{$item->city}}">{{App\Models\City::where('id',$item->city)->first()->name}}</option>
+                    <option selected value="{{$item->city}}">{{App\Models\State::select('name')->find($item->city)->name}}</option>
                 @endif
             </select>
         </div>
@@ -172,7 +174,8 @@
             <label class="fw-bolder mt-3">Currency<b class="text-danger"></b></label>
             <select name="currency" id="currancy_select" class="form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 @foreach($currency as $cur)
-                    <option @if(isset($item) && $item->currency==$cur->code) selected @endif value='{{$cur->code}}'>{{$cur->name }} - {{$cur->symbol}} ({{$cur->symbol_native}})</option>\
+                    <option  @if ((isset($item) && $item->currency == $cur->code) ||$cur->code=='USD' ) selected
+                             @endif value='{{$cur->code}}'>{{$cur->name }} - {{$cur->symbol}} ({{$cur->symbol_native}})</option>\
                 @endforeach
             </select>
         </div>

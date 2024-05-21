@@ -26,7 +26,8 @@ class PaymentController extends Controller
 
     public function index()
     {
-        $data = Payment_mode::orderBy('id','DESC')->paginate(50);
+        $data = Payment_mode::with('payment_mode')->orderBy('id','DESC')->paginate(50);
+
         $resource = $this->resource;
         $titleOfTable =  $resource['title'];
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));

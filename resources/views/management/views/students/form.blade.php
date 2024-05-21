@@ -238,10 +238,10 @@
             <select name="currency" id="currancy_select" class="form-select form-select-solid"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 @foreach ($currency as $cur)
-                    <option @if (isset($item) && $item->currency == $cur->code) selected
+                    <option @if ((isset($item) && $item->currency == $cur->code) ||$cur->code=='USD' ) selected
                             @endif value='{{ $cur->code }}'>
                         {{ $cur->name }} - {{ $cur->symbol }} ({{ $cur->symbol_native }})
-                    </option>\
+                    </option>
                 @endforeach
             </select>
         </div>
