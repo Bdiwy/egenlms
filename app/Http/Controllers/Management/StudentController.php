@@ -68,6 +68,7 @@ class StudentController extends Controller
     }
     public function oneScope($id)
     {
+
         if ($id == 'SoftDelete') {
             $data['Active'] = Student::onlyTrashed()->orderBy('id')->paginate(50);
             $titleOfTable = "Deleted Families";
@@ -77,6 +78,135 @@ class StudentController extends Controller
         }
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
+    }
+    public function FilterbyHourse(Request $request, $name)
+    {
+        $count = $request->sons;
+        $Hour = $request->hours;
+        $data_son = Student::with('familyMembers')->where('status', 'Active')->orderBy('id')->get();
+        $familyMembersCounts =[];
+   foreach ($data_son as $value) {
+       $familyMembersCounts[] = $value->familyMembers->count();
+   }
+   $familyMembersCounts=array_unique($familyMembersCounts);
+        $comparison = $request->comparison;
+        $number = $request->number;
+        switch ($comparison) {
+            case 'lessThan':
+                $operator = '<';
+                break;
+            case 'greaterThan':
+                $operator = '>';
+                break;
+            case 'equalTo':
+                $operator = '=';
+                break;
+            default:
+                // Default to '=' operator if comparison is not provided or invalid
+                $operator = '=';
+        }
+        $comparison_son = $request->comparison_son;
+        $number_son = $request->number_son;
+        switch ($comparison_son) {
+            case 'lessThan':
+                $operators = '<';
+                break;
+            case 'greaterThan':
+                $operators = '>';
+                break;
+            case 'equalTo':
+                $operators = '==';
+                break;
+            default:
+                $operators = '==';
+        }
+
+        $code = $request->country;
+        if ($name == 'Hourse') {
+            if (!is_null($Hour) && $Hour != "all") {
+                $data['Active'] = Student::where('status', 'Active')->where('hour_rate', $Hour)->orderBy('id')->paginate(50);
+            } else {
+                if (!is_null($comparison) && !is_null($number)) {
+                    $data['Active'] = Student::where('status', 'Active')->where('hour_rate', $operator, $number)->orderBy('id')->paginate(50);
+                } else {
+                    $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
+                }
+            }
+            $titleOfTable = "Hourse Families";
+        } elseif ($name == 'Country') {
+            if (!is_null($code) && $code != "all") {
+                $data['Active'] = Student::where('status', 'Active')->where('country', $code)->orderBy('id')->distinct()->paginate(50);
+            } else {
+                $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
+            }
+            $titleOfTable = "Country Families";
+        } elseif ($name == 'Sons') {
+            $data['Active'] = [];
+            if (!is_null($count) && $count != "all") {
+                $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('id')->get();
+                foreach ($dat as $datum) {
+                    if ($datum->familyMembers->count() == $count) {
+                        $data['Active'] [] = $datum;
+                    }
+                }
+                $collection = collect($data['Active']);
+                $perPage = 50;
+                $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+                $pagedData = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
+                $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
+            }
+            else {
+                if (!is_null($comparison_son) && !is_null($number_son)) {
+                    $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('id')->get();
+                    foreach ($dat as $datum) {
+                        // Perform the comparison using the provided operator and number
+                        if ($operators == '==') {
+                            if ($datum->familyMembers->count() == $number_son) {
+                                $data['Active'][] = $datum;
+                            }
+                        } elseif ($operators == '>') {
+                            if ($datum->familyMembers->count() > $number_son) {
+                                $data['Active'][] = $datum;
+                            }
+                        } elseif ($operators == '<') {
+                            if ($datum->familyMembers->count() < $number_son) {
+                                $data['Active'][] = $datum;
+                            }
+                        }
+                    }
+                    // Convert the result into a collection
+                    $collection = collect($data['Active']);
+
+                    // Paginate the collection
+                    $perPage = 50;
+                    $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+                    $pagedData = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
+                    $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
+                } else {
+                    // If comparison_son or number_son is null, paginate all active students
+                    $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
+                }
+            }
+
+            $titleOfTable = "Sons Families";
+        }
+        else {
+            $titleOfTable = "All Families";
+            $data['Active'] = Student::orderBy('id')->paginate(50);
+        }
+        $datas['Active'] = Student::select('students.*')
+            ->join(DB::raw('(SELECT MIN(id) as id FROM students WHERE status = "Active" GROUP BY country) as grouped'), 'students.id', '=', 'grouped.id')
+            ->where('students.status', 'Active')
+            ->orderBy('students.id')
+            ->paginate(50);
+        $datase['Active'] = Student::select('students.*')
+            ->join(DB::raw('(SELECT MIN(id) as id FROM students WHERE status = "Active" GROUP BY hour_rate) as grouped'), 'students.id', '=', 'grouped.id')
+            ->where('students.status', 'Active')
+            ->orderBy('students.id')
+            ->paginate(50);
+
+        $resource = $this->resource;
+        return view('management.views.' . $this->resources . '.filterby', compact('data','familyMembersCounts','datase','count','Hour','name','datas','code', 'titleOfTable', 'resource'));
     }
     public function createStudentFromRequest($id)
     {
