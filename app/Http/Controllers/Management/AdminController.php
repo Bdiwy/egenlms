@@ -56,26 +56,26 @@ public function appear(Request $request,$id)
         }
     }
     else{
-        if (!is_null($types) && !is_null($ty)) {
-            if ($types=="all") {
+        if (!is_null($ty)) {
+            if ($types=="all" || is_null($types)) {
                 $timeline = Activity::where('causer_id', $id)->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
                 $titlelabel = "All Activity ";
             }
         elseif ($types=="course" ) {
             $timeline = Activity::where('causer_id',$id)->where('log_name', 'MemberCourses')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Course Activity";
+            $titlelabel="Course Activity $ty";
         }
         elseif ($types=="Parent") {
             $timeline = Activity::where('causer_id',$id)->where('log_name', 'Parent')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Parent Activity";
+            $titlelabel="Parent Activity $ty";
         }
         elseif ($types=="Teacher") {
             $timeline = Activity::where('causer_id',$id)->where('log_name', 'Teacher')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Teacher Activity";
+            $titlelabel="Teacher Activity $ty";
         }
         elseif ($types=="class") {
             $timeline = Activity::where('causer_id',$id)->where('log_name', 'Classes')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Class Activity";
+            $titlelabel="Class Activity $ty";
         }
         }
     }
