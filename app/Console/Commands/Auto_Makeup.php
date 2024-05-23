@@ -2,14 +2,16 @@
 
 namespace App\Console\Commands;
 
-use App\Http\Controllers\Controller;
-use App\Models\DefaultMemberCourse;
-use App\Models\MemberCourse;
-use App\Models\MemberCourseDetails;
+use Exception;
+use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
-use Carbon\Carbon;
+use App\Models\MemberCourse;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use App\Models\DefaultMemberCourse;
+use App\Models\MemberCourseDetails;
+use App\Http\Controllers\Controller;
 
 class Auto_Makeup extends Command
 {
@@ -35,13 +37,11 @@ class Auto_Makeup extends Command
     public function handle()
     {
         $today = date('Y-m-d');
-        $sessions = MemberCourseDetails::where([['status', 1], ['type', 1]])->whereHas('parent', function ($query) {
-            $query->where('course_type', 1);
-        })->whereIn('class_status', [0, 1, 2])->where('admin_date', '<', $today)->get();
-        $controller = new Controller;
+        $sessions = MemberCourseDetails::where([['status', 1], ['type', 1]])->where('admin_date', '<', $today)->whereIn('class_status', [0, 1, 2])->get();
         foreach ($sessions as $session) {
             try {
-                $session->update(["status" => 5]);
+                DB::beginTransaction();
+                $session->update(["status" => 7, "note" => "This Session Has Been Automatically Cancelled, Because Neither Teacher Nor Student Attended It And It Stayed Pending."]);
                 $memebr_course__id = $session->member_course_id; # get course id to select all courses
 
                 $total_course__sessions = MemberCourseDetails::select('id', 'admin_date', 'student_date', 'teacher_date', 'admin_time', 'student_time', 'teacher_time', 'day', 'active_course_id')->where('member_course_id', $memebr_course__id)->orderBy('student_date', 'ASC')->get();
@@ -137,7 +137,7 @@ class Auto_Makeup extends Command
                         $classesinputs['parent_id'] = $session->parent_id;
                         $classesinputs['student_id'] = $session->student_id;
                         $classesinputs['teacher_id'] = $session->teacher_id;
-                        $classesinputs['user_id'] = 0;
+                        $classesinputs['user_id'] = NULL;
                         $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
                         $classesinputs['student_date'] = $student_time;
                         $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
@@ -206,7 +206,7 @@ class Auto_Makeup extends Command
                         $classesinputs['parent_id'] = $session->parent_id;
                         $classesinputs['student_id'] = $session->student_id;
                         $classesinputs['teacher_id'] = $session->teacher_id;
-                        $classesinputs['user_id'] = 0;
+                        $classesinputs['user_id'] = NULL;
                         $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
                         $classesinputs['student_date'] = $student_time;
                         $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
@@ -226,13 +226,9 @@ class Auto_Makeup extends Command
                         MemberCourseDetails::create($classesinputs);
                     }
                 }
-
-
-                // send message two times for parent and teacher
-                $controller->whatsappSender(["$sendToGroupParent", "$sendTonumberParent"], "$messageParent");
-                $controller->whatsappSender(["$sendToGroupTeacher", "$sendToPhoneTeacher"], "$messageTeacher");
+                DB::commit();
             } catch (Exception $e) {
-
+                DB::rollBack();
             }
         }
     }
