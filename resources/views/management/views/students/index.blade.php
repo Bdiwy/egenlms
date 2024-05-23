@@ -153,47 +153,63 @@
                                     <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    @permission('show-suspended-student')
-                                        <li>
-                                            <a class="dropdown-item" href="{{ route('management.members.status', 'Trial') }}">
-                                                <i class="fa-regular fa-circle-check"></i> On trial
-                                                ({{ Student::where('status', 'Trial')->count() }})
-                                            </a>
-                                        </li>
-                                    @endpermission
-                                    @permission('show-active-student')
-                                        <li>
-                                            <a class="dropdown-item" href="{{ route('management.members.status', 'Active') }}">
-                                                <i class="fa-regular fa-circle-check"></i> Active Families
-                                                ({{ Student::where('status', 'Active')->count() }})
-                                            </a>
-                                        </li>
-                                    @endpermission
-                                    @permission('show-suspended-student')
-                                        <li>
-                                            <a href="{{ route('management.members.status', 'Suspended') }}" class=" dropdown-item">
-                                                <i class="fa-solid fa-circle-exclamation"></i> Suspended Families
-                                                ({{ Student::where('status', 'Suspended')->count() }})
-                                            </a>
-                                        </li>
-                                    @endpermission
-                                    @permission('show-deactivated-student')
-                                        <li>
-                                            <a class="dropdown-item" href="{{ route('management.members.status', 'Deactive') }}">
-                                                <i class="fa-regular fa-circle-xmark"></i> Deactive Families
-                                                ({{ Student::where('status', 'Deactive')->count() }})
-                                            </a>
-                                        </li>
-                                    @endpermission
-                                    @permission('show-deleted-student')
-                                        <li>
-                                            <a class="dropdown-item"
-                                                href="{{ route('management.members.status', 'SoftDelete') }}">
-                                                <i class="fa-regular fa-trash-can"></i> Deleted Families
-                                                ({{ Student::onlyTrashed()->count() }})
-                                            </a>
-                                        </li>
-                                    @endpermission
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('management.members.Hourse','Hourse') }}">
+                                            <i class="fa-sharp fa-solid fa-clock"></i> Hours Rate
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('management.members.Hourse','Country') }}">
+                                            <i class="fa-sharp fa-solid fa-globe"></i>  Country
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('management.members.Hourse','Sons') }}">
+                                            <i class="fa-sharp fa-solid fa-person"></i> Number Of Sons
+                                        </a>
+                                    </li>
+
+{{--                                    @permission('show-suspended-student')--}}
+{{--                                        <li>--}}
+{{--                                            <a class="dropdown-item" href="{{ route('management.members.status', 'Trial') }}">--}}
+{{--                                                <i class="fa-regular fa-circle-check"></i> On trial--}}
+{{--                                                ({{ Student::where('status', 'Trial')->count() }})--}}
+{{--                                            </a>--}}
+{{--                                        </li>--}}
+{{--                                    @endpermission--}}
+{{--                                    @permission('show-active-student')--}}
+{{--                                        <li>--}}
+{{--                                            <a class="dropdown-item" href="{{ route('management.members.status', 'Active') }}">--}}
+{{--                                                <i class="fa-regular fa-circle-check"></i> Active Families--}}
+{{--                                                ({{ Student::where('status', 'Active')->count() }})--}}
+{{--                                            </a>--}}
+{{--                                        </li>--}}
+{{--                                    @endpermission--}}
+{{--                                    @permission('show-suspended-student')--}}
+{{--                                        <li>--}}
+{{--                                            <a href="{{ route('management.members.status', 'Suspended') }}" class=" dropdown-item">--}}
+{{--                                                <i class="fa-solid fa-circle-exclamation"></i> Suspended Families--}}
+{{--                                                ({{ Student::where('status', 'Suspended')->count() }})--}}
+{{--                                            </a>--}}
+{{--                                        </li>--}}
+{{--                                    @endpermission--}}
+{{--                                    @permission('show-deactivated-student')--}}
+{{--                                        <li>--}}
+{{--                                            <a class="dropdown-item" href="{{ route('management.members.status', 'Deactive') }}">--}}
+{{--                                                <i class="fa-regular fa-circle-xmark"></i> Deactive Families--}}
+{{--                                                ({{ Student::where('status', 'Deactive')->count() }})--}}
+{{--                                            </a>--}}
+{{--                                        </li>--}}
+{{--                                    @endpermission--}}
+{{--                                    @permission('show-deleted-student')--}}
+{{--                                        <li>--}}
+{{--                                            <a class="dropdown-item"--}}
+{{--                                                href="{{ route('management.members.status', 'SoftDelete') }}">--}}
+{{--                                                <i class="fa-regular fa-trash-can"></i> Deleted Families--}}
+{{--                                                ({{ Student::onlyTrashed()->count() }})--}}
+{{--                                            </a>--}}
+{{--                                        </li>--}}
+{{--                                    @endpermission--}}
                                 </ul>
                                 @role('owner')
                                     <a href="{{ route('management.export_families') }}" type="button"

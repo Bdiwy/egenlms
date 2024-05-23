@@ -53,9 +53,9 @@ class MemberCourseController extends Controller
         'header' => "Families Members Courses"
     ];
 
-    public function index($user, $id)
+    public function index($user, $id ,Request $request)
     {
-        // return $user ;
+
         //        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
         $data = MemberCourse::where('family_member_id', $id)->orderBy('id', 'DESC')->with(
             ['course' => function ($query) {
@@ -66,26 +66,56 @@ class MemberCourseController extends Controller
                 $query->get('name');
             }]
         )->paginate(100);
+
         $resource = $this->resource;
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
     }
 
 
-    public function indexFamilyMemberCourses()
+    public function indexFamilyMemberCourses(Request $request)
     {
-        // return $user ;
+
         //        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
-        $data = MemberCourse::orderBy('id', 'DESC')->with(
-            ['course' => function ($query) {
-                $query->get('name');
-            }, 'teacher' => function ($query) {
-                $query->get('first_name');
-            }, 'family_member' => function ($query) {
-                $query->get('name');
-            }]
-        )->paginate(100);
-        $resource = $this->resource;
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
+      if (is_null($request->name)) {
+          $data = MemberCourse::orderBy('id', 'DESC')->with(
+              ['course' => function ($query) {
+                  $query->get('name');
+              }, 'teacher' => function ($query) {
+                  $query->get('first_name','id');
+              }, 'family_member' => function ($query) {
+                  $query->get('name');
+              }]
+          )->paginate(100);
+      }
+      else{
+          $data = MemberCourse::orderBy('id', 'DESC')
+              ->when($request->name, function ($query) use ($request) {
+                  $query->whereHas('teacher', function ($query) use ($request) {
+                      $query->where('first_name', $request->name);
+                  });
+              })
+              ->with([
+                  'course' => function ($query) {
+                      $query->get('name');
+                  },
+                  'teacher' => function ($query) {
+                      $query->get('first_name','id');
+                  },
+                  'family_member' => function ($query) {
+                      $query->get('name');
+                  }
+              ])
+              ->paginate(100);
+
+      }
+   $datas = MemberCourse::orderBy('id', 'DESC')->with([
+            'teacher' => function ($query) {
+                $query->select('id', 'first_name'); // Ensure 'id' is included to maintain the relationship
+            }
+        ])->get();
+        $uniqueDatas = $datas->pluck('teacher.first_name')->unique()->values()->all();
+        $resource = $this-> resource;
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','uniqueDatas', 'resource'));
     }
 
 

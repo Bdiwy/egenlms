@@ -222,6 +222,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
+    Route::get('families/filter/{name}', 'StudentController@FilterbyHourse')->name('members.Hourse');
     Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');

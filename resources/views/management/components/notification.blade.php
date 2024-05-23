@@ -9,7 +9,7 @@
     $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'], ['type', '2']]);
     $teacher_requests = App\Models\Teacher::where('status', 'Unconfirmed');
     $conflicts = App\Models\Conflicts::with('conflicting_member_course', 'existing_member_course')->where('status', 0)->orderBy('id', 'ASC');
-    $returning = App\Http\Controllers\Controller::getReturningStundents()->with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name')]);
+    $returning = App\Http\Controllers\Controller::getReturningStundents()->with(['parent' => fn($query) => $query->withTrashed()->select('id', 'first_name', 'last_name','deleted_at')]);
 @endphp
 
 {{-- Returning --}}
@@ -43,7 +43,19 @@
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <h6 class="mb-1">{{ $reqy->parent->first_name }} {{ $reqy->parent->last_name }}
+
+                                    <h6 class="mb-1">
+
+                                        @if($reqy->parent)
+                                            @if($reqy->parent->deleted_at)
+                                                {{ $reqy->parent->first_name }} {{ $reqy->parent->last_name }} (Deleted Parent)
+                                            @else
+                                                {{ $reqy->parent->first_name }} {{ $reqy->parent->last_name }}
+                                            @endif
+                                        @else
+                                            No Parent Assigned
+                                        @endif
+{{--                                        {{ $reqy->parent->first_name??'' }} {{ $reqy->parent->last_name??'Deleted Parent' }}--}}
                                     </h6>
                                     <span class="badge bg-primary"></span>
                                     <small class="text-muted">
@@ -66,6 +78,7 @@
                 </ul>
             </li>
         @endforeach
+
         <li class="dropdown-menu-footer border-top">
             <a href="{{ route('management.returning-students') }}"
                class="dropdown-item d-flex justify-content-center p-3">
