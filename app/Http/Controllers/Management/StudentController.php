@@ -852,24 +852,37 @@ class StudentController extends Controller
     public function destroy($id)
     {
         $student = Student::withTrashed()->find($id);
+        try {
+            DB::beginTransaction();
+             if (is_null($student->deleted_at)) {
+                 $student->delete();
+                 FamilyMembers::where('parent_id', $id)->delete();
+                 $courses = MemberCourse::where('parent_id', $id)->delete();
+                 $classes = MemberCourseDetails::where('parent_id', $id)->delete();
+                 session()->flash('success', "Deleted successfully");
+             } else {
 
-        if (is_null($student->deleted_at)) {
-            $student->delete();
-            FamilyMembers::where('parent_id', $id)->delete();
-            $courses = MemberCourse::where('parent_id', $id)->delete();
-            $classes = MemberCourseDetails::where('parent_id', $id)->delete();
+                OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
+                 $parentdelete = Stopstudent::where('parent_id', $id)->forceDelete();
 
-            session()->flash('success', "Deleted successfully");
-        } else {
-            OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
-            $student->forceDelete();
-            FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
-            $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
-            $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();
-
-            session()->flash('success', "Force delete successfully");
-        }
+        FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
+        $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
+        $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();
+        $student->forceDelete();
+        session()->flash('success', "Force delete successfully");
+    }
         return redirect()->back();
+
+            DB::commit();
+
+            return redirect()->back();
+        }
+        catch (Exception $e) {
+            DB::rollBack();
+            Session::flash('error', "An error occurred: " . $e->getMessage());
+            return redirect()->back();
+        }
+
     }
 
     public function category()

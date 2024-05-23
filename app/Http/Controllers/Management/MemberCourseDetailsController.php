@@ -458,7 +458,8 @@ class MemberCourseDetailsController extends Controller
                 'msg' => "Added successfully",
                 'status' => 1
             ], 200);
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
             DB::rollBack();
             return response()->json([
                 'msg' => $e->getMessage(),

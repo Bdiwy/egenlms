@@ -19,7 +19,17 @@
                 <div class="card-body">
                     <div class="row mb-2">
                         <div class="col-6 h5">List of Courses</div>
-                        <div class="col-6 text-end">
+                        <div class="col-2 h5">
+                            <form action="" method="GET" class="me-2" id="fillter_form">
+                                <select name="name" id="filter_select" class="form-control">
+                                    <option value="">All</option>
+                                    @foreach($uniqueDatas as $first_name)
+                                        <option @if(isset($_GET['name']) && $_GET['name'] == $first_name) selected @endif value="{{ $first_name }}">{{ $first_name }}</option>
+                                    @endforeach
+                                </select>
+                            </form>
+                        </div>
+                        <div class="col-4 text-end">
                             <button class="dt-button buttons-collection dropdown-toggle btn btn-label-secondary mx-3"
                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
@@ -217,6 +227,19 @@
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectElement = document.getElementById('filter_select');
+            const formElement = document.getElementById('fillter_form');
+
+            // Listen for the change event on the select element
+            selectElement.addEventListener('change', function() {
+                // Submit the form when the select value changes
+                formElement.submit();
+            });
+        });
+    </script>
     <script>
         $('.deleteStud').on('click', function (e) {
             e.preventDefault();
