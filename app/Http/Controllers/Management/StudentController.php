@@ -865,14 +865,12 @@ class StudentController extends Controller
                 OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
                  $parentdelete = Stopstudent::where('parent_id', $id)->forceDelete();
 
-        FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
-        $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
-        $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();
-        $student->forceDelete();
-        session()->flash('success', "Force delete successfully");
-    }
-        return redirect()->back();
-
+                FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
+                $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
+                $classes = MemberCourseDetails::withTrashed()->where('parent_id', $id)->forceDelete();
+                $student->forceDelete();
+                session()->flash('success', "Force delete successfully");
+            }
             DB::commit();
 
             return redirect()->back();
