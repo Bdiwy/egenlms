@@ -129,7 +129,7 @@ class StudentController extends Controller
                     $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
             }
             if (!is_null($comparison) && !is_null($number)) {
-                $data['Active'] = Student::where('status', 'Active')->where('hour_rate', $operator, $number)->orderBy('id')->paginate(50);
+                $data['Active'] = Student::where('status', 'Active')->where('hour_rate', "$operator", "$number")->orderBy('id')->paginate(50);
             }
             $titleOfTable = "Hourse Families";
         } elseif ($name == 'Country') {
