@@ -170,7 +170,7 @@
                                 : ' <span class="badge bg-danger">Not added</span> ' !!}</span>
                         </li>
                         <li class="mb-3">
-                            <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Invoice Type: </span>
+                            <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Courses Renew: </span>
                             <span>{!! $data->invoice_type == '1'
                                 ? '<span
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         class="badge bg-warning">Non-Recurring</span>'

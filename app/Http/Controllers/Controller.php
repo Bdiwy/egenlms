@@ -1034,11 +1034,11 @@ class Controller extends BaseController
                 'class_status' => '5',
             ]);
             # 1-> Non-Recurring ## 2-> Recurring
-            $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees', 'hour_rate')->find($course_memebr_id->parent_id);
-            $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find($course_memebr_id->teacher_id);
-           ////////////////////
-            $group_seeting=Setting::first();
-            $student_name=FamilyMembers::where('id',$course_memebr_id->student_id)->first();
+            $parent = Student::select('first_name', 'last_name', 'id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees', 'hour_rate')->find($course_memebr_id->parent_id);
+            $teacher = Teacher::select('first_name', 'last_name', 'id', 'timezone')->find($course_memebr_id->teacher_id);
+            ////////////////////
+            $group_seeting = Setting::first();
+            $student_name = FamilyMembers::where('id', $course_memebr_id->student_id)->first();
             $teacherName = $teacher->first_name . " " . $teacher->last_name;
             $sendToGroup = $group_seeting->group_id;
             $sendToGroupName = $group_seeting->group_name;
@@ -1071,9 +1071,9 @@ class Controller extends BaseController
                 $new_course->serial = $serialNumber__course;
                 $new_course->status = '2';
                 $new_course->has_invoice = '0';
-                $default_course->member_course_id = $new_course->id;
                 $new_course->save();
-                //$default_course->save();
+                $default_course->member_course_id = $new_course->id;
+                $default_course->save();
 
                 $last_session = $course_memebr_id;  # last session in previous course
                 $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
@@ -1127,10 +1127,28 @@ class Controller extends BaseController
                 $dates = [];
                 $counter = 0;
                 if ($course_type == "0") {
-                    $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day)->startOfDay();
-                    if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                        $invoice_date->addMonth();
+                    $invoice_date = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->startOfDay();
+                    $invoice_date_previous = $invoice_date->copy()->subMonth();
+
+                    $invoice_date_next = $invoice_date->copy()->addMonth();
+
+                    // Calculate the differences
+                    $diff_current = abs($startDate->diffInDays($invoice_date, false));
+                    $diff_previous = abs($startDate->diffInDays($invoice_date_previous, false));
+                    $diff_next = abs($startDate->diffInDays($invoice_date_next, false));
+
+                    // Find the closest date
+                    if (
+                        $diff_current <= $diff_previous && $diff_current <= $diff_next
+                    ) {
+                        $currentDate = $invoice_date->copy();
+                    } elseif ($diff_previous <= $diff_current && $diff_previous <= $diff_next) {
+                        $currentDate = $invoice_date_previous->copy();
+                    } else {
+                        $currentDate = $invoice_date_next->copy();
                     }
+                    $invoice_date->addMonth();
+
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
@@ -1141,6 +1159,7 @@ class Controller extends BaseController
                     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                     return redirect()->back()->withInput();
                 }
+
                 while ($condition) {
                     foreach (json_decode($old_course->schedule, true) as $item) {
                         // Check if the value is present and matches the current day's English day name
@@ -1207,7 +1226,7 @@ class Controller extends BaseController
 
                 $total_member_course_hours = $total_course_duration / 60;
                 if ($course_type == "0") {
-                    return $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 } else if ($course_type == "2") {
@@ -1287,14 +1306,12 @@ class Controller extends BaseController
             $emailData = [
                 "message" => $emailMessage,
             ];
-            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-            $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
+            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+            // $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
             DB::commit();
-
-        }
-
-        catch (Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
+            return $e;
         }
     }
 
@@ -1333,7 +1350,7 @@ class Controller extends BaseController
         $largestStudentDates = Carbon::parse($currentDate_all)->addDay();
         $currentDate = $largestStudentDates->copy();
         $total_member_course_hours = $total_course_duration / 60;
-        if ($parent->invoice_type == '2' && $parent->course_type != '0') {
+        if ($parent->invoice_type == '2' && $parent->course_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -1351,12 +1368,7 @@ class Controller extends BaseController
             $course_type = $parent->course_type;
             $course_type = $parent->course_type;
             $max_course_duration = $old_course->total_hours * 60;
-            if ($course_type == "2") {
-                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-            } else {
-                session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
-                return redirect()->back()->withInput();
-            }
+            $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
             $total_course_duration = 0;
             $dates = [];
             $counter = 0;
@@ -1950,7 +1962,7 @@ class Controller extends BaseController
 //        return $email;
         if ($email) {
             // email
-            Mail::to($email)->queue(new ManagementCompleteStudents($emailData));
+            Mail::to($email)->queue(new SalaryTeacher($emailData));
             return true;
         }
     }
