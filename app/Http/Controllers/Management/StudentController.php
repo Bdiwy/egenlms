@@ -125,12 +125,11 @@ class StudentController extends Controller
         if ($name == 'Hourse') {
             if (!is_null($Hour) && $Hour != "all") {
                 $data['Active'] = Student::where('status', 'Active')->where('hour_rate', $Hour)->orderBy('id')->paginate(50);
-            } else {
-                if (!is_null($comparison) && !is_null($number)) {
-                    $data['Active'] = Student::where('status', 'Active')->where('hour_rate', $operator, $number)->orderBy('id')->paginate(50);
-                } else {
+            } elseif ($Hour == "all" || is_null($Hour)) {
                     $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
-                }
+            }
+            if (!is_null($comparison) && !is_null($number)) {
+                $data['Active'] = Student::where('status', 'Active')->where('hour_rate', "$operator", "$number")->orderBy('id')->paginate(50);
             }
             $titleOfTable = "Hourse Families";
         } elseif ($name == 'Country') {
@@ -155,7 +154,6 @@ class StudentController extends Controller
                 $pagedData = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
                 $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
             }
-            else {
                 if (!is_null($comparison_son) && !is_null($number_son)) {
                     $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('id')->get();
                     foreach ($dat as $datum) {
@@ -186,8 +184,6 @@ class StudentController extends Controller
                     // If comparison_son or number_son is null, paginate all active students
                     $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
                 }
-            }
-
             $titleOfTable = "Sons Families";
         }
         else {
