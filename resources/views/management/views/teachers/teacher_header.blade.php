@@ -107,6 +107,19 @@
                         <span>{!! $data->group_name??'<span class="badge bg-danger">Not added</span>' !!}</span>
                     </li>
                     <li class="mb-3">
+                        <i class="fa-regular fa-handshake"></i><span class="fw-bold"> Zoom Email:</span>
+                        <span>{!! $data->zoom_email??'<span class="badge bg-danger">Not added</span>' !!}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="fa-solid fa-handshake-simple"></i></i></i><span class="fw-bold"> Zoom Meeting Link:</span>
+                        <span>{!! $data->zoom_meeting_link??'<span class="badge bg-danger">Not added</span>' !!}</span>
+                    </li>
+                    <li class="mb-3">
+                        <i class="fa-solid fa-handshake-simple"></i><span class="fw-bold"> Zoom Password:</span>
+                        <span>{!! $data->zoom_password??'<span class="badge bg-danger">Not added</span>' !!}</span>
+                    </li>
+
+                    <li class="mb-3">
                         <i class="bx bx-flag"></i><span class="fw-bold  "> Timezone:</span>
                         <span>{{ $data->timezone }}</span>
                     </li>
@@ -120,6 +133,7 @@
                             <span class="badge bg-danger">Not added</span>
                             ':$data->hour_rate.' '.$data->currency) !!}</span>
                     </li>
+
                 </ul>
                 <div class="d-flex justify-content-start pt-3">
 

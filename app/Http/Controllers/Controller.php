@@ -30,7 +30,7 @@ use App\Models\Payment_mode;
 use GuzzleHttp\Psr7\Request;
 use App\Models\GroupSessions;
 use App\Mail\SalaryTeacher;
-use App\Mail\classSession;
+use App\Mail\ClassSession;
 use App\Jobs\SendWhatsAppMessage;
 use App\Mail\ClassUpdatesStudents;
 use App\Mail\CourseUpdatesStudents;
@@ -558,14 +558,14 @@ class Controller extends BaseController
                         $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled, it will be rescheduled at $newData " . date('h:i A', strtotime($newTime)) . " Please be on time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null) . "<br><br><b>" . system_details()->company_name . "</b> Support team";
                     } elseif ($type == "4") {
                         // student absent
-                        $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
+                        $whatsappMessage = "*CLASS UPDATE*\n*Student: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
                         $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
-                        $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
+                        $emailMessage = "*CLASS UPDATE*<br>*Student : $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                     } elseif ($type == "5") {
                         // teacher ended class
-                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student :* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
                         $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null)  . system_details()->company_name . " Support team";
+                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null)  . system_details()->company_name . " Support team";
                     } elseif ($type == "6") {
                         // teacher absent
                         $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n*" . system_details()->company_name . "* Support team";
@@ -642,7 +642,7 @@ class Controller extends BaseController
 
                         if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
                             // parent want invoice to email
-                            Mail::to($email)->queue(new classSession($message));
+                            Mail::to($email)->queue(new ClassSession($message));
                             return true;
                         }
                     }
@@ -653,7 +653,7 @@ class Controller extends BaseController
                     $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
                 } elseif ($invoicey->class_updates == '4') {
                     // email
-                    Mail::to($email)->queue(new classSession($message));
+                    Mail::to($email)->queue(new ClassSession($message));
                     return true;
                 }
             }
@@ -687,14 +687,14 @@ class Controller extends BaseController
                 } elseif ($type == "4") {
                     // student absent
 
-                    $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
+                    $whatsappMessage = "*CLASS UPDATE*\n*Student : $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
                     $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
-                    $emailMessage = "<b>CLASS UPDATE</b><br><b>Student Name: $studentName</b><br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br><b>There will be no Make-up class or adjustment in the invoice for this class.</b><br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br><b>Note:</b> If you believe there was a mistake, feel free to contact us.";
+                    $emailMessage = "<b>CLASS UPDATE</b><br><b>Student : $studentName</b><br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br><b>There will be no Make-up class or adjustment in the invoice for this class.</b><br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br><b>Note:</b> If you believe there was a mistake, feel free to contact us.";
                 } elseif ($type == "5") {
                     // teacher ended class
-                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course: {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
                     $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                    $emailMessage = "<b>DETAILS OF LESSON</b><br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Attachement Details:</b> $domain" : null) . "\n";
+                    $emailMessage = "<b>DETAILS OF LESSON</b><br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Attachement Details:</b> $domain" : null) . "\n";
                 } elseif ($type == "6") {
                     // teacher absent
                     $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
@@ -774,7 +774,7 @@ class Controller extends BaseController
                     if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
                         // parent want invoice to email
 
-                        Mail::to($email)->queue(new classSession($message));
+                        Mail::to($email)->queue(new ClassSession($message));
                         return true;
                     }
                 }
@@ -786,7 +786,7 @@ class Controller extends BaseController
             } elseif ($invoicey->class_updates == '4') {
                 // email
                 // return $emailData['parentName'];
-                Mail::to($email)->queue(new classSession($message));
+                Mail::to($email)->queue(new ClassSession($message));
                 return true;
             }
         }
@@ -1306,8 +1306,8 @@ class Controller extends BaseController
             $emailData = [
                 "message" => $emailMessage,
             ];
-            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-            // $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
+            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+             $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -1494,7 +1494,7 @@ class Controller extends BaseController
             $emailData = [
                 "message" => $emailMessage,
             ];
-            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
             $this->sendRecurringAndNonRecurring($email_manager, $sendToPhone, $sendToGroup, $whatsappMessage, $emailData);
         }
     }
@@ -1690,12 +1690,12 @@ class Controller extends BaseController
 
         if (is_null($customMessage)) {
             $AppMessage = "Course Update, Your course with " . "Student " . $studentName. " has been marked as ";
-            $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course Name: *$courseName*\n*" ."Student ".$studentName . "*\n* has been marked as ";
+            $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course : *$courseName*\n*" ."Student ".$studentName . "*\n* has been marked as ";
             $emailMessage = "<b>Course Update </b>";
 
             if ($status == 0) {
                 $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
-                $whatsappMessage = "*Course Created:*\n Your course Name: *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
+                $whatsappMessage = "*Course Created:*\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
                 $emailMessage = "<b>Course Created</b>";
             } elseif ($status == 1) {
                 $AppMessage .= "Active";

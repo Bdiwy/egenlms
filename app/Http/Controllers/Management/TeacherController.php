@@ -16,6 +16,8 @@ use App\Models\Invoice;
 use App\Models\BounsFine;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\Payment_mode;
+use App\Models\Country;
 use App\Models\Currency;
 use Carbon\CarbonPeriod;
 use App\Models\Conflicts;
@@ -132,20 +134,23 @@ class TeacherController extends Controller
         $inputs['timezone_diff'] = $selectTz;
         $inputs['member_id'] = json_encode($request->member_id);
         $teacher = Teacher::create($inputs);
-       $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
-        foreach ($categories as $category) {
-            // Decode the existing member IDs JSON to an array
-            $existingMembers = json_decode($category->members, true) ?? [];
+        if(!is_null($request->member_id)){
+            $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+            foreach ($categories as $category) {
+                // Decode the existing member IDs JSON to an array
+                $existingMembers = json_decode($category->members, true) ?? [];
 
-            // Add the new member ID to the existing array
-            $existingMembers[] =(string)$teacher->id;
+                // Add the new member ID to the existing array
+                $existingMembers[] =(string)$teacher->id;
 
-            // Encode the array back to JSON
-            $updatedMembers = json_encode($existingMembers);
+                // Encode the array back to JSON
+                $updatedMembers = json_encode($existingMembers);
 
-            // Update the "members" attribute of the category with the updated member IDs
-            $category->update(['members' => $updatedMembers]);
+                // Update the "members" attribute of the category with the updated member IDs
+                $category->update(['members' => $updatedMembers]);
+            }
         }
+
         if ($this->isWhatsappAvailable()) {
             if (!is_null($inputs['group_name'])) {
                 $groupID = $this->getGroupId($inputs['group_name']);
@@ -1751,8 +1756,45 @@ class TeacherController extends Controller
         }
         return redirect()->back();
     }
+    public function updateTimeZoneTeacher(Request $request, $id)
+    {
+        try {
+            return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
+        } catch (Exception $e) {
+            DB::rollback();
+            // return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
+            return redirect()->route('management.editTimeZoneTeacher', $id)->with('danger', "$e");
+        }
+    }
+    public function editTimeZoneTeacher($id)
+    {
+        $resource = $this->resource;
+        $data = Teacher::FindOrFail($id);
+        $countries = Country::select('id', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+            ->where(function ($query) {
+                $query->where([['status', '=', 4]])
+                    ->orWhere([['status', '=', 8]]);
+            })
+            ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()
+            ->where(function ($query) {
+                $query->where([['status', '=', 0]])
+                    ->orWhere([['status', '=', 1]])
+                    ->orWhere([['status', '=', 2]]);
+            })->pluck('family_member_id');
 
+        $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students)->get();
+        $count_of_teacher_students = count($list_of_teacher_students);
+        $timeline = Activity::where([['subject_id', $id], ['log_name', 'Teacher']])->orderBy('id', 'DESC')->paginate(150);
 
+        return view('management.views.teachers.show_timezone', compact('resource', 'data',  'total_teaching_hours',
+            'count_of_teacher_students',
+            'list_of_teacher_students',
+            'timeline', 'countries', 'payment_mode'));
+    }
     public
     function search(Request $request)
     {

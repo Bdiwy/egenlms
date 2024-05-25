@@ -624,6 +624,7 @@ class MemberCourseController extends Controller
                     $invoice->price = $total_member_course_price;
                     $invoice->currency = $parent->currency;
                     $invoice->status = 0;
+                    $invoice->fees = round($parent->fees, 1) / 100;
                     $invoice->due_date = date('Y-m-d', time());
                     $invoice->parent_id = $parent->id;
                     $invoice->member_course_id = ["$member_course->id"];
@@ -1973,16 +1974,17 @@ class MemberCourseController extends Controller
     public function destroy($id, $student_id, $member_course_id)
     {
         try {
+            DB::beginTransaction();
             $member_course = MemberCourse::withTrashed()->find($member_course_id);
             if (is_null($member_course->deleted_at)) {
+//                $member_course->default_course->delete();
                 $member_course->delete();
-                $member_course->default_course->delete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->delete();
                 session()->flash('success', "Deleted successfully");
             } else {
+//                $member_course->default_course->forceDelete();
                 $member_course->forceDelete();
-                $member_course->default_course->forceDelete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
                 session()->flash('success', "Force delete successfully");
