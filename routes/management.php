@@ -64,30 +64,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
     Route::post('update-password', 'LoginController@updatePassword')->name('updatePassword');
 });
 
-Route::get('update-nullable-group-student', function () {
-    $students = Student::select('id', 'group_name')->whereNull('group_id')->get();
-    $con = new Controller;
-    foreach ($students as $student) {
-        $group_name = $student->group_id;
-        $groupID = $con->getGroupId($group_name);
-        Student::find($student->id)->update([
-            'group_id' => $groupID
-        ]);
-    }
-});
 
-Route::get('update-nullable-group-teacher', function () {
-
-    $students = Teacher::select('id', 'group_name')->whereNull('group_id')->get();
-    $con = new Controller;
-    foreach ($students as $student) {
-        $group_name = $student->group_id;
-        $groupID = $con->getGroupId($group_name);
-        Teacher::find($student->id)->update([
-            'group_id' => $groupID
-        ]);
-    }
-});
 Route::get('run', function () {
 //    return true;
 
@@ -120,6 +97,31 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     });
     Route::get('nullable-group-teacher', function () {
         return view('get_all_null_teacher');
+    });
+
+    Route::get('update-nullable-group-student', function () {
+        $students = Student::select('id', 'group_name')->whereNull('group_id')->get();
+        $con = new Controller;
+        foreach ($students as $student) {
+            $group_name = $student->group_id;
+            $groupID = $con->getGroupId($group_name);
+            Student::find($student->id)->update([
+                'group_id' => $groupID
+            ]);
+        }
+    });
+
+    Route::get('update-nullable-group-teacher', function () {
+
+        $students = Teacher::select('id', 'group_name')->whereNull('group_id')->get();
+        $con = new Controller;
+        foreach ($students as $student) {
+            $group_name = $student->group_id;
+            $groupID = $con->getGroupId($group_name);
+            Teacher::find($student->id)->update([
+                'group_id' => $groupID
+            ]);
+        }
     });
 
     Route::get('home', 'HomeController@index')->name('home');
