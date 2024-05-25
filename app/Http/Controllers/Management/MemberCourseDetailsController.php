@@ -800,7 +800,7 @@ class MemberCourseDetailsController extends Controller
             $session = MemberCourseDetails::findOrFail($request->session_id);
             $teacher_tz = teacher_tz($request->teacher_id);
             $duration_diff = $request->duration - $session->duration;
-
+            $request->date = $session->student_date;
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
             if ($request->teacher_id != $session->teacher_id) {
@@ -864,7 +864,7 @@ class MemberCourseDetailsController extends Controller
             session()->flash('success', "Session Updated Successfully");
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('success', $e->getMessage());
+            session()->flash('danger', $e->getMessage());
         }
         return back();
     }

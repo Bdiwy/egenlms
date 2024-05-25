@@ -32,6 +32,12 @@
         </a>
     </li>
 
+    <li class="nav-item">
+        <a class="nav-link {{ active_route('teacher/teacher-editTimeZoneTeacher') }}"
+           href="{{ route('management.teachers.editTimeZoneTeacher', $data->id) }}"><i
+                class="bx bx-bell me-1"></i>Settings
+        </a>
+    </li>
     <li class="nav-item d-flex ms-2">
 
         <div class="btn-group">

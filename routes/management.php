@@ -64,7 +64,30 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
     Route::post('update-password', 'LoginController@updatePassword')->name('updatePassword');
 });
 
+Route::get('update-nullable-group-student', function () {
+    $students = Student::select('id', 'group_name')->whereNull('group_id')->get();
+    $con = new Controller;
+    foreach ($students as $student) {
+        $group_name = $student->group_id;
+        $groupID = $con->getGroupId($group_name);
+        Student::find($student->id)->update([
+            'group_id' => $groupID
+        ]);
+    }
+});
 
+Route::get('update-nullable-group-teacher', function () {
+
+    $students = Teacher::select('id', 'group_name')->whereNull('group_id')->get();
+    $con = new Controller;
+    foreach ($students as $student) {
+        $group_name = $student->group_id;
+        $groupID = $con->getGroupId($group_name);
+        Teacher::find($student->id)->update([
+            'group_id' => $groupID
+        ]);
+    }
+});
 Route::get('run', function () {
 //    return true;
 
@@ -135,6 +158,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('students-category', 'StudentController@category')->name('students.category');
     Route::get('families/edit-timezone/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
+    Route::get('teachers/edit-timezone/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editTimeZoneTeacher'])->name('teachers.editTimeZoneTeacher');
+    Route::post('updateTimeZoneTeacher/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'updateTimeZoneTeacher'])->name('teachers.updateTimeZoneTeacher');
 
     Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
     // suspend
