@@ -692,7 +692,7 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
-    
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
