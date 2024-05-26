@@ -156,6 +156,7 @@ class MemberCourseController extends Controller
             'session__id' => 'required',
         ]);
         $this->sendClassUpdateByAllMethods($request->session__id, 5);
+
         return redirect()->back();
     }
 
@@ -664,6 +665,7 @@ class MemberCourseController extends Controller
 
     public function create(Request $request, $id, $family_member_id)
     {
+
         $resource = $this->resource;
         $parent_id = $id;
         $resource['action'] = 'Create Member Course';
@@ -690,6 +692,7 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
+    
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -1864,7 +1867,7 @@ class MemberCourseController extends Controller
 
     public function mark_as_active_unpaid($id)
     {
-        // dd($id);
+
         $data = MemberCourse::find($id)->update([
             'status' => '2'
         ]);

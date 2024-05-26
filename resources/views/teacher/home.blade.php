@@ -543,6 +543,7 @@
                                                                         class='bx bxs-user-x me-1'></i>
                                                                     Cancel</a>
                                                             @endif
+
                                                             @if($item->status == 2 and !is_null($item->t_start_at))
                                                                 <a class="dropdown-item sendReminder"
                                                                    data-csrf_token="{{ csrf_token() }}"
@@ -781,7 +782,7 @@
                     }
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        var routey = "/management/send-session-reminder";
+                        var routey = "/teacher/send-session-reminder";
 
                         $.ajax({
                             url: link + routey,

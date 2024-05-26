@@ -72,7 +72,7 @@
             $final_requests = [];
             foreach ($requesty_classes->get() as $request) {
                 $ssy = App\Models\MemberCourseDetails::select('student_id')->find($request->class_id);
-                if ((($request->status == 0) or (in_array($request->status, [1,2]) and Carbon\Carbon::parse($request->updated_at)->diffInDays($today) < 0)) and !is_null($ssy)) {
+                if ((($request->status == 0) or (in_array($request->status, [1,2]) and Carbon\Carbon::parse($request->updated_at)->diffInDays($today) <= 0)) and !is_null($ssy)) {
                     $final_requests[] = $request;
                 }
             }
