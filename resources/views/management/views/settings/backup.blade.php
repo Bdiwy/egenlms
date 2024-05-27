@@ -20,8 +20,9 @@
                             'class' => 'form-control' . ($errors->has('backup_email') ? ' is-invalid' : null),
                         ]) !!}
                     </div>
-                    <div class="">
+                    <div class="d-flex justify-content-start">
                         <button type="submit" class="btn btn-label-primary mt-4">Save Changes</button>
+                        <a href="{{ route('management.backup.run') }}" class="btn btn-label-warning mt-4" style="margin-left: 6px;">Send Backup Now</a>
                     </div>
                     {!! Form::close() !!}
 

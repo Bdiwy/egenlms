@@ -25,6 +25,12 @@ class SettingsController extends Controller
     public function index()
     {
     }
+    public function runBackup()
+    {
+        // Run the database:backup command
+        \Artisan::call('database:backup');
+        return response()->back()->with('session','download is successful');
+    }
     public function whatsapp()
     {
         return view('management.views.' . $this->resource['view'] . '.whatsapp');

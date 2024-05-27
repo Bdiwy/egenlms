@@ -19,7 +19,7 @@ use GuzzleHttp\Exception\RequestException;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Mail\Devoloper;
-use App\Mail\ManagementCompleteStudents;
+use App\Mail\ConfirmedPaid;
 use App\Mail\ClassReminder;
 use App\Models\Stopstudent;
 use App\Models\UserNotifay;
@@ -563,7 +563,7 @@ class Controller extends BaseController
                         $emailMessage = "*CLASS UPDATE*<br>*Student : $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                     } elseif ($type == "5") {
                         // teacher ended class
-                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student :* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\n the session was ended  *Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
                         $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
                         $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null)  . system_details()->company_name . " Support team";
                     } elseif ($type == "6") {
@@ -692,7 +692,7 @@ class Controller extends BaseController
                     $emailMessage = "<b>CLASS UPDATE</b><br><b>Student : $studentName</b><br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br><b>There will be no Make-up class or adjustment in the invoice for this class.</b><br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br><b>Note:</b> If you believe there was a mistake, feel free to contact us.";
                 } elseif ($type == "5") {
                     // teacher ended class
-                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\n the session was ended *Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
                     $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
                     $emailMessage = "<b>DETAILS OF LESSON</b><br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Attachement Details:</b> $domain" : null) . "\n";
                 } elseif ($type == "6") {
@@ -1119,42 +1119,22 @@ class Controller extends BaseController
                 }
                 $course_type = $parent->course_type;
                 $max_course_duration = $default_course->total_hours * 60;
+                if($parent->invoice_day == '1'){
+                    $startDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addDay()->addMonth();
+                }else{
+                    $startDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addDay();
+                }
 
-                $startDate = Carbon::parse($course_memebr_id->student_date)->addDay();
                 $currentDate = $startDate->copy();
 
                 $total_course_duration = 0;
                 $dates = [];
                 $counter = 0;
                 if ($course_type == "0") {
-                    $invoice_date = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->startOfDay();
-                    $invoice_date_previous = $invoice_date->copy()->subMonth();
-
-                    $invoice_date_next = $invoice_date->copy()->addMonth();
-
-                    // Calculate the differences
-                    $diff_current = abs($startDate->diffInDays($invoice_date, false));
-                    $diff_previous = abs($startDate->diffInDays($invoice_date_previous, false));
-                    $diff_next = abs($startDate->diffInDays($invoice_date_next, false));
-
-                    // Find the closest date
-                    if (
-                        $diff_current <= $diff_previous && $diff_current <= $diff_next
-                    ) {
-                        $currentDate = $invoice_date->copy();
-                    } elseif ($diff_previous <= $diff_current && $diff_previous <= $diff_next) {
-                        $currentDate = $invoice_date_previous->copy();
-                    } else {
-                        $currentDate = $invoice_date_next->copy();
-                    }
-                    $invoice_date->addMonth();
-
+                    $invoice_date = $startDate->subDay()->addMonth();
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
-                } else if ($course_type == "2") {
-                    // subscription
-                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 } else {
                     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                     return redirect()->back()->withInput();
@@ -1174,27 +1154,7 @@ class Controller extends BaseController
                                 return back()->withInput();
                             }
 
-                            if ($course_type == "2") {
-                                if ($total_course_duration >= $max_course_duration) {
-                                    if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
-                                        $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
-                                        $dates[$counter]['duration'] = $remaining;
-                                        $unseen_total_course_duration += $remaining;
-                                    } else {
-                                        $unseen_total_course_duration += $item['duration'];
-                                        $dates[$counter]['duration'] = $item['duration'];
-                                    }
-                                } else {
-                                    if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                                        $remaining = $max_course_duration - $total_course_duration;
-                                        $dates[$counter]['duration'] = $remaining;
-                                        $total_course_duration += $remaining;
-                                    } else {
-                                        $total_course_duration += $item['duration'];
-                                        $dates[$counter]['duration'] = $item['duration'];
-                                    }
-                                }
-                            } else if ($course_type == "1") {
+                            if ($course_type == "1") {
                                 if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                     $remaining = $max_course_duration - $total_course_duration;
                                     $dates[$counter]['duration'] = $remaining;
@@ -1215,12 +1175,9 @@ class Controller extends BaseController
                     }
                     $currentDate->addDay();
                     if ($course_type == "0") {
-                        $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                        $condition = $currentDate->format('Y-m-d') <= $invoice_date->format('Y-m-d');
                     } else if ($course_type == "1") {
                         $condition = $total_course_duration < $max_course_duration;
-                    } else if ($course_type == "2") {
-                        // subscription
-                        $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                     }
                 }
 
@@ -1229,11 +1186,7 @@ class Controller extends BaseController
                     $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
-                } else if ($course_type == "2") {
-                    // subscription
-                    $total_member_course_price = $parent->hour_rate * $total_member_course_hours;
                 }
-
                 $new_course->price = $total_member_course_price;
                 $new_course->total_hours = $total_member_course_hours;
                 $new_course->save();
@@ -1319,6 +1272,9 @@ class Controller extends BaseController
     {
         $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'teacher_id', 'parent_id', 'status')->find($class_id);
         $old_course = MemberCourse::find($course_memebr_id->member_course_id);
+        if ($old_course->status == '5'){
+            return redirect()->back();
+        }
         $old_course->update([
             'status' => '5',
         ]);
@@ -1349,6 +1305,7 @@ class Controller extends BaseController
         $currentDate_all = $this->Start_new_date();
         $largestStudentDates = Carbon::parse($currentDate_all)->addDay();
         $currentDate = $largestStudentDates->copy();
+        $total_member_course_hours = $total_course_duration / 60;
         $total_member_course_hours = $total_course_duration / 60;
         if ($parent->invoice_type == '2' && $parent->course_type == '2') {
             // is recurring
@@ -1959,12 +1916,31 @@ class Controller extends BaseController
             // whatsapp
             $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
         }
-//        return $email;
         if ($email) {
             // email
             Mail::to($email)->queue(new SalaryTeacher($emailData));
-            return true;
         }
+    }
+    public function sendConfirmationInvoicesPaid($invoice,$type)
+    {
+        $parent = Student::find($invoice);
+        $setting = Setting::select('email_info')->first();
+
+        $parent_name = $parent->first_name ." ". $parent->last_name;
+        $emailMessage = "The invoice has been paid successfully ";
+
+        $emailData = [
+            "parent_name" => $type == 0 ? $parent_name : "Management",
+            "message" => $emailMessage,
+        ];
+        if ($type == 0){
+            $email =$parent->email;
+        }
+        elseif ($type == 1){
+            $email=$setting->email_info;
+        }
+            Mail::to($email)->queue(new ConfirmedPaid($emailData));
+
     }
 
 

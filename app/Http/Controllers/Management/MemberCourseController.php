@@ -156,6 +156,7 @@ class MemberCourseController extends Controller
             'session__id' => 'required',
         ]);
         $this->sendClassUpdateByAllMethods($request->session__id, 5);
+
         return redirect()->back();
     }
 
@@ -232,8 +233,13 @@ class MemberCourseController extends Controller
 
         if ($course_type == "0") {
             $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
+
             if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                 $invoice_date->addMonth();
+            }
+            $monthDifference = $invoice_date->diffInMonths($startDate, false);
+            if($startDate > $invoice_date ){
+                $invoice_date->addMonth($monthDifference +1);
             }
             $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
         } else if ($course_type == "1") {
@@ -404,6 +410,10 @@ class MemberCourseController extends Controller
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
                 if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
+                }
+                $monthDifference = $invoice_date->diffInMonths($startDate, false);
+                if($startDate > $invoice_date ){
+                    $invoice_date->addMonth($monthDifference +1);
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
@@ -664,6 +674,7 @@ class MemberCourseController extends Controller
 
     public function create(Request $request, $id, $family_member_id)
     {
+
         $resource = $this->resource;
         $parent_id = $id;
         $resource['action'] = 'Create Member Course';
@@ -690,6 +701,7 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -724,7 +736,11 @@ class MemberCourseController extends Controller
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
                 if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
+                     $invoice_date->addMonth();
+                }
+                $monthDifference = $invoice_date->diffInMonths($startDate, false);
+                if($startDate > $invoice_date ){
+                    $invoice_date->addMonth($monthDifference +1);
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
@@ -736,8 +752,10 @@ class MemberCourseController extends Controller
                 session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                 return redirect()->back()->withInput();
             }
+
             while ($condition) {
                 foreach ($request->schedule as $item) {
+
                     // Check if the value is present and matches the current day's English day name
                     if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
                         if (!$item['time']) {
@@ -790,7 +808,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                        $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
@@ -1864,7 +1882,7 @@ class MemberCourseController extends Controller
 
     public function mark_as_active_unpaid($id)
     {
-        // dd($id);
+
         $data = MemberCourse::find($id)->update([
             'status' => '2'
         ]);

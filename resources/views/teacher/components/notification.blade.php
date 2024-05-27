@@ -17,7 +17,7 @@
             $final_requests = [];
             foreach ($requesty_classes->get() as $request) {
                 $ssy = App\Models\MemberCourseDetails::select('student_id')->find($request->class_id);
-                if ((($request->status == 0) or (in_array($request->status, [1,2]) and Carbon\Carbon::parse($request->updated_at)->diffInDays($today) < 0)) and !is_null($ssy)) {
+                if ((($request->status == 0) or (in_array($request->status, [1,2]) and Carbon\Carbon::parse($request->updated_at)->diffInDays($today) <= 0)) and !is_null($ssy)) {
                     $final_requests[] = $request;
                 }
             }
@@ -58,8 +58,8 @@
                                             <span class="badge bg-success">Accepted</span>
                                         @elseif($reqy->status == '2')
                                             <span class="badge bg-danger">rejected</span>
-                                    <div>{{ $reqy->message }}</div>
-                                    @endif
+                                            <div>{{ $reqy->message }}</div>
+                                        @endif
                                     </p>
                                     <small class="text-muted">{{ $reqy->updated_at->diffForHumans() }}</small>
                                 </div>
