@@ -566,9 +566,9 @@ public function getTeacherSchedule($teacher_id)
                 "timezone" => $this->timezone(),
                 "user_type" => '1',  # 1-> student # 2-> teacher
             ]);
-
+            $this->sendClassUpdateByAllMethods($request->class_id, "9");  // student
             return response()->json([
-                'msg' => "Sent request successfully",
+                'msg' => "Sent request successfully, You still have to be in the class on time until you receive a response from Admin ",
                 'status' => 1
             ]);
         }
