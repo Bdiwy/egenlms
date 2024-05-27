@@ -533,6 +533,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system/emails/save', 'SettingsController@emailsAdd')->name('add.emails');
     Route::DELETE('system/emails/destroy/{id}', 'SettingsController@emailsDestroy')->name('destroy.emails');
     Route::get('system/backup', 'SettingsController@backup')->name('backup-settings');
+    Route::get('/run-backup', 'SettingsController@runBackup')->name('backup.run');
     Route::get('system/socila-media', 'SettingsController@SocilaMedia')->name('socila-media');
     Route::get('system/notification', 'SettingsController@notification')->name('notification-settings');
     Route::post('system/notification/store', 'SettingsController@notificationupdate')->name('notificationupdate');

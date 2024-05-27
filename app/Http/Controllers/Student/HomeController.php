@@ -406,14 +406,16 @@ public function getTeacherSchedule($teacher_id)
 
     public function history($id)
     {
+        $parentid = $this->id();
+//       return $id = Auth::guard('student')->user()->id;
         $sname = student_name($id);
         $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'ASC')->paginate(30);
-
-        return view('student.views.history', compact('data', 'sname'));
+        $students =FamilyMembers::where('parent_id',$parentid)->get();
+        return view('student.views.history', compact('data','students', 'sname'));
     }
     public function history_fillter(Request $request)
     {
-        $filter = $request->filter;
+             $filter = $request->filter;
             $parentid = $this->id();
             $students = FamilyMembers::where('parent_id', $parentid)->get();
             // Get the student's ID from the request
@@ -564,9 +566,9 @@ public function getTeacherSchedule($teacher_id)
                 "timezone" => $this->timezone(),
                 "user_type" => '1',  # 1-> student # 2-> teacher
             ]);
-
+            $this->sendClassUpdateByAllMethods($request->class_id, "9");  // student
             return response()->json([
-                'msg' => "Sent request successfully",
+                'msg' => "Sent request successfully, You still have to be in the class on time until you receive a response from Admin ",
                 'status' => 1
             ]);
         }
@@ -596,7 +598,8 @@ public function getTeacherSchedule($teacher_id)
         if ($payment_mode->payment_method != 1) {
             $payment_mode = Payment_mode::where('payment_method', 1)->first();
         }
-
+        $this->sendConfirmationInvoicesPaid($data->parent->id,0);
+        $this->sendConfirmationInvoicesPaid($data->parent->id,1);
         return view('student.views.payinvoice', compact('data', 'courses', 'payment_mode'));
     }
 
@@ -616,6 +619,8 @@ public function getTeacherSchedule($teacher_id)
             $payment_mode = Payment_mode::where('payment_method', 2)->first();
         }
         $secdrft = $this->createStripeOrderSecetKey($data, $payment_mode->key2);
+        $this->sendConfirmationInvoicesPaid($data->parent->id ,0);
+        $this->sendConfirmationInvoicesPaid($data->parent->id,1);
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft', 'payment_mode'));
     }
 
@@ -667,6 +672,7 @@ public function getTeacherSchedule($teacher_id)
         //         $callback; # serial number of invoice
         //         $request;
         // $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
+
         $invoice_serial = base64_decode($callback);
         $invoice = Invoice::with('parent')->where('serial', $invoice_serial)->first();
 

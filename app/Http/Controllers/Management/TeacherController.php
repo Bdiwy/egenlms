@@ -209,16 +209,16 @@ class TeacherController extends Controller
 
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
-            'city' => 'required',
-            'country' => 'required',
-            'timezone' => 'required',
+//            'city' => 'required',
+//            'country' => 'required',
+//            'timezone' => 'required',
             'status' => 'required',
             'zoom_email' => 'nullable',
             'zoomPassword' => 'nullable',
             'fine_per_hour' => 'required|min:0',
             'zoom_meeting_link' => 'nullable',
             'group_name' => 'nullable',
-
+            'alt_phone'=>'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -256,7 +256,7 @@ class TeacherController extends Controller
                 $category->update(['members' => $updatedMembers]);
             }
      if ($request->member_id){
-     $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+           $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
      foreach ($categories as $category) {
         // Decode the existing member IDs JSON to an array
         $existingMembers = json_decode($category->members, true) ?? [];
@@ -273,7 +273,7 @@ class TeacherController extends Controller
 }
 
 
-            $categories = UserCategory::where('type', 1)->get();
+                $categories = UserCategory::where('type', 1)->get();
 
             // if ($request->image) {
             //     if (strpos($teacher->image, '/uploads/') !== false) {
@@ -288,7 +288,7 @@ class TeacherController extends Controller
                     ['password' => $inputs['password']]
                 );
             }
-            $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
+//            $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
             if ($this->isWhatsappAvailable()) {
                 if ($request->group_name != $teacher->group_name) {
                     if (!is_null($inputs['group_name'])) {

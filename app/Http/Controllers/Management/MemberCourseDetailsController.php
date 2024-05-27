@@ -320,6 +320,7 @@ class MemberCourseDetailsController extends Controller
 
         $array_ones = [];
         $dura = 0;
+        $hours =
         $Duration = 0;
         $total_hpours_student = $data->total_hours * 60;
         foreach ($array_all as $arr_one) {
@@ -402,6 +403,7 @@ class MemberCourseDetailsController extends Controller
                     'summary' => $request->summary
 
                 ]);
+                $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: []);
             }
 
             $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
@@ -454,7 +456,7 @@ class MemberCourseDetailsController extends Controller
                     }
                 }
             }
-            $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: []);
+
 //            DB::commit();
             return response()->json([
                 'msg' => "Added successfully",
@@ -1814,7 +1816,7 @@ class MemberCourseDetailsController extends Controller
                     $counter += $detail->duration;
                 }
                 if ($detail->status == 8 || $detail->status == 4) {
-                    $dura += $detail->duration;
+                    $dura += ($detail->duration/60);
                 }
                 if ($val < $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
                     $val += $detail->duration;

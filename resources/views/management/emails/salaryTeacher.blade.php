@@ -107,7 +107,7 @@
 
     <h3>Salary Details:</h3>
     <ul>
-      <li><strong>Details:</strong> {{$data['message']}}</li>
+      <li><strong>Details:</strong> {!! $data['message'] !!}</li>
     </ul>
 
     <p>If you have any questions or concerns, please feel free to <a href="https://web.whatsapp.com/send/?phone={{$system->whatsapp}}" class="contact-link">contact us</a>.</p>

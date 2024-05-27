@@ -33,7 +33,7 @@ class DatabaseBackup extends Command
      */
     public function handle()
     {
-        $email = Setting::first()->backup_email;
+         $email = Setting::first()->backup_email;
 
         if (!is_null($email)) {
             $filename = "backup-" . Carbon::now()->format('Y-m-d') . ".gz";
