@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Management;
 
 use App\Models\City;
+use App\Models\Dropdowncourse;
 use App\Models\MemberCourseDetails;
 use App\Models\State;
 use App\Models\Country;
@@ -84,17 +85,47 @@ class SettingsController extends Controller
     public function notification()
     {
         $data = SystemNotify::first();
-        return view('management.views.' . $this->resource['view'] . '.notification', compact('data'));
+        $drop = Dropdowncourse::first();
+        return view('management.views.' . $this->resource['view'] . '.notification', compact('data','drop'));
     }
     public function notificationupdate(Request $request)
     {
+//        return $request;
         ////////////////////////////
         $item = SystemNotify::find($request->id);
 
-        $inputs = $request->only(["appnotifiy", "invoice","invoicereminder", "class_updates", "classreminder", 'classreminderteacher', "courseupdates_student", "course_updates", "family_status", "salaries",]);
-
-
+      $inputs = $request->only(["appnotifiy", "invoice","invoicereminder", "class_updates", "classreminder", 'classreminderteacher', "courseupdates_student", "course_updates", "family_status", "salaries",]);
         $item->update($inputs);
+        $drop = Dropdowncourse::first();
+
+        // Update the relevant fields in Dropdowncourse based on the inputs
+        if (isset($inputs['course_updates']) && $inputs['course_updates']) {
+            $drop->update(['columnteacher1' => 1,]);
+        } else {
+            $drop->update(['columnteacher1' => 0,]);
+        }
+        if (isset($inputs['courseupdates_student']) && $inputs['courseupdates_student']) {
+            $drop->update(['columnstudent1' => 1]);
+        }else{
+            $drop->update(['columnstudent1' => 0]);
+        }
+        if ($drop) {
+            // Prepare the update data
+            $updateData = [
+                'columnstudent2' => $request->has('columnstudent2') ? 1 : 0,
+                'columnstudent3' => $request->has('columnstudent3') ? 1 : 0,
+                'columnstudent4' => $request->has('columnstudent4') ? 1 : 0,
+                'columnstudent5' => $request->has('columnstudent5') ? 1 : 0,
+                'columnteacher2' => $request->has('columnteacher2') ? 1 : 0,
+                'columnteacher3' => $request->has('columnteacher3') ? 1 : 0,
+                'columnteacher4' => $request->has('columnteacher4') ? 1 : 0,
+                'columnteacher5' => $request->has('columnteacher5') ? 1 : 0,
+            ];
+
+            // Update the Dropdowncourse record with the prepared data
+            $drop->update($updateData);
+        }
+
         session()->flash('success', 'Update Successfully');
         return redirect()->back();
     }
