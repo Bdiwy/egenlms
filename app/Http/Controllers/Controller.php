@@ -1178,7 +1178,7 @@ class Controller extends BaseController
                     }
                     $currentDate->addDay();
                     if ($course_type == "0") {
-                        $condition = $currentDate->format('Y-m-d') <= $invoice_date->format('Y-m-d');
+                        $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                     } else if ($course_type == "1") {
                         $condition = $total_course_duration < $max_course_duration;
                     }
@@ -1607,7 +1607,7 @@ class Controller extends BaseController
             if ($convertedTime->isSameDay()) {
                 $new_filter_arr_value = $filteredArr['value'];
             } else if ($convertedTime->isNextDay()) {
-                $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
+                $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;  
                 $new_filter_arr_value = day_name($newindex, 'short');
             } else {
                 $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
@@ -1652,53 +1652,65 @@ class Controller extends BaseController
         $send_message_to_student_status_course =0;
         $send_message_to_student_end_course =0;
         $send_message_to_teacher_create_course =0;
-        $send_message_to_teacher_end_course =0;
+        $send_message_to_teacher_edit_course =0;
 
         if (is_null($customMessage)) {
                 $AppMessage = "Course Update, Your course with " . "Student " . $studentName . " has been marked as ";
                 $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course : *$courseName*\n*" . "Student " . $studentName . "*\n* has been marked as ";
                 $emailMessage = "<b>Course Update </b>";
             if ($status == 0) {
-                if ($drop->columnstudent1 && $drop->columnstudent2){
+                if ($drop->columnstudent1 && $drop->columnstudent2 && $reciever==0 ){
                     $send_message_to_student_create_course = 1;
                 }
-                if ($drop->columnteacher1 && $drop->columnteacher2){
+                if ($drop->columnteacher1 && $drop->columnteacher2  && $reciever==1  ){
                     $send_message_to_teacher_create_course = 1;
                 }
                 $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
                 $whatsappMessage = "*Course Created:*\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
                 $emailMessage = "<b>Course Created</b>";
             } elseif ($status == 1) {
-                $send_message_to_student_status_course =1;
-                $AppMessage .= "Active";
+                if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
+                    $send_message_to_student_status_course =1;
+                }                $AppMessage .= "Active";
                     $whatsappMessage .= "*Active*\n\n*" . system_details()->company_name . "* Support team";
                     $emailMessage .= "<b>Active</b><br>";
             } elseif ($status == 2) {
-                $send_message_to_student_status_course =1;
-                $AppMessage .= "Active & Unpaid";
+                if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
+                    $send_message_to_student_status_course =1;
+                }                $AppMessage .= "Active & Unpaid";
                     $whatsappMessage .= "*Active & Unpaid*\n\n*" . system_details()->company_name . "* Support team";
                     $emailMessage .= "<b>Active & Unpaid</b><br>";
 
             } elseif ($status == 3) {
-                $send_message_to_student_status_course =1;
-                $AppMessage .= "Suspended";
+                if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
+                    $send_message_to_student_status_course =1;
+                }                $AppMessage .= "Suspended";
                     $whatsappMessage .= "*Suspended*\n\n*" . system_details()->company_name . "* Support team";
                     $emailMessage .= "<b>Suspended</b><br>";
 
             } elseif ($status == 4) {
-                $send_message_to_student_status_course =1;
+
                     $AppMessage .= "Indebt";
                     $whatsappMessage .= "*Indebt*\n\n*" . system_details()->company_name . "* Support team";
                     $emailMessage .= "<b>Indebt</b><br>";
 
             } elseif ($status == 5) {
-                $send_message_to_student_status_course =1;
+                if ($drop->columnstudent1 && $drop->columnstudent5  && $reciever==0 ){
+                    $send_message_to_student_end_course =1;
+                }
                 $AppMessage .= "Completed";
                     $whatsappMessage .= "*Completed*\n\n*" . system_details()->company_name . "* Support team";
                     $emailMessage .= "<b>Completed</b><br>";
 
             } elseif ($status == 6) {
 //                $member_course->default_course->teacher_id == $member_course->teacher_id
+                if ($drop->columnstudent1 && $drop->columnstudent3  && $reciever == 0 ){
+                    $send_message_to_student_edit_course = 1;
+                }
+                if ($drop->columnteacher1 && $drop->columnteacher3  && $reciever == 1 ){
+                    $send_message_to_teacher_edit_course = 1;
+                }
+
                     if (1) {
                         $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
                         $whatsappMessage = "*Course Updated:*\n\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been updated!\n-----------------------\n*The course schedule :*\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)) . "\n\n*" . system_details()->company_name . "* Support team";
@@ -1707,8 +1719,7 @@ class Controller extends BaseController
                         $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
                         $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".\nTeacher has changed and your new teacher is " . teacher_name($teacher_id) . "\n";
                         // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
-
-                }
+                    }
             }
             // $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
             // $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg));
@@ -1727,10 +1738,9 @@ class Controller extends BaseController
             ];
 
         $invoicey = SystemNotify::select($courseupdate, 'appnotifiy')->first();
-//return  $invoicey[$courseupdate];
+
         if ($invoicey->appnotifiy == '1') {
             // is push notification
-
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
             if (!is_null($fcmToken)) {
@@ -1755,21 +1765,19 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'course_updates_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-                    if($drop->columnstudent1 && $drop->columnstudent4 || $drop->columnstudent3 || $drop->columnstudent5 || $send_message_to_student_create_course) {
+                    if($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
                         $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
                     }
-                    if($drop->columnteacher1 && $send_message_to_teacher_create_course || ) {
-                        if ($drop->columnstudent3) {
+                    if($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course) {
                             $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
-                        }
                     }
                 }
                 if ($userSetting->key == 'course_updates_by_email' && $userSetting->value == '1') {
                     // parent want invoice to email
-                    if($drop->columnstudent1 && $drop->columnstudent4 || $drop->columnstudent3 || $drop->columnstudent5 || $send_message_to_student_create_course) {
+                    if($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
                         Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
                     }
-                    if($drop->columnteacher1 && $send_message_to_student_create_course || $drop->columnteacher3 ) {
+                    if($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course ) {
                         Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
                     }
                 }
@@ -1778,16 +1786,19 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey[$courseupdate] == '3') {
             // whatsapp
-              if($drop->columnstudent1 && $drop->columnstudent4 || $drop->columnstudent3 || $drop->columnstudent5 || $send_message_to_student_create_course) {
+              if($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
                   $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
               }
-            if($drop->columnteacher1 && $drop->columnteacher2 || $drop->columnteacher3 ) {
+            if( $send_message_to_teacher_create_course || $send_message_to_teacher_edit_course ) {
                 $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
             }
         } elseif ($invoicey[$courseupdate] == '4') {
-            if($drop->columnteacher1 && $drop->columnteacher2 || $drop->columnteacher3 ) {
+            if ($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course) {
                 Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
 
+            }
+            if ($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
+                Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
             }
         }
 

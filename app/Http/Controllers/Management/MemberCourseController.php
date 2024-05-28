@@ -943,7 +943,7 @@ class MemberCourseController extends Controller
                 ]);
             }
             $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
-            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
+            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student", reciever: 0);
             DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->back();
