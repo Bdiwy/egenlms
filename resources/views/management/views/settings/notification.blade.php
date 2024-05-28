@@ -148,6 +148,15 @@
                                             </option>
                                             <option value="4" {{ $data->course_updates == '4' ? 'selected' : '' }}>Email
                                             </option>
+
+                                            <div class="form-check form-check-inline mt-5">
+                                                <input class="form-check-input" type="checkbox" name="columnteacher2" value="1" {{ $drop->columnteacher2 ? 'checked' : '' }} />
+                                                <label class="form-check-label" for="inlineCheckbox1">Create</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="columnteacher3" value="1" {{ $drop->columnteacher3 ? 'checked' : '' }} />
+                                                <label class="form-check-label" for="inlineCheckbox2">Edit</label>
+                                            </div>
                                         </select>
                                     </td>
                                 </tr>
@@ -168,6 +177,23 @@
                                             </option>
                                             <option value="4" {{ $data->courseupdates_student == '4' ? 'selected' : '' }}>Email
                                             </option>
+                                            <div class="form-check form-check-inline mt-5">
+                                                <input class="form-check-input" type="checkbox" name="columnstudent2" value="1" {{ $drop->columnstudent2 ? 'checked' : '' }}/>
+                                                <label class="form-check-label" for="inlineCheckbox1">Create</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="columnstudent3" value="1" {{ $drop->columnstudent3 ? 'checked' : '' }}/>
+                                                <label class="form-check-label" for="inlineCheckbox2">Edit</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="columnstudent4" value="1" {{ $drop->columnstudent4 ? 'checked' : '' }}/>
+                                                <label class="form-check-label" for="inlineCheckbox3">Status</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="columnstudent5" value="1" {{ $drop->columnstudent5 ? 'checked' : '' }}/>
+                                                <label class="form-check-label" for="inlineCheckbox4">Complete</label>
+                                            </div>
+
                                         </select>
                                     </td>
                                 </tr>
