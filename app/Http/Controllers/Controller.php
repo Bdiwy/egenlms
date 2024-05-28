@@ -1119,19 +1119,20 @@ class Controller extends BaseController
                 }
                 $course_type = $parent->course_type;
                 $max_course_duration = $default_course->total_hours * 60;
-                if($parent->invoice_day == '1'){
-                    $startDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addDay()->addMonth();
-                }else{
-                    $startDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addDay();
-                }
-
+                $startDate = Carbon::parse($course_memebr_id->student_date)->addDay();
                 $currentDate = $startDate->copy();
-
                 $total_course_duration = 0;
                 $dates = [];
                 $counter = 0;
                 if ($course_type == "0") {
-                    $invoice_date = $startDate->subDay()->addMonth();
+                    if ($parent->invoice_day == '1') {
+                        $currentDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addMonth();
+                    } else {
+                        $currentDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day);
+                    }
+
+                    $invoice_date = $currentDate->copy()->subDay()->addMonth();
+
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
