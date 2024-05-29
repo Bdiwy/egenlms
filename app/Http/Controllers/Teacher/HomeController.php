@@ -32,6 +32,7 @@ class HomeController extends Controller
 {
     private $id;
     private $timezone;
+
     public function deleteStudent($id)
     {
         Advertis::where('id', $id)->update([
@@ -43,6 +44,7 @@ class HomeController extends Controller
 
         return redirect()->back();
     }
+
     public function index(Request $request)
     {
 
@@ -114,20 +116,17 @@ class HomeController extends Controller
         $setting = Setting::select('start_date', 'end_date')->first();
         $currentMonth = date('m');
         $currentYear = date('Y');
-        if($setting->start_date > $setting->end_date && $setting->end_date != 0){
-            $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-            $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);
-        }
-        else
-        {
-            if($setting->end_date =='0'){
+        if ($setting->start_date > $setting->end_date && $setting->end_date != 0) {
+            $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->start_date);
+            $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth + 1, $setting->end_date);
+        } else {
+            if ($setting->end_date == '0') {
                 $lastDayOfMonth = date('t');
-                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->start_date);
                 $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $lastDayOfMonth);
-            }
-            else {
-                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-                $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date);
+            } else {
+                $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->start_date);
+                $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->end_date);
             }
 
         }
@@ -219,6 +218,81 @@ class HomeController extends Controller
         ));
     }
 
+    public function updateTeacherAvailability(Request $request)
+    {
+        $selectedCells = json_decode($request->selectedCells);
+        $status = $request->availability;
+
+        $teacher = Auth::guard("teacher")->user();
+        $id = $teacher->id;
+
+        if (is_null($teacher)) {
+            return response()->json(["msg" => "Teacher Not Found", "status" => -1]);
+        }
+
+        if ($status == 8) {
+            // Remove selected cells from both available and not available schedules
+            $availableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 6]])->first();
+            $notAvailableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 7]])->first();
+
+            if ($availableTeacherCourse) {
+                $availableTimes = json_decode($availableTeacherCourse->schedule);
+                $availableTimes = array_diff($availableTimes, $selectedCells);
+                $availableTeacherCourse->update([
+                    "schedule" => json_encode(array_values($availableTimes)),
+                ]);
+            }
+
+            if ($notAvailableTeacherCourse) {
+                $notAvailableTimes = json_decode($notAvailableTeacherCourse->schedule);
+                $notAvailableTimes = array_diff($notAvailableTimes, $selectedCells);
+                $notAvailableTeacherCourse->update([
+                    "schedule" => json_encode(array_values($notAvailableTimes)),
+                ]);
+            }
+
+            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
+        } else {
+            // Define the statuses
+            $availableStatus = 6;
+            $notAvailableStatus = 7;
+
+            // Define the opposite status
+            $oppositeStatus = $status == $availableStatus ? $notAvailableStatus : $availableStatus;
+
+            // Get the existing opposite schedule
+            $oppositeCourse = MemberCourse::where([["teacher_id", $id], ["status", $oppositeStatus]])->first();
+            if ($oppositeCourse) {
+                $oppositeSchedule = json_decode($oppositeCourse->schedule, true);
+                $updatedOppositeSchedule = array_diff($oppositeSchedule, $selectedCells);
+                $oppositeCourse->update([
+                    "schedule" => json_encode(array_values($updatedOppositeSchedule)),
+                ]);
+            }
+
+
+            // Handle available (status 6) and not available (status 7)
+            $existingAvailabilityCourse = MemberCourse::where([["teacher_id", $id], ["status", $status]])->first();
+
+            if (is_null($existingAvailabilityCourse)) {
+                MemberCourse::create([
+                    "teacher_id" => $id,
+                    "schedule" => json_encode($selectedCells),
+                    "status" => $status,
+                ]);
+            } else {
+                // Merge the new selected cells with the existing schedule
+                $currentSchedule = json_decode($existingAvailabilityCourse->schedule, true);
+                $updatedSchedule = array_unique(array_merge($currentSchedule, $selectedCells));
+                $existingAvailabilityCourse->update([
+                    "schedule" => json_encode(array_values($updatedSchedule)),
+                ]);
+            }
+
+            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
+        }
+    }
+
     public function getTeacherSchedule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -239,44 +313,52 @@ class HomeController extends Controller
             '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
-        $courses = $data->member_courses()->whereIn('status', [1, 2])->get();
+        $courses = $data->member_courses()->whereIn('status', [1, 2, 6, 7])->get();
         if ($courses) {
             $member_courses = $courses;
             foreach ($member_courses as $member_course) {
                 $schedule = $member_course->schedule;
                 $schedule = json_decode($schedule);
                 if ($schedule) {
-                    foreach ($schedule as $sched) {
-                        foreach ($arry_of_days as $index => $arry_of_day) {
-                            if (day_name_fun($sched->value) == day_name_fun($index)) {
+                    if (in_array($member_course->status, [6, 7])) {
+                        $availability = $member_course->status == 6 ? true : false;
+                        foreach ($schedule as $int) {
+                            list($day, $time) = convertIntToDaytime($int);
+                            $arry[$day][$time] = ["availability" => $availability];
+                        }
+                    } else {
+                        foreach ($schedule as $sched) {
+                            foreach ($arry_of_days as $index => $arry_of_day) {
+                                if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
+                                    $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
 
-                                $timeParts = explode(':', $sched->time);
+                                    $timeParts = explode(':', $sched->time);
 
-                                // Create a Carbon instance for the current date and set the time
-                                // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
-                                $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+                                    // Create a Carbon instance for the current date and set the time
+                                    // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                    $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
 
-                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                    $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-                                // Convert the time to the desired timezone
-                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                    // Convert the time to the desired timezone
+                                    $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
 
-                                // Format the converted time as 'h:i a'
-                                $formattedTime = $convertedTime->format('H:i');
+                                    // Format the converted time as 'h:i a'
+                                    $formattedTime = $convertedTime->format('H:i');
 
-                                if ($convertedTime->isSameDay()) {
-                                    $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                                } else if ($convertedTime->isNextDay()) {
-                                    $newindex = (day_name_fun($index) + 8) % 7;
-                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                    if ($convertedTime->isSameDay()) {
+                                        $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                                    } else if ($convertedTime->isNextDay()) {
+                                        $newindex = (day_name_fun($index) + 8) % 7;
+                                        $arry[$newindex][$formattedTime] = $new_data_v1;
+                                    } else {
+                                        $newindex = (day_name_fun($index) + 6) % 7;
+                                        $arry[$newindex][$formattedTime] = $new_data_v1;
+                                    }
                                 } else {
-                                    $newindex = (day_name_fun($index) + 6) % 7;
-                                    $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
-                            } else {
                             }
                         }
                     }
@@ -291,7 +373,7 @@ class HomeController extends Controller
 
     public function studentslist()
     {
-        $data = MemberCourse::select('family_member_id','course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
+        $data = MemberCourse::select('family_member_id', 'course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
         return view('teacher.views.studentslist', compact('data'));
     }
 
@@ -730,7 +812,7 @@ class HomeController extends Controller
             ]);
 
             $this->sendClassUpdateByAllMethods($request->class_id, "4");
-             $session = MemberCourseDetails::find($request->class_id);
+            $session = MemberCourseDetails::find($request->class_id);
             $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
             if (!is_null($member_course_id)) {
 

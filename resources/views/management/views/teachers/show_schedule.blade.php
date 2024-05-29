@@ -266,7 +266,7 @@
                                                     $left_rowspans = 0;
                                                 @endphp
                                             @else
-                                                <td class="text-center" id="{{ $i + day_code(substr($key, 0, 3)) * 96 }}">
+                                                <td class="text-center">
                                                 </td>
                                             @endif
                                         @else
@@ -321,7 +321,8 @@
         </div>
     </div>
 
-
+    <div id="extra-margin" class="h-px-100" style="display: none;">
+    </div>
 @endsection
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
@@ -332,134 +333,9 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
-        $(function() {
-            $('.students_form').on('submit', function(e) {
-                $('.sbmit_btn').html(
-                    `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
-                );
-            })
-            $('.basicFlatpickr').flatpickr();
-
-            $('.timeFlatpickr').flatpickr({
-                enableTime: true,
-                noCalendar: true,
-            });
-
-            $('#parent_id').on('change', function(e) {
-                e.preventDefault();
-                var parentID = $(this).val();
-                var token = $(this).data('token');
-                $.ajax({
-                    url: "{{ route('management.teacher.getFamilyDetails') }}",
-                    method: 'post',
-                    data: {
-                        "_token": token,
-                        "id": parentID,
-                    },
-
-                    beforeSend: function() {
-                        $('#backData').html('<div class="loader"></div>');
-                    },
-                    success: function(data) {
-                        if (data.status == '1') {
-                            $('#available_hours_count').val(data.msg.available_hours_count);
-                            //     // $('#available_hours_count').attr('max', data.msg.available_hours_count);
-                            $('.available_hours_count').html(data.msg.available_hours_count);
-                            $('#student_id').html(data.msg.children);
-                            //     console.log(data.msg.hours);
-                            if (data.msg.hours) {
-                                $('#Hours_Coures').removeClass('d-none');
-                            }
-
-                        }
-                    },
-
-                })
-            });
-            // const button = document.getElementById('kt_docs_sweetalert_html');
-
-        });
-
-        document.addEventListener("DOMContentLoaded", function() {
-            // Get radio buttons and corresponding forms
-            const radioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');
-
-            // Add event listener to each radio button
-            radioButtons.forEach(function(radioButton) {
-                radioButton.addEventListener('change', function() {
-                    if (radioButton.value === '0') {
-                        $('#t_hour_rate').val({{ $data->hour_rate }});
-                        $('#t_hour_rate').prop('disabled', true);
-                    } else if (radioButton.value === '1') {
-                        $('#t_hour_rate').prop('disabled', false);
-                    }
-                });
-            });
-
-            document.getElementById('students_form').addEventListener('submit', function(event) {
-                // Create a hidden input field and set its value to the disabled input field's value
-                $('<input>').attr({
-                    type: 'hidden',
-                    name: 's_hour_rate',
-                    value: $('#s_hour_rate').val()
-                }).appendTo('#students_form');
-                $('<input>').attr({
-                    type: 'hidden',
-                    name: 't_hour_rate',
-                    value: $('#t_hour_rate').val()
-                }).appendTo('#students_form');
-            });
-
-            const teacherradioButtons = document.querySelectorAll('input[name="s_hour_rate_type"]');
-
-            // Add event listener to each radio button
-            teacherradioButtons.forEach(function(radioButton) {
-                radioButton.addEventListener('change', function() {
-                    if (radioButton.value === '0') {
-                        const parent = document.getElementById("parent_id").value;
-                        $.ajax({
-                            url: link + "/management/get-parent-hour-rate",
-                            method: "GET",
-                            data: {
-                                'parent_id': parent
-                            },
-                            success: function(data) {
-                                $('#s_hour_rate').val(data.hour_rate)
-                            }
-                        })
-                        $('#s_hour_rate').prop('disabled', true);
-                    } else if (radioButton.value === '1') {
-                        $('#s_hour_rate').prop('disabled', false);
-                    }
-                });
-            });
-
-            $('#parent_id').on('change', function(e) {
-                const parent_value = document.getElementsByName('s_hour_rate_type');
-                parent_value.forEach(function(radioButton) {
-                    if (radioButton.checked && radioButton.value === "0") {
-                        const parent = document.getElementById("parent_id").value;
-                        $.ajax({
-                            url: link + "/management/get-parent-hour-rate",
-                            method: "GET",
-                            data: {
-                                'parent_id': parent
-                            },
-                            success: function(data) {
-                                $('#s_hour_rate').val(data.hour_rate)
-                            }
-                        })
-                    }
-                });
-            });
-        });
-    </script>
-
-    <script>
         $(document).ready(function() {
             let selectedCells = [];
             var rowspansMap = {!! json_encode($rowspans_map) !!};
-
             // Handle table cell clicks
             function handleTableCellClick() {
                 $('td').click(function() {
@@ -472,7 +348,7 @@
 
                         var count = 0;
                         rowspansMap.forEach(function(item) {
-                            if (item[1] <= colIndex && item[0] === rowIndex + 1) {
+                            if (item[1] < colIndex + 1 && item[0] === rowIndex + 1) {
                                 count++;
                             }
                         });
@@ -491,8 +367,9 @@
 
             // Handle Edit Availability button click
             $('#editAvailabilityButton').click(function() {
-                $('#dropdownButton').hide();
+                $('#editAvailabilityButton').hide();
                 $('#editAvailabilityForm').show();
+                $('#extra-margin').attr('style', "display: block;")
                 // Attach click event handler for table cells
                 handleTableCellClick();
             });
@@ -515,7 +392,7 @@
                     }).then((result) => {
                         if (result.isConfirmed) {
                             $.ajax({
-                                url: "{{ route('management.teachers.schedule.update_availability', $data->id) }}",
+                                url: "{{ route('teacher.schedule.update_availability') }}",
                                 method: "POST",
                                 data: {
                                     selectedCells: JSON.stringify(
@@ -548,19 +425,13 @@
                                         }
 
                                         selectedCells.forEach(cellIndex => {
-                                            $('#' + cellIndex).attr('class',
+                                            $('.selected').attr('class',
                                                 `text-center ${availabilityClass}`
                                             ).text(availabilityText);
                                         });
 
                                         // Clear selected cells
                                         selectedCells = [];
-                                        // Reset UI
-                                        $('td').removeClass('selected');
-
-                                        // Hide form and show dropdown button
-                                        $('#editAvailabilityForm').hide();
-                                        $('#dropdownButton').show();
                                     } else if (data.status === -1) {
                                         Swal.fire({
                                             title: "Error",
@@ -576,15 +447,29 @@
                                             buttonsStyling: false,
                                         });
                                     }
+                                    $('td').off('click');
+                                    $('td').removeClass('selected');
+
+                                    // Hide form and show dropdown button
+                                    $('#editAvailabilityForm').hide();
+                                    $('#editAvailabilityButton').show();
+                                    $('#extra-margin').attr('style', "display: none;")
                                 },
                                 error: function(xhr, status, error) {
                                     // Handle error cases
+                                    $('td').off('click');
+                                    $('td').removeClass('selected');
+
+                                    // Hide form and show dropdown button
+                                    $('#editAvailabilityForm').hide();
+                                    $('#editAvailabilityButton').show();
+                                    $('#extra-margin').attr('style', "display: none;")
                                 }
                             });
                         }
                     });
                 }
-                $('td').off('click');
+
             });
 
 
@@ -596,7 +481,8 @@
                 $('td').off('click');
                 // Hide form and show dropdown button
                 $('#editAvailabilityForm').hide();
-                $('#dropdownButton').show();
+                $('#editAvailabilityButton').show();
+                $('#extra-margin').attr('style', "display: none;")
             });
         });
     </script>
