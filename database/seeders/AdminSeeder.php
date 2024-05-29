@@ -56,18 +56,7 @@ class AdminSeeder extends Seeder
             "family_status" => '0',
             "salaries" => '0',
         ]);
-        Dropdowncourse::create([
-            "columnstudent1" => '0',
-            "columnstudent2" => '0',
-            "columnstudent3" => '0',
-            "columnstudent4" => '0',
-            "columnstudent5" => '0',
-            "columnteacher1" => '0',
-            "columnteacher2" => '0',
-            "columnteacher3" => '0',
-            "columnteacher4" => '0',
-            "columnteacher5" => '0',
-        ]);
+        
         DB::table('settings')->insert([
             'company_name' => 'Egensolve',
             'address' => "15 Giza st,",
