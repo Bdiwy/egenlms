@@ -27,7 +27,7 @@
                 <div class="user-avatar-section">
                     <div class="d-flex align-items-center flex-column">
                         <img class="img-fluid rounded my-4" src="{{ $data->image }}" height="110" width="110"
-                             alt="User avatar"/>
+                            alt="User avatar" />
                         <div class="user-info text-center">
                             <h4 class="mb-2">
                                 {{ $data->first_name . ' ' . $data->last_name }}</h4>
@@ -51,7 +51,8 @@
                                     {{ is_null($total_hours) ? '0' : $total_hours }}
                                 @else
                                     {{ is_null($data->total_hour) ? '0' : $data->total_hour }}
-                                @endif</h5>
+                                @endif
+                            </h5>
                             <span>Total hours</span>
                         </div>
 
@@ -68,52 +69,55 @@
                 <div class="info-container">
                     <ul class="list-unstyled">
                         @permission('parent-phone')
-                        <li class="mb-3">
-                            <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
-                            <span>
+                            <li class="mb-3">
+                                <i class="bx bx-phone"></i> <span class="fw-bold "> Phone:</span>
+                                <span>
                                     <a target="_blank" class="btn btn-small bg-label-primary"
-                                       href="https://web.whatsapp.com/send/?phone={{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
+                                        href="https://web.whatsapp.com/send/?phone={{ $data->phone }}&type=phone_number&app_absent=0">{{ $data->phone }}</a>
 
-                                       @foreach(explode(',', $data->alt_phone) as $alt_phone)
-                                    <a target="_blank"
-                                       href="https://web.whatsapp.com/send/?phone={{ $data->alt_phone }}&type=phone_number&app_absent=0">
-                                             {{ $alt_phone }}/
+                                    @foreach (explode(',', $data->alt_phone) as $alt_phone)
+                                        <a target="_blank"
+                                            href="https://web.whatsapp.com/send/?phone={{ $data->alt_phone }}&type=phone_number&app_absent=0">
+                                            {{ $alt_phone }}/
                                         </a>
-                                @endforeach
-                                @if (!is_null($data->alt_phone))
-
-                                @endif
+                                    @endforeach
+                                    @if (!is_null($data->alt_phone))
+                                    @endif
                                 </span>
-                        </li>
+                            </li>
                         @endpermission
                         <li class="mb-3">
                             <i class="bx bx-user"></i> <span class="fw-bold  "> User Name:</span>
                             <span>{{ $data->user_name }}</span>
                         </li>
                         @permission('parent-email')
-                        <li class="mb-3">
-                            <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
-                            <span>{{ $data->email}}</span> /
-                            @foreach(explode(',', $data->emails) as $email)
-                                <span>{{ $email }} /</span>
-                            @endforeach
-                        </li>
+                            <li class="mb-3">
+                                <i class="bx bx-envelope"></i><span class="fw-bold  "> Email:</span>
+                                <span>{{ $data->email }}</span> /
+                                @foreach (explode(',', $data->emails) as $email)
+                                    <span>{{ $email }} /</span>
+                                @endforeach
+                            </li>
                         @endpermission
                         <li class="mb-3">
                             <i class='bx bx-lock-alt'></i><span class="fw-bold"> Password:</span>
                             <span>
 
                                 <span class="textOfPassword "
-                                      data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $data->id]])->first()? App\Models\passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $data->id]])->first()->password: '123456' }}">**********</span>
+                                    data-password="{{ App\Models\passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $data->id]])->first()? App\Models\passwordsUpdate::select('password')->where([['user_type', '1'], ['user_id', $data->id]])->first()->password: '123456' }}">**********</span>
                                 <span class="showPassword" style="cursor: pointer">
 
                                     {{-- <i class="fa-regular fa-eye"></i> --}}
 
                                     <i class="text-muted fa-regular fa-eye"
-                                       style="margin-top:-8px;width: 18px;height:18px;"></i>
+                                        style="margin-top:-8px;width: 18px;height:18px;"></i>
 
                                 </span>
                                 </button>
+                        </li>
+                        <li class="mb-3">
+                            <i class='bx bxl-whatsapp'></i><span class="fw-bold  "> Whatsapp Group: </span>
+                            <span>{!! is_null($data->group_name) ? '<span class="badge bg-danger">Not added</span>' : $data->group_name !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-location-plus'></i><span class="fw-bold  "> Address:</span>
@@ -135,13 +139,11 @@
                             <span>{{ $data->timezone }}</span>
                         </li>
                         <li class="mb-3">
-                            <i class="bx bx-flag"></i><span
-                                class="fw-bold  "> Time Difference <small>(UTC)</small> :</span>
+                            <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(UTC)</small> :</span>
                             <span>{{ $data->timezone_diff }}</span>
                         </li>
                         <li class="mb-3">
-                            <i class="bx bx-flag"></i><span
-                                class="fw-bold  "> Time Difference <small>(Localtime)</small>:
+                            <i class="bx bx-flag"></i><span class="fw-bold  "> Time Difference <small>(Localtime)</small>:
                             </span>
                             <span>
                                 @php
@@ -173,32 +175,32 @@
                             <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Invoice Type: </span>
                             <span>{!! $data->invoice_type == '1'
                                 ? '<span
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-warning">Non-Recurring</span>'
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    class="badge bg-warning">Non-Recurring</span>'
                                 : '<span
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        class="badge bg-success">Recurring</span>' !!}</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    '
+                            
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                '
                                 : $data->hour_rate * $data->total_hour . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                '
                                 : $data->hour_rate . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-hourglass'></i><span class="fw-bold  "> Total Hours: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '<span class="badge bg-danger">Not
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        added</span>'
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    added</span>'
                                 : $data->total_hour . ' Hours/month' !!}</span>
                         </li>
                         <li class="mb-3">
@@ -228,14 +230,14 @@
                                 is_null($data->total_hour) or
                                 is_null($data->payment_method))
                             <a href="javascript:" class="btn btn-primary me-3" data-bs-toggle="modal"
-                               data-bs-target="#exampleModal">Complete profile</a>
+                                data-bs-target="#exampleModal">Complete profile</a>
                         @endif
                         <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
-                           data-bs-target="#editUser">Edit</a>
+                            data-bs-target="#editUser">Edit</a>
                         @if ($data->status == 'Active')
                             {{-- @permission('suspend') --}}
                             <a href="javascript:" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
-                               data-bs-target="#SuspendedModal">Suspended</a>
+                                data-bs-target="#SuspendedModal">Suspended</a>
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                             {{-- @endpermission --}}
                         @endif
@@ -268,13 +270,13 @@
         <ul class="nav nav-pills flex-column flex-md-row mb-3">
             <li class="nav-item">
                 <a class="nav-link {{ active_route('basic-information') }}"
-                   href="{{ route('management.families.showy', $data->id) }}"><i class='bx bx-home-alt me-2'></i>
+                    href="{{ route('management.families.showy', $data->id) }}"><i class='bx bx-home-alt me-2'></i>
                     Children
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ active_route('show-billing') }}"
-                   href="{{ route('management.families.show_billing', $data->id) }}"><i class="bx bx-lock-alt me-1"></i>
+                    href="{{ route('management.families.show_billing', $data->id) }}"><i class="bx bx-lock-alt me-1"></i>
                     Billing & Plans
                     @php $invovvy = App\Models\Invoice::where([['parent_id',$data->id],['status','0'], ['belong_to', null]])->count(); @endphp
                     {!! $invovvy > 0 ? "<span class='badge bg-danger ms-1'>$invovvy</span>" : '' !!}
@@ -282,17 +284,17 @@
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ active_route('show-task-notes') }}"
-                   href="{{ route('management.families.show_task_notes', $data->id) }}"><i
+                    href="{{ route('management.families.show_task_notes', $data->id) }}"><i
                         class="bx bx-detail me-1"></i>Task & notes</a>
             </li>
             <li class="nav-item me-3">
                 <a class="nav-link {{ active_route('show-notifications') }}"
-                   href="{{ route('management.families.show_notifications', $data->id) }}"><i
+                    href="{{ route('management.families.show_notifications', $data->id) }}"><i
                         class="bx bx-bell me-1"></i>Notifications</a>
             </li>
             <li class="nav-item me-3">
                 <a class="nav-link {{ active_route('edit-timezone') }}"
-                   href="{{ route('management.editTimeZoneParent', $data->id) }}"><i
+                    href="{{ route('management.editTimeZoneParent', $data->id) }}"><i
                         class="bx bxs-cog me-1"></i>Settings</a>
             </li>
             <li class="nav-item d-flex">
@@ -300,60 +302,60 @@
 
                 <div class="btn-group">
                     <button type="button" class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
-                            data-bs-toggle="dropdown" aria-expanded="false"><i
+                        data-bs-toggle="dropdown" aria-expanded="false"><i
                             class="bx bx-dots-vertical-rounded"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end" style="">
                         @permission('edit-families-details')
-                        <li>
-                            <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i
-                                    class="fa-regular fa-pen-to-square"></i> Edit Profile</a>
-                        </li>
+                            <li>
+                                <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i
+                                        class="fa-regular fa-pen-to-square"></i> Edit Profile</a>
+                            </li>
                         @endpermission
                         @if ($data->status == 'Active')
                             @permission('family-status')
-                            <li>
-                                <form action="{{ route('management.members.deactivate', $data->id) }}" style=""
-                                      class="" method="GET">
-                                    @csrf
-                                    @method('GET')
-                                    <a href="javascript:" class="dropdown-item deactivateStud">
-                                        <i class="fa-regular fa-trash-can"></i> Deactivate
-                                    </a>
-                                </form>
-                                {{-- <a href="{{ route('management.members.deactivate',$data->id) }}"
+                                <li>
+                                    <form action="{{ route('management.members.deactivate', $data->id) }}" style=""
+                                        class="" method="GET">
+                                        @csrf
+                                        @method('GET')
+                                        <a href="javascript:" class="dropdown-item deactivateStud">
+                                            <i class="fa-regular fa-trash-can"></i> Deactivate
+                                        </a>
+                                    </form>
+                                    {{-- <a href="{{ route('management.members.deactivate',$data->id) }}"
                             class="dropdown-item deactivateStud"><i class='bx bx-user-x' ></i> Deactivate</a> --}}
-                            </li>
-                        @elseif($data->status == 'Deactive')
-                            <li>
-                                <form action="{{ route('management.members.activate', $data->id) }}" style=""
-                                      class="" method="GET">
-                                    @csrf
-                                    @method('GET')
-                                    <a href="javascript:" class="dropdown-item activateStud">
-                                        <i class="fa-regular fa-trash-can"></i> Activate
-                                    </a>
-                                </form>
-                            </li>
-                        @elseif($data->status == null)
-                            <li>
-                                <form action="{{ route('management.members.activate', $data->id) }}" style=""
-                                      class="" method="GET">
-                                    @csrf
-                                    @method('GET')
-                                    <a href="javascript:" class="dropdown-item activateStud">
-                                        <i class="fa-regular fa-trash-can"></i> Activate
-                                    </a>
-                                </form>
-                            </li>
+                                </li>
+                            @elseif($data->status == 'Deactive')
+                                <li>
+                                    <form action="{{ route('management.members.activate', $data->id) }}" style=""
+                                        class="" method="GET">
+                                        @csrf
+                                        @method('GET')
+                                        <a href="javascript:" class="dropdown-item activateStud">
+                                            <i class="fa-regular fa-trash-can"></i> Activate
+                                        </a>
+                                    </form>
+                                </li>
+                            @elseif($data->status == null)
+                                <li>
+                                    <form action="{{ route('management.members.activate', $data->id) }}" style=""
+                                        class="" method="GET">
+                                        @csrf
+                                        @method('GET')
+                                        <a href="javascript:" class="dropdown-item activateStud">
+                                            <i class="fa-regular fa-trash-can"></i> Activate
+                                        </a>
+                                    </form>
+                                </li>
                             @endpermission
                         @endif
                         @permission('create-families-invoices')
-                        <li>
-                            <a class="dropdown-item"
-                               href="{{ route('management.invoices.createParentInvoice', $data->id) }}">
-                                <i class="fa-solid fa-dollar-sign "></i> Create Invoice
-                            </a>
-                        </li>
+                            <li>
+                                <a class="dropdown-item"
+                                    href="{{ route('management.invoices.createParentInvoice', $data->id) }}">
+                                    <i class="fa-solid fa-dollar-sign "></i> Create Invoice
+                                </a>
+                            </li>
                         @endpermission
                     </ul>
                 </div>
@@ -396,8 +398,8 @@
                         @if (is_null($data->gender))
                             <label class="fw-bolder mt-3">Parent gender</label>
                             <select name="gender" id="gender" class="form-select"
-                                    data-mce-placeholder="Select gender" data-control="select2" data-hide-search="true"
-                                    data-placeholder="Choose gender">
+                                data-mce-placeholder="Select gender" data-control="select2" data-hide-search="true"
+                                data-placeholder="Choose gender">
                                 <option value="male">Male</option>
                                 <option value="female">Female</option>
                             </select>
@@ -444,7 +446,7 @@
 
     {{-- suspended Form --}}
     <div class="modal fade" id="SuspendedModal" tabindex="-1" aria-labelledby="SuspendedModalLabel"
-         aria-hidden="true">
+        aria-hidden="true">
         <div class="modal-dialog">
             <form action="{{ route('management.family.stop.store', $data->id) }}" method="POST">
                 @csrf
@@ -464,8 +466,7 @@
                         <label for=""> Returned date <small>(student time)</small></label>
                         <input type="date" class="form-control basicFlatpickr" required name="date">
                         <label for="" class="mt-2"> Note<b class="text-danger">*</b></label>
-                        <textarea name="note" rows="3" class="form-control" required
-                                  placeholder="Write notes: date,notes and etc"></textarea>
+                        <textarea name="note" rows="3" class="form-control" required placeholder="Write notes: date,notes and etc"></textarea>
                     </div>
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-label-success">
@@ -492,9 +493,9 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
 
     <script>
-        $(function () {
+        $(function() {
             var check = true;
-            $('.showPassword').on('click', function (e) {
+            $('.showPassword').on('click', function(e) {
                 alert();
                 e.preventDefault();
                 var password = $('.textOfPassword').data('password');
@@ -509,7 +510,7 @@
                 }
             });
 
-            $('.deleteStud').on('click', function (e) {
+            $('.deleteStud').on('click', function(e) {
                 e.preventDefault();
                 var form = $(this).parents('form');
                 Swal.fire({
@@ -532,7 +533,7 @@
             });
 
 
-            $('.deactivateStud').on('click', function (e) {
+            $('.deactivateStud').on('click', function(e) {
                 e.preventDefault();
                 var form = $(this).parents('form');
                 Swal.fire({
@@ -555,7 +556,7 @@
             });
 
 
-            $('.activateStud').on('click', function (e) {
+            $('.activateStud').on('click', function(e) {
                 e.preventDefault();
                 var form = $(this).parents('form');
                 Swal.fire({
@@ -582,15 +583,34 @@
 
     <script>
         // const button = document.getElementById('kt_docs_sweetalert_html');
-        $('.changeStatusStud').on('click', function (e) {
+
+        $('.edit_note_btn').on('click', function(e) {
+            e.preventDefault();
+            var description = $(this).data('description');
+            var toWhom = $(this).data('to_whom');
+            var noteId = $(this).data('note_id');
+            $('#note_form').attr('action', link + "/management/families/show-task-notes/" +
+                "{{ $data->id }}/" + noteId);
+            $('#note_form').find('input[name="_method"]').val('PATCH');
+            $('#note_description').val(description);
+            if (toWhom == "Teacher only") {
+                $('#note_to_whom').val(1);
+            } else if (toWhom == "Management only") {
+                $('#note_to_whom').val(2);
+            } else if (toWhom == "Teacher & Management") {
+                $('#note_to_whom').val(3);
+            }
+        });
+
+        $('.changeStatusStud').on('click', function(e) {
             e.preventDefault();
             var form = $(this).parents('form');
             Swal.fire({
-                html: `Are you sure you want to <strong>Cgange Status</strong> ?`,
+                html: `Are you sure you want to <strong>Change Status</strong> ?`,
                 icon: "question",
                 buttonsStyling: false,
                 showCancelButton: true,
-                confirmButtonText: "Yes, Cgange!",
+                confirmButtonText: "Yes, Change!",
                 cancelButtonText: 'Nope, cancel it',
                 customClass: {
                     confirmButton: "btn btn-primary mr-2",

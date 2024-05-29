@@ -259,7 +259,7 @@ class MemberCourseController extends Controller
 
         if ($course_type == "0") {
             $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-            if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+            while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                 $invoice_date->addMonth();
             }
             $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -429,7 +429,7 @@ class MemberCourseController extends Controller
             // $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -658,7 +658,7 @@ class MemberCourseController extends Controller
                     $member_course->has_invoice = $invoice->id;
                     $member_course->save();
 
-                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id );
+                    $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
                 } else {
                     session()->flash('danger', "Can't Send invoice becuase parent hasn't payment method");
                     // return redirect()->route('management.members.show', $student_id)->withInput();
@@ -749,8 +749,8 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                    $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {

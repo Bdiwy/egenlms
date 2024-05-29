@@ -116,6 +116,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/edit-timezone/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
 
+    //notes
+    Route::PATCH('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'edit_note'])->name('families.edit_note');
+    Route::DELETE('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'delete_note'])->name('families.delete_note');
+
     Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
@@ -344,7 +348,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
 
     # Invoices Route\
-//    Route::get('invoices', 'InvoiceController@fillter_day')->name('fillter_day');
+    //    Route::get('invoices', 'InvoiceController@fillter_day')->name('fillter_day');
 
     Route::resource('invoices', 'InvoiceController');
     Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
