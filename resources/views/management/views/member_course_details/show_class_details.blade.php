@@ -193,9 +193,19 @@
                                 <td><span data-status="{{ $data->id }}">
                                         {!! getStatusBadge($data->status) !!}
 
-                                        @php $allowedValues = [5, 6, 7]; @endphp
+                                        @php
+                                            $allowedValues = [5, 6, 7];
+                                            $from_session = App\Models\MemberCourseDetails::select('id')
+                                                ->where('reschedual_from', $data->id)
+                                                ->first();
+                                        @endphp
                                         @if (in_array($data->status, $allowedValues))
-                                           <a href="{{route('management.ClassHistory', App\Models\MemberCourseDetails::select('id')->where('reschedual_from',$data->id)->first()->id)}}">(to)</a>
+                                            @if (!is_null($from_session))
+                                                <a
+                                                    href="{{ route('management.ClassHistory', $from_session->id) }}">(to)</a>
+                                            @else
+                                                <span class="bg bg-label-warning">No Make-up</span>
+                                            @endif
                                         @endif
 
                                         {!! !is_null($data->re_status)

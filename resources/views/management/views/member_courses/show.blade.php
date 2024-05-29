@@ -27,6 +27,7 @@
                                 <th class="text-center">Day</th>
                                 <th class="text-center">Date</th>
                                 <th class="text-center">Time</th>
+                                <th class="text-center">Time</th>
                                 <th class="text-center">Duration</th>
                                 <th class="text-center">Status</th>
                                 {{-- <th class="text-center">Additional course</th> --}}

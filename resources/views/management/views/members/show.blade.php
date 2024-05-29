@@ -1,7 +1,8 @@
 @php
-    $headers = [
-        $resource['action'] => '#',
-    ];
+    use App\Models\Invoice;
+     $headers = [
+         $resource['action'] => '#',
+     ];
 
 @endphp
 @extends('management.layouts.app')
@@ -141,11 +142,12 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card mb-3">
-                <div class="mt-2 mb-2 ms-2 me-2 d-flex">
-                    <button id="courses_btn" class="btn btn-primary me-4 w-50">Courses</button>
-                    <button id="trials_btn" class="btn w-50">Trials</button>
+                <div class="mt-2 mb-2 ms-2 me-2 d-flex justify-content-between">
+                    <button id="courses_btn" class="btn btn-primary me-4 w-30">Courses</button>
+                    <button id="trials_btn" class="btn w-30">Trials</button>
+                    <button id="brothers_btn" class="btn w-40">Brothers/Sister</button>
                 </div>
             </div>
         </div>
@@ -339,6 +341,172 @@
                 </div>
             @endif
         </div>
+        <div id="brothers_section" style="display: none;">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h5 class="mb-0">Family Members</h5>
+                        @permission('add-child')
+                        <a href="{{ route('management.members.create', $data->id) }}" class="btn btn-primary me-3">
+                            <i class="fa-solid fa-plus"></i> Add new child
+                        </a>
+                        @endpermission
+                    </div>
+                    <div class="mb-3">
+                        <div class="table-responsive">
+                            <table class="table border-top">
+                                <thead>
+                                <tr>
+                                    <th rowspan="1" colspan="1">Student</th>
+                                    <th rowspan="1" colspan="1">Status</th>
+                                    <th class="text-nowrap" rowspan="1" colspan="1">Teacher Name</th>
+                                    <th class="text-nowrap" rowspan="1" colspan="1">Course Detials</th>
+                                    <th rowspan="1" colspan="1">Subscription</th>
+                                    <th rowspan="1" colspan="1">Options</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach ($datas as $student)
+                                    <tr>
+                                        <td>
+                                            <a href="{{ route('management.members.show', $student->id) }}"
+                                               title="View Child Profile">
+                                                {{ $student->name }}
+                                            </a>
+                                        </td>
+
+                                        <td>
+
+                                            @if ($student->status == 'Active')
+                                                <span class="badge bg-label-success">{{ $student->status }}</span>
+                                            @elseif($student->status == 'Suspended')
+                                                <span class="badge bg-label-dark">{{ $student->status }}</span>
+                                            @elseif($student->status != null)
+                                                <span class="badge bg-label-dark">{{ $student->status }}</span>
+                                            @else
+                                                <span class="badge bg-label-warning">Not Defined</span>
+                                            @endif
+
+                                        </td>
+                                        @php
+                                            $courses = getCourseDefailsOfStudent($student->id);
+                                            $lastcourse = end($courses);
+                                        @endphp
+                                        <td>
+                                            @forelse ($courses as $student_course)
+                                                <a href="{{ route('management.teachers.showy', $student_course->teacher_id) }}"
+                                                   class="badge bg-label-primary d-block mb-1" title="View Teacher Profile">
+                                                    {{ teacher_name($student_course->teacher_id) }}
+                                                </a>
+                                            @empty
+                                                <span class="badge bg-label-danger">Not Added</span>
+                                            @endforelse
+
+                                        </td>
+                                        <td>
+                                            @forelse ($courses as $student_course)
+                                                <a href="{{ route('management.CourseHistory', $student_course->id) }}"
+                                                   type="button"
+                                                   class="badge bg-label-primary d-block mb-1">{{ $student_course->course->name }}</a>
+                                            @empty
+                                                <span class="badge bg-label-danger">Not Added</span>
+                                            @endforelse
+                                        </td>
+
+                                        <td>
+                                            @forelse ($courses as $student_course)
+                                                <div class="col-6">
+                                                    <span
+                                                        class="badge bg-label-primary d-block mb-1">{{ $student_course->total_hours }}
+                                                        H</span>
+                                                </div>
+                                            @empty
+                                                <span class="badge bg-label-danger">Not Added</span>
+                                            @endforelse
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="dropdown">
+                                                <button type="button"
+                                                        class="btn btn-primary btn-icon rounded-pill dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                                </button>
+                                                <div class="dropdown-menu dropdown-menu-end" style="">
+                                                    <li>
+                                                        <a href="{{ route('management.members.show', $student->id) }}"
+                                                           class="dropdown-item">
+                                                            <i class="fa-regular fa-eye"></i> Show Details
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
+                                                           class="dropdown-item">
+                                                            <i class="fa-solid fa-plus"></i> Add Courses
+
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ route('management.trials.create', $student->id) }}"
+                                                           class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new
+                                                            trial</a>
+                                                    </li>
+                                                    @permission('request-schedule')
+                                                    <li>
+                                                        <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
+                                                           class="dropdown-item">
+                                                            <i class="fa-solid fa-magnifying-glass"></i> Search Teacher
+                                                        </a>
+                                                    </li>
+                                                    @endpermission
+                                                    <li>
+                                                        <a href="{{ route('management.members.edity', [$data->id, $student->id]) }}"
+                                                           class="dropdown-item">
+                                                            <i class="fa-regular fa-pen-to-square"></i> Edit
+                                                            {{ $student->name }}
+                                                        </a>
+                                                    </li>
+                                                    {{-- @permission('delete-course') --}}
+                                                    {{-- <li>
+
+                                                    <form action="{{ route('management.members.member_courses.destroy', [$data->id,$student->id,$course->id]) }}"
+                                                        style="" class="" method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <a href="javascript:;" class="dropdown-item deleteStud">
+                                                           <i class="fa-regular fa-trash-can"></i> Delete Course
+                                                        </a>
+                                                    </form>
+                                                </li> --}}
+                                                    {{-- @endpermission --}}
+                                                    @permission('delete-students')
+                                                    <li>
+                                                        <form action="{{ route('management.members.destroy', $student->id) }}"
+                                                              style="" class="" method="POST">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <a href="javascript:" class="dropdown-item deleteStud">
+                                                                <i class="fa-regular fa-trash-can"></i> Delete
+                                                                {{ $student->name }}
+                                                            </a>
+                                                        </form>
+                                                    </li>
+                                                    @endpermission
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+
+
+                                </tbody>
+                            </table>
+                        </div>
+                        {{-- </div> --}}
+                    </div>
+                </div>
+            </div>
+        </div>
 
         @php
             $courses = [];
@@ -382,6 +550,7 @@
                                     </thead>
                                     <tbody class="table-border-bottom-0">
                                         @foreach ($data->courses as $item)
+
                                             @if (is_null($item->deleted_at))
                                                 <tr>
                                                     <td>{{ $item->start_date }}</td>
@@ -490,6 +659,16 @@
                                                                                 Add Classes</a>
                                                                         </li>
                                                                     @endpermission
+                                                                    @if ($item->has_invoice == '0')
+                                                                        <li>
+                                                                            <a href="#" class="dropdown-item course_assign_to_invoice"
+                                                                               data-course_assign_id="{{ $item->id }}"
+                                                                               data-bs-toggle="modal"
+                                                                               data-bs-target="#assigninvoiceModal">
+                                                                                <i class="fa-solid fa-share"></i> Assign This Course To Invoice
+                                                                            </a>
+                                                                        </li>
+                                                                    @endif
                                                                     <li>
                                                                         <a href="javascript:" data-bs-toggle="modal"
                                                                             data-id="{{ $item->id }}"
@@ -789,6 +968,36 @@
 
         </div>
 
+        <div class="modal fade" id="assigninvoiceModal" tabindex="-1" aria-labelledby="assignInvoiceLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">All Invoice For This Parent </h5>
+                    </div>
+
+                    <form id="assigninvoiceForm" action="{{ route('management.assignInvoice') }}" method="POST">
+                        @csrf
+                        <div class="modal-body">
+                        <input type="hidden" name="course_id" id="course_id_form_assign" value="">
+                                    <label class="fw-bolder col-12">Assign course to invoice</label>
+                                    <select name="invoice" class="form-select" id="invoice_id">
+                                        @php
+                                            $invoices=Invoice::where('parent_id',$data->parent_id)->get();
+                                        @endphp
+                                        @foreach($invoices as $invoice)
+                                            <option id="status_{{ $invoice->id }}" value="{{ $invoice->id }}">{{ $invoice->serial }} ({{ $invoice->price }}  {{ $invoice->currency }})</option>
+                                        @endforeach
+                                    </select>
+                    </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
         <div class="modal" id="suspend" tabindex="-1">
             <div class="modal-dialog">
                 <form action="{{ route('management.student.stop.store', $data->id) }}" method="POST">
@@ -1051,8 +1260,16 @@
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
-
     <script>
+        $(document).ready(function() {
+            $('.course_assign_to_invoice').on('click', function() {
+                var courseId = $(this).data('course_assign_id');
+                $('#course_id_form_assign').val(courseId);  // Set the value of the hidden input field
+            });
+        });
+    </script>
+    <script>
+
         document.addEventListener('DOMContentLoaded', function() {
             $('#submitBtn').on('click', function(e) {
                 e.preventDefault(); // Prevent the default form submission
@@ -1276,18 +1493,29 @@
 
             $('#courses_btn').on('click', function() {
                 $('#courses_section').attr('style', '')
+                $('#brothers_section').attr('style', 'display: none;')
                 $('#trials_section').attr('style', 'display: none;')
-                $('#courses_btn').attr('class', 'btn btn-primary me-4 w-50')
-                $('#trials_btn').attr('class', 'btn w-50')
+                $('#courses_btn').attr('class', 'btn btn-primary me-4 w-30')
+                $('#trials_btn').attr('class', 'btn w-30')
+                $('#brothers_btn').attr('class', 'btn w-30')
             });
 
             $('#trials_btn').on('click', function() {
                 $('#trials_section').attr('style', '')
+                $('#brothers_section').attr('style', 'display: none;')
                 $('#courses_section').attr('style', 'display: none;')
-                $('#trials_btn').attr('class', 'btn btn-primary w-50')
-                $('#courses_btn').attr('class', 'btn me-4 w-50')
+                $('#trials_btn').attr('class', 'btn btn-primary w-30')
+                $('#brothers_btn').attr('class', 'btn me-4 w-30')
+                $('#courses_btn').attr('class', 'btn me-4 w-30')
             });
-
+            $('#brothers_btn').on('click', function() {
+                $('#brothers_section').attr('style', '')
+                $('#courses_section').attr('style', 'display: none;')
+                $('#trials_section').attr('style', 'display: none;')
+                $('#brothers_btn').attr('class', 'btn btn-primary w-30')
+                $('#trials_btn').attr('class', 'btn me-4 w-30')
+                $('#courses_btn').attr('class', 'btn me-4 w-30')
+            });
             $('.course_details').on('click', function(e) {
                 e.preventDefault();
                 var num = $(this).data('id');
