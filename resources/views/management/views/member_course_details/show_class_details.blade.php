@@ -85,15 +85,12 @@
                             @endif
                         @endif
                         @if (in_array($data->status, [1, 2]))
-                            <a class="dropdown-item sendWhatsappMessage" data-bs-toggle="modal"
-                                data-bs-target="#sendWhatsappMessage" data-teacher_id="{{ $data->teacher_id }}"
-                                data-parent_id="{{ $data->parent_id }}" data-session_id="{{ $data->id }}"
-                                data-session-type="{{ $data->type }}" href="javascript:void(0);"><i
-                                    class='bx bxs-send'></i>
-                                Send WA Message</a>
-                            <a class="dropdown-item sendTeacherLogin" data-csrf_token="{{ csrf_token() }}"
-                                data-user_id="{{ $data->teacher_id }}" data-session_id="{{ $data->id }}"
-                                href="javascript:void(0);"><i class='bx bxs-send'></i>
+
+                            <a class="dropdown-item sendTeacherLogin"
+                               data-csrf_token="{{ csrf_token() }}"
+                               data-user_id="{{ $data->teacher_id }}"
+                               data-session_id="{{ $data->id }}"
+                               href="javascript:void(0);"><i class='bx bxs-send'></i>
                                 Send Teacher Login</a>
                             @if ($data->type == '3')
                                 @php
@@ -238,7 +235,7 @@
 
                 <button class="btn btn-label-warning mt-3" type="button" data-bs-toggle="modal"
                     data-bs-target="#showLinksModal">
-                    Direct Links
+                    Direct  Links
                 </button>
                 <div class="modal fade" id="showLinksModal" tabindex="-1" aria-labelledby="showLinksModalLabel"
                     aria-hidden="true">

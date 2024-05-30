@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Dropdowncourse;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Permission;
@@ -55,7 +56,7 @@ class AdminSeeder extends Seeder
             "family_status" => '0',
             "salaries" => '0',
         ]);
-
+        
         DB::table('settings')->insert([
             'company_name' => 'Egensolve',
             'address' => "15 Giza st,",
@@ -70,6 +71,6 @@ class AdminSeeder extends Seeder
         $developeruser->attachPermissions($permissions);
         $ownerUser->attachPermissions($permissions);
 
-        
+
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Teacher\SalaryClassReportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartMeetingController;
+use App\Http\Controllers\Management\MemberCourseDetailsController;
 use App\Http\Controllers\Teacher\RegisterController;
 
 /*
@@ -24,7 +25,7 @@ Route::get('/teacher', function () {
 });
 
 Route::get('teacher/privacy', [HomeController::class, 'privacyPolicy'])->name('teacher.privacy');
-
+Route::post('teacher/send-session-reminder', [MemberCourseDetailsController::class, 'send_session_reminder']);
 
 // Route::get('teacher/signin', 'Teacher\LoginController@index')->name('teacher.login.form');
 // Route::post('teacher/signin', 'Teacher\LoginController@login')->name('teacher.login');
@@ -40,6 +41,7 @@ Route::prefix('teacher')->namespace('Teacher')->group(
         Route::post('update-password', 'LoginController@updatePassword')->name('teacher.updatePassword');
         Route::get('register', 'RegisterController@registerForm')->name('register.formTeacher');
         Route::post('register', 'RegisterController@registerTeacher')->name('registerTeacher');
+
     }
 );
 Route::get('resend', [RegisterController::class, 'resendCodeTeacher'])->name('resend');

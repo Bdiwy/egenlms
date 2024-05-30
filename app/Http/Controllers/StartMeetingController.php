@@ -86,6 +86,7 @@ class StartMeetingController extends Controller
                 return Redirect::to($link);
             }
         } else {
+
             $link = meating_link_from_session(base64_decode($sessionId));
             return Redirect::to($link);
         }

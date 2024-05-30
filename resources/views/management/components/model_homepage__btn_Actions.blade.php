@@ -224,9 +224,10 @@
                 </div>
                 <div class="modal-body">
                     <label class="fw-bolder mt-3" for="reschadualData">Select new date or time </label><span
-                        class="ms-2 badge bg-warning"> teacher timezone </span>
-                    <input type="date" class="form-control my-2 basicFlatpickr_reschedual" name="date"
-                           id="reschadualData">
+                        class="ms-2 badge bg-warning"> teacher timezone </span><br>
+                    <small class="text-danger">Day will not be change, If you need to change day go to Cancel Class </small>
+                    <input type="date"  class="form-control my-2 basicFlatpickr_reschedual" name="date"
+                           id="reschadualData" >
                     <input type="time" name="time" class="form-control flatbicker__reschedual"
                            id="editTimeinput">
                     <small id="dateErrors" class="textqueue text-danger"></small><br>

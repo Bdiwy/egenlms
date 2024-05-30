@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DefaultMemberCourse;
+use App\Models\Dropdowncourse;
 use DateTimeZone;
 use Carbon\Carbon;
 use Exception;
@@ -19,7 +20,7 @@ use GuzzleHttp\Exception\RequestException;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Mail\Devoloper;
-use App\Mail\ManagementCompleteStudents;
+use App\Mail\ConfirmedPaid;
 use App\Mail\ClassReminder;
 use App\Models\Stopstudent;
 use App\Models\UserNotifay;
@@ -30,7 +31,8 @@ use App\Models\Payment_mode;
 use GuzzleHttp\Psr7\Request;
 use App\Models\GroupSessions;
 use App\Mail\SalaryTeacher;
-use App\Mail\classSession;
+use App\Mail\ManagementEmail;
+use App\Mail\ClassSession;
 use App\Jobs\SendWhatsAppMessage;
 use App\Mail\ClassUpdatesStudents;
 use App\Mail\CourseUpdatesStudents;
@@ -561,14 +563,14 @@ class Controller extends BaseController
                         $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled, it will be rescheduled at $newData " . date('h:i A', strtotime($newTime)) . " Please be on time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null) . "<br><br><b>" . system_details()->company_name . "</b> Support team";
                     } elseif ($type == "4") {
                         // student absent
-                        $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
+                        $whatsappMessage = "*CLASS UPDATE*\n*Student: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
                         $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
-                        $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
+                        $emailMessage = "*CLASS UPDATE*<br>*Student : $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
                     } elseif ($type == "5") {
                         // teacher ended class
-                        $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
+                        $whatsappMessage = "*DETAILS OF LESSON*\n\n the session was ended  *Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
                         $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null)  . system_details()->company_name . " Support team";
+                        $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null)  . system_details()->company_name . " Support team";
                     } elseif ($type == "6") {
                         // teacher absent
                         $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n*" . system_details()->company_name . "* Support team";
@@ -647,7 +649,7 @@ class Controller extends BaseController
 
                         if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
                             // parent want invoice to email
-                            Mail::to($email)->queue(new classSession($emailData));
+                            Mail::to($email)->queue(new ClassSession($message));
                             return true;
                         }
                     }
@@ -658,7 +660,7 @@ class Controller extends BaseController
                     $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
                 } elseif ($invoicey->class_updates == '4') {
                     // email
-                    Mail::to($email)->queue(new classSession($emailData));
+                    Mail::to($email)->queue(new ClassSession($message));
                     return true;
                 }
             }
@@ -692,14 +694,14 @@ class Controller extends BaseController
                 } elseif ($type == "4") {
                     // student absent
 
-                    $whatsappMessage = "*CLASS UPDATE*\n*Student Name: $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
+                    $whatsappMessage = "*CLASS UPDATE*\n*Student : $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
                     $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
-                    $emailMessage = "*CLASS UPDATE*<br>*Student Name: $studentName*<br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br>*There will be no Make-up class or adjustment in the invoice for this class.*<br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br>*Note:* If you believe there was a mistake, feel free to contact us.";
+                    $emailMessage = "<b>CLASS UPDATE</b><br><b>Student : $studentName</b><br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br><b>There will be no Make-up class or adjustment in the invoice for this class.</b><br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br><b>Note:</b> If you believe there was a mistake, feel free to contact us.";
                 } elseif ($type == "5") {
                     // teacher ended class
-                    $whatsappMessage = "*DETAILS OF LESSON*\n\n*Student Name:* $studentName\n*Course:* {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "*" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
+                    $whatsappMessage = "*DETAILS OF LESSON*\n\n the session was ended *Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
                     $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
-                    $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student Name: $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team";
+                    $emailMessage = "<b>DETAILS OF LESSON</b><br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Attachement Details:</b> $domain" : null) . "\n";
                 } elseif ($type == "6") {
                     // teacher absent
                     $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
@@ -779,7 +781,7 @@ class Controller extends BaseController
                     if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
                         // parent want invoice to email
 
-                        Mail::to($email)->queue(new classSession($emailData));
+                        Mail::to($email)->queue(new ClassSession($message));
                         return true;
                     }
                 }
@@ -791,7 +793,8 @@ class Controller extends BaseController
             } elseif ($invoicey->class_updates == '4') {
                 // email
                 // return $emailData['parentName'];
-                Mail::to($email)->queue(new classSession($emailData));
+
+                Mail::to($email)->queue(new ClassSession($message));
                 return true;
             }
         }
@@ -1124,10 +1127,8 @@ class Controller extends BaseController
                 }
                 $course_type = $parent->course_type;
                 $max_course_duration = $default_course->total_hours * 60;
-
                 $startDate = Carbon::parse($course_memebr_id->student_date)->addDay();
                 $currentDate = $startDate->copy();
-
                 $total_course_duration = 0;
                 $dates = [];
                 $counter = 0;
@@ -1143,9 +1144,6 @@ class Controller extends BaseController
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
-                } else if ($course_type == "2") {
-                    // subscription
-                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 } else {
                     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                     return redirect()->back()->withInput();
@@ -1165,27 +1163,7 @@ class Controller extends BaseController
                                 return back()->withInput();
                             }
 
-                            if ($course_type == "2") {
-                                if ($total_course_duration >= $max_course_duration) {
-                                    if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
-                                        $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
-                                        $dates[$counter]['duration'] = $remaining;
-                                        $unseen_total_course_duration += $remaining;
-                                    } else {
-                                        $unseen_total_course_duration += $item['duration'];
-                                        $dates[$counter]['duration'] = $item['duration'];
-                                    }
-                                } else {
-                                    if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                                        $remaining = $max_course_duration - $total_course_duration;
-                                        $dates[$counter]['duration'] = $remaining;
-                                        $total_course_duration += $remaining;
-                                    } else {
-                                        $total_course_duration += $item['duration'];
-                                        $dates[$counter]['duration'] = $item['duration'];
-                                    }
-                                }
-                            } else if ($course_type == "1") {
+                            if ($course_type == "1") {
                                 if ($total_course_duration + $item['duration'] > $max_course_duration) {
                                     $remaining = $max_course_duration - $total_course_duration;
                                     $dates[$counter]['duration'] = $remaining;
@@ -1209,9 +1187,6 @@ class Controller extends BaseController
                         $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                     } else if ($course_type == "1") {
                         $condition = $total_course_duration < $max_course_duration;
-                    } else if ($course_type == "2") {
-                        // subscription
-                        $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                     }
                 }
 
@@ -1220,11 +1195,7 @@ class Controller extends BaseController
                     $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
-                } else if ($course_type == "2") {
-                    // subscription
-                    $total_member_course_price = $parent->hour_rate * $total_member_course_hours;
                 }
-
                 $new_course->price = $total_member_course_price;
                 $new_course->total_hours = $total_member_course_hours;
                 $new_course->save();
@@ -1261,7 +1232,7 @@ class Controller extends BaseController
                     MemberCourseDetails::create($classesinputs);
                 }
 
-                if ($parent->invoice_payment_type == '1') {
+                 if ($parent->invoice_payment_type == '1' && $parent->course_type == 1) {
                     //it is automaticly
                     $prfix = substr(system_details()->company_name, 0, 2);
                     $serialNumber = $prfix . random_int(10000, 99999);
@@ -1297,8 +1268,8 @@ class Controller extends BaseController
             $emailData = [
                 "message" => $emailMessage,
             ];
-            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-            // $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
+            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+             $this->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailData);
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
@@ -1310,6 +1281,9 @@ class Controller extends BaseController
     {
         $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'teacher_id', 'parent_id', 'status')->find($class_id);
         $old_course = MemberCourse::find($course_memebr_id->member_course_id);
+        if ($old_course->status == '5'){
+            return redirect()->back();
+        }
         $old_course->update([
             'status' => '5',
         ]);
@@ -1341,7 +1315,8 @@ class Controller extends BaseController
         $largestStudentDates = Carbon::parse($currentDate_all)->addDay();
         $currentDate = $largestStudentDates->copy();
         $total_member_course_hours = $total_course_duration / 60;
-        if ($parent->invoice_type == '2' && $parent->course_type != '0') {
+        $total_member_course_hours = $total_course_duration / 60;
+        if ($parent->invoice_type == '2' && $parent->course_type == '2') {
             // is recurring
             $prfix = substr(system_details()->company_name, 0, 2);
             $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -1357,146 +1332,138 @@ class Controller extends BaseController
             $new_course->has_invoice = '0';
             $new_course->save();
             $course_type = $parent->course_type;
-        }
-        $course_type = $parent->course_type;
-        $max_course_duration = $old_course->total_hours * 60;
-        if ($course_type == "2") {
+            $course_type = $parent->course_type;
+            $max_course_duration = $old_course->total_hours * 60;
             $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-        } else {
-            session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
-            return redirect()->back()->withInput();
-        }
-        $total_course_duration = 0;
-        $dates = [];
-        $counter = 0;
-        while ($condition) {
-            foreach (json_decode($old_course->schedule, true) as $item) {
-                // Check if the value is present and matches the current day's English day name
-                if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
-                    if (!$item['time']) {
-                        session()->flash('danger', 'someting went wrong times field on schedual is missing');
-                        return back()->withInput();
-                    }
-                    if (!$item['duration']) {
-                        session()->flash('danger', 'someting went wrong duration field on schedual is missing');
-                        return back()->withInput();
-                    }
-                    if ($total_course_duration >= $max_course_duration) {
-                        if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
-                            $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
-                            $dates[$counter]['duration'] = $remaining;
-                            $unseen_total_course_duration += $remaining;
-                        } else {
-                            $unseen_total_course_duration += $item['duration'];
-                            $dates[$counter]['duration'] = $item['duration'];
+            $total_course_duration = 0;
+            $dates = [];
+            $counter = 0;
+            while ($condition) {
+                foreach (json_decode($old_course->schedule, true) as $item) {
+                    // Check if the value is present and matches the current day's English day name
+                    if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
+                        if (!$item['time']) {
+                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
+                            return back()->withInput();
                         }
-                    } else {
-                        if ($total_course_duration + $item['duration'] > $max_course_duration) {
-                            $remaining = $max_course_duration - $total_course_duration;
-                            $dates[$counter]['duration'] = $remaining;
-                            $total_course_duration += $remaining;
-                        } else {
-                            $total_course_duration += $item['duration'];
-                            $dates[$counter]['duration'] = $item['duration'];
+                        if (!$item['duration']) {
+                            session()->flash('danger', 'someting went wrong duration field on schedual is missing');
+                            return back()->withInput();
                         }
+                        if ($total_course_duration >= $max_course_duration) {
+                            if ($total_course_duration + $unseen_total_course_duration + $item['duration'] >= $total_hour_parent_duration) {
+                                $remaining = $total_hour_parent_duration - $total_course_duration - $unseen_total_course_duration;
+                                $dates[$counter]['duration'] = $remaining;
+                                $unseen_total_course_duration += $remaining;
+                            } else {
+                                $unseen_total_course_duration += $item['duration'];
+                                $dates[$counter]['duration'] = $item['duration'];
+                            }
+                        } else {
+                            if ($total_course_duration + $item['duration'] > $max_course_duration) {
+                                $remaining = $max_course_duration - $total_course_duration;
+                                $dates[$counter]['duration'] = $remaining;
+                                $total_course_duration += $remaining;
+                            } else {
+                                $total_course_duration += $item['duration'];
+                                $dates[$counter]['duration'] = $item['duration'];
+                            }
+                        }
+                        $dates[$counter]['date'] = $currentDate->format('Y-m-d');
+                        $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
+                        $dates[$counter]['time'] = $item['time'];
+                        // $dates[$counter]['duration'] = $item['duration'];
+                        $counter++;
                     }
-                    $dates[$counter]['date'] = $currentDate->format('Y-m-d');
-                    $dates[$counter]['name'] = $currentDate->shortEnglishDayOfWeek;
-                    $dates[$counter]['time'] = $item['time'];
-                    // $dates[$counter]['duration'] = $item['duration'];
-                    $counter++;
+                }
+                $currentDate->addDay();
+                if ($course_type == "2") {
+                    $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
-            $currentDate->addDay();
+            $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "2") {
-                $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
+                // subscription
+                $total_member_course_price = $parent->hour_rate * $parent->total_hour;
             }
-        }
-        $total_member_course_hours = $total_course_duration / 60;
-        if ($course_type == "2") {
-            // subscription
-            $total_member_course_price = $parent->hour_rate * $parent->total_hour;
-        }
-        $new_course->price = $total_member_course_price;
-        $new_course->save();
-        foreach ($dates as $schedual_item) {
-            $date = date("Y-m-d", strtotime($schedual_item['date']));
-            $time = date("H:i", strtotime($schedual_item['time']));
-            $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
-            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
-            $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
-            $duration = $schedual_item['duration'];
-            $teacher_id = $teacher->id;
+            $new_course->price = $total_member_course_price;
+            $new_course->save();
+            foreach ($dates as $schedual_item) {
+                $date = date("Y-m-d", strtotime($schedual_item['date']));
+                $time = date("H:i", strtotime($schedual_item['time']));
+                $student_time = date('Y-m-d H:i:s', strtotime("$date $time")); # date time to run in the function to get teacher time when equal student time
+                $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get teacher time from student time (helper function in  public_helper.php)
+                $duration = $schedual_item['duration'];
+                $teacher_id = $teacher->id;
 
-            # this is mean no classes found in this date and time according to teacher
-            $classesinputs['parent_id'] = $parent->id;
-            $classesinputs['student_id'] = $course_memebr_id->student_id;
-            $classesinputs['teacher_id'] = $teacher_id;
-            $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
-            $classesinputs['student_date'] = $student_time;
-            $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
-            $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
-            $classesinputs['student_time'] = $student_time;
-            $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
-            $classesinputs['day'] = day_code($schedual_item['name']);
-            $classesinputs['duration'] = $duration;
-            $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
-            $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
-            $classesinputs['class_status'] = 2; # Status of payment (course status)
-            $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
-            $classesinputs['active_course_id'] = $old_course->course_id;
-            $classesinputs['member_course_id'] = $new_course->id;
-            MemberCourseDetails::create($classesinputs);
-        }
-        if ($parent->invoice_payment_type == '1') {
-            //It is automatic invoice
-            $prfix = substr(system_details()->company_name, 0, 2);
-            $serialNumber = $prfix . random_int(10000, 99999);
-            while (Invoice::where('serial', $serialNumber)->exists()) {
-                $serialNumber = $prfix . random_int(10000, 99999);
+                # this is mean no classes found in this date and time according to teacher
+                $classesinputs['parent_id'] = $parent->id;
+                $classesinputs['student_id'] = $course_memebr_id->student_id;
+                $classesinputs['teacher_id'] = $teacher_id;
+                $classesinputs['admin_date'] = date('Y-m-d', strtotime($system_time));
+                $classesinputs['student_date'] = $student_time;
+                $classesinputs['teacher_date'] = date('Y-m-d', strtotime($teacher_time));
+                $classesinputs['admin_time'] = date('H:i', strtotime($system_time));
+                $classesinputs['student_time'] = $student_time;
+                $classesinputs['teacher_time'] = date('H:i', strtotime($teacher_time));
+                $classesinputs['day'] = day_code($schedual_item['name']);
+                $classesinputs['duration'] = $duration;
+                $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
+                $classesinputs['type'] = 1; # 1 => Class || 2 => Trial
+                $classesinputs['class_status'] = 2; # Status of payment (course status)
+                $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
+                $classesinputs['active_course_id'] = $old_course->course_id;
+                $classesinputs['member_course_id'] = $new_course->id;
+                MemberCourseDetails::create($classesinputs);
             }
-            if (!is_null($old_course->has_invoice)) {
-                if ($old_course->has_invoice != 0) {
-                    $new_invoice = $old_course->invoice->replicate();
-                    $new_invoice->serial = $serialNumber;
-                    $new_invoice->status = 0;
-                    $new_invoice->member_course_id = ["$new_course->id"];
-                    $new_invoice->due_date = date('Y-m-d', time());
-                    $new_invoice->save();
-                    $new_course->has_invoice = $new_invoice->id;
-                    $new_course->save();
-                } else {
-                    $invoice = new Invoice();
-                    $invoice->serial = $serialNumber;
-                    $invoice->price = $new_course->price;
-                    $invoice->additional = 0;
-                    $invoice->discount = 0;
-                    $invoice->currency = $parent->currency;
-                    $invoice->fees = $parent->fees / 100;
-                    $invoice->status = 0;
-                    $invoice->due_date = date('Y-m-d', time());
-                    $invoice->parent_id = $parent->id;
-                    $invoice->member_course_id = ["$new_course->id"];
-                    $invoice->save();
-                    $new_course->has_invoice = $invoice->id;
-                    $new_course->save();
+            if ($parent->invoice_payment_type == '1') {
+                //It is automatic invoice
+                $prfix = substr(system_details()->company_name, 0, 2);
+                $serialNumber = $prfix . random_int(10000, 99999);
+                while (Invoice::where('serial', $serialNumber)->exists()) {
+                    $serialNumber = $prfix . random_int(10000, 99999);
+                }
+                if (!is_null($old_course->has_invoice)) {
+                    if ($old_course->has_invoice != 0) {
+                        $new_invoice = $old_course->invoice->replicate();
+                        $new_invoice->serial = $serialNumber;
+                        $new_invoice->status = 0;
+                        $new_invoice->member_course_id = ["$new_course->id"];
+                        $new_invoice->due_date = date('Y-m-d', time());
+                        $new_invoice->save();
+                        $new_course->has_invoice = $new_invoice->id;
+                        $new_course->save();
+                    } else {
+                        $invoice = new Invoice();
+                        $invoice->serial = $serialNumber;
+                        $invoice->price = $new_course->price;
+                        $invoice->additional = 0;
+                        $invoice->discount = 0;
+                        $invoice->currency = $parent->currency;
+                        $invoice->fees = $parent->fees / 100;
+                        $invoice->status = 0;
+                        $invoice->due_date = date('Y-m-d', time());
+                        $invoice->parent_id = $parent->id;
+                        $invoice->member_course_id = ["$new_course->id"];
+                        $invoice->save();
+                        $new_course->has_invoice = $invoice->id;
+                        $new_course->save();
+                    }
                 }
             }
-        } else {
-            //It is Manuall invoice
 
-
-        }
-        $studentName = $student_name->name; // Replace with actual data
-        $emailMessage = "
+            $studentName = $student_name->name; // Replace with actual data
+            $emailMessage = "
                          The course of <b>{$studentName}</b> from Family.<br>
                          <b>{$parentName}</b> with Teacher  <b>{$teacherName} is completed </b>
                         ";
-        $emailData = [
-            "message" => $emailMessage,
-        ];
-        $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-        $this->sendRecurringAndNonRecurring($email_manager, $sendToPhone, $sendToGroup, $whatsappMessage, $emailData);
+            $emailData = [
+                "message" => $emailMessage,
+            ];
+            $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student *$student_name->name* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
+            $this->sendRecurringAndNonRecurring($email_manager, $sendToPhone, $sendToGroup, $whatsappMessage, $emailData);
+        }
     }
 
     public function Start_new_date()
@@ -1630,7 +1597,8 @@ class Controller extends BaseController
 
         // $type must in [0=inactive 1=>active, 2=>active&unpiad, 3=>suspend, 4=>indebt, 5=>complated, 6=>course_edit]
         // $reciever [0=>student, 1=>teacher]
-        $member_course = MemberCourse::with('teacher', 'course', 'parent', 'family_member')->find($corse_id);
+        $drop = Dropdowncourse::first();
+        $member_course = MemberCourse::with('teacher','course', 'parent', 'family_member')->find($corse_id);
         $originalArray = $member_course->schedule;
         $arrays = json_decode($originalArray, true);
         //        return gettype($array);
@@ -1685,48 +1653,78 @@ class Controller extends BaseController
         $sendToPhone = $reciever == 0 ? $member_course->parent->phone : $member_course->teacher->phone;
         $parentName = $member_course->parent->first_name . ' ' . $member_course->parent->last_name;
         $email = $reciever == 0 ? $member_course->parent->email : $member_course->teacher->email;
-
+        $send_message_to_student_create_course =0;
+        $send_message_to_student_edit_course =0;
+        $send_message_to_student_status_course =0;
+        $send_message_to_student_end_course =0;
+        $send_message_to_teacher_create_course =0;
+        $send_message_to_teacher_edit_course =0;
 
         if (is_null($customMessage)) {
-            $AppMessage = "Course Update, Your course with " . "Student " . $studentName . " has been marked as ";
-            $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course Name: *$courseName*\n*" . "Student " . $studentName . "*\n* has been marked as ";
-            $emailMessage = "<b>Course Update </b>";
-
+                $AppMessage = "Course Update, Your course with " . "Student " . $studentName . " has been marked as ";
+                $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course : *$courseName*\n*" . "Student " . $studentName . "*\n* has been marked as ";
+                $emailMessage = "<b>Course Update </b>";
             if ($status == 0) {
+                if ($drop->columnstudent1 && $drop->columnstudent2 && $reciever==0 ){
+                    $send_message_to_student_create_course = 1;
+                }
+                if ($drop->columnteacher1 && $drop->columnteacher2  && $reciever==1  ){
+                    $send_message_to_teacher_create_course = 1;
+                }
                 $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
-                $whatsappMessage = "*Course Created:*\n Your course Name: *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)) . "\n\n*" . system_details()->company_name . "* Support team";
+                $whatsappMessage = "*Course Created:*\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
                 $emailMessage = "<b>Course Created</b>";
             } elseif ($status == 1) {
-                $AppMessage .= "Active";
-                $whatsappMessage .= "*Active*\n\n*" . system_details()->company_name . "* Support team";
-                $emailMessage .= "<b>Active</b><br>";
+                if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
+                    $send_message_to_student_status_course =1;
+                }                $AppMessage .= "Active";
+                    $whatsappMessage .= "*Active*\n\n*" . system_details()->company_name . "* Support team";
+                    $emailMessage .= "<b>Active</b><br>";
             } elseif ($status == 2) {
-                $AppMessage .= "Active & Unpaid";
-                $whatsappMessage .= "*Active & Unpaid*\n\n*" . system_details()->company_name . "* Support team";
-                $emailMessage .= "<b>Active & Unpaid</b><br>";
+                if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
+                    $send_message_to_student_status_course =1;
+                }                $AppMessage .= "Active & Unpaid";
+                    $whatsappMessage .= "*Active & Unpaid*\n\n*" . system_details()->company_name . "* Support team";
+                    $emailMessage .= "<b>Active & Unpaid</b><br>";
+
             } elseif ($status == 3) {
-                $AppMessage .= "Suspended";
-                $whatsappMessage .= "*Suspended*\n\n*" . system_details()->company_name . "* Support team";
-                $emailMessage .= "<b>Suspended</b><br>";
+                if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
+                    $send_message_to_student_status_course =1;
+                }                $AppMessage .= "Suspended";
+                    $whatsappMessage .= "*Suspended*\n\n*" . system_details()->company_name . "* Support team";
+                    $emailMessage .= "<b>Suspended</b><br>";
+
             } elseif ($status == 4) {
-                $AppMessage .= "Indebt";
-                $whatsappMessage .= "*Indebt*\n\n*" . system_details()->company_name . "* Support team";
-                $emailMessage .= "<b>Indebt</b><br>";
+
+                    $AppMessage .= "Indebt";
+                    $whatsappMessage .= "*Indebt*\n\n*" . system_details()->company_name . "* Support team";
+                    $emailMessage .= "<b>Indebt</b><br>";
             } elseif ($status == 5) {
-                $AppMessage .= "Completed";
-                $whatsappMessage .= "*Completed*\n\n*" . system_details()->company_name . "* Support team";
-                $emailMessage .= "<b>Completed</b><br>";
-            } elseif ($status == 6) {
-                //                $member_course->default_course->teacher_id == $member_course->teacher_id
-                if (1) {
-                    $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
-                    $whatsappMessage = "*Course Updated:*\n\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been updated!\n-----------------------\n*The course schedule :*\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)) . "\n\n*" . system_details()->company_name . "* Support team";
-                    // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "<b>Course Update</b> with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "<br>";
-                } else {
-                    $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
-                    $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".\nTeacher has changed and your new teacher is " . teacher_name($teacher_id) . "\n";
-                    // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
+                if ($drop->columnstudent1 && $drop->columnstudent5  && $reciever==0 ){
+                    $send_message_to_student_end_course =1;
                 }
+                $AppMessage .= "Completed";
+                    $whatsappMessage .= "*Completed*\n\n*" . system_details()->company_name . "* Support team";
+                    $emailMessage .= "<b>Completed</b><br>";
+
+            } elseif ($status == 6) {
+//                $member_course->default_course->teacher_id == $member_course->teacher_id
+                if ($drop->columnstudent1 && $drop->columnstudent3  && $reciever == 0 ){
+                    $send_message_to_student_edit_course = 1;
+                }
+                if ($drop->columnteacher1 && $drop->columnteacher3  && $reciever == 1 ){
+                    $send_message_to_teacher_edit_course = 1;
+                }
+
+                    if (1) {
+                        $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
+                        $whatsappMessage = "*Course Updated:*\n\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been updated!\n-----------------------\n*The course schedule :*\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)) . "\n\n*" . system_details()->company_name . "* Support team";
+                        // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "<b>Course Update</b> with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "<br>";
+                    } else {
+                        $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
+                        $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".\nTeacher has changed and your new teacher is " . teacher_name($teacher_id) . "\n";
+                        // $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
+                    }
             }
             // $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
             // $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg));
@@ -1736,31 +1734,30 @@ class Controller extends BaseController
             $emailMessage = $customMessage;
         }
 
-        $emailData = [
-            "parentName" => $parentName,
-            "studentName" => $studentName,
-            "message" => $emailMessage,
-            "teacherName" => $teacherName,
-            "schedual" => "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg)),
-        ];
+            $emailData = [
+                "parentName" => $parentName,
+                "studentName" => $studentName,
+                "message" => $emailMessage,
+                "teacherName" => $teacherName,
+                "schedual" => "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg)),
+            ];
 
         $invoicey = SystemNotify::select($courseupdate, 'appnotifiy')->first();
-        //return  $invoicey[$courseupdate];
         if ($invoicey->appnotifiy == '1') {
             // is push notification
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
             if (!is_null($fcmToken)) {
+
                 $this->sendNotification("Course notification", $AppMessage, $fcmToken->token);
             }
-
-            UserNotifay::create([
-                "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
-                "user_type" => $reciever == 0 ? 1 : 2,
-                "type" => 3,
-                "seen" => "0",
-                "text" => $AppMessage,
-            ]);
+                UserNotifay::create([
+                    "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
+                    "user_type" => $reciever == 0 ? 1 : 2,
+                    "type" => 3,
+                    "seen" => "0",
+                    "text" => $AppMessage,
+                ]);
         }
 
         if ($invoicey[$courseupdate] == '1') {
@@ -1772,27 +1769,43 @@ class Controller extends BaseController
             foreach ($settingsOFUser as $userSetting) {
                 if ($userSetting->key == 'course_updates_by_whatsapp' && $userSetting->value == '1') {
                     // parent want invoice to whatsapp
-
-                    $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                    if($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
+                        $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                    }
+                    if($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course) {
+                            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                    }
                 }
-
                 if ($userSetting->key == 'course_updates_by_email' && $userSetting->value == '1') {
                     // parent want invoice to email
-                    Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
-                    return true;
+                    if($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
+                        Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
+                    }
+                    if($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course ) {
+                        Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
+                    }
                 }
             }
         } elseif ($invoicey[$courseupdate] == '2') {
             // system chat
         } elseif ($invoicey[$courseupdate] == '3') {
             // whatsapp
-            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+              if($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
+                  $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+              }
+            if( $send_message_to_teacher_create_course || $send_message_to_teacher_edit_course ) {
+                $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+            }
         } elseif ($invoicey[$courseupdate] == '4') {
-            // email
-            Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
-            // return true;
+            if ($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course) {
+                Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
+
+            }
+            if ($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
+                Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
+            }
         }
-        return true;
+
     }
 
     // private function getCurrentTimeInTimezone($timezone)
@@ -1958,12 +1971,31 @@ class Controller extends BaseController
             // whatsapp
             $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
         }
-        //        return $email;
         if ($email) {
             // email
-            Mail::to($email)->queue(new ManagementCompleteStudents($emailData));
-            return true;
+            Mail::to($email)->queue(new ManagementEmail($emailData));
         }
+    }
+    public function sendConfirmationInvoicesPaid($invoice,$type)
+    {
+        $parent = Student::find($invoice);
+        $setting = Setting::select('email_info')->first();
+
+        $parent_name = $parent->first_name ." ". $parent->last_name;
+        $emailMessage = "The invoice has been paid successfully ";
+
+        $emailData = [
+            "parent_name" => $type == 0 ? $parent_name : "Management",
+            "message" => $emailMessage,
+        ];
+        if ($type == 0){
+            $email =$parent->email;
+        }
+        elseif ($type == 1){
+            $email=$setting->email_info;
+        }
+            Mail::to($email)->queue(new ConfirmedPaid($emailData));
+
     }
 
 

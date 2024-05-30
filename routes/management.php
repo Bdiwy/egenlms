@@ -79,6 +79,31 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         return view('get_all_null_teacher');
     });
 
+    Route::get('update-nullable-group-student', function () {
+        $students = Student::select('id', 'group_name')->whereNull('group_id')->get();
+        $con = new Controller;
+        foreach ($students as $student) {
+            $group_name = $student->group_id;
+            $groupID = $con->getGroupId($group_name);
+            Student::find($student->id)->update([
+                'group_id' => $groupID
+            ]);
+        }
+    });
+
+    Route::get('update-nullable-group-teacher', function () {
+
+        $students = Teacher::select('id', 'group_name')->whereNull('group_id')->get();
+        $con = new Controller;
+        foreach ($students as $student) {
+            $group_name = $student->group_id;
+            $groupID = $con->getGroupId($group_name);
+            Teacher::find($student->id)->update([
+                'group_id' => $groupID
+            ]);
+        }
+    });
+
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
@@ -115,6 +140,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('students-category', 'StudentController@category')->name('students.category');
     Route::get('families/edit-timezone/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
+    Route::get('teachers/edit-timezone/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editTimeZoneTeacher'])->name('teachers.editTimeZoneTeacher');
+    Route::post('updateTimeZoneTeacher/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'updateTimeZoneTeacher'])->name('teachers.updateTimeZoneTeacher');
 
     //notes
     Route::PATCH('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'edit_note'])->name('families.edit_note');
@@ -202,10 +229,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
     Route::get('staff-salaries/filter/{id?}', 'StaffSalariesController@onescope')->name('staff-salaries.onscope');
-    Route::delete('teacher/delete/bouns/{id}', 'TeacherController@onebouns')->name('onebouns');
+    Route::delete('teacher-bouns-fine/delete/{id}', 'TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');
+    Route::get('families/filter/{name}', 'StudentController@FilterbyHourse')->name('members.Hourse');
     Route::PUT('families/restore/{id}', 'StudentController@restore')->name('members.restore');
     Route::get('families/student-activate/{id}', 'StudentController@activate')->name('members.activate');
     Route::get('families/student-deactivate/{id}', 'StudentController@deactivate')->name('members.deactivate');
@@ -256,6 +284,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # for family members and trails of one family parent
     Route::post('/management/members/update_status', 'MemberCourseController@updateStatus')->name('members.member_courses.update_status');
+    Route::post('/management/members/invoice', 'MemberCourseController@assignInvoice')->name('assignInvoice');
     Route::get('members-mark-as-active-unpaid/{id}', 'MemberCourseController@mark_as_active_unpaid')->name('members.member_courses.activeunpaid');
     Route::get('members-mark-as-paid/{id}', 'MemberCourseController@mark_as_active')->name('members.member_courses.active');
     Route::get('members-mark-as-complete/{id}', 'MemberCourseController@mark_as_completed')->name('members.member_courses.completed');
@@ -490,6 +519,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('system/emails/save', 'SettingsController@emailsAdd')->name('add.emails');
     Route::DELETE('system/emails/destroy/{id}', 'SettingsController@emailsDestroy')->name('destroy.emails');
     Route::get('system/backup', 'SettingsController@backup')->name('backup-settings');
+    Route::get('/run-backup', 'SettingsController@runBackup')->name('backup.run');
     Route::get('system/socila-media', 'SettingsController@SocilaMedia')->name('socila-media');
     Route::get('system/notification', 'SettingsController@notification')->name('notification-settings');
     Route::post('system/notification/store', 'SettingsController@notificationupdate')->name('notificationupdate');

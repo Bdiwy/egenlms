@@ -321,7 +321,7 @@ if ($request->has('date_range')){
 
     public function store(Request $request)
     {
-        // return $request;
+
         $request->validate([
             'serial' => 'required',
             'due_date' => 'required',

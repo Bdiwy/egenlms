@@ -281,7 +281,7 @@
                                 <a href="{{route('management.members.member_courses.create',['user' =>$data['UserInfo']->parent_id , 'id' =>$data['UserInfo']->id])}}" type="button" class=" btn btn-warning" >
                                     <i data-feather="plus"></i> Add Member Course
                                 </a>
-            
+
                             </div>
                         </div>
 

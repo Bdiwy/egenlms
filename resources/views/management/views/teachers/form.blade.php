@@ -1,4 +1,9 @@
+@php
+    use App\Models\Timezone;
+    use App\Models\Teacher;
+    use App\Models\State;
 
+ @endphp
 <div class="row">
     <div class="col-12">
         <div class="">
@@ -107,7 +112,7 @@
             </option>
         @endforeach
     </select>
-
+    @if (!isset($item))
     <div class="col-12 my-2">
         <hr class="">
     </div>
@@ -123,19 +128,50 @@
                     data-hide-search="true" data-placeholder="Choose country">
                 <option disabled selected>Choose country</option>
                 @foreach($countries as $country)
-                    <option @if(isset($item) && $item->country == $country->id) selected @endif value="{{$country->id}}">{{$country->name}}</option>
+                    <option value="{{$country->id}}"
+                        @if( old('country') == $country->id) selected
+                        @elseif(isset($item) && $item->country == $country->id)selected
+                        @elseif($country->id == '67' && !old('country') && (!isset($item) || !$item->country))selected
+                        @endif
+                            >{{$country->name}}</option>
                 @endforeach
 
             </select>
         </div>
     </div>
+
     <div class="col-md-6">
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="city_select">Teacher city<b class="text-danger">*</b></label>
             <select name="city" id="city_select" required class="form-select form-select-solid select2 {{ ($errors->has('city') ? ' is-invalid' : null)}}" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
-                @if(isset($item))
-                    <option selected value="{{$item->city}}">{{App\Models\State::select('name')->find($item->city)->name}}</option>
+                @php
+                    $cities = App\Models\State::select('id', 'name')->where('country_id', old('country'))->get();
+                     $citiesD = App\Models\State::select('id', 'name')->where('country_id', '67')->get();
+                @endphp
+
+                @if (old('country'))
+                    @foreach($cities as $city)
+                        <option @if($city->id == old('city')) selected @elseif(
+                                 isset($item) && $item->city == $city->id)
+                            selected
+                                @elseif($city->name == 'Giza' && !old('city') && (!isset($item) || !$item->city))
+                                    selected
+                                @endif value="{{ $city->id }}">
+                            {{ $city->name }}
+                        </option>
+                    @endforeach
+                @else
+                    @foreach($citiesD as $city)
+                        <option @if($city->id == '1160') selected @elseif(
+                                 isset($item) && $item->city == $city->id)
+                            selected
+                                @elseif($city->name == 'Giza' && !old('city') && (!isset($item) || !$item->city))
+                                    selected
+                                @endif value="{{ $city->id }}">
+                            {{ $city->name }}
+                        </option>
+                    @endforeach
                 @endif
             </select>
         </div>
@@ -145,20 +181,37 @@
             <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From UTC)</small>
             <select name="timezone" id="timezone_select" data-token="{{csrf_token()}}" required class="select2 {{($errors->has('timezone') ? ' is-invalid' : null)}} form-select form-select-solid" data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 <option disabled selected>Choose country first</option>
-                @if(isset($item))
-                    <option selected value="{{$item->timezone}}">{{$item->timezone}}</option>
+                @php
+                    $timezones = App\Models\Timezone::select('id', 'name')->where('country_id', old('country'))->get();
+                    $timezonesdefault = App\Models\Timezone::select('id', 'name')->where('country_id', '67')->get();
+                @endphp
+                @if(old('country'))
+                    @foreach($timezones as $timezone)
+                        <option @if($timezone->name == old('timezone')) selected
+                                @endif value="{{ $timezone->name }}">{{ $timezone->name }}</option>
+                    @endforeach
+                @else
+
+                    @foreach($timezonesdefault as $timezone)
+                        <option
+                                value="{{ $timezone->name }}" selected>{{ $timezone->name }}</option>
+                    @endforeach
                 @endif
+
             </select>
         </div>
     </div>
     <div class="col-md-6">
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Time difference</label><small> (From localtime)</small>
+            @if(old('country'))
             {!!Form::text('timezone_diff', null, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!}
-
+            @else
+                {!!Form::text('timezone_diff', 0, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!}
+            @endif
         </div>
     </div>
-
+    @endif
     <!-- Payment method -->
     <div class="col-12 my-2">
         <hr class="">

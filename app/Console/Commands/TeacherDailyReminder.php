@@ -76,7 +76,7 @@ class TeacherDailyReminder extends Command
                             $group_sessions[] = $session;
                         } else {
                             $msg .= $countery . " - <b>" . $session->student->name . "</b> - <b>" . $session->duration . "</b> mins (" . date("g:i A", strtotime($session->teacher_time)) . ")<br><br>";
-                            $msgw .= $countery . " - *" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\n\n";
+                            $msgw .= $countery . " - *" . $session->student->name . "* - *" . $session->duration . "* mins (" . date("g:i A", strtotime($session->teacher_time)) . ")\n";
                             $countery++;
                         }
                     }
@@ -98,7 +98,7 @@ class TeacherDailyReminder extends Command
                         $countery = 1;
                         foreach ($group_sessions as $group_session) {
                             $msg .= $countery . " - <b>" . $group_session->student->name . "</b> - <b>" . $group_session->duration . "</b> mins (" . date("g:i A", strtotime($group_session->teacher_time)) . ")<br>";
-                            $msgw .= $countery . " - *" . $group_session->student->name . "* - *" . $group_session->duration . "* mins (" . date("g:i A", strtotime($group_session->teacher_time)) . ")\n\n";
+                            $msgw .= $countery . " - *" . $group_session->student->name . "* - *" . $group_session->duration . "* mins (" . date("g:i A", strtotime($group_session->teacher_time)) . ")\n";
                             $countery++;
                         }
                     }

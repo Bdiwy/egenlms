@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             FamilyOwnerStatusSeeder::class,
             PermissionsSeeder::class,
+            NotiCourse::class
         ]);
     }
 }
