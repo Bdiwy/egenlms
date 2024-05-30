@@ -663,6 +663,7 @@ class TeacherController extends Controller
     // add schedual from his profile
     public function onebouns($id)
     {
+
         $bouns = BounsFine::findOrFail($id);
         $bouns->delete();
         return redirect()->back();
@@ -1652,21 +1653,21 @@ class TeacherController extends Controller
                 if ($convertedTime->isSameDay()) {
                     $new_filter_arr_value = $filteredArr['value'];
                 } else if ($convertedTime->isNextDay()) {
-                    $newindex = day_name_fun($filteredArr['value']) + 1;
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 } else {
-                    $newindex = day_name_fun($filteredArr['value']) - 1;
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 }
                 $filteredArr['time'] = $new_filter_arr_time;
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
             }
-            $filteredArray_new;
             // Now, $filteredArray will only contain the items with the "value" key
-            $course_member->schedule = $filteredArray_new;
+
             // $course_member->t_schedule = $filteredArray;
             if (in_array(0, $request->course_edit_type)) {
+                $course_member->schedule = $filteredArray_new;
                 $course_member->save();
             }
             // ------

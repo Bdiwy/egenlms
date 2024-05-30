@@ -145,6 +145,11 @@ class StaffSalariesController extends Controller
             return redirect()->back();
             //  $all_courses_classes = MemberCourseDetails::
         }
+        else{
+                session()->flash('danger', 'Salary Not Generated ');
+                return redirect()->back();
+            }
+
     }
 
 

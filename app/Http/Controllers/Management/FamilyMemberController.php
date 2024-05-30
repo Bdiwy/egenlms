@@ -759,8 +759,11 @@ class FamilyMemberController extends Controller
         $trials = MemberCourseDetails::withTrashed()->where([['student_id', $data->id], ['type', '2']])->get();
 
         // $certificates = Certificates::where('member_course_id', $data->id)->get();
-
-        return view('management.views.' . $this->resources . '.show', compact('data', 'resource', 'trials'));
+        $datas = Student::withTrashed()->with('familyMembers')->find($UserInfo->parent_id);
+        $datas = $datas->familyMembers->filter(function ($familyMember) use ($id) {
+            return $familyMember->id != $id;
+        });
+        return view('management.views.' . $this->resources . '.show', compact('data','datas', 'resource', 'trials'));
     }
 
     public function member_courses($id)

@@ -135,7 +135,7 @@
                                     </div>
                                     <div>
                                         @if(!is_null($teacher_salary->teacher))
-                                            {{ $teacher_salary->total_paied_hours * $teacher_salary->teacher->hour_rate + $teacher_salary->gift + $teacher_salary->fixed - $teacher_salary->fine }}
+                                            {{ $teacher_salary->total_amount + $teacher_salary->gift + $teacher_salary->fixed - $teacher_salary->fine }}
                                             {{ $teacher_salary->teacher->currency }}
                                         @else
                                             Deleted Teacher
@@ -186,7 +186,7 @@
                                                 <form
                                                     action="{{ route($resource['route'] . '.destroy', $teacher_salary->id) }}"
                                                     method="POST">
-                                                    <a href="#" class="deleteStud dropdown-item">
+                                                    <a href="#" class="deleteSalary dropdown-item">
                                                         @csrf
                                                         @method('DELETE')
                                                         <i class="fa-regular fa-trash-can"></i>
@@ -307,7 +307,7 @@
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2') }}"></script>
     <script>
         // const button = document.getElementById('kt_docs_sweetalert_html');
-        $('.deleteStud').on('click', function (e) {
+        $('.deleteSalary').on('click', function (e) {
             e.preventDefault();
             var form = $(this).parents('form');
             Swal.fire({

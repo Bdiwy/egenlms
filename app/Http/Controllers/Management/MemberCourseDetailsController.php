@@ -69,6 +69,7 @@ class MemberCourseDetailsController extends Controller
                 'session_records' => Null,
             ]
         );
+
         // return redirect()->back();
         if ($data) {
             $session = MemberCourseDetails::find($request->id);

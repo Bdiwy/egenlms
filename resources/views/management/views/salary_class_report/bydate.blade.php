@@ -41,7 +41,7 @@
                         {{convertFloatToHours($report_data[0])}}
 
                     </td>
-                    <td>{{$report_data[1] .' '.$teacher->currency}}</td>
+                    <td>{{$report_data[1] .' '.$report_data[2]}}</td>
                 </tr>
 
             @empty
@@ -54,7 +54,7 @@
             <tr>
                 <td colspan="8"></td>
                 <td>{{convertFloatToHours($total_duration)}}</td>
-                <td>{{$total_price .' '.$teacher->currency}}</td>
+                <td>{{$total_price .' '.$report_data[2]??''}}</td>
             </tr>
             </tbody>
         </table>

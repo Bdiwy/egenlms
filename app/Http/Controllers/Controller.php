@@ -1607,7 +1607,7 @@ class Controller extends BaseController
             if ($convertedTime->isSameDay()) {
                 $new_filter_arr_value = $filteredArr['value'];
             } else if ($convertedTime->isNextDay()) {
-                $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;  
+                $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
                 $new_filter_arr_value = day_name($newindex, 'short');
             } else {
                 $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
