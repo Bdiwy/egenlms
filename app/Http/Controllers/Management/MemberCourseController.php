@@ -655,7 +655,8 @@ class MemberCourseController extends Controller
             DB::commit();
             session()->flash('success', "Create Course successfully");
             return redirect()->route('management.members.show', $student_id);
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
 
             DB::rollBack();
             session()->flash('danger', $e->getMessage());
@@ -1227,7 +1228,28 @@ class MemberCourseController extends Controller
         // return $data['UserInfo']->parent;
         return view('management.views.' . $this->resources . '.show', compact('data', 'resource'));
     }
+    public function assignInvoice(Request $request)
+    {
+//        return $request;
+        $request->validate([
+            'invoice' => 'required',
+            'course_id' => 'required',
+        ]);
+        $course_is_select=MemberCourse::findOrFail($request->course_id);
+        $course_is_select->update(['has_invoice'=>$request->invoice]);
+        $invoice = Invoice::findOrFail($request->invoice);
+        $existingCourseIds = $invoice->member_course_id ?? []; // Assuming 'courses' is the JSON column
 
+        // Add the new course ID to the array if it doesn't already exist
+        if (!in_array($request->course_id, $existingCourseIds)) {
+            $existingCourseIds[] = $request->course_id;
+        }
+
+        // Save the updated array back to the 'courses' column
+        $invoice->member_course_id = $existingCourseIds;
+        $invoice->save();
+        return redirect()->back()->with('session','assign is successfully');
+    }
     public function member_courses($id)
     {
         $UserInfo = MemberCourse::findOrFail($id);
@@ -1868,6 +1890,7 @@ class MemberCourseController extends Controller
         // Redirect back or return a response as needed
         return back();
     }
+
 
     public function mark_as_active_unpaid($id)
     {

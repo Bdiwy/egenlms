@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @permission('vacation')
     @section('content')
@@ -55,12 +56,20 @@
                                                 @endif
                                             </td>
                                             <td>
+                                                <div style="display: flex; gap: 10px;">
                                                 <a href="{{ route('management.teachers.editbouns', $boun->id) }}"
                                                     class="btn btn-label-primary">Edit</a>
-                                                <button type="button" class="btn btn-label-danger deleteButton"
-                                                    data-bs-toggle="modal" data-bs-target="#confirmationModal"
-                                                    data-boun-id="{{ $boun->id }}">Delete</button>
-                                        </tr>
+                                                <form
+                                                    action="{{ route('management.onebouns', $boun->id) }}"
+                                                    style="" class="deletForm" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <a href="javascript:" class="btn btn-label-danger deleteButton">
+                                                        Delete
+                                                    </a>
+                                                </form>
+                                                </div>
+
                                     @endforeach
                                     @unless ($hidden)
                                         <td colspan="8">
@@ -157,29 +166,39 @@
     @endsection
 @endpermission
 @section('scripts')
+
+
     <script>
-        document.querySelectorAll('.deleteButton').forEach(button => {
-            button.addEventListener('click', function() {
-                const bounId = this.getAttribute('data-boun-id');
-                const form = document.getElementById('deleteForm');
-                const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
-
-                // Set the form action URL dynamically
-                form.action = "{{ route('management.onebouns', '') }}" + '/' + bounId;
-
-                // Show the modal
-                modal.show();
+        // const button = document.getElementById('kt_docs_sweetalert_html');
+        $('.deleteButton').on('click', function (e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Yes, Delete!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
             });
+
         });
-        document.querySelector('.modal-footer .btn-secondary').addEventListener('click', function() {
-                    const modal = new bootstrap.Modal(document.getElementById('confirmationModal'));
-                    modal.hide(); // Hide the modal
     </script>
     });
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script>
         $(function() {
             $('.basicFlatpickr').flatpickr();
