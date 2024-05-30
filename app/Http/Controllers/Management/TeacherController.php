@@ -16,6 +16,8 @@ use App\Models\Invoice;
 use App\Models\BounsFine;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\Payment_mode;
+use App\Models\Country;
 use App\Models\Currency;
 use Carbon\CarbonPeriod;
 use App\Models\Conflicts;
@@ -132,20 +134,23 @@ class TeacherController extends Controller
         $inputs['timezone_diff'] = $selectTz;
         $inputs['member_id'] = json_encode($request->member_id);
         $teacher = Teacher::create($inputs);
-       $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
-        foreach ($categories as $category) {
-            // Decode the existing member IDs JSON to an array
-            $existingMembers = json_decode($category->members, true) ?? [];
+        if(!is_null($request->member_id)){
+            $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+            foreach ($categories as $category) {
+                // Decode the existing member IDs JSON to an array
+                $existingMembers = json_decode($category->members, true) ?? [];
 
-            // Add the new member ID to the existing array
-            $existingMembers[] =(string)$teacher->id;
+                // Add the new member ID to the existing array
+                $existingMembers[] =(string)$teacher->id;
 
-            // Encode the array back to JSON
-            $updatedMembers = json_encode($existingMembers);
+                // Encode the array back to JSON
+                $updatedMembers = json_encode($existingMembers);
 
-            // Update the "members" attribute of the category with the updated member IDs
-            $category->update(['members' => $updatedMembers]);
+                // Update the "members" attribute of the category with the updated member IDs
+                $category->update(['members' => $updatedMembers]);
+            }
         }
+
         if ($this->isWhatsappAvailable()) {
             if (!is_null($inputs['group_name'])) {
                 $groupID = $this->getGroupId($inputs['group_name']);
@@ -204,16 +209,16 @@ class TeacherController extends Controller
 
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
-            'city' => 'required',
-            'country' => 'required',
-            'timezone' => 'required',
+//            'city' => 'required',
+//            'country' => 'required',
+//            'timezone' => 'required',
             'status' => 'required',
             'zoom_email' => 'nullable',
             'zoomPassword' => 'nullable',
             'fine_per_hour' => 'required|min:0',
             'zoom_meeting_link' => 'nullable',
             'group_name' => 'nullable',
-
+            'alt_phone'=>'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -251,7 +256,7 @@ class TeacherController extends Controller
                 $category->update(['members' => $updatedMembers]);
             }
      if ($request->member_id){
-     $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+           $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
      foreach ($categories as $category) {
         // Decode the existing member IDs JSON to an array
         $existingMembers = json_decode($category->members, true) ?? [];
@@ -268,7 +273,7 @@ class TeacherController extends Controller
 }
 
 
-            $categories = UserCategory::where('type', 1)->get();
+                $categories = UserCategory::where('type', 1)->get();
 
             // if ($request->image) {
             //     if (strpos($teacher->image, '/uploads/') !== false) {
@@ -283,7 +288,7 @@ class TeacherController extends Controller
                     ['password' => $inputs['password']]
                 );
             }
-            $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
+//            $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
             if ($this->isWhatsappAvailable()) {
                 if ($request->group_name != $teacher->group_name) {
                     if (!is_null($inputs['group_name'])) {
@@ -658,6 +663,7 @@ class TeacherController extends Controller
     // add schedual from his profile
     public function onebouns($id)
     {
+
         $bouns = BounsFine::findOrFail($id);
         $bouns->delete();
         return redirect()->back();
@@ -1148,7 +1154,7 @@ class TeacherController extends Controller
 
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -1507,7 +1513,7 @@ class TeacherController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth(1);
                 }
                 // return $invoice_date;
@@ -1647,21 +1653,21 @@ class TeacherController extends Controller
                 if ($convertedTime->isSameDay()) {
                     $new_filter_arr_value = $filteredArr['value'];
                 } else if ($convertedTime->isNextDay()) {
-                    $newindex = day_name_fun($filteredArr['value']) + 1;
+                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 } else {
-                    $newindex = day_name_fun($filteredArr['value']) - 1;
+                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 }
                 $filteredArr['time'] = $new_filter_arr_time;
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
             }
-            $filteredArray_new;
             // Now, $filteredArray will only contain the items with the "value" key
-            $course_member->schedule = $filteredArray_new;
+
             // $course_member->t_schedule = $filteredArray;
             if (in_array(0, $request->course_edit_type)) {
+                $course_member->schedule = $filteredArray_new;
                 $course_member->save();
             }
             // ------
@@ -1751,8 +1757,45 @@ class TeacherController extends Controller
         }
         return redirect()->back();
     }
+    public function updateTimeZoneTeacher(Request $request, $id)
+    {
+        try {
+            return $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $request->timezone_diff, 'teacher');
+        } catch (Exception $e) {
+            DB::rollback();
+            // return redirect()->route('management.editTimeZoneParent', $id)->with('danger', 'An error occurred while updating the information.');
+            return redirect()->route('management.editTimeZoneTeacher', $id)->with('danger', "$e");
+        }
+    }
+    public function editTimeZoneTeacher($id)
+    {
+        $resource = $this->resource;
+        $data = Teacher::FindOrFail($id);
+        $countries = Country::select('id', 'name')->get();
+        $payment_mode = Payment_mode::select('id', 'name')->get();
+        $total_teaching_hours_in_minutes = $data->member_course_datails()
+            ->where(function ($query) {
+                $query->where([['status', '=', 4]])
+                    ->orWhere([['status', '=', 8]]);
+            })
+            ->sum('duration');
+        $total_teaching_hours = $total_teaching_hours_in_minutes / 60;
+        $array_of_teacher_students = $data->member_courses()
+            ->where(function ($query) {
+                $query->where([['status', '=', 0]])
+                    ->orWhere([['status', '=', 1]])
+                    ->orWhere([['status', '=', 2]]);
+            })->pluck('family_member_id');
 
+        $list_of_teacher_students = FamilyMembers::whereIn('id', $array_of_teacher_students)->get();
+        $count_of_teacher_students = count($list_of_teacher_students);
+        $timeline = Activity::where([['subject_id', $id], ['log_name', 'Teacher']])->orderBy('id', 'DESC')->paginate(150);
 
+        return view('management.views.teachers.show_timezone', compact('resource', 'data',  'total_teaching_hours',
+            'count_of_teacher_students',
+            'list_of_teacher_students',
+            'timeline', 'countries', 'payment_mode'));
+    }
     public
     function search(Request $request)
     {

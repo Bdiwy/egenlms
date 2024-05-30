@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-
+use Illuminate\Mail\Mailables\Address;
 class LaterMail extends Mailable
 {
     use Queueable, SerializesModels;
@@ -33,8 +33,11 @@ class LaterMail extends Mailable
      */
     public function envelope()
     {
+
         return new Envelope(
-            subject: 'Later Mail',
+            from: new Address(env('CLASS_REMINDER', 'no-reply@egensolve.com'), "Delaying a Session "),
+            subject: 'Mail delay 3 minutes',
+
         );
     }
 

@@ -53,9 +53,9 @@ class MemberCourseController extends Controller
         'header' => "Families Members Courses"
     ];
 
-    public function index($user, $id)
+    public function index($user, $id ,Request $request)
     {
-        // return $user ;
+
         //        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
         $data = MemberCourse::where('family_member_id', $id)->orderBy('id', 'DESC')->with(
             ['course' => function ($query) {
@@ -66,26 +66,56 @@ class MemberCourseController extends Controller
                 $query->get('name');
             }]
         )->paginate(100);
+
         $resource = $this->resource;
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
     }
 
 
-    public function indexFamilyMemberCourses()
+    public function indexFamilyMemberCourses(Request $request)
     {
-        // return $user ;
+
         //        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
-        $data = MemberCourse::orderBy('id', 'DESC')->with(
-            ['course' => function ($query) {
-                $query->get('name');
-            }, 'teacher' => function ($query) {
-                $query->get('first_name');
-            }, 'family_member' => function ($query) {
-                $query->get('name');
-            }]
-        )->paginate(100);
-        $resource = $this->resource;
-        return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'resource'));
+      if (is_null($request->name)) {
+          $data = MemberCourse::orderBy('id', 'DESC')->with(
+              ['course' => function ($query) {
+                  $query->get('name');
+              }, 'teacher' => function ($query) {
+                  $query->get('first_name','id');
+              }, 'family_member' => function ($query) {
+                  $query->get('name');
+              }]
+          )->paginate(100);
+      }
+      else{
+          $data = MemberCourse::orderBy('id', 'DESC')
+              ->when($request->name, function ($query) use ($request) {
+                  $query->whereHas('teacher', function ($query) use ($request) {
+                      $query->where('first_name', $request->name);
+                  });
+              })
+              ->with([
+                  'course' => function ($query) {
+                      $query->get('name');
+                  },
+                  'teacher' => function ($query) {
+                      $query->get('first_name','id');
+                  },
+                  'family_member' => function ($query) {
+                      $query->get('name');
+                  }
+              ])
+              ->paginate(100);
+
+      }
+   $datas = MemberCourse::orderBy('id', 'DESC')->with([
+            'teacher' => function ($query) {
+                $query->select('id', 'first_name'); // Ensure 'id' is included to maintain the relationship
+            }
+        ])->get();
+        $uniqueDatas = $datas->pluck('teacher.first_name')->unique()->values()->all();
+        $resource = $this-> resource;
+        return view('management.views.' . $this->resource['view'] . '.index', compact('data','uniqueDatas', 'resource'));
     }
 
 
@@ -126,6 +156,7 @@ class MemberCourseController extends Controller
             'session__id' => 'required',
         ]);
         $this->sendClassUpdateByAllMethods($request->session__id, 5);
+
         return redirect()->back();
     }
 
@@ -202,9 +233,11 @@ class MemberCourseController extends Controller
 
         if ($course_type == "0") {
             $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-            if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+
+            while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                 $invoice_date->addMonth();
             }
+
             $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
         } else if ($course_type == "1") {
             $condition = $total_course_duration < $max_course_duration;
@@ -372,7 +405,7 @@ class MemberCourseController extends Controller
             // $dateAfterFourWeeks = $startDates->copy()->addWeeks(4);
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
@@ -594,6 +627,7 @@ class MemberCourseController extends Controller
                     $invoice->price = $total_member_course_price;
                     $invoice->currency = $parent->currency;
                     $invoice->status = 0;
+                    $invoice->fees = round($parent->fees, 1) / 100;
                     $invoice->due_date = date('Y-m-d', time());
                     $invoice->parent_id = $parent->id;
                     $invoice->member_course_id = ["$member_course->id"];
@@ -621,7 +655,8 @@ class MemberCourseController extends Controller
             DB::commit();
             session()->flash('success', "Create Course successfully");
             return redirect()->route('management.members.show', $student_id);
-        } catch (Exception $e) {
+        }
+        catch (Exception $e) {
 
             DB::rollBack();
             session()->flash('danger', $e->getMessage());
@@ -633,6 +668,7 @@ class MemberCourseController extends Controller
 
     public function create(Request $request, $id, $family_member_id)
     {
+
         $resource = $this->resource;
         $parent_id = $id;
         $resource['action'] = 'Create Member Course';
@@ -659,6 +695,7 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -692,8 +729,8 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
-                    $invoice_date->addMonth(1);
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                     $invoice_date->addMonth();
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
@@ -705,8 +742,10 @@ class MemberCourseController extends Controller
                 session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                 return redirect()->back()->withInput();
             }
+
             while ($condition) {
                 foreach ($request->schedule as $item) {
+
                     // Check if the value is present and matches the current day's English day name
                     if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
                         if (!$item['time']) {
@@ -759,7 +798,7 @@ class MemberCourseController extends Controller
                 }
                 $currentDate->addDay();
                 if ($course_type == "0") {
-                    $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
+                        $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
                 } else if ($course_type == "2") {
@@ -905,7 +944,7 @@ class MemberCourseController extends Controller
                 ]);
             }
             $this->sendCourseUpdateByAllMethods($course_member->id,6, courseupdate: "course_updates", reciever: 1);
-            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student",reciever: 0);
+            $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student", reciever: 0);
             DB::commit();
             session()->flash('success', "Updated Successfully");
             return redirect()->back();
@@ -971,7 +1010,7 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 // return $invoice_date;
@@ -1189,7 +1228,28 @@ class MemberCourseController extends Controller
         // return $data['UserInfo']->parent;
         return view('management.views.' . $this->resources . '.show', compact('data', 'resource'));
     }
+    public function assignInvoice(Request $request)
+    {
+//        return $request;
+        $request->validate([
+            'invoice' => 'required',
+            'course_id' => 'required',
+        ]);
+        $course_is_select=MemberCourse::findOrFail($request->course_id);
+        $course_is_select->update(['has_invoice'=>$request->invoice]);
+        $invoice = Invoice::findOrFail($request->invoice);
+        $existingCourseIds = $invoice->member_course_id ?? []; // Assuming 'courses' is the JSON column
 
+        // Add the new course ID to the array if it doesn't already exist
+        if (!in_array($request->course_id, $existingCourseIds)) {
+            $existingCourseIds[] = $request->course_id;
+        }
+
+        // Save the updated array back to the 'courses' column
+        $invoice->member_course_id = $existingCourseIds;
+        $invoice->save();
+        return redirect()->back()->with('session','assign is successfully');
+    }
     public function member_courses($id)
     {
         $UserInfo = MemberCourse::findOrFail($id);
@@ -1466,7 +1526,7 @@ class MemberCourseController extends Controller
             $counter = 0;
             if ($course_type == "0") {
                 $invoice_date = Carbon::now('UTC')->setDay($parent->invoice_day);
-                if ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
+                while ($startDate->diffInDays($invoice_date, false) <= 0) {  // check if invoice date is before start date; if so, get the next invoice date
                     $invoice_date->addMonth();
                 }
                 // return $invoice_date;
@@ -1831,9 +1891,10 @@ class MemberCourseController extends Controller
         return back();
     }
 
+
     public function mark_as_active_unpaid($id)
     {
-        // dd($id);
+
         $data = MemberCourse::find($id)->update([
             'status' => '2'
         ]);
@@ -1943,16 +2004,17 @@ class MemberCourseController extends Controller
     public function destroy($id, $student_id, $member_course_id)
     {
         try {
+            DB::beginTransaction();
             $member_course = MemberCourse::withTrashed()->find($member_course_id);
             if (is_null($member_course->deleted_at)) {
+//                $member_course->default_course->delete();
                 $member_course->delete();
-                $member_course->default_course->delete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->delete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->delete();
                 session()->flash('success', "Deleted successfully");
             } else {
+//                $member_course->default_course->forceDelete();
                 $member_course->forceDelete();
-                $member_course->default_course->forceDelete();
                 MemberCourseDetails::withTrashed()->where('member_course_id', $member_course_id)->forceDelete();
                 Conflicts::where('existing_member_course_id', $member_course_id)->orWhere('conflicting_member_course_id', $member_course_id)->where('status', 0)->forceDelete();
                 session()->flash('success', "Force delete successfully");

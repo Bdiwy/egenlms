@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Management;
 
+
+use App\Models\Setting;
 use Carbon\Carbon;
+use App\Models\Student;
 use App\Models\Head;
 use App\Models\Invoice;
 use App\Models\Currency;
@@ -175,6 +178,7 @@ class AgendaController extends Controller
 
     public function store_transaction(Request $request)
     {
+
         $request->validate([
             'type' => 'required|string',
             'description' => 'required|string',
@@ -187,6 +191,7 @@ class AgendaController extends Controller
             'transaction_id' => 'required|string',
 
         ]);
+
         try {
             if ($request->has('invoiceID')) {
                 $request->validate([
@@ -200,15 +205,16 @@ class AgendaController extends Controller
                 MemberCourse::where('has_invoice', $invoice->id)->update([
                     'status' => '1'
                 ]);
+
                 if ($invoice->member_course_id) {
                     MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
                         'class_status' => '1'
                     ]);
                 }
 
-                $depart = Transaction::create([
+                 $depart = Transaction::create([
                     "head" => $request->head,
-                    "description" => "Mark as paied " . "'$request->description'",
+                    "description" => "Mark as paid " . "'$request->description'",
                     "basic" => $request->basic,
                     "additional" => $request->additional,
                     "taxes" => $request->taxes,
@@ -221,7 +227,6 @@ class AgendaController extends Controller
                 ]);
 
                 if ($depart) {
-
                     DB::commit();
                     session()->flash('success', 'Mark as paid Successfully');
                     return redirect()->back();

@@ -289,11 +289,11 @@
 
                             $('.modalCancel').click();
                             var session_class_id = $('.class_id_form_add_queue').val();
-                            var elementsWithStatus1 = $('[data-status="' + session_class_id +
-                                '"]');
-                            elementsWithStatus1.find('span:first').remove();
-                            elementsWithStatus1.prepend(
-                                '<span class="badge bg-danger">cancel</span>')
+                            // var elementsWithStatus1 = $('[data-status="' + session_class_id +
+                            //     '"]');
+                            // elementsWithStatus1.find('span:first').remove();
+                            // elementsWithStatus1.prepend(
+                            //     '<span class="badge bg-danger">cancel</span>')
 
 
                         } else {
