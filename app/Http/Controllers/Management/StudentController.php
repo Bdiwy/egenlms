@@ -504,7 +504,7 @@ class StudentController extends Controller
             'fees' => 'required|min:0',
         ]);
 
-        if ($request->course_type == 0){
+        if ($request->course_type == 0) {
             $request->validate([
                 'invoice_day' => 'required',
             ]);
@@ -749,7 +749,13 @@ class StudentController extends Controller
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = Student::findOrFail($id);
-        $status = FamilyOwnerStatus::all();
+        if ($item->status == "Active") {
+            $status = FamilyOwnerStatus::where('name', "Trial")->get();
+        } else if ($item->status == "Trial") {
+            $status = FamilyOwnerStatus::where('name', "Active")->get();
+        } else {
+            $status = null;
+        }
         //        $date = User::count();
         //        $students = Student::where('id', '!=', $id)->select('id', 'first_name', 'last_name')->get();
         $payment_mode = Payment_mode::select('id', 'name')->get();
@@ -782,7 +788,7 @@ class StudentController extends Controller
     {
         $from_date = $request->from_date;
         $to_date = $request->to_date;
-        $returning = $this->getReturningStundents($from_date, $to_date)->with(['parent' => fn($query) => $query->select('id', 'first_name', 'last_name'), 'student' => fn($query) => $query->select('id', 'name')])->get();
+        $returning = $this->getReturningStundents($from_date, $to_date)->with(['parent' => fn ($query) => $query->select('id', 'first_name', 'last_name'), 'student' => fn ($query) => $query->select('id', 'name')])->get();
         return view('management.views.' . $this->resources . '.returning', compact('returning'));
     }
 
@@ -832,6 +838,33 @@ class StudentController extends Controller
             'to_whom' => $request->to_whom,
             'description' => $request->description,
             'created_by' => Auth::user()->id,
+        ]);
+
+        session()->flash('success', "Updated successfully");
+        return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
+    }
+
+    public function delete_note(Request $request, $id, $note_id)
+    {
+        $student = Student::find($id);
+        $student->notes()->where('id', $note_id)->first()->forceDelete();
+
+        session()->flash('success', "Deleted Successfully");
+        return redirect()->route($this->resource['route'] . '.show_task_notes', $id);
+    }
+
+    public function edit_note(Request $request, $id, $note_id)
+    {
+        //        return $request;
+        $request->validate([
+            "to_whom"   => 'required',
+            "description" => 'required|string',
+        ]);
+
+        $student = Student::find($id);
+        $student->notes()->where('id', $note_id)->update([
+            'to_whom' => $request->to_whom,
+            'description' => $request->description
         ]);
 
         session()->flash('success', "Updated successfully");

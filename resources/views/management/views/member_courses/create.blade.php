@@ -4,28 +4,27 @@
 @extends('management.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
-    <link rel="stylesheet"
-          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
-    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}"/>
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
 @endsection
 @permission('add-course')
-@section('content')
-    <div class="col-12">
-        @include('management.components.header')
-        <div class="card mt-3">
-            <div class="card-body">
-                {{ Form::open(['route' => [$resource['route'] . '.store', [$parent_id, $item->id]], 'files' => false, 'class' => 'students_form', 'id' => 'students_form']) }}
-                @include('management.views.' . $resource['view'] . '.form')
+    @section('content')
+        <div class="col-12">
+            @include('management.components.header')
+            <div class="card mt-3">
+                <div class="card-body">
+                    {{ Form::open(['route' => [$resource['route'] . '.store', [$parent_id, $item->id]], 'files' => false, 'class' => 'students_form', 'id' => 'students_form']) }}
+                    @include('management.views.' . $resource['view'] . '.form')
 
-                <button type="submit" id="sbmtBtn" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
-                {!! Form::close() !!}
+                    <button type="submit" id="sbmtBtn" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
+                    {!! Form::close() !!}
+                </div>
             </div>
         </div>
-    </div>
-@endsection
+    @endsection
 @endpermission
 @section('scripts')
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
@@ -36,10 +35,10 @@
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script>
-        $(function () {
+        $(function() {
             'use strict';
 
-            $('.students_form').on('submit', function (e) {
+            $('.students_form').on('submit', function(e) {
                 $('.sbmit_btn').html(
                     `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                 );
@@ -47,19 +46,19 @@
 
             $('.select2').select2({});
 
-            $('#sbmtBtn').on('click', function (e) {
+            $('#sbmtBtn').on('click', function(e) {
                 e.preventDefault()
                 let scheduleData = [];
                 let formData = {};
                 for (var pair of new FormData(document.getElementById('students_form'))) {
                     formData[pair[0]] = pair[1];
                 }
-                formData["parent_id"] = "{{$parent_id}}"
+                formData["parent_id"] = "{{ $parent_id }}"
                 formData["mode"] = 0 // student
                 formData["type"] = 0 // store
                 const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
-                $('.day-select').each(function (index) {
+                $('.day-select').each(function(index) {
                     if ($(this).prop('checked')) {
                         // Get the index of the checkbox (represents the day)
                         let dayIndex = $(this).attr('name').match(/\d+/)[0];
@@ -69,7 +68,8 @@
 
                         // Get the time input value corresponding to the checked checkbox
                         let time = $('input[name="schedule[' + dayIndex + '][time]"]').val();
-                        let duration = $('select[name="schedule[' + dayIndex + '][duration]"]').val();
+                        let duration = $('select[name="schedule[' + dayIndex + '][duration]"]')
+                        .val();
 
                         // Push the short name, time input value, and duration to the scheduleData array
                         scheduleData.push({
@@ -86,10 +86,10 @@
                     url: link + "/management/check-teacher-availability",
                     method: "POST",
                     data: formData,
-                    breforeSend: function () {
+                    breforeSend: function() {
                         $('#sbmtBtn').text('Checking...');
                     },
-                    success: function (data) {
+                    success: function(data) {
                         $('#sbmtBtn').text('Submit');
                         if (data.status === 1) {
                             $('<input>').attr({
@@ -103,6 +103,13 @@
                                 value: $('#t_hour_rate').val()
                             }).appendTo('#students_form');
                             form.submit();
+                        } else if (data.status === -1) {
+                            Swal.fire({
+                                title: "Error",
+                                html: data.msg,
+                                icon: "error",
+                                buttonsStyling: false,
+                            })
                         } else {
                             Swal.fire({
                                 html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
@@ -138,15 +145,15 @@
     </script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             // Get radio buttons and corresponding forms
             const radioButtons = document.querySelectorAll('input[name="s_hour_rate_type"]');
 
             // Add event listener to each radio button
-            radioButtons.forEach(function (radioButton) {
-                radioButton.addEventListener('change', function () {
+            radioButtons.forEach(function(radioButton) {
+                radioButton.addEventListener('change', function() {
                     if (radioButton.value === '0') {
-                        $('#s_hour_rate').val({{$parent->hour_rate}});
+                        $('#s_hour_rate').val({{ $parent->hour_rate }});
                         $('#s_hour_rate').prop('disabled', true);
                     } else if (radioButton.value === '1') {
                         $('#s_hour_rate').prop('disabled', false);
@@ -157,15 +164,17 @@
             const teacherradioButtons = document.querySelectorAll('input[name="t_hour_rate_type"]');
 
             // Add event listener to each radio button
-            teacherradioButtons.forEach(function (radioButton) {
-                radioButton.addEventListener('change', function () {
+            teacherradioButtons.forEach(function(radioButton) {
+                radioButton.addEventListener('change', function() {
                     if (radioButton.value === '0') {
                         const teacher = document.getElementById("teacher").value;
                         $.ajax({
                             url: link + "/management/get-teacher-hour-rate",
                             method: "GET",
-                            data: {'teacher_id': teacher},
-                            success: function (data) {
+                            data: {
+                                'teacher_id': teacher
+                            },
+                            success: function(data) {
                                 $('#t_hour_rate').val(data.hour_rate)
                             }
                         })
@@ -176,16 +185,18 @@
                 });
             });
 
-            $('#teacher').on('change', function (e) {
+            $('#teacher').on('change', function(e) {
                 const teacher_value = document.getElementsByName('t_hour_rate_type');
-                teacher_value.forEach(function (radioButton) {
+                teacher_value.forEach(function(radioButton) {
                     if (radioButton.checked && radioButton.value === "0") {
                         const teacher = document.getElementById("teacher").value;
                         $.ajax({
                             url: link + "/management/get-teacher-hour-rate",
                             method: "GET",
-                            data: {'teacher_id': teacher},
-                            success: function (data) {
+                            data: {
+                                'teacher_id': teacher
+                            },
+                            success: function(data) {
                                 $('#t_hour_rate').val(data.hour_rate)
                             }
                         })
@@ -203,7 +214,7 @@
 
         // today = mm + '/' + dd + '/' + yyyy;
         today = yyyy + '-' + mm + '-' + dd;
-        $(function () {
+        $(function() {
             $('.basicFlatpickr').flatpickr();
 
             $('.timeFlatpickr').flatpickr({
@@ -213,7 +224,7 @@
                 format: "H:i",
             });
 
-            $('.timeFlatpickr').on('change', function () {
+            $('.timeFlatpickr').on('change', function() {
                 var inputValue = $(this).val();
                 var time = inputValue.split(":");
                 var hours = parseInt(time[0]);
@@ -225,7 +236,8 @@
                 // Normalize minutes to 0, 15, 30, or 45
                 minutes = roundedMinutes % 60;
                 // Format the adjusted time
-                var adjustedTime = hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2, '0');
+                var adjustedTime = hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2,
+                    '0');
                 // Set the adjusted time in the input field
                 $(this).val(adjustedTime);
             })

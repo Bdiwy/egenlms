@@ -723,6 +723,31 @@ class MemberCourseDetailsController extends Controller
             ]);
         }
 
+        if (!is_null($request->makupclass)) { // cancel
+            $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time", $session->teacher->timezone);
+
+            if ($request->cancelTzType == 1) { // student tz
+                $teacher_datetime->addHours($this->getTimezoneDiff($session->parent->timezone, $session->teacher->timezone));
+            }
+            $duration = $session->duration;
+        } else { // edit
+            $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+            $duration = $request->duration;
+        }
+
+        if (is_null($request->makupclass) && $request->teacher_id != $session->teacher_id) { // edit and changed teacher
+            $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
+        }
+
+        $availability = checkAvailability($teacher_datetime->format('H:i'), $teacher_datetime->addMinutes($duration)->format('H:i'), day_code(substr($teacher_datetime->format('l'), 0, 3)), $request->teacher_id ?? $session->teacher_id);
+
+        if (!$availability) {
+            return response()->json([
+                "msg" => "This period is marked as <b>NOT</b> Available!",
+                "status" => -1,
+            ]);
+        }
+
         if (!is_null($request->makupclass) and $session->type == 3) {
             $default_courses = [];
         } else {
@@ -746,8 +771,10 @@ class MemberCourseDetailsController extends Controller
             if ($request->cancelTzType == 1) { // student tz
                 $teacher_datetime->addHours($this->getTimezoneDiff($session->parent->timezone, $session->teacher->timezone));
             }
+            $duration = $session->duration;
         } else { // edit
             $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+            $duration = $request->duration;
         }
 
         if (is_null($request->makupclass) && $request->teacher_id != $session->teacher_id) { // edit and changed teacher
@@ -756,7 +783,7 @@ class MemberCourseDetailsController extends Controller
 
         $final_result = ["status" => 1, "sessions" => ["conflict_number" => 0, "conflicted_sessions" => []], "courses" => ["conflict_number" => 0, "conflicted_courses" => []]];
 
-        $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $request->duration, $default_courses, $check_sessions);
+        $result = checkAvailablitiyTeacher($teacher_datetime->format("Y-m-d H:i"), $duration, $default_courses, $check_sessions);
 
         if (!$result[0]) {
             $final_result["sessions"]["conflict_number"] += $result[1]["conflicted_sessions_number"];
