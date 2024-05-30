@@ -663,6 +663,7 @@ class TeacherController extends Controller
     // add schedual from his profile
     public function onebouns($id)
     {
+
         $bouns = BounsFine::findOrFail($id);
         $bouns->delete();
         return redirect()->back();

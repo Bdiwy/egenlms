@@ -245,7 +245,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     Route::get('salaries/filter/{id?}', 'SalariesController@onescope')->name('salaries.onscope');
     Route::get('staff-salaries/filter/{id?}', 'StaffSalariesController@onescope')->name('staff-salaries.onscope');
-    Route::delete('teacher/delete/bouns/{id}', 'TeacherController@onebouns')->name('onebouns');
+    Route::delete('teacher-bouns-fine/delete/{id}', 'TeacherController@onebouns')->name('onebouns');
 
     # show families after filtering Active,deactivate, suspended
     Route::get('families/members/{id}', 'StudentController@oneScope')->name('members.status');

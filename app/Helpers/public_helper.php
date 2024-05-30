@@ -544,14 +544,15 @@ function getPaidTeacherReport($filter, $item, $from, $to)
     $duration = 0;
     foreach ($results as $session) {
         if (is_null($session->price)) {
-            $hour_rate = Teacher::select('hour_rate')->find($session->teacher_id)->hour_rate;
+            $teacher = Teacher::select('hour_rate', 'currency')->find($session->teacher_id);
+            $hour_rate = $teacher->hour_rate;
             $total_price += $session->duration / 60 * $hour_rate;
         } else {
             $total_price += $session->price;
         }
         $duration += $session->duration;
     }
-    return [$duration / 60, $total_price];
+    return [$duration / 60, $total_price, $teacher->currency];
 }
 
 function payment_mesthods($type, $parent_payment_method)
