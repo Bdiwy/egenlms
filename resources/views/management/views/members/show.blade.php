@@ -348,7 +348,7 @@
                         <h5 class="mb-0">Family Members</h5>
                         @permission('add-child')
                         <a href="{{ route('management.members.create', $data->id) }}" class="btn btn-primary me-3">
-                            <i class="fa-solid fa-plus"></i> Add new child
+                            <i class="fa-solid fa-plus"></i> Add new Brothers/Sister
                         </a>
                         @endpermission
                     </div>
@@ -366,7 +366,9 @@
                                 </tr>
                                 </thead>
                                 <tbody>
+
                                 @foreach ($datas as $student)
+
                                     <tr>
                                         <td>
                                             <a href="{{ route('management.members.show', $student->id) }}"
@@ -440,7 +442,7 @@
                                                         </a>
                                                     </li>
                                                     <li>
-                                                        <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
+                                                        <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $student->id]) }}"
                                                            class="dropdown-item">
                                                             <i class="fa-solid fa-plus"></i> Add Courses
 
@@ -453,32 +455,19 @@
                                                     </li>
                                                     @permission('request-schedule')
                                                     <li>
-                                                        <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
+                                                        <a href="{{ route('management.request-schedule', [$data->parent_id, $student->id]) }}"
                                                            class="dropdown-item">
                                                             <i class="fa-solid fa-magnifying-glass"></i> Search Teacher
                                                         </a>
                                                     </li>
                                                     @endpermission
                                                     <li>
-                                                        <a href="{{ route('management.members.edity', [$data->id, $student->id]) }}"
+                                                        <a href="{{ route('management.members.edity', [$data->parent_id, $student->id]) }}"
                                                            class="dropdown-item">
                                                             <i class="fa-regular fa-pen-to-square"></i> Edit
                                                             {{ $student->name }}
                                                         </a>
                                                     </li>
-                                                    {{-- @permission('delete-course') --}}
-                                                    {{-- <li>
-
-                                                    <form action="{{ route('management.members.member_courses.destroy', [$data->id,$student->id,$course->id]) }}"
-                                                        style="" class="" method="POST">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <a href="javascript:;" class="dropdown-item deleteStud">
-                                                           <i class="fa-regular fa-trash-can"></i> Delete Course
-                                                        </a>
-                                                    </form>
-                                                </li> --}}
-                                                    {{-- @endpermission --}}
                                                     @permission('delete-students')
                                                     <li>
                                                         <form action="{{ route('management.members.destroy', $student->id) }}"
