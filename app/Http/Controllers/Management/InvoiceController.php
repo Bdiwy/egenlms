@@ -335,8 +335,8 @@ if ($request->has('date_range')){
             'custom_invoices' => 'nullable',
         ]);
 
-        $parent = Student::find($request->parent_id);
-        $currency = $parent->currency;
+         $parent = Student::find($request->parent_id);
+         $currency = $parent->currency;
         try {
             DB::beginTransaction();
 
@@ -385,9 +385,10 @@ if ($request->has('date_range')){
                 }
             }
 
-
+//
+//            return $collective_invoice->id;
             if ($request->has('sendMessage') and $request->sendMessage == '1') {
-                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
+                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id,null, $request->paymentMethod  );
             }
 
             DB::commit();
@@ -396,7 +397,7 @@ if ($request->has('date_range')){
             return redirect()->route($this->resource['route'] . '.index');
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Something is wrong try again');
+            session()->flash('danger', $e);
             return redirect()->back();
         }
     }

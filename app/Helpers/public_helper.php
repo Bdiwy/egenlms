@@ -529,6 +529,11 @@ function getClassTeacherReport($filter, $item, $status, $from, $to)
 
 function getPaidTeacherReport($filter, $item, $from, $to)
 {
+    $results = [];
+    $total_price = 0;
+    $total_duration = 0;
+    $currency = '';
+
     if ($filter == 1) {
         // filter by student
         $results = MemberCourseDetails::where('student_id', $item)->where('class_status', '!=', "0")->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
@@ -540,19 +545,24 @@ function getPaidTeacherReport($filter, $item, $from, $to)
         $results = MemberCourseDetails::where('parent_id', $item)->where('class_status', '!=', "0")->whereBetween('teacher_date', [$from, $to])->whereIn('status', ['8', '4'])->get();
     }
 
-    $total_price = 0;
-    $duration = 0;
+
+    // Calculate total price and duration
     foreach ($results as $session) {
+        $duration_hours = $session->duration / 60;
+
         if (is_null($session->price)) {
             $teacher = Teacher::select('hour_rate', 'currency')->find($session->teacher_id);
             $hour_rate = $teacher->hour_rate;
-            $total_price += $session->duration / 60 * $hour_rate;
+            $currency = $teacher->currency;
+            $total_price += $duration_hours * $hour_rate;
         } else {
             $total_price += $session->price;
         }
-        $duration += $session->duration;
+
+        $total_duration += $duration_hours;
     }
-    return [$duration / 60, $total_price, $teacher->currency];
+
+    return [$total_duration, $total_price, $currency];
 }
 
 function payment_mesthods($type, $parent_payment_method)

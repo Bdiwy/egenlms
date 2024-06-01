@@ -80,7 +80,7 @@ class StaffSalariesController extends Controller
 
         $item = StaffSalary::findOrFail($id);
         $inputs = $request->all();
-        $inputs['total_amount'] = $item->total_amount - $item->gift + $request->gift + $item->fine - $request->fine;
+//        $inputs['total_amount'] = $item->total_amount - $item->gift + $request->gift + $item->fine - $request->fine;
         $item->update($inputs);
 
         session()->flash('success', "Salary Updated Successfully");

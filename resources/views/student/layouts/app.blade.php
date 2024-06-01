@@ -148,7 +148,7 @@ font-weight: bold;
                     <!-- / Content -->
 
                     <!-- Footer -->
-                    @include('student.includes.footer')
+{{--                    @include('student.includes.footer')--}}
                     <!-- / Footer -->
 
                     <div class="content-backdrop fade"></div>

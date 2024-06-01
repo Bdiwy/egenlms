@@ -52,12 +52,15 @@
                                 <tr>
                                     <td>{{date('M, d o ',strtotime($salary->created_at))}}</td>
                                     <td>{{ $salary->fixed }}</td>
-                                    <td>{{ $salary->classes_number }}</td>
+                                    <td>{{ $salary->trials_number + $salary->classes_number + $salary->attended_number_trial
+                                        + $salary->attended_number + $salary->student_absent_number_trial +
+                                        $salary->teacher_absent_number + $salary->student_absent_number }}
+                                    </td>
                                     <td>{{ $salary->total_hours }}</td>
                                     <td>{{ $salary->fine }}</td>
                                     <td>{{ $salary->gift }}</td>
                                     <td>
-                                        {{ $salary->total_salary_amount }}
+                                        {{ $salary->total_amount + $salary->gift + $salary->fixed - $salary->fine }}
                                         {{ $salary->teacher->currency }} </td>
                                     <td>
                                         @if($salary->status==0)
