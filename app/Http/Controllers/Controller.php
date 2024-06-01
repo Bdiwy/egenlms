@@ -168,12 +168,13 @@ class Controller extends BaseController
         } else {
             $header = "Payment Reminder";
         }
-
+//        return $paymentType;
         switch ($paymentType) {
             case 1:  // paypal
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 break;
             case 2: // stripe
+
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
             case 3: // custom
@@ -193,10 +194,15 @@ class Controller extends BaseController
             default:
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
-        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
 
+        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
         $message =
-            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n$feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " . date('jS F,Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ? "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1) . "\n\n" . system_details()->company_name . " Support team";
+            "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n
+            $feesR" . "$additional" . "$discount" . "*Total:* " . ($total_custom + $invoice->price * (1 - $invoice->discount)
+                * (1 + $invoice->fees) + $invoice->additional) . " $currency\n*Due Date:* " .
+            date('jS F,Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ?
+                "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1)
+            . "\n\n" . system_details()->company_name . " Support team";
         $email = $parent->email;
         $emailData = [
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
@@ -244,7 +250,6 @@ class Controller extends BaseController
                     if ($userSetting->key == 'invoice_by_email' && $userSetting->value == '1') {
                         // parent want invoice to email
                         Mail::to($email)->queue(new InvoiceEmail($emailData));
-                        return true;
                     }
                 } else {
                     if ($userSetting->key == 'invoice_reminders_by_whatsapp' && $userSetting->value == '1') {
@@ -255,7 +260,7 @@ class Controller extends BaseController
                     if ($userSetting->key == 'invoice_reminders_by_email' && $userSetting->value == '1') {
                         // parent want invoice to email
                         Mail::to($email)->queue(new InvoiceEmail($emailData));
-                        return true;
+
                     }
                 }
             }
@@ -263,11 +268,11 @@ class Controller extends BaseController
             // system chat
         } elseif ($invoicey[$system_notify] == '3') {
             // whatsapp
-            $this->whatsappSender([$sendToGroup, $sendToPhone], "$message");
+//            $this->whatsappSender([$sendToGroup, $sendToPhone], "$message");
         } elseif ($invoicey[$system_notify] == '4') {
             // email
             Mail::to($email)->queue(new InvoiceEmail($emailData));
-            return true;
+
         }
     }
 
