@@ -65,6 +65,7 @@ class SalariesController extends Controller
 
     public function edit($id)
     {
+
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = TeacherSalary::findOrFail($id);
@@ -77,20 +78,17 @@ class SalariesController extends Controller
 
     public function update(Request $request, $id)
     {
-
         $rules = [
             'fine' => 'required',
             'fixed' => 'required',
             'gift' => 'required',
             'status' => 'required',
         ];
-
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             session()->flash('danger', $validator->errors()->all()[0]);
             return back();
         }
-
         $item = TeacherSalary::findOrFail($id);
         $inputs = $request->all();
         $inputs['total_amount'] = $item->total_amount - $item->gift + $request->gift + $item->fine - $request->fine - $item->fixed + $request->fixed;
