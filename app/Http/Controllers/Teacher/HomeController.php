@@ -151,6 +151,8 @@ class HomeController extends Controller
 
 
         foreach ($month_sessions as $session) {
+
+
             $duration = $session->duration / 60;
             $total_hours += $duration;
             if (in_array($session->status, [4, 8])) {
@@ -182,12 +184,14 @@ class HomeController extends Controller
                     $hour_rate = $t_hour_rate;
                 }
                 $remaining_hours += $duration;
-                $estimated_salary += $hour_rate * $duration;
+//                $estimated_salary += $hour_rate * $duration;
             } else if ($session->status == 3) {
                 $fines += $teacher->fine_per_hour;
                 $salary_til_now -= $teacher->fine_per_hour;
             }
+            $estimated_salary += $hour_rate * $duration;
         }
+//        $estimated_salary;
         return [$estimated_salary, $salary_til_now, $fines, $total_hours, $remaining_hours, $taken_hours];
     }
 
