@@ -91,7 +91,7 @@ class SalariesController extends Controller
         }
         $item = TeacherSalary::findOrFail($id);
         $inputs = $request->all();
-        $inputs['total_amount'] = $item->total_amount - $item->gift + $request->gift + $item->fine - $request->fine - $item->fixed + $request->fixed;
+        $inputs['total_amount'] = $item->total_amount - $item->gift + $request->gift + $item->fine - $request->fine ;
         $item->update($inputs);
 
         session()->flash('success', "Salary Updated Successfully");
