@@ -54,7 +54,7 @@
             <tr>
                 <td colspan="8"></td>
                 <td>{{convertFloatToHours($total_duration)}}</td>
-                <td>{{$total_price .' '.$report_data[2]??''}}</td>
+                <td>{{$total_price .' '.($report_data[2]??'')}}</td>
             </tr>
             </tbody>
         </table>
