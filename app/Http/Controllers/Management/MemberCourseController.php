@@ -695,7 +695,7 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
-
+//return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -843,7 +843,7 @@ class MemberCourseController extends Controller
             if (in_array(1, $request->course_edit_type)) {
                 $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
                 $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
-                $course_member->default_course->update($filteredInputs);
+                  $course_member->default_course->update($filteredInputs);
             }
             // -------
             if (in_array(0, $request->course_edit_type)) {

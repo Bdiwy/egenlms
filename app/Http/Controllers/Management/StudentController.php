@@ -636,6 +636,7 @@ class StudentController extends Controller
         if ($UserData->course_type == 2) {
             $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
         }
+
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
         $total_invoice = Invoice::with('manual_invoices')->where([['parent_id', $id], ['belong_to', null]])->get();
@@ -873,7 +874,7 @@ class StudentController extends Controller
         }
         catch (Exception $e) {
             DB::rollBack();
-            Session::flash('error', "An error occurred: " . $e->getMessage());
+            session()->flash('error', "An error occurred: " . $e->getMessage());
             return redirect()->back();
         }
 
