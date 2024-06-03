@@ -544,15 +544,16 @@ if ($request->has('date_range')){
     public
     function destroy($id)
     {
-        try {
 
+        try {
             DB::beginTransaction();
 
-            $payment = Invoice::withTrashed()->with('manual_invoices')->findOrfail($id);
+            $payment = Invoice::where("belong_to", null)->withTrashed()->with('manual_invoices')->findOrfail($id);
             if (is_array($payment->member_course_id)) {
-                MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
+                    MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
             } else {
-                MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
+
+                    MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
             }
 
             if (is_null($payment->deleted_at)) {

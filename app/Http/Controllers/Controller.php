@@ -212,7 +212,8 @@ class Controller extends BaseController
             "price" => $total_price . " " . $currency,
             "feesR" => !is_null($total_fees) ? "$total_fees $currency\n" : "",
             "additional" => !is_null($total_adds) ? "$total_adds $currency\n" : "",
-            "total" => $total_custom + $total_price . " " . $currency,
+            "total" => ($total_custom + $invoice->price * (1 - $invoice->discount)
+                * (1 + $invoice->fees) + $invoice->additional ) . " " . $currency,
             "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
         ];
 
@@ -1086,7 +1087,7 @@ class Controller extends BaseController
                 $last_session__day = day_name($last_session->day, 'short'); # short day name of last session
                 $last_session__date = $last_session->student_date; # date of last session
                 $searchValue = $last_session__day;
-                $collection = json_decode($old_course->schedule, true);
+                $collection = json_decode($new_course->schedule, true);
 
                 $nextValue = null;
                 $found = false;
@@ -1149,7 +1150,7 @@ class Controller extends BaseController
                 }
 
                 while ($condition) {
-                    foreach (json_decode($old_course->schedule, true) as $item) {
+                    foreach (json_decode($new_course->schedule, true) as $item) {
                         // Check if the value is present and matches the current day's English day name
                         if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
                             if (!$item['time']) {
@@ -1322,23 +1323,31 @@ class Controller extends BaseController
             while (MemberCourse::where('serial', $serialNumber__course)->exists()) {
                 $serialNumber__course = $prfix . random_int(10000, 99999);
             }
+
+            $default_course = $old_course->default_course;
             $new_course = $old_course->replicate();
-            // $inputs['total_hours'] = $total_member_course_hours;
+            $new_course->family_member_id = $default_course->family_member_id;
+            $new_course->parent_id = $default_course->parent_id;
+            $new_course->teacher_id = $default_course->teacher_id;
+            $new_course->parent_hour_rate = $default_course->parent_hour_rate;
+            $new_course->teacher_hour_rate = $default_course->teacher_hour_rate;
+            $new_course->schedule = $default_course->schedule;
             $new_course->update_hours = $old_course->total_hours;
+            $new_course->course_id = $default_course->course_id;;
             $new_course->serial = $serialNumber__course;
             $new_course->start_date = $largestStudentDates->format('Y-m-d');
             $new_course->status = '2';
             $new_course->has_invoice = '0';
             $new_course->save();
-            $course_type = $parent->course_type;
+            $default_course->member_course_id = $new_course->id;
+            $default_course->save();
             $course_type = $parent->course_type;
             $max_course_duration = $old_course->total_hours * 60;
             $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
-            $total_course_duration = 0;
             $dates = [];
             $counter = 0;
             while ($condition) {
-                foreach (json_decode($old_course->schedule, true) as $item) {
+                foreach (json_decode($new_course->schedule, true) as $item) {
                     // Check if the value is present and matches the current day's English day name
                     if (isset($item['value']) && $currentDate->shortEnglishDayOfWeek == $item['value']) {
                         if (!$item['time']) {
@@ -1478,14 +1487,12 @@ class Controller extends BaseController
         foreach ($distinct_course_ids as $distinct_course_id) {
             $total += $this->collect_hours($distinct_course_id);
         }
-        // dd($total);
         $duyr = 0;
         $largestStudentDate = null;
         $startDates = null;
         foreach ($course_member_ids as $index => $session) {
-            if ($session->status == 8 && $duyr <= $total) {
+            if (($session->status == 8 || $session->status == 4 || $session->status == 3) && $duyr <= $total) {
                 $duyr = ($session->duration + $duyr * 60) / 60;
-                // $c[]=$session;
                 if ($largestStudentDate === null || $session->student_date > $largestStudentDate) {
                     $largestStudentDate = $session->student_date;
                 }
@@ -1506,7 +1513,7 @@ class Controller extends BaseController
         //   dd($parent);
         $houre_collection = 0;
         foreach ($hours as $hour) {
-            if ($hour->status == 8 || $hour->status == 4) {
+            if ($hour->status == 8 || $hour->status == 4 || $hour->status == 3) {
                 $houre_collection += $hour->duration / 60;
             }
         }
