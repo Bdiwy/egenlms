@@ -43,7 +43,7 @@ class FamilyMemberController extends Controller
 
     public function index()
     {
-        $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('id')->paginate(50);
+        $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('name', 'asc')->orderBy('id')->paginate(50);
         $resource = $this->resource;
         $titleOfTable = "Active Students";
 
