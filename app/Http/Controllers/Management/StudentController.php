@@ -56,7 +56,7 @@ class StudentController extends Controller
 
     public function index()
     {
-        $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
+        $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
         $resource = $this->resource;
         $titleOfTable = "Active Families";
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
