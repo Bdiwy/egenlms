@@ -30,7 +30,7 @@ class SettingsController extends Controller
     {
         // Run the database:backup command
         \Artisan::call('database:backup');
-        return response()->back()->with('session','download is successful');
+        return redirect()->back()->with('session','download is successful');
     }
     public function whatsapp()
     {

@@ -335,8 +335,8 @@ if ($request->has('date_range')){
             'custom_invoices' => 'nullable',
         ]);
 
-        $parent = Student::find($request->parent_id);
-        $currency = $parent->currency;
+         $parent = Student::find($request->parent_id);
+         $currency = $parent->currency;
         try {
             DB::beginTransaction();
 
@@ -385,9 +385,10 @@ if ($request->has('date_range')){
                 }
             }
 
-
+//
+//            return $collective_invoice->id;
             if ($request->has('sendMessage') and $request->sendMessage == '1') {
-                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id, null, $request->paymentMethod);
+                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id,null, $request->paymentMethod  );
             }
 
             DB::commit();
@@ -396,7 +397,7 @@ if ($request->has('date_range')){
             return redirect()->route($this->resource['route'] . '.index');
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Something is wrong try again');
+            session()->flash('danger', $e);
             return redirect()->back();
         }
     }
@@ -543,15 +544,16 @@ if ($request->has('date_range')){
     public
     function destroy($id)
     {
-        try {
 
+        try {
             DB::beginTransaction();
 
-            $payment = Invoice::withTrashed()->with('manual_invoices')->findOrfail($id);
+            $payment = Invoice::where("belong_to", null)->withTrashed()->with('manual_invoices')->findOrfail($id);
             if (is_array($payment->member_course_id)) {
-                MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
+                    MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
             } else {
-                MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
+
+                    MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
             }
 
             if (is_null($payment->deleted_at)) {

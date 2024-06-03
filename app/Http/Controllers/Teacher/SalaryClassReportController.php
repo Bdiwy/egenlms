@@ -35,7 +35,7 @@ class SalaryClassReportController extends Controller
 
     public function index(Request $request)
     {
-      
+
         $resource = $this->resource;
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $today = "['$today']";
@@ -84,7 +84,7 @@ class SalaryClassReportController extends Controller
 
         if ($request->filter == 3) {
             // filter by date
-            $data = MemberCourseDetails::whereBetween('teacher_date', [$from_date, $to_date])
+          return  $data = MemberCourseDetails::whereBetween('teacher_date', [$from_date, $to_date])
                 ->select(DB::raw("count(*) as count, parent_id"))
                 ->groupBy('parent_id')
                 ->get();
