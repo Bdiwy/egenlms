@@ -408,7 +408,6 @@ class MemberCourseDetailsController extends Controller
                 ]);
                 $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: []);
             }
-            $send =new MemberCourseDetailsController();
             $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
 
             if (!is_null($member_course_id)) {
