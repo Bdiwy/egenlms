@@ -169,7 +169,14 @@ class MemberCourseController extends Controller
         // $answers = OrderImportantInfoResource::collection($order->important_questions);
         return response()->json($schedule);
     }
-
+    public function getCourseSchedules($id)
+    {
+        $member_course = DefaultMemberCourse::find($id);
+        // $member_course->schedule ;
+        $schedule = json_decode($member_course->schedule);
+        // $answers = OrderImportantInfoResource::collection($order->important_questions);
+        return response()->json($schedule);
+    }
     public function checkScheduleAvailability(Request $request)
     {
         //        return $request;

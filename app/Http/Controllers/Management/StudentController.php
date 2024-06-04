@@ -934,7 +934,16 @@ class StudentController extends Controller
             "hour_rate" => Student::select('hour_rate')->find($request->parent_id)->hour_rate ?? 0,
         ]);
     }
-
+public function editLanguageNotify(Request $request ,$id)
+{
+    $request->validate([
+        'id' => 'required|numeric',
+        'lang'=>'required',
+    ]);
+    $data = Student::FindOrFail($id);
+    $data->update(['lang'=>$request->lang]);
+    return redirect()->back();
+}
     public function editTimeZoneParent($id)
     {
         $resource = $this->resource;

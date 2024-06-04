@@ -162,8 +162,10 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
     Route::get('teachers/edit-timezone/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editTimeZoneTeacher'])->name('teachers.editTimeZoneTeacher');
     Route::post('updateTimeZoneTeacher/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'updateTimeZoneTeacher'])->name('teachers.updateTimeZoneTeacher');
-
+    Route::post('families/edit-languageNotify/{id}', [StudentController::class, 'editLanguageNotify'])->name('editLanguageNotify');
     Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
+
+    Route::post('teachers/edit-languageNotify/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editLanguageNotify'])->name('teachers.editLanguageNotify');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
@@ -382,6 +384,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
     Route::get('default-member-course-details/{id}', 'MemberCourseDetailsController@default_member_course_details')->name('defaultCourseHistory');
     Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
+    Route::get('get-course-schedules/{id}', 'MemberCourseController@getCourseSchedules')->name('getCourseSchedules');
 
     Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 

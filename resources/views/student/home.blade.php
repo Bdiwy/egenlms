@@ -46,7 +46,17 @@
                             </span>
                             <div class="content-right">
                                 <p class="mb-0">Remaining Hours</p>
-                                <h4 class="text-info mb-0">{{ $data[1] }}</h4>
+
+                                    @php
+                                    use App\Models\Student;
+                                    $parent =Student::find(Auth::guard('student')->user()->id);
+                                    @endphp
+                                    @if($parent->course_type=='2')
+                                    <h4 class="text-info mb-0">  {{ $data[0] - $data[2] }}</h4>
+                                    @else
+                                    <h4 class="text-info mb-0">  {{ $data[1] }}</h4>
+                                    @endif
+
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-3">
@@ -71,11 +81,20 @@
                                     {{ $data[0] }}<span class="text-muted">h</span>
                                 </h3>
                                 <p class="mb-1">Remaining</p>
-                                @if ($data[1] < $data[0] / 2)
-                                    <span class="badge bg-label-danger">{{ $data[1] }} h</span>
+                                @if($parent->course_type=='2')
+                                    @if ( $data[0] - $data[2]  < $data[0] / 2)
+                                        <span class="badge bg-label-danger">{{ $data[0] - $data[2] }} h</span>
+                                    @else
+                                        <span class="badge bg-label-success">{{ $data[0] - $data[2] }} h</span>
+                                    @endif
                                 @else
-                                    <span class="badge bg-label-success">{{ $data[1] }} h</span>
+                                    @if ($data[1] < $data[0] / 2)
+                                        <span class="badge bg-label-danger">{{  $data[1] }} h</span>
+                                    @else
+                                        <span class="badge bg-label-success">{{ $data[1] }} h</span>
+                                    @endif
                                 @endif
+
                             </div>
                         </div>
                         <div id="leadsReportChart"></div>
@@ -246,9 +265,9 @@
             </div>
         @endif
     </div>
-        
 
-        
+
+
 @endsection
 @section('scripts')
             <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
@@ -299,7 +318,12 @@
                                 type: 'donut'
                             },
                             labels: ['Remaining', 'Taken'],
-                            series: [{{ $data[1] }}, {{ $data[2] }}],
+                            series: [
+                                @if($parent->course_type == '2')
+                                    {{ $data[0] - $data[2] }}
+                                    @else
+                                    {{ $data[1] }}
+                                @endif, {{ $data[2] }}],
                             colors: [
                                 chartColors.donut.series1,
                                 chartColors.donut.series2,

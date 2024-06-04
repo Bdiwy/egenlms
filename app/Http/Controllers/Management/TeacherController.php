@@ -59,7 +59,16 @@ class TeacherController extends Controller
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-
+    public function editLanguageNotify(Request $request ,$id)
+    {
+        $request->validate([
+            'id' => 'required|numeric',
+            'lang'=>'required',
+        ]);
+        $data = Teacher::FindOrFail($id);
+        $data->update(['lang'=>$request->lang]);
+        return redirect()->back();
+    }
     public function getRequests()
     {
         $teachers = Teacher::where('status', 'Unconfirmed')->get();

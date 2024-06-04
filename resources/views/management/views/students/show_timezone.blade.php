@@ -83,4 +83,34 @@
             </form>
         </div>
     </div>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Update Language Notification</h5>
+            <form action="{{ route('management.editLanguageNotify', ['id' => $data->id]) }}" method="POST">
+                @csrf
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-10 fv-row">
+                            <label class="fw-bolder" for="country_select">Parent Language<b
+                                    class="text-danger">*</b></label>
+                            <select name="lang" id="country_select"
+                                    class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}"
+                                    required data-token="{{ csrf_token() }}" data-control="select2"
+                                    data-hide-search="true"
+                                    data-placeholder="Choose country">
+                                <option value="1" {{ $data->lang == 1 ? 'selected' : '' }}> English </option>
+                                <option value="2" {{ $data->lang == 2 ? 'selected' : '' }}> Arabic </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <input name='id' value={{$data->id}} hidden>
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection

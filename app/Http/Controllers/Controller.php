@@ -1311,7 +1311,7 @@ class Controller extends BaseController
         $teacher_tz = $teacher->timezone; # get tz from DB
         $parent_tz = $parent->timezone; # get parent tz from DB
         $system_tz = system_tz(); # get system tz from DB
-        $currentDate_all = $this->Start_new_date();
+        $currentDate_all = $this->Start_new_date($parent->id);
         $largestStudentDates = Carbon::parse($currentDate_all)->addDay();
         $currentDate = $largestStudentDates->copy();
         $total_member_course_hours = $total_course_duration / 60;
@@ -1473,9 +1473,9 @@ class Controller extends BaseController
         }
     }
 
-    public function Start_new_date()
+    public function Start_new_date($id)
     {
-        $student = Student::where('course_type', 2)->first();
+        $student = Student::where('course_type', 2)->find($id);
         $course_memebr_ = MemberCourseDetails::where('parent_id', $student->id)->get();
         $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->pluck('id');
         $course_member_ids = collect();
@@ -1677,9 +1677,20 @@ class Controller extends BaseController
                 if ($drop->columnteacher1 && $drop->columnteacher2  && $reciever==1  ){
                     $send_message_to_teacher_create_course = 1;
                 }
-                $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
-                $whatsappMessage = "*Course Created:*\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
-                $emailMessage = "<b>Course Created</b>";
+               if($member_course->parent->lang == '1')
+               {
+                   $AppMessage = "Course Created, Your course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been created!";
+                   $whatsappMessage = "*Course Created:*\n Your course : *$courseName* with *" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . "* has been created!\n-----------------------\n*The course schedule :*\n". ($reciever == 0 ? str_replace(',', "\n",$student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* Support team";
+                   $emailMessage = "<b>Course Created</b>";
+               }
+               elseif ($member_course->parent->lang == '2'){
+                   $AppMessage = "تم انشاء الكورس مع " . ($reciever == 0 ? "المعلم " . $teacherName : "الطالب " . $studentName) . " بنجاح !";
+                   $whatsappMessage = "*تم إنشاء الكورس:*\n تم إنشاء الكورس: *$courseName* مع *" . ($reciever == 0 ? "المعلم " . $teacherName : "الطالب " . $studentName) . "*!\n-----------------------\n*جدول الدورة:*\n". ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* فريق الدعم";
+                   $emailMessage = "<b>تم انشاء الكورس</b>";
+               }
+                $AppMessage = "تم انشاء الكورس مع " . ($reciever == 0 ? "المعلم " . $teacherName : "الطالب " . $studentName) . " بنجاح !";
+                $whatsappMessage = "*تم إنشاء الدورة:*\n تم إنشاء دورتك: *$courseName* مع *" . ($reciever == 0 ? "المعلم " . $teacherName : "الطالب " . $studentName) . "*!\n-----------------------\n*جدول الدورة:*\n". ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp) : str_replace(',', "\n", $teacher_schedule_whatsapp)). "\n\n*".system_details()->company_name. "* فريق الدعم";
+                $emailMessage = "<b>تم انشاء الكورس</b>";
             } elseif ($status == 1) {
                 if ($drop->columnstudent1 && $drop->columnstudent4  && $reciever==0 ){
                     $send_message_to_student_status_course =1;
