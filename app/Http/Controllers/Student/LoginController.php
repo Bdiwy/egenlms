@@ -40,7 +40,11 @@ class LoginController extends Controller
         if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
             return redirect()->back()->with('danger', 'Invalid reCAPTCHA, Try Again')->withInput();
         }
+        $request->validate([
+            'g-recaptcha-response' => 'required|captcha'
+        ]);
         if (Auth::guard('student')->attempt(['user_name' => $request->email, 'password' => $request->password], $request->remember)) {
+
             if (Auth::guard('student')->user()->status == 'Active') {
 
                 return redirect(url()->previous());
