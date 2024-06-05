@@ -13,7 +13,7 @@
 
     <div class="col-md-6 ">
         <div class="row">
-            <label class="fw-bolder col-12">Teacher name<b class="text-danger">*</b></label>
+            <label class="fw-bolder col-12">Teacher name english<b class="text-danger">*</b></label>
             <div class="mb-10 fv-row col-6">
                 {!!Form::text('first_name', null, array( 'id' => 'first_name', 'placeholder'=>'First name',
                 'class'=>'form-control'. ($errors->has('first_name') ? ' is-invalid' : null)))!!}
@@ -22,6 +22,21 @@
                 {!!Form::text('last_name', null, array(
                     'id' => 'l_name',
                     'placeholder'=>'Last name',
+                    'class'=>'form-control'. ($errors->has('last_name') ? ' is-invalid' : null)
+                    ))
+                !!}
+            </div>
+        </div>
+        <div class="row">
+            <label class="fw-bolder col-12">اسم المعلم بالعربي<b class="text-danger">*</b></label>
+            <div class="mb-10 fv-row col-6">
+                {!!Form::text('first_name_ar', null, array( 'id' => 'first_name_ar', 'placeholder'=>'الاسم الاول',
+                'class'=>'form-control'. ($errors->has('first_name') ? ' is-invalid' : null)))!!}
+            </div>
+            <div class="mb-10 fv-row col-6">
+                {!!Form::text('l_name_ar', null, array(
+                    'id' => 'l_name_ar',
+                    'placeholder'=>'الاسم الاخير',
                     'class'=>'form-control'. ($errors->has('last_name') ? ' is-invalid' : null)
                     ))
                 !!}

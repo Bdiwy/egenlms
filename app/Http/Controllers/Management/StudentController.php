@@ -396,6 +396,8 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
+            'first_name_ar'=> 'nullable',
+            'l_name_ar'=> 'nullable',
             'user_name' => 'required|unique:students,user_name,' . $id,
             'email' => 'required|unique:teachers',
             'password' => 'nullable|min:6',
@@ -489,6 +491,8 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
+            'first_name_ar'=> 'nullable',
+            'l_name_ar'=> 'nullable',
             'user_name' => 'required|unique:students|unique:teachers',
             'email' => 'required|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
@@ -543,7 +547,8 @@ class StudentController extends Controller
         $selectTz = $newTz->toOffsetName();
 
         $inputs['timezone_diff'] = $selectTz;
-
+        $inputs['first_name_ar'] = $request->first_name_ar;
+        $inputs['l_name_ar'] = $request->l_name_ar;
         $inputs['email'] = $emailrequest;
         $inputs['emails'] = $else;
         $inputs['phone'] = $phonerequest;
@@ -590,6 +595,13 @@ class StudentController extends Controller
         session()->flash('success', 'New Family added');
         return redirect()->route($this->resource['route'] . '.show', $newUser->id);
     }
+    public function send_report_again($id)
+{
+
+    $this->sendClassUpdateByAllMethods($id, "5");
+    return redirect()->back();
+}
+
 
     public function activate($id)
     {

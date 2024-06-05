@@ -100,6 +100,7 @@
                                     data-placeholder="Choose country">
                                 <option value="1" {{ $data->lang == 1 ? 'selected' : '' }}> English </option>
                                 <option value="2" {{ $data->lang == 2 ? 'selected' : '' }}> Arabic </option>
+                                <option value="3" {{ $data->lang == 3 ? 'selected' : '' }}> French </option>
                             </select>
                         </div>
                     </div>

@@ -157,6 +157,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
     Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
+    Route::post('send-report-again/{id}', 'StudentController@send_report_again')->name('send_report_again');
     Route::get('students-category', 'StudentController@category')->name('students.category');
     Route::get('families/edit-timezone/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');

@@ -2079,7 +2079,7 @@ class MemberCourseDetailsController extends Controller
                     $data->member_course_details->pop();
                 }
             }
-            $duration_student = $dura / 60;
+            $duration_student = $dura;
             $new_price = $duration_student * $student->hour_rate;
             if ($data->status == 5) {
                 $data->update([

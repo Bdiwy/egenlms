@@ -512,9 +512,9 @@ class MemberCourseController extends Controller
             } else if ($course_type == "2") {
                 // subscription
                 if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent_hour_rate * $request->suggested_total_hours; # price of course
                 } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $request->s_hour_rate * $request->suggested_total_hours; # price of course
                 }
             }
             // invoice creation

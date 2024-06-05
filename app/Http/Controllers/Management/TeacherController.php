@@ -114,7 +114,8 @@ class TeacherController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
-
+            'first_name_ar'=> 'nullable',
+            'l_name_ar'=> 'nullable',
             'email' => 'required|email|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required',
@@ -136,7 +137,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
+        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar','l_name_ar','last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
         $newTz = new CarbonTimeZone($request->timezone);
         $selectTz = $newTz->toOffsetName();
@@ -213,9 +214,11 @@ class TeacherController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
+
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
-
+            'first_name_ar'=> 'nullable',
+            'l_name_ar'=> 'nullable',
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
 //            'city' => 'required',
