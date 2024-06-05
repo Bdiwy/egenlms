@@ -203,8 +203,8 @@
                                             @if (isset($teacher_schedule[$counter][$hour]))
                                                 @if (isset($teacher_schedule[$counter][$hour]['availability']))
                                                     <td
-                                                        class="text-center {{ $teacher_schedule[$counter][$hour]['availability'] ? 'bg bg-success' : 'bg bg-danger' }}">
-                                                        {{ $teacher_schedule[$counter][$hour]['availability'] ? 'Available' : 'Not Available' }}
+                                                        class="text-center">
+                                                        {!! $teacher_schedule[$counter][$hour]['availability'] ? '<span class="d-block badge bg-success">Available</span>' : '<span class="d-block badge bg-danger">Not Available</span>' !!}
                                                     </td>
                                                 @else
                                                     <td class="text-center" rowspan="{{ $rowspan }}">
@@ -392,7 +392,7 @@
                     }).then((result) => {
                         if (result.isConfirmed) {
                             $.ajax({
-                                url: "{{ route('teacher.schedule.update_availability') }}",
+                                url: link + "/management/teacher/teacher-timetable/"+ "{{$data->id}}" +"/edit-avaialbility",
                                 method: "POST",
                                 data: {
                                     selectedCells: JSON.stringify(
@@ -416,18 +416,16 @@
                                         let availabilityText = "";
 
                                         if (availability == '6') {
-                                            availabilityClass = 'bg bg-success';
+                                            availabilityClass = 'badge bg-success';
                                             availabilityText = 'Available';
                                         } else if (availability ==
                                             '7') {
-                                            availabilityClass = 'bg bg-danger';
+                                            availabilityClass = 'badge bg-danger';
                                             availabilityText = 'Not Available';
                                         }
 
                                         selectedCells.forEach(cellIndex => {
-                                            $('.selected').attr('class',
-                                                `text-center ${availabilityClass}`
-                                            ).text(availabilityText);
+                                            $('.selected').html(`<span class='d-block `+availabilityClass+`'>`+availabilityText+`</span>`);
                                         });
 
                                         // Clear selected cells
