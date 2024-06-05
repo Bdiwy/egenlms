@@ -53,7 +53,7 @@ class TeacherController extends Controller
 
     public function index()
     {
-        $data['Active'] = Teacher::where('status', 'Active')->orderBy('id')->paginate(150);
+        $data['Active'] = Teacher::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(150);
         $resource = $this->resource;
         $titleOfTable = "Active Teachers";
 
