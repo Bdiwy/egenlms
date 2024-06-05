@@ -6,6 +6,11 @@
 
 {!!Form::text('name', null, array('id' => 'f_name', 'placeholder'=>'Student name', 'class'=>'form-control'. ($errors->has('name') ? ' is-invalid' : null)))!!}
 
+<label class="fw-bolder mt-3">اسم الطالب </label>
+
+{!!Form::text('name_ar', null, array('id' => 'f_name_ar', 'placeholder'=>'اسم الطالب ', 'class'=>'form-control'. ($errors->has('name_ar') ? ' is-invalid' : null)))!!}
+
+
 
 <label class="fw-bolder mt-3">Language</label>
 

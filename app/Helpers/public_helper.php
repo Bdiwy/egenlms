@@ -156,6 +156,46 @@ function day_name_fun($shortDayName)
         return 7;
     }
 }
+function day_name_fr($shortDayName)
+{
+    if ($shortDayName == 'Sat') {
+        return "Dimanche";
+    } elseif ($shortDayName == 'Sun') {
+        return"Lundi";
+    } elseif ($shortDayName == 'Mon') {
+        return "Mardi";
+    } elseif ($shortDayName == 'Tue') {
+        return "Mercredi";
+    } elseif ($shortDayName == 'Wed') {
+        return "Jeudi";
+    } elseif ($shortDayName == 'Thu') {
+        return "Vendredi";
+    } elseif ($shortDayName == 'Fri') {
+        return "Samedi";
+    } else {
+        return 7;
+    }
+}
+function day_name_ar($shortDayName)
+{
+    if ($shortDayName == 'Sat') {
+        return "السبت";
+    } elseif ($shortDayName == 'Sun') {
+        return"الاحد";
+    } elseif ($shortDayName == 'Mon') {
+        return "الاثنين";
+    } elseif ($shortDayName == 'Tue') {
+        return "الثلاثاء";
+    } elseif ($shortDayName == 'Wed') {
+        return "الاربعاء";
+    } elseif ($shortDayName == 'Thu') {
+        return "الخميس";
+    } elseif ($shortDayName == 'Fri') {
+        return "الجمعة";
+    } else {
+        return 7;
+    }
+}
 
 function day_name($shortDayName, $type = null)
 {

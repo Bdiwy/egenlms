@@ -246,15 +246,28 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="d-flex ">
                 <button class="btn btn-label-primary mt-3" type="button" data-bs-toggle="modal"
                     data-bs-target="#showQueuesModal">
                     Show Queues ({{ Count($queues) }})
                 </button>
 
-                <button class="btn btn-label-warning mt-3" type="button" data-bs-toggle="modal"
+                <button class="btn btn-label-warning mt-3 ms-2 me-2" type="button" data-bs-toggle="modal"
                     data-bs-target="#showLinksModal">
                     Direct  Links
                 </button>
+
+                    <form action="{{ route('management.send_report_again',$data->id) }}" method="post">
+                        @csrf
+                        @if($data->status == '8' && !is_null($data->summary) )
+                            <button class="btn btn-label-primary mt-3 sendreport" type="button">
+                                Send Report Again
+                            </button>
+                        @endif
+                    </form>
+                </div>
+
+
                 <div class="modal fade" id="showLinksModal" tabindex="-1" aria-labelledby="showLinksModalLabel"
                     aria-hidden="true">
                     <div class="modal-dialog modal-lg">
@@ -523,6 +536,27 @@
                     buttonsStyling: false,
                     showCancelButton: true,
                     confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+
+            });
+            $('.sendreport').on('click', function (e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to send <strong>Report</strong> again?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Send!",
                     cancelButtonText: 'Nope, cancel it',
                     customClass: {
                         confirmButton: "btn btn-primary mr-2",

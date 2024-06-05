@@ -325,7 +325,22 @@ class SalariesController extends Controller
                             'to_date' => $to_date,
                         );
                         TeacherSalary::create($data);
-                        $message = "*Assalamu Alaikum*\n\n*Teacher:* " . $teacher->first_name . "\n\n" . "This message contains all the details of your Salary for the month of :*" . $data['month'] . "*\n\n*From Day:* " . $data['from_date'] . "*To Day:* " . $data['to_date'] . "\n*Student Absent Hours:* " . $student_absent_hours . "\n*Attended Hours:* " . $attended_hours . "\n*Total Hours:* " . $total_hours_number . "\n*Total Amount:* " . $total_price . $teacher->currency . "\n\n*" . system_details()->company_name . "* Support team";
+                        if($teacher->lang == '1'){
+                            $message = "*Assalamu Alaikum*\n\n*Teacher:* " . $teacher->first_name . "\n\n" . "This message contains all the details of your Salary for the month of :*" . $data['month'] . "*\n\n*From Day:* " . $data['from_date'] . "*To Day:* " . $data['to_date'] . "\n*Student Absent Hours:* " . $student_absent_hours . "\n*Attended Hours:* " . $attended_hours . "\n*Total Hours:* " . $total_hours_number . "\n*Total Amount:* " . $total_price . $teacher->currency . "\n\n*" . system_details()->company_name . "* Support team";
+
+                        }
+                        // Arabic Message
+
+                        if($teacher->lang == '2') {
+                            $message = "*السلام عليكم*\n\n*المعلم:* " . $teacher->first_name . "\n\n" . "تحتوي هذه الرسالة على جميع تفاصيل راتبك لشهر: *" . $data['month'] . "*\n\n*من اليوم:* " . $data['from_date'] . "*إلى اليوم:* " . $data['to_date'] . "\n*ساعات غياب الطلاب:* " . $student_absent_hours . "\n*الساعات المحضرة:* " . $attended_hours . "\n*المجموع الكلي للساعات:* " . $total_hours_number . "\n*المبلغ الإجمالي:* " . $total_price . $teacher->currency . "\n\n*" . system_details()->company_name . "* فريق الدعم";
+                        }
+                        // French Message
+
+                        if($teacher->lang == '3') {
+                            $message_fr = "*Bonjour*\n\n*Enseignant:* " . $teacher->first_name . "\n\n" . "Ce message contient tous les détails de votre salaire pour le mois de: *" . $data['month'] . "*\n\n*Du jour:* " . $data['from_date'] . "*Au jour:* " . $data['to_date'] . "\n*Heures d'absence des élèves:* " . $student_absent_hours . "\n*Heures présentes:* " . $attended_hours . "\n*Nombre total d'heures:* " . $total_hours_number . "\n*Montant total:* " . $total_price . $teacher->currency . "\n\n*" . system_details()->company_name . "* Équipe de support";
+
+                        }
+
                         $this->sendSAlaryTeacherByAllMethods($teacher->id, $message);
                     }
                 }

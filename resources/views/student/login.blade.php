@@ -58,6 +58,7 @@
 
                         <form method="POST" class="mb-3" action="{{ route('student.login') }}">
                             @csrf
+                            {!! RecaptchaV3::field('register') !!}
                             @if (Session::has('danger'))
                                 <div class="alert alert-danger mb-3" style="font-weight: bold">
                                     {{ Session::get('danger') }}
