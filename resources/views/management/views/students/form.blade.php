@@ -24,6 +24,21 @@
                 ]) !!}
             </div>
         </div>
+        <div class="row">
+            <label class="fw-bolder col-12">اسم الاب بالعربي<b class="text-danger">*</b></label>
+            <div class="mb-10 fv-row col-6">
+                {!!Form::text('first_name_ar', null, array( 'id' => 'first_name_ar', 'placeholder'=>'الاسم الاول',
+                'class'=>'form-control'. ($errors->has('first_name') ? ' is-invalid' : null)))!!}
+            </div>
+            <div class="mb-10 fv-row col-6">
+                {!!Form::text('l_name_ar', null, array(
+                    'id' => 'l_name_ar',
+                    'placeholder'=>'الاسم الاخير',
+                    'class'=>'form-control'. ($errors->has('last_name') ? ' is-invalid' : null)
+                    ))
+                !!}
+            </div>
+        </div>
         <div class="col-md-12">
             <label for="TagifyBasic1" class="fw-bolder mt-3">Email</label>
             @php

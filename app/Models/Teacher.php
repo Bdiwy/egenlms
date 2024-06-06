@@ -38,7 +38,7 @@ class Teacher extends Authenticatable implements JWTSubject
         CauserResolver::setCauser(Auth::user());
         return LogOptions::defaults()
             ->useLogName('Teacher')
-            ->logOnly(['first_name', 'last_name', 'user_name', 'email', 'phone', 'alt_phone', 'age', 'gender', 'status', 'country', 'city', 'timezone', 'hour_rate']) // Replace with the attributes you want to log
+            ->logOnly(['first_name', 'last_name', 'user_name', 'email', 'phone', 'first_name_ar','l_name_ar','alt_phone', 'age', 'gender', 'status', 'country', 'city', 'timezone', 'hour_rate']) // Replace with the attributes you want to log
             // ->performedOn(true)
             // ->causedBy(User::class)
             ->logOnlyDirty(true)

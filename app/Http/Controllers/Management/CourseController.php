@@ -44,7 +44,7 @@ class CourseController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-
+            'name_ar' => 'nullable|string',
         ]);
 
         $course = Course::create($request->all());
@@ -65,13 +65,13 @@ class CourseController extends Controller
 
     public function update(Request $request, $id)
     {
+
         $request->validate([
             'name' => 'required',
-
+            'name_ar' => 'nullable|string',
         ]);
-
         $Course = Course::findOrfail($id);
-        $Course->update($request->all());
+        $Course->update(['name'=>request('name'),'name_ar'=>request('name_ar')]);
         session()->flash('success','Update Courses Successfully');
         return redirect()->route($this->resource['route'].'.index');
 
