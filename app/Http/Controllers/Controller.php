@@ -228,6 +228,7 @@ class Controller extends BaseController
         $email = $parent->email;
         if ($parent->lang == '1'){
         $emailData = [
+            "lang"=>$parent->lang,
             "title" => is_null($type) ? 'Invoice Payment Request' : 'Payment Reminder',
             "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
             "parent_name" => $parent->first_name . ' ' . $parent->last_name,
@@ -241,6 +242,7 @@ class Controller extends BaseController
         ];
         }elseif ($parent->lang =='2'){
             $emailData = [
+                "lang"=>$parent->lang,
                 "title" => is_null($type) ? 'طلب دفع الفاتورة' : 'تذكير بالدفع',
                 "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
                 "parent_name" => $parent->first_name_ar . ' ' . $parent->l_name_ar,
@@ -254,6 +256,7 @@ class Controller extends BaseController
             ];
         }elseif ($parent->lang == '3'){
             $emailData = [
+                "lang"=>$parent->lang,
                 "title" => is_null($type) ? 'Demande de paiement de la facture' : 'Rappel de paiement',
                 "link" => route('student.pay_invoices', base64_encode($invoice->serial)),
                 "parent_name" => $parent->first_name . ' ' . $parent->last_name,
@@ -425,6 +428,7 @@ class Controller extends BaseController
                 $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $session->teacher->group_id;
                 $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
                 $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
+                $parentName_ar = $group_session->parent->first_name_ar . ' ' . $group_session->parent->l_name_ar;
                 $email = $reciever == 0 ? $group_session->parent->email : $session->teacher->email;
                 $language = $reciever == 0 ? $session->parent->lang : $session->teacher->lang;
                 if ($type == 1) {
@@ -462,14 +466,38 @@ class Controller extends BaseController
                 //     $appNotification = $teacherName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
                 //     $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $teacherName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
                 // }
-                $emailData = [
-                    "parentName" => $parentName,
-                    "studentName" => $studentName,
-                    "coursename" => $session->course_material->name,
-                    "date" => $group_session->student_date,
-                    "time" => $studentTime,
-                    "teacherName" => $teacherName,
-                ];
+                if ($language == '1'){
+                    $emailData = [
+                        "lang"=>$language,
+                        "parentName" => $parentName,
+                        "studentName" => $studentName,
+                        "coursename" => $session->course_material->name,
+                        "date" => $group_session->student_date,
+                        "time" => $studentTime,
+                        "teacherName" => $teacherName,
+                    ];
+                }elseif ($language == '2'){
+                    $emailData = [
+                        "lang"=>$language,
+                        "parentName" => $parentName_ar,
+                        "studentName" => $studentName_ar,
+                        "coursename" => $session->course_material->name_ar,
+                        "date" => $group_session->student_date,
+                        "time" => $studentTime,
+                        "teacherName" => $teacherName_ar,
+                    ];
+                }elseif ($language == '3'){
+                    $emailData = [
+                        "lang"=>$language,
+                        "parentName" => $parentName,
+                        "studentName" => $studentName,
+                        "coursename" => $session->course_material->name,
+                        "date" => $group_session->student_date,
+                        "time" => $studentTime,
+                        "teacherName" => $teacherName,
+                    ];
+                }
+
 
                 $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
                 if ($invoicey->appnotifiy == '1') {
@@ -531,6 +559,7 @@ class Controller extends BaseController
             $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
             $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
             $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
+            $parentName_ar = $session->parent->first_name_ar . ' ' . $session->parent->l_name_ar;
             $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
             $language = $reciever == 0 ? $session->parent->lang : $session->teacher->lang;
             if ($type == 1) {
@@ -539,12 +568,12 @@ class Controller extends BaseController
                    $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a session in *2 Hours* at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
                }elseif ($language == '2'){
                    // Arabic Message
-                   $appNotification_ar = "لديك حصة بعد ساعتين";
-                   $message_ar = "السلام عليكم\n*تذكير بالحصة*\n\nالطالب: *" . $studentName_ar . "* لديه حصة بعد *ساعتين* في الساعة: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* مع " . ($reciever == 0 ? "المعلم: *" . $teacherName_ar . "*\n\n*يرجى الحضور في الوقت المحدد*\n\n*" : "أنت") . system_details()->company_name . " Support team*";
+                   $appNotification = "لديك حصة بعد ساعتين";
+                   $message = "السلام عليكم\n*تذكير بالحصة*\n\nالطالب: *" . $studentName_ar . "* لديه حصة بعد *ساعتين* في الساعة: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* مع " . ($reciever == 0 ? "المعلم: *" . $teacherName_ar . "*\n\n*يرجى الحضور في الوقت المحدد*\n\n*" : "أنت") . system_details()->company_name . " Support team*";
                }elseif ($language == '3'){
                    // French Message
-                   $appNotification_fr = "Vous avez cours dans 2 heures";
-                   $message_fr = "Asalam Alaikum\n*Rappel de cours*\n\nÉlève: *" . $studentName . "* a une session dans *2 heures* à: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* avec " . ($reciever == 0 ? "l'enseignant: *" . $teacherName . "*\n\n*Veuillez être à l'heure*\n\n*" : "vous") . system_details()->company_name . " Support team*";
+                   $appNotification = "Vous avez cours dans 2 heures";
+                   $message = "Asalam Alaikum\n*Rappel de cours*\n\nÉlève: *" . $studentName . "* a une session dans *2 heures* à: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* avec " . ($reciever == 0 ? "l'enseignant: *" . $teacherName . "*\n\n*Veuillez être à l'heure*\n\n*" : "vous") . system_details()->company_name . " Support team*";
                }
                   } elseif ($type == 11) {
                 if ($language == '1'){
@@ -559,15 +588,38 @@ class Controller extends BaseController
                     $message = "Bonjour \n*Rappel de cours*\n\nL'étudiant: *" . $studentName . "* a une session de *RATTRAPAGE* à: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* avec " . ($reciever == 0 ? "le professeur: *" . $teacherName . "*\n\n*Veuillez être à l'heure*\n\n*" : "vous") . " Équipe de soutien de " . system_details()->company_name . "*";
                 }
                }
-            $emailData = [
-                "parentName" => $parentName,
-                "studentName" => $studentName,
-                "coursename" => $session->course_material->name,
-                "date" => $session->student_date,
-                "time" => $studentTime,
-                "teacherName" => $teacherName,
-            ];
 
+            if ($language == '1'){
+                $emailData = [
+                    "lang"=>$language,
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "coursename" => $session->course_material->name,
+                    "date" => $session->student_date,
+                    "time" => $studentTime,
+                    "teacherName" => $teacherName,
+                ];
+            }elseif ($language == '2'){
+                $emailData = [
+                    "lang"=>$language,
+                    "parentName" => $parentName_ar,
+                    "studentName" => $studentName_ar,
+                    "coursename" => $session->course_material->name_ar,
+                    "date" => $session->student_date,
+                    "time" => $studentTime,
+                    "teacherName" => $teacherName_ar,
+                ];
+            }elseif ($language == '3'){
+                $emailData = [
+                    "lang"=>$language,
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "coursename" => $session->course_material->name,
+                    "date" => $session->student_date,
+                    "time" => $studentTime,
+                    "teacherName" => $teacherName,
+                ];
+            }
             $invoicey = SystemNotify::select('classreminder', 'appnotifiy')->first();
             if ($invoicey->appnotifiy == '1') {
                 // is push notification
@@ -851,12 +903,34 @@ class Controller extends BaseController
                     $AppMessage = $customMessage;
                     $emailMessage = $customMessage;
                 }
-                $message = [
-                    "parentName" => $parentName,
-                    "studentName" => $studentName,
-                    "message" => $emailMessage,
-                    "teacherName" => $teacherName,
-                ];
+
+                if ($language == '1'){
+                    $message = [
+                        "lang"=>$language,
+                        "parentName" => $parentName,
+                        "studentName" => $studentName,
+                        "message" => $emailMessage,
+                        "teacherName" => $teacherName,
+                    ];
+                }elseif ($language == '2'){
+                    $message = [
+                        "lang"=>$language,
+                        "parentName" => $parentName_ar,
+                        "studentName" => $studentName_ar,
+                        "message" => $emailMessage,
+                        "teacherName" => $teacherName_ar,
+                    ];
+                }elseif ($language == '3'){
+
+                    $message = [
+                        "lang"=>$language,
+                        "parentName" => $parentName,
+                        "studentName" => $studentName,
+                        "message" => $emailMessage,
+                        "teacherName" => $teacherName,
+                    ];
+                }
+
                 $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
                 if ($invoicey->appnotifiy == '1') {
                     // is push notification
@@ -992,15 +1066,15 @@ class Controller extends BaseController
 
                     }elseif ($language == '2'){
                         // Arabic Messages
-                            $whatsappMessage = "*تفاصيل الحصة*\n\nتم انتهاء الحصة *الطالب :* $studentName_ar\n*الدورة*: {$session->course_material->name_ar}" . (!is_null($session->summary) ? "\n*ملخص الحصة:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*تفاصيل الواجب:* $session->homework" : null) . "" . (!is_null($session->files) ? "\n---------------\n*تفاصيل المرفقات:* $domain" : null) . "\n*" . system_details()->company_name . " فريق الدعم*";
+                            $whatsappMessage = "*تفاصيل الحصة*\n\nتم انتهاء الحصة *الطالب :* $studentName_ar\n*الدورة*: {$session->course_material->name_ar}" . (!is_null($session->summary) ? "\n*ملخص الحصة:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*تفاصيل الواجب:* $session->homework" : null) . "" . (!is_null($session->files) ? "\n---------------\n*تفاصيل المرفقات:* $domain" : null) . "\n\n*" . system_details()->company_name . " فريق الدعم*";
                             $AppMessage = "انتهت الحصة مع المعلم" . $teacherName_ar . " الحصة مع الطالب " . $studentName_ar; # انتهاء الحصة
-                            $emailMessage = "<b>تفاصيل الحصة</b><br><br>الطالب : $studentName_ar<br>الدورة: {$session->course_material->name_ar}" . (!is_null($session->summary) ? "<br>ملخص الحصة: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>تفاصيل الواجب: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>تفاصيل المرفقات:</b> $domain" : null) . "\n";
+                            $emailMessage = "<b>تفاصيل الحصة</b><br><br>الطالب : $studentName_ar<br>الدورة: {$session->course_material->name_ar}" . (!is_null($session->summary) ? "<br>ملخص الحصة: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>تفاصيل الواجب: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>تفاصيل المرفقات:</b> $domain" : null) . "<br>";
 
                     }elseif ($language == '3'){
                         // French Messages
-                        $whatsappMessage = "*DÉTAILS DE LA LEÇON*\n\nLa séance est terminée *Étudiant :* $studentName\n*Cours: {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Résumé de la leçon :* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Détails des devoirs :* $session->homework" : null) . "" . (!is_null($session->files) ? "\n---------------\n*Détails de la pièce jointe :* $domain" : null) . "\n*" . system_details()->company_name . " Équipe de soutien*";
+                        $whatsappMessage = "*DÉTAILS DE LA LEÇON*\n\nLa séance est terminée *Étudiant :* $studentName\n*Cours: {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Résumé de la leçon :* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Détails des devoirs :* $session->homework" : null) . "" . (!is_null($session->files) ? "\n---------------\n*Détails de la pièce jointe :* $domain" : null) . "\n\n*" . system_details()->company_name . " Équipe de soutien*";
                         $AppMessage = "La classe avec le professeur" . $teacherName . " est terminée la classe avec l'élève " . $studentName; # fin de la classe
-                        $emailMessage = "<b>DÉTAILS DE LA LEÇON</b><br><br>Étudiant : $studentName<br>Cours: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Résumé de la leçon : $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Détails des devoirs : $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Détails de la pièce jointe :</b> $domain" : null) . "\n";
+                        $emailMessage = "<b>DÉTAILS DE LA LEÇON</b><br><br>Étudiant : $studentName<br>Cours: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Résumé de la leçon : $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Détails des devoirs : $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Détails de la pièce jointe :</b> $domain" : null) . "<br>";
                     }
                      } elseif ($type == "6") {
                     // teacher absent
@@ -1117,14 +1191,32 @@ class Controller extends BaseController
                 $AppMessage = $customMessage;
                 $emailMessage = $customMessage;
             }
+            if ($language == '1'){
+                $message = [
+                    "lang"=>$language,
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "message" => $emailMessage,
+                    "teacherName" => $teacherName,
+                ];
+            }elseif ($language == '2'){
+                $message = [
+                    "lang"=>$language,
+                    "parentName" => $parentName_ar,
+                    "studentName" => $studentName_ar,
+                    "message" => $emailMessage,
+                    "teacherName" => $teacherName_ar,
+                ];
+            }elseif ($language == '3'){
 
-            $message = [
-                "parentName" => $parentName,
-                "studentName" => $studentName,
-                "message" => $emailMessage,
-                "teacherName" => $teacherName,
-            ];
-
+                $message = [
+                    "lang"=>$language,
+                    "parentName" => $parentName,
+                    "studentName" => $studentName,
+                    "message" => $emailMessage,
+                    "teacherName" => $teacherName,
+                ];
+            }
             $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
             if ($invoicey->appnotifiy == '1') {
                 // is push notification
@@ -2288,6 +2380,7 @@ class Controller extends BaseController
         }
             if ($language == '1'){
                 $emailData = [
+                    "lang"=>$language,
                     "parentName" => $parentName,
                     "studentName" => $studentName,
                     "message" => $emailMessage,
@@ -2297,16 +2390,18 @@ class Controller extends BaseController
 
             }elseif($language == '2'){
                 $emailData = [
-                    "parentName" => $parentName,
-                    "studentName" => $studentName,
+                    "lang"=>$language,
+                    "parentName" => $parentName_ar,
+                    "studentName" => $studentName_ar,
                     "message" => $emailMessage,
-                    "teacherName" => $teacherName,
+                    "teacherName" => $teacherName_ar,
                     "schedual" => "<br>جدول الدورة (بتوقيتك المحلي) هو:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg_ar) : str_replace(',', "<br>", $teacher_schedule_msg_ar)),
 
                 ];
 
             }elseif($language == '3'){
                 $emailData = [
+                    "lang"=>$language,
                     "parentName" => $parentName,
                     "studentName" => $studentName,
                     "message" => $emailMessage,
@@ -2500,10 +2595,27 @@ class Controller extends BaseController
             $AppMessage = $customMessage;
             $emailMessage = $customMessage;
         }
-        $emailData = [
-            "parentName" => $parentName,
-            "message" => $emailMessage,
-        ];
+        if ($languge == '1'){
+            $message = [
+                "lang"=>$languge,
+                "parentName" => $parentName,
+                "message" => $emailMessage,
+            ];
+        }elseif ($languge == '2'){
+            $message = [
+                "lang"=>$languge,
+                "parentName" => $parentName_ar,
+                "message" => $emailMessage,
+            ];
+        }elseif ($languge == '3'){
+
+            $message = [
+                "lang"=>$languge,
+                "parentName" => $parentName,
+                "message" => $emailMessage,
+            ];
+        }
+
         $invoicey = SystemNotify::select('family_status', 'appnotifiy')->first();
         if ($invoicey->appnotifiy == '1') {
             // is push notification
@@ -2532,7 +2644,7 @@ class Controller extends BaseController
                 }
                 if ($userSetting->key == 'family_status_by_email' && $userSetting->value == '1') {
                     // parent want invoice to email
-                    Mail::to($email)->queue(new FamilyStatus($emailData));
+                    Mail::to($email)->queue(new FamilyStatus($message));
                     return true;
                 }
             }
@@ -2543,7 +2655,7 @@ class Controller extends BaseController
             $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
         } elseif ($invoicey->family_status == '4') {
             // email
-            Mail::to($email)->queue(new FamilyStatus($emailData));
+            Mail::to($email)->queue(new FamilyStatus($message));
             return true;
         }
     }

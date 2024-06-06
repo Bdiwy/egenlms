@@ -47,7 +47,7 @@ class HomeController extends Controller
     {
 
 
-        $teacher_id = $this->id();
+         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
         $setting_date = Setting::first();
         $today_search = Carbon::parse(now(), $st_timezone)->format('Y-m-d');

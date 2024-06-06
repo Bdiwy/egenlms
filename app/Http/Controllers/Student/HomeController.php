@@ -47,7 +47,8 @@ class HomeController extends Controller
                     ->where('parent_id', $parentid)
                     ->where('student_date', '>=', $date1)
                     ->where('student_date', '<=', $date2)
-                    ->get();
+                    ->orderBy('student_date', 'ASC')->get();
+
                 $group_sessions = GroupSessions::whereIn('class_status', ['1', '2'])
                     ->where('parent_id', $parentid)->join('groups', 'group_sessions.group_id', '=', 'groups.id')
                     ->select('group_sessions.*', 'groups.teacher_id as teacher_id', 'groups.course_id as active_course_id')
@@ -60,14 +61,14 @@ class HomeController extends Controller
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $date1]])->orderBy('student_date', 'ASC')->get();
 
                 $today = "['$date1']";
             }
             return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([['parent_id', $parentid], ['student_date', $today_search]])->orderBy('student_date', 'ASC')->get();
         $group_sessions = GroupSessions::whereIn('class_status', ['1', '2', '5'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
         $sname = $normal_sessions->merge($group_sessions);
 
