@@ -202,9 +202,10 @@
                                             @endif
                                             @if (isset($teacher_schedule[$counter][$hour]))
                                                 @if (isset($teacher_schedule[$counter][$hour]['availability']))
-                                                    <td
-                                                        class="text-center">
-                                                        {!! $teacher_schedule[$counter][$hour]['availability'] ? '<span class="d-block badge bg-success">Available</span>' : '<span class="d-block badge bg-danger">Not Available</span>' !!}
+                                                    <td class="text-center">
+                                                        {!! $teacher_schedule[$counter][$hour]['availability']
+                                                            ? '<span class="d-block badge bg-success">Available</span>'
+                                                            : '<span class="d-block badge bg-danger">Not Available</span>' !!}
                                                     </td>
                                                 @else
                                                     <td class="text-center" rowspan="{{ $rowspan }}">
@@ -392,7 +393,8 @@
                     }).then((result) => {
                         if (result.isConfirmed) {
                             $.ajax({
-                                url: link + "/management/teacher/teacher-timetable/"+ "{{$data->id}}" +"/edit-avaialbility",
+                                url: link + "/management/teacher/teacher-timetable/" +
+                                    "{{ $data->id }}" + "/edit-avaialbility",
                                 method: "POST",
                                 data: {
                                     selectedCells: JSON.stringify(
@@ -425,7 +427,11 @@
                                         }
 
                                         selectedCells.forEach(cellIndex => {
-                                            $('.selected').html(`<span class='d-block `+availabilityClass+`'>`+availabilityText+`</span>`);
+                                            $('.selected').html(
+                                                `<span class='d-block ` +
+                                                availabilityClass + `'>` +
+                                                availabilityText + `</span>`
+                                                );
                                         });
 
                                         // Clear selected cells

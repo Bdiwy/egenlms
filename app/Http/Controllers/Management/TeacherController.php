@@ -134,14 +134,14 @@ class TeacherController extends Controller
         $inputs['timezone_diff'] = $selectTz;
         $inputs['member_id'] = json_encode($request->member_id);
         $teacher = Teacher::create($inputs);
-        if(!is_null($request->member_id)){
+        if (!is_null($request->member_id)) {
             $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
             foreach ($categories as $category) {
                 // Decode the existing member IDs JSON to an array
                 $existingMembers = json_decode($category->members, true) ?? [];
 
                 // Add the new member ID to the existing array
-                $existingMembers[] =(string)$teacher->id;
+                $existingMembers[] = (string)$teacher->id;
 
                 // Encode the array back to JSON
                 $updatedMembers = json_encode($existingMembers);
@@ -218,7 +218,7 @@ class TeacherController extends Controller
             'fine_per_hour' => 'required|min:0',
             'zoom_meeting_link' => 'nullable',
             'group_name' => 'nullable',
-            'alt_phone'=>'nullable',
+            'alt_phone' => 'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -255,11 +255,11 @@ class TeacherController extends Controller
                 // Update the "members" attribute of the category with the updated member IDs
                 $category->update(['members' => $updatedMembers]);
             }
-     if ($request->member_id){
-           $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
-     foreach ($categories as $category) {
-        // Decode the existing member IDs JSON to an array
-        $existingMembers = json_decode($category->members, true) ?? [];
+            if ($request->member_id) {
+                $categories = UserCategory::where('type', 1)->whereIn('id', $request->member_id)->get();
+                foreach ($categories as $category) {
+                    // Decode the existing member IDs JSON to an array
+                    $existingMembers = json_decode($category->members, true) ?? [];
 
                     // Add the new member ID to the existing array
                     $existingMembers[] = (string)$teacher->id;
@@ -273,7 +273,7 @@ class TeacherController extends Controller
             }
 
 
-                $categories = UserCategory::where('type', 1)->get();
+            $categories = UserCategory::where('type', 1)->get();
 
             // if ($request->image) {
             //     if (strpos($teacher->image, '/uploads/') !== false) {
@@ -445,80 +445,6 @@ class TeacherController extends Controller
         ));
     }
 
-    public function updateTeacherAvailability(Request $request, $id)
-    {
-        $selectedCells = json_decode($request->selectedCells);
-        $status = $request->availability;
-
-        $teacher = Teacher::find($id);
-
-        if (is_null($teacher)) {
-            return response()->json(["msg" => "Teacher Not Found", "status" => -1]);
-        }
-
-        if ($status == 8) {
-            // Remove selected cells from both available and not available schedules
-            $availableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 6]])->first();
-            $notAvailableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 7]])->first();
-
-            if ($availableTeacherCourse) {
-                $availableTimes = json_decode($availableTeacherCourse->schedule);
-                $availableTimes = array_diff($availableTimes, $selectedCells);
-                $availableTeacherCourse->update([
-                    "schedule" => json_encode(array_values($availableTimes)),
-                ]);
-            }
-
-            if ($notAvailableTeacherCourse) {
-                $notAvailableTimes = json_decode($notAvailableTeacherCourse->schedule);
-                $notAvailableTimes = array_diff($notAvailableTimes, $selectedCells);
-                $notAvailableTeacherCourse->update([
-                    "schedule" => json_encode(array_values($notAvailableTimes)),
-                ]);
-            }
-
-            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
-        } else {
-            // Define the statuses
-            $availableStatus = 6;
-            $notAvailableStatus = 7;
-
-            // Define the opposite status
-            $oppositeStatus = $status == $availableStatus ? $notAvailableStatus : $availableStatus;
-
-            // Get the existing opposite schedule
-            $oppositeCourse = MemberCourse::where([["teacher_id", $id], ["status", $oppositeStatus]])->first();
-            if ($oppositeCourse) {
-                $oppositeSchedule = json_decode($oppositeCourse->schedule, true);
-                $updatedOppositeSchedule = array_diff($oppositeSchedule, $selectedCells);
-                $oppositeCourse->update([
-                    "schedule" => json_encode(array_values($updatedOppositeSchedule)),
-                ]);
-            }
-
-
-            // Handle available (status 6) and not available (status 7)
-            $existingAvailabilityCourse = MemberCourse::where([["teacher_id", $id], ["status", $status]])->first();
-
-            if (is_null($existingAvailabilityCourse)) {
-                MemberCourse::create([
-                    "teacher_id" => $id,
-                    "schedule" => json_encode($selectedCells),
-                    "status" => $status,
-                ]);
-            } else {
-                // Merge the new selected cells with the existing schedule
-                $currentSchedule = json_decode($existingAvailabilityCourse->schedule, true);
-                $updatedSchedule = array_unique(array_merge($currentSchedule, $selectedCells));
-                $existingAvailabilityCourse->update([
-                    "schedule" => json_encode(array_values($updatedSchedule)),
-                ]);
-            }
-
-            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
-        }
-    }
-
     public function getTeacherSchadule($teacher_id)
     {
         $data = Teacher::find($teacher_id);
@@ -592,6 +518,80 @@ class TeacherController extends Controller
             return $arry;
         } else {
             $member_courses = null;
+        }
+    }
+
+    public function updateTeacherAvailability(Request $request, $id)
+    {
+        $selectedCells = json_decode($request->selectedCells);
+        $status = $request->availability;
+
+        $teacher = Teacher::find($id);
+
+        if (is_null($teacher)) {
+            return response()->json(["msg" => "Teacher Not Found", "status" => -1]);
+        }
+
+        if ($status == 8) {
+            // Remove selected cells from both available and not available schedules
+            $availableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 6]])->first();
+            $notAvailableTeacherCourse = MemberCourse::where([["teacher_id", $id], ["status", 7]])->first();
+
+            if ($availableTeacherCourse) {
+                $availableTimes = json_decode($availableTeacherCourse->schedule);
+                $availableTimes = array_diff($availableTimes, $selectedCells);
+                $availableTeacherCourse->update([
+                    "schedule" => json_encode(array_values($availableTimes)),
+                ]);
+            }
+
+            if ($notAvailableTeacherCourse) {
+                $notAvailableTimes = json_decode($notAvailableTeacherCourse->schedule);
+                $notAvailableTimes = array_diff($notAvailableTimes, $selectedCells);
+                $notAvailableTeacherCourse->update([
+                    "schedule" => json_encode(array_values($notAvailableTimes)),
+                ]);
+            }
+
+            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
+        } else {
+            // Define the statuses
+            $availableStatus = 6;
+            $notAvailableStatus = 7;
+
+            // Define the opposite status
+            $oppositeStatus = $status == $availableStatus ? $notAvailableStatus : $availableStatus;
+
+            // Get the existing opposite schedule
+            $oppositeCourse = MemberCourse::where([["teacher_id", $id], ["status", $oppositeStatus]])->first();
+            if ($oppositeCourse) {
+                $oppositeSchedule = json_decode($oppositeCourse->schedule, true);
+                $updatedOppositeSchedule = array_diff($oppositeSchedule, $selectedCells);
+                $oppositeCourse->update([
+                    "schedule" => json_encode(array_values($updatedOppositeSchedule)),
+                ]);
+            }
+
+
+            // Handle available (status 6) and not available (status 7)
+            $existingAvailabilityCourse = MemberCourse::where([["teacher_id", $id], ["status", $status]])->first();
+
+            if (is_null($existingAvailabilityCourse)) {
+                MemberCourse::create([
+                    "teacher_id" => $id,
+                    "schedule" => json_encode($selectedCells),
+                    "status" => $status,
+                ]);
+            } else {
+                // Merge the new selected cells with the existing schedule
+                $currentSchedule = json_decode($existingAvailabilityCourse->schedule, true);
+                $updatedSchedule = array_unique(array_merge($currentSchedule, $selectedCells));
+                $existingAvailabilityCourse->update([
+                    "schedule" => json_encode(array_values($updatedSchedule)),
+                ]);
+            }
+
+            return response()->json(["msg" => "Successfully Updated Availability!", "status" => 1]);
         }
     }
 
@@ -1201,7 +1201,7 @@ class TeacherController extends Controller
     public
     function store_schedual(Request $request, $teacher_id)
     {
-
+        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -1836,6 +1836,7 @@ class TeacherController extends Controller
         }
         return redirect()->back();
     }
+
     public function updateTimeZoneTeacher(Request $request, $id)
     {
         try {
@@ -1846,6 +1847,7 @@ class TeacherController extends Controller
             return redirect()->route('management.editTimeZoneTeacher', $id)->with('danger', "$e");
         }
     }
+
     public function editTimeZoneTeacher($id)
     {
         $resource = $this->resource;
@@ -1870,11 +1872,12 @@ class TeacherController extends Controller
         $count_of_teacher_students = count($list_of_teacher_students);
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Teacher']])->orderBy('id', 'DESC')->paginate(150);
 
-        return view('management.views.teachers.show_timezone', compact('resource', 'data',  'total_teaching_hours',
+        return view('management.views.teachers.show_timezone', compact('resource', 'data', 'total_teaching_hours',
             'count_of_teacher_students',
             'list_of_teacher_students',
             'timeline', 'countries', 'payment_mode'));
     }
+
     public
     function search(Request $request)
     {

@@ -322,7 +322,7 @@ class MemberCourseDetailsController extends Controller
         $array_ones = [];
         $dura = 0;
         $hours =
-        $Duration = 0;
+            $Duration = 0;
         $total_hpours_student = $data->total_hours * 60;
         foreach ($array_all as $arr_one) {
 
@@ -386,7 +386,7 @@ class MemberCourseDetailsController extends Controller
     public function mark_as_attend(Request $request)
     {
         try {
-//            DB::beginTransaction();
+            //            DB::beginTransaction();
             if ($request->markAsAttend == '0') {
                 $request->validate([
                     'class_id' => 'required|numeric',
@@ -451,21 +451,19 @@ class MemberCourseDetailsController extends Controller
                                 $this->renew_courseS($studented);
                             }
                         }
-                    }
-                    else if ($last_session->id == $request->class_id) {
+                    } else if ($last_session->id == $request->class_id) {
                         $this->renew_course($request->class_id);
                     }
                 }
             }
 
-//            DB::commit();
+            //            DB::commit();
             return response()->json([
                 'msg' => "Added successfully",
                 'status' => 1
             ], 200);
-        }
-        catch (Exception $e) {
-//            DB::rollBack();
+        } catch (Exception $e) {
+            //            DB::rollBack();
             return response()->json([
                 'msg' => $e->getMessage(),
                 //                'msg' => "Something is wrong try again later",
@@ -554,7 +552,6 @@ class MemberCourseDetailsController extends Controller
                             foreach ($course_member_ids as $studented) {
                                 $this->renew_courseS($studented);
                             }
-
                         }
                     } else if ($last_session->id == $request->class_id) {
 
@@ -739,7 +736,7 @@ class MemberCourseDetailsController extends Controller
             $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, teacher_tz($request->teacher_id)));
         }
 
-        $availability = checkAvailability($teacher_datetime->format('H:i'), $teacher_datetime->addMinutes($duration)->format('H:i'), day_code(substr($teacher_datetime->format('l'), 0, 3)), $request->teacher_id ?? $session->teacher_id);
+        $availability = checkAvailability($teacher_datetime->format('H:i'), $teacher_datetime->addMinutes($duration)->format('H:i'), [day_code(substr($teacher_datetime->format('l'), 0, 3))], $request->teacher_id ?? $session->teacher_id);
 
         if (!$availability) {
             return response()->json([
@@ -901,7 +898,7 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
-//                return $request;
+        //                return $request;
         $request->validate([
             "cancel_by" => "required|numeric",
             "session_id" => "required|numeric",
@@ -1844,7 +1841,7 @@ class MemberCourseDetailsController extends Controller
                     $counter += $detail->duration;
                 }
                 if ($detail->status == 8 || $detail->status == 4) {
-                    $dura += ($detail->duration/60);
+                    $dura += ($detail->duration / 60);
                 }
                 if ($val < $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
                     $val += $detail->duration;

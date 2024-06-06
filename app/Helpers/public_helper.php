@@ -266,7 +266,8 @@ function getCourseDefailsOfStudent__parent_dashboard($id)
     // return $courses = MemberCourse::whereIn('status',['0','1','2','3'])->where('family_member_id',$id)->distinct()->pluck('teacher_id');
 }
 
-function findNextDay($inputDay, $schedule) {
+function findNextDay($inputDay, $schedule)
+{
     $daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     $inputDayIndex = array_search($inputDay, $daysOfWeek);
     $minPositiveDistance = PHP_INT_MAX;
@@ -436,52 +437,57 @@ function getTeacherSchadule($teacher_id)
         '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
     );
     if ($data->member_courses) {
-        $member_courses = $data->member_courses;
+        $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2, 6, 7])->orderBy('status', 'DESC')->get();
         foreach ($member_courses as $member_course) {
             $schedule = $member_course->schedule;
             $schedule = json_decode($schedule);
             if ($schedule) {
-                foreach ($schedule as $sched) {
-                    foreach ($arry_of_days as $index => $arry_of_day) {
-                        // return $index;
-                        // return $arry_of_day;
-                        // $new_sched_value= day_name_fun($sched->value);
-                        if (day_name_fun($sched->value) == day_name_fun($index)) {
-                            // $new_data = array(
-                            //     'course_id'=>$member_course->course_id,
-                            //     'course_name'=>$member_course->course->name,
-                            //     'student_id'=>$member_course->family_member_id,
-                            //     'student_name'=>$member_course->family_member->name,
-                            //     'teacher_id'=>$member_course->teacher_id,
-                            //     'teacher_name'=>$member_course->teacher->name,
-                            // );
-                            $new_data_v1 = "<a target='_blank' class='btn btn-label-primary' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . " <span class='badge ms-1 bg-label-info'> (" . $sched->duration . " min)</span></a>";
+                if (in_array($member_course->status, [6, 7])) {
+                    $availability = $member_course->status == 6 ? ["badge bg-success", "Available"] : ["badge bg-danger", "Not Available"];
+                    foreach ($schedule as $int) {
+                        list($day, $time) = convertIntToDaytime($int);
 
-                            $timeParts = explode(':', $sched->time);
+                        $arry[$day][$time] = "<span class='d-block $availability[0]'>$availability[1]</span>";
+                    }
+                } else {
+                    foreach ($schedule as $sched) {
+                        foreach ($arry_of_days as $index => $arry_of_day) {
+                            // return $index;
+                            // return $arry_of_day;
+                            // $new_sched_value= day_name_fun($sched->value);
+                            if (day_name_fun($sched->value) == day_name_fun($index)) {
+                                // $new_data = array(
+                                //     'course_id'=>$member_course->course_id,
+                                //     'course_name'=>$member_course->course->name,
+                                //     'student_id'=>$member_course->family_member_id,
+                                //     'student_name'=>$member_course->family_member->name,
+                                //     'teacher_id'=>$member_course->teacher_id,
+                                //     'teacher_name'=>$member_course->teacher->name,
+                                // );
+                                $new_data_v1 = "<a target='_blank' class='btn btn-label-primary' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . " <span class='badge ms-1 bg-label-info'> (" . $sched->duration . " min)</span></a>";
 
-                            // Create a Carbon instance for the current date and set the time
-                            $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
-                            $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                $timeParts = explode(':', $sched->time);
 
-                            // Convert the time to the desired timezone
-                            $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                // Create a Carbon instance for the current date and set the time
+                                $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-                            // Format the converted time as 'h:i a'
-                            $formattedTime = $convertedTime->format('H:i');
+                                // Convert the time to the desired timezone
+                                $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
 
-                            if ($convertedTime->isSameDay()) {
-                                $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                            } else if ($convertedTime->isNextDay()) {
-                                $newindex = day_name_fun($index) + 1;
-                                $arry[$newindex][$formattedTime] = $new_data_v1;
-                            } else {
-                                $newindex = day_name_fun($index) - 1;
-                                $arry[$newindex][$formattedTime] = $new_data_v1;
+                                // Format the converted time as 'h:i a'
+                                $formattedTime = $convertedTime->format('H:i');
+
+                                if ($convertedTime->isSameDay()) {
+                                    $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                                } else if ($convertedTime->isNextDay()) {
+                                    $newindex = (day_name_fun($index) + 8) % 7;
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                } else {
+                                    $newindex = (day_name_fun($index) + 6) % 7;
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
+                                }
                             }
-
-
-                            // $arry[day_name_fun($index)][$sched->time] = $new_data_v1;
-                        } else {
                         }
                     }
                 }

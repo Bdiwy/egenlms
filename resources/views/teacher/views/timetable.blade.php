@@ -8,8 +8,7 @@
 @extends('teacher.layouts.app')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
-    <link rel="stylesheet"
-          href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
@@ -34,15 +33,15 @@
         $sessions_counter = 0;
         $students = [];
     @endphp
-    @foreach($teacher_schedule as $day)
-        @foreach($day as $hour)
-            @if(isset($hour['student_name']))
-                @php $sessions_counter++;
-                        if (!in_array($hour['student_name'], $students))
-                            {
-                                $students[] = $hour['student_name']; $student_counter++;
-                            }
-                @endphp
+    @foreach ($teacher_schedule as $day)
+        @foreach ($day as $hour)
+            @if (isset($hour['student_name']))
+                @php$sessions_counter++;
+                                        if (!in_array($hour['student_name'], $students)) {
+                                            $students[] = $hour['student_name'];
+                                            $student_counter++;
+                                        }
+                                @endphp ?>
             @endif
         @endforeach
     @endforeach
@@ -50,21 +49,21 @@
         <div class="card mb-3 d-flex justify-content-evenly">
             <div class="mb-2 mt-2 justify-content-evenly">
                 <div class="badge bg-label-dark justify-content-center ms-5"
-                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
                     <div class="ms-2 mt-3 mb-3 me-2">
-                        Teacher: <b style="font-size: medium">{{$data->first_name}}</b>
+                        Teacher: <b style="font-size: medium">{{ $data->first_name }}</b>
                     </div>
                 </div>
                 <div class="badge bg-label-dark justify-content-center ms-5"
-                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
                     <div class="ms-2 mt-3 mb-3 me-2">
-                        <b style="font-size: medium">{{$sessions_counter}}</b> sessions per week
+                        <b style="font-size: medium">{{ $sessions_counter }}</b> sessions per week
                     </div>
                 </div>
                 <div class="badge bg-label-dark justify-content-center ms-5"
-                     style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
+                    style="box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);">
                     <div class="ms-2 mt-3 mb-3 me-2">
-                        <b style="font-size: medium">{{$student_counter}}</b> different students
+                        <b style="font-size: medium">{{ $student_counter }}</b> different students
                     </div>
                 </div>
             </div>
@@ -95,164 +94,165 @@
                 <div class="table-responsive">
                     <table class="table table-bordered">
                         <thead>
-                        <tr>
-                            <th class="text-center">#</th>
+                            <tr>
+                                <th class="text-center">#</th>
 
-                            @for ($i = 0; $i < 7; $i++)
-                                <th class="py-1 px-1 text-center">{{ day_name($i) }}</th>
-                            @endfor
-                        </tr>
+                                @for ($i = 0; $i < 7; $i++)
+                                    <th class="py-1 px-1 text-center">{{ day_name($i) }}</th>
+                                @endfor
+                            </tr>
                         </thead>
                         <tbody>
-                        @php
-                            $startTime = strtotime('23:45');
-                            $previous_days = [];
-                            $left_rowspans = 0;
-                            $rowspans_map = [];
-                            $spans = [
-                                'Saturday' => 1,
-                                'Sunday' => 1,
-                                'Monday' => 1,
-                                'Tuesday' => 1,
-                                'Wednesday' => 1,
-                                'Thursday' => 1,
-                                'Friday' => 1,
-                            ];
-                        @endphp
-                        @for ($i = 0; $i < 96; $i++)
                             @php
-                                $hour = date('H:i', $startTime = strtotime('+15 minutes', $startTime));
-                                $counter = 0;
+                                $startTime = strtotime('23:45');
+                                $previous_days = [];
+                                $left_rowspans = 0;
+                                $rowspans_map = [];
+                                $spans = [
+                                    'Saturday' => 1,
+                                    'Sunday' => 1,
+                                    'Monday' => 1,
+                                    'Tuesday' => 1,
+                                    'Wednesday' => 1,
+                                    'Thursday' => 1,
+                                    'Friday' => 1,
+                                ];
                             @endphp
-                            <tr>
-                                <td class="text-nowrap text-center py-1 px-1">
-                                    {{ date('h:i A', strtotime($hour)) }}
-                                </td>
-                                @foreach ($spans as $key => $value)
-                                    @if ($value == 1)
-                                        @if (!isset($teacher_schedule[$counter][$hour]['availability']))
-                                            @php
-                                                $start_check_hour = strtotime('00:00');
-                                                if ($i == 0 and !isset($teacher_schedule[$counter][$hour])) {
-                                                    for ($j = 89; $j <= 95; $j++) {
-                                                        $hour_query = date(
-                                                            'H:i',
-                                                            $start_check_hour = strtotime(
-                                                                '-15 minutes',
-                                                                $start_check_hour,
-                                                            ),
-                                                        );
-                                                        if (
-                                                            isset(
-                                                                $teacher_schedule[($counter + 6) % 7][$hour_query],
-                                                            )
-                                                        ) {
-                                                            $hour_rowspan =
-                                                                $teacher_schedule[($counter + 6) % 7][$hour_query][
-                                                                    'duration'
-                                                                ] / 15;
-                                                            $from_time = Carbon::parse($hour_query);
-                                                            $to_time = Carbon::parse('23:45');
-                                                            $diff_rowspans =
-                                                                $from_time->diffInMinutes($to_time) / 15 + 1;
-                                                            $left_rowspans = $hour_rowspan - $diff_rowspans;
-                                                            $course_status =
-                                                                $teacher_schedule[($counter + 6) % 7][$hour_query][
-                                                                    'course_status'
-                                                                ];
-                                                            switch ($course_status) {
-                                                                case '0':
-                                                                    $class = 'danger';
-                                                                    break;
-                                                                case '1':
-                                                                    $class = 'success';
-                                                                    break;
-                                                                case '2':
-                                                                    $class = 'warning';
-                                                                    break;
+                            @for ($i = 0; $i < 96; $i++)
+                                @php
+                                    $hour = date('H:i', $startTime = strtotime('+15 minutes', $startTime));
+                                    $counter = 0;
+                                @endphp
+                                <tr>
+                                    <td class="text-nowrap text-center py-1 px-1">
+                                        {{ date('h:i A', strtotime($hour)) }}
+                                    </td>
+                                    @foreach ($spans as $key => $value)
+                                        @if ($value == 1)
+                                            @if (!isset($teacher_schedule[$counter][$hour]['availability']))
+                                                @php
+                                                    $start_check_hour = strtotime('00:00');
+                                                    if ($i == 0 and !isset($teacher_schedule[$counter][$hour])) {
+                                                        for ($j = 89; $j <= 95; $j++) {
+                                                            $hour_query = date(
+                                                                'H:i',
+                                                                $start_check_hour = strtotime(
+                                                                    '-15 minutes',
+                                                                    $start_check_hour,
+                                                                ),
+                                                            );
+                                                            if (
+                                                                isset(
+                                                                    $teacher_schedule[($counter + 6) % 7][$hour_query],
+                                                                )
+                                                            ) {
+                                                                $hour_rowspan =
+                                                                    $teacher_schedule[($counter + 6) % 7][$hour_query][
+                                                                        'duration'
+                                                                    ] / 15;
+                                                                $from_time = Carbon::parse($hour_query);
+                                                                $to_time = Carbon::parse('23:45');
+                                                                $diff_rowspans =
+                                                                    $from_time->diffInMinutes($to_time) / 15 + 1;
+                                                                $left_rowspans = $hour_rowspan - $diff_rowspans;
+                                                                $course_status =
+                                                                    $teacher_schedule[($counter + 6) % 7][$hour_query][
+                                                                        'course_status'
+                                                                    ];
+                                                                switch ($course_status) {
+                                                                    case '0':
+                                                                        $class = 'danger';
+                                                                        break;
+                                                                    case '1':
+                                                                        $class = 'success';
+                                                                        break;
+                                                                    case '2':
+                                                                        $class = 'warning';
+                                                                        break;
+                                                                }
+                                                                break;
                                                             }
-                                                            break;
+                                                            $left_rowspans = 0;
                                                         }
-                                                        $left_rowspans = 0;
+                                                    } elseif (isset($teacher_schedule[$counter][$hour])) {
+                                                        $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
+                                                        $course_status =
+                                                            $teacher_schedule[$counter][$hour]['course_status'];
+                                                        switch ($course_status) {
+                                                            case '0':
+                                                                $class = 'danger';
+                                                                break;
+                                                            case '1':
+                                                                $class = 'success';
+                                                                break;
+                                                            case '2':
+                                                                $class = 'warning';
+                                                                break;
+                                                            default:
+                                                                $class = 'dark';
+                                                        }
                                                     }
-                                                } elseif (isset($teacher_schedule[$counter][$hour])) {
-                                                    $rowspan = $teacher_schedule[$counter][$hour]['duration'] / 15;
-                                                    $course_status =
-                                                        $teacher_schedule[$counter][$hour]['course_status'];
-                                                    switch ($course_status) {
-                                                        case '0':
-                                                            $class = 'danger';
-                                                            break;
-                                                        case '1':
-                                                            $class = 'success';
-                                                            break;
-                                                        case '2':
-                                                            $class = 'warning';
-                                                            break;
-                                                        default:
-                                                            $class = 'dark';
-                                                    }
-                                                }
-                                            @endphp
-                                        @endif
-                                        @if (isset($teacher_schedule[$counter][$hour]))
-                                            @if (isset($teacher_schedule[$counter][$hour]['availability']))
-                                                <td
-                                                    class="text-center {{ $teacher_schedule[$counter][$hour]['availability'] ? 'bg bg-success' : 'bg bg-danger' }}">
-                                                    {{ $teacher_schedule[$counter][$hour]['availability'] ? 'Available' : 'Not Available' }}
-                                                </td>
-                                            @else
-                                                <td class="text-center" rowspan="{{ $rowspan }}">
-                                                    <div class="d-block w-100 h-100">
-                                                        <a class="btn btn-label-{{ $class }} d-block w-100 h-100"
-                                                           href="javascript:" type="button"
-                                                           @if ($i + $rowspan > 96) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;" @endif
-                                                           aria-expanded="false">
-                                                            {{ $teacher_schedule[$counter][$hour]['student_name'] }}
-                                                            <span class="badge ms-1 bg-{{ $class }}"> (
+                                                @endphp
+                                            @endif
+                                            @if (isset($teacher_schedule[$counter][$hour]))
+                                                @if (isset($teacher_schedule[$counter][$hour]['availability']))
+                                                    <td class="text-center">
+                                                        {!! $teacher_schedule[$counter][$hour]['availability']
+                                                            ? '<span class="d-block badge bg-success">Available</span>'
+                                                            : '<span class="d-block badge bg-danger">Not Available</span>' !!}
+                                                    </td>
+                                                @else
+                                                    <td class="text-center" rowspan="{{ $rowspan }}">
+                                                        <div class="d-block w-100 h-100">
+                                                            <a class="btn btn-label-{{ $class }} d-block w-100 h-100"
+                                                                href="javascript:" type="button"
+                                                                @if ($i + $rowspan > 96) style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;" @endif
+                                                                aria-expanded="false">
+                                                                {{ $teacher_schedule[$counter][$hour]['student_name'] }}
+                                                                <span class="badge ms-1 bg-{{ $class }}"> (
                                                                     {{ $teacher_schedule[$counter][$hour]['duration'] }}
                                                                     min)</span>
+                                                            </a>
+                                                        </div>
+                                                    </td>
+                                                    @php
+                                                        $spans[$key] += $rowspan - 1;
+                                                    @endphp
+                                                @endif
+                                            @elseif ($left_rowspans > 0)
+                                                <td class="text-center" rowspan="{{ $left_rowspans }}">
+                                                    <div class="d-block w-100 h-100">
+                                                        <a class="btn btn-label-{{ $class }} d-block w-100 h-100"
+                                                            href="javascript:" type="button"
+                                                            style="border-top-left-radius: 0; border-top-right-radius: 0;"
+                                                            aria-expanded="false">
+                                                            {{ $teacher_schedule[($counter + 6) % 7][$hour_query]['student_name'] }}
+                                                            <span class="badge ms-1 bg-{{ $class }}"> (
+                                                                {{ $teacher_schedule[($counter + 6) % 7][$hour_query]['duration'] }}
+                                                                min)</span>
                                                         </a>
                                                     </div>
                                                 </td>
                                                 @php
-                                                    $spans[$key] += $rowspan - 1;
+                                                    $spans[$key] += $left_rowspans - 1;
+                                                    $left_rowspans = 0;
                                                 @endphp
+                                            @else
+                                                <td class="text-center">
+                                                </td>
                                             @endif
-                                        @elseif ($left_rowspans > 0)
-                                            <td class="text-center" rowspan="{{ $left_rowspans }}">
-                                                <div class="d-block w-100 h-100">
-                                                    <a class="btn btn-label-{{ $class }} d-block w-100 h-100"
-                                                       href="javascript:" type="button"
-                                                       style="border-top-left-radius: 0; border-top-right-radius: 0;"
-                                                       aria-expanded="false">
-                                                        {{ $teacher_schedule[($counter + 6) % 7][$hour_query]['student_name'] }}
-                                                        <span class="badge ms-1 bg-{{ $class }}"> (
-                                                                {{ $teacher_schedule[($counter + 6) % 7][$hour_query]['duration'] }}
-                                                                min)</span>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                            @php
-                                                $spans[$key] += $left_rowspans - 1;
-                                                $left_rowspans = 0;
-                                            @endphp
                                         @else
-                                            <td class="text-center">
-                                            </td>
+                                            @php
+                                                $rowspans_map[] = [$i + 1, day_code(substr($key, 0, 3)) + 1];
+                                                $spans[$key]--;
+                                            @endphp
                                         @endif
-                                    @else
                                         @php
-                                            $rowspans_map[] = [$i + 1, day_code(substr($key, 0, 3)) + 1];
-                                            $spans[$key]--;
+                                            $counter++;
                                         @endphp
-                                    @endif
-                                    @php
-                                        $counter++;
-                                    @endphp
-                                @endforeach
-                            </tr>
-                        @endfor
+                                    @endforeach
+                                </tr>
+                            @endfor
                         </tbody>
                     </table>
                 </div>
@@ -261,26 +261,26 @@
     </div>
 
     <button class="btn btn-label-primary btn-icon rounded-pill" id="editAvailabilityButton"
-            style="box-shadow: 1px 1px 25px; border: none; width: 60px; height: 60px; padding: 10px 20px; border-radius: 50%; font-size: 20px; cursor: pointer; position: fixed; bottom: 20px; right: 20px;"
-             aria-expanded="false"><i class='bx bx-plus-medical'></i>
+        style="box-shadow: 1px 1px 25px; border: none; width: 60px; height: 60px; padding: 10px 20px; border-radius: 50%; font-size: 20px; cursor: pointer; position: fixed; bottom: 20px; right: 20px;"
+        aria-expanded="false"><i class='bx bx-plus-medical'></i>
     </button>
 
     <div id="editAvailabilityForm" class="card"
-         style="display: none; width: 220px; height:150px; position: fixed; bottom: 10px; right: 10px;">
+        style="display: none; width: 220px; height:150px; position: fixed; bottom: 10px; right: 10px;">
         <div class="card-body">
             <select id="availabilitySelect" class="form-select mb-3"
-                    style="width: 120px; position: fixed; bottom: 70px; right: 60px;">
+                style="width: 120px; position: fixed; bottom: 70px; right: 60px;">
                 <option value="6">Available</option>
                 <option value="7">Not Available</option>
                 <option value="8">Empty</option>
             </select>
             <button type="button" id="submitButton" class="btn btn-primary"
-                    style="position: fixed; bottom: 20px; right: 20px;">
+                style="position: fixed; bottom: 20px; right: 20px;">
                 Submit
             </button>
 
             <button type="button" id="cancelButton" class="btn btn-danger"
-                    style="position: fixed; bottom: 20px; right: 130px;">
+                style="position: fixed; bottom: 20px; right: 130px;">
                 Cancel
             </button>
         </div>
@@ -390,9 +390,11 @@
                                         }
 
                                         selectedCells.forEach(cellIndex => {
-                                            $('.selected').attr('class',
-                                                `text-center ${availabilityClass}`
-                                            ).text(availabilityText);
+                                            $('.selected').html(
+                                                `<span class='d-block ` +
+                                                availabilityClass + `'>` +
+                                                availabilityText + `</span>`
+                                                );
                                         });
 
                                         // Clear selected cells
