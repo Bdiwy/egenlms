@@ -1201,7 +1201,7 @@ class TeacherController extends Controller
     public
     function store_schedual(Request $request, $teacher_id)
     {
-        return $request;
+//        return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',

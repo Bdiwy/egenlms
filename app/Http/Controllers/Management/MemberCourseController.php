@@ -169,7 +169,7 @@ class MemberCourseController extends Controller
 
     public function checkScheduleAvailability(Request $request)
     {
-            return $request;
+//            return $request;
         $containsValue = false;
         foreach ($request->schedule as $item) {
             if (isset($item['value'])) {

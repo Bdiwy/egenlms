@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Dropdowncourse extends Model
 {
     use HasFactory;
-    protected $table = 'dropdowncourse';
+    protected $table = 'dropdowncourses';
 
     // Specify which columns can be mass-assigned
     protected $fillable = [
