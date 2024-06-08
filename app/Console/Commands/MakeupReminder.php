@@ -37,7 +37,7 @@ class MakeupReminder extends Command
     {
          $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
 
-          $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
+         $data = MemberCourseDetails::select('id', 'teacher_id', 'student_id', 'parent_id', 'admin_time', 'student_time', 'teacher_time', 'duration', 'status', 'active_course_id', 'member_course_id', 'type', 'class_status', 're_status', 'reschedual_from')
             ->with('teacher', 'student', 'course_material')
             ->whereIn('class_status', ['1', '2'])
             ->where([['admin_date', $today], ['reschedual_from', '!=', null]])

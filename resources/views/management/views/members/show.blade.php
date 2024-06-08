@@ -59,70 +59,73 @@
                                         </p>
                                     </div>
                                     <div class="group">
-                                        <div class="btn-group">
-                                            <a href="{{ route('management.trials.create', $data->id) }}" type="button"
-                                                class="btn btn-label-primary"><i class="fa-solid fa-truck-fast me-1"></i> Add
-                                                Trial</a>
+                                        @if($data->status == "Stop" )
+                                            @permission('family-status')
 
-                                            <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
-                                                type="button" class="btn btn-label-primary"><i
-                                                    class="fa-brands fa-discourse me-1"></i> Add Course</a>
+                                                <form action="{{ route('management.student.activate', $data->id) }}"
+                                                      method="post">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <a href="javascript:"  type="button" class="btn btn-label-primary activateStud"><i
+                                                            class="fa-regular fa-circle-check me-1"></i>Activate</a>
+                                                </form>
 
-                                            <a href="{{ route('management.request-schedule', [$data->parent_id, $data->id]) }}"
-                                                type="button" class="btn btn-label-primary"><i
-                                                    class="fa-solid fa-magnifying-glass me-1"></i> Search Teacher</a>
+                                            @endpermission
+                                        @else
+                                            <div class="btn-group">
+                                                <a href="{{ route('management.trials.create', $data->id) }}" type="button"
+                                                   class="btn btn-label-primary"><i class="fa-solid fa-truck-fast me-1"></i> Add
+                                                    Trial</a>
 
-                                            <button type="button"
-                                                class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
-                                                data-bs-toggle="dropdown" aria-expanded="false"><i
-                                                    class="bx bx-dots-vertical-rounded"></i></button>
-                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $data->id]) }}"
+                                                   type="button" class="btn btn-label-primary"><i
+                                                        class="fa-brands fa-discourse me-1"></i> Add Course</a>
 
-                                                <li>
-                                                    <a href="{{ route('management.members.member_courses.free_course', [$data->id, $data->parent_id]) }}"
-                                                        class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
-                                                        Course</a>
-                                                </li>
-                                                <li>
-                                                    <a href="{{ route('management.members.edity', [$data->parent_id, $data->id]) }}"
-                                                        class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
-                                                        Edit Profile</a>
-                                                </li>
+                                                <a href="{{ route('management.request-schedule', [$data->parent_id, $data->id]) }}"
+                                                   type="button" class="btn btn-label-primary"><i
+                                                        class="fa-solid fa-magnifying-glass me-1"></i> Search Teacher</a>
 
-                                                @if ($data->status == 'Active')
-                                                    @permission('family-status')
+                                                <button type="button"
+                                                        class="btn btn-label-primary btn-icon rounded-right-pill dropdown-toggle hide-arrow"
+                                                        data-bs-toggle="dropdown" aria-expanded="false"><i
+                                                        class="bx bx-dots-vertical-rounded"></i></button>
+                                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                                    <li>
+                                                        <a href="{{ route('management.members.member_courses.free_course', [$data->id, $data->parent_id]) }}"
+                                                           class="dropdown-item"><i class="fa-solid fa-plus"></i> Add Free
+                                                            Course</a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="{{ route('management.members.edity', [$data->parent_id, $data->id]) }}"
+                                                           class="dropdown-item"><i class="fa-regular fa-pen-to-square"></i>
+                                                            Edit Profile</a>
+                                                    </li>
+
+                                                    @if ($data->status == 'Active')
+                                                        @permission('family-status')
                                                         <li>
                                                             {{-- {{ route('management.members.suspend', [$data->parent_id, $data->id]) }}
                             --}}
                                                             <a href="javascript:" data-bs-toggle="modal" data-bs-target="#suspend"
-                                                                class="dropdown-item"><i class="fa-regular fa-circle-pause"></i>
+                                                               class="dropdown-item"><i class="fa-regular fa-circle-pause"></i>
                                                                 Suspend</a>
                                                         </li>
 
                                                         <li>
                                                             <a href="javascript:" data-bs-toggle="modal" data-bs-target="#stop"
-                                                                class="dropdown-item">
+                                                               class="dropdown-item">
                                                                 <i class="fa-solid fa-ban"></i> Stop
                                                             </a>
                                                         </li>
-                                                    @endpermission
-                                                @elseif($data->status == 'Deactive')
-                                                    @permission('family-status')
+                                                        @endpermission
+                                                    @elseif($data->status == 'Deactive')
+
+                                                    @else
+                                                        @permission('family-status')
                                                         <li>
                                                             <form action="{{ route('management.student.activate', $data->id) }}"
-                                                                method="post">
-                                                                @csrf
-                                                                @method('PUT')
-                                                                <a href="javascript:" class="dropdown-item activateStud"><i
-                                                                        class="fa-regular fa-circle-check"></i> Activate</a>
-                                                            </form>
-                                                        </li>
-                                                    @endpermission
-                                                @else
-                                                    @permission('family-status')
-                                                        <li>
-                                                            <form action="{{ route('management.student.activate', $data->id) }}"
-                                                                method="POST">
+                                                                  method="POST">
                                                                 @csrf
                                                                 @method('PUT')
                                                                 <a href="javascript:" class="dropdown-item activateStud"><i
@@ -130,10 +133,12 @@
 
                                                             </form>
                                                         </li>
-                                                    @endpermission
-                                                @endif
-                                            </ul>
-                                        </div>
+                                                        @endpermission
+                                                    @endif
+                                                </ul>
+                                            </div>
+                                        @endif
+
                                     </div>
                                 </div>
                             </div>

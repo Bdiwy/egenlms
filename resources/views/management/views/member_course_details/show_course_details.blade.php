@@ -1,4 +1,11 @@
-@php use Carbon\Carbon; @endphp
+@php use Carbon\Carbon;
+ $cancel_alert = 0;
+ @endphp
+@if($count_cancle > $data->count && $data->count >-1)
+    @php
+        $cancel_alert = 1;
+    @endphp
+@endif
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
@@ -19,7 +26,9 @@
     <div class="col-12">
         <div class="card">
             <div class="d-flex justify-content-between">
-                <h5 class="card-header">Course Details</h5>
+
+                <h5 class="card-header">Course Details @if($cancel_alert == 1)<span class="text-danger">
+You have reached the number of cancellations allowed </span>@endif</h5>
 
                 @if (!is_null($data->deleted_at))
                     <div class="mt-3 me-3">
@@ -33,7 +42,7 @@
                                     Restore
                                 </a>
                             </form>
-                        
+
                             <form action="{{ route('management.members.member_courses.destroy', [$data->parent_id, $data->family_member_id, $data->id]) }}"
                             class="btn btn-label-danger deletForm" method="POST">
                             @csrf
@@ -43,7 +52,7 @@
                                 Force Delete
                             </a>
                             </form>
-                        
+
                     </div>
                 @else
                     <div class="card-header dropdown">
@@ -114,7 +123,6 @@
                             </li>
                         </div>
                     </div>
-
                 @endif
             </div>
 
@@ -296,19 +304,20 @@
                                                             }
                                                         }
                                                     @endphp
+
                                                     <a class="dropdown-item cancelMarkClass"
-                                                        data-class_date="{{ $item->student_date }}"
-                                                        data-class_time="{{ $item->student_time }}"
-                                                        data-teacher_id="{{ $item->teacher_id }}"
-                                                        data-duration="{{ $item->duration }}"
-                                                        @if (is_null($item->group_id)) data-course_type="{{ $item->parent->course_type }}"
-                                                   @if ($item->parent->course_type == 0)
-                                                       data-invoice_date="{{ $invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
-                                                        @endif
-                                                        data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                        data-session_id="{{ $item->id }}"
-                                                        data-type="{{ $item->type }}"
-                                                        href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                       data-class_date="{{ $item->student_date }}"
+                                                       data-class_time="{{ $item->student_time }}"
+                                                       data-teacher_id="{{ $item->teacher_id }}"
+                                                       data-duration="{{ $item->duration }}"
+                                                       @if (is_null($item->group_id)) data-course_type="{{ $item->parent->course_type }}"
+                                                       @if ($item->parent->course_type == 0)
+                                                           data-invoice_date="{{ $invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
+                                                       @endif
+                                                       data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                       data-session_id="{{ $item->id }}"
+                                                       data-type="{{ $item->type }}"
+                                                       href="javascript:void(0);"><i class='bx bx-x'></i>
                                                         Cancel Class</a>
                                                     @if ($item->type != 3)
                                                         <a class="dropdown-item editClass" data-bs-toggle="modal"
@@ -519,6 +528,18 @@
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectElement = document.getElementById('countCancelSelect');
+            const formElement = document.getElementById('cancelCountForm');
+
+            // Listen for the change event on the select element
+            selectElement.addEventListener('change', function() {
+                // Submit the form when the select value changes
+                formElement.submit();
+            });
+        });
+    </script>
+    <script>
         $('.select2').select2({
             dropdownParent: $('#editClass')
         });
@@ -639,4 +660,5 @@
             })
         });
     </script>
+
 @endsection

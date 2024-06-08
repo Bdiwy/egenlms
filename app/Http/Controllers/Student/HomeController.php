@@ -604,8 +604,7 @@ public function getTeacherSchedule($teacher_id)
         if ($payment_mode->payment_method != 1) {
             $payment_mode = Payment_mode::where('payment_method', 1)->first();
         }
-        $this->sendConfirmationInvoicesPaid($data->parent->id,0);
-        $this->sendConfirmationInvoicesPaid($data->parent->id,1);
+
         return view('student.views.payinvoice', compact('data', 'courses', 'payment_mode'));
     }
 
@@ -625,8 +624,6 @@ public function getTeacherSchedule($teacher_id)
             $payment_mode = Payment_mode::where('payment_method', 2)->first();
         }
         $secdrft = $this->createStripeOrderSecetKey($data, $payment_mode->key2);
-        $this->sendConfirmationInvoicesPaid($data->parent->id ,0);
-        $this->sendConfirmationInvoicesPaid($data->parent->id,1);
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft', 'payment_mode'));
     }
 
@@ -717,7 +714,8 @@ public function getTeacherSchedule($teacher_id)
                 "type" => '1',
                 "invoice_id" => $invoice->id
             ]);
-
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,0);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,1);
             if ($depart) {
 
                 DB::commit();
@@ -782,7 +780,8 @@ public function getTeacherSchedule($teacher_id)
                 "type" => '1',
                 "invoice_id" => $invoice->id
             ]);
-
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,0);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,1);
             if ($depart) {
 
                 DB::commit();

@@ -390,7 +390,8 @@ class MemberCourseController extends Controller
             'course_id' => 'required|numeric',
             'schedule' => 'required|array',
             's_hour_rate' => 'required|numeric',
-            't_hour_rate' => 'required|numeric'
+            't_hour_rate' => 'required|numeric',
+            'count' => 'required',
             // 'value.*' => 'required',
         ]);
 
@@ -536,6 +537,7 @@ class MemberCourseController extends Controller
             $inputs['family_member_id'] = $student_id;
             $inputs['parent_id'] = $parent->id;
             $inputs['status'] = 0;
+            $inputs['count'] = $request->count;
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $member_course = MemberCourse::create($inputs);
@@ -703,7 +705,6 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
-//return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -712,7 +713,8 @@ class MemberCourseController extends Controller
             'schedule' => 'required|array',
             's_hour_rate' => 'required|numeric',
             't_hour_rate' => 'required|numeric',
-            'course_edit_type' => 'required'  // 0 => current | 1 => default
+            'course_edit_type' => 'required',  // 0 => current | 1 => default
+            'count'=>'required',
         ]);
 
         try {
@@ -841,6 +843,7 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['price'] = $total_member_course_price;
+            $inputs['count'] = $request->count;
             if ($usedHours == 0) {
                 $inputs['start_date'] = $request['start_date'];
             }
@@ -862,6 +865,7 @@ class MemberCourseController extends Controller
                     $inputs['family_member_id'] = $student_id;
                     $inputs['parent_id'] = $parent->id;
                     $inputs['status'] = 0;
+
                     $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
                     $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
                     $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];

@@ -74,9 +74,12 @@
                                 <td class="actions{{ $item->id }}">
                                     @if ($today_search == $item->student_date)
                                         @if ($item->status == '1')
+
+
                                             <a type="button" class="btn btn-label-primary enter_class"
                                                data-session_id="{{ $item->id }}"
                                                href="{{ route('student.session.classRoom', [base64_encode($item->id), '1']) }}">Enter</a>
+                                            @if($item->member_course->count > $item->member_course->count_cancel || $item->member_course->count == -1)
                                             <a type="button" class="btn btn-label-secondary cancel__btn"
                                                data-bs-toggle="modal" data-bs-target="#modalTop"
                                                data-class_date="{{ $item->student_date }}"
@@ -84,6 +87,7 @@
                                                data-type="{{ $item->type }}"
                                                data-teacher_id="{{ $item->teacher_id }}"
                                                data-class_id="{{ $item->id }}">Cancel</a>
+                                        @endif
                                         @endif
                                         @if ($item->status == '2' or $item->status == '10')
                                             <a type="button" class="btn btn-label-primary enter_class"

@@ -365,17 +365,20 @@
                                                     @endif
                                                     @if (($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
                                                         Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5))) and ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at) and $item->type != 3)
-                                                        <a class="dropdown-item cancel__btn"
-                                                           href="javascript:void(0);"
-                                                           data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                           data-class_date="{{ $item->teacher_date }}"
-                                                           data-class_time="{{ $item->teacher_time }}"
-                                                           data-parent_id="{{ $item->parent_id }}"
-                                                           data-type="{{$item->type}}"
-                                                           data-course_type="{{$item->parent->course_type}}"
-                                                           data-class_id="{{ $item->id }}"><i
-                                                                class='bx bxs-user-x me-1'></i>
-                                                            Cancel</a>
+                                                     @if($item->member_course->count > $item->member_course->count_cancel ||$item->member_course->count == -1)
+
+                                                                <a class="dropdown-item cancel__btn"
+                                                       href="javascript:void(0);"
+                                                       data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                       data-class_date="{{ $item->teacher_date }}"
+                                                       data-class_time="{{ $item->teacher_time }}"
+                                                       data-parent_id="{{ $item->parent_id }}"
+                                                       data-type="{{$item->type}}"
+                                                       data-course_type="{{$item->parent->course_type}}"
+                                                       data-class_id="{{ $item->id }}"><i
+                                                            class='bx bxs-user-x me-1'></i>
+                                                        Cancel</a>
+                                                     @endif
                                                     @endif
                                                     @if($item->status == 2 and !is_null($item->t_start_at))
                                                         <a class="dropdown-item sendReminder"
@@ -529,19 +532,22 @@
                                                                     <i class='bx bxs-user-x me-1'></i> Absent
                                                                 </a>
                                                             @endif
+
                                                             @if (($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
                                                                 Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5))) and ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at) and $item->type != 3)
-                                                                <a class="dropdown-item cancel__btn"
-                                                                   href="javascript:void(0);"
-                                                                   data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                                   data-class_date="{{ $item->teacher_date }}"
-                                                                   data-class_time="{{ $item->teacher_time }}"
-                                                                   data-parent_id="{{ $item->parent_id }}"
-                                                                   data-type="{{$item->type}}"
-                                                                   data-course_type="{{$item->parent->course_type}}"
-                                                                   data-class_id="{{ $item->id }}"><i
-                                                                        class='bx bxs-user-x me-1'></i>
-                                                                    Cancel</a>
+                                                             @if($item->member_course->count==0)
+                                                                        <a class="dropdown-item cancel__btn"
+                                                                           href="javascript:void(0);"
+                                                                           data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                                           data-class_date="{{ $item->teacher_date }}"
+                                                                           data-class_time="{{ $item->teacher_time }}"
+                                                                           data-parent_id="{{ $item->parent_id }}"
+                                                                           data-type="{{$item->type}}"
+                                                                           data-course_type="{{$item->parent->course_type}}"
+                                                                           data-class_id="{{ $item->id }}"><i
+                                                                                class='bx bxs-user-x me-1'></i>
+                                                                            Cancel</a>
+                                                             @endif
                                                             @endif
 
                                                             @if($item->status == 2 and !is_null($item->t_start_at))
