@@ -43,6 +43,7 @@
                 <a href="{{ route('management.new-requests.index') }}" class="menu-link ">
                     <i class="menu-icon fa-solid fa-user-plus"></i>
                     <div>New Requests</div>
+                    <span class="badge badge-center rounded-pill bg-danger ms-auto">5</span>
                 </a>
             </li>
         @endpermission
@@ -64,6 +65,7 @@
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon fa-solid fa-users fa-lg"></i>
                     <div>Families</div>
+                    <span class="badge badge-center rounded-pill bg-danger ms-auto">5</span>
                 </a>
 
                 <ul class="menu-sub">
@@ -120,6 +122,7 @@
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon fa-solid fa-person-chalkboard fa-lg"></i>
                     <div>Teachers</div>
+                    <span class="badge badge-center rounded-pill bg-danger ms-auto">5</span>
                 </a>
                 <ul class="menu-sub">
                     @permission('teachers-list')

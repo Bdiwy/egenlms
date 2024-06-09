@@ -2640,7 +2640,7 @@ class Controller extends BaseController
            ];
        }elseif ($parent->lang == '3'){
            // French Message
-           $emailMessage_fr = "La facture a été payée avec succès";
+           $emailMessage = "La facture a été payée avec succès";
            $emailData = [
                "parent_name" => $type == 0 ? $parent_name_ar : "Management",
                "message" => $emailMessage,
