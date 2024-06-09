@@ -359,14 +359,14 @@ class FamilyMemberController extends Controller
                 'teacher_note' => 'nullable|string',
                 'admin_note' => 'nullable|string',
             ]);
-
+            $pare=Student::find($id);
             $inputs = $request->only(['name','name_ar', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
-
             $inputs['parent_id'] = $id;
+
 
             DB::beginTransaction();
             $memebrs = FamilyMembers::create($inputs);
-            $memebrs->update(['status' => 'Active']);
+            $memebrs->update(['status' =>  $pare->status]);
             if ($request->has('hasTrial') and $request->hasTrial == 'on') {
 
                 $request->validate([

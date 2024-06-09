@@ -205,6 +205,13 @@
                 </div>
             </div>
         @endif
+        <label class="fw-bolder mt-3">Count Cancel Available</label>
+        <select name="count" class="form-select">
+            <option @if(isset($memberCourse->count) && $memberCourse->count == '-1') selected @endif value="-1">Off</option>
+            @for($i = 0; $i <= 10; $i++)
+                <option @if(isset($memberCourse->count) && $memberCourse->count == $i) selected @endif value="{{ $i }}">{{ $i }}</option>
+            @endfor
+        </select>
 
         @if (isset($resource['action']) && $resource['action'] != 'Edit' && $parent->course_type != 0)
             <div class="input-group mt-3">

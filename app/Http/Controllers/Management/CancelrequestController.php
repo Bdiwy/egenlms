@@ -55,7 +55,9 @@ class CancelrequestController extends Controller
                 MemberCourseDetails::find($sessionID)->update([
                     'status' => $cancelBy,
                 ]);
-
+                $session_cancel=  MemberCourseDetails::find($sessionID);
+                $course_cancel=  MemberCourse::find($session_cancel->member_course_id);
+                $course_cancel->update(['count_cancel'=>$course_cancel->count_cancel+1]);
                 $this->automackeupMethod($sessionID);
 
                 $cancelr->update([

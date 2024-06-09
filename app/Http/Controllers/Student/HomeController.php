@@ -47,7 +47,8 @@ class HomeController extends Controller
                     ->where('parent_id', $parentid)
                     ->where('student_date', '>=', $date1)
                     ->where('student_date', '<=', $date2)
-                    ->get();
+                    ->orderBy('student_date', 'ASC')->get();
+
                 $group_sessions = GroupSessions::whereIn('class_status', ['1', '2'])
                     ->where('parent_id', $parentid)->join('groups', 'group_sessions.group_id', '=', 'groups.id')
                     ->select('group_sessions.*', 'groups.teacher_id as teacher_id', 'groups.course_id as active_course_id')
@@ -60,14 +61,14 @@ class HomeController extends Controller
                 $today = "['$date1' , '$date2']";
             } else {
                 $date1 = $request->input('date');
-                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $date1]])->get();
+                $sname = MemberCourseDetails::whereIn('class_status', ['1', '2'])->where([['parent_id', $parentid], ['student_date', $date1]])->orderBy('student_date', 'ASC')->get();
 
                 $today = "['$date1']";
             }
             return view('student.views.todaySessions', compact('sname', 'today', 'today_search'));
         }
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
+        $normal_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([['parent_id', $parentid], ['student_date', $today_search]])->orderBy('student_date', 'ASC')->get();
         $group_sessions = GroupSessions::whereIn('class_status', ['1', '2', '5'])->where([['parent_id', $parentid], ['student_date', $today_search]])->get();
         $sname = $normal_sessions->merge($group_sessions);
 
@@ -603,8 +604,7 @@ public function getTeacherSchedule($teacher_id)
         if ($payment_mode->payment_method != 1) {
             $payment_mode = Payment_mode::where('payment_method', 1)->first();
         }
-        $this->sendConfirmationInvoicesPaid($data->parent->id,0);
-        $this->sendConfirmationInvoicesPaid($data->parent->id,1);
+
         return view('student.views.payinvoice', compact('data', 'courses', 'payment_mode'));
     }
 
@@ -624,8 +624,6 @@ public function getTeacherSchedule($teacher_id)
             $payment_mode = Payment_mode::where('payment_method', 2)->first();
         }
         $secdrft = $this->createStripeOrderSecetKey($data, $payment_mode->key2);
-        $this->sendConfirmationInvoicesPaid($data->parent->id ,0);
-        $this->sendConfirmationInvoicesPaid($data->parent->id,1);
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft', 'payment_mode'));
     }
 
@@ -716,7 +714,8 @@ public function getTeacherSchedule($teacher_id)
                 "type" => '1',
                 "invoice_id" => $invoice->id
             ]);
-
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,0);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,1);
             if ($depart) {
 
                 DB::commit();
@@ -781,7 +780,8 @@ public function getTeacherSchedule($teacher_id)
                 "type" => '1',
                 "invoice_id" => $invoice->id
             ]);
-
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,0);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id,1);
             if ($depart) {
 
                 DB::commit();

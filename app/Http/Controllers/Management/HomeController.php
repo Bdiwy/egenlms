@@ -332,7 +332,7 @@ class HomeController extends Controller
 
         $returning = $this->getReturningStundents();
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
+        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'today','stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
     }
 
     public function search(Request $request)

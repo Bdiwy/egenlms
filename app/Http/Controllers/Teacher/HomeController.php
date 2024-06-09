@@ -46,7 +46,6 @@ class HomeController extends Controller
     public function index(Request $request)
     {
 
-
         $teacher_id = $this->id();
         $st_timezone = $this->timezone();
         $setting_date = Setting::first();
@@ -59,7 +58,7 @@ class HomeController extends Controller
                 $newDate = explode(' to ', $request->input('date'));
                 $date1 = $newDate[0];
                 $date2 = $newDate[1];
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])
+                $data = MemberCourseDetails::with('member_course')->whereIn('class_status', ['1', '2', '5'])
                     ->where('teacher_id', $teacher_id)
                     ->where('teacher_date', '>=', $date1)
                     ->where('teacher_date', '<=', $date2)
@@ -70,7 +69,7 @@ class HomeController extends Controller
             } else {
 
                 $date1 = $request->input('date');
-                $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])
+                $data = MemberCourseDetails::with('member_course')->whereIn('class_status', ['1', '2', '5'])
                     ->where('teacher_id', $teacher_id)
                     ->where('teacher_date', $date1)
                     ->orderBy('teacher_time') // Order by teacher_time
@@ -81,19 +80,20 @@ class HomeController extends Controller
         }
 
         $today = "'" . Carbon::parse(now(), $st_timezone)->format('Y-m-d') . "'";
-        $data = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
+        $data = MemberCourseDetails::with('member_course')->whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', $today_search]
         ])->orderBy('teacher_time')->get();
-        $tomorrow_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
+        $tomorrow_sessions = MemberCourseDetails::with('member_course')->whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', Carbon::parse(now(), $st_timezone)->addDay()->format('Y-m-d')]
         ])->whereTime('teacher_time', '>=', '00:00')->whereTime('teacher_time', '<=', '01:00')->orderBy('teacher_time')->get();
 
-        $yesterday_sessions = MemberCourseDetails::whereIn('class_status', ['1', '2', '5'])->where([
+        $yesterday_sessions = MemberCourseDetails::with('member_course')->whereIn('class_status', ['1', '2', '5'])->where([
             ['teacher_id', $teacher_id],
             ['teacher_date', Carbon::parse(now(), $st_timezone)->subDay()->format('Y-m-d')]
         ])->whereIn('status', [2, 10])->orderBy('teacher_time')->get();
+
 
         return view('teacher.home', compact('data', 'today', 'today_search', 'teacher_data', 'tomorrow_sessions', 'yesterday_sessions'));
     }
