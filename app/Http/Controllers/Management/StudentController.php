@@ -402,7 +402,7 @@ class StudentController extends Controller
             'email' => 'required|unique:teachers',
             'password' => 'nullable|min:6',
             'phone' => 'required',
-            // 'city' => 'required',
+             'status' => 'required',
             // 'country' => 'required',
             // 'timezone' => 'required',
             'group_name' => 'nullable',
@@ -470,7 +470,10 @@ class StudentController extends Controller
         $inputs['phone'] = $phonerequest;
         $inputs['alt_phone'] = $elsephone;
         $item->update($inputs);
-
+        $familystatus = FamilyMembers::where('parent_id', $id)->get();
+        foreach ($familystatus as $familystatu) {
+            $familystatu->update(['status' => $request->status]);
+        }
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show', $id);
     }

@@ -100,6 +100,16 @@
                 @endforeach
             </select>
         </div>
+        @else
+        <div class="col-md-6">
+            <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
+            <select name="status" id="status"
+                    class="form-select form-select-solid select2{{ $errors->has('status') ? ' is-invalid' : null }}"
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose status">
+                <option value="Active" {{ $item->status == 'Active' ? 'selected' : '' }}>Active</option>
+                <option value="Trail" {{ $item->status == 'Trail' ? 'selected' : '' }}>Trail</option>
+            </select>
+        </div>
     @endif
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>

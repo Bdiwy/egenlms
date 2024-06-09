@@ -184,7 +184,12 @@
                 mode: 'range',
                 defaultDate: {!! $today !!}
             });
-            $('.basicFlatpickr_scheduaal').flatpickr();
+
+
+            $('.basicFlatpickr_scheduaal').flatpickr({
+                minDate: "today"
+            });
+
             $('.our_time_picker').flatpickr({
                 enableTime: true,
                 noCalendar: true,
