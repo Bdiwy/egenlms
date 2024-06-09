@@ -66,27 +66,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->group
 
 
 Route::get('run', function () {
-//    return true;
-
-
-    /*
-    $parent = Student::select('first_name','last_name','id', 'invoice_type', 'currency', 'payment_method', 'total_hour', 'hour_rate', 'timezone', 'invoice_payment_type', 'course_type', 'invoice_day', 'fees')->find(1);
-    $teacher = Teacher::select('first_name','last_name','id', 'timezone')->find(48);
-    $group_seeting=Setting::first();
-    $student_name=FamilyMembers::where('id',1)->first();
-    $teacherName = $teacher->first_name . " " . $teacher->last_name;
-    $sendToGroup = $group_seeting->group_id;
-$send=new controller();
-    $sendToPhone = $group_seeting->phone;
-    $parentName = $parent->first_name . ' ' . $parent->last_name;
-    $email_manager =  $group_seeting->backup_email;
-    $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student name  *$student_name->name* from Family *" .$parentName."* with Teacher *$teacherName* is completed \n\n*" . system_details()->company_name . "* Support team";
-    $emailMessage = [
-        "message"=>"Assalamu Alikum...<br>The course of $student_name->name from Family.<br>.$parentName.with Teacher:$teacherName <br>" . "<br>". system_details()->company_name . " Support team"
-    ];
-//    $send->sendRecurringAndNonRecurring($email_manager,$sendToPhone ,$sendToGroup,$whatsappMessage,$emailMessage);
-    Mail::to("Hoss123@gmail.com")->send(new ManagementEmail($emailMessage));
-*/
+    return true;
 });
 
 Route::prefix('management')->namespace('Management')->name('management.')->middleware(['auth'])->group(function () {
@@ -163,7 +143,13 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
     Route::get('teachers/edit-timezone/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editTimeZoneTeacher'])->name('teachers.editTimeZoneTeacher');
     Route::post('updateTimeZoneTeacher/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'updateTimeZoneTeacher'])->name('teachers.updateTimeZoneTeacher');
+
+
+    //notes
+    Route::PATCH('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'edit_note'])->name('families.edit_note');
+    Route::DELETE('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'delete_note'])->name('families.delete_note');
     Route::post('families/edit-languageNotify/{id}', [StudentController::class, 'editLanguageNotify'])->name('editLanguageNotify');
+
     Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
 
     Route::post('teachers/edit-languageNotify/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editLanguageNotify'])->name('teachers.editLanguageNotify');
@@ -397,7 +383,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('calculate-member-courses-total-price', 'MemberCourseController@CalculateFamilyMemberCoursesTotalPrice');
 
     # Invoices Route\
-//    Route::get('invoices', 'InvoiceController@fillter_day')->name('fillter_day');
+    //    Route::get('invoices', 'InvoiceController@fillter_day')->name('fillter_day');
 
     Route::resource('invoices', 'InvoiceController');
     Route::post('invoices-resend', 'InvoiceController@resend')->name('invoices.resend');
@@ -489,6 +475,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teacher/teacher-activate/{id}', 'TeacherController@activate')->name('teachers.activate');
     Route::get('teacher/teacher-deactivate/{id}', 'TeacherController@deactivate')->name('teachers.deactivate');
     Route::get('teacher/teacher-timetable/{id}', 'TeacherController@show_schedule')->name('teachers.schedule');
+    Route::POST('teacher/teacher-timetable/{id}/edit-avaialbility', 'TeacherController@updateTeacherAvailability')->name('teachers.schedule.update_availability');
     Route::get('teacher/teacher-timetable/{id}/update', 'TeacherController@updateScheduleForm')->name('teachers.schedule.update');
     Route::get('teacher/teacher-salary/{id}', 'TeacherController@show_salary')->name('teachers.salary');
     Route::get('teacher/teacher-notifications/{id}', 'TeacherController@show_notifications')->name('teachers.notifications');

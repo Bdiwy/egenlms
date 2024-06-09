@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Models\Conflicts;
-use App\Models\Language;
-use App\Models\MemberCourse;
-use App\Models\MemberCourseDetails;
-use App\Models\Student;
-use Carbon\Carbon;
-use App\Models\Course;
-use App\Models\Teacher;
-use App\Models\UserCategory;
 use DB;
 use Exception;
+use Carbon\Carbon;
+use App\Models\Course;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\Language;
+use App\Models\Conflicts;
+use App\Models\MemberCourse;
+use App\Models\UserCategory;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\Whatsapp_sender;
 use App\Models\Schedule_request;
+use App\Models\DefaultMemberCourse;
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
 
@@ -50,6 +51,7 @@ class SearchScheduleController extends Controller
 
     public function search_available_teacher(Request $request)
     {
+        // return $request;
         $request->validate([
             'from' => 'required',
             'to' => 'required',
@@ -58,7 +60,10 @@ class SearchScheduleController extends Controller
 
         $from = $request->from;
         $to = $request->to;
+        $duration = Carbon::parse($from)->diffInSeconds(Carbon::parse($to)) / 60;
         $category_selected = $request->category_selected;
+        $filter_by_available = $request->filter_by_available;
+        $filter_by_courses = $request->filter_by_courses;
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
 
         if (collect($category_selected)->contains('all')) {
@@ -75,7 +80,26 @@ class SearchScheduleController extends Controller
             $teachers = Teacher::select('id', 'last_name', 'first_name')->whereIn('id', $finalUniqueMemberIds)->get();
         }
 
-        return view('management.views.searchschedule.result_search', compact('from', 'to', 'teachers', 'category_selected', 'teachercategory'));
+        $teachers = $teachers->reject(function ($teacher) use ($from, $duration, $to, $filter_by_courses, $filter_by_available) {
+            if (!is_null($filter_by_courses)) {
+                $default_courses = MemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                    ->where('teacher_id', $teacher->id)
+                    ->whereIn('status', ['0', '1', '2'])
+                    ->get();
+
+                $result = checkAvailablitiyTeacher($from, $duration, $default_courses, [], includeDate: false);
+                return !$result[0];
+            }
+
+            if (!is_null($filter_by_available)) {
+                $availability_result = checkAvailability($from, $to, [0, 1, 2, 3, 4, 5, 6], $teacher->id);
+                return !$availability_result;
+            }
+
+            return false;
+        });
+
+        return view('management.views.searchschedule.result_search', compact('from', 'to', 'teachers', 'category_selected', 'teachercategory', 'filter_by_available', 'filter_by_courses'));
     }
 
     public function search_in_category_teacher(Request $request)
@@ -132,6 +156,7 @@ class SearchScheduleController extends Controller
             'status' => 1
         ]);
     }
+
     public function search_in_category_student(Request $request)
     {
         $category_selected = $request->category;
@@ -395,10 +420,7 @@ public function show_memebrs_request()
                 "status" => '1',
                 "msg" => $arr
             ]);
-
         }
-
-
     }
 
     public function approveTeacherTrial(Request $request)
@@ -423,7 +445,6 @@ public function show_memebrs_request()
         $courses = Course::select('name', 'id')->get();
         $previousTrial = MemberCourseDetails::where([['student_id', $student_id], ['type', '2']])->count();
         return view('management.views.trials.create', compact('courses', 'resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial', 'start_date', 'teacher_id', 'course_id', 'accountant_statment', 'request_duration', 'time', 'request_id', 'student', 'student_id'));
-
     }
 
     public function approveTeacherSchedule(Request $request)
@@ -472,5 +493,4 @@ public function show_memebrs_request()
         session("success", "Request Deleted Successfully");
         return back();
     }
-
 }
