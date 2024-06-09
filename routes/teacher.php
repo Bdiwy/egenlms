@@ -74,6 +74,7 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
         Route::post('classes-absent', 'HomeController@classes_absent')->name('classes.absent');
         Route::post('get-schedual', 'HomeController@get_schedual');
         Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
+        Route::POST('shcedule/edit-avaialbility', 'HomeController@updateTeacherAvailability')->name('schedule.update_availability');
 
         Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 

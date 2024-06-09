@@ -1,5 +1,6 @@
 @php
-    use Carbon\Carbon;$headers = [
+    use Carbon\Carbon;
+    $headers = [
         $resource['action'] => '.index',
     ];
     $counter = 1;
@@ -19,7 +20,7 @@
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                {{ Form::model($item, ['method' => 'PATCH', 'route' => ['management.teacher.update.schedual', [$parent_id,$item->id ,$memberCourse->id]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form']) }}
+                {{ Form::model($item, ['method' => 'PATCH', 'route' => ['management.teacher.update.schedual', [$parent_id, $item->id, $memberCourse->id]], 'class' => 'students_form', 'files' => false, 'id' => 'students_form']) }}
 
                 <div class="box-body">
                     <div class="row">
@@ -34,7 +35,7 @@
                                     $available_hours_count += $memberCourse->total_hours;
                                 }
                             @endphp
-                            @if($memberCourse->parent->course_type != 0)
+                            @if ($memberCourse->parent->course_type != 0)
                                 <label class="fw-bolder">Total Hours</label>
                                 {!! Form::number('suggested_total_hours', $hours_average, [
                                     'id' => 'age',
@@ -95,25 +96,18 @@
                                     <div class="d-grid gap-1 mt-2 d-flex">
                                         <div class="form-check form-check-primary me-3">
                                             <input name="s_hour_rate_type" class="form-check-input" type="radio"
-                                                   value="0"
-                                                   id="hour_rate_as_parent"
-                                                   @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                       @if (is_null($memberCourse->parent_hour_rate)) checked
+                                                   value="0" id="hour_rate_as_parent"
+                                                   @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->parent_hour_rate)) checked
                                                    @endif
-                                                   @else
-                                                       checked
-                                                @endif
+                                                   @else checked @endif
                                             />
                                             <label class="form-check-label" for="hour_rate_as_parent">As Parent
                                                 Profile</label>
                                         </div>
                                         <div class="form-check form-check-primary me-3">
                                             <input name="s_hour_rate_type" class="form-check-input" type="radio"
-                                                   value="1"
-                                                   id="hour_rate_custom"
-                                                   @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                       @if (!is_null($memberCourse->parent_hour_rate)) checked
-                                                @endif
+                                                   value="1" id="hour_rate_custom"
+                                                   @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (!is_null($memberCourse->parent_hour_rate)) checked @endif
                                                 @endif />
                                             <label class="form-check-label" for="hour_rate_custom">Custom</label>
                                         </div>
@@ -124,11 +118,9 @@
                                         <input
                                             class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
                                             id="s_hour_rate" type="number" required name="student_hour_rate" step=".001"
-                                            @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                                                @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
+                                            @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
                                             disabled @else value="{{ $memberCourse->parent_hour_rate }}" @endif
-                                            @else
-                                                value="{{$parent->hour_rate}}" disabled @endif
+                                            @else value="{{ $parent->hour_rate }}" disabled @endif
                                         />
                                     </div>
                                 </div>
@@ -138,25 +130,18 @@
                                     <div class="d-grid gap-1 mt-2 d-flex">
                                         <div class="form-check form-check-primary me-3">
                                             <input name="t_hour_rate_type" class="form-check-input" type="radio"
-                                                   value="0"
-                                                   id="hour_rate_as_teacher"
-                                                   @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                       @if (is_null($memberCourse->teacher_hour_rate)) checked
+                                                   value="0" id="hour_rate_as_teacher"
+                                                   @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->teacher_hour_rate)) checked
                                                    @endif
-                                                   @else
-                                                       checked
-                                                @endif
+                                                   @else checked @endif
                                             />
                                             <label class="form-check-label" for="hour_rate_as_teacher">As Teacher
                                                 Profile</label>
                                         </div>
                                         <div class="form-check form-check-primary me-3">
                                             <input name="t_hour_rate_type" class="form-check-input" type="radio"
-                                                   value="1"
-                                                   id="t_hour_rate_custom"
-                                                   @if(isset($resource['action']) && $resource['action'] == 'Edit')
-                                                       @if (!is_null($memberCourse->teacher_hour_rate)) checked
-                                                @endif
+                                                   value="1" id="t_hour_rate_custom"
+                                                   @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (!is_null($memberCourse->teacher_hour_rate)) checked @endif
                                                 @endif />
                                             <label class="form-check-label" for="t_hour_rate_custom">Custom</label>
                                         </div>
@@ -167,12 +152,9 @@
                                         <input
                                             class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
                                             id="t_hour_rate" type="number" required name="teacher_hour_rate" step=".001"
-                                            @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                                                @if (is_null($memberCourse->teacher_hour_rate)) disabled
+                                            @if (isset($resource['action']) && $resource['action'] == 'Edit') @if (is_null($memberCourse->teacher_hour_rate)) disabled
                                             @else value="{{ $memberCourse->teacher_hour_rate }}" @endif
-                                            @else
-                                                value="{{$teacher->hour_rate}}" disabled
-                                            @endif
+                                            @else value="{{ $teacher->hour_rate }}" disabled @endif
                                         />
                                     </div>
                                 </div>
@@ -185,16 +167,14 @@
                                             <div class="form-check form-check-primary me-3">
                                                 <input name="course_edit_type[]" class="form-check-input"
                                                        type="checkbox"
-                                                       value="0"
-                                                       id="course_edit_current" checked/>
+                                                       value="0" id="course_edit_current" checked/>
                                                 <label class="form-check-label" for="course_edit_current">Current
                                                     Course</label>
                                             </div>
                                             <div class="form-check form-check-primary me-3">
                                                 <input name="course_edit_type[]" class="form-check-input"
                                                        type="checkbox"
-                                                       value="1"
-                                                       id="course_edit_default"/>
+                                                       value="1" id="course_edit_default"/>
                                                 <label class="form-check-label" for="course_edit_default">Default
                                                     Course</label>
                                             </div>
@@ -218,48 +198,109 @@
                                 }
 
                             @endphp
-                            @for ($i = 0; $i < 7; $i++)
-                                <div class="input-group mb-4">
-                                    <div class="input-group-text">
-                                        <input class="form-check-input" type="checkbox"
-                                               name="schedule[{{ $i }}][value]"
-                                               {{ getDayNameChecked("$i", $data_schedule) }}
-                                               value="{{ day_name($i, 'short') }}" id="flexCheckDefault{{ $i }}"
-                                               aria-label="Checkbox for following text input">
-                                        <label for="flexCheckDefault{{ $i }}" class="mt-1 ms-2">
-                                            {{ day_name($i) }} </label>
+                            @if (count($data_schedule) > 0)
+                                <div class="source-item">
+                                    <div data-repeater-list="schedule">
+                                        @foreach($data_schedule as $schedule_day)
+                                            @php
+                                                $selected_day = day_code($schedule_day["value"]);
+                                            @endphp
+                                            <div data-repeater-item class="input-group mb-4 repeater-wrapper">
+                                                <select class="form-control" name="value">
+                                                    @for ($i = 0; $i < 7; $i++)
+                                                        <option value="{{ day_name($i, 'short') }}"
+                                                                @if($i == $selected_day) selected @endif >{{ day_name($i) }}</option>
+                                                    @endfor
+                                                </select>
+                                                <input type="time" class="timeFlatpickr form-control" name="time"
+                                                       @if ($edit) value="{{ getTimeChecked($selected_day, $data_schedule) }}"
+                                                       @else
+                                                           value="{{ date('H:i', strtotime('12:00')) }}"@endif>
+                                                <select name="duration" required class="form-control">
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '30') selected
+                                                        @endif value="30">
+                                                        30
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '15') selected
+                                                        @endif value="15">
+                                                        15
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '40') selected
+                                                        @endif value="40">
+                                                        40
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '45') selected
+                                                        @endif value="45">
+                                                        45
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '60') selected
+                                                        @endif value="60">
+                                                        60
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '75') selected
+                                                        @endif value="75">
+                                                        75
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '90') selected
+                                                        @endif value="90">
+                                                        90
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '120') selected
+                                                        @endif value="120">120
+                                                    </option>
+                                                    <option
+                                                        @if (getDurationChecked($i, $data_schedule) == '150') selected
+                                                        @endif value="150">150
+                                                    </option>
+                                                </select>
+                                                <button type="button" data-repeater-delete class="btn btn-danger">
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                    <input type="time" class="timeFlatpickr form-control"
-                                           name="schedule[{{ $i }}][time]"
-                                           @if ($edit) value="{{ Carbon::parse(getTimeChecked($i, $data_schedule), $item->timezone)->format('H:i') }}"
-                                           @else
-                                               value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : date('h:i', time()) }}" @endif>
-
-                                    <select name="schedule[{{ $i }}][duration]" required class="form-control">
-                                        <option
-                                            @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected
-                                            @endif value="30"> 30
-                                        </option>
-                                        <option
-                                            @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected
-                                            @endif value="15"> 15
-                                        </option>
-                                        <option
-                                            @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected
-                                            @endif value="30"> 30
-                                        </option>
-                                        <option
-                                            @if (getDurationChecked($i, $data_schedule) == '45' or old('schedule[{{ $i }}][duration]') == '45') selected
-                                            @endif value="45"> 45
-                                        </option>
-                                        <option
-                                            @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '60') selected
-                                            @endif value="60"> 60
-                                        </option>
-                                    </select>
-
+                                    <button type="button" data-repeater-create class="btn btn-primary">Add Schedule
+                                    </button>
                                 </div>
-                            @endfor
+                            @else
+                                <div class="source-item">
+                                    <div data-repeater-list="schedule">
+                                        <div data-repeater-item class="input-group mb-4 repeater-wrapper">
+                                            <select class="form-control" name="value">
+                                                @for ($i = 0; $i < 7; $i++)
+                                                    <option
+                                                        value="{{ day_name($i, 'short') }}">{{ day_name($i) }}</option>
+                                                @endfor
+                                            </select>
+                                            <input type="time" class="timeFlatpickr form-control" name="time"
+                                                   value="{{ date('H:i', strtotime('12:00')) }}">
+                                            <select name="duration" required class="form-control">
+                                                <option value="30">30</option>
+                                                <option value="15">15</option>
+                                                <option value="40">40</option>
+                                                <option value="45">45</option>
+                                                <option value="60">60</option>
+                                                <option value="75">75</option>
+                                                <option value="90">90</option>
+                                                <option value="120">120</option>
+                                                <option value="150">150</option>
+                                            </select>
+                                            <button type="button" data-repeater-delete class="btn btn-danger">Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button type="button" data-repeater-create class="btn btn-primary">Add Schedule
+                                    </button>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -322,13 +363,15 @@
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+    <script src="{{ asset('storage/assets/vendor/libs/jquery-repeater/jquery-repeater.js') }}"></script>
+    <script src="{{ asset('assets/custom/app-schedule-add.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script>
         $('.select2').select2({});
 
-        @if(!is_null($conflict))
+        @if (!is_null($conflict))
         $('.sbmit_btn').on('click', function (e) {
             e.preventDefault();
             var form = $(this).parents('form');
@@ -373,11 +416,11 @@
                     formData[pair[0]] = pair[1];
                 }
             }
-            formData["teacher_id"] = "{{$memberCourse->teacher_id}}"
-            formData["parent_id"] = "{{$parent_id}}"
+            formData["teacher_id"] = "{{ $memberCourse->teacher_id }}"
+            formData["parent_id"] = "{{ $parent_id }}"
             formData["mode"] = 1 // teacher
             formData["type"] = 1 // store
-            formData["member_course_id"] = "{{$memberCourse->id}}"
+            formData["member_course_id"] = "{{ $memberCourse->id }}"
             const daysOfWeekShort = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
             $('.day-select').each(function (index) {
@@ -424,6 +467,13 @@
                             value: $('#t_hour_rate').val()
                         }).appendTo('#students_form');
                         form.submit();
+                    } else if (data.status === -1) {
+                        Swal.fire({
+                            title: "Error",
+                            html: data.msg,
+                            icon: "error",
+                            buttonsStyling: false,
+                        })
                     } else {
                         Swal.fire({
                             html: `Are you sure you want to <strong>Add Course</strong> ?<br><br> <span class="fs-6">${data.msg}</span>`,
@@ -486,7 +536,8 @@
                 // Normalize minutes to 0, 15, 30, or 45
                 minutes = roundedMinutes % 60;
                 // Format the adjusted time
-                var adjustedTime = hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2, '0');
+                var adjustedTime = hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2,
+                    '0');
                 // Set the adjusted time in the input field
                 $(this).val(adjustedTime);
             })
@@ -501,7 +552,7 @@
             radioButtons.forEach(function (radioButton) {
                 radioButton.addEventListener('change', function () {
                     if (radioButton.value === '0') {
-                        $('#s_hour_rate').val({{$parent->hour_rate}});
+                        $('#s_hour_rate').val({{ $parent->hour_rate }});
                         $('#s_hour_rate').prop('disabled', true);
                     } else if (radioButton.value === '1') {
                         $('#s_hour_rate').prop('disabled', false);
@@ -533,7 +584,9 @@
                         $.ajax({
                             url: link + "/management/get-teacher-hour-rate",
                             method: "GET",
-                            data: {'teacher_id': teacher},
+                            data: {
+                                'teacher_id': teacher
+                            },
                             success: function (data) {
                                 $('#t_hour_rate').val(data.hour_rate)
                             }
@@ -553,7 +606,9 @@
                         $.ajax({
                             url: link + "/management/get-teacher-hour-rate",
                             method: "GET",
-                            data: {'teacher_id': teacher},
+                            data: {
+                                'teacher_id': teacher
+                            },
                             success: function (data) {
                                 $('#t_hour_rate').val(data.hour_rate)
                             }
@@ -569,7 +624,9 @@
                     $.ajax({
                         url: link + "/management/get-teacher-hour-rate",
                         method: "GET",
-                        data: {'teacher_id': teacher},
+                        data: {
+                            'teacher_id': teacher
+                        },
                         success: function (data) {
                             $('#t_hour_rate').val(data.hour_rate)
                         }
@@ -577,6 +634,5 @@
                 }
             });
         });
-
     </script>
 @endsection
