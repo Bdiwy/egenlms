@@ -43,7 +43,7 @@ class FamilyMemberController extends Controller
 
     public function index()
     {
-        $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('id')->paginate(50);
+        $data['Active'] = FamilyMembers::where('status', 'Active')->orderBy('name', 'asc')->orderBy('id')->paginate(50);
         $resource = $this->resource;
         $titleOfTable = "Active Students";
 
@@ -101,6 +101,7 @@ class FamilyMemberController extends Controller
     {
         $request->validate([
             'name' => 'required',
+            'name_ar' => 'nullable|string',
             'language' => 'required|numeric',
             'age' => 'required|numeric',
             'gender' => 'required',
@@ -111,7 +112,7 @@ class FamilyMemberController extends Controller
         //        return $request;
         $item = FamilyMembers::find($id);
         // $inputs = $request->all();
-        $inputs = $request->only(['name', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
+        $inputs = $request->only(['name','name_ar', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
 
 
         //        $inputs['parent_id'] = $user;
@@ -351,20 +352,21 @@ class FamilyMemberController extends Controller
 
             $request->validate([
                 'name' => 'required|string',
+                'name_ar' => 'nullable|string',
                 'language' => 'required|numeric',
                 'age' => 'required|numeric',
                 'gender' => 'required|string',
                 'teacher_note' => 'nullable|string',
                 'admin_note' => 'nullable|string',
             ]);
-
-            $inputs = $request->only(['name', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
-
+            $pare=Student::find($id);
+            $inputs = $request->only(['name','name_ar', 'language', 'age', 'gender', 'teacher_note', 'admin_note']);
             $inputs['parent_id'] = $id;
+
 
             DB::beginTransaction();
             $memebrs = FamilyMembers::create($inputs);
-            $memebrs->update(['status' => 'Active']);
+            $memebrs->update(['status' =>  $pare->status]);
             if ($request->has('hasTrial') and $request->hasTrial == 'on') {
 
                 $request->validate([

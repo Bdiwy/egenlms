@@ -20,7 +20,9 @@
                     </tr>
                     </thead>
                     <tbody>
+
                     @foreach ($total_invoice as $invoice)
+
                         <tr>
                             <td>{{ $data->first_name . ' ' . $data->last_name }}</td>
                             <td>
@@ -103,13 +105,13 @@
                                                        $totalPrice =
                                                            $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) +
                                                            $invoice->additional;
-                                                       foreach ($invoice->manual_invoices as $invoice) {
+                                                       foreach ($invoice->manual_invoices as $invoicess) {
                                                            $counter += 1;
                                                            $totalPrice +=
-                                                               $invoice->price *
-                                                                   (1 - $invoice->discount) *
-                                                                   (1 + $invoice->fees) +
-                                                               $invoice->additional;
+                                                               $invoicess->price *
+                                                                   (1 - $invoicess->discount) *
+                                                                   (1 + $invoicess->fees) +
+                                                               $invoicess->additional;
                                                        }
                                                    @endphp
                                                    data-total="{{ $totalPrice }}"
@@ -123,15 +125,38 @@
                                         @endif
                                         @permission('delete-invoice')
                                         <li>
-                                            <form action="{{ route('management.invoices.destroy', $invoice->id) }}"
-                                                  style="" class="" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                <a href="javascript:;" class="dropdown-item deleteStud">
-                                                    <i class="fa-regular fa-trash-can"></i>
-                                                    Delete
-                                                </a>
-                                            </form>
+                                            <a href="javascript:" class="dropdown-item">
+                                                <form
+                                                    action="{{ route('management.invoices.destroy', $invoice->id) }}"
+                                                    style="" class="d-block deletForm" method="POST">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <span class="d-block deleteInvoice">
+                                                                            <i class="fa-regular fa-trash-can"></i> Delete
+                                                                        </span>
+                                                </form>
+                                            </a>
+
+{{--                                                <form--}}
+{{--                                                    action="{{ route('management.invoices.destroy', $invoice->id) }}"--}}
+{{--                                                    style="" class="d-block deletForm" method="POST">--}}
+{{--                                                    @csrf--}}
+{{--                                                    @method('DELETE')--}}
+{{--                                                    <a href="javascript:" class="dropdown-item ">--}}
+{{--                                                                            <i class="fa-regular fa-trash-can"></i> Delete--}}
+
+{{--                                                    </a>--}}
+{{--                                                </form>--}}
+
+{{--                                            <form action="{{ route('management.invoices.destroy', $invoice->id) }}"--}}
+{{--                                                  style="" class="" method="POST">--}}
+{{--                                                @csrf--}}
+{{--                                                @method('DELETE')--}}
+{{--                                                <a href="javascript:;" class="dropdown-item deleteInvoice">--}}
+{{--                                                    <i class="fa-regular fa-trash-can"></i>--}}
+{{--                                                    Delete--}}
+{{--                                               --}}
+{{--                                            </form>--}}
                                         </li>
                                         @endpermission
                                     </ul>
@@ -465,7 +490,27 @@
                 });
 
             });
+            $('.deleteInvoice').on('click', function(e) {
+                e.preventDefault();
+                var form = $(this).parents('form');
+                Swal.fire({
+                    html: `Are you sure you want to <strong>Delete</strong> ?`,
+                    icon: "question",
+                    buttonsStyling: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Delete!",
+                    cancelButtonText: 'Nope, cancel it',
+                    customClass: {
+                        confirmButton: "btn btn-primary mr-2",
+                        cancelButton: "btn btn-danger ml-3"
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
 
+            });
             $('.restoreStud').on('click', function (e) {
                 e.preventDefault();
                 var form = $(this).parents('form');

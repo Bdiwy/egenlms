@@ -7,4 +7,9 @@
             {!!Form::text('name', null, array( 'id' => 'name', 'placeholder'=>'Course name',
             'class'=>'form-control'. ($errors->has('name') ? ' is-invalid' : null)))!!}
         </div>
+        <label class="fw-bolder mt-2">اسم الكورس </label>
+        <div class="mb-10 fv-row col-12">
+            {!!Form::text('name_ar', null, array( 'id' => 'name_ar', 'placeholder'=>'اسم الكورس',
+            'class'=>'form-control'. ($errors->has('name') ? ' is-invalid' : null)))!!}
+        </div>
     </div>

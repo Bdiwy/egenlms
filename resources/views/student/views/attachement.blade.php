@@ -1,6 +1,24 @@
-@extends('student.layouts.app')
 
-@section('styles')
+    <!DOCTYPE html>
+<html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" dir="ltr" data-theme="theme-default"
+      data-assets-path="{{ asset('storage/assets') . '/' }}" data-template="vertical-menu-template-free">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"/>
+    @php
+        $system_details = system_details();
+    @endphp
+    <title>{{ $system_details->company_name }}</title>
+
+    <meta name="description" content=""/>
+    <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $system_details->logo) }}"/>
+
+    <!-- Favicon -->
+    {{--
+    <link rel="icon" type="image/x-icon" href="{{asset('storage/assets/img/favicon/favicon.ico')}}" /> --}}
+
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
@@ -23,9 +41,9 @@
 
     <!-- Core CSS -->
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/rtl/core.css') }}"
-        class="template-customizer-core-css" />
+          class="template-customizer-core-css" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/rtl/theme-default.css') }}"
-        class="template-customizer-theme-css" />
+          class="template-customizer-theme-css" />
     <link rel="stylesheet" href="{{ asset('storage/assets/css/demo.css') }}" />
 
     <!-- Vendors CSS -->
@@ -37,15 +55,17 @@
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/ui-carousel.css') }}" />
 
     <style>
-        td {
-            vertical-align: middle;
-            /* You can change this value to 'top', 'bottom', 'middle', etc. */
+        .align-right {
+            text-align: right;
         }
     </style>
-@endsection
 
 
-@section('content')
+
+</head>
+
+<body>
+<!-- Layout wrapper -->
 <div class="col-12">
     <h6 class="text-muted mt-3">Homework Gallery</h6>
     <div id="swiper-gallery">
@@ -61,7 +81,7 @@
                     @endphp
                     @if ($extension === 'pdf')
                         <div class="swiper-slide pdf-slide"
-                            style="background-size: contain;
+                             style="background-size: contain;
                                     background-repeat: no-repeat;
                                     background-position: center;
                                     width: 100%;
@@ -76,7 +96,11 @@
                     @else
                         <!-- Image layout -->
                         <div class="swiper-slide"
-                            style="background-image: url('{{ asset('storage/' . $imageFilename) }}')">
+                             style=" background-size: contain;
+                                    background-repeat: no-repeat;
+                                    background-position: center;
+                                    width: 100%;
+                                    height: 100%; background-image: url('{{ asset('storage/' . $imageFilename) }}')">
                             <span style="color: black">Slide {{ $count++ }}</span>
                         </div>
                     @endif
@@ -95,7 +119,7 @@
                     @endphp
                     @if ($extension === 'pdf')
                         <div class="swiper-slide pdf-slide"
-                            style="background-repeat: no-repeat;
+                             style="background-repeat: no-repeat;
                                     background-position: center;
                                     width: 10px;
                                     height: 10px;
@@ -104,8 +128,12 @@
                         </div>
                     @else
                         <div class="swiper-slide"
-                            style="background-image: url('{{ asset('storage/' . $imageFilename) }}')">
-                            <span style="color: black">Slide {{ $count++ }}</span>
+                             style="background-size: contain;
+                                    background-repeat: no-repeat;
+                                    background-position: center;
+                                    width: 100%;
+                                    height: 100%;background-image: url('{{ asset('storage/' . $imageFilename) }}')">
+{{--                            <span style="color: black">Slide {{ $count++ }}</span>--}}
                         </div>
                     @endif
                 @endforeach
@@ -113,38 +141,42 @@
         </div>
     </div>
 </div>
-
-@endsection
-@section('scripts')
-    <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
-    <script src="{{ asset('assets/js/moment.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
-    <!-- Helpers -->
-    <script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
-
-    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-    <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
-    <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
-
-    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-    <script src="{{ asset('storage/assets/vendor/js/config.js') }}"></script>
+<!-- / Layout wrapper -->
 
 
-    <script src="{{ asset('storage/assets/vendor/libs/jquery/jquery.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/popper/popper.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/js/bootstrap.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/hammer/hammer.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/i18n/i18n.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/js/menu.js') }}"></script>
-    <script src="{{ asset('storage/assets/vendor/libs/swiper/swiper.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/main.js') }}"></script>
-    <script src="{{ asset('storage/assets/js/ui-carousel.js') }}"></script>
-    <!-- endbuild -->
-@endsection
+<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
+@include('student.includes.scripts')
+<script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
+<script src="{{ asset('assets/js/moment.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
+<!-- Helpers -->
+<script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
+
+<!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+<!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
+<script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
+
+<!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+<script src="{{ asset('storage/assets/vendor/js/config.js') }}"></script>
+
+
+<script src="{{ asset('storage/assets/vendor/libs/jquery/jquery.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/popper/popper.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/js/bootstrap.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/hammer/hammer.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/i18n/i18n.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/js/menu.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/swiper/swiper.js') }}"></script>
+<script src="{{ asset('storage/assets/js/main.js') }}"></script>
+<script src="{{ asset('storage/assets/js/ui-carousel.js') }}"></script>
+
+</body>
+
+</html>

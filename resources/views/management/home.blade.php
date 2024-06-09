@@ -293,6 +293,13 @@
                                                             Add Queue
                                                         </a>
                                                         @if (in_array($item->status, [1, 2, 10]))
+                                                                @php
+                                                                    if (is_null($item->group_id)) {
+                                                                        if ($item->parent->course_type == 0) {
+                                                                        $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                                    }
+                                                                    }
+                                                                @endphp
                                                             <a class="dropdown-item markAsAttended"
                                                                data-bs-toggle="modal"
                                                                data-bs-target="#markAsAttended"
@@ -300,6 +307,25 @@
                                                                href="javascript:void(0);"><i class='bx bx-check'></i>
                                                                 Attend Class</a>
                                                         @endif
+
+
+                                                            <a class="dropdown-item cancelMarkClass"
+                                                               data-class_date="{{ $item->student_date }}"
+                                                               data-class_time="{{ $item->student_time }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
+                                                               @if(is_null($item->group_id))
+                                                                   data-course_type="{{$item->parent->course_type}}"
+                                                               @if($item->parent->course_type == 0)
+                                                                   data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                               @endif
+                                                               @endif
+                                                               data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-type="{{ $item->type }}"
+                                                               href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                                Cancel Class</a>
+
                                                         @if (in_array($item->status, [1, 2]))
 
                                                             @php
@@ -338,6 +364,7 @@
                                                                                      href="javascript:void(0);"><i class='bx bxs-send'></i>
                                                                     Send WA Message</a>
                                                         @endif
+
                                                     @endif
                                                     @if (in_array($item->status, [1, 2]))
                                                         <a class="dropdown-item sendTeacherLogin"

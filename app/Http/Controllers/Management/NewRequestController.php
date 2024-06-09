@@ -217,7 +217,9 @@ class NewRequestController extends Controller
 
     public function storeFromWordPress(Request $request)
     {
-        $url = $request->url();
+        // return $request;
+        // $url = $request->url();
+        $url = "https://system.qurantalent.com/store-wordpress";
         $parsedUrl = parse_url($url);
         // Get the host
         $host = $parsedUrl['host'];
@@ -225,12 +227,12 @@ class NewRequestController extends Controller
         $parts = explode('.', $host);
         // Extract the subdomain
         $subdomain = $parts[count($parts) - 2] . '.' . $parts[count($parts) - 1];
-        $subdomain;
+        // return $subdomain;
         // Validate the incoming data
         $validator = Validator::make($request->all(), [
-            'first_name' => 'required',
-            'phone' => 'required|unique:students',
-            'email' => 'required|email|unique:new_requests|unique:students|unique:users|unique:teachers',
+            'first_name' => 'required|string',
+            'phone' => 'required',
+            'email' => 'required|email',
             'last_name' => 'nullable',
             'country' => 'nullable',
             'age' => 'nullable',
@@ -241,18 +243,39 @@ class NewRequestController extends Controller
             'teacher' => 'nullable',
             'course_name' => 'nullable',
             'note' => 'nullable',
+            'timezone'=> 'nullable',
+            'children'=> 'nullable',
+            'hear_from'=> 'nullable',
+            'coupone_code'=> 'nullable',
         ]);
         // Check if validation fails
         if ($validator->fails()) {
-            return redirect()->route('tray-again');
+            // return redirect()->route('try-again');
+            $data = array('status'=>0,'errors' => $validator->errors());
+            return response()->json($data, 422);
+            // return response()->json([
+            //     'status' => 0,
+            //     'message' => "Failds is requ"
+            // ]);
         }
         // If validation passes, create the record
         $newRequest = NewRequest::create($request->only([
             'first_name', 'last_name', 'phone', 'country', 'email', 'gender', 'age', 'status',
-            'trial_date', 'trial_time', 'teacher', 'course_name', 'note'
+            'trial_date', 'trial_time', 'teacher', 'course_name', 'note','timezone','children','hear_from','coupone_code'
         ]));
         // Return success response
-        return redirect()->url($subdomain.'/Thank-you');
+        if ($newRequest) {
+            return response()->json([
+                'status' => 1,
+                'message' => "store successfully"
+            ]);
+        } else {
+            return response()->json([
+                'status' => 1,
+                'message' => "Error in data, Please try again"
+            ]);
+        }
+        // return redirect()->url($subdomain.'/thank-you');
     }
     public function destroy($id)
     {

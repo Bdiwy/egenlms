@@ -56,7 +56,7 @@ class StudentController extends Controller
 
     public function index()
     {
-        $data['Active'] = Student::where('status', 'Active')->orderBy('id')->paginate(50);
+        $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
         $resource = $this->resource;
         $titleOfTable = "Active Families";
         return view('management.views.' . $this->resources . '.index', compact('data', 'titleOfTable', 'resource'));
@@ -396,11 +396,13 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
+            'first_name_ar'=> 'nullable',
+            'l_name_ar'=> 'nullable',
             'user_name' => 'required|unique:students,user_name,' . $id,
             'email' => 'required|unique:teachers',
             'password' => 'nullable|min:6',
             'phone' => 'required',
-            // 'city' => 'required',
+             'status' => 'required',
             // 'country' => 'required',
             // 'timezone' => 'required',
             'group_name' => 'nullable',
@@ -468,7 +470,10 @@ class StudentController extends Controller
         $inputs['phone'] = $phonerequest;
         $inputs['alt_phone'] = $elsephone;
         $item->update($inputs);
-
+        $familystatus = FamilyMembers::where('parent_id', $id)->get();
+        foreach ($familystatus as $familystatu) {
+            $familystatu->update(['status' => $request->status]);
+        }
         session()->flash('success', "Updated successfully");
         return redirect()->route($this->resource['route'] . '.show', $id);
     }
@@ -489,6 +494,8 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
+            'first_name_ar'=> 'nullable',
+            'l_name_ar'=> 'nullable',
             'user_name' => 'required|unique:students|unique:teachers',
             'email' => 'required|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
@@ -543,7 +550,8 @@ class StudentController extends Controller
         $selectTz = $newTz->toOffsetName();
 
         $inputs['timezone_diff'] = $selectTz;
-
+        $inputs['first_name_ar'] = $request->first_name_ar;
+        $inputs['l_name_ar'] = $request->l_name_ar;
         $inputs['email'] = $emailrequest;
         $inputs['emails'] = $else;
         $inputs['phone'] = $phonerequest;
@@ -590,6 +598,13 @@ class StudentController extends Controller
         session()->flash('success', 'New Family added');
         return redirect()->route($this->resource['route'] . '.show', $newUser->id);
     }
+    public function send_report_again($id)
+{
+
+    $this->sendClassUpdateByAllMethods($id, "5");
+    return redirect()->back();
+}
+
 
     public function activate($id)
     {
@@ -636,6 +651,7 @@ class StudentController extends Controller
         if ($UserData->course_type == 2) {
             $total_hours = $UserData->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
         }
+
         //  --- << Code below is from Fareed >> ---
         // $total_invoice = DB::table('invoices')->where('parent_id', $id)->get();
         $total_invoice = Invoice::with('manual_invoices')->where([['parent_id', $id], ['belong_to', null]])->get();
@@ -906,7 +922,7 @@ class StudentController extends Controller
         }
         catch (Exception $e) {
             DB::rollBack();
-            Session::flash('error', "An error occurred: " . $e->getMessage());
+            session()->flash('error', "An error occurred: " . $e->getMessage());
             return redirect()->back();
         }
 
@@ -966,7 +982,16 @@ class StudentController extends Controller
             "hour_rate" => Student::select('hour_rate')->find($request->parent_id)->hour_rate ?? 0,
         ]);
     }
-
+public function editLanguageNotify(Request $request ,$id)
+{
+    $request->validate([
+        'id' => 'required|numeric',
+        'lang'=>'required',
+    ]);
+    $data = Student::FindOrFail($id);
+    $data->update(['lang'=>$request->lang]);
+    return redirect()->back();
+}
     public function editTimeZoneParent($id)
     {
         $resource = $this->resource;

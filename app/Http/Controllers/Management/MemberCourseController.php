@@ -36,6 +36,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use function Pest\Laravel\json;
 
 class MemberCourseController extends Controller
 {
@@ -166,7 +167,14 @@ class MemberCourseController extends Controller
         // $answers = OrderImportantInfoResource::collection($order->important_questions);
         return response()->json($schedule);
     }
-
+    public function getCourseSchedules($id)
+    {
+        $member_course = DefaultMemberCourse::find($id);
+        // $member_course->schedule ;
+        $schedule = json_decode($member_course->schedule);
+        // $answers = OrderImportantInfoResource::collection($order->important_questions);
+        return response()->json($schedule);
+    }
     public function checkScheduleAvailability(Request $request)
     {
 //            return $request;
@@ -449,7 +457,8 @@ class MemberCourseController extends Controller
             'course_id' => 'required|numeric',
             'schedule' => 'required|array',
             's_hour_rate' => 'required|numeric',
-            't_hour_rate' => 'required|numeric'
+            't_hour_rate' => 'required|numeric',
+            'count' => 'required',
             // 'value.*' => 'required',
         ]);
 
@@ -571,9 +580,9 @@ class MemberCourseController extends Controller
             } else if ($course_type == "2") {
                 // subscription
                 if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent_hour_rate * $request->suggested_total_hours; # price of course
                 } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $request->s_hour_rate * $request->suggested_total_hours; # price of course
                 }
             }
             // invoice creation
@@ -595,6 +604,7 @@ class MemberCourseController extends Controller
             $inputs['family_member_id'] = $student_id;
             $inputs['parent_id'] = $parent->id;
             $inputs['status'] = 0;
+            $inputs['count'] = $request->count;
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $member_course = MemberCourse::create($inputs);
@@ -761,7 +771,6 @@ class MemberCourseController extends Controller
 
     public function update(Request $request, $id, $student_id, $member_course_id)
     {
-
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'numeric',
@@ -770,7 +779,8 @@ class MemberCourseController extends Controller
             'schedule' => 'required|array',
             's_hour_rate' => 'required|numeric',
             't_hour_rate' => 'required|numeric',
-            'course_edit_type' => 'required'  // 0 => current | 1 => default
+            'course_edit_type' => 'required',  // 0 => current | 1 => default
+            'count'=>'required',
         ]);
 
         try {
@@ -899,6 +909,7 @@ class MemberCourseController extends Controller
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
             $inputs['price'] = $total_member_course_price;
+            $inputs['count'] = $request->count;
             if ($usedHours == 0) {
                 $inputs['start_date'] = $request['start_date'];
             }
@@ -907,14 +918,41 @@ class MemberCourseController extends Controller
             }
             // -------
             if (in_array(1, $request->course_edit_type)) {
-                $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
-                $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
-                $course_member->default_course->update($filteredInputs);
+                if(is_null($course_member->default_course)) {
+                    $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
+
+                   $inputs['total_hours'] = $total_member_course_hours;
+                    $inputs['update_hours'] = $total_member_course_hours;
+                    // $request->suggested_total_hours
+
+                    // $inputs['total_hours'] = $total_member_course_hours;
+                    $inputs['price'] = $total_member_course_price;
+                    $inputs['start_date'] = $request['start_date'];
+                    $inputs['family_member_id'] = $student_id;
+                    $inputs['parent_id'] = $parent->id;
+                    $inputs['status'] = 0;
+
+                    $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+                    $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
+                    $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
+                    $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
+                    $filteredInputs['member_course_id'] = $member_course_id;
+                    $default_course = DefaultMemberCourse::create($filteredInputs);
+
+                    $craeteNewDefaultCourse =true;
+                }
+                else {
+
+                    $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
+                    $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
+                    $course_member->default_course->update($filteredInputs);
+                    $craeteNewDefaultCourse =false;
+                }
             }
+
             // -------
             if (in_array(0, $request->course_edit_type)) {
                 // $mesg = "update status";
-
             }
             $originalArray = $request['schedule'];
             // Filter the array to keep only the items with the "value" key
@@ -956,8 +994,16 @@ class MemberCourseController extends Controller
             }
             // ------
             if (in_array(1, $request->course_edit_type)) {
-                $course_member->default_course->schedule = $filteredArray;
-                $course_member->default_course->save();
+                    if($craeteNewDefaultCourse){
+                        // create new dwfault course when updatre
+                        $default_course->schedule = $filteredArray;
+                        $default_course->save();
+                    } else{
+                        // there is default course before
+                        $course_member->default_course->schedule = $filteredArray;
+                        $course_member->default_course->save();
+                    }
+
             }
             // ------
             // create sessions in member course details
@@ -1016,7 +1062,7 @@ class MemberCourseController extends Controller
             return redirect()->back();
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', "$e");
+            session()->flash('danger', $e->getMessage());
             // session()->flash('danger', 'Error, try again');
             return redirect()->back();
         }

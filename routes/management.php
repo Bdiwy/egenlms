@@ -137,17 +137,22 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('families/show-task-notes/{id}', 'StudentController@show_task_notes')->name('families.show_task_notes');
     Route::get('families/show-notifications/{id}', 'StudentController@show_notifications')->name('families.show_notifications');
     Route::post('families/store-notifications/{id}', 'StudentController@store_notifications')->name('families.store_notifications');
+    Route::post('send-report-again/{id}', 'StudentController@send_report_again')->name('send_report_again');
     Route::get('students-category', 'StudentController@category')->name('students.category');
     Route::get('families/edit-timezone/{id}', [StudentController::class, 'editTimeZoneParent'])->name('editTimeZoneParent');
     Route::post('updateTimeZoneParent/{id}', [StudentController::class, 'updateTimeZoneParent'])->name('updateTimeZoneParent');
     Route::get('teachers/edit-timezone/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editTimeZoneTeacher'])->name('teachers.editTimeZoneTeacher');
     Route::post('updateTimeZoneTeacher/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'updateTimeZoneTeacher'])->name('teachers.updateTimeZoneTeacher');
 
+
     //notes
     Route::PATCH('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'edit_note'])->name('families.edit_note');
     Route::DELETE('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'delete_note'])->name('families.delete_note');
+    Route::post('families/edit-languageNotify/{id}', [StudentController::class, 'editLanguageNotify'])->name('editLanguageNotify');
 
     Route::get('families/show-settings/{id}', 'StudentController@show_settings')->name('families.show_settings');
+
+    Route::post('teachers/edit-languageNotify/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editLanguageNotify'])->name('teachers.editLanguageNotify');
     // suspend
     Route::get('families/suspend/{id}', 'StudentController@suspend')->name('families.suspend');
     Route::post('families/suspend/{id}/apply', 'StudentController@applySuspend')->name('families.suspend.apply');
@@ -366,6 +371,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('member-course-details/{id}', 'MemberCourseDetailsController@member_course_details')->name('CourseHistory');
     Route::get('default-member-course-details/{id}', 'MemberCourseDetailsController@default_member_course_details')->name('defaultCourseHistory');
     Route::get('get-course-schedule/{id}', 'MemberCourseController@getCourseSchedule')->name('getCourseSchedule');
+    Route::get('get-course-schedules/{id}', 'MemberCourseController@getCourseSchedules')->name('getCourseSchedules');
 
     Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 

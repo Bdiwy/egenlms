@@ -220,7 +220,7 @@
         $('.course_details').on('click', function (e) {
             e.preventDefault();
             var num = $(this).data('id');
-            var getCoursesUrl = ("{{ url('/management/get-course-schedule/') }}") + '/' + num;
+            var getCoursesUrl = ("{{ url('/management/get-course-schedules/') }}") + '/' + num;
             $.ajax({
                 url: getCoursesUrl,
                 type: 'get',
