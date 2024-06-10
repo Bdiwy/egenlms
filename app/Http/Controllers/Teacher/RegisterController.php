@@ -19,6 +19,7 @@ class RegisterController extends Controller
 {
   public function registerForm()
   {
+
     $countries = DB::table('countries')->select('id', 'name')->get();
     if (Auth::guard('teacher')->check()) {
       return redirect('teacher/home');
@@ -72,6 +73,7 @@ class RegisterController extends Controller
 
   public function registerTeacher(Request $request)
   {
+//      return $request;
     try {
       if (!$this->verify_reCAPTCHA($request->input('g-recaptcha-response'))) {
         return redirect()->back()->withErrors(['Invalid reCAPTCHA, Try Again']);
@@ -121,7 +123,7 @@ class RegisterController extends Controller
 
       $this->sendCode($request->countryCode . $request->phone, $teacher->id, $teacher->first_name);
       $dataSender = "New Teacher registeration\n\nName: *$teacher->first_name* ";
-    
+
       $this->whatsappSender([system_details()->group_id], $dataSender);
       Auth::guard('teacher')->login($teacher);
 
@@ -173,7 +175,7 @@ class RegisterController extends Controller
     $user_id = Auth::guard('teacher')->user()->id;
     $user = OTP::where([['user_id', $user_id], ['user_type', '2']])->first();
 
-    if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  // 
+    if ($user->updated_at->addMinutes(5) < Carbon::now(system_tz())) {  //
       $this->sendCode($user->phone_number, $user->user_id, 'again', false);
       return redirect()->back()->withErrors(['error' => 'OTP Expired, A New Code Has Been Sent'])->withInput();
     } else if ($user->code != $code) {

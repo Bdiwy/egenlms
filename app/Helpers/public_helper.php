@@ -2,6 +2,7 @@
 
 use App\Models\City;
 use App\Models\GroupSessions;
+use App\Models\NewRequest;
 use Carbon\Carbon;
 
 use App\Models\State;
@@ -629,4 +630,28 @@ function payment_mesthods($type, $parent_payment_method)
         }
         return [$da->key1, $da->key2];
     }
+}
+
+function getTrailCount()
+{
+    $parent_Trail=Student::where('status','Trial')->count();
+    if($parent_Trail > 0){
+        return  '<span class="badge badge-center rounded-pill bg-danger ms-auto">'.$parent_Trail.'</span>';
+    }
+}
+function getUnConfirmedCount()
+{
+    $teacher_UnConfirmed=Teacher::where('status','Unconfirmed')->count();
+    if($teacher_UnConfirmed > 0){
+        return  '<span class="badge badge-center rounded-pill bg-danger ms-auto">'.$teacher_UnConfirmed.'</span>';
+    }
+}
+function getpendingRequests()
+{
+    $pendingRequests = NewRequest::where('status', '0')->count();
+
+    if($pendingRequests > 0){
+        return  '<span class="badge badge-center rounded-pill bg-danger ms-auto">'.$pendingRequests.'</span>';
+    }
+
 }

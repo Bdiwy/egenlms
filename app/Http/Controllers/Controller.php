@@ -186,7 +186,7 @@ class Controller extends BaseController
 
 
         if (is_null($type)) {
-            $header = "Payment Request";
+                $header = "Payment Request";
         } else {
             $header = "Payment Reminder";
         }
@@ -216,8 +216,7 @@ class Controller extends BaseController
             default:
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
-
-        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
+         $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
             if ($parent->lang == '1'){
                 $message =
                     "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n"

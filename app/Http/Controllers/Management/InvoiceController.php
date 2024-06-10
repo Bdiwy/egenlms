@@ -388,8 +388,12 @@ if ($request->has('date_range')){
 //
 //            return $collective_invoice->id;
             if ($request->has('sendMessage') and $request->sendMessage == '1') {
-                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id,null, $request->paymentMethod  );
-            }
+                  $this->sendInvoiceNotificationByAllMethods(
+                    $request->parent_id,
+                    $collective_invoice->id,
+                    null,  // Assuming no specific type is needed
+                    $request->paymentMethod
+                );            }
 
             DB::commit();
 

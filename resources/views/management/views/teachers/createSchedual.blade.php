@@ -39,7 +39,7 @@
                                 class="form-control select2 {{ $errors->has('parent_id') ? 'is-invalid' : null }}">
                             <option disabled selected> Select Parent</option>
                             @php
-                                $parents = App\Models\Student::select('id', 'first_name', 'last_name')->get();
+                                $parents = App\Models\Student::where('status','Active')->select('id', 'first_name', 'last_name')->get();
                             @endphp
                             @foreach ($parents as $parent)
                                 <option value="{{ $parent->id }}">{{ $parent->first_name . ' ' . $parent->last_name }}
