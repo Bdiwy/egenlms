@@ -567,9 +567,9 @@ class MemberCourseController extends Controller
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
                 } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
                 }
             } else if ($course_type == "1") {
                 if ($request->s_hour_rate_type == 0) {
@@ -885,9 +885,9 @@ class MemberCourseController extends Controller
             $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
                 } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
                 }
             } else if ($course_type == "1" or $course_type == "2") {
                 if ($request->s_hour_rate_type == 0) {
@@ -1204,9 +1204,9 @@ class MemberCourseController extends Controller
             $total_member_course_hours = $total_course_duration / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
                 } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
                 }
             } else if ($course_type == "1") {
                 if ($request->s_hour_rate_type == 0) {
@@ -1719,9 +1719,9 @@ class MemberCourseController extends Controller
             $total_member_course_hours = ($total_course_duration + $usedHours) / 60;
             if ($course_type == "0") {
                 if ($request->s_hour_rate_type == 0) {
-                    $total_member_course_price = $parent_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent_hour_rate * $total_member_course_hours; # price of course
                 } else if ($request->s_hour_rate_type == 1) {
-                    $total_member_course_price = $request->s_hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $request->s_hour_rate * $total_member_course_hours; # price of course
                 }
             } else if ($course_type == "1" or $course_type == "2") {
                 if ($request->s_hour_rate_type == 0) {

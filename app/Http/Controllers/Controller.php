@@ -1682,7 +1682,7 @@ class Controller extends BaseController
 
                 $total_member_course_hours = $total_course_duration / 60;
                 if ($course_type == "0") {
-                    $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 }
@@ -1891,11 +1891,7 @@ class Controller extends BaseController
                     $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
-            $total_member_course_hours = $total_course_duration / 60;
-            if ($course_type == "2") {
-                // subscription
-                $total_member_course_price = $parent->hour_rate * $default_course->total_hours;;
-            }
+            $total_member_course_price = $parent->hour_rate * $default_course->total_hours;;
             $new_course->price = $total_member_course_price;
             $new_course->save();
             foreach ($dates as $schedual_item) {
