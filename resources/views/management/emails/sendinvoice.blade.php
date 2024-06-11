@@ -153,7 +153,7 @@
                 @else
                     Amount:
                 @endif
-            </strong> {{ $data['price'] }}
+            </strong> {!! $data['price'] !!}
         </li>
         <li><strong>
                 @if($lang == '2')
@@ -163,7 +163,7 @@
                 @else
                     Fees:
                 @endif
-            </strong> {{ $data['feesR'] }}
+            </strong> {!! $data['feesR']  !!}
         </li>
         <li><strong>
                 @if($lang == '2')
@@ -173,7 +173,7 @@
                 @else
                     Additional:
                 @endif
-            </strong> {{ $data['additional'] }}
+            </strong> {!!  $data['additional'] !!}
         </li>
         <li><strong>
                 @if($lang == '2')
@@ -183,7 +183,7 @@
                 @else
                     Total:
                 @endif
-            </strong> {{ $data['total'] }}
+            </strong> {!! $data['total'] !!}
         </li>
         <li><strong>
                 @if($lang == '2')
@@ -193,11 +193,11 @@
                 @else
                     Due Date:
                 @endif
-            </strong> {{ $data['dueDate'] }}
+            </strong> {!! $data['dueDate'] !!}
         </li>
     </ul>
 
-    <a href="{{ $data['link'] }}" class="button">
+    <a href="{!!$data['link'] !!}" class="button">
         @if($lang == '2')
             ادفع الآن
         @elseif($lang == '3')
@@ -235,7 +235,6 @@
             This will ensure uninterrupted access to your classes.
         @endif
     </p>
-
     <p>
         @if($lang == '2')
             نقدر ثقتك المستمرة في <a class="contact-link" href="https://{{ strtolower(str_replace(' ', '', $system->company_name)) }}.com">{{ $system->company_name }}</a> كمعهد لتعلم القرآن عبر الإنترنت.
@@ -257,22 +256,26 @@
     </p>
 
     <p class="company-info">
-        @if($lang == '2')
-            شكرًا لك،
-        @elseif($lang == '3')
-            Merci,
-        @else
-            Thank you,
-        @endif
-        <br>
-        <strong>{{ $system->company_name }}</strong> @lang('ar') فريق الحسابات @lang('fr') Équipe des comptes @endlang
+    @if ($lang == '2')
+        <p class="company-info">شكراً لك،<br>
+            <a href="{{ $system->domain }}" class="contact-link">{{ $system->company_name }}</a><br>
+            البريد الإلكتروني: <a href="mailto:{{ $system->email_info }}" class="contact-link">{{ $system->email_info }}</a><br>
+            الهاتف: {{ $system->phone }}<br>
+            الواتساب: {{ $system->whatsapp }}</p>
+    @elseif ($lang == '3')
+        <p class="company-info">Merci,<br>
+            <a href="{{ $system->domain }}" class="contact-link">{{ $system->company_name }}</a><br>
+            Email: <a href="mailto:{{ $system->email_info }}" class="contact-link">{{ $system->email_info }}</a><br>
+            Téléphone: {{ $system->phone }}<br>
+            WhatsApp: {{ $system->whatsapp }}</p>
+    @else
 
-        <br>
-        <a href="{{ $system->domain }}" class="contact-link">{{ $system->company_name }}</a><br>
-        @lang('ar') البريد الإلكتروني: <a href="mailto:{{ $system->email_info }}" class="contact-link">{{ $system->email_info }}</a><br> @lang('fr') Email: <a href="mailto:{{ $system->email_info }}" class="contact-link">{{ $system->email_info }}</a><br>
-        @lang('ar') الهاتف: {{ $system->phone }}<br> @lang('fr') Téléphone: {{ $system->phone }}<br>
-        @lang('ar') واتساب: {{ $system->whatsapp }} @lang('fr') WhatsApp: {{ $system->whatsapp }} @endlang
-    </p>
+        <p class="company-info">Thank you,<br>
+            <a href="{{ $system->domain }}" class="contact-link">{{ $system->company_name }}</a><br>
+            Email: <a href="mailto:{{ $system->email_info }}" class="contact-link">{{ $system->email_info }}</a><br>
+            Phone: {{ $system->phone }}<br>
+            WhatsApp: {{ $system->whatsapp }}</p>
+    @endif
 
     <div class="footer">
         <p>
@@ -284,7 +287,7 @@
                 Follow us on <a href="{{ $system->facebook_link }}" target="_blank">Facebook</a> | <a href="{{ $system->twitter_link }}" target="_blank">Twitter</a>
             @endif
         </p>
-        <p>&copy; {{ date('Y') }} {{ $system->company_name }}. @lang('ar') كل الحقوق محفوظة. @lang('fr') Tous droits réservés. @endlang</p>
+        <p>&copy; {{date('Y')}} {{$system->company_name}}. {{ $lang == '2' ? 'جميع الحقوق محفوظة' : ($lang == '3' ? 'Tous droits réservés' : 'All rights reserved')}}</p>
     </div>
 </div>
 </body>

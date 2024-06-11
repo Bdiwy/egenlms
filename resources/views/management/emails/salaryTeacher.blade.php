@@ -123,8 +123,30 @@
         WhatsApp: {{$system->whatsapp}}</p>
 
     <div class="footer">
-        <p>{{ $lang == '2' ? 'تابعنا على' : ($lang == '3' ? 'Suivez-nous sur' : 'Follow us on')}} <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> | <a href="{{$system->twitter_link}}" target="_blank">Twitter</a></p>
-        <p>&copy; {{date('Y')}} {{$system->company_name}}. {{ $lang == '2' ? 'جميع الحقوق محفوظة' : ($lang == '3' ? 'Tous droits réservés' : 'All rights reserved')}}</p>
+        <p>
+            @if ($lang == '2')
+                تابعنا على
+                <a href="{{$system->facebook_link}}" target="_blank">فيسبوك</a> |
+                <a href="{{$system->twitter_link}}" target="_blank">تويتر</a>
+            @elseif ($lang == '3')
+                Suivez-nous sur
+                <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> |
+                <a href="{{$system->twitter_link}}" target="_blank">Twitter</a>
+            @else
+                Follow us on
+                <a href="{{$system->facebook_link}}" target="_blank">Facebook</a> |
+                <a href="{{$system->twitter_link}}" target="_blank">Twitter</a>
+            @endif
+        </p>
+        <p>
+            @if ($lang == '2')
+                &copy; {{date('Y')}} {{$system->company_name}}. جميع الحقوق محفوظة.
+            @elseif ($lang == '3')
+                &copy; {{date('Y')}} {{$system->company_name}}. Tous droits réservés.
+            @else
+                &copy; {{date('Y')}} {{$system->company_name}}. All rights reserved.
+            @endif
+        </p>
     </div>
 </div>
 </body>

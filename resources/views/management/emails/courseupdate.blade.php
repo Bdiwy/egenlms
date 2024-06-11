@@ -101,7 +101,7 @@
             <h2>{{ $lang == '2' ? 'معلومات الكورسات' : ($lang == '3' ? 'Informations sur le cours' : 'Course Information') }}</h2>
         </div>
 
-        <p>{{ $lang == '2' ? 'عزيزي' : ($lang == '3' ? 'Cher' : 'Dear') }} {{ $emailData['parentName'] }},</p>
+        <p>{{ $lang == '2' ? 'عزيزي' : ($lang == '3' ? 'Cher' : 'Dear') }} {{ $emailData['messageto'] }},</p>
 
         <p>{{ $lang == '2' ? 'نأمل أن تجد هذا البريد الإلكتروني وأنت بخير. هذه معلومات حول الدورة مع المعلم' : ($lang == '3' ? 'Nous espérons que cet email vous trouve bien. Voici des informations sur le cours avec l\'enseignant' : 'We hope this email finds you well. This is information about the course with teacher') }} {{ $emailData['teacherName'] }} {{ $lang == '2' ? 'في' : ($lang == '3' ? 'à' : 'at') }} <a href="https://{{ strtolower(str_replace(' ', '', $system->company_name)) }}.com">{{ $system->company_name }}</a>.</p>
         <ul>

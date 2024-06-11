@@ -1146,7 +1146,7 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
-        //                return $request;
+
         $request->validate([
             "cancel_by" => "required|numeric",
             "session_id" => "required|numeric",
@@ -1212,10 +1212,8 @@ class MemberCourseDetailsController extends Controller
                 $last_session = $total_course__sessions->last(); /// 2
                 $last_duration = $last_session->duration; //// 2
                 $swap = $last_duration;
-                // dd($swap);
                 $last_duration = $sourse__id_duration_cancle;
                 $swap_define = $sourse__id_session->duration;
-                // dd($last_session->day);
                 if ($sourse__id_session->parent->course_type == 2) {
                     if ($last_session->day == 0) {
 
@@ -1996,6 +1994,7 @@ class MemberCourseDetailsController extends Controller
 
     public function destroy($user_id, $student_id, $course_member_id, $member_course_details_id)
     {
+
         try {
 
             DB::beginTransaction();
@@ -2140,10 +2139,12 @@ class MemberCourseDetailsController extends Controller
         if (!in_array($session->status, ['4', '8'])) {
             $session->forceDelete();
             session()->flash('success', "Session Deleted Successfully");
+            return redirect()->back();
         } else {
             session()->flash('danger', "Can't Delete This Session");
+            return redirect()->back();
         }
-        return redirect()->back();
+
     }
 
     public function history_getdetails(Request $request)

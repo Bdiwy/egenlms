@@ -321,6 +321,8 @@ if ($request->has('date_range')){
 
     public function store(Request $request)
     {
+//        return $request;
+
 
         $request->validate([
             'serial' => 'required',
@@ -334,7 +336,15 @@ if ($request->has('date_range')){
             'paymentMethod' => 'required|numeric',
             'custom_invoices' => 'nullable',
         ]);
-
+        $parent = Student::find($request->parent_id);
+        if ($request->paymentMethod == "0" && is_null($parent->payment_method)){
+            session()->flash('danger', 'You do not have any valid payment method.');
+            return redirect()->back();
+        }
+        if ($request->paymentMethod =="0" && !is_null($parent->payment_method )) {
+            $request->merge(['paymentMethod' => $parent->payment_method]);
+        }
+        $parent->update(['payment_method'=>$request->paymentMethod]);
          $parent = Student::find($request->parent_id);
          $currency = $parent->currency;
         try {
