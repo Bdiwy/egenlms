@@ -1,7 +1,8 @@
 <?php
 
-use App\Models\MemberCourseDetails;
 use Carbon\Carbon;
+use App\Models\MemberCourse;
+use App\Models\MemberCourseDetails;
 
 function convertTimezone($datetime, $fromTimezone, $toTimezone)
 {
@@ -28,19 +29,54 @@ function convertTimeByTimezone($datetime, $fromTimezone, $toTimezone)
     return $carbonDatetime->toTimeString();
 }
 
-function checkAvailablitiyTeacher($newClassStartTime, $duration, $default_courses, $sessions)
+function checkAvailablitiyTeacher($newClassStartTime, $duration, $default_courses, $sessions, $includeDate = true)
 {
     $newTime = date('Y-m-d H:i:s', strtotime($newClassStartTime));
     $endTime = date('Y-m-d H:i:s', strtotime($newClassStartTime) + ($duration * 60));
 
     $sessions_result = checkSessions($newTime, $endTime, $sessions);
-    $courses_result = checkCourses($newTime, $endTime, $default_courses);
+    $courses_result = checkCourses($newTime, $endTime, $default_courses, $includeDate);
 
-    if (!$sessions_result["status"] or !$courses_result["status"]) {
+    if (!$sessions_result["status"] || !$courses_result["status"]) {
         return [false, $sessions_result, $courses_result];
     }
 
     return [true, 'No Overlapping'];
+}
+
+function checkAvailability($newTime, $endTime, $days, $teacher_id)
+{
+    $endDateTime = Carbon::parse($endTime);
+    $int_array = [];
+
+    foreach ($days as $day) {
+        $startDateTime = Carbon::parse($newTime);
+        // Loop through the time range in 15-minute intervals
+        while ($startDateTime < $endDateTime) {
+            // Get the current time in 'H:i' format
+            $currentTime = $startDateTime->format('H:i');
+
+            $int = convertDaytimeToInt($day, $currentTime);
+            $int_array[] = $int;
+            $startDateTime->addMinutes(15);
+        }
+    }
+
+    $existingAvailabilityCourse = MemberCourse::where([["teacher_id", $teacher_id], ["status", 7]])->first();
+
+    if ($existingAvailabilityCourse) {
+        $existingSchedule = json_decode($existingAvailabilityCourse->schedule);
+
+        // Check for intersection
+        $intersection = array_intersect($int_array, $existingSchedule);
+
+        // Return false if there is an intersection
+        if (!empty($intersection)) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 function checkSessions($newTime, $endTime, $sessions)
@@ -84,7 +120,7 @@ function checkSessions($newTime, $endTime, $sessions)
     return $result;
 }
 
-function checkCourses($newTime, $endTime, $default_courses)
+function checkCourses($newTime, $endTime, $default_courses, $includeDate)
 {
     $result = [
         "status" => true,
@@ -96,22 +132,61 @@ function checkCourses($newTime, $endTime, $default_courses)
         $schedule = json_decode($course->schedule);
 
         foreach ($schedule as $schedule_day) {
+            // Parse the student's schedule start time
             $studentScheduleStart = Carbon::createFromFormat('l H:i', date('l H:i', strtotime("$schedule_day->value $schedule_day->time")), $course->parent->timezone);
 
+            // Convert to teacher's timezone
             $teacherScheduleStart = $studentScheduleStart->copy()->setTimezone($course->teacher->timezone);
             $teacherScheduleEnd = $teacherScheduleStart->copy()->addMinutes($schedule_day->duration);
 
+            if ($includeDate) {
+                // Compare with date included
+                $newTimeCarbon = Carbon::parse($newTime);
+                $endTimeCarbon = Carbon::parse($endTime);
+            } else {
+                // Compare only the time parts
+                $newTimeCarbon = Carbon::createFromFormat('H:i', Carbon::parse($newTime)->format('H:i'));
+                $endTimeCarbon = Carbon::createFromFormat('H:i', Carbon::parse($endTime)->format('H:i'));
+
+                $teacherScheduleStart = Carbon::createFromFormat('H:i', $teacherScheduleStart->format('H:i'));
+                $teacherScheduleEnd = Carbon::createFromFormat('H:i', $teacherScheduleEnd->format('H:i'));
+            }
+
+//            return [$newTimeCarbon, $endTimeCarbon, $teacherScheduleStart, $teacherScheduleEnd];
+
             if (
-                ($newTime < $teacherScheduleEnd && $endTime > $teacherScheduleStart)
-                || ($newTime >= $teacherScheduleStart && $endTime <= $teacherScheduleEnd)
+                ($newTimeCarbon < $teacherScheduleEnd && $endTimeCarbon > $teacherScheduleStart)
+                || ($newTimeCarbon >= $teacherScheduleStart && $endTimeCarbon <= $teacherScheduleEnd)
             ) {
                 $message = "Teacher is not available he has a <b>Default Course Class</b> from <b>" . $teacherScheduleStart->format('l, H:i') . "</b> to <b>" . $teacherScheduleEnd->format('l, H:i') . "</b> (in teacher timezone) " . "with <a target='_blank' href='" . route('management.members.show', $course->family_member_id) . "'>" . student_name($course->family_member_id) . "</a>";
                 $result["status"] = false;
                 $result["conflicted_courses_number"] += 1;
-                $result["courses"][] = "$message";
+                $result["courses"][] = $message;
             }
         }
     }
 
     return $result;
+}
+
+function convertIntToDaytime($int)  // 90
+{
+    $day = (int)($int / 96);
+
+    $initial_time = Carbon::parse("12:00 AM");
+    $time = $initial_time->addMinutes(15 * ($int % 96))->format("H:i"); // will return time -2 hours   ^_^
+
+    return [$day, $time];
+}
+
+function convertDaytimeToInt($day, $time) // "13:45" , [0, 1, ...]
+{
+    $index = 0;
+
+    $index += $day * 96;
+
+    $initial_time = Carbon::parse("12:00 AM");
+    $index += $initial_time->diffInMinutes(Carbon::parse($time)) / 15;
+
+    return $index;
 }

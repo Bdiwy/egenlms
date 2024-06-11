@@ -17,6 +17,9 @@
 @permission('add-invoice')
 
 @section('content')
+{{--    @if(!is_null($payment_me))--}}
+{{--        <span>you must enter payment methods</span>--}}
+{{--    @endif--}}
     <form id="invoice-form" action="{{ route('management.invoices.store') }}" method="POST">
         <div class="row invoice-add">
             @csrf
@@ -312,15 +315,14 @@
             <div class="col-lg-3 col-12 invoice-actions">
                 <div class="card mb-4">
                     <div class="card-body">
-
                         <div>
                             <p class="mb-2">Accept payments via</p>
                             <select class="form-select mb-4" name="paymentMethod">
+                                    <option value="0">As Profile</option>
                                 @foreach(Payment_mode::select('id', 'name')->get() as $payment_method)
                                     <option value="{{$payment_method->id}}">{{$payment_method->name}}</option>
                                 @endforeach
                             </select>
-
                         </div>
                         <button type="submit" class="btn btn-primary d-grid w-100 mb-3">
                                 <span class="d-flex align-items-center justify-content-center text-nowrap">

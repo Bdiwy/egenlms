@@ -107,11 +107,12 @@
                                                 </a>
                                             </li>
                                             <li>
+                                                @if($data->status == "Active" && $student->status == "Active")
                                                 <a href="{{ route('management.members.member_courses.create', [$data->id, $student->id]) }}"
                                                    class="dropdown-item">
                                                     <i class="fa-solid fa-plus"></i> Add Courses
-
                                                 </a>
+                                                @endif
                                             </li>
                                             <li>
                                                 <a href="{{ route('management.trials.create', $student->id) }}"

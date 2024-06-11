@@ -307,6 +307,8 @@
                                                                href="javascript:void(0);"><i class='bx bx-check'></i>
                                                                 Attend Class</a>
                                                         @endif
+
+
                                                             <a class="dropdown-item cancelMarkClass"
                                                                data-class_date="{{ $item->student_date }}"
                                                                data-class_time="{{ $item->student_time }}"
@@ -323,6 +325,7 @@
                                                                data-type="{{ $item->type }}"
                                                                href="javascript:void(0);"><i class='bx bx-x'></i>
                                                                 Cancel Class</a>
+
                                                         @if (in_array($item->status, [1, 2]))
 
                                                             @php

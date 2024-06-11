@@ -26,8 +26,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Returning ({{ $returning->count() }})</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         @foreach ($returning->limit(3)->get() as $reqy)
@@ -63,7 +63,7 @@
                                             $today = Carbon::parse(now(system_tz()));
                                             $returned_date = Carbon::parse($reqy->returned_at);
                                             if ($returned_date->isSameDay($today)) {
-                                                echo $displayDate = 'Today';
+//                                                echo $displayDate = 'Today';
                                             } elseif ($returned_date->isNextDay($today)) {
                                                 echo $displayDate = 'Tomorrow';
                                             } else {
@@ -101,8 +101,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Trial requests ({{ $trial_requests->count() }})</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         @foreach ($trial_requests->limit(3)->get() as $reqy)
@@ -156,8 +156,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Conflicts ({{ $conflicts->count() }})</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         @foreach ($conflicts->limit(3)->get() as $reqy)
@@ -216,8 +216,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Teacher requests ({{ $teacher_requests->count() }})</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         @foreach ($teacher_requests->limit(3)->get() as $reqy)
@@ -263,8 +263,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Cancel request ({{ $requesty_classes->count() }})</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         @foreach ($requesty_classes->limit(3)->get() as $reqy)
@@ -329,8 +329,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Open Schedule Request</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -385,8 +385,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Active&unpaid Courses</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -439,8 +439,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Courses no invoice</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
@@ -491,8 +491,8 @@
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
                 <h5 class="text-body mb-0 me-auto">Total Queues ({{ $queues___notify->count() }})</h5>
-                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"
-                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>
+{{--                <a href="javascript:void(0)" class="dropdown-notifications-all text-body" data-bs-toggle="tooltip"--}}
+{{--                   data-bs-placement="top" title="Mark all as read"><i class="bx fs-4 bx-envelope-open"></i></a>--}}
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">

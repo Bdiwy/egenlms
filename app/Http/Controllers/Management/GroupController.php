@@ -446,7 +446,7 @@ class GroupController extends Controller
         try {
             DB::beginTransaction();
             $group = Group::with('teacherSessions')->findOrFail($group_id);
-            $student = FamilyMembers::with(['parent' => fn($query) => $query->select('id', 'timezone')])
+            $student = FamilyMembers::with(['parent' => fn($query) => $query->select('id', 'timezone', 'currency')])
                 ->select('parent_id', 'id')
                 ->find($request->student_id);
             $old_students = $group->students;
@@ -480,6 +480,26 @@ class GroupController extends Controller
 
                 GroupSessions::create($NewGroupsession);
             }
+
+            $parentProfile = $student->parent;
+            $total_price = $group->s_hour_rate * $group->total_hours;
+            // send invoices
+            $prfix = substr(system_details()->company_name, 0, 2);
+            $serialNumber = $prfix . random_int(10000, 99999);
+            while (Invoice::where('serial', $serialNumber)->exists()) {
+                $serialNumber = $prfix . random_int(10000, 99999);
+            }
+            $invoice = new Invoice();
+            $invoice->serial = $serialNumber;
+            $invoice->price = $total_price;
+            $invoice->currency = $parentProfile->currency;
+            $invoice->status = 0;
+            $invoice->due_date = date('Y-m-d', time());
+            $invoice->parent_id = $parentProfile->id;
+            $invoice->group_id = $group->id;
+            $invoice->save();
+
+            $this->sendInvoiceNotificationByAllMethods($parentProfile->id, $invoice->id);
 
             DB::commit();
             session()->flash('success', 'Student Added Successfully');
