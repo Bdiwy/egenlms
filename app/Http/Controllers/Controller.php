@@ -184,19 +184,32 @@ class Controller extends BaseController
             $discount = !is_null($total_discount) ? "*Remise:* $total_discount $currency\n" : "";
         }
 
+        if ($parent->lang == '1'){
+            if (is_null($type)) {
+                $header = "Payment Request";
+            } else {
+                $header = "Payment Reminder";
+            }
+        }elseif ($parent->lang == '2'){
+            if (is_null($type)) {
+                $header = "طلب دفع";
+            } else {
+                $header = "تذكير بالدفع";
+            }
+        }elseif ($parent->lang == '3'){
+            if (is_null($type)) {
+                $header = "Demande de paiement";
+            } else {
+                $header = "Rappel de paiement";
+            }
+            }
 
-        if (is_null($type)) {
-            $header = "Payment Request";
-        } else {
-            $header = "Payment Reminder";
-        }
 //        return $paymentType;
         switch ($paymentType) {
             case 1:  // paypal
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 break;
             case 2: // stripe
-
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
             case 3: // custom
@@ -216,8 +229,7 @@ class Controller extends BaseController
             default:
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
-
-        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
+         $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
             if ($parent->lang == '1'){
                 $message =
                     "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n"
@@ -244,8 +256,6 @@ class Controller extends BaseController
                         "\n\nVeuillez payer votre facture en cliquant sur le lien ci-dessous.\n\n" . $payment_route : $payment_method_details->key1)
                     . "\n\n" . system_details()->company_name . " équipe de support";
             }
-
-
         $email = $parent->email;
         if ($parent->lang == '1'){
         $emailData = [
@@ -1682,7 +1692,7 @@ class Controller extends BaseController
 
                 $total_member_course_hours = $total_course_duration / 60;
                 if ($course_type == "0") {
-                    $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 }
@@ -1891,11 +1901,7 @@ class Controller extends BaseController
                     $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
-            $total_member_course_hours = $total_course_duration / 60;
-            if ($course_type == "2") {
-                // subscription
-                $total_member_course_price = $parent->hour_rate * $default_course->total_hours;;
-            }
+            $total_member_course_price = $parent->hour_rate * $default_course->total_hours;;
             $new_course->price = $total_member_course_price;
             $new_course->save();
             foreach ($dates as $schedual_item) {
@@ -2400,6 +2406,7 @@ class Controller extends BaseController
         }
             if ($language == '1'){
                 $emailData = [
+                    "messageto" => $reciever == 0 ? $parentName : $teacherName,
                     "lang"=>$language,
                     "parentName" => $parentName,
                     "studentName" => $studentName,
@@ -2410,6 +2417,7 @@ class Controller extends BaseController
 
             }elseif($language == '2'){
                 $emailData = [
+                    "messageto" => $reciever == 0 ? $parentName_ar : $teacherName_ar,
                     "lang"=>$language,
                     "parentName" => $parentName_ar,
                     "studentName" => $studentName_ar,
@@ -2421,6 +2429,7 @@ class Controller extends BaseController
 
             }elseif($language == '3'){
                 $emailData = [
+                    "messageto" => $reciever == 0 ? $parentName : $teacherName,
                     "lang"=>$language,
                     "parentName" => $parentName,
                     "studentName" => $studentName,
@@ -2766,14 +2775,16 @@ class Controller extends BaseController
            // Arabic Message
            $emailMessage = "تم دفع الفاتورة بنجاح";
            $emailData = [
-               "parent_name" => $type == 0 ? $parent_name : "Management",
+               "lang"=> $parent->lang,
+               "parent_name" => $type == 0 ? $parent_name_ar : "الادارة",
                "message" => $emailMessage,
            ];
        }elseif ($parent->lang == '3'){
            // French Message
            $emailMessage = "La facture a été payée avec succès";
            $emailData = [
-               "parent_name" => $type == 0 ? $parent_name_ar : "Management",
+               "lang"=> $parent->lang,
+               "parent_name" => $type == 0 ? $parent_name_ar : "Gestion",
                "message" => $emailMessage,
            ];
        }

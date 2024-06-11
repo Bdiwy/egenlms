@@ -113,6 +113,7 @@
                     <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="dropdown-item"><i
                             class="fa-regular fa-pen-to-square me-1"></i> Edit profile</a>
                 </li>
+
             </ul>
         </div>
     </li>

@@ -349,7 +349,7 @@ $(function () {
                 minDate: "today",
             });
         }
-        if ($(this).data("course_type") == 0) {
+        if ($(this).data("course_type") == 0 ||1 ||2) {
             $("#flexCheckDefault5").attr("disabled", true);
             $("#flexCheckDefault5").attr("checked", false);
             $("#flexCheckDefault6").attr("checked", true);
@@ -363,6 +363,7 @@ $(function () {
                 maxDate: $(this).data("invoice_date"),
             });
         }
+
         var classDate = $(this).data("class_date");
         var ClassTime = $(this).data("class_time");
         // alert(session_class_id);

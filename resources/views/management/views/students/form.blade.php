@@ -82,42 +82,58 @@
         <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
             data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
             <option disabled selected>Choose gender</option>
+
             <option @if (isset($item) && $item->gender == 'male') selected @endif value="male">Male</option>
             <option @if (isset($item) && $item->gender == 'female') selected @endif value="female">Female</option>
         </select>
     </div>
 
     @if (!isset($item))
-
         <div class="col-md-6">
             <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
             <select name="status" id="status"
                     class="form-select form-select-solid select2{{ $errors->has('status') ? ' is-invalid' : null }}"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose status">
-                {{--            <option disabled selected>Select status</option> --}}
-                @foreach ($status as $stat)
-                    <option @if (isset($item) && $stat->name == $item->status) selected @endif value="{{ $stat->name }}">
-                        {{ $stat->name }}
-                    </option>
-                @endforeach
+                <option @if(isset($item) && $item->status == "Active")
+                            selected
+                        @endif
+                        value="Active"> Active
+                </option>
+                <option @if(isset($item) && $item->status == "Incomplete")
+                            selected
+                        @endif
+                        value="Incomplete"> Incomplete
+                </option>
+                <option @if(isset($item) && $item->status == "Deactive")
+                            selected
+                        @endif
+                        value="Deactive"> Deactive
+                </option>
             </select>
         </div>
     @else
-        @if (!is_null($status))
             <div class="col-md-6">
                 <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
                 <select name="status" id="status"
                     class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose status">
-                    {{--            <option disabled selected>Select status</option> --}}
-                    @foreach ($status as $stat)
-                        <option @if (isset($item) && $stat->name == $item->status) selected @endif value="{{ $stat->name }}">
-                            {{ $stat->name }}
-                        </option>
-                    @endforeach
+                    <option @if(isset($item) && $item->status == "Active")
+                                selected
+                            @endif
+                            value="Active"> Active
+                    </option>
+                    <option @if(isset($item) && $item->status == "Incomplete")
+                                selected
+                            @endif
+                            value="Incomplete"> Incomplete
+                    </option>
+                    <option @if(isset($item) && $item->status == "Deactive")
+                                selected
+                            @endif
+                            value="Deactive"> Deactive
+                    </option>
                 </select>
-            </div>
-        @endif
+            </div>S
     @endif
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>

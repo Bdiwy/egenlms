@@ -623,7 +623,7 @@ public function getTeacherSchedule($teacher_id)
         if ($payment_mode->payment_method != 2) {
             $payment_mode = Payment_mode::where('payment_method', 2)->first();
         }
-        $secdrft = $this->createStripeOrderSecetKey($data, $payment_mode->key2);
+          $secdrft = $this->createStripeOrderSecetKey($data, $payment_mode->key2);
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft', 'payment_mode'));
     }
 
@@ -697,9 +697,11 @@ public function getTeacherSchedule($teacher_id)
             MemberCourse::where('has_invoice', $invoice->id)->update([
                 'status' => '1'
             ]);
-            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
-                'class_status' => '1'
-            ]);
+            if (!is_null($invoice->member_course_id)) {
+                MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                    'class_status' => '1'
+                ]);
+            }
 
             $depart = Transaction::create([
                 "head" => 'Invoice',
@@ -739,6 +741,7 @@ public function getTeacherSchedule($teacher_id)
 
     public function success(Request $request)
     {
+
         if ($request->orderStatus == 'COMPLETED') {
             $invoice = Invoice::where('serial', $request->serial)->first();
             if (!$invoice) {
@@ -755,7 +758,6 @@ public function getTeacherSchedule($teacher_id)
                 'transactionId' => ["required"],
             ]);
 
-
             DB::beginTransaction();
             Invoice::where('serial', $request->serial)->update([
                 'status' => '1'
@@ -763,9 +765,12 @@ public function getTeacherSchedule($teacher_id)
             MemberCourse::where('has_invoice', $invoice->id)->update([
                 'status' => '1'
             ]);
-            MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
-                'class_status' => '1'
-            ]);
+            if (!is_null($invoice->member_course_id)){
+                MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
+                    'class_status' => '1'
+                ]);
+            }
+
 
             $depart = Transaction::create([
                 "head" => 'Invoice',

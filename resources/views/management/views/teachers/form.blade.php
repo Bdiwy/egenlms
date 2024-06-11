@@ -100,6 +100,16 @@
                         @endif
                         value="Active"> Active
                 </option>
+            <option @if(isset($item) && $item->status == "Incomplete")
+                        selected
+                    @endif
+                    value="Incomplete"> Incomplete
+            </option>
+            <option @if(isset($item) && $item->status == "Unconfirmed")
+                        selected
+                    @endif
+                    value="Unconfirmed"> Unconfirmed
+            </option>
             <option @if(isset($item) && $item->status == "Deactive")
                             selected
                         @endif
