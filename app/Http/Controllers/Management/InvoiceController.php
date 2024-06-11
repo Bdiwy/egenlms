@@ -321,6 +321,8 @@ if ($request->has('date_range')){
 
     public function store(Request $request)
     {
+//        return $request;
+
 
         $request->validate([
             'serial' => 'required',
@@ -334,7 +336,14 @@ if ($request->has('date_range')){
             'paymentMethod' => 'required|numeric',
             'custom_invoices' => 'nullable',
         ]);
-
+        $parent = Student::find($request->parent_id);
+        if ($request->paymentMethod == "0" && is_null($parent->payment_method)){
+            session()->flash('danger', 'You do not have any valid payment method.');
+            return redirect()->back();
+        }
+        if ($request->paymentMethod =="0" && !is_null($parent->payment_method )) {
+            $request->merge(['paymentMethod' => $parent->payment_method]);
+        }
          $parent = Student::find($request->parent_id);
          $currency = $parent->currency;
         try {
@@ -388,8 +397,18 @@ if ($request->has('date_range')){
 //
 //            return $collective_invoice->id;
             if ($request->has('sendMessage') and $request->sendMessage == '1') {
-                $this->sendInvoiceNotificationByAllMethods($request->parent_id, $collective_invoice->id,null, $request->paymentMethod  );
-            }
+                if(!is_null($parent->payment_method)){
+                    $this->sendInvoiceNotificationByAllMethods(
+                        $request->parent_id,
+                        $collective_invoice->id,
+                        null,  // Assuming no specific type is needed
+                        $request->paymentMethod
+                    );
+                }else{
+                    session()->flash('danger', 'You should enter payment method.');
+                    return redirect()->back();
+                }
+                           }
 
             DB::commit();
 

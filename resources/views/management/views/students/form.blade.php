@@ -1,4 +1,7 @@
-@php use App\Models\State;use App\Models\Timezone; @endphp
+@php
+    use App\Models\State;
+    use App\Models\Timezone;
+@endphp
 <div class="row">
     <div class="col-12">
         <div class="">
@@ -46,7 +49,7 @@
                 $otherEmails = isset($item->emails) ? $item->emails : '';
             @endphp
             <input id="TagifyBasic1" class="form-control" name="email" placeholder="Press Enter To Add More  Email(s)"
-                   value="{{ $mainEmail . $otherEmails }}"/>
+                value="{{ $mainEmail . $otherEmails }}" />
         </div>
     </div>
 
@@ -62,7 +65,7 @@
             {{-- <div class="col-md-6 mb-4"> --}}
             <label for="TagifyBasic" class="fw-bolde mt-3">Phone</label>
             <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
-                   value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}"/>
+                value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}" />
             {{-- </div> --}}
         </div>
 
@@ -77,29 +80,60 @@
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Parent gender</label><small> [optional]</small>
         <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
-                data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
+            data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
             <option disabled selected>Choose gender</option>
+
             <option @if (isset($item) && $item->gender == 'male') selected @endif value="male">Male</option>
             <option @if (isset($item) && $item->gender == 'female') selected @endif value="female">Female</option>
         </select>
     </div>
 
     @if (!isset($item))
-
         <div class="col-md-6">
             <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
             <select name="status" id="status"
-                    class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
+                    class="form-select form-select-solid select2{{ $errors->has('status') ? ' is-invalid' : null }}"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose status">
-                {{--            <option disabled selected>Select status</option> --}}
-                @foreach ($status as $stat)
-                    <option @if (isset($item) && $stat->name == $item->status) selected
-                            @endif value="{{ $stat->name }}">
-                        {{ $stat->name }}
-                    </option>
-                @endforeach
+                <option @if(isset($item) && $item->status == "Active")
+                            selected
+                        @endif
+                        value="Active"> Active
+                </option>
+                <option @if(isset($item) && $item->status == "Incomplete")
+                            selected
+                        @endif
+                        value="Incomplete"> Incomplete
+                </option>
+                <option @if(isset($item) && $item->status == "Deactive")
+                            selected
+                        @endif
+                        value="Deactive"> Deactive
+                </option>
             </select>
         </div>
+    @else
+            <div class="col-md-6">
+                <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
+                <select name="status" id="status"
+                    class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose status">
+                    <option @if(isset($item) && $item->status == "Active")
+                                selected
+                            @endif
+                            value="Active"> Active
+                    </option>
+                    <option @if(isset($item) && $item->status == "Incomplete")
+                                selected
+                            @endif
+                            value="Incomplete"> Incomplete
+                    </option>
+                    <option @if(isset($item) && $item->status == "Deactive")
+                                selected
+                            @endif
+                            value="Deactive"> Deactive
+                    </option>
+                </select>
+            </div>S
     @endif
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>
@@ -134,14 +168,14 @@
             <div class="mb-10 fv-row">
                 <label class="fw-bolder" for="country_select">Parent Country<b class="text-danger">*</b></label>
                 <select name="country" id="country_select"
-                        class="form-select form-select-solid {{ $errors->has('country') ? ' is-invalid' : null }}"
-                        required
-                        data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
+                        class="form-select form-select-solid select2{{ $errors->has('country') ? ' is-invalid' : null }}"
+                        required data-token="{{ csrf_token() }}" data-control="select2" data-hide-search="true"
                         data-placeholder="Choose country">
                     <option disabled selected>Choose country</option>
                     @foreach ($countries as $country)
+
                         <option @if (old('country') == $country->id) selected
-                                @elseif($country->id == '67' && !old('country') && (!isset($item) || !$item->country))selected
+                                @elseif($country->id == '235' && !old('country') && (!isset($item) || !$item->country))selected
                                 @endif value="{{ $country->id }}">
 
                             {{ $country->name }}</option>
@@ -153,15 +187,16 @@
             <div class="mb-10 fv-row">
                 <label class="fw-bolder" for="city_select">Parent city<b class="text-danger">*</b></label>
                 <select name="city" id="city_select" required
-                        class="form-select form-select-solid {{ $errors->has('city') ? ' is-invalid' : null }}"
+                        class="form-select form-select-solid select2 {{ $errors->has('city') ? ' is-invalid' : null }}"
                         data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                     <option disabled selected>Choose country first</option>
                     @php
                         $cities = State::select('id', 'name')->where('country_id', old('country'))->get();
-                        $citiesD = App\Models\State::select('id', 'name')->where('country_id', '67')->get();
+                        $citiesD = App\Models\State::select('id', 'name')->where('country_id', '235')->get();
 
                     @endphp
                     @if (old('country'))
+
                         @foreach($cities as $city)
                             <option @if($city->id == old('city')) selected @endif value="{{ $city->id }}">
                                 {{ $city->name }}
@@ -169,7 +204,7 @@
                         @endforeach
                     @else
                         @foreach($citiesD as $city)
-                            <option @if($city->id == '1160') selected @elseif(
+                            <option @if($city->id == '4447') selected @elseif(
                                  isset($item) && $item->city == $city->id)
                                 selected
                                     @elseif($city->name == 'Giza' && !old('city') && (!isset($item) || !$item->city))
@@ -186,14 +221,15 @@
             <div class="mb-0 fv-row">
                 <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From UTC)</small>
                 <select name="timezone" id="timezone_select" data-token="{{ csrf_token() }}" required
-                        class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid"
+                        class="{{ $errors->has('timezone') ? ' is-invalid' : null }} form-select form-select-solid select2"
                         data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                     <option disabled selected>Choose country first</option>
                     @php
                         $timezones = Timezone::select('id', 'name')->where('country_id', old('country'))->get();
-                        $timezonesdefault = App\Models\Timezone::select('id', 'name')->where('country_id', '67')->get();
+                        $timezonesdefault = App\Models\Timezone::select('id', 'name')->where('country_id', '235')->get();
 
                     @endphp
+
                     @if(old('country'))
                     @foreach($timezones as $timezone)
                         <option @if($timezone->name == old('timezone')) selected
@@ -220,7 +256,7 @@
                     'class' => 'form-control' . ($errors->has('timezone_diff') ? ' is-invalid' : null),
                 ]) !!}
                 @else
-                    {!!Form::text('timezone_diff', 0, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!}
+                    {!!Form::text('timezone_diff', -1, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!}
                 @endif
             </div>
         </div>
@@ -268,8 +304,7 @@
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>
             <select name="payment_method" class="form-select form-select-solid" data-control="select2">
                 @foreach ($payment_mode as $mode)
-                    <option @if (isset($item) && $item->payment_method == $mode->id) selected
-                            @endif value="{{ $mode->id }}">
+                    <option @if (isset($item) && $item->payment_method == $mode->id) selected @endif value="{{ $mode->id }}">
                         {{ $mode->name }}</option>
                 @endforeach
             </select>
@@ -279,10 +314,9 @@
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Currency<b class="text-danger"></b></label>
             <select name="currency" id="currancy_select" class="form-select form-select-solid"
-                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 @foreach ($currency as $cur)
-                    <option @if ((isset($item) && $item->currency == $cur->code) ||$cur->code=='USD' ) selected
-                            @endif value='{{ $cur->code }}'>
+                    <option @if ((isset($item) && $item->currency == $cur->code) || $cur->code == 'USD') selected @endif value='{{ $cur->code }}'>
                         {{ $cur->name }} - {{ $cur->symbol }} ({{ $cur->symbol_native }})
                     </option>
                 @endforeach
@@ -305,17 +339,17 @@
         <div class="d-grid gap-1 mt-3 d-flex">
             <div class="form-check form-check-success me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="0" id="monthly"
-                       @if (old('course_type') == 0 or isset($item) and $item->course_type == 0) checked @endif />
+                    @if (old('course_type') == 0 or isset($item) and $item->course_type == 0) checked @endif />
                 <label class="form-check-label" for="monthly">Monthly Subscription</label>
             </div>
             <div class="form-check form-check-warning me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc"
-                       @if (old('course_type') == 1 or isset($item) and $item->course_type == 1) checked @endif />
+                    @if (old('course_type') == 1 or isset($item) and $item->course_type == 1) checked @endif />
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
                 <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
-                       @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
+                    @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
                 <label class="form-check-label" for="h_sub">Hours Subscription</label>
             </div>
         </div>
@@ -326,7 +360,7 @@
             <label class="fw-bolder mt-3">Hour rate<b class="text-danger">*</b></label>
             {!! Form::number('hour_rate', null, [
                 'id' => 'hour_rate',
-                'step' => '0.001',
+                'step' => 'any',
                 'placeholder' => 'Hour Rate',
                 'class' => 'form-control',
             ]) !!}
@@ -381,7 +415,7 @@
 
 </div>
 <script>
-    document.getElementById('addEmailButton').addEventListener('click', function () {
+    document.getElementById('addEmailButton').addEventListener('click', function() {
         // Clone the last email input
         const lastEmailInput = document.querySelector('.tagify-email-list:last-child');
         const clonedEmailInput = lastEmailInput.cloneNode(true);

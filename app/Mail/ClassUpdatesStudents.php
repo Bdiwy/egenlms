@@ -48,7 +48,7 @@ class ClassUpdatesStudents extends Mailable
     public function content()
     {
         return new Content(
-            view: 'view.emails.classupdate',
+            view: 'management.emails.classupdate',
             with: [
                 "data" => $this->emailData
             ]

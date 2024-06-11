@@ -18,10 +18,12 @@ class ConfirmedPaid extends Mailable
      *
      * @return void
      */
-    public $message;
-    public function __construct($message)
+    public $emailData;
+    public function __construct($emailData)
     {
-        $this->message=$message;
+        $this->emailData = $emailData;
+        $this->onQueue('default');
+
         //
     }
 
@@ -48,7 +50,7 @@ class ConfirmedPaid extends Mailable
         return new Content(
             view: 'management.emails.ConfirmedPaid',
             with:[
-                'data'=> $this->message,
+                'data'=> $this->emailData,
             ]
         );
     }

@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers\Management;
 
-use App\Models\Conflicts;
-use App\Models\Language;
-use App\Models\MemberCourse;
-use App\Models\MemberCourseDetails;
-use App\Models\Student;
-use Carbon\Carbon;
-use App\Models\Course;
-use App\Models\Teacher;
-use App\Models\UserCategory;
 use DB;
 use Exception;
+use Carbon\Carbon;
+use App\Models\Course;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\Language;
+use App\Models\Conflicts;
+use App\Models\MemberCourse;
+use App\Models\UserCategory;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\Whatsapp_sender;
 use App\Models\Schedule_request;
+use App\Models\DefaultMemberCourse;
+use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
-
+use Illuminate\Support\Facades\Log;
 
 class SearchScheduleController extends Controller
 {
@@ -50,6 +51,7 @@ class SearchScheduleController extends Controller
 
     public function search_available_teacher(Request $request)
     {
+        // return $request;
         $request->validate([
             'from' => 'required',
             'to' => 'required',
@@ -58,7 +60,10 @@ class SearchScheduleController extends Controller
 
         $from = $request->from;
         $to = $request->to;
+        $duration = Carbon::parse($from)->diffInSeconds(Carbon::parse($to)) / 60;
         $category_selected = $request->category_selected;
+        $filter_by_available = $request->filter_by_available;
+        $filter_by_courses = $request->filter_by_courses;
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
 
         if (collect($category_selected)->contains('all')) {
@@ -75,7 +80,26 @@ class SearchScheduleController extends Controller
             $teachers = Teacher::select('id', 'last_name', 'first_name')->whereIn('id', $finalUniqueMemberIds)->get();
         }
 
-        return view('management.views.searchschedule.result_search', compact('from', 'to', 'teachers', 'category_selected', 'teachercategory'));
+        $teachers = $teachers->reject(function ($teacher) use ($from, $duration, $to, $filter_by_courses, $filter_by_available) {
+            if (!is_null($filter_by_courses)) {
+                $default_courses = MemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+                    ->where('teacher_id', $teacher->id)
+                    ->whereIn('status', ['0', '1', '2'])
+                    ->get();
+
+                $result = checkAvailablitiyTeacher($from, $duration, $default_courses, [], includeDate: false);
+                return !$result[0];
+            }
+
+            if (!is_null($filter_by_available)) {
+                $availability_result = checkAvailability($from, $to, [0, 1, 2, 3, 4, 5, 6], $teacher->id);
+                return !$availability_result;
+            }
+
+            return false;
+        });
+
+        return view('management.views.searchschedule.result_search', compact('from', 'to', 'teachers', 'category_selected', 'teachercategory', 'filter_by_available', 'filter_by_courses'));
     }
 
     public function search_in_category_teacher(Request $request)
@@ -132,6 +156,7 @@ class SearchScheduleController extends Controller
             'status' => 1
         ]);
     }
+
     public function search_in_category_student(Request $request)
     {
         $category_selected = $request->category;
@@ -186,17 +211,17 @@ class SearchScheduleController extends Controller
             'status' => 1
         ]);
     }
-
     public function store_request_schedule(Request $request)
     {
-        // return $request;
         try {
             DB::beginTransaction();
+
             $request->validate([
                 'request_type' => 'required|numeric'
             ]);
+
             if ($request->request_type == '1') {
-                //  is classes request
+                // Class request
                 $request->validate([
                     'course_id' => 'required|numeric',
                     'start_date' => 'required|date',
@@ -204,9 +229,11 @@ class SearchScheduleController extends Controller
                     'teachers' => 'required|array|min:1',
                     'schedule' => 'required|array|min:1',
                 ]);
+
                 $schedule = array_filter($request->schedule, function ($item) {
                     return isset($item['value']);
                 });
+
                 $transformedArray = collect($schedule)->values()->map(function ($item) {
                     return [
                         "value" => $item["value"],
@@ -215,7 +242,7 @@ class SearchScheduleController extends Controller
                     ];
                 })->all();
 
-                // If you want to convert it to JSON format
+                // Convert to JSON format
                 $transformedJson = json_encode($transformedArray);
 
                 $insert = Schedule_request::create([
@@ -230,26 +257,27 @@ class SearchScheduleController extends Controller
                     "type" => $request->request_type
                 ]);
 
-
                 $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone', 'timezone')->whereIn('id', $request->teachers)->get();
                 $student = FamilyMembers::select('name', 'age')->where('id', $request->student_id)->first();
                 $fromTimezone = parent_tz($request->parent_id);
+
                 foreach ($teachers as $teacher) {
                     $teachername = $teacher->first_name . ' ' . $teacher->last_name;
                     $toTimezone = $teacher->timezone;
                     $output = '';
+
                     foreach ($transformedArray as $item) {
                         $timeParts = explode(':', $item["time"]);
 
                         if (count($timeParts) <= 1) {
-                            session()->flash('danger', 'someting went wrong times field on schedual is missing');
+                            session()->flash('danger', 'Something went wrong: time field in schedule is missing');
                             return back()->withInput();
                         }
 
-                        $currentDate = $this->getCurrentTimeInTimezone($fromTimezone); // Current date and time
-                        $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
-                        // Convert the time to the desired timezone
+                        $currentDate = $this->getCurrentTimeInTimezone($fromTimezone);
+                        $currentDate->setTime($timeParts[0], $timeParts[1], 0);
                         $convertedTime = $currentDate->addHours($this->getTimezoneDiff($fromTimezone, $toTimezone));
+
                         if ($convertedTime->isSameDay()) {
                             $day = day_name(day_code($item["value"]));
                         } else if ($convertedTime->isNextDay()) {
@@ -266,16 +294,15 @@ class SearchScheduleController extends Controller
                     $message = "Asslam Alikum T. *$teachername*\n*Regular Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\n" . $output . "*Course* :" . course_name($request->course_id) . "\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
                     $data = $this->whatsappSender(["$teacher->group_id", "$teacher->phone"], "$message");
-
                 }
+
                 DB::commit();
                 session()->flash('success', "Request sent successfully");
                 return redirect()->back();
             }
 
             if ($request->request_type == '2') {
-                //  is trial request
-                #1->classes ## 2->trial
+                // Trial request
                 $request->validate([
                     'course_id' => 'required|numeric',
                     'duration' => 'required',
@@ -284,6 +311,7 @@ class SearchScheduleController extends Controller
                     'time' => 'required',
                     'teachers' => 'required|array|min:1',
                 ]);
+
                 $insert = Schedule_request::create([
                     "student_id" => $request->student_id,
                     "parent_id" => $request->parent_id,
@@ -292,16 +320,15 @@ class SearchScheduleController extends Controller
                     "duration" => $request->duration,
                     "date" => $request->date,
                     "time" => $request->time,
-                    // "start_date" => $request->type,
-                    // "total_hours" => $request->type,
-                    // "schedule" => $request->type,
                     "accountant_statment" => $request->accounting_statement,
                     "type" => $request->request_type
                 ]);
+
                 $teachers = Teacher::select('id', 'first_name', 'last_name', 'group_id', 'phone', 'timezone')->whereIn('id', $request->teachers)->get();
                 $student = FamilyMembers::select('name', 'age')->where('id', $request->student_id)->first();
                 $datetime = date('Y-m-d H:i:s', strtotime("$request->date $request->time"));
                 $fromTimezone = parent_tz($request->parent_id);
+
                 foreach ($teachers as $teacher) {
                     $teachername = $teacher->first_name . ' ' . $teacher->last_name;
                     $toTimezone = $teacher->timezone;
@@ -309,18 +336,23 @@ class SearchScheduleController extends Controller
                     $message = "Asslam Alikum *$teachername*\n*Trial Class Request*\n\nStudent name: *" . $student->name . "*\nAge: *" . $student->age . "*\n\nDate: *" . date('Y-m-d', strtotime($teacherDateTime)) . "*\nTime: *" . date('h:i A', strtotime($teacherDateTime)) . "*\nCourse:" . course_name($request->course_id) . "\n\n\n*If you are available at this time, please click on this link*\n" . route('teacher.enroll_session_request', base64_encode($insert->id)) . "\n\n*" . system_details()->company_name . " Support team*";
 
                     $data = $this->whatsappSender(["$teacher->group_id", "$teacher->phone"], "$message");
-
                 }
+
                 DB::commit();
                 session()->flash('success', "Request sent successfully");
                 return redirect()->back();
             }
-        } catch (Exception $e) {
+
+        } catch (\Exception $e) { // \Exception instead of Exception
             DB::rollBack();
+            // Log the error
+            session()->flash('danger',  $e->getMessage());
+            return redirect()->back()->with('error', 'An error occurred. Please try again.');
         }
     }
 
-    public function show_memebrs_request()
+
+public function show_memebrs_request()
     {
         #1->classes ## 2->trial
         $data = Schedule_request::select('id', 'student_id', 'parent_id', 'members', 'members_accepted', 'message', 'course_id', 'duration', 'date', 'time', 'start_date', 'total_hours', 'schedule', 'accountant_statment', 'status', 'type')->where('type', '2')->get();
@@ -388,10 +420,7 @@ class SearchScheduleController extends Controller
                 "status" => '1',
                 "msg" => $arr
             ]);
-
         }
-
-
     }
 
     public function approveTeacherTrial(Request $request)
@@ -416,7 +445,6 @@ class SearchScheduleController extends Controller
         $courses = Course::select('name', 'id')->get();
         $previousTrial = MemberCourseDetails::where([['student_id', $student_id], ['type', '2']])->count();
         return view('management.views.trials.create', compact('courses', 'resource', 'teachers', 'familyMembers', 'parent_id', 'previousTrial', 'start_date', 'teacher_id', 'course_id', 'accountant_statment', 'request_duration', 'time', 'request_id', 'student', 'student_id'));
-
     }
 
     public function approveTeacherSchedule(Request $request)
@@ -465,5 +493,4 @@ class SearchScheduleController extends Controller
         session("success", "Request Deleted Successfully");
         return back();
     }
-
 }

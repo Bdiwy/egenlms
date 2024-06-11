@@ -47,7 +47,21 @@
                                                 </li>
                                                 <li>
                                                     <a class="dropdown-item"
-                                                        href="{{ route('management.teachers.status', 'Deactive') }}">
+                                                        href="{{ route('management.teachers.status', 'Unconfirmed') }}">
+                                                        <i class="fa-solid fa-person"></i> Teachers Under Training
+                                                        ({{ Teacher::where('status', 'Unconfirmed')->count() }})
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                       href="{{ route('management.teachers.status', 'Incomplete') }}">
+                                                        <i class="fa-solid fa-clipboard-list"></i> Incomplete Teachers
+                                                        ({{ Teacher::where('status', 'Incomplete')->count() }})
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item"
+                                                       href="{{ route('management.teachers.status', 'Deactive') }}">
                                                         <i class="fa-solid fa-xmark"></i> Deactive Teachers
                                                         ({{ Teacher::where('status', 'Deactive')->count() }})
                                                     </a>

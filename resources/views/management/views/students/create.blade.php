@@ -9,11 +9,14 @@
 @section('title', $resource['title'] . ' | ' . $resource['action'])
 
 @section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/pickr/pickr-themes.css') }}">
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/tagify/tagify.css')}}">
+
     <style>
         .flatpickr-months,.flatpickr-weekdays {
             display: none;
@@ -42,13 +45,16 @@
     @endsection
 @endpermission
 @section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/pickr/pickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/tagify/tagify.js') }}"></script>
     <script src="{{ asset('assets/js/forms-tagify.js')}}"></script>
-  <script>
+
+
+    <script>
         $(function() {
             'use strict';
 
@@ -57,10 +63,11 @@
                     `<span class="spinner-border text-white me-2 align-self-center loader-sm"></span> Loading ...`
                 );
             })
+            $('.select2').select2({});
 
         });
     </script>
-    <script>
+  <script>
         document.addEventListener("DOMContentLoaded", function() {
             const monthlySubscriptionForm = document.getElementById('monthly_form');
             const hoursPerCourseForm = document.getElementById('h_per_course_form');

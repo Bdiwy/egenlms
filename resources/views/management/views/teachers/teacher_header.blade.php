@@ -150,6 +150,17 @@
                     {{-- <a href="javascript:;" class="btn btn-primary me-3" data-bs-toggle="modal"
                         data-bs-target="#exampleModal">Complete profile</a> --}}
                     @endif
+                    @if($data->status != 'Active')
+                        <form action="{{ route('management.teachers.activate', $data->id) }}"
+                              style="display: inline-block" method="GET">
+                            <a href="#" class="activateStud btn btn-primary ms-2">
+                                @csrf
+                                @method('GET')
+                                <i class="bx bx-user-x"></i>
+                                Activate
+                            </a>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

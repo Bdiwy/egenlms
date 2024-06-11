@@ -101,7 +101,7 @@
                            value="{{$start_date}}"
                        @else
                            value="{{ old('start_date') }}" @endif
-                       />
+                />
             </div>
         </div>
 
@@ -205,6 +205,13 @@
                 </div>
             </div>
         @endif
+        <label class="fw-bolder mt-3">Count Cancel Available</label>
+        <select name="count" class="form-select">
+            <option @if(isset($memberCourse->count) && $memberCourse->count == '-1') selected @endif value="-1">Off</option>
+            @for($i = 0; $i <= 10; $i++)
+                <option @if(isset($memberCourse->count) && $memberCourse->count == $i) selected @endif value="{{ $i }}">{{ $i }}</option>
+            @endfor
+        </select>
 
         @if (isset($resource['action']) && $resource['action'] != 'Edit' && $parent->course_type != 0)
             <div class="input-group mt-3">
@@ -237,61 +244,87 @@
             }
         @endphp
 
-        @for ($i = 0; $i < 7; $i++)
-            <div class="input-group mb-4">
-                <div class="input-group-text">
-                    <input class="form-check-input day-select" type="checkbox" name="schedule[{{ $i }}][value]"
-                           {{ getDayNameChecked("$i", $data_schedule) }} value="{{ day_name($i, 'short') }}"
-                           id="flexCheckDefault{{ $i }}" aria-label="Checkbox for following text input">
-                    <label for="flexCheckDefault{{ $i }}" class="mt-1 ms-2"> {{ day_name($i) }} </label>
+        @if (count($data_schedule) > 0)
+            <div class="source-item">
+                <div data-repeater-list="schedule">
+                    @foreach($data_schedule as $schedule_day)
+                        @php
+                            $selected_day = day_code($schedule_day["value"]);
+                        @endphp
+                        <div data-repeater-item class="input-group mb-4 repeater-wrapper">
+                            <select class="form-control" name="value">
+                                @for ($i = 0; $i < 7; $i++)
+                                    <option value="{{ day_name($i, 'short') }}"
+                                            @if($i == $selected_day) selected @endif >{{ day_name($i) }}</option>
+                                @endfor
+                            </select>
+                            <input type="time" class="timeFlatpickr form-control" name="time"
+                                   @if ($edit) value="{{ getTimeChecked($selected_day, $data_schedule) }}"
+                                   @else
+                                       value="{{ date('H:i', strtotime('12:00')) }}"@endif>
+                            <select name="duration" required class="form-control">
+                                <option @if (getDurationChecked($i, $data_schedule) == '30') selected @endif value="30">
+                                    30
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '15') selected @endif value="15">
+                                    15
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '40') selected @endif value="40">
+                                    40
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '45') selected @endif value="45">
+                                    45
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '60') selected @endif value="60">
+                                    60
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '75') selected @endif value="75">
+                                    75
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '90') selected @endif value="90">
+                                    90
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '120') selected
+                                        @endif value="120">120
+                                </option>
+                                <option @if (getDurationChecked($i, $data_schedule) == '150') selected
+                                        @endif value="150">150
+                                </option>
+                            </select>
+                            <button type="button" data-repeater-delete class="btn btn-danger">Remove</button>
+                        </div>
+                    @endforeach
                 </div>
-                <input type="time" class="timeFlatpickr form-control" name="schedule[{{ $i }}][time]"
-                       @if ($edit) value="{{ getTimeChecked($i, $data_schedule) }}"
-                       @else
-                           value="{{ old('schedule[' . $i . '][time]') ? old('schedule[' . $i . '][time]') : '' }}" @endif>
-
-                <select name="schedule[{{ $i }}][duration]" required class="form-control">
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '30' or old('schedule[{{ $i }}][duration]') == '30') selected
-                        @endif value="30"> 30
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '15' or old('schedule[{{ $i }}][duration]') == '15') selected
-                        @endif value="15"> 15
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '40' or old('schedule[{{ $i }}][duration]') == '40') selected
-                        @endif value="40"> 40
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '45' or old('schedule[{{ $i }}][duration]') == '45') selected
-                        @endif value="45"> 45
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '60' or old('schedule[{{ $i }}][duration]') == '60') selected
-                        @endif value="60"> 60
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '75' or old('schedule[{{ $i }}][duration]') == '75') selected
-                        @endif value="75"> 75
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '90' or old('schedule[{{ $i }}][duration]') == '90') selected
-                        @endif value="90"> 90
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '120' or old('schedule[{{ $i }}][duration]') == '120') selected
-                        @endif value="120"> 120
-                    </option>
-                    <option
-                        @if (getDurationChecked($i, $data_schedule) == '150' or old('schedule[{{ $i }}][duration]') == '150') selected
-                        @endif value="150"> 150
-                    </option>
-                </select>
-                @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                @endif
+                <button type="button" data-repeater-create class="btn btn-primary">Add Schedule</button>
             </div>
-        @endfor
+        @else
+            <div class="source-item">
+                <div data-repeater-list="schedule">
+                    <div data-repeater-item class="input-group mb-4 repeater-wrapper">
+                        <select class="form-control" name="value">
+                            @for ($i = 0; $i < 7; $i++)
+                                <option value="{{ day_name($i, 'short') }}">{{ day_name($i) }}</option>
+                            @endfor
+                        </select>
+                        <input type="time" class="timeFlatpickr form-control" name="time"
+                               value="{{ date('H:i', strtotime('12:00')) }}">
+                        <select name="duration" required class="form-control">
+                            <option value="30">30</option>
+                            <option value="15">15</option>
+                            <option value="40">40</option>
+                            <option value="45">45</option>
+                            <option value="60">60</option>
+                            <option value="75">75</option>
+                            <option value="90">90</option>
+                            <option value="120">120</option>
+                            <option value="150">150</option>
+                        </select>
+                        <button type="button" data-repeater-delete class="btn btn-danger">Remove</button>
+                    </div>
+                </div>
+                <button type="button" data-repeater-create class="btn btn-primary">Add Schedule</button>
+            </div>
+        @endif
     </div>
 </div>
 
