@@ -6,7 +6,7 @@
             <h5>Tasks</h5>
             <div class="d-flex justify-content-center">
                 <button href="javascript:;" class="btn btn-primary me-3"data-bs-toggle="modal"
-                    data-bs-target="#taskModal">Create Task</a></button>
+                    data-bs-target="#taskModal">Create Task</button>
                 <select class="form-control" name="Filter1">
                     <option selected disabled>Filter Tasks By</option>
                     <option value="Teacher">Teacher</option>
@@ -30,6 +30,7 @@
                         </tr>
                     </thead>
                     <tbody>
+
                         @foreach ($tasks as $task)
                             <tr>
                                 <td>{{ date('Y-m-d', strtotime($task->created_at)) }}</td>
@@ -61,7 +62,6 @@
                                                     Edit
                                                 </a>
                                             </li>
-
                                             <li>
                                                 <a href="javascript:;" class="dropdown-item delete_note_btn">
                                                     <form

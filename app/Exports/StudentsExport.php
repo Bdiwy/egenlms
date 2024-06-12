@@ -15,11 +15,11 @@ class StudentsExport implements FromCollection, WithHeadings
     public function collection()
     {
 
-        $data = FamilyMembers::orderBy('id')->with('parent')->get();
+        $data = FamilyMembers::orderBy('name')->with('parent')->get();
         $new = [];
         $count = 1;
         foreach ($data as $item ) {
-            
+
             array_push($new,[
                 'id' => $count++,
                 'created_at' => Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A'),
@@ -27,7 +27,7 @@ class StudentsExport implements FromCollection, WithHeadings
                 'Parent' => $item->parent->first_name . ' ' . $item->parent->last_name,
                 'Timezone' => $item->parent->timezone,
                 'phone' => $item->parent->phone,
-                'Whatsapp_Group' => $item->parent->group_id,
+                'Whatsapp_Group' => $item->parent->group_name,
                 'age' => $item->age,
                 'gender' => $item->gender,
                 'status' => $item->status,
