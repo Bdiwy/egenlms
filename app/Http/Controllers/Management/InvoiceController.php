@@ -347,8 +347,9 @@ if ($request->has('date_range')){
                 session()->flash('danger', 'You do not have any valid payment method.');
                 return redirect()->back();
             }
-            else
-            $request->merge(['paymentMethod' => $parent->payment_method]);
+            else{
+                $request->merge(['paymentMethod' => $parent->payment_method]);
+            }
         }
          $parent = Student::find($request->parent_id);
          $currency = $parent->currency;

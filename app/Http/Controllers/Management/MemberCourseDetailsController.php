@@ -1162,6 +1162,8 @@ class MemberCourseDetailsController extends Controller
                 'note' => $request->note,
             ]);
 
+            $course = MemberCourseDetails::find($request->session_id)->member_course;
+            $course->update(['count_cancel'=> $course->count_cancel+1]);
             if ($request->makupclass == '0') {
                 // auto make-up
 
@@ -1170,6 +1172,7 @@ class MemberCourseDetailsController extends Controller
                 $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
                 $sourse__id_duration_cancle = $sourse__id_session->duration; ////  1
                 $sourse__id_session_day = MemberCourse::where('id', $sourse__id_session->member_course_id)->first();
+
                 $collection = json_decode($sourse__id_session_day->schedule);
                 // $nextValue = null;
                 // $found = false;
@@ -2118,6 +2121,7 @@ class MemberCourseDetailsController extends Controller
                 $count_cancle++;
             }
         }
+
         $cancel_alert=0;
         $timeline = Activity::where([['log_name', 'MemberCourses'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);

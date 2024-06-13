@@ -201,6 +201,19 @@
                                    id="course_edit_default"/>
                             <label class="form-check-label" for="course_edit_default">Default Course</label>
                         </div>
+
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="fw-bolder mt-3">Edit Invoice</label>
+                <div class="my-2">
+                    <div class="d-grid gap-1 mt-2 d-flex">
+                        <div class="form-check form-check-primary me-3">
+                            <input name="edit_invoice" class="form-check-input" type="checkbox" value="1"
+                                   id="course_edit_invoice"/>
+                            <label class="form-check-label" for="course_edit_invoice">Edit Invoice</label>
+                        </div>
                     </div>
                 </div>
             </div>

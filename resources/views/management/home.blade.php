@@ -314,6 +314,8 @@
                                                                data-class_time="{{ $item->student_time }}"
                                                                data-teacher_id="{{ $item->teacher_id }}"
                                                                data-duration="{{ $item->duration }}"
+                                                               data-count="{{ $item->member_course->count }}"
+                                                               data-cancel_count="{{ $item->member_course->count_cancel }}"
                                                                @if(is_null($item->group_id))
                                                                    data-course_type="{{$item->parent->course_type}}"
                                                                @if($item->parent->course_type == 0)
