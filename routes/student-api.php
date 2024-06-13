@@ -4,6 +4,7 @@ use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\Student\AuthController;
+use App\Http\Controllers\API\Student\ChatApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +45,12 @@ Route::controller(AuthController::class)->group(function () {
 
 
 
+    });
+    Route::prefix('auth/student')->controller(ChatApiController::class)->group(function () {
+        Route::post('/get-chats', 'chats');
+        Route::post('/get-messages', 'loadGroupMessages');
+        Route::post('sendMessage',  'sendMessage');
+        Route::DELETE('deleteMessage', 'deleteMessage');
     });
 
 });
