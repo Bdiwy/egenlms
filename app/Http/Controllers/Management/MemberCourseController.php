@@ -75,23 +75,30 @@ class MemberCourseController extends Controller
 
     public function indexFamilyMemberCourses(Request $request)
     {
-
+        $nameParts = explode(' ', $request->name);
         //        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
         if (is_null($request->name)) {
             $data = MemberCourse::orderBy('id', 'DESC')->with(
                 ['course' => function ($query) {
                     $query->get('name');
                 }, 'teacher' => function ($query) {
-                    $query->get('first_name', 'id');
+                    $query->get('first_name', 'id','last_name');
                 }, 'family_member' => function ($query) {
                     $query->get('name');
                 }]
             )->paginate(100);
         } else {
             $data = MemberCourse::orderBy('id', 'DESC')
-                ->when($request->name, function ($query) use ($request) {
-                    $query->whereHas('teacher', function ($query) use ($request) {
-                        $query->where('first_name', $request->name);
+                ->when($request->name, function ($query) use ($nameParts) {
+                    $query->whereHas('teacher', function ($query) use ($nameParts) {
+                        // Check if both first name and last name are provided
+                        if (count($nameParts) == 2) {
+                            $query->where('first_name', $nameParts[0])
+                                ->where('last_name', $nameParts[1]);
+                        } else {
+                            // If only one part is provided, assume it is the first name
+                            $query->where('first_name', $nameParts[0]);
+                        }
                     });
                 })
                 ->with([
@@ -99,7 +106,7 @@ class MemberCourseController extends Controller
                         $query->get('name');
                     },
                     'teacher' => function ($query) {
-                        $query->get('first_name', 'id');
+                        $query->get('first_name', 'id','last_name');
                     },
                     'family_member' => function ($query) {
                         $query->get('name');
@@ -109,10 +116,12 @@ class MemberCourseController extends Controller
         }
         $datas = MemberCourse::orderBy('id', 'DESC')->with([
             'teacher' => function ($query) {
-                $query->select('id', 'first_name'); // Ensure 'id' is included to maintain the relationship
+                $query->select('id', 'first_name','last_name'); // Ensure 'id' is included to maintain the relationship
             }
         ])->get();
-        $uniqueDatas = $datas->pluck('teacher.first_name')->unique()->values()->all();
+        $uniqueDatas = $datas->pluck('teacher')->map(function($teacher) {
+            return $teacher->first_name . ' ' . $teacher->last_name;
+        })->unique()->values()->all();
         $resource = $this->resource;
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'uniqueDatas', 'resource'));
     }
@@ -161,7 +170,7 @@ class MemberCourseController extends Controller
 
     public function getCourseSchedule($id)
     {
-        $member_course = MemberCourse::find($id);
+        $member_course = MemberCourse::withTrashed()->find($id);
         // $member_course->schedule ;
         $schedule = json_decode($member_course->schedule);
         // $answers = OrderImportantInfoResource::collection($order->important_questions);
@@ -169,7 +178,7 @@ class MemberCourseController extends Controller
     }
     public function getCourseSchedules($id)
     {
-        $member_course = DefaultMemberCourse::find($id);
+        $member_course = DefaultMemberCourse::withTrashed()->find($id);
         // $member_course->schedule ;
         $schedule = json_decode($member_course->schedule);
         // $answers = OrderImportantInfoResource::collection($order->important_questions);
@@ -449,7 +458,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-
+//return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -641,7 +650,7 @@ class MemberCourseController extends Controller
 
                 $filteredArr['time'] = $new_filter_arr_time;
                 $filteredArr['value'] = $new_filter_arr_value;
-                $filteredArray_new[] = $filteredArr;
+                  $filteredArray_new[] = $filteredArr;
             }
 
             // Now, $filteredArray will only contain the items with the "value" key
@@ -780,6 +789,7 @@ class MemberCourseController extends Controller
             's_hour_rate' => 'required|numeric',
             't_hour_rate' => 'required|numeric',
             'course_edit_type' => 'required',  // 0 => current | 1 => default
+            'edit_invoice' => 'nullable',  // 0 => no edit | 1 => edit invoice
             'count'=>'required',
         ]);
 
@@ -1049,11 +1059,13 @@ class MemberCourseController extends Controller
                 }
             }
             // update invoice
-            if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
-                $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
-                $course_member->invoice->update([
-                    "price" => $final_price
-                ]);
+            if($request->edit_invoice == 1){
+                if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
+                    $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
+                    $course_member->invoice->update([
+                        "price" => $final_price
+                    ]);
+                }
             }
             $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "course_updates", reciever: 1);
             $this->sendCourseUpdateByAllMethods($course_member->id, 6, courseupdate: "courseupdates_student", reciever: 0);

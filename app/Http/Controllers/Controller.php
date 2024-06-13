@@ -2116,6 +2116,7 @@ class Controller extends BaseController
         $member_course = MemberCourse::with('teacher','course', 'parent', 'family_member')->find($corse_id);
         $originalArray = $member_course->schedule;
         $arrays = json_decode($originalArray, true);
+        $language = $reciever == 0 ? $member_course->parent->lang : $member_course->teacher->lang;
         //        return gettype($array);
         $filteredArray_new = [];
         foreach ($arrays as $filteredArr) {
@@ -2153,8 +2154,8 @@ class Controller extends BaseController
         $student_schedule_whatsapp_fr='';
         foreach ($arrays as $entry) {
             // Concatenate the "value" and "time" properties into the result string
-            $student_schedule_msg_fr .= "<b>".day_name_fr($entry['value']) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
-            $student_schedule_whatsapp_fr .= "*".day_name_fr($entry['value']) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
+            $student_schedule_msg_fr .= "<b>".day_name_fr($entry['value']) . " " . date("H:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
+            $student_schedule_whatsapp_fr .= "*".day_name_fr($entry['value']) . " " . date("H:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
 
         }
         $student_schedule_msg_fr = substr($student_schedule_msg_fr, 0, -2);

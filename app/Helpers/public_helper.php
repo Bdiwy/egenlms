@@ -636,14 +636,14 @@ function getTrailCount()
 {
     $parent_Trail=Student::where('status','Trial')->count();
     if($parent_Trail > 0){
-        return  '<span class="badge badge-center rounded-pill bg-danger ms-auto">'.$parent_Trail.'</span>';
+        return  '<span class="badge badge-center rounded-pill bg-label-danger ms-auto">'.$parent_Trail.'</span>';
     }
 }
 function getUnConfirmedCount()
 {
     $teacher_UnConfirmed=Teacher::where('status','Unconfirmed')->count();
     if($teacher_UnConfirmed > 0){
-        return  '<span class="badge badge-center rounded-pill bg-danger ms-auto">'.$teacher_UnConfirmed.'</span>';
+        return  '<span class="badge badge-center rounded-pill bg-label-danger ms-auto">'.$teacher_UnConfirmed.'</span>';
     }
 }
 function getpendingRequests()
@@ -651,7 +651,7 @@ function getpendingRequests()
     $pendingRequests = NewRequest::where('status', '0')->count();
 
     if($pendingRequests > 0){
-        return  '<span class="badge badge-center rounded-pill bg-danger ms-auto">'.$pendingRequests.'</span>';
+        return  '<span class="badge badge-center rounded-pill bg-label-danger ms-auto">'.$pendingRequests.'</span>';
     }
 
 }

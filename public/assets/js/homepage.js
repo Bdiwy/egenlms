@@ -349,6 +349,11 @@ $(function () {
                 minDate: "today",
             });
         }
+        if ($(this).data("cancel_count") >= $(this).data("count") ) {
+            $("#check_cancel").attr("style", "display:block")
+        } else {
+            $("#check_cancel").attr("style", "display:none")
+        }
         if ($(this).data("course_type") == 0 ||1 ||2) {
             $("#flexCheckDefault5").attr("disabled", true);
             $("#flexCheckDefault5").attr("checked", false);

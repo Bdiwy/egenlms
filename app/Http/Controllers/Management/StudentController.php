@@ -371,7 +371,12 @@ class StudentController extends Controller
                     $this->sendCourseUpdateByAllMethods($courseObject->id, $courseObject->satatus, courseupdate: "course_updates", reciever: 1);
                 }
 
-                $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
+                if (is_null($request->date)) {
+                    $return_date=null;
+                } else {
+                    $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
+
+                }
 
                 Stopstudent::create([
                     'parent_id' => $parent_id,
@@ -677,8 +682,8 @@ class StudentController extends Controller
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $staff_members = User::select('id', 'name')->get();
-        $tasks = $UserData->tasks;
-        $notes = $UserData->notes;
+        $tasks = $UserData->tasks();
+         $notes = $UserData->notes();
         $resource['action'] = 'Show';
 
         $total_hours = 0;

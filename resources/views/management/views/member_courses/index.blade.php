@@ -22,9 +22,9 @@
                         <div class="col-2 h5">
                             <form action="" method="GET" class="me-2" id="fillter_form">
                                 <select name="name" id="filter_select" class="form-control">
-                                    <option value="">All</option>
+                                    <option value="">All Teacher</option>
                                     @foreach($uniqueDatas as $first_name)
-                                        <option @if(isset($_GET['name']) && $_GET['name'] == $first_name) selected @endif value="{{ $first_name }}">{{ $first_name }}</option>
+                                        <option @if(isset($_GET['name']) && $_GET['name'] == $first_name) selected @endif value="{{ $first_name }}">{{ $first_name }} </option>
                                     @endforeach
                                 </select>
                             </form>
@@ -132,7 +132,7 @@
 
                                     </td>
                                     <td class="text-center">
-                                        {{ $item->teacher->first_name }}
+                                        {{ $item->teacher->first_name }}   {{ $item->teacher->last_name }}
                                     </td>
                                     <td class="text-center">{{$item->start_date}} </td>
                                     <td class="text-center">{{$item->total_hours}} </td>
