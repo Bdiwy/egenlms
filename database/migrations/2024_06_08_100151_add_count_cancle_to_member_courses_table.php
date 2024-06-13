@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('member_courses', function (Blueprint $table) {
-          $table->integer('count');
+          $table->integer('count')->default(0);
         });
     }
 

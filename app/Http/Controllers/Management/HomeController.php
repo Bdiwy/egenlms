@@ -80,7 +80,7 @@ class HomeController extends Controller
     }
     public function index(Request $request)
     {
-//        return $request;
+
         $resource = $this->resource;
         $is_status = $request->input('status');
         $is_trial = $request->input('trial');
@@ -329,10 +329,11 @@ class HomeController extends Controller
             "runningClasses" => $runningClasses,
             "waitingClasses" => $waitingClasses,
         ];
-
+//return $data;
         $returning = $this->getReturningStundents();
         // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
         return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'today','stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
+
     }
 
     public function search(Request $request)

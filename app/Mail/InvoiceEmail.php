@@ -35,7 +35,7 @@ class InvoiceEmail extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address(env('INVOICES_EMAILS','fees@example.com'), env('INVOICES_TITLE','')." Invoices"),
+            from: new Address(env('CLASS_REMINDER','no-reply@egensolve.com'), " Invoices"),
             subject: 'Invoice Payment Request',
             // replyTo: [
             //     new Address('taylor@example.com', 'Taylor Otwell'),

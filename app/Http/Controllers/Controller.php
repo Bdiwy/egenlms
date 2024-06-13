@@ -147,9 +147,11 @@ class Controller extends BaseController
         $parent = Student::find($parent_id);
 
         $invoice = Invoice::with('manual_invoices')->find($invoice_id);
+
         $sendToGroup = $parent->group_id;
         $sendToPhone = $parent->phone;
         $currency = $parent->currency;
+
         $parentName = $parent->first_name . ' ' . $parent->last_name;
         $parentName_ar = $parent->first_name_ar . ' ' . $parent->l_name_ar;
         $total_discount = $invoice->price * $invoice->discount;
@@ -182,19 +184,32 @@ class Controller extends BaseController
             $discount = !is_null($total_discount) ? "*Remise:* $total_discount $currency\n" : "";
         }
 
+        if ($parent->lang == '1'){
+            if (is_null($type)) {
+                $header = "Payment Request";
+            } else {
+                $header = "Payment Reminder";
+            }
+        }elseif ($parent->lang == '2'){
+            if (is_null($type)) {
+                $header = "طلب دفع";
+            } else {
+                $header = "تذكير بالدفع";
+            }
+        }elseif ($parent->lang == '3'){
+            if (is_null($type)) {
+                $header = "Demande de paiement";
+            } else {
+                $header = "Rappel de paiement";
+            }
+            }
 
-        if (is_null($type)) {
-            $header = "Payment Request";
-        } else {
-            $header = "Payment Reminder";
-        }
 //        return $paymentType;
         switch ($paymentType) {
             case 1:  // paypal
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
                 break;
             case 2: // stripe
-
                 $payment_route = route('student.pay_strip_invoices', base64_encode($invoice->serial));
                 break;
             case 3: // custom
@@ -214,8 +229,7 @@ class Controller extends BaseController
             default:
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
         }
-
-        $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
+         $payment_method_details = Payment_mode::select('key1', 'payment_method')->find($parent->payment_method);
             if ($parent->lang == '1'){
                 $message =
                     "*$header*\n\nAssalam Aliakum *$parentName*!\n\n*Billing Details:*\n\n*Net Price:* $total_price $currency\n"
@@ -242,7 +256,6 @@ class Controller extends BaseController
                         "\n\nVeuillez payer votre facture en cliquant sur le lien ci-dessous.\n\n" . $payment_route : $payment_method_details->key1)
                     . "\n\n" . system_details()->company_name . " équipe de support";
             }
-
         $email = $parent->email;
         if ($parent->lang == '1'){
         $emailData = [
@@ -921,7 +934,6 @@ class Controller extends BaseController
                     $AppMessage = $customMessage;
                     $emailMessage = $customMessage;
                 }
-
                 if ($language == '1'){
                     $message = [
                         "lang"=>$language,
@@ -948,6 +960,7 @@ class Controller extends BaseController
                         "teacherName" => $teacherName,
                     ];
                 }
+
 
                 $invoicey = SystemNotify::select('class_updates', 'appnotifiy')->first();
                 if ($invoicey->appnotifiy == '1') {
@@ -1037,6 +1050,7 @@ class Controller extends BaseController
                     }
                     } elseif ($type == "3") {
                     // canceled class / cancel request approved
+
                     if ($language == '1'){
                         $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
                         $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be made up at *".date('Y-m-d', strtotime($newData)) ."  ". date('h:i A', strtotime($newTime)) . "* Please be in time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
@@ -1226,7 +1240,6 @@ class Controller extends BaseController
                     "teacherName" => $teacherName_ar,
                 ];
             }elseif ($language == '3'){
-
                 $message = [
                     "lang"=>$language,
                     "parentName" => $parentName,
@@ -1280,6 +1293,7 @@ class Controller extends BaseController
             } elseif ($invoicey->class_updates == '4') {
                 // email
                 // return $emailData['parentName'];
+
                 Mail::to($email)->queue(new ClassSession($message));
                 return true;
             }
@@ -1678,7 +1692,7 @@ class Controller extends BaseController
 
                 $total_member_course_hours = $total_course_duration / 60;
                 if ($course_type == "0") {
-                    $total_member_course_price = $parent->hour_rate * $parent->total_hour; # price of course
+                    $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 }
@@ -1887,11 +1901,7 @@ class Controller extends BaseController
                     $condition = $total_course_duration + $unseen_total_course_duration < $total_hour_parent_duration;
                 }
             }
-            $total_member_course_hours = $total_course_duration / 60;
-            if ($course_type == "2") {
-                // subscription
-                $total_member_course_price = $parent->hour_rate * $default_course->total_hours;;
-            }
+            $total_member_course_price = $parent->hour_rate * $default_course->total_hours;;
             $new_course->price = $total_member_course_price;
             $new_course->save();
             foreach ($dates as $schedual_item) {
@@ -1958,6 +1968,7 @@ class Controller extends BaseController
                     }
                 }
             }
+
             $studentName = $student_name->name; // Replace with actual data
             $emailMessage = "
                          The course of <b>{$studentName}</b> from Family.<br>
@@ -2105,7 +2116,8 @@ class Controller extends BaseController
         $member_course = MemberCourse::with('teacher','course', 'parent', 'family_member')->find($corse_id);
         $originalArray = $member_course->schedule;
         $arrays = json_decode($originalArray, true);
-//        return gettype($array);
+        $language = $reciever == 0 ? $member_course->parent->lang : $member_course->teacher->lang;
+        //        return gettype($array);
         $filteredArray_new = [];
         foreach ($arrays as $filteredArr) {
             $teacher_tz = teacher_tz($member_course->teacher->id);
@@ -2130,12 +2142,11 @@ class Controller extends BaseController
             $filteredArray_new[] = $filteredArr;
         }
         $student_schedule_msg = '';
-        $student_schedule_whatsapp='';
+        $student_schedule_whatsapp = '';
         foreach ($arrays as $entry) {
             // Concatenate the "value" and "time" properties into the result string
-          $student_schedule_msg .= "<b>".day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
-          $student_schedule_whatsapp .= "*".day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
-
+            $student_schedule_msg .= "<b>" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
+            $student_schedule_whatsapp .= "*" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
         }
         $student_schedule_msg = substr($student_schedule_msg, 0, -2);
         $student_schedule_whatsapp = substr($student_schedule_whatsapp, 0, -2);
@@ -2143,8 +2154,8 @@ class Controller extends BaseController
         $student_schedule_whatsapp_fr='';
         foreach ($arrays as $entry) {
             // Concatenate the "value" and "time" properties into the result string
-            $student_schedule_msg_fr .= "<b>".day_name_fr($entry['value']) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
-            $student_schedule_whatsapp_fr .= "*".day_name_fr($entry['value']) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
+            $student_schedule_msg_fr .= "<b>".day_name_fr($entry['value']) . " " . date("H:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
+            $student_schedule_whatsapp_fr .= "*".day_name_fr($entry['value']) . " " . date("H:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
 
         }
         $student_schedule_msg_fr = substr($student_schedule_msg_fr, 0, -2);
@@ -2161,10 +2172,10 @@ class Controller extends BaseController
         $student_schedule_msg_ar = substr($student_schedule_msg_ar, 0, -2);
         $student_schedule_whatsapp_ar = substr($student_schedule_whatsapp_ar, 0, -2);
         $teacher_schedule_msg = '';
-        $teacher_schedule_whatsapp='';
+        $teacher_schedule_whatsapp = '';
         foreach ($filteredArray_new as $entry) {
-            $teacher_schedule_msg .= "<b>".day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)</b>" . ", ";
-            $teacher_schedule_whatsapp .= "*".day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)*" . ", ";
+            $teacher_schedule_msg .= "<b>" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)</b>" . ", ";
+            $teacher_schedule_whatsapp .= "*" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)*" . ", ";
         }
              $teacher_schedule_msg = substr($teacher_schedule_msg, 0, -2);
            $teacher_schedule_whatsapp = substr($teacher_schedule_whatsapp, 0, -2);
@@ -2322,8 +2333,6 @@ class Controller extends BaseController
                     $emailMessage .= "<b>Endetté</b><br>";
                 }
 
-
-
             } elseif ($status == 5) {
                 if ($drop->columnstudent1 && $drop->columnstudent5  && $reciever==0 ){
                     $send_message_to_student_end_course =1;
@@ -2398,6 +2407,7 @@ class Controller extends BaseController
         }
             if ($language == '1'){
                 $emailData = [
+                    "messageto" => $reciever == 0 ? $parentName : $teacherName,
                     "lang"=>$language,
                     "parentName" => $parentName,
                     "studentName" => $studentName,
@@ -2408,6 +2418,7 @@ class Controller extends BaseController
 
             }elseif($language == '2'){
                 $emailData = [
+                    "messageto" => $reciever == 0 ? $parentName_ar : $teacherName_ar,
                     "lang"=>$language,
                     "parentName" => $parentName_ar,
                     "studentName" => $studentName_ar,
@@ -2419,6 +2430,7 @@ class Controller extends BaseController
 
             }elseif($language == '3'){
                 $emailData = [
+                    "messageto" => $reciever == 0 ? $parentName : $teacherName,
                     "lang"=>$language,
                     "parentName" => $parentName,
                     "studentName" => $studentName,
@@ -2431,7 +2443,6 @@ class Controller extends BaseController
 
 
         $invoicey = SystemNotify::select($courseupdate, 'appnotifiy')->first();
-
         if ($invoicey->appnotifiy == '1') {
             // is push notification
             # 1=>student {||} 2=>teacher
@@ -2736,7 +2747,7 @@ class Controller extends BaseController
         }
     }
 
-        public function sendRecurringAndNonRecurring($email = null,$sendToPhone = null,$sendToGroup = null ,$whatsappMessage = null,$emailData = null)
+    public function sendRecurringAndNonRecurring($email = null, $sendToPhone = null, $sendToGroup = null, $whatsappMessage = null, $emailData = null)
     {
 
         if ($sendToGroup) {
@@ -2765,14 +2776,16 @@ class Controller extends BaseController
            // Arabic Message
            $emailMessage = "تم دفع الفاتورة بنجاح";
            $emailData = [
-               "parent_name" => $type == 0 ? $parent_name : "Management",
+               "lang"=> $parent->lang,
+               "parent_name" => $type == 0 ? $parent_name_ar : "الادارة",
                "message" => $emailMessage,
            ];
        }elseif ($parent->lang == '3'){
            // French Message
            $emailMessage = "La facture a été payée avec succès";
            $emailData = [
-               "parent_name" => $type == 0 ? $parent_name_ar : "Management",
+               "lang"=> $parent->lang,
+               "parent_name" => $type == 0 ? $parent_name_ar : "Gestion",
                "message" => $emailMessage,
            ];
        }
@@ -2788,37 +2801,37 @@ class Controller extends BaseController
     }
 
 
-// public function sendErrorByAllMethods($teacher_id,$customMessage)
-// {
-//     $teacher = Teacher::find($teacher_id);
-//     $email = $teacher->email;
-//     $sendToGroup = $teacher->group_id ;
-//     $sendToPhone = $teacher->phone;
-//     $whatsappMessage = $customMessage;
-//     $AppMessage = $customMessage;
-//     $emailMessage = $customMessage;
-//     $emailData = [
-//         "message" => $emailMessage,
-//     ];
-//     $invoicey = SystemNotify::select('appnotifiy')->first();
-//     if ($invoicey->appnotifiy == '1') {
-//         // is push notification
-//         # 1=>student {||} 2=>teacher
-//         $fcmToken = fmcToken::select('token')->where([['user_id', $teacher_id ], ['user_type', '1' ]])->first();
-//         if (!is_null($fcmToken)) {
-//             $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
-//         }
-//         UserNotifay::create([
-//             "user_id" =>  $teacher_id,
-//             "user_type" => 1 ,
-//             "type" => 3,
-//             "seen" => "0",
-//             "text" => $AppMessage,
-//         ]);
+    // public function sendErrorByAllMethods($teacher_id,$customMessage)
+    // {
+    //     $teacher = Teacher::find($teacher_id);
+    //     $email = $teacher->email;
+    //     $sendToGroup = $teacher->group_id ;
+    //     $sendToPhone = $teacher->phone;
+    //     $whatsappMessage = $customMessage;
+    //     $AppMessage = $customMessage;
+    //     $emailMessage = $customMessage;
+    //     $emailData = [
+    //         "message" => $emailMessage,
+    //     ];
+    //     $invoicey = SystemNotify::select('appnotifiy')->first();
+    //     if ($invoicey->appnotifiy == '1') {
+    //         // is push notification
+    //         # 1=>student {||} 2=>teacher
+    //         $fcmToken = fmcToken::select('token')->where([['user_id', $teacher_id ], ['user_type', '1' ]])->first();
+    //         if (!is_null($fcmToken)) {
+    //             $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+    //         }
+    //         UserNotifay::create([
+    //             "user_id" =>  $teacher_id,
+    //             "user_type" => 1 ,
+    //             "type" => 3,
+    //             "seen" => "0",
+    //             "text" => $AppMessage,
+    //         ]);
 
-//     }
-//         // email
-//         Mail::to($email)->queue(new SalaryTeacher($emailData));
-//         return true;
-// }
+    //     }
+    //         // email
+    //         Mail::to($email)->queue(new SalaryTeacher($emailData));
+    //         return true;
+    // }
 }
