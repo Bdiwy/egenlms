@@ -8,7 +8,7 @@ use App\Models\UserCategory;
 use App\Models\WhatsappReviews;
 use Exception;
 use Validator;
-use Carbon\Carbon;
+
 use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Course;
@@ -22,6 +22,7 @@ use App\Models\Currency;
 use Carbon\CarbonPeriod;
 use App\Models\Conflicts;
 use Carbon\CarbonTimeZone;
+use Carbon\Carbon;
 use App\Models\MemberCourse;
 use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
@@ -1213,7 +1214,7 @@ class TeacherController extends Controller
     public
     function store_schedual(Request $request, $teacher_id)
     {
-//        return $request;
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -1223,6 +1224,7 @@ class TeacherController extends Controller
             'schedule' => 'required|array',
             's_hour_rate' => 'required|numeric',
             't_hour_rate' => 'required|numeric',
+            'count' => 'required',
             // 'value.*' => 'required',
         ]);
 
@@ -1356,6 +1358,7 @@ class TeacherController extends Controller
             $inputs['family_member_id'] = $request['student_id'];
             $inputs['teacher_id'] = $teacher_id;
             $inputs['course_id'] = $request['course_id'];
+            $inputs['count'] = $request->count;
             $inputs['parent_id'] = $parent->id;
             $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
             $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
@@ -1381,9 +1384,8 @@ class TeacherController extends Controller
                 $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $teacher_tz, $parent->timezone);
 
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
-                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
-                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
-
+                  $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                 $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
                 if ($convertedTime->isSameDay()) {
                     $new_filter_arr_value = $filteredArr['value'];
                 } else if ($convertedTime->isNextDay()) {
@@ -1393,10 +1395,11 @@ class TeacherController extends Controller
                     $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 }
-
-                $filteredArr['time'] = $new_filter_arr_time;
+                $timestamp = strtotime($new_filter_arr_time);
+                $filteredArr['time'] = date("H:i", $timestamp);
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
+
             }
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray_new;
@@ -1570,7 +1573,7 @@ class TeacherController extends Controller
     public
     function update_schedual(Request $request, $id, $student_id, $member_course_id)
     {
-        // return $request;
+
         try {
             DB::beginTransaction();
             $request->validate([

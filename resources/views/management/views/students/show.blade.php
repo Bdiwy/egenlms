@@ -112,13 +112,15 @@
                                                    class="dropdown-item">
                                                     <i class="fa-solid fa-plus"></i> Add Courses
                                                 </a>
-                                                @endif
                                             </li>
+                                            @endif
+                                            @if($data->status == "Active" && $student->status == "Active" || $student->status == "Trail")
                                             <li>
                                                 <a href="{{ route('management.trials.create', $student->id) }}"
                                                    class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new
                                                     trial</a>
                                             </li>
+                                            @endif
                                             @permission('request-schedule')
                                             <li>
                                                 <a href="{{ route('management.request-schedule', [$data->id, $student->id]) }}"
