@@ -1,7 +1,7 @@
 @php use Carbon\Carbon;
  $cancel_alert = 0;
  @endphp
-@if($count_cancle > $data->count && $data->count >-1)
+@if($count_cancle >= $data->count && $data->count > -1)
     @php
         $cancel_alert = 1;
     @endphp
