@@ -2,7 +2,7 @@
     <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
         <div class="mb-2 mb-md-1">
 
-            2021 - 2022
+            {{(date('Y')=='2021')?'2022':'2021 - '.date('Y')}}
             , Copyright by
             <a href="https://www.egensolve.com/" target="_blank" class="footer-link fw-bolder">Egensolve <span>(software company)</span></a>
         </div>
