@@ -677,8 +677,8 @@ class StudentController extends Controller
         $resource = $this->resource;
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $staff_members = User::select('id', 'name')->get();
-        $tasks = $UserData->tasks;
-        $notes = $UserData->notes;
+        $tasks = $UserData->tasks();
+         $notes = $UserData->notes();
         $resource['action'] = 'Show';
 
         $total_hours = 0;

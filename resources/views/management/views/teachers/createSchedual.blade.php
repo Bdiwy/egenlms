@@ -139,7 +139,13 @@
                                 </div>
                             </div>
                         </div>
-
+                        <label class="fw-bolder mt-3">Count Cancel Available</label>
+                        <select name="count" class="form-select">
+                            <option @if(isset($memberCourse->count) && $memberCourse->count == '-1') selected @endif value="-1">Off</option>
+                            @for($i = 0; $i <= 10; $i++)
+                                <option @if(isset($memberCourse->count) && $memberCourse->count == $i) selected @endif value="{{ $i }}">{{ $i }}</option>
+                            @endfor
+                        </select>
                         <div class="input-group mt-3">
                             <div class="input-group-text">
                                 <input class="form-check-input" type="checkbox" name="createInvoice" value="1"

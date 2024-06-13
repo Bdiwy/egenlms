@@ -407,6 +407,7 @@
                 </div>
             @endif
         </div>
+
         <div id="brothers_section" style="display: none;">
             <div class="card mb-4">
                 <div class="card-body">
@@ -507,7 +508,7 @@
                                                             <i class="fa-regular fa-eye"></i> Show Details
                                                         </a>
                                                     </li>
-                                                    @if($data->status =="Active" && $data->parent->status == "Active")
+                                                    @if($student->status =="Active" && $data->parent->status == "Active")
                                                     <li>
                                                         <a href="{{ route('management.members.member_courses.create', [$data->parent_id, $student->id]) }}"
                                                            class="dropdown-item">
@@ -515,12 +516,13 @@
 
                                                         </a>
                                                     </li>
-                                                    @endif
+
                                                     <li>
                                                         <a href="{{ route('management.trials.create', $student->id) }}"
                                                            class="dropdown-item"> <i class="fa-solid fa-plus"></i> Add new
                                                             trial</a>
                                                     </li>
+                                                    @endif
                                                     @permission('request-schedule')
                                                     <li>
                                                         <a href="{{ route('management.request-schedule', [$data->parent_id, $student->id]) }}"

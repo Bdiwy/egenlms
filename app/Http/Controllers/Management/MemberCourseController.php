@@ -449,7 +449,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-
+//return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -641,7 +641,7 @@ class MemberCourseController extends Controller
 
                 $filteredArr['time'] = $new_filter_arr_time;
                 $filteredArr['value'] = $new_filter_arr_value;
-                $filteredArray_new[] = $filteredArr;
+                  $filteredArray_new[] = $filteredArr;
             }
 
             // Now, $filteredArray will only contain the items with the "value" key

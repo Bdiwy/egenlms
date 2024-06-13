@@ -16,10 +16,11 @@ class FamiliesExport implements FromCollection, WithHeadings
     public function collection()
     {
 
-        $data = Student::select('first_name','last_name','user_name','email','phone','alt_phone','age','gender','status', 'city','country','timezone','payment_method','currency','hour_rate','total_hour','group_id','created_at')->get();
+        $data = Student::select('first_name','last_name','user_name','email','phone','alt_phone','age','gender','status', 'city','country','timezone','payment_method','currency','hour_rate','total_hour','group_name','created_at')->orderBy('first_name')->orderBy('last_name')->get();
         $new = [];
         $count = 1;
         foreach ($data as $item ) {
+            $payment = Payment_mode::select('name')->find($item->payment_method);
             array_push($new,[
                 'id' => $count++,
                 'created_at' => Carbon::parse($item->created_at)->format('D, d-m-Y  g:i A'),
@@ -33,11 +34,11 @@ class FamiliesExport implements FromCollection, WithHeadings
                 'status' => $item->status,
                 'country' => full_address($item->city,$item->country),
                 'timezone' => $item->timezone,
-                'payment_method' => is_null($item->payment_method)?'--':Payment_mode::select('name')->where('id', $item->payment_method)->first()->name,
+                'payment_method' => is_null($payment)?'--':$payment->name,
                 'currency' => $item->currency,
                 'hour_rate' => $item->hour_rate,
                 'total_hour' => $item->total_hour,
-                'group_id' => $item->group_id,
+                'group_name' => $item->group_name,
             ]);
         }
 
