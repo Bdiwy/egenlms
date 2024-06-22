@@ -277,6 +277,13 @@
                                                 </button>
                                                 <div class="dropdown-menu">
                                                     @if ($haspermissionClassAction)
+                                                    @php
+                                                                    if (is_null($item->group_id)) {
+                                                                        if ($item->parent->course_type == 0) {
+                                                                            $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                                        }
+                                                                    }
+                                                                @endphp
                                                         @if(!($item->status == 1))
                                                         <a class="dropdown-item reverseClass"
                                                            data-csrf_token="{{ csrf_token() }}"
@@ -293,13 +300,7 @@
                                                             Add Queue
                                                         </a>
                                                         @if (in_array($item->status, [1, 2, 10]))
-                                                                @php
-                                                                    if (is_null($item->group_id)) {
-                                                                        if ($item->parent->course_type == 0) {
-                                                                        $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
-                                                                    }
-                                                                    }
-                                                                @endphp
+                                                                
                                                             <a class="dropdown-item markAsAttended"
                                                                data-bs-toggle="modal"
                                                                data-bs-target="#markAsAttended"
