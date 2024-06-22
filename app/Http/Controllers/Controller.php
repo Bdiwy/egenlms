@@ -1578,12 +1578,9 @@ class Controller extends BaseController
             $sendToGroupName = $group_seeting->group_name;
             $sendToPhone = $group_seeting->phone;
             $parentName = $parent->first_name . ' ' . $parent->last_name;
-<<<<<<< Updated upstream
             $email_manager =  $group_seeting->backup_email;
             $parent_hour_rate=$parent->hour_rate;
-=======
-            $email_manager = $group_seeting->backup_email;
->>>>>>> Stashed changes
+
             ///////////////////
             $total_hour_parent_duration = $parent->total_hour * 60;
             $unseen_total_course_duration = 0;
