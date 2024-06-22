@@ -183,7 +183,7 @@
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                            
+
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 <span class="badge bg-danger">Not added</span>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 '
                                 : $data->hour_rate * $data->total_hour . ' ' . $data->currency !!}</span>
@@ -232,9 +232,19 @@
                             <a href="javascript:" class="btn btn-primary me-3" data-bs-toggle="modal"
                                 data-bs-target="#exampleModal">Complete profile</a>
                         @endif
-                        <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
+                        @if ($data->status == 'Temporarily')
+                                <form action="{{ route('management.members.deactivate', $data->id) }}" style=""
+                                      class="" method="GET">
+                                    @csrf
+                                    @method('GET')
+                                    <a href="javascript:" class=" deactivateStud btn btn-danger me-3">
+                                         Confirmed
+                                    </a>
+                                </form>
+                            @else <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
                             data-bs-target="#editUser">Edit</a>
-                        @if ($data->status == 'Active')
+                            @endif
+                            @if ($data->status == 'Active')
                             {{-- @permission('suspend') --}}
                             <a href="javascript:" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
                                 data-bs-target="#SuspendedModal">Suspended</a>
@@ -249,11 +259,20 @@
                             </form>
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif
+
                         @if ($data->status == 'Deactive')
                             <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')
                                 <a href="javascript:" class="btn btn-label-success activateStud">Activate</a>
+                            </form>
+                            {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
+                        @endif
+                        @if ($data->status == 'Temporarily')
+                            <form action="{{ route('management.family.student.activate', $data->id) }}" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <a href="javascript:" class="btn btn-label-success activateStud">Cancel</a>
                             </form>
                             {{-- <a href="{{ route('management.families.suspend', $data->id) }}" class="btn btn-label-danger suspend-user">Suspended</a> --}}
                         @endif

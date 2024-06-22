@@ -1755,7 +1755,8 @@ class TeacherController extends Controller
                     $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
                     $new_filter_arr_value = day_name($newindex, 'short');
                 }
-                $filteredArr['time'] = $new_filter_arr_time;
+                $timestamp = strtotime($new_filter_arr_time);
+                $filteredArr['time'] = date("H:i", $timestamp);
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
             }

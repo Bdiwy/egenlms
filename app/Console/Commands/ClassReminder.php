@@ -38,20 +38,19 @@ class ClassReminder extends Command implements ShouldQueue
         $today = Carbon::parse(now($tz))->format('Y-m-d');
         // Calculate the start of the next day
         $nextDayStart = Carbon::parse(now($tz))->addDay()->startOfDay();
-         $sessions = MemberCourseDetails::select('id', 'status', 'class_status', 'admin_date')
-
-        ->whereIn('class_status', ['1', '2'])
+        $sessions = MemberCourseDetails::select('id', 'status', 'class_status', 'admin_date')
+            ->whereIn('class_status', ['1', '2'])
             ->whereIn('status', ['1', '2', '10'])
             ->where(function ($query) use ($today, $nextDayStart, $tz) {
-                $query->whereDate('admin_date', $today)
-                    ->whereTime('admin_time', Carbon::parse(now($tz))->addHours(2)->format('H:i'));
-
                 $controller = new Controller;
                 $currentAdminDateTime = $controller->getCurrentTimeInTimezone($tz)->setSeconds(0);
-                if ($currentAdminDateTime->hour >= 22 ) {
-                    $query->orWhere(function ($query) use ($nextDayStart,$currentAdminDateTime) {
+                if ($currentAdminDateTime < 22) {
+                    $query->whereDate('admin_date', $today)
+                        ->whereTime('admin_time', Carbon::parse(now($tz))->addHours(2)->format('H:i'));
+                } else {
+                    $query->orWhere(function ($query) use ($nextDayStart, $currentAdminDateTime) {
                         $query->whereDate('admin_date', $nextDayStart->format('Y-m-d'))
-                        ->whereTime('admin_time', $currentAdminDateTime->addHours(2)->format('H:i'));
+                            ->whereTime('admin_time', $currentAdminDateTime->addHours(2)->format('H:i'));
                     });
                 }
             })
