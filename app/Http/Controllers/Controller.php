@@ -904,7 +904,7 @@ class Controller extends BaseController
                             // Arabic Messages
                             $newTime = date('h:i A', strtotime($newTime));
                             $AppMessage = "تم تحديث الحصة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar);
-                            $whatsappMessage = "*تفاصيل الدرس*\n\nتم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" . "ستكون الحصة في " . (!is_null($newData) ? "*$newData* *$newTime*" : null) . " لمدة " . $new_duration . " دقيقة.";
+                            $whatsappMessage = "*تفاصيل الدرس*\n\nتم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" . "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) . " لمدة " . $new_duration . " دقيقة.";
                             $emailMessage = "<b>تفاصيل الدرس</b><br><br>تم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.<br>" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " لمدة " . $new_duration . " دقيقة.";
                         } elseif ($language == '3') {
                             // French Messages
@@ -1200,8 +1200,11 @@ class Controller extends BaseController
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $AppMessage = "تم تحديث الحصة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar); # cancel
-                        $whatsappMessage = "*تفاصيل الحصة*\n\nتم تحديث الحصة لـ *$studentName_ar* في *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" . "ستكون الحصة في " . (!is_null($newData) ? "*$newData* *$newTime*" : null) . " لمدة " . $new_duration . " دقيقة";
-                        $emailMessage = "<b>تفاصيل الحصة</b><br><br>تم تحديث الحصة لـ <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>.\n" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " لمدة " . $new_duration . " دقيقة";
+                        $whatsappMessage = "*تفاصيل الحصة*\n\nتم تحديث الحصة لـ " . ($reciever == 1 ? "*الطالب $studentName_ar*" : "*المعلم $teacherName_ar*") .
+                                                        " في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" .
+                                                        "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) .
+                                                        "لمدة *" . $new_duration . "* دقيقة";
+                        $emailMessage = "<b>تفاصيل الحصة</b><br><br>تم تحديث الحصة لـ <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>.\n" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b>" : null) . " لمدة " . $new_duration . " دقيقة";
 
                     } elseif ($language == '3') {
                         // French Messages
