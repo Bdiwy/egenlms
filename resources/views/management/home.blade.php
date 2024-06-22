@@ -300,7 +300,7 @@
                                                             Add Queue
                                                         </a>
                                                         @if (in_array($item->status, [1, 2, 10]))
-                                                                
+
                                                             <a class="dropdown-item markAsAttended"
                                                                data-bs-toggle="modal"
                                                                data-bs-target="#markAsAttended"
@@ -347,7 +347,7 @@
                                                                 Absent Class</a>
                                                                 <a class="dropdown-item editClass"
                                                                    data-bs-toggle="modal" data-bs-target="#editClass"
-                                                                   data-class_date="{{ $item->teacher_date }}"
+                                                                   data-class_date="{{ $today }}"
                                                                    data-class_time="{{ $item->teacher_time }}"
                                                                    data-parent_id="{{ $item->parent_id }}"
                                                                    data-teacher_id="{{ $item->teacher_id }}"

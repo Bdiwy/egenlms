@@ -650,7 +650,7 @@ class MemberCourseController extends Controller
 
                 $filteredArr['time'] = $new_filter_arr_time;
                 $filteredArr['value'] = $new_filter_arr_value;
-                  $filteredArray_new[] = $filteredArr;
+                $filteredArray_new[] = $filteredArr;
             }
 
             // Now, $filteredArray will only contain the items with the "value" key
