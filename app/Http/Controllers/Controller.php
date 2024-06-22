@@ -1065,8 +1065,12 @@ class Controller extends BaseController
                         $time->locale('ar');
                         $formattedTime = $time->translatedFormat('h:i A');
                         $AppMessage = "تم إلغاء الجلسة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " وإعادة جدولتها"; # إلغاء
-                        $whatsappMessage = "تفاصيل الدرس\n\nتم تعديل الدرس لـطالب $studentName_ar في " . ($reciever == 0 ? $studentTime : $teacherTime) . " على أنه تم إلغاؤه وسيتم تعويضه في الساعة   " . $formattedTime . " يوم" . $newData . " يرجى التواجد في الوقت المحدد" . ($reciever == 0 ? "\n\nجزاكم الله خيرا" : null);
-                        $emailMessage = "<b>تفاصيل الدرس</b><br>تم تعديل الدرس لـطالب <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> على أنه تم إلغاؤه وسيتم تعويضه في $newData " . $formattedTime . " يرجى التواجد في الوقت المحدد" . ($reciever == 0 ? "<br>جزاكم الله خيرا" : null);
+                        $whatsappMessage = "*تفاصيل الدرس*\n\n
+                            تم تعديل الدرس لـطالب *$studentName_ar*
+                            في *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*
+                            على أنه تم إلغاؤه وسيتم تعويضه في الساعة *" . $formattedTime . "* يوم *" . $newData .
+                                                        ". يرجى التواجد في الوقت المحدد*" .
+                            ($reciever == 0 ? "\n\nجزاكم الله خيرا" : null);                        $emailMessage = "<b>تفاصيل الدرس</b><br>تم تعديل الدرس لـطالب <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> على أنه تم إلغاؤه وسيتم تعويضه في $newData " . $formattedTime . " يرجى التواجد في الوقت المحدد" . ($reciever == 0 ? "<br>جزاكم الله خيرا" : null);
 
                     } elseif ($language == '3') {
 
@@ -1085,9 +1089,9 @@ class Controller extends BaseController
 
                     } elseif ($language == '2') {
                         // Arabic Messages
-                        $whatsappMessage = "*تحديث الصف*\n*الطالب: $studentName_ar*\n\nقام المعلم بتسجيل الصف لـ $teacherName_ar كغائب؛ لأن مشرفينا في " . system_details()->company_name . " لم يتلقوا أي إشعار من جانبكم على الأقل قبل ساعة واحدة على الأقل قبل موعد الصف.\n\n*لن يكون هناك صف بديل أو تعديل في الفاتورة لهذا الصف.*\n\nيرجى الاطلاع على السياسة لمزيد من التفاصيل حول الغيابات:\n" . route('student.privacy') . "\n\n*ملاحظة:* إذا كنت تعتقد أن هناك خطأ، فلا تتردد في الاتصال بنا.";
+                        $whatsappMessage = "*تحديث الحصة*\n*الطالب: $studentName_ar*\n\nقام المعلم بتسجيل الحصة لـ $teacherName_ar كغائب؛ لأن مشرفينا في " . system_details()->company_name . " لم يتلقوا أي إشعار من جانبكم على الأقل قبل ساعة واحدة على الأقل قبل موعد الحصة.\n\n*لن يكون هناك حصة بديل أو تعديل في الفاتورة لهذة الحصة.*\n\nيرجى الاطلاع على السياسة لمزيد من التفاصيل حول الغيابات:\n" . route('student.privacy') . "\n\n*ملاحظة:* إذا كنت تعتقد أن هناك خطأ، فلا تتردد في الاتصال بنا.";
                         $AppMessage = "تم تسجيل الحصة كغائبة من قبل الطالب $studentName_ar من المعلم $teacherName";
-                        $emailMessage = "<b>تحديث الصف</b><br><b>الطالب: $studentName_ar</b><br><br>قام المعلم بتسجيل الصف لـ $teacherName_ar كغائب؛ لأن مشرفينا في " . system_details()->company_name . " لم يتلقوا أي إشعار من جانبكم على الأقل قبل ساعة واحدة على الأقل قبل موعد الصف.<br><br><b>لن يكون هناك صف بديل أو تعديل في الفاتورة لهذا الصف.</b><br><br>يرجى الاطلاع على السياسة لمزيد من التفاصيل حول الغيابات:<br>" . route('student.privacy') . "<br><br><b>ملاحظة:</b> إذا كنت تعتقد أن هناك خطأ، فلا تتردد في الاتصال بنا.";
+                        $emailMessage = "<b>تحديث الحصة</b><br><b>الطالب: $studentName_ar</b><br><br>قام المعلم بتسجيل الحصة لـ $teacherName_ar كغائب؛ لأن مشرفينا في " . system_details()->company_name . " لم يتلقوا أي إشعار من جانبكم على الأقل قبل ساعة واحدة على الأقل قبل موعد الحصة.<br><br><b>لن يكون هناك حصة بديل أو تعديل في الفاتورة لهذا الحصة.</b><br><br>يرجى الاطلاع على السياسة لمزيد من التفاصيل حول الغيابات:<br>" . route('student.privacy') . "<br><br><b>ملاحظة:</b> إذا كنت تعتقد أن هناك خطأ، فلا تتردد في الاتصال بنا.";
 
                     } elseif ($language == '3') {
                         // French Messages
