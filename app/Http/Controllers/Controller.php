@@ -1528,7 +1528,27 @@ class Controller extends BaseController
 
         return redirect()->route($route, $id)->with('success', 'User Timezone Updated Successfully');
     }
-
+    public function createInvoiceSessions($id,$parent_id)
+    {
+        $member_course=MemberCourse::where('id', $id)->first();
+        $parent =Student::where('id', $parent_id)->first();
+        $prfix = substr(system_details()->company_name, 0, 2);
+        $serialNumbers = Invoice::pluck('serial')->toArray();
+        do {
+            $serialNumber = $prfix . random_int(10000, 99999);
+        } while (in_array($serialNumber, $serialNumbers));
+        $invoice = new Invoice();
+        $invoice->serial = $serialNumber;
+        $invoice->price = $member_course->price;
+        $invoice->currency = $parent->currency;
+        $invoice->status = 0;
+        $invoice->fees = round($parent->fees, 1) / 100;
+        $invoice->due_date = date('Y-m-d', time());
+        $invoice->parent_id = $parent->id;
+        $invoice->member_course_id = ["$member_course->id"];
+        $invoice->save();
+        $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
+    }
     public function renew_course($class_id)
     {
         try {
@@ -1553,6 +1573,7 @@ class Controller extends BaseController
             $sendToPhone = $group_seeting->phone;
             $parentName = $parent->first_name . ' ' . $parent->last_name;
             $email_manager =  $group_seeting->backup_email;
+            $parent_hour_rate=$parent->hour_rate;
             ///////////////////
             $total_hour_parent_duration = $parent->total_hour * 60;
             $unseen_total_course_duration = 0;
@@ -1627,11 +1648,14 @@ class Controller extends BaseController
                 }
                 $course_type = $parent->course_type;
                 $max_course_duration = $default_course->total_hours * 60;
+//                $max_course_session = $default_course->total_hours;
                 $startDate = Carbon::parse($course_memebr_id->student_date)->addDay();
                 $currentDate = $startDate->copy();
                 $total_course_duration = 0;
                 $dates = [];
                 $counter = 0;
+                $total_course_session = 0;
+                $total_course_sess= 0;
                 if ($course_type == "0") {
                     if ($parent->invoice_day == '1') {
                         $currentDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addMonth();
@@ -1644,7 +1668,11 @@ class Controller extends BaseController
                     $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                 } else if ($course_type == "1") {
                     $condition = $total_course_duration < $max_course_duration;
-                } else {
+                } else if ($course_type == "3") {
+                    // session
+                    // Add condition to check if the total session  is less than from total session
+                    $condition = $total_course_sess < $new_course->total_hours;
+                }else {
                     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                     return redirect()->back()->withInput();
                 }
@@ -1672,6 +1700,17 @@ class Controller extends BaseController
                                     $total_course_duration += $item['duration'];
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
+                            }else if ($course_type == "3") {
+                                if ($total_course_sess  >  $new_course->total_hours) {
+                                    $remaining = $new_course->total_hours- $total_course_sess;
+                                    $dates[$counter]['duration'] = $remaining;
+                                    $total_course_session += $remaining;
+                                } else {
+                                    $total_course_sess += 1;
+                                    $total_course_session += $item['duration'];
+                                    $dates[$counter]['duration'] = $item['duration'];
+
+                                }
                             } else {
                                 $total_course_duration += $item['duration'];
                                 $dates[$counter]['duration'] = $item['duration'];
@@ -1687,6 +1726,9 @@ class Controller extends BaseController
                         $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                     } else if ($course_type == "1") {
                         $condition = $total_course_duration < $max_course_duration;
+                    }else if ($course_type == "3") {
+                        // sessions
+                        $condition = $total_course_sess < $new_course->total_hours;
                     }
                 }
 
@@ -1695,9 +1737,14 @@ class Controller extends BaseController
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
+                }else if ($course_type == "3") {
+                    // session
+                    $total_member_course_price = $parent_hour_rate *  $new_course->total_hours;
                 }
-                $new_course->price = $total_member_course_price;
-                $new_course->total_hours = $total_member_course_hours;
+                if($course_type != "3"){
+                    $new_course->price = $total_member_course_price;
+                    $new_course->total_hours = $total_member_course_hours;
+                }
                 $new_course->save();
 
                 foreach ($dates as $schedual_item) {
