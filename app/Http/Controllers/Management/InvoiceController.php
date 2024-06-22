@@ -364,7 +364,8 @@ if ($request->has('date_range')){
             $collective_invoice->status = 0;
 
             $collective_invoice->fees = round($request->fees, 1) / 100 ?? 0;
-            $collective_invoice->discount = round($request->discount, 1) / 100 ?? 0;
+            $discountValue = $request->discount ?? 0; // استخدم 0 إذا لم يكن هناك قيمة خصم
+            $collective_invoice->discount = round($discountValue / 100, 4);
             $collective_invoice->additional = round($request->additional, 1) ?? 0;
 
             $collective_invoice->due_date = $request->due_date;
@@ -389,7 +390,7 @@ if ($request->has('date_range')){
                     $invoice->status = 0;
 
                     $invoice->fees = round($custom_invoice["fee"], 1) / 100 ?? 0;
-                    $invoice->discount = round($custom_invoice["discount"], 1) / 100 ?? 0;
+                    $invoice->discount = round($custom_invoice["discount"], 4) / 100 ?? 0;
                     $invoice->additional = $custom_invoice["additional"] ?? 0;
 
                     $invoice->due_date = $request->due_date;
@@ -400,7 +401,6 @@ if ($request->has('date_range')){
                     $invoice->save();
                 }
             }
-
 //
 //            return $collective_invoice->id;
             if ($request->has('sendMessage') and $request->sendMessage == '1') {

@@ -1132,8 +1132,8 @@ class MemberCourseDetailsController extends Controller
                 ]);
             }
 
-            $this->sendClassUpdateByAllMethods($session->id, 10, $student_datetime->format("l, d M"), $student_datetime->format("H:i"), new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration);
-            $this->sendClassUpdateByAllMethods($session->id, 10, $teacher_datetime->format("l, d M"), $teacher_datetime->format("H:i"), reciever: 1, new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration);
+            $this->sendClassUpdateByAllMethods($session->id, 10, $student_datetime->format("Y-m-d"), $student_datetime->format("H:i"), new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration);
+            $this->sendClassUpdateByAllMethods($session->id, 10, $teacher_datetime->format("Y-m-d"), $teacher_datetime->format("H:i"), reciever: 1, new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration);
 
             DB::commit();
             session()->flash('success', "Session Updated Successfully");
