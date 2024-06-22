@@ -51,18 +51,40 @@ class TeacherLateReminder extends Command
             if ($invoicey->classreminderteacher != '0') {
             foreach ($sessions as $session) {
                 $teacherName = $session->teacher->first_name . ' ' . $session->teacher->last_name;
+                $lang =$session->teacher->lang;
+                $teacherName_ar = $session->teacher->first_name_ar . ' ' . $session->teacher->l_name_ar;
                 $teacherGroup = $session->teacher->group_id;
                 $teacherPhone = $session->teacher->phone;
                 $studentName = $session->student->name;
+                $studentName_ar = $session->student->name_ar;
 
-                $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to log in to your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
-                $msgemail = "Student Name:<b>" . $studentName . "</b><br>It is to inform you that you have a class and you did not join yet.</br>You are 3 minutes late now.</b>Kindly use the following link to log in to your account:<br><br>" . route('teacher.home');
-
-                $msgs = [
-                    "teacher" => $teacherName,
+               if ($lang == '1'){
+                   $msg = "*CLASS REMINDER*\r\n\r\n*Teacher Name:* " . $teacherName . "\r\n*Student Name:* " . $studentName . "\r\n============\r\nIt is to inform you that you have a class and you did not join yet.\r\n*You are 3 minutes late now.*\r\nKindly use the following link to log in to your account:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Support Team";
+                   $msgemail = "Student Name:<b>" . $studentName . "</b><br>It is to inform you that you have a class and you did not join yet.</br>You are 3 minutes late now.</b>Kindly use the following link to log in to your account:<br><br>" . route('teacher.home');
+                   $msgs = [
+                       "teacher" => $teacherName,
 //                    "time"=>date("g:i A", strtotime($session->teacher_time)),
-                    'msge'=> $msgemail,
-                ];
+                       'msge'=> $msgemail,
+                   ];
+               }elseif ($lang == '2'){
+                   $msg = "*تذكير بالصف*\r\n\r\n*اسم المعلم:* " . $teacherName . "\r\n*اسم الطالب:* " . $studentName . "\r\n============\r\nنود إعلامك أن لديك صفاً دراسياً ولم تنضم بعد.\r\n*أنت متأخر الآن بـ 3 دقائق.*\r\nيرجى استخدام الرابط التالي لتسجيل الدخول إلى حسابك:\r\n" . route('teacher.home') . "\r\nجزاك الله خيراً\r\n" . system_details()->company_name . " فريق الدعم";
+                   $msgemail = "اسم الطالب:<b>" . $studentName . "</b><br>نود إعلامك أن لديك صفاً دراسياً ولم تنضم بعد.</br>أنت متأخر الآن بـ 3 دقائق.</b>يرجى استخدام الرابط التالي لتسجيل الدخول إلى حسابك:<br><br>" . route('teacher.home');
+                   $msgs = [
+                       "teacher" => $teacherName_ar,
+//                    "time"=>date("g:i A", strtotime($session->teacher_time)),
+                       'msge'=> $msgemail,
+                   ];
+               }elseif ($lang == '3'){
+                   $msg = "*RAPPEL DE COURS*\r\n\r\n*Nom de l'enseignant:* " . $teacherName . "\r\n*Nom de l'élève:* " . $studentName . "\r\n============\r\nNous vous informons que vous avez un cours et que vous ne l'avez pas encore rejoint.\r\n*Vous avez maintenant 3 minutes de retard.*\r\nVeuillez utiliser le lien suivant pour vous connecter à votre compte:\r\n" . route('teacher.home') . "\r\nJazakaAllah\r\n" . system_details()->company_name . " Équipe de support";
+                   $msgemail = "Nom de l'élève:<b>" . $studentName . "</b><br>Nous vous informons que vous avez un cours et que vous ne l'avez pas encore rejoint.</br>Vous avez maintenant 3 minutes de retard.</b>Veuillez utiliser le lien suivant pour vous connecter à votre compte:<br><br>" . route('teacher.home');
+
+                   $msgs = [
+                       "teacher" => $teacherName,
+//                    "time"=>date("g:i A", strtotime($session->teacher_time)),
+                       'msge'=> $msgemail,
+                   ];
+               }
+
                 if ($invoicey->classreminderteacher == '1') {
                     // as user profile
                     $settingsOFUser = UserSetting::where([['user_type','App\Models\Teacher'], [
