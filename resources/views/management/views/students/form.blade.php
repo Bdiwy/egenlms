@@ -9,114 +9,115 @@
         </div>
     </div>
 
-    <div class="col-md-6 ">
-        <div class="row">
-            <label class="fw-bolder col-12">Parent name<b class="text-danger">*</b></label>
-            <div class="mb-10 fv-row col-6">
-                {!! Form::text('first_name', null, [
-                    'id' => 'first_name',
-                    'placeholder' => 'First name',
-                    'class' => 'form-control' . ($errors->has('first_name') ? ' is-invalid' : null),
-                ]) !!}
-            </div>
-            <div class="mb-10 fv-row col-6">
-                {!! Form::text('last_name', null, [
-                    'id' => 'l_name',
-                    'placeholder' => 'Last name',
-                    'class' => 'form-control' . ($errors->has('last_name') ? ' is-invalid' : null),
-                ]) !!}
-            </div>
+    {{--    <div class="col-md-6 ">--}}
+    <div class="row">
+        <label class="fw-bolder col-6">Parent name<b class="text-danger">*</b></label>
+        <label class="fw-bolder col-6">Username to login<b class="text-danger">*</b></label>
+
+        <div class="mb-10 fv-row col-3">
+            {!! Form::text('first_name', null, [
+                'id' => 'first_name',
+                'placeholder' => 'First name',
+                'class' => 'form-control' . ($errors->has('first_name') ? ' is-invalid' : null),
+            ]) !!}
         </div>
-        <div class="row">
-            <label class="fw-bolder col-12">اسم الاب بالعربي<b class="text-danger">*</b></label>
-            <div class="mb-10 fv-row col-6">
-                {!!Form::text('first_name_ar', null, array( 'id' => 'first_name_ar', 'placeholder'=>'الاسم الاول',
-                'class'=>'form-control'. ($errors->has('first_name') ? ' is-invalid' : null)))!!}
-            </div>
-            <div class="mb-10 fv-row col-6">
-                {!!Form::text('l_name_ar', null, array(
-                    'id' => 'l_name_ar',
-                    'placeholder'=>'الاسم الاخير',
-                    'class'=>'form-control'. ($errors->has('last_name') ? ' is-invalid' : null)
-                    ))
-                !!}
-            </div>
+        <div class="mb-10 fv-row col-3">
+            {!! Form::text('last_name', null, [
+                'id' => 'l_name',
+                'placeholder' => 'Last name',
+                'class' => 'form-control' . ($errors->has('last_name') ? ' is-invalid' : null),
+            ]) !!}
         </div>
-        <div class="col-md-12">
-            <label for="TagifyBasic1" class="fw-bolder mt-3">Email</label>
+        <div class="mb-10 fv-row col-6">
+            {!! Form::text('user_name', null, [
+                'id' => 'user_name',
+                'placeholder' => 'Username',
+                'class' => 'form-control' . ($errors->has('user_name') ? ' is-invalid' : null),
+            ]) !!}
+        </div>
+    </div>
+    <div class="row">
+        <label class="fw-bolder col-6">اسم الاب بالعربي<b class="text-danger">*</b></label>
+        <label class="fw-bolder mt-3 col-6">Password<b class="text-danger">*</b></label>
+
+        <div class="mb-10 fv-row col-3">
+            {!!Form::text('first_name_ar', null, array( 'id' => 'first_name_ar', 'placeholder'=>'الاسم الاول',
+            'class'=>'form-control'. ($errors->has('first_name') ? ' is-invalid' : null)))!!}
+        </div>
+        <div class="mb-10 fv-row col-3">
+            {!!Form::text('l_name_ar', null, array(
+                'id' => 'l_name_ar',
+                'placeholder'=>'الاسم الاخير',
+                'class'=>'form-control'. ($errors->has('last_name') ? ' is-invalid' : null)
+                ))
+            !!}
+        </div>
+        <div class="col-md-6">
+            {!! Form::password('password', [
+                'id' => 'password',
+                'placeholder' => 'Password',
+                'class' => 'form-control' . ($errors->has('password') ? ' is-invalid' : null),
+                'value' => old('password'),
+            ]) !!}
+        </div>
+
+    </div>
+    <div class="row col-md-12">
+        <label for="TagifyBasic1" class="fw-bolder mt-3 col-6">Email</label>
+        <label class="fw-bolder mt-3 col-6">Parent age<small> [optional]</small></label>
+        <div class="col-md-6">
             @php
                 $mainEmail = isset($item->email) ? $item->email . ',' : '';
                 $otherEmails = isset($item->emails) ? $item->emails : '';
             @endphp
             <input id="TagifyBasic1" class="form-control" name="email" placeholder="Press Enter To Add More  Email(s)"
-                value="{{ $mainEmail . $otherEmails }}" />
+                   value="{{ $mainEmail . $otherEmails }}"/>
         </div>
-    </div>
-
-    <div class="col-md-6">
-        <label class="fw-bolder  ">Username to login<b class="text-danger">*</b></label>
-        {!! Form::text('user_name', null, [
-            'id' => 'user_name',
-            'placeholder' => 'Username',
-            'class' => 'form-control' . ($errors->has('user_name') ? ' is-invalid' : null),
-        ]) !!}
-        {{-- <div class="row"> --}}
-        <div class="col-md-12">
-            {{-- <div class="col-md-6 mb-4"> --}}
-            <label for="TagifyBasic" class="fw-bolde mt-3">Phone</label>
-            <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
-                value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}" />
-            {{-- </div> --}}
-        </div>
-
-        {{-- </div> --}}
-    </div>
-
-    <div class="col-md-6">
-        <label class="fw-bolder mt-3">Parent age</label><small> [optional]</small>
-        {!! Form::number('age', null, ['id' => 'age', 'placeholder' => 'Age', 'class' => 'form-control']) !!}
-    </div>
-
-    <div class="col-md-6">
-        <label class="fw-bolder mt-3">Parent gender</label><small> [optional]</small>
-        <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
-            data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
-            <option disabled selected>Choose gender</option>
-
-            <option @if (isset($item) && $item->gender == 'male') selected @endif value="male">Male</option>
-            <option @if (isset($item) && $item->gender == 'female') selected @endif value="female">Female</option>
-        </select>
-    </div>
-
-    @if (!isset($item))
         <div class="col-md-6">
-            <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
-            <select name="status" id="status"
-                    class="form-select form-select-solid select2{{ $errors->has('status') ? ' is-invalid' : null }}"
-                    data-control="select2" data-hide-search="true" data-placeholder="Choose status">
-                <option @if(isset($item) && $item->status == "Active")
-                            selected
-                        @endif
-                        value="Active"> Active
-                </option>
-                <option @if(isset($item) && $item->status == "Incomplete")
-                            selected
-                        @endif
-                        value="Incomplete"> Incomplete
-                </option>
-                <option @if(isset($item) && $item->status == "Deactive")
-                            selected
-                        @endif
-                        value="Deactive"> Deactive
-                </option>
+            {!! Form::number('age', null, ['id' => 'age', 'placeholder' => 'Age', 'class' => 'form-control']) !!}
+        </div>
+    </div>
+    <div class=" row col-md-12">
+        <div class="col-md-3">
+            <label class="fw-bolder mt-3">Parent gender</label><small> [optional]</small>
+            <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
+                <option disabled selected>Choose gender</option>
+
+                <option @if (isset($item) && $item->gender == 'male') selected @endif value="male">Male</option>
+                <option @if (isset($item) && $item->gender == 'female') selected @endif value="female">Female</option>
             </select>
         </div>
-    @else
-            <div class="col-md-6">
+
+        @if (!isset($item))
+            <div class="col-md-3">
                 <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
                 <select name="status" id="status"
-                    class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
-                    data-control="select2" data-hide-search="true" data-placeholder="Choose status">
+                        class="form-select form-select-solid select2{{ $errors->has('status') ? ' is-invalid' : null }}"
+                        data-control="select2" data-hide-search="true" data-placeholder="Choose status">
+                    <option @if(isset($item) && $item->status == "Active")
+                                selected
+                            @endif
+                            value="Active"> Active
+                    </option>
+                    <option @if(isset($item) && $item->status == "Incomplete")
+                                selected
+                            @endif
+                            value="Incomplete"> Incomplete
+                    </option>
+                    <option @if(isset($item) && $item->status == "Deactive")
+                                selected
+                            @endif
+                            value="Deactive"> Deactive
+                    </option>
+                </select>
+            </div>
+        @else
+            <div class="col-md-3">
+                <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
+                <select name="status" id="status"
+                        class="form-select form-select-solid {{ $errors->has('status') ? ' is-invalid' : null }}"
+                        data-control="select2" data-hide-search="true" data-placeholder="Choose status">
                     <option @if(isset($item) && $item->status == "Active")
                                 selected
                             @endif
@@ -134,16 +135,15 @@
                     </option>
                 </select>
             </div>S
-    @endif
-    <div class="col-md-6">
-        <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>
-        {!! Form::password('password', [
-            'id' => 'password',
-            'placeholder' => 'Password',
-            'class' => 'form-control' . ($errors->has('password') ? ' is-invalid' : null),
-            'value' => old('password'),
-        ]) !!}
+        @endif
+        <div class="col-md-6">
+            <label for="TagifyBasic" class="fw-bolde mt-3 col-6">Phone</label>
+            <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
+                   value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}"/>
+            {{-- </div> --}}
+        </div>
     </div>
+
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Whatsapp Group name<b class="text-danger"></b></label>
         {!! Form::text('group_name', null, [
@@ -231,11 +231,11 @@
                     @endphp
 
                     @if(old('country'))
-                    @foreach($timezones as $timezone)
-                        <option @if($timezone->name == old('timezone')) selected
-                                @endif value="{{ $timezone->name }}">{{ $timezone->name }}</option>
+                        @foreach($timezones as $timezone)
+                            <option @if($timezone->name == old('timezone')) selected
+                                    @endif value="{{ $timezone->name }}">{{ $timezone->name }}</option>
 
-                    @endforeach
+                        @endforeach
                     @else
                         @foreach($timezonesdefault as $timezone)
                             <option
@@ -249,12 +249,12 @@
             <div class="mb-0 fv-row">
                 <label class="fw-bolder mt-3">Time difference</label><small> (From localtime)</small>
                 @if(old('country'))
-                {!! Form::text('timezone_diff', null, [
-                    'id' => 'timezone_diff',
-                    'placeholder' => 'Time difference',
-                    'readonly',
-                    'class' => 'form-control' . ($errors->has('timezone_diff') ? ' is-invalid' : null),
-                ]) !!}
+                    {!! Form::text('timezone_diff', null, [
+                        'id' => 'timezone_diff',
+                        'placeholder' => 'Time difference',
+                        'readonly',
+                        'class' => 'form-control' . ($errors->has('timezone_diff') ? ' is-invalid' : null),
+                    ]) !!}
                 @else
                     {!!Form::text('timezone_diff', -1, array('id' => 'timezone_diff', 'placeholder'=>'Time difference','readonly','class'=>'form-control'. ($errors->has('timezone_diff') ? ' is-invalid' : null)))!!}
                 @endif
@@ -277,7 +277,8 @@
         <div class="mb-10 fv-row">
             <label class="fw-bolder" for="country_select">Courses renew<b class="text-danger"></b></label>
             <select name="invoice_type" class="form-select form-select-solid" data-control="select2">
-                <option @if (isset($item) && $item->invoice_type == '2') selected @endif value="2">Recurring</option>
+                <option @if (isset($item) && $item->invoice_type == '2') selected @endif value="2">Recurring
+                </option>
                 <option @if (isset($item) && $item->invoice_type == '1') selected @endif value="1">Non-Recurring
                 </option>
             </select>
@@ -304,7 +305,8 @@
             <label class="fw-bolder" for="city_select">Payment Method<b class="text-danger"></b></label>
             <select name="payment_method" class="form-select form-select-solid" data-control="select2">
                 @foreach ($payment_mode as $mode)
-                    <option @if (isset($item) && $item->payment_method == $mode->id) selected @endif value="{{ $mode->id }}">
+                    <option @if (isset($item) && $item->payment_method == $mode->id) selected
+                            @endif value="{{ $mode->id }}">
                         {{ $mode->name }}</option>
                 @endforeach
             </select>
@@ -314,9 +316,10 @@
         <div class="mb-0 fv-row">
             <label class="fw-bolder mt-3">Currency<b class="text-danger"></b></label>
             <select name="currency" id="currancy_select" class="form-select form-select-solid"
-                data-control="select2" data-hide-search="true" data-placeholder="Choose city">
+                    data-control="select2" data-hide-search="true" data-placeholder="Choose city">
                 @foreach ($currency as $cur)
-                    <option @if ((isset($item) && $item->currency == $cur->code) || $cur->code == 'USD') selected @endif value='{{ $cur->code }}'>
+                    <option @if ((isset($item) && $item->currency == $cur->code) || $cur->code == 'USD') selected
+                            @endif value='{{ $cur->code }}'>
                         {{ $cur->name }} - {{ $cur->symbol }} ({{ $cur->symbol_native }})
                     </option>
                 @endforeach
@@ -339,17 +342,17 @@
         <div class="d-grid gap-1 mt-3 d-flex">
             <div class="form-check form-check-success me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="0" id="monthly"
-                    @if (old('course_type') == 0 or isset($item) and $item->course_type == 0) checked @endif />
+                       @if (old('course_type') == 0 or isset($item) and $item->course_type == 0) checked @endif />
                 <label class="form-check-label" for="monthly">Monthly Subscription</label>
             </div>
             <div class="form-check form-check-warning me-3">
                 <input name="course_type" class="form-check-input" type="radio" value="1" id="hpc"
-                    @if (old('course_type') == 1 or isset($item) and $item->course_type == 1) checked @endif />
+                       @if (old('course_type') == 1 or isset($item) and $item->course_type == 1) checked @endif />
                 <label class="form-check-label" for="hpc">Hours per Course</label>
             </div>
             <div class="form-check form-check-secondary">
                 <input name="course_type" class="form-check-input" type="radio" value="2" id="h_sub"
-                    @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
+                       @if (old('course_type') == 2 or isset($item) and $item->course_type == 2) checked @endif />
                 <label class="form-check-label" for="h_sub">Hours Subscription</label>
             </div>
         </div>
@@ -415,7 +418,7 @@
 
 </div>
 <script>
-    document.getElementById('addEmailButton').addEventListener('click', function() {
+    document.getElementById('addEmailButton').addEventListener('click', function () {
         // Clone the last email input
         const lastEmailInput = document.querySelector('.tagify-email-list:last-child');
         const clonedEmailInput = lastEmailInput.cloneNode(true);

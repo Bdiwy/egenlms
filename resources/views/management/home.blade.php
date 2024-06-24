@@ -133,7 +133,7 @@
 
                                 <div class="group col-md-3 mt-2 mt-md-0">
 
-                                    <select class="form-select col-3" name="teacher_id"
+                                    <select class="form-select select2 col-3  " name="teacher_id"
                                             aria-label="Default select example">
                                         <option value="">Select Teacher</option>
 
@@ -147,7 +147,7 @@
 
                                 </div>
                                 <div class="group col-md-3 mt-2 mt-md-0">
-                                    <select class="form-select col-3" name="student_id"
+                                    <select class="form-select select2 col-3" name="student_id"
                                             aria-label="Default select example">
                                         <option value="">Select Family</option>
 
@@ -432,7 +432,7 @@
     <script src="{{ asset('assets/js/homepage.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <!-- Main JS -->
-    <scrip src="{{ asset('storage/assets/js/main.js') }}"></script>
+    <script src="{{ asset('storage/assets/js/main.js') }}"></script>
     <!-- Page JS -->
     <script src="{{ asset('storage/assets/js/cards-actions.js') }}"></script>
     <script>
@@ -449,8 +449,8 @@
                 enableTime: true,
                 noCalendar: true,
             })
-
-            $('.select2').select2({
+            $('.select2').select2({});
+            $('.select2_ed').select2({
                 dropdownParent: $('#editClass')
             });
 
