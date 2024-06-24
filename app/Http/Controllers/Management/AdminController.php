@@ -28,60 +28,81 @@ class AdminController extends Controller
         'action' => "",
         'header' => "Admins"
     ];
-public function appear(Request $request,$id)
-{
-     $types= $request->query('action');
-    $ty= $request->query('type');
-    $resource = $this->resource;
-    if(is_null($ty)){
-        if (is_null($types) || $types=="all") {
-            $timeline=Activity::where('causer_id',$id)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="All Activity ";
-        }
-        elseif ($types=="course") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'MemberCourses')->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Course Activity";
-        }
-        elseif ($types=="Parent") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Parent')->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Parent Activity";
-        }
-        elseif ($types=="Teacher") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Teacher')->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Teacher Activity";
-        }
-        elseif ($types=="class") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Classes')->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Class Activity";
-        }
-    }
-    else{
-        if (!is_null($ty)) {
-            if ($types=="all" || is_null($types)) {
-                $timeline = Activity::where('causer_id', $id)->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
-                $titlelabel = "All Activity ";
-            }
-        elseif ($types=="course" ) {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'MemberCourses')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Course Activity $ty";
-        }
-        elseif ($types=="Parent") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Parent')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Parent Activity $ty";
-        }
-        elseif ($types=="Teacher") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Teacher')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Teacher Activity $ty";
-        }
-        elseif ($types=="class") {
-            $timeline = Activity::where('causer_id',$id)->where('log_name', 'Classes')->where('description',$ty)->orderBy('id', 'DESC')->paginate(150);
-            $titlelabel="Class Activity $ty";
-        }
-        }
-    }
 
-return view('management.views.' . $this->resources . '.indexForMember', compact('timeline',  'resource','titlelabel','id','types'));
-}
+    public function appear(Request $request, $id)
+    {
+        $types = $request->query('action');
+        $ty = $request->query('type');
+        $resource = $this->resource;
+        if (is_null($ty)) {
+            if (is_null($types) || $types == "all") {
+                $timeline = Activity::where('causer_id', $id)->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "All Activity ";
+            } elseif ($types == "course") {
+                $timeline = Activity::where('causer_id', $id)->where('log_name', 'MemberCourses')->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "Course Activity";
+            } elseif ($types == "Parent") {
+                $timeline = Activity::where('causer_id', $id)->where('log_name', 'Parent')->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "Parent Activity";
+            } elseif ($types == "Login") {
+                $timeline = Activity::where('causer_id', $id)->where('log_name', 'Login')->where('description', 'login')->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "Login Activity ";
+            } elseif ($types == "Teacher") {
+                $timeline = Activity::where('causer_id', $id)->where('log_name', 'Teacher')->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "Teacher Activity";
+            } elseif ($types == "class") {
+                $timeline = Activity::where('causer_id', $id)->where('log_name', 'Classes')->orderBy('id', 'DESC')->paginate(150);
+                $titlelabel = "Class Activity";
+            }
+        } else {
+            if (!is_null($ty)) {
+                if ($types == "all" || is_null($types)) {
+                    if ($ty=='all'){
+                        $timeline = Activity::where('causer_id', $id)->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "All Activity ";
+                    }else{
+                        $timeline = Activity::where('causer_id', $id)->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "All Activity ";
+
+                    }
+                } elseif ($types == "course") {
+                    if ($ty=='all'){
+                        $timeline = Activity::where('causer_id', $id)->where('log_name', 'MemberCourses')->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "Course Activity $ty";
+                    }else {
+                        $timeline = Activity::where('causer_id', $id)->where('log_name', 'MemberCourses')->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "Course Activity $ty";
+                    }
+                } elseif ($types == "Parent") {
+                    if ($ty=='all'){
+                        $timeline = Activity::where('causer_id', $id)->where('log_name', 'Parent')->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "Parent Activity $ty";
+                    }else {
+                        $timeline = Activity::where('causer_id', $id)->where('log_name', 'Parent')->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "Parent Activity $ty";
+                    }
+
+                } elseif ($types == "Login") {
+                    if ($ty=='all'){
+                        $timeline = Activity::where('causer_id', $id)->where('log_name', 'Login')->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "Login Activity ";
+                    }else {
+                        $timeline = Activity::where('causer_id', $id)->where('log_name', 'Login')->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                        $titlelabel = "Login Activity ";
+                    }
+
+                } elseif ($types == "Teacher") {
+                    $timeline = Activity::where('causer_id', $id)->where('log_name', 'Teacher')->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                    $titlelabel = "Teacher Activity $ty";
+                } elseif ($types == "class") {
+                    $timeline = Activity::where('causer_id', $id)->where('log_name', 'Classes')->where('description', $ty)->orderBy('id', 'DESC')->paginate(150);
+                    $titlelabel = "Class Activity $ty";
+                }
+            }
+        }
+
+        return view('management.views.' . $this->resources . '.indexForMember', compact('timeline', 'resource', 'titlelabel', 'id', 'types'));
+    }
 
     public function suportindex(Request $request)
     {
@@ -107,10 +128,10 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
         }
 
 
-
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
     }
+
     public function index(Request $request)
     {
         // return User::with('roles')->get();
@@ -135,7 +156,6 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
         }
 
 
-
         $resource = $this->resource;
         return view('management.views.' . $this->resources . '.index', compact('category', 'data', 'resource'));
     }
@@ -146,7 +166,7 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
         $resource = $this->resource;
         $resource['action'] = 'Create';
         // $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
-        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
+        $roles = Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
         // $permisions = Permission::orderBy('id', 'ASC')->get();
 
         return view('management.views.' . $this->resources . '.create', compact('resource', 'roles'));
@@ -184,10 +204,10 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
         // }
         passwordsUpdate::updateOrCreate(
             [
-                'user_id'     => $user->id,
-                'user_type'     => '1'
+                'user_id' => $user->id,
+                'user_type' => '1'
             ],
-            ['password'          => $user->password]
+            ['password' => $user->password]
         );
         DB::commit();
 
@@ -200,17 +220,17 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
 
     }
 
-    public function addpermission ($id)
+    public function addpermission($id)
     {
         // return $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->with('permissions')->get();
-        $roles =  Permission::with('options')->whereNull('section_id')->get();
+        $roles = Permission::with('options')->whereNull('section_id')->get();
         $resource = $this->resource;
         $item = User::with('roles', 'permissions')->findOrFail($id);
 
-        return view('management.views.'. $this->resources .'.permissions',compact('roles', 'resource', 'item'));
+        return view('management.views.' . $this->resources . '.permissions', compact('roles', 'resource', 'item'));
     }
 
-    public function addpermissionstore (Request $request)
+    public function addpermissionstore(Request $request)
     {
         // return $request;
         $request->validate([
@@ -244,11 +264,12 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
         $resource = $this->resource;
         $resource['action'] = 'Edit';
         $item = User::with('roles', 'permissions')->findOrFail($id);
-        $roles =  Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
+        $roles = Role::where([['name', '!=', 'developer'], ['name', '!=', 'owner']])->get();
         $permisions = Permission::orderBy('id', 'ASC')->get();
 
         return view('management.views.' . $this->resources . '.edit', compact('item', 'roles', 'permisions', 'resource'));
     }
+
     public function editOwner($id)
     {
         $resource = $this->resource;
@@ -256,6 +277,7 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
         $item = User::findOrFail($id);
         return view('management.views.' . $this->resources . '.changeowner', compact('item', 'resource'));
     }
+
     public function updateOwner(Request $request, $id)
     {
         $request->validate([
@@ -277,7 +299,7 @@ return view('management.views.' . $this->resources . '.indexForMember', compact(
             'phone' => $request->phone,
             'image' => "https://ui-avatars.com/api/?name=" . $request->name . "&background=random&rounded=true&bold=true&uppercase=true",
             'salary' => "0",
-            'ownerstatus' =>'1'
+            'ownerstatus' => '1'
 
         ]);
         passwordsUpdate::updateOrCreate(

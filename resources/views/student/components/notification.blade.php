@@ -34,12 +34,14 @@
                                     <h6 class="mb-1">New invoice</h6>
                                     <p class="mb-0">Due Date: {{ $item->due_date }}
                                         ({{ $item->price }} {{ $item->currency }})</p>
-                                    <small class="text-muted">{{ $item->created_at->diffForHumans() }}</small>
+                
+                                    <small class="text-muted">@if (!is_null($item->created_at)) {{ $item->created_at->diffForHumans() }} @endif</small>
                                 </div>
 
                             </div>
                         </a>
                     </li>
+                    
                 @empty
                     <li class="list-group-item list-group-item-action">
                         <div class="alert alert-danger">No invoices due</div>

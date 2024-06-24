@@ -244,7 +244,7 @@
                         <option value="150"> 150</option>
                     </select>
                     <label class="fw-bolder mt-2" for="edit_teacher_id">Teacher</label>
-                    <select name="teacher_id" id="edit_teacher_id" required class="form-control select2">
+                    <select name="teacher_id" id="edit_teacher_id" required class="form-control select2_ed">
                         @foreach(App\Models\Teacher::select('id', 'first_name', 'last_name')->get() as $teacher)
                             <option value="{{$teacher->id}}">{{$teacher->first_name }} {{$teacher->last_name}}</option>
                         @endforeach

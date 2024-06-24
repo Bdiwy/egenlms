@@ -144,6 +144,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('teachers/edit-timezone/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'editTimeZoneTeacher'])->name('teachers.editTimeZoneTeacher');
     Route::post('updateTimeZoneTeacher/{id}', [\App\Http\Controllers\Management\TeacherController::class, 'updateTimeZoneTeacher'])->name('teachers.updateTimeZoneTeacher');
 
+    Route::post('login_as_student', [\App\Http\Controllers\Management\StudentController::class, 'login_as_student'])->name('student.login_as');
+    Route::post('login_as_teacher', [\App\Http\Controllers\Management\TeacherController::class, 'login_as_teacher'])->name('teacher.login_as');
 
     //notes
     Route::PATCH('families/show-task-notes/{id}/{notes_id}', [StudentController::class, 'edit_note'])->name('families.edit_note');

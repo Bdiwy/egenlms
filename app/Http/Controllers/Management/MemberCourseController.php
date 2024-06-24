@@ -1896,7 +1896,16 @@ class MemberCourseController extends Controller
     {
         // return $request;
         $sliderDelete = Activity::where('id', $request->id)->get()->first();
+        if($sliderDelete->log_name=="Parent"){
+            $student =route(  'management.families.show', $request->link);
 
+        }elseif ($sliderDelete->log_name=="MemberCourses"){
+            $student =route(  'management.CourseHistory', $request->link);
+        }elseif ($sliderDelete->log_name=="Classes"){
+            $student =route(  'management.ClassHistory', $request->link);
+        }elseif ($sliderDelete->log_name=="Teacher"){
+            $student =route(  'management.teachers.show', $request->link);
+        }
 
         $val = $sliderDelete->changes();
 
@@ -1907,6 +1916,7 @@ class MemberCourseController extends Controller
                         <th scope="col" class="bg-primary text-white">Target </th>
                         <th scope="col" class="bg-danger text-white">Old Value </th>
                         <th scope="col" class="bg-success text-white">New value</th>
+                         <th scope="col" class="bg-success text-white">Link</th>
                         </tr>
                     </thead>
                     <tbody>';
@@ -1942,6 +1952,7 @@ class MemberCourseController extends Controller
                     $de .= "<tr><td> <strong style='text-transform:uppercase' >{$item['value']}</strong> {$day_removed}</td>
                             <td>{$item['time']}</td>
                             <td>{$item['duration']}</td>
+
                             </tr>
                             ";
                 }
@@ -1955,6 +1966,7 @@ class MemberCourseController extends Controller
                         <th scope="col" class="text-white">Day</th>
                         <th scope="col" class="text-white">Time</th>
                         <th scope="col" class="text-white">Duration</th>
+
                         </tr>
                     </thead>
                     <tbody>';
@@ -1971,6 +1983,7 @@ class MemberCourseController extends Controller
                     $de .= "<tr><td> <strong style='text-transform:uppercase' >{$item1['value']}</strong> {$day_exists}</td>
                             <td>{$item1['time']}</td>
                             <td>{$item1['duration']}</td>
+
                             </tr>
                             ";
                 }
@@ -1984,6 +1997,7 @@ class MemberCourseController extends Controller
                         <td><b>$attribute</b></td>
                         <td>$old</td>
                         <td>" . $bb . "</td>
+                         <td><a href='$student'>Link</a></td>
                         </tr>";
             }
         }

@@ -4,6 +4,7 @@
         $resource['header'] => '#',
     ];
     $counter = 1;
+ use App\Models\Invoice;
 @endphp
 <div class="row">
     <h4 class="fw-bolder text-center"> Schedule for Student :
@@ -28,11 +29,11 @@
     </h4>
     @if ( $parent->course_type == '2')
         <h5 class="text-center">Available Hours Count <span
-                class="badge bg-primary"> {{ $available_hours_count }}</span>
+                    class="badge bg-primary"> {{ $available_hours_count }}</span>
         </h5>
     @elseif($parent->course_type == '0' or $parent->course_type == '1')
         <h5 class="text-center">Courses Hours Count <span
-                class="badge bg-primary"> {{ $total_courses_hour_count }}</span>
+                    class="badge bg-primary"> {{ $total_courses_hour_count }}</span>
         </h5>
     @endif
     <div class="col-md-6">
@@ -62,8 +63,8 @@
                             selected @endif
                         @elseif(isset($resource['action']) && $resource['action'] == "Approve Schedule Request")
                             @if ($course_id == $course->id) selected @endif
-                    @endif
-                    {{ old('course_id') == $course->id ? 'selected' : '' }}
+                        @endif
+                        {{ old('course_id') == $course->id ? 'selected' : '' }}
                 >{{ $course->name }}</option>
             @endforeach
         </select>
@@ -84,7 +85,7 @@
                             @if ($teacher_id == $teacher->id) selected @endif
                 @else
                     {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}
-                    @endif
+                        @endif
                 > {{ $teacher->first_name }} {{ $teacher->last_name }}</option>
             @endforeach
         </select>
@@ -117,7 +118,7 @@
                                @endif
                                @else
                                    checked
-                            @endif
+                                @endif
                         />
                         <label class="form-check-label" for="hour_rate_as_parent">As Parent Profile</label>
                     </div>
@@ -126,8 +127,8 @@
                                id="hour_rate_custom"
                                @if(isset($resource['action']) && $resource['action'] == 'Edit')
                                    @if (!is_null($memberCourse->parent_hour_rate)) checked
-                            @endif
-                            @endif />
+                                @endif
+                                @endif />
                         <label class="form-check-label" for="hour_rate_custom">Custom</label>
                     </div>
                 </div>
@@ -135,13 +136,13 @@
             <div class="mb-10 fv-row col-12">
                 <div class='input-group'>
                     <input
-                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
-                        id="s_hour_rate" type="number" required name="s_hour_rate" step=".001"
-                        @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                            @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
-                        disabled @else value="{{ $memberCourse->parent_hour_rate }}" @endif
-                        @else
-                            value="{{$parent->hour_rate}}" disabled @endif
+                            class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
+                            id="s_hour_rate" type="number" required name="s_hour_rate" step=".001"
+                            @if (isset($resource['action']) && $resource['action'] == 'Edit')
+                                @if (is_null($memberCourse->parent_hour_rate)) value="{{ $parent->hour_rate }}"
+                            disabled @else value="{{ $memberCourse->parent_hour_rate }}" @endif
+                            @else
+                                value="{{$parent->hour_rate}}" disabled @endif
                     />
                 </div>
             </div>
@@ -156,7 +157,7 @@
                                    @if (is_null($memberCourse->teacher_hour_rate)) checked @endif
                                @else
                                    checked
-                            @endif
+                                @endif
                         />
                         <label class="form-check-label" for="hour_rate_as_teacher">As Teacher Profile</label>
                     </div>
@@ -165,8 +166,8 @@
                                id="t_hour_rate_custom"
                                @if(isset($resource['action']) && $resource['action'] == 'Edit')
                                    @if (!is_null($memberCourse->teacher_hour_rate)) checked
-                            @endif
-                            @endif />
+                                @endif
+                                @endif />
                         <label class="form-check-label" for="t_hour_rate_custom">Custom</label>
                     </div>
                 </div>
@@ -174,14 +175,14 @@
             <div class="mb-10 fv-row col-12">
                 <div class='input-group'>
                     <input
-                        class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
-                        id="t_hour_rate" type="number" required name="t_hour_rate" step=".001"
-                        @if (isset($resource['action']) && $resource['action'] == 'Edit')
-                            @if (is_null($memberCourse->teacher_hour_rate)) disabled
-                        @else value="{{ $memberCourse->teacher_hour_rate }}" @endif
-                        @else
-                            value="0" disabled
-                        @endif
+                            class="form-control {{ $errors->has('student_hour_rate') ? ' is-invalid' : null }}"
+                            id="t_hour_rate" type="number" required name="t_hour_rate" step=".001"
+                            @if (isset($resource['action']) && $resource['action'] == 'Edit')
+                                @if (is_null($memberCourse->teacher_hour_rate)) disabled
+                            @else value="{{ $memberCourse->teacher_hour_rate }}" @endif
+                            @else
+                                value="0" disabled
+                            @endif
                     />
                 </div>
             </div>
@@ -205,24 +206,32 @@
                     </div>
                 </div>
             </div>
-            <div>
-                <label class="fw-bolder mt-3">Edit Invoice</label>
-                <div class="my-2">
-                    <div class="d-grid gap-1 mt-2 d-flex">
-                        <div class="form-check form-check-primary me-3">
-                            <input name="edit_invoice" class="form-check-input" type="checkbox" value="1"
-                                   id="course_edit_invoice"/>
-                            <label class="form-check-label" for="course_edit_invoice">Edit Invoice</label>
+            @php
+                  $invoice =Invoice::where('id',$memberCourse->has_invoice)->first();
+            @endphp
+            @if($memberCourse->has_invoice != 0 && $invoice->status == '0' )
+                <div>
+
+                    <label class="fw-bolder mt-3">Edit Invoice</label>
+                    <div class="my-2">
+                        <div class="d-grid gap-1 mt-2 d-flex">
+                            <div class="form-check form-check-primary me-3">
+                                <input name="edit_invoice" class="form-check-input" type="checkbox" value="1"
+                                       id="course_edit_invoice"/>
+                                <label class="form-check-label" for="course_edit_invoice">Edit Invoice</label>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
         @endif
         <label class="fw-bolder mt-3">Count Cancel Available</label>
         <select name="count" class="form-select">
-            <option @if(isset($memberCourse->count) && $memberCourse->count == '-1') selected @endif value="-1">Off</option>
+            <option @if(isset($memberCourse->count) && $memberCourse->count == '-1') selected @endif value="-1">Off
+            </option>
             @for($i = 0; $i <= 10; $i++)
-                <option @if(isset($memberCourse->count) && $memberCourse->count == $i) selected @endif value="{{ $i }}">{{ $i }}</option>
+                <option @if(isset($memberCourse->count) && $memberCourse->count == $i) selected
+                        @endif value="{{ $i }}">{{ $i }}</option>
             @endfor
         </select>
 
