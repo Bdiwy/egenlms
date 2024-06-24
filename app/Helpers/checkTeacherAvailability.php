@@ -89,7 +89,6 @@ function checkSessions($newTime, $endTime, $sessions)
         "conflicted_sessions_number" => 0,
         "sessions" => []
     ];
-
     foreach ($sessions as $session) {
         $existStartTime = date('Y-m-d H:i:s', strtotime("$session->teacher_date $session->teacher_time"));
         $endExistTime = date('Y-m-d H:i:s', strtotime("$session->teacher_date $session->teacher_time") + ($session->duration * 60));

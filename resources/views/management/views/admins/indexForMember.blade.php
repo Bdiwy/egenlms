@@ -13,12 +13,15 @@
             <div class="card-header d-flex justify-content-between">
                 <form action="{{ url('management/admins/appear/' . $id) }}" method="get">
                     <input type="hidden" name="action" id="action" value="">
-                    <button type="submit" onclick="setAction('all')" class="btn btn-label-primary me-2">All</button>
-                    <button type="submit" onclick="setAction('course')" class="btn btn-label-primary me-2">Course</button>
-                    <button type="submit" onclick="setAction('Teacher')" class="btn btn-label-primary me-2">Teacher</button>
-                    <button type="submit" onclick="setAction('Parent')" class="btn btn-label-primary me-2">Parent</button>
-                    <button type="submit" onclick="setAction('class')" class="btn btn-label-primary me-2">Classes</button>
+                    <button type="submit" onclick="setAction('all')" class="{{ request('action') == 'all' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">All Activities</button>
+                    <button type="submit" onclick="setAction('course')"  class="{{ request('action') == 'course' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Course</button>
+                    <button type="submit" onclick="setAction('Teacher')"  class="{{ request('action') == 'Teacher' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Teacher</button>
+                    <button type="submit" onclick="setAction('Parent')"  class="{{ request('action') == 'Parent' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Parent</button>
+                    <button type="submit" onclick="setAction('class')"  class="{{ request('action') == 'class' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Classes</button>
+                    <button type="submit" onclick="setAction('Login')"  class="{{ request('action') == 'Login' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Login</button>
+
                 </form>
+{{--                <span>This is  ensures the form is submitted correctly with the selected type value from the dropdown.</span>--}}
             </div>
         </div>
             <div class="card mt-3">
@@ -26,9 +29,14 @@
                     <form action="{{ url('management/admins/appear/' . $id) }}" method="get">
                         <input type="hidden" name="type" id="type" value="">
                         <input type="hidden" name="action"  value="{{$types}}">
-                        <button type="submit" onclick="setType('created')" class="btn btn-label-primary me-2">created</button>
-                        <button type="submit" onclick="setType('updated')" class="btn btn-label-primary me-2">updated</button>
-                        <button type="submit" onclick="setType('deleted')" class="btn btn-label-primary me-2">Deleted</button>
+                        @if($types=='Login')
+                        @else
+                            <button type="submit" onclick="setType('all')" class="{{ request('type') == 'all' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">All Activities</button>
+                            <button type="submit" onclick="setType('created')" class="{{ request('type') == 'created' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Created</button>
+                            <button type="submit" onclick="setType('updated')" class="{{ request('type') == 'updated' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Updated</button>
+                            <button type="submit" onclick="setType('deleted')" class="{{ request('type') == 'deleted' ? 'btn btn-primary me-2' : 'btn btn-label-primary me-2' }}">Deleted</button>
+                        @endif
+
                     </form>
                 </div>
                     <h5 class="card-header">{{$titlelabel}}</h5>
@@ -57,6 +65,7 @@
                                                 <div>
                                                     <button type="button" class="btn btn-label-primary getDetaislData"
                                                             data-type="updated" data-id="{{ $timelines->id }}"
+                                                            data-link="{{ $timelines->subject_id }}"
                                                             data-token="{{ csrf_token() }}" data-bs-toggle="modal"
                                                             data-bs-target="#logdetailsModal">
                                                         Show details
@@ -191,12 +200,14 @@
         $('.getDetaislData').on('click', function (e) {
             var token = $(this).data('token');
             var id = $(this).data('id');
+            var link = $(this).data('link');
             $.ajax({
                 url: "{{ route('management.member_course.history.getdetails') }}",
                 method: 'post',
                 data: {
                     "_token": token,
                     "id": id,
+                    'link':link,
                 },
 
                 beforeSend: function () {
