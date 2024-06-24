@@ -786,6 +786,27 @@ class StudentController extends Controller
         return view('management.views.' . $this->resources . '.edit', compact('status', 'item', 'currency', 'payment_mode', 'countries', 'resource'));
     }
 
+    public function login_as_student(Request $request)
+{
+    $student = Student::find($request->id);
+
+    if (is_null($student)) {
+        return response()->json([
+            "message" => "User Not Found",
+            "status" => 0
+        ]);
+    }
+
+    // Perform the login logic here
+    Auth::guard("student")->login($student);
+
+    return response()->json([
+        "status" => 1,
+        "redirect_url" => route('student.home')
+    ]);
+}
+    
+
     public function add_missing_data(Request $request, $id)
     {
         $request->validate([
