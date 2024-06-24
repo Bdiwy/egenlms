@@ -254,7 +254,26 @@
             });
 
         });
+ $('#login_as').on('click', function(e) {
+            $.ajax({
+                url: "{{ route('management.teacher.login_as') }}",
+                method: 'post',
+                data: {
+                    "_token": "{{csrf_token()}}",
+                    "id": "{{$data->id}}",
+                },
 
+                beforeSend: function() {
+                    $('#backData').html('<div class="loader"></div>');
+                },
+                success: function(data) {
+                    if (data.status == '1') {
+                        window.open(data.redirect_url, '_blank', 'width=800,height=600');
+                    }
+                },
+
+            })
+        });
         $('.getDetaislData').on('click', function(e) {
             var token = $(this).data('token');
             var id = $(this).data('id');

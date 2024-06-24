@@ -29,8 +29,10 @@
                         <img class="img-fluid rounded my-4" src="{{ $data->image }}" height="110" width="110"
                             alt="User avatar" />
                         <div class="user-info text-center">
-                            <h4 class="mb-2">
+
+                            <h4 class="mb-2 ms-2">
                                 {{ $data->first_name . ' ' . $data->last_name }}</h4>
+
                             {{-- <span class="badge bg-label-secondary">Author</span> --}}
                             @if ($data->status == 'Active')
                                 <span class="badge bg-label-success">{{ $data->status }}</span>
@@ -40,9 +42,13 @@
                                 <span class="badge bg-label-warning">{{ $data->status }}</span>
                             @endif
                         </div>
+                        <button class="btn btn-primary mt-4" id="login_as">Login as
+                            {{ $data->first_name . ' ' . $data->last_name }}</button>
                     </div>
                 </div>
-                <div class="d-flex justify-content-around flex-wrap my-4 py-3">
+
+                <div class="d-flex justify-content-around flex-wrap  py-3">
+
                     <div class="d-flex align-items-start me-4 mt-3 gap-3">
                         <span class="badge bg-label-primary p-2 rounded"><i class="bx bx-check bx-sm"></i></span>
                         <div>
@@ -175,32 +181,32 @@
                             <i class='bx bx-money-withdraw'></i><span class="fw-bold  "> Courses Renew: </span>
                             <span>{!! $data->invoice_type == '1'
                                 ? '<span
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    class="badge bg-warning">Non-Recurring</span>'
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                class="badge bg-warning">Non-Recurring</span>'
                                 : '<span
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    class="badge bg-success">Recurring</span>' !!}</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                class="badge bg-success">Recurring</span>' !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Total Fees: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                '
+                                                                                                                                                                                                                                                            
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            '
                                 : $data->hour_rate * $data->total_hour . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-coin-stack'></i><span class="fw-bold  "> Hour Rate: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <span class="badge bg-danger">Not added</span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <span class="badge bg-danger">Not added</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            '
                                 : $data->hour_rate . ' ' . $data->currency !!}</span>
                         </li>
                         <li class="mb-3">
                             <i class='bx bx-hourglass'></i><span class="fw-bold  "> Total Hours: </span>
                             <span>{!! is_null($data->hour_rate)
                                 ? '<span class="badge bg-danger">Not
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    added</span>'
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                added</span>'
                                 : $data->total_hour . ' Hours/month' !!}</span>
                         </li>
                         <li class="mb-3">
@@ -233,18 +239,19 @@
                                 data-bs-target="#exampleModal">Complete profile</a>
                         @endif
                         @if ($data->status == 'Temporarily')
-                                <form action="{{ route('management.members.deactivate', $data->id) }}" style=""
-                                      class="" method="GET">
-                                    @csrf
-                                    @method('GET')
-                                    <a href="javascript:" class=" deactivateStud btn btn-danger me-3">
-                                         Confirmed
-                                    </a>
-                                </form>
-                            @else <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
-                            data-bs-target="#editUser">Edit</a>
-                            @endif
-                            @if ($data->status == 'Active')
+                            <form action="{{ route('management.members.deactivate', $data->id) }}" style=""
+                                class="" method="GET">
+                                @csrf
+                                @method('GET')
+                                <a href="javascript:" class=" deactivateStud btn btn-danger me-3">
+                                    Confirmed
+                                </a>
+                            </form>
+                        @else
+                            <a href="{{ route($resource['route'] . '.edit', $data->id) }}" class="btn btn-primary me-3"
+                                data-bs-target="#editUser">Edit</a>
+                        @endif
+                        @if ($data->status == 'Active')
                             {{-- @permission('suspend') --}}
                             <a href="javascript:" class="btn btn-label-danger suspend-user" data-bs-toggle="modal"
                                 data-bs-target="#SuspendedModal">Suspended</a>
@@ -599,6 +606,8 @@
 
         });
     </script>
+
+
 
     <script>
         // const button = document.getElementById('kt_docs_sweetalert_html');
