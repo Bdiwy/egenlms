@@ -743,6 +743,26 @@ class TeacherController extends Controller
         return view('management.views.' . $this->resources . '.edit', compact('item', 'members', 'categories', 'resource', 'date', 'countries', 'currency'));
     }
 
+    public function login_as_teacher(Request $request)
+{
+    $teacher = Teacher::find($request->id);
+
+    if (is_null($teacher)) {
+        return response()->json([
+            "message" => "User Not Found",
+            "status" => 0
+        ]);
+    }
+
+    // Perform the login logic here
+    Auth::guard("teacher")->login($teacher);
+
+    return response()->json([
+        "status" => 1,
+        "redirect_url" => route('teacher.home')
+    ]);
+}
+
     public
     function on_vacation()
     {

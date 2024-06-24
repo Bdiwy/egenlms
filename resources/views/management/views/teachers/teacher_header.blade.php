@@ -25,6 +25,8 @@
                             @endif
                         </h5>
                     </div>
+                    <button class="btn btn-primary mt-4" id="login_as">Login as
+                            {{ $data->first_name . ' ' . $data->last_name }}</button>
                 </div>
             </div>
             <div class="d-flex justify-content-around flex-wrap my-4 py-3">
