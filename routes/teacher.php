@@ -1,12 +1,13 @@
 <?php
 
-use App\Http\Controllers\Teacher\HomeController;
-use App\Http\Controllers\Teacher\SalaryClassReportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartMeetingController;
-use App\Http\Controllers\Management\MemberCourseDetailsController;
+use App\Http\Controllers\Teacher\HomeController;
+use App\Http\Controllers\Teacher\ChatController;
 use App\Http\Controllers\Teacher\RegisterController;
+use App\Http\Controllers\Teacher\SalaryClassReportController;
+use App\Http\Controllers\Management\MemberCourseDetailsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -89,4 +90,8 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
 
         Route::post('logout', 'LoginController@logout')->name('logout');
     });
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat');
+    Route::get('loadGroupMessages/{chatId}', [ChatController::class, 'loadGroupMessages']);
+    Route::post('sendMessage', [ChatController::class, 'sendMessage'])->name('sendMessage');
+    Route::DELETE('deleteMessage', [ChatController::class, 'deleteMessage'])->name('deleteMessage');
 });

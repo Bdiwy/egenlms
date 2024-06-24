@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\API\Teacher\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\Teacher\AuthController;
+use App\Http\Controllers\API\Teacher\HomeController;
+use App\Http\Controllers\API\Teacher\ChatApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,5 +45,14 @@ Route::prefix('teacher')->group(function () {
         Route::post('save-token-fmc', 'save_token');
         Route::get('get-all-notify', 'UserNotifay');
 
+        Route::prefix('chat')->controller(ChatApiController::class)->group(function () {
+            Route::post('/get-chats', 'chats');
+            Route::post('/get-messages', 'loadGroupMessages');
+            Route::post('sendMessage',  'sendMessage');
+            Route::DELETE('deleteMessage', 'deleteMessage');
+        });
+
     });
+
+    
 });
