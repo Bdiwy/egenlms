@@ -451,8 +451,7 @@ class MemberCourseDetailsController extends Controller
                             foreach ($course_member_ids as $studented) {
                                 $this->renew_courseS($studented);
                             }
-                        }
-                      else {
+                        } else {
                             if ($last_session->id == $request->class_id) {
                                 $course_member = MemberCourse::with('invoice')->find($last_session->member_course_id);
                                 $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $last_session->member_course_id)->sum('duration');
@@ -572,11 +571,9 @@ class MemberCourseDetailsController extends Controller
                                         MemberCourseDetails::create($classesinputs);
                                     }
                                 }
-
                             }
                         }
-                    }
-                    else if ($last_session->id == $request->class_id) {
+                    } else if ($last_session->id == $request->class_id) {
                         $this->renew_course($request->class_id);
                     }
                 }
@@ -677,8 +674,7 @@ class MemberCourseDetailsController extends Controller
                             foreach ($course_member_ids as $studented) {
                                 $this->renew_courseS($studented);
                             }
-                        }
-                        else {
+                        } else {
                             if ($last_session->id == $request->class_id) {
                                 $course_member = MemberCourse::with('invoice')->find($last_session->member_course_id);
                                 $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $last_session->member_course_id)->sum('duration');
@@ -798,7 +794,6 @@ class MemberCourseDetailsController extends Controller
                                         MemberCourseDetails::create($classesinputs);
                                     }
                                 }
-
                             }
                         }
                     } else if ($last_session->id == $request->class_id) {
@@ -1157,13 +1152,16 @@ class MemberCourseDetailsController extends Controller
 
         try {
             DB::beginTransaction();
-            MemberCourseDetails::find($request->session_id)->update([
+            $session = MemberCourseDetails::find($request->session_id);
+            $session->update([
                 'status' => $request->cancel_by,
                 'note' => $request->note,
             ]);
+            if (is_null($session->group_id)) {
+                $course = $session->member_course;
+                $course->update(['count_cancel' => $course->count_cancel + 1]);
+            }
 
-            $course = MemberCourseDetails::find($request->session_id)->member_course;
-            $course->update(['count_cancel'=> $course->count_cancel+1]);
             if ($request->makupclass == '0') {
                 // auto make-up
 
@@ -1527,14 +1525,14 @@ class MemberCourseDetailsController extends Controller
                     if ($request->cancelTzType == '1') {
                         // Admin enter reschedual data and time in Student Timezone
                         $student_time = date('Y-m-d H:i:s', strtotime("$date $time"));
-                           $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz);
+                        $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz);
                     } else {
                         // Admin enter reschedual data and time in Teacher Timezone
                         $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
-                           $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+                        $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
                     }
                     $system_tz = system_tz(); # get system tz from DB
-                     $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
+                    $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
 
                     $newClass = MemberCourseDetails::find($request->session_id)->replicate();
 
@@ -2115,17 +2113,17 @@ class MemberCourseDetailsController extends Controller
                 ]);
             }
         }
-        $count_cancle=0;
-        foreach ($mergedDetails as $mergedDetail){
-            if ($mergedDetail->status == 5 ||$mergedDetail->status == 6||$mergedDetail->status == 7) {
+        $count_cancle = 0;
+        foreach ($mergedDetails as $mergedDetail) {
+            if ($mergedDetail->status == 5 || $mergedDetail->status == 6 || $mergedDetail->status == 7) {
                 $count_cancle++;
             }
         }
 
-        $cancel_alert=0;
+        $cancel_alert = 0;
         $timeline = Activity::where([['log_name', 'MemberCourses'], ['subject_id', $id]])->orderBy('id', 'DESC')->paginate(150);
         //  $data = MemberCourseDetails::select('status','student_date', 'student_time', 'active_course_id','student_id', 'teacher_id', 'duration','summary','homework', 'note','files')->where('member_course_id', $id)->orderBy('id', 'ASC')->paginate(30);
-        return view('management.views.member_course_details.show_course_details', compact('data', 'count_cancle','cancel_alert','timeline', 'mergedDetails'));
+        return view('management.views.member_course_details.show_course_details', compact('data', 'count_cancle', 'cancel_alert', 'timeline', 'mergedDetails'));
     }
 
     public function default_member_course_details($id)
@@ -2148,7 +2146,6 @@ class MemberCourseDetailsController extends Controller
             session()->flash('danger', "Can't Delete This Session");
             return redirect()->back();
         }
-
     }
 
     public function history_getdetails(Request $request)
