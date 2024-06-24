@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use App\Models\Admin;
 use App\Models\Group;
@@ -848,14 +849,12 @@ class HomeController extends Controller
     public function public_holiday()
     {
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
-
-    //    dd($teachercategory);
         return view('management.views.publicHoliday.create', compact('teachercategory'));
     }
 
     public function public_holiday_store(Request $request)
     {
-        // return $request;
+//         return $request;
         $request->validate([
             'date' => 'required',
             'teachers' => 'required|array|min:1',
@@ -903,7 +902,7 @@ class HomeController extends Controller
             return back();
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Error');
+            session()->flash('danger', $e->getLine());
             // session()->flash('danger', "Try again later");
             return back();
         }
@@ -913,6 +912,7 @@ class HomeController extends Controller
     public function automakup_classes($session)
     {
         // auto make-up will applay
+//        return $session;
         $sourse__id_session = $session;
         $memebr_course__id = $sourse__id_session->member_course_id; # get course id to select all courses
         $total_course__sessions = MemberCourseDetails::select('id', 'admin_date', 'student_date', 'teacher_date', 'admin_time', 'student_time', 'teacher_time', 'day', 'active_course_id')->where('member_course_id', $memebr_course__id)->get();
@@ -932,7 +932,7 @@ class HomeController extends Controller
         $last_session__date = $last_session->student_date; # date of last session
 
         $his__schedual = MemberCourse::select('schedule')->where('id', $memebr_course__id)->first();
-
+        $default__schedual = DefaultMemberCourse::select('schedule')->where('id', $memebr_course__id)->get();
         $searchValue = $last_session__day;
         $collection = json_decode($his__schedual->schedule, true);
 
@@ -984,7 +984,7 @@ class HomeController extends Controller
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
 
-            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time,$next_schedual__duration,$default__schedual,$total_course__sessions,null);
 
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher
@@ -1047,8 +1047,7 @@ class HomeController extends Controller
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
 
-            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
-
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time,$next_schedual__duration,$default__schedual,$total_course__sessions,null);
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher
                 $classesinputs['parent_id'] = $sourse__id_session->parent_id;

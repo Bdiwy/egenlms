@@ -27,7 +27,7 @@
                 !!}
             </div>
         </div>
-        <div class="row">
+        <div class="row mt-3">
             <label class="fw-bolder col-12">اسم المعلم بالعربي<b class="text-danger">*</b></label>
             <div class="mb-10 fv-row col-6">
                 {!!Form::text('first_name_ar', null, array( 'id' => 'first_name_ar', 'placeholder'=>'الاسم الاول',
@@ -43,14 +43,14 @@
             </div>
         </div>
 
-        <div class="row">
+        <div class="row mt-2">
             <div class="col-md-6">
-                <label class="fw-bolder mt-3">Email<b class="text-danger">*</b></label>
+                <label class="fw-bolder">Email<b class="text-danger">*</b></label>
                 {!!Form::email('email', null, array('id' => 'email', 'placeholder'=>'Email',
                 'class'=>'form-control'. ($errors->has('email') ? ' is-invalid' : null)))!!}
             </div>
             <div class="col-md-6">
-                <label class="fw-bolder mt-3">Password<b class="text-danger">*</b></label>
+                <label class="fw-bolder">Password<b class="text-danger">*</b></label>
                 {!!Form::password('password', array('id' => 'password','placeholder'=>'Password', 'class'=>'form-control'. ($errors->has('password') ? ' is-invalid' : null)))!!}
             </div>
         </div>
@@ -70,6 +70,22 @@
                 <label class="fw-bolder mt-3">Alt-Phone </label><small> [optional]</small>
                 {!!Form::number('alt_phone', null, array('id' => 'altphone', 'placeholder'=>'Alternative Phone',
                 'class'=>'form-control'))!!}
+            </div>
+            <div class="col-md-12">
+                <label class="fw-bolder mt-2"> Select Category Members </label>
+
+                <select id="select2_course_select" class="select2 form-select col-md-12" data-placeholder="Filter Categories"
+                        name="member_id[]" multiple="multiple">
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}"
+                                @if (isset($item) && $category->members != null && in_array($item->id, json_decode($category->members, true)))
+                                    selected
+                            @endif
+                        >
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
         </div>
     </div>
@@ -123,20 +139,7 @@
         {!!Form::text('group_name', null, array( 'id' => 'group_id', 'placeholder'=>'Whatsapp Group name',
                 'class'=>'form-control'. ($errors->has('group_name') ? ' is-invalid' : null)))!!}
     </div>
-    <label class="fw-bolder mt-2"> Select Category Members </label>
 
-    <select id="select2_course_select" class="select2 form-select col-md-12" data-placeholder="Filter Categories"
-            name="member_id[]" multiple="multiple">
-        @foreach ($categories as $category)
-            <option value="{{ $category->id }}"
-                    @if (isset($item) && $category->members != null && in_array($item->id, json_decode($category->members, true)))
-                        selected
-                @endif
-            >
-                {{ $category->name }}
-            </option>
-        @endforeach
-    </select>
     @if (!isset($item))
     <div class="col-12 my-2">
         <hr class="">
