@@ -44,7 +44,7 @@ class ClassReminder extends Command implements ShouldQueue
             ->where(function ($query) use ($today, $nextDayStart, $tz) {
                 $controller = new Controller;
                 $currentAdminDateTime = $controller->getCurrentTimeInTimezone($tz)->setSeconds(0);
-                if ($currentAdminDateTime < 22) {
+                if ($currentAdminDateTime->hour < 22) {
                     $query->whereDate('admin_date', $today)
                         ->whereTime('admin_time', Carbon::parse(now($tz))->addHours(2)->format('H:i'));
                 } else {
