@@ -42,7 +42,7 @@
                                 <span class="badge bg-label-warning">{{ $data->status }}</span>
                             @endif
                         </div>
-                        <button class="btn btn-primary mt-4" id="login_as">Login as
+                        <button class="btn btn-label-primary mt-4" id="login_as">Login as
                             {{ $data->first_name . ' ' . $data->last_name }}</button>
                     </div>
                 </div>
