@@ -32,10 +32,21 @@ class Teacher extends Authenticatable implements JWTSubject
         'remember_token',
     ];
 
+    public function getCauser()
+    {
+        if (Auth::check()) {
+            return Auth::user();
+        } else {
+            return Auth::guard('teacher')->user();
+        }
+
+        return null; // Return null if no valid guard is detected
+    }
+
 
     public function getActivitylogOptions(): LogOptions
     {
-        CauserResolver::setCauser(Auth::user());
+        CauserResolver::setCauser($this->getCauser());
         return LogOptions::defaults()
             ->useLogName('Teacher')
             ->logOnly(['first_name', 'last_name', 'user_name', 'email', 'phone', 'first_name_ar','l_name_ar','alt_phone', 'age', 'gender', 'status', 'country', 'city', 'timezone', 'hour_rate']) // Replace with the attributes you want to log

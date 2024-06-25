@@ -164,18 +164,22 @@ class HomeController extends Controller
                 }
                 if (is_null($session->group_id) and !is_null($session->price)) {
                     $salary_til_now += $session->price;
+                    $estimated_salary += $session->price;
                 } else {
                     if ($session->accounting_statement == 1) {
                         $salary_til_now += $hour_rate * $duration;
+                        $estimated_salary += $hour_rate * $duration;
                     } else if ($session->accounting_statement == 2) {
                         $courses = MemberCourse::where([['parent_id', $session->parent_id], ['family_member_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
                         if ($courses->count() > 0) {
                             $salary_til_now += $hour_rate * $duration;
+                            $estimated_salary += $hour_rate * $duration;
                         }
                     }
                 }
 
                 $taken_hours += $duration;
+
             } else if (in_array($session->status, [1, 2, 10])) {
                 if (!is_null($session->group_id)) {
                     $hour_rate = $session->hour_rate;
@@ -183,14 +187,13 @@ class HomeController extends Controller
                     $hour_rate = $t_hour_rate;
                 }
                 $remaining_hours += $duration;
-//                $estimated_salary += $hour_rate * $duration;
+                $estimated_salary += $hour_rate * $duration;
             } else if ($session->status == 3) {
                 $fines += $teacher->fine_per_hour;
                 $salary_til_now -= $teacher->fine_per_hour;
+                $estimated_salary -= $teacher->fine_per_hour;
             }
-            $estimated_salary += $hour_rate * $duration;
         }
-//        $estimated_salary;
         return [$estimated_salary, $salary_til_now, $fines, $total_hours, $remaining_hours, $taken_hours];
     }
 
