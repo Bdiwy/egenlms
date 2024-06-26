@@ -28,7 +28,7 @@ return new class extends Migration
             foreach ($settings as $setting)
             {
                 $group_name = $setting->group_id;
-                $groupID = $con->getGroupId($group_name);
+                $groupID = $con->getGroupId($group_name, $setting->phone);
                 Setting::find($setting->id)->update([
                     "group_name" => $group_name,
                     'group_id' => $groupID ?? "default"

@@ -27,7 +27,7 @@ return new class extends Migration
             foreach ($students as $student)
             {
                 $group_name = $student->group_id;
-                $groupID = $con->getGroupId($group_name);
+                $groupID = $con->getGroupId($group_name, $student->phone);
                 Student::find($student->id)->update([
                     "group_name" => $group_name,
                     'group_id' => $groupID
