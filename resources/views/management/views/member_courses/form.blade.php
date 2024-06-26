@@ -209,6 +209,7 @@
             @php
                   $invoice =Invoice::where('id',$memberCourse->has_invoice)->first();
             @endphp
+
             @if($memberCourse->has_invoice != 0 && $invoice->status == '0' )
                 <div>
 
@@ -269,6 +270,7 @@
         @if (count($data_schedule) > 0)
             <div class="source-item">
                 <div data-repeater-list="schedule">
+
                     @foreach($data_schedule as $schedule_day)
                         @php
                             $selected_day = day_code($schedule_day["value"]);
@@ -284,32 +286,33 @@
                                    @if ($edit) value="{{ getTimeChecked($selected_day, $data_schedule) }}"
                                    @else
                                        value="{{ date('H:i', strtotime('12:00')) }}"@endif>
+
                             <select name="duration" required class="form-control">
-                                <option @if (getDurationChecked($i, $data_schedule) == '30') selected @endif value="30">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '30') selected @endif value="30">
                                     30
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '15') selected @endif value="15">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '15') selected @endif value="15">
                                     15
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '40') selected @endif value="40">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '40') selected @endif value="40">
                                     40
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '45') selected @endif value="45">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '45') selected @endif value="45">
                                     45
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '60') selected @endif value="60">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '60') selected @endif value="60">
                                     60
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '75') selected @endif value="75">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '75') selected @endif value="75">
                                     75
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '90') selected @endif value="90">
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '90') selected @endif value="90">
                                     90
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '120') selected
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '120') selected
                                         @endif value="120">120
                                 </option>
-                                <option @if (getDurationChecked($i, $data_schedule) == '150') selected
+                                <option @if (getDurationChecked($selected_day, $data_schedule) == '150') selected
                                         @endif value="150">150
                                 </option>
                             </select>
