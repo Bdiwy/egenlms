@@ -145,7 +145,7 @@ class StudentController extends Controller
                 $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->get();
                 foreach ($dat as $datum) {
                     if ($datum->familyMembers->count() == $count) {
-                        $data['Active'] [] = $datum;
+                        $data['Active'][] = $datum;
                     }
                 }
                 $collection = collect($data['Active']);
@@ -154,6 +154,7 @@ class StudentController extends Controller
                 $pagedData = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
                 $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
             }
+
                 if (!is_null($comparison_son) && !is_null($number_son)) {
                     $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->get();
                     foreach ($dat as $datum) {
@@ -183,9 +184,9 @@ class StudentController extends Controller
                 } else {
                     // If comparison_son or number_son is null, paginate all active students
                     $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
-                }
-            $titleOfTable = "Sons Families";
-        }
+                        }
+                        $titleOfTable = "Sons Families";
+            }
         else {
             $titleOfTable = "All Families";
             $data['Active'] = Student::orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
@@ -204,7 +205,7 @@ class StudentController extends Controller
             ->paginate(50);
 
         $resource = $this->resource;
-        return view('management.views.' . $this->resources . '.filterby', compact('data','familyMembersCounts','datase','count','Hour','name','datas','code', 'titleOfTable', 'resource'));
+        return view('management.views.' . $this->resources . '.filterby', compact('data', 'familyMembersCounts', 'datase', 'count', 'Hour', 'name', 'datas', 'code', 'titleOfTable', 'resource'));
     }
     public function createStudentFromRequest($id)
     {
@@ -454,9 +455,9 @@ class StudentController extends Controller
         }
 
         if ($this->isWhatsappAvailable()) {
-            if ($request->group_name != $item->group_name) {
-                if (!is_null($inputs['group_name'])) {
-                    $groupID = $this->getGroupId($inputs['group_name']);
+            if ($request->group_name != $item->group_name || $request->phone != $item->phone) {
+                if (!is_null($inputs['group_name'] && !is_null($request->phone))) {
+                    $groupID = $this->getGroupId($inputs['group_name'], json_decode($request->phone)[0]->value);
                     $inputs['group_id'] = $groupID;
                     $inputs['group_name'] = $request->group_name;
                 } else {
@@ -573,8 +574,8 @@ class StudentController extends Controller
         }
 
         if ($this->isWhatsappAvailable()) {
-            if (!is_null($inputs['group_name'])) {
-                $groupID = $this->getGroupId($inputs['group_name']);
+            if (!is_null($inputs['group_name']) && !is_null($inputs['phone'])) {
+                $groupID = $this->getGroupId($inputs['group_name'], $inputs['phone']);
                 $data = [
                     "group_id" => $groupID,
                     "group_name" => $request->group_name,
@@ -927,16 +928,16 @@ class StudentController extends Controller
         $student = Student::withTrashed()->find($id);
         try {
             DB::beginTransaction();
-             if (is_null($student->deleted_at)) {
-                 $student->delete();
-                 FamilyMembers::where('parent_id', $id)->delete();
-                 $courses = MemberCourse::where('parent_id', $id)->delete();
-                 $classes = MemberCourseDetails::where('parent_id', $id)->delete();
-                 session()->flash('success', "Deleted successfully");
-             } else {
+            if (is_null($student->deleted_at)) {
+                $student->delete();
+                FamilyMembers::where('parent_id', $id)->delete();
+                $courses = MemberCourse::where('parent_id', $id)->delete();
+                $classes = MemberCourseDetails::where('parent_id', $id)->delete();
+                session()->flash('success', "Deleted successfully");
+            } else {
 
                 OTP::where([['user_id', $student->id], ['user_type', '1']])->forceDelete();
-                 $parentdelete = Stopstudent::where('parent_id', $id)->forceDelete();
+                $parentdelete = Stopstudent::where('parent_id', $id)->forceDelete();
 
                 FamilyMembers::withTrashed()->where('parent_id', $id)->forceDelete();
                 $courses = MemberCourse::withTrashed()->where('parent_id', $id)->forceDelete();
@@ -947,13 +948,11 @@ class StudentController extends Controller
             DB::commit();
 
             return redirect()->back();
-        }
-        catch (Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             session()->flash('error', "An error occurred: " . $e->getMessage());
             return redirect()->back();
         }
-
     }
 
     public function category()

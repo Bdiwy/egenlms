@@ -26,7 +26,7 @@ return new class extends Migration
             $con = new Controller;
             foreach ($students as $student) {
                 $group_name = $student->group_id;
-                $groupID = $con->getGroupId($group_name);
+                $groupID = $con->getGroupId($group_name, $student->phone);
                 Teacher::find($student->id)->update([
                     "group_name" => $group_name,
                     'group_id' => $groupID
