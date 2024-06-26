@@ -80,11 +80,11 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     });
 
     Route::get('update-nullable-group-student', function () {
-        $students = Student::select('id', 'group_name')->whereNull('group_id')->get();
+        $students = Student::select('id', 'group_name', 'phone')->whereNull('group_id')->get();
         $con = new Controller;
         foreach ($students as $student) {
             $group_name = $student->group_id;
-            $groupID = $con->getGroupId($group_name);
+            $groupID = $con->getGroupId($group_name, $student->phone);
             Student::find($student->id)->update([
                 'group_id' => $groupID
             ]);
@@ -97,7 +97,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
         $con = new Controller;
         foreach ($students as $student) {
             $group_name = $student->group_id;
-            $groupID = $con->getGroupId($group_name);
+            $groupID = $con->getGroupId($group_name, $student->phone);
             Teacher::find($student->id)->update([
                 'group_id' => $groupID
             ]);

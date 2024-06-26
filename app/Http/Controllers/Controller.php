@@ -413,14 +413,16 @@ class Controller extends BaseController
         }
     }
 
-    public function getGroupId($groupName)
+    public function getGroupId($groupName, $parentPhone)
     {
+        return $parentPhone;
         $URL_LINK = env('WHATSAPP_SERVER_URL');
 
         $client = new Client();
 
         $body = [
             "groupName" => $groupName,
+            "parentPhone" => json_decode($parentPhone)[0]->value . "@c.us",
         ];
         $headers = [
             'Content-Type' => 'application/json'
@@ -2556,13 +2558,11 @@ class Controller extends BaseController
         } elseif ($invoicey[$courseupdate] == '4') {
             if ($send_message_to_teacher_create_course || $send_message_to_teacher_edit_course) {
                 Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
-
             }
             if ($send_message_to_student_status_course || $send_message_to_student_edit_course || $send_message_to_student_end_course || $send_message_to_student_create_course) {
                 Mail::to($email)->queue(new CourseUpdatesStudents($emailData));
             }
         }
-
     }
 
     // private function getCurrentTimeInTimezone($timezone)

@@ -163,8 +163,8 @@ class TeacherController extends Controller
         }
 
         if ($this->isWhatsappAvailable()) {
-            if (!is_null($inputs['group_name'])) {
-                $groupID = $this->getGroupId($inputs['group_name']);
+            if (!is_null($inputs['group_name']) && !is_null($inputs['phone'])) {
+                $groupID = $this->getGroupId($inputs['group_name'], $inputs['phone']);
                 $data = [
                     "group_id" => $groupID,
                     "group_name" => $request->group_name,
@@ -222,9 +222,9 @@ class TeacherController extends Controller
             'l_name_ar'=> 'nullable',
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
-//            'city' => 'required',
-//            'country' => 'required',
-//            'timezone' => 'required',
+            //            'city' => 'required',
+            //            'country' => 'required',
+            //            'timezone' => 'required',
             'status' => 'required',
             'zoom_email' => 'nullable',
             'zoomPassword' => 'nullable',
@@ -301,11 +301,12 @@ class TeacherController extends Controller
                     ['password' => $inputs['password']]
                 );
             }
-//            $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
+            //            $this->updateTimezone($id, $request->country, $request->city, $request->timezone, $this->getTimezoneDiff("UTC", $request->timezone), 'teacher');
             if ($this->isWhatsappAvailable()) {
-                if ($request->group_name != $teacher->group_name) {
-                    if (!is_null($inputs['group_name'])) {
-                        $groupID = $this->getGroupId($inputs['group_name']);
+                if ($request->group_name != $teacher->group_name || $request->phone != $teacher->phone) {
+                    if (!is_null($inputs['group_name']) && !is_null($request->phone)) {
+                        $groupID = $this->getGroupId($inputs['group_name'], $request->phone);
+
                         $inputs['group_id'] = $groupID;
                         $inputs['group_name'] = $request->group_name;
                     } else {
@@ -1758,7 +1759,7 @@ class TeacherController extends Controller
             $filteredArray = array_values($filteredArray);
             $filteredArray_new = [];
             foreach ($filteredArray as $filteredArr) {
-//                return $filteredArr;
+                //                return $filteredArr;
                 $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $teacher_tz, $parent_tz);
 
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
@@ -1827,9 +1828,15 @@ class TeacherController extends Controller
                     $classesinputs['member_course_id'] = $course_member->id;
                     MemberCourseDetails::create($classesinputs);
                 }
-
+                if($request->edit_invoice == 1){
+                    if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
+                        $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
+                        $course_member->invoice->update([
+                            "price" => $final_price
+                        ]);
+                    }
+                }
                 $mesg = "update status";
-
                 $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
                 $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
             }
@@ -1911,7 +1918,10 @@ class TeacherController extends Controller
         return view('management.views.teachers.show_timezone', compact('resource', 'data', 'total_teaching_hours',
             'count_of_teacher_students',
             'list_of_teacher_students',
-            'timeline', 'countries', 'payment_mode'));
+            'timeline',
+            'countries',
+            'payment_mode'
+        ));
     }
 
     public
