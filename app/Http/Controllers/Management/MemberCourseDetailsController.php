@@ -1497,7 +1497,6 @@ class MemberCourseDetailsController extends Controller
                             strtotime($request->date)
                         );
                         $time = date("H:i", strtotime($request->time));
-                        $teacher_tz = $teacherDate->timezone; # get tz from DB
                         $parent_tz = $parentData->timezone; # get parent tz from DB
 
                         $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));

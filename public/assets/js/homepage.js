@@ -354,7 +354,7 @@ $(function () {
         } else {
             $("#check_cancel").attr("style", "display:none")
         }
-        if ($(this).data("course_type") == 0 ||1 ||2) {
+        if ($(this).data("course_type") == 0) {
             $("#flexCheckDefault5").attr("disabled", true);
             $("#flexCheckDefault5").attr("checked", false);
             $("#flexCheckDefault6").attr("checked", true);

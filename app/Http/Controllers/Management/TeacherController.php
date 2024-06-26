@@ -1828,9 +1828,15 @@ class TeacherController extends Controller
                     $classesinputs['member_course_id'] = $course_member->id;
                     MemberCourseDetails::create($classesinputs);
                 }
-
+                if($request->edit_invoice == 1){
+                    if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
+                        $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
+                        $course_member->invoice->update([
+                            "price" => $final_price
+                        ]);
+                    }
+                }
                 $mesg = "update status";
-
                 $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "courseupdates_student", customMessage: $mesg, reciever: 0);
                 $this->sendCourseUpdateByAllMethods($course_member->id, $course_member->status, courseupdate: "course_updates", customMessage: $mesg, reciever: 1);
             }
