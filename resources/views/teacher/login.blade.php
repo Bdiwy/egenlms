@@ -45,7 +45,7 @@
                         <h4 class="mb-2">Welcome to {{ $system_details->company_name }}! 👋</h4>
                         <p class="mb-4">Please sign-in to your account and start the adventure</p>
 
-                        <form method="POST" class="mb-3" action="{{ route('teacher.login') }}">
+                        <form method="POST" class="mb-3" action="{{ route('teacher.login') }}" id="login-form">
                             @csrf
                             @if (Session::has('danger'))
                                 <div class="alert alert-danger mb-3" style="font-weight: bold">
@@ -85,12 +85,11 @@
                                            for="remember">Remeber me</label>
                                 </div>
                             </div>
-                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
-                            </div>
+                            <input type="hidden" id="recaptchaToken" name="recaptcha_response">
 
 
                             <div class="mb-3">
-                                <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
+                                <button class="btn btn-primary d-grid w-100 " type="submit">Sign in</button>
                             </div>
                         </form>
                         <p class="text-center">
@@ -121,8 +120,19 @@
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script src="https://www.google.com/recaptcha/api.js?render={{env('RECAPTCHA_SITE_KEY')}}"></script>
 
+    <script>
+        grecaptcha.ready(function() {
+            document.getElementById('login-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                grecaptcha.execute('{{ env('RECAPTCHA_SITE_KEY') }}', {action: 'login'}).then(function(token) {
+                    document.getElementById('recaptchaToken').value = token;
+                    document.getElementById('login-form').submit();
+                });
+            });
+        });
+    </script>
     @yield('scripts')
 </body>
 

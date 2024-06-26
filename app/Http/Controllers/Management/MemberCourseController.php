@@ -1896,16 +1896,20 @@ class MemberCourseController extends Controller
     {
         // return $request;
         $sliderDelete = Activity::where('id', $request->id)->get()->first();
-        if($sliderDelete->log_name=="Parent"){
-            $student =route(  'management.families.show', $request->link);
+        if( !is_null($request->link)){
+            if($sliderDelete->log_name=="Parent"){
+                $student =route(  'management.families.show', $request->link);
 
-        }elseif ($sliderDelete->log_name=="MemberCourses"){
-            $student =route(  'management.CourseHistory', $request->link);
-        }elseif ($sliderDelete->log_name=="Classes"){
-            $student =route(  'management.ClassHistory', $request->link);
-        }elseif ($sliderDelete->log_name=="Teacher"){
-            $student =route(  'management.teachers.show', $request->link);
+            }elseif ($sliderDelete->log_name=="MemberCourses"){
+                $student =route( 'management.CourseHistory', $request->link);
+            }elseif ($sliderDelete->log_name=="Classes"){
+
+                $student =route(  'management.ClassHistory', $request->link);
+            }elseif ($sliderDelete->log_name=="Teacher"){
+                $student =route(  'management.teachers.show', $request->link);
+            }
         }
+
 
         $val = $sliderDelete->changes();
 

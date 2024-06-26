@@ -50,146 +50,145 @@ class InvoiceController extends Controller
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
         $array_of_dates = explode(' - ', $request->date_range);
         $count_of_array_of_dates = count($array_of_dates);
-if ($request->has('date_range')){
-    if ($request->has('date_range')) {
-        $from_date = explode(' - ', $request->date_range)[0];
-        $to_date = explode(' - ', $request->date_range)[1];
-        $filter = "&date_range=$from_date+-+$to_date";
-    }
-       $date = \DateTime::createFromFormat('m/d/Y', $from_date);
-    $formattedDate = $date->format('Y-m-d');
-    $from_date =$formattedDate;
-    $date = \DateTime::createFromFormat('m/d/Y', $to_date);
-    $formattedDate = $date->format('Y-m-d');
-    $to_date =$formattedDate;
+        if ($request->has('date_range')) {
+            if ($request->has('date_range')) {
+                $from_date = explode(' - ', $request->date_range)[0];
+                $to_date = explode(' - ', $request->date_range)[1];
+                $filter = "&date_range=$from_date+-+$to_date";
+            }
+            $date = \DateTime::createFromFormat('m/d/Y', $from_date);
+            $formattedDate = $date->format('Y-m-d');
+            $from_date = $formattedDate;
+            $date = \DateTime::createFromFormat('m/d/Y', $to_date);
+            $formattedDate = $date->format('Y-m-d');
+            $to_date = $formattedDate;
 // Format the date as 'Y-m-d'
 
-    if ($status == 'SoftDelete') {
-        $data = Invoice::onlyTrashed()
-            ->orderBy('id')
-            ->where('belong_to', null)
-            ->whereBetween('due_date', [$from_date, $to_date])
-            ->paginate(50);
-        $titleOfTable = "Deleted Invoices";
+            if ($status == 'SoftDelete') {
+                $data = Invoice::onlyTrashed()
+                    ->orderBy('id')
+                    ->where('belong_to', null)
+                    ->whereBetween('due_date', [$from_date, $to_date])
+                    ->paginate(50);
+                $titleOfTable = "Deleted Invoices";
 
-    } else {
-        $titleOfTable = $status . " Invoices";
-        if ($status == "All") {
-            $data = Invoice::where('belong_to', null)
+            } else {
+                $titleOfTable = $status . " Invoices";
+                if ($status == "All") {
+                    $data = Invoice::where('belong_to', null)
+                        ->orderBy('id')
+                        ->whereBetween('due_date', [$from_date, $to_date])
+                        ->paginate(50);
+                } else {
+                    if ($status == "Paid") {
+                        $stat = 1;
+                        $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                            ->orderBy('id')
+                            ->whereBetween('due_date', [$from_date, $to_date])
+                            ->paginate(50);
+                    } elseif ($status == "Unpaid") {
+                        $stat = 0;
+                        $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                            ->orderBy('id')
+                            ->whereBetween('due_date', [$from_date, $to_date])
+                            ->paginate(50);
+                    } else {
+//                    return "$from_date";
+                        $data = Invoice::where("belong_to", null)
+                            ->orderBy('id')
+                            ->whereBetween('due_date', [$from_date, $to_date])
+                            ->paginate(50);
+                    }
+
+                }
+            }
+            $Paid = 0;
+            $Unpaid = 0;
+            $all = 0;
+            foreach ($data as $item) {
+                if ($item->status == '0')
+                    $Unpaid += 1;
+                elseif ($item->status == '1') {
+                    $Paid += 1;
+                }
+            }
+            $all = $Paid + $Unpaid;
+            $SoftDelete = 0;
+            $data2 = Invoice::onlyTrashed()
                 ->orderBy('id')
+                ->where('belong_to', null)
                 ->whereBetween('due_date', [$from_date, $to_date])
                 ->paginate(50);
-        } else {
-            if ($status == "Paid") {
-                $stat = 1;
-                $data = Invoice::where([['status', $stat], ["belong_to", null]])
-                    ->orderBy('id')
-                    ->whereBetween('due_date', [$from_date, $to_date])
-                    ->paginate(50);
-            } elseif ($status == "Unpaid") {
-                $stat = 0;
-                $data = Invoice::where([['status', $stat], ["belong_to", null]])
-                    ->orderBy('id')
-                    ->whereBetween('due_date', [$from_date, $to_date])
-                    ->paginate(50);
-            }else{
-//                    return "$from_date";
-                $data = Invoice::where("belong_to", null)
-                    ->orderBy('id')
-                    ->whereBetween('due_date', [$from_date, $to_date])
-                    ->paginate(50);
+
+            foreach ($data2 as $ite) {
+                $SoftDelete++;
             }
-
-        }
-    }
-    $Paid=0;
-    $Unpaid=0;
-    $all=0;
-    foreach ($data as $item) {
-        if ($item->status == '0' )
-            $Unpaid += 1;
-        elseif ($item->status == '1') {
-            $Paid += 1;
-        }
-    }
-    $all =  $Paid +$Unpaid;
-    $SoftDelete=0;
-    $data2 = Invoice::onlyTrashed()
-        ->orderBy('id')
-        ->where('belong_to', null)
-        ->whereBetween('due_date', [$from_date, $to_date])
-        ->paginate(50);
-
-    foreach ($data2 as $ite){
-        $SoftDelete++;
-    }
-    return view('management.views.' . $this->resource['view'] . '.index', compact('data','all','SoftDelete','Unpaid','Paid','status','filter', 'titleOfTable', 'resource'));
+            return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'all', 'SoftDelete', 'Unpaid', 'Paid', 'status', 'filter', 'titleOfTable', 'resource'));
 
 
-}
- else{
+        } else {
 
-     if ($status == 'SoftDelete') {
-         $data = Invoice::onlyTrashed()
-             ->orderBy('id')
-             ->where('belong_to', null)
+            if ($status == 'SoftDelete') {
+                $data = Invoice::onlyTrashed()
+                    ->orderBy('id')
+                    ->where('belong_to', null)
 //                ->whereBetween('due_date', [$from_date, $to_date])
-             ->paginate(50);
-         $titleOfTable = "Deleted Invoices";
+                    ->paginate(50);
+                $titleOfTable = "Deleted Invoices";
 
-     } else {
-         $titleOfTable = $status . " Invoices";
-         if ($status == "All") {
-             $data = Invoice::where('belong_to', null)
-                 ->orderBy('id')
+            } else {
+                $titleOfTable = $status . " Invoices";
+                if ($status == "All") {
+                    $data = Invoice::where('belong_to', null)
+                        ->orderBy('id')
 //                    ->whereBetween('due_date', [$from_date, $to_date])
-                 ->paginate(50);
-         } else {
-             if ($status == "Paid") {
-                 $stat = 1;
-                 $data = Invoice::where([['status', $stat], ["belong_to", null]])
-                     ->orderBy('id')
+                        ->paginate(50);
+                } else {
+                    if ($status == "Paid") {
+                        $stat = 1;
+                        $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                            ->orderBy('id')
 //                        ->whereBetween('due_date', [$from_date, $to_date])
-                     ->paginate(50);
-             } elseif ($status == "Unpaid") {
-                 $stat = 0;
-                 $data = Invoice::where([['status', $stat], ["belong_to", null]])
-                     ->orderBy('id')
+                            ->paginate(50);
+                    } elseif ($status == "Unpaid") {
+                        $stat = 0;
+                        $data = Invoice::where([['status', $stat], ["belong_to", null]])
+                            ->orderBy('id')
 //                        ->whereBetween('due_date', [$from_date, $to_date])
-                     ->paginate(50);
-             }else{
-                 $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
-             }
+                            ->paginate(50);
+                    } else {
+                        $data = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
+                    }
 
-         }
-     }
-        $data2 = Invoice::onlyTrashed()
-         ->orderBy('id')
-         ->where('belong_to', null)
+                }
+            }
+            $data2 = Invoice::onlyTrashed()
+                ->orderBy('id')
+                ->where('belong_to', null)
 //            ->whereBetween('due_date', [$from_date, $to_date])
-         ->paginate(50);
-     $SoftDelete=0;
-     $datas = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
-     foreach ($data2 as $item) {
-         $SoftDelete += 1;
-     }
-     $Paid=0;
-     $Unpaid=0;
-     $all=0;
-     foreach ($datas as $item) {
-         if ($item->status == '0' )
-             $Unpaid += 1;
-         elseif ($item->status == '1') {
-             $Paid += 1;
-         }
+                ->paginate(50);
+            $SoftDelete = 0;
+            $datas = Invoice::with('manual_invoices')->where('serial', '!=', null)->orderBy('id', 'DESC')->paginate(100);
+            foreach ($data2 as $item) {
+                $SoftDelete += 1;
+            }
+            $Paid = 0;
+            $Unpaid = 0;
+            $all = 0;
+            foreach ($datas as $item) {
+                if ($item->status == '0')
+                    $Unpaid += 1;
+                elseif ($item->status == '1') {
+                    $Paid += 1;
+                }
 
-     }
-     $all = $Paid +$Unpaid;
-     return view('management.views.' . $this->resource['view'] . '.index', compact('data','all','SoftDelete','Unpaid','Paid','titleOfTable','filter', 'resource'));
+            }
+            $all = $Paid + $Unpaid;
+            return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'all', 'SoftDelete', 'Unpaid', 'Paid', 'titleOfTable', 'filter', 'resource'));
 
- }
+        }
 
-     }
+    }
 
     public function monthlyInvoices(Request $request)
     {
@@ -337,22 +336,21 @@ if ($request->has('date_range')){
             'custom_invoices' => 'nullable',
         ]);
         $parent = Student::find($request->parent_id);
-        if ($request->paymentMethod == "0" && is_null($parent->payment_method)){
+        if ($request->paymentMethod == "0" && is_null($parent->payment_method)) {
             session()->flash('danger', 'You do not have any valid payment method.');
             return redirect()->back();
         }
-        if ($request->paymentMethod =="0") {
-            $parentpayment=Payment_mode::where('id',$parent->payment_method )->first();
-            if(is_null($parentpayment)){
+        if ($request->paymentMethod == "0") {
+            $parentpayment = Payment_mode::where('id', $parent->payment_method)->first();
+            if (is_null($parentpayment)) {
                 session()->flash('danger', 'You do not have any valid payment method.');
                 return redirect()->back();
-            }
-            else{
+            } else {
                 $request->merge(['paymentMethod' => $parent->payment_method]);
             }
         }
-         $parent = Student::find($request->parent_id);
-         $currency = $parent->currency;
+        $parent = Student::find($request->parent_id);
+        $currency = $parent->currency;
         try {
             DB::beginTransaction();
 
@@ -404,18 +402,25 @@ if ($request->has('date_range')){
 //
 //            return $collective_invoice->id;
             if ($request->has('sendMessage') and $request->sendMessage == '1') {
-                if(!is_null($parent->payment_method)){
+                if ($request->paymentMethod == '0') {
+                    if (!is_null($parent->payment_method)) {
+                        $this->sendInvoiceNotificationByAllMethods(
+                            $request->parent_id,
+                            $collective_invoice->id,
+                        );
+                    } else {
+                        session()->flash('danger', 'You should enter payment method.');
+                        return redirect()->back();
+                    }
+                } else {
                     $this->sendInvoiceNotificationByAllMethods(
                         $request->parent_id,
                         $collective_invoice->id,
                         null,  // Assuming no specific type is needed
-                        $request->paymentMethod
+                        Payment_mode::find($request->paymentMethod)->payment_method
                     );
-                }else{
-                    session()->flash('danger', 'You should enter payment method.');
-                    return redirect()->back();
                 }
-                           }
+            }
 
             DB::commit();
 
@@ -515,9 +520,9 @@ if ($request->has('date_range')){
         } else {
             $member_courses = [];
         }
-        $all_invoices=MemberCourse::where('has_invoice', 0)->where('parent_id',$item->parent_id)->get();
+        $all_invoices = MemberCourse::where('has_invoice', 0)->where('parent_id', $item->parent_id)->get();
         $todayDate = Carbon::now()->format('Y-m-d');
-        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource','all_invoices', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
+        return view('management.views.' . $this->resource['view'] . '.edit', compact('item', 'resource', 'all_invoices', 'member_courses', 'todayDate', 'student', 'fees', 'additional', 'discount'));
     }
 
     public
@@ -576,10 +581,10 @@ if ($request->has('date_range')){
 
             $payment = Invoice::where("belong_to", null)->withTrashed()->with('manual_invoices')->findOrfail($id);
             if (is_array($payment->member_course_id)) {
-                    MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
+                MemberCourse::whereIn('id', $payment->member_course_id)->update(['has_invoice' => '0']);
             } else {
 
-                    MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
+                MemberCourse::whereIn('id', [$payment->member_course_id])->update(['has_invoice' => '0']);
             }
 
             if (is_null($payment->deleted_at)) {
