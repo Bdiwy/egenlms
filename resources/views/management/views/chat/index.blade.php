@@ -648,7 +648,7 @@
                             <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageForm">
                                 @method('Delete')
                                 @csrf
-                                <input type="text" value="" name="message_id" id="message_id">
+                                <input type="hidden" value="" name="message_id" id="message_id">
                                 <input type="hidden" value="hero" name="message_value" id="message_value">
                                 <div class="d-flex justify-content-between">
                                     <button type="submit" class="btn btn-primary" data-bs-dismiss="modal" >Ok!</button>
@@ -672,7 +672,7 @@
                         <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
                             @method('Delete')
                             @csrf
-                            <input type="text" value="" name="message_id" id="message_idN2">
+                            <input type="hidden" value="" name="message_id" id="message_idN2">
                             <input type="hidden" value="hero" name="message_value" id="message_valueN2">
                             <div class="d-flex justify-content-between">
                                 <button type="submit" class="btn btn-primary" data-bs-dismiss="modal" >Ok!</button>
