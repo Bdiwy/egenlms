@@ -20,10 +20,10 @@
     @include('management.components.header')
         <div class=" card mt-4  ">
             <div class="card-body">
-                
+
                 {{ Form::model($item, array('method' => 'POST', 'route' => [$resource['route'] . '.store'], 'class' => 'students_form', 'files' => false)) }}
 
-                
+
                 <div class="box-body">
                     <div class="row">
     <div class="col-12">
@@ -96,7 +96,7 @@
     </div>
 
     {{-- @if (!isset($item)) --}}
-        
+
     <div class="col-md-6">
         <label class="fw-bolder mt-3">Parent Status<b class="text-danger">*</b></label>
         <select name="status" id="status" class="form-select form-select-solid {{($errors->has('status') ? ' is-invalid' : null)}}" data-control="select2"
@@ -124,8 +124,8 @@
     <div class="col-12 my-2">
         <hr class="">
     </div>
-    
-        
+
+
     <div class="col-12">
         <div class="">
             <h4 class="fw-bolder">Location information</h4>
@@ -183,7 +183,7 @@
     <div class="col-12 my-2">
         <hr class="">
     </div>
-    
+
 
     <div class="col-12">
         <div class="">

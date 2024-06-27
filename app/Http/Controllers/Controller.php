@@ -1071,8 +1071,9 @@ class Controller extends BaseController
                             تم تعديل الدرس لـطالب *$studentName_ar*
                             في *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*
                             على أنه تم إلغاؤه وسيتم تعويضه في الساعة *" . $formattedTime . "* يوم *" . $newData .
-                                                        ". يرجى التواجد في الوقت المحدد*" .
-                            ($reciever == 0 ? "\n\nجزاكم الله خيرا" : null);                        $emailMessage = "<b>تفاصيل الدرس</b><br>تم تعديل الدرس لـطالب <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> على أنه تم إلغاؤه وسيتم تعويضه في $newData " . $formattedTime . " يرجى التواجد في الوقت المحدد" . ($reciever == 0 ? "<br>جزاكم الله خيرا" : null);
+                            ". يرجى التواجد في الوقت المحدد*" .
+                            ($reciever == 0 ? "\n\nجزاكم الله خيرا" : null);
+                        $emailMessage = "<b>تفاصيل الدرس</b><br>تم تعديل الدرس لـطالب <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> على أنه تم إلغاؤه وسيتم تعويضه في $newData " . $formattedTime . " يرجى التواجد في الوقت المحدد" . ($reciever == 0 ? "<br>جزاكم الله خيرا" : null);
 
                     } elseif ($language == '3') {
 
@@ -1203,9 +1204,9 @@ class Controller extends BaseController
                         // Arabic Messages
                         $AppMessage = "تم تحديث الحصة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar); # cancel
                         $whatsappMessage = "*تفاصيل الحصة*\n\nتم تحديث الحصة لـ " . ($reciever == 1 ? "*الطالب $studentName_ar*" : "*المعلم $teacherName_ar*") .
-                                                        " في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" .
-                                                        "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) .
-                                                        "لمدة *" . $new_duration . "* دقيقة";
+                            " في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" .
+                            "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) .
+                            "لمدة *" . $new_duration . "* دقيقة";
                         $emailMessage = "<b>تفاصيل الحصة</b><br><br>تم تحديث الحصة لـ <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>.\n" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b>" : null) . " لمدة " . $new_duration . " دقيقة";
 
                     } elseif ($language == '3') {
@@ -1543,10 +1544,11 @@ class Controller extends BaseController
 
         return redirect()->route($route, $id)->with('success', 'User Timezone Updated Successfully');
     }
-    public function createInvoiceSessions($id,$parent_id)
+
+    public function createInvoiceSessions($id, $parent_id)
     {
-        $member_course=MemberCourse::where('id', $id)->first();
-        $parent =Student::where('id', $parent_id)->first();
+        $member_course = MemberCourse::where('id', $id)->first();
+        $parent = Student::where('id', $parent_id)->first();
         $prfix = substr(system_details()->company_name, 0, 2);
         $serialNumbers = Invoice::pluck('serial')->toArray();
         do {
@@ -1564,6 +1566,7 @@ class Controller extends BaseController
         $invoice->save();
         $this->sendInvoiceNotificationByAllMethods($parent->id, $invoice->id);
     }
+
     public function renew_course($class_id)
     {
         try {
@@ -1587,8 +1590,8 @@ class Controller extends BaseController
             $sendToGroupName = $group_seeting->group_name;
             $sendToPhone = $group_seeting->phone;
             $parentName = $parent->first_name . ' ' . $parent->last_name;
-            $email_manager =  $group_seeting->backup_email;
-            $parent_hour_rate=$parent->hour_rate;
+            $email_manager = $group_seeting->backup_email;
+            $parent_hour_rate = $parent->hour_rate;
 
             ///////////////////
             $total_hour_parent_duration = $parent->total_hour * 60;
@@ -1605,7 +1608,24 @@ class Controller extends BaseController
                 }
                 $default_course = $old_course->default_course;
                 $inputs = [];
-//                $new_course = $default_course->replicate();
+                if (is_null($default_course)) {
+                    $data = [
+                        "member_course_id" => $old_course->id,
+                        "total_hours" => $old_course->total_hours,
+                        "price" => $old_course->price,
+                        "family_member_id" => $old_course->family_member_id,
+                        "parent_id" => $old_course->parent_id,
+                        "teacher_id" => $old_course->teacher_id,
+                        "parent_hour_rate" => $old_course->parent_hour_rate,
+                        "teacher_hour_rate" => $old_course->teacher_hour_rate,
+                        "course_id" => $old_course->course_id,
+                        "schedule" => $old_course->schedule,
+                        "deleted_at" => $old_course->deleted_at,
+                        "created_at" => $old_course->created_at,
+                        "updated_at" => $old_course->updated_at,
+                    ];
+                    $default_course = DefaultMemberCourse::create($data);
+                }
                 $inputs['schedule'] = $default_course->schedule;
                 $inputs['price'] = $default_course->price;
                 $inputs['family_member_id'] = $default_course->family_member_id;
@@ -1617,7 +1637,8 @@ class Controller extends BaseController
                 $inputs['serial'] = $serialNumber__course;
                 $inputs['status'] = '2';
                 $inputs['has_invoice'] = '0';
-                $new_course=MemberCourse::create($inputs);
+                $new_course = MemberCourse::create($inputs);
+
                 $default_course->member_course_id = $new_course->id;
                 $default_course->save();
                 $last_session = $course_memebr_id;  # last session in previous course
@@ -1671,7 +1692,7 @@ class Controller extends BaseController
                 $dates = [];
                 $counter = 0;
                 $total_course_session = 0;
-                $total_course_sess= 0;
+                $total_course_sess = 0;
                 if ($course_type == "0") {
                     if ($parent->invoice_day == '1') {
                         $currentDate = Carbon::parse($course_memebr_id->student_date)->setDay($parent->invoice_day)->addMonth();
@@ -1688,7 +1709,7 @@ class Controller extends BaseController
                     // session
                     // Add condition to check if the total session  is less than from total session
                     $condition = $total_course_sess < $new_course->total_hours;
-                }else {
+                } else {
                     session()->flash('danger', 'Unknown Course Type, please Ensure the course type from the parent profile');
                     return redirect()->back()->withInput();
                 }
@@ -1716,9 +1737,9 @@ class Controller extends BaseController
                                     $total_course_duration += $item['duration'];
                                     $dates[$counter]['duration'] = $item['duration'];
                                 }
-                            }else if ($course_type == "3") {
-                                if ($total_course_sess  >  $new_course->total_hours) {
-                                    $remaining = $new_course->total_hours- $total_course_sess;
+                            } else if ($course_type == "3") {
+                                if ($total_course_sess > $new_course->total_hours) {
+                                    $remaining = $new_course->total_hours - $total_course_sess;
                                     $dates[$counter]['duration'] = $remaining;
                                     $total_course_session += $remaining;
                                 } else {
@@ -1742,7 +1763,7 @@ class Controller extends BaseController
                         $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
                     } else if ($course_type == "1") {
                         $condition = $total_course_duration < $max_course_duration;
-                    }else if ($course_type == "3") {
+                    } else if ($course_type == "3") {
                         // sessions
                         $condition = $total_course_sess < $new_course->total_hours;
                     }
@@ -1753,11 +1774,11 @@ class Controller extends BaseController
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
                 } else if ($course_type == "1") {
                     $total_member_course_price = $parent->hour_rate * $total_member_course_hours; # price of course
-                }else if ($course_type == "3") {
+                } else if ($course_type == "3") {
                     // session
-                    $total_member_course_price = $parent_hour_rate *  $new_course->total_hours;
+                    $total_member_course_price = $parent_hour_rate * $new_course->total_hours;
                 }
-                if($course_type != "3"){
+                if ($course_type != "3") {
                     $new_course->price = $total_member_course_price;
                     $new_course->total_hours = $total_member_course_hours;
                 }
@@ -1899,6 +1920,24 @@ class Controller extends BaseController
             }
             $default_course = $old_course->default_course;
             $inputs = [];
+            if (is_null($default_course)) {
+                $data = [
+                    "member_course_id" => $old_course->id,
+                    "total_hours" => $old_course->total_hours,
+                    "price" => $old_course->price,
+                    "family_member_id" => $old_course->family_member_id,
+                    "parent_id" => $old_course->parent_id,
+                    "teacher_id" => $old_course->teacher_id,
+                    "parent_hour_rate" => $old_course->parent_hour_rate,
+                    "teacher_hour_rate" => $old_course->teacher_hour_rate,
+                    "course_id" => $old_course->course_id,
+                    "schedule" => $old_course->schedule,
+                    "deleted_at" => $old_course->deleted_at,
+                    "created_at" => $old_course->created_at,
+                    "updated_at" => $old_course->updated_at,
+                ];
+                $default_course = DefaultMemberCourse::create($data);
+            }
             $inputs['schedule'] = $default_course->schedule;
             $inputs['family_member_id'] = $default_course->family_member_id;
             $inputs['parent_id'] = $default_course->parent_id;
@@ -1908,12 +1947,12 @@ class Controller extends BaseController
             $inputs['price'] = $default_course->price;
             $inputs['course_id'] = $default_course->course_id;
             $inputs['serial'] = $serialNumber__course;
-            $inputs['start_date']  = $largestStudentDates->format('Y-m-d');
+            $inputs['start_date'] = $largestStudentDates->format('Y-m-d');
             $inputs['status'] = '2';
             $inputs['has_invoice'] = '0';
             $inputs['update_hours'] = $old_course->total_hours;
             $inputs['total_hours'] = $old_course->total_hours;
-            $new_course=MemberCourse::create($inputs);
+            $new_course = MemberCourse::create($inputs);
             $default_course->member_course_id = $new_course->id;
             $default_course->save();
             $course_type = $parent->course_type;
@@ -2377,6 +2416,9 @@ class Controller extends BaseController
 
 
             } elseif ($status == 4) {
+                if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
+                    $send_message_to_student_status_course = 1;
+                }
                 if ($language == '1') {
 
                     $AppMessage .= "Indebt";
