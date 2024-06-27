@@ -378,7 +378,7 @@
                     <h1 class="modal-title fs-5" id="deletemessageN2" >Are you sure you want to <strong>Delete it</strong> ?</h1>
                 </div>
                 <div class="modal-body">
-                    <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageForm">
+                    <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
                         @method('Delete')
                         @csrf
                         <input type="text" value="" name="message_id" id="message_idN2">
@@ -710,6 +710,27 @@ $(document).ready(function() {
     });
 
 
+
+    $(document).ready(function() {
+        $("#deletemessageFormRealtime").on("submit", function(event) {
+            event.preventDefault();
+            var formData = new FormData($(this)[0]);        
+            $.ajax({
+                url: "{{ route('teacher.deleteMessage') }}",
+                type: 'post', 
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    // Handle success response
+                },
+                error: function(error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        }); 
+    });
 
 function deleteMessage(messageId, messagevalue) {
     // console.log(messageId);
