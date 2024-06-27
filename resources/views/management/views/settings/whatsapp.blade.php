@@ -71,6 +71,56 @@
             </div>
         </div>
     </div>
+    <div class="col-12 mt-4 d-flex">
+
+        <!-- English Card -->
+        <div class="card me-2" style="width: 50%;">
+            <div class="card-header d-flex align-content-center justify-content-between">
+                <div class="d-flex align-content-center">
+                    <h4>WhatsApp Instructions</h4>
+                    <div class="ms-4">
+                        <div id="falseStatus" style="display:none">
+                            <span class="badge bg-label-danger fw-bolder">Disconnected</span>
+                        </div>
+                    </div>
+                    <div id="user" class="ms-4 fs-6"></div>
+                </div>
+            </div>
+            <div class="card-body">
+                <p>The steps are as follows:</p>
+                <ol>
+                    <li>Create the group on WhatsApp first.</li>
+                    <li>The phone number must be written in the international format, giving an example for three international numbers.</li>
+                    <li>Add or edit the family group name on WhatsApp.</li>
+                    <li>It must be completely identical.</li>
+                </ol>
+            </div>
+        </div>
+        <!-- Arabic Card -->
+        <div class="card ms-2" style="width: 50%; " dir="rtl">
+            <div class="card-header d-flex align-content-center justify-content-between">
+                <div class="d-flex align-content-center">
+                    <h4>تعليمات واتساب</h4>
+                    <div class="ms-4">
+                        <div id="falseStatus" style="display:none">
+                            <span class="badge bg-label-danger fw-bolder">غير متصل</span>
+                        </div>
+                    </div>
+                    <div id="user" class="ms-4 fs-6"></div>
+                </div>
+            </div>
+            <div class="card-body">
+                <p>الخطوات كالاتي:</p>
+                <ol>
+                    <li>إنشاء الجروب على الواتس أولا.</li>
+                    <li>يجب أن يكون رقم الهاتف مكتوب بالطريقة الدولية، مثل 2011254652.</li>
+                    <li>إضافة اسم جروب الأسرة على الواتس أو تعديله.</li>
+                    <li>يجب أن يكون متطابقا كليا.</li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
 @endsection
 
 @section('scripts')

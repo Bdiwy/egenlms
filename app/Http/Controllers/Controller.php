@@ -2377,6 +2377,9 @@ class Controller extends BaseController
 
 
             } elseif ($status == 4) {
+                if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
+                    $send_message_to_student_status_course = 1;
+                }
                 if ($language == '1') {
 
                     $AppMessage .= "Indebt";
