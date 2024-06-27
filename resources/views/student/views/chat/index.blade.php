@@ -543,7 +543,7 @@ $currentUserId = Auth::guard('student')->user()->id;
                                     </div>` : ''}
                                 ${isCurrentUserMessage ? dropdown : ''}
                                 <div class="chat-message-wrapper flex-grow-1">
-                                    <div class="chat-message-text" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                    <div class="chat-message-text" id="${message.id}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                         <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? message.name : ''}</div>
                                         ${hasImage ? `
                                             <div>
