@@ -90,7 +90,7 @@
                 <p>The steps are as follows:</p>
                 <ol>
                     <li>Create the group on WhatsApp first.</li>
-                    <li>The phone number must be written in the international format, giving an example for three international numbers.</li>
+                    <li>The phone number must be written in the international format, giving an example for three international numbers 1500xxxx,44xxxxx, 2011254652.</li>
                     <li>Add or edit the family group name on WhatsApp.</li>
                     <li>It must be completely identical.</li>
                 </ol>
@@ -113,7 +113,7 @@
                 <p>الخطوات كالاتي:</p>
                 <ol>
                     <li>إنشاء الجروب على الواتس أولا.</li>
-                    <li>يجب أن يكون رقم الهاتف مكتوب بالطريقة الدولية، مثل 2011254652.</li>
+                    <li>يجب أن يكون رقم الهاتف مكتوب بالطريقة الدولية، مثل,1500xxxx,44xxxxx, 2011254652.</li>
                     <li>إضافة اسم جروب الأسرة على الواتس أو تعديله.</li>
                     <li>يجب أن يكون متطابقا كليا.</li>
                 </ol>
