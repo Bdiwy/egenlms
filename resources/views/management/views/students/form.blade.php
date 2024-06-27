@@ -134,7 +134,7 @@
                             value="Deactive"> Deactive
                     </option>
                 </select>
-            </div>S
+            </div>
         @endif
         <div class="col-md-6">
             <label for="TagifyBasic" class="fw-bolde mt-3 col-6">Phone</label>
