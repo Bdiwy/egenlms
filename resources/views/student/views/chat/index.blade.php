@@ -100,7 +100,6 @@
 
 @section('content')
 <!-- Content -->
-
 <div class="col-12">
     <div class="app-chat overflow-hidden card">
         <div class="row g-0">
@@ -363,7 +362,6 @@
                 </div>
 
                     <!-- Chat message form -->
-                    {{-- <div class="chat-history-footer"> --}}
                     <div class="chat-history-footer" style="display: none">
                         <form method="POST" action="{{ route('student.sendMessage') }}" id="sendMessageForm"
                             class="form-send-message d-flex justify-content-between align-items-center"

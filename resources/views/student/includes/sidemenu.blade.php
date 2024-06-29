@@ -25,7 +25,7 @@
             </a>
         </li>
         <li class="menu-item {{ active_route('chat') }}">
-            <a class="menu-link" href="{{ route('teacher.chat') }}">
+            <a class="menu-link" href="{{ route('student.chat') }}">
                 <i class="menu-icon fa-solid fa-comments fa-lg"></i>
                 <div> Chat </div>
             </a>

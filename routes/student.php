@@ -82,7 +82,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
     Route::get('failed-transaction/{id}', 'HomeController@paymentfailed')->name('payment.failed');
     Route::get('session-class-room/{id}/{userType}', [StartMeetingController::class, 'runMeeting'])->name('session.classRoom');
 
-    Route::get('/chat', [ChatController::class, 'index'])->name('chatStudent');
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat');
     Route::get('loadGroupMessages/{chatId}', [ChatController::class, 'loadGroupMessages']);
     Route::post('sendMessage', [ChatController::class, 'sendMessage'])->name('sendMessage');
     Route::DELETE('deleteMessage', [ChatController::class, 'deleteMessage'])->name('deleteMessage'); 
