@@ -927,28 +927,23 @@ class MemberCourseController extends Controller
                 $course_member->update($inputs);
             }
             // -------
-            if (in_array(1, $request->course_edit_type)) {
+//            if (in_array(1, $request->course_edit_type)) {
                 if(is_null($course_member->default_course)) {
                     $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
-
-                   $inputs['total_hours'] = $total_member_course_hours;
+                    $inputs['total_hours'] = $total_member_course_hours;
                     $inputs['update_hours'] = $total_member_course_hours;
-                    // $request->suggested_total_hours
-
-                    // $inputs['total_hours'] = $total_member_course_hours;
                     $inputs['price'] = $total_member_course_price;
                     $inputs['start_date'] = $request['start_date'];
                     $inputs['family_member_id'] = $student_id;
                     $inputs['parent_id'] = $parent->id;
                     $inputs['status'] = 0;
-
                     $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
                     $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
                     $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
                     $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
                     $filteredInputs['member_course_id'] = $member_course_id;
+                    $filteredInputs['schedule'] = $course_member->schedule;
                     $default_course = DefaultMemberCourse::create($filteredInputs);
-
                     $craeteNewDefaultCourse =true;
                 }
                 else {
@@ -958,7 +953,7 @@ class MemberCourseController extends Controller
                     $course_member->default_course->update($filteredInputs);
                     $craeteNewDefaultCourse =false;
                 }
-            }
+//            }
 
             // -------
             if (in_array(0, $request->course_edit_type)) {
