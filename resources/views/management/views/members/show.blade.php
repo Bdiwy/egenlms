@@ -609,7 +609,6 @@
                                     </thead>
                                     <tbody class="table-border-bottom-0">
                                         @foreach ($data->courses as $item)
-
                                             @if (is_null($item->deleted_at))
                                                 <tr>
                                                     <td>{{ $item->start_date }}</td>
@@ -764,7 +763,7 @@
                                                                         </li>
                                                                     @endpermission
                                                                 @endif
-                                                                @if (!is_null($item->stop_at))
+                                                                @if (!is_null($item->stop_at) && $item->family_member->status=="Active" )
                                                                     <li>
                                                                         <a href="{{ route('management.members.member_courses.activateCourse', [$item->parent_id, $item->family_member_id, $item->id]) }}"
                                                                             class="dropdown-item"><i
