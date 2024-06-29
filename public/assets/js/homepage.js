@@ -364,12 +364,12 @@ $(function () {
                 $(".markClassAbsent__class").hide();
             }
             $(".basicFlatpickr_reschedual").flatpickr({
-                minDate: "today",
+                // minDate: "today",
                 maxDate: $(this).data("invoice_date"),
             });
         }else {
             $(".basicFlatpickr_reschedual").flatpickr({
-                minDate: "today"
+                // minDate: "today"
             });
         }
 
