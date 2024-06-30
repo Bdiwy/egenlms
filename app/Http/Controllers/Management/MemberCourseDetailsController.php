@@ -1542,6 +1542,8 @@ class MemberCourseDetailsController extends Controller
                     $newClass->admin_time = date('H:i', strtotime($system_time));
                     $newClass->student_time = $student_time;
                     $newClass->teacher_time = date('H:i', strtotime($teacher_time));
+                    $newClass->t_start_at = null;
+                    $newClass->s_start_at = null;
                     $newClass->reschedual_from = $request->session_id;
                     $newClass->status = '1';
                     $newClass->day = day_name_fun($shortDayName);

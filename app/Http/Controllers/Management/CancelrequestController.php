@@ -55,9 +55,9 @@ class CancelrequestController extends Controller
                 MemberCourseDetails::find($sessionID)->update([
                     'status' => $cancelBy,
                 ]);
-                $session_cancel=  MemberCourseDetails::find($sessionID);
-                $course_cancel=  MemberCourse::find($session_cancel->member_course_id);
-                $course_cancel->update(['count_cancel'=>$course_cancel->count_cancel+1]);
+                $session_cancel =  MemberCourseDetails::find($sessionID);
+                $course_cancel =  MemberCourse::find($session_cancel->member_course_id);
+                $course_cancel->update(['count_cancel' => $course_cancel->count_cancel + 1]);
                 $this->automackeupMethod($sessionID);
 
                 $cancelr->update([
@@ -80,7 +80,6 @@ class CancelrequestController extends Controller
                 ) {
                     // student
                     $cancelBy = '6';
-
                 } else if ($cancelr->user_type == '2') {
                     // teacher
                     $cancelBy = '5';
@@ -404,6 +403,8 @@ class CancelrequestController extends Controller
             $newClass->admin_time = date('H:i', strtotime($system_time));
             $newClass->student_time = $student_time;
             $newClass->teacher_time = date('H:i', strtotime($teacher_time));
+            $newClass->t_start_at = null;
+            $newClass->s_start_at = null;
             $newClass->reschedual_from = $sessionID;
             $newClass->status = '1';
             $newClass->re_status = "9";
