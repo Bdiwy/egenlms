@@ -323,7 +323,7 @@ class MemberCourseDetailsController extends Controller
         $array_ones = [];
         $dura = 0;
         $hours =
-        $Duration = 0;
+            $Duration = 0;
         $total_hpours_student = $data->total_hours * 60;
         foreach ($array_all as $arr_one) {
 
@@ -827,7 +827,7 @@ class MemberCourseDetailsController extends Controller
         } catch (Exception $e) {
             DB::rollBack();
             return response()->json([
-//                'msg' => "Something is wrong try again later",
+                //                'msg' => "Something is wrong try again later",
                 'msg' => $e->getMessage(),
                 'status' => 0
             ], 200);
@@ -1160,6 +1160,14 @@ class MemberCourseDetailsController extends Controller
             if (is_null($session->group_id)) {
                 $course = $session->member_course;
                 $course->update(['count_cancel' => $course->count_cancel + 1]);
+            }
+
+            if ($request->makupclass == '2') {
+                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->session_id);
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
+                if ($last_session->id == $request->session_id) {
+                    $this->renew_course($request->session_id);
+                }
             }
 
             if ($request->makupclass == '0') {
@@ -1632,7 +1640,7 @@ class MemberCourseDetailsController extends Controller
         $parent_hour_rate = $parent->hour_rate;
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']);
         $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d'));
-        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+        $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         $arry_of_dates = [];
         $final_schedual = [];
         $total_member_course_duration = 0;

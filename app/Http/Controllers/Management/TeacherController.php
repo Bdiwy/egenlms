@@ -60,14 +60,14 @@ class TeacherController extends Controller
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
-    public function editLanguageNotify(Request $request ,$id)
+    public function editLanguageNotify(Request $request, $id)
     {
         $request->validate([
             'id' => 'required|numeric',
-            'lang'=>'required',
+            'lang' => 'required',
         ]);
         $data = Teacher::FindOrFail($id);
-        $data->update(['lang'=>$request->lang]);
+        $data->update(['lang' => $request->lang]);
         return redirect()->back();
     }
     public function getRequests()
@@ -115,8 +115,8 @@ class TeacherController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
-            'first_name_ar'=> 'nullable',
-            'l_name_ar'=> 'nullable',
+            'first_name_ar' => 'nullable',
+            'l_name_ar' => 'nullable',
             'email' => 'required|email|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required',
@@ -138,7 +138,7 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar','l_name_ar','last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary','member_id']);
+        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar', 'l_name_ar', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary', 'member_id']);
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
         $newTz = new CarbonTimeZone($request->timezone);
         $selectTz = $newTz->toOffsetName();
@@ -218,8 +218,8 @@ class TeacherController extends Controller
 
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
-            'first_name_ar'=> 'nullable',
-            'l_name_ar'=> 'nullable',
+            'first_name_ar' => 'nullable',
+            'l_name_ar' => 'nullable',
             'image' => 'nullable|mimes:jpeg,jpg,png,gif',
             'phone' => 'required',
             //            'city' => 'required',
@@ -513,15 +513,8 @@ class TeacherController extends Controller
                                     // Format the converted time as 'h:i a'
                                     $formattedTime = $convertedTime->format('H:i');
 
-                                    if ($convertedTime->isSameDay()) {
-                                        $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                                    } else if ($convertedTime->isNextDay()) {
-                                        $newindex = (day_name_fun($index) + 8) % 7;
-                                        $arry[$newindex][$formattedTime] = $new_data_v1;
-                                    } else {
-                                        $newindex = (day_name_fun($index) + 6) % 7;
-                                        $arry[$newindex][$formattedTime] = $new_data_v1;
-                                    }
+                                    $newIndex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id));
+                                    $arry[$newIndex][$formattedTime] = $new_data_v1;
                                 }
                             }
                         }
@@ -533,6 +526,22 @@ class TeacherController extends Controller
         } else {
             $member_courses = null;
         }
+    }
+
+    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
+    {
+
+        // Create a Carbon instance for the given time, day, and timezone
+        $dateTimeString = $day . ' ' . $time;
+        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
+
+        // Convert the time to the desired timezone
+        $convertedDateTime = $dateTime->setTimezone($toTimezone);
+
+        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
+        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
+
+        return $dayIndex;
     }
 
     public function updateTeacherAvailability(Request $request, $id)
@@ -745,24 +754,24 @@ class TeacherController extends Controller
     }
 
     public function login_as_teacher(Request $request)
-{
-    $teacher = Teacher::find($request->id);
+    {
+        $teacher = Teacher::find($request->id);
 
-    if (is_null($teacher)) {
+        if (is_null($teacher)) {
+            return response()->json([
+                "message" => "User Not Found",
+                "status" => 0
+            ]);
+        }
+
+        // Perform the login logic here
+        Auth::guard("teacher")->login($teacher);
+
         return response()->json([
-            "message" => "User Not Found",
-            "status" => 0
+            "status" => 1,
+            "redirect_url" => route('teacher.home')
         ]);
     }
-
-    // Perform the login logic here
-    Auth::guard("teacher")->login($teacher);
-
-    return response()->json([
-        "status" => 1,
-        "redirect_url" => route('teacher.home')
-    ]);
-}
 
     public
     function on_vacation()
@@ -1405,8 +1414,8 @@ class TeacherController extends Controller
                 $new_filter_arr_time = convertTimeByTimezone($filteredArr['time'], $teacher_tz, $parent->timezone);
 
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
-                  $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
-                 $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
+                $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
+                $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
                 if ($convertedTime->isSameDay()) {
                     $new_filter_arr_value = $filteredArr['value'];
                 } else if ($convertedTime->isNextDay()) {
@@ -1420,7 +1429,6 @@ class TeacherController extends Controller
                 $filteredArr['time'] = date("H:i", $timestamp);
                 $filteredArr['value'] = $new_filter_arr_value;
                 $filteredArray_new[] = $filteredArr;
-
             }
             // Now, $filteredArray will only contain the items with the "value" key
             $member_course->schedule = $filteredArray_new;
@@ -1828,7 +1836,7 @@ class TeacherController extends Controller
                     $classesinputs['member_course_id'] = $course_member->id;
                     MemberCourseDetails::create($classesinputs);
                 }
-                if($request->edit_invoice == 1){
+                if ($request->edit_invoice == 1) {
                     if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
                         $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
                         $course_member->invoice->update([
@@ -1915,7 +1923,10 @@ class TeacherController extends Controller
         $count_of_teacher_students = count($list_of_teacher_students);
         $timeline = Activity::where([['subject_id', $id], ['log_name', 'Teacher']])->orderBy('id', 'DESC')->paginate(150);
 
-        return view('management.views.teachers.show_timezone', compact('resource', 'data', 'total_teaching_hours',
+        return view('management.views.teachers.show_timezone', compact(
+            'resource',
+            'data',
+            'total_teaching_hours',
             'count_of_teacher_students',
             'list_of_teacher_students',
             'timeline',
