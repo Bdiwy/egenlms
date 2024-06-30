@@ -82,7 +82,7 @@ class MemberCourseController extends Controller
                 ['course' => function ($query) {
                     $query->get('name');
                 }, 'teacher' => function ($query) {
-                    $query->get('first_name', 'id','last_name');
+                    $query->get('first_name', 'id', 'last_name');
                 }, 'family_member' => function ($query) {
                     $query->get('name');
                 }]
@@ -106,7 +106,7 @@ class MemberCourseController extends Controller
                         $query->get('name');
                     },
                     'teacher' => function ($query) {
-                        $query->get('first_name', 'id','last_name');
+                        $query->get('first_name', 'id', 'last_name');
                     },
                     'family_member' => function ($query) {
                         $query->get('name');
@@ -116,10 +116,10 @@ class MemberCourseController extends Controller
         }
         $datas = MemberCourse::orderBy('id', 'DESC')->with([
             'teacher' => function ($query) {
-                $query->select('id', 'first_name','last_name'); // Ensure 'id' is included to maintain the relationship
+                $query->select('id', 'first_name', 'last_name'); // Ensure 'id' is included to maintain the relationship
             }
         ])->get();
-        $uniqueDatas = $datas->pluck('teacher')->map(function($teacher) {
+        $uniqueDatas = $datas->pluck('teacher')->map(function ($teacher) {
             return $teacher->first_name . ' ' . $teacher->last_name;
         })->unique()->values()->all();
         $resource = $this->resource;
@@ -186,7 +186,7 @@ class MemberCourseController extends Controller
     }
     public function checkScheduleAvailability(Request $request)
     {
-//            return $request;
+        //            return $request;
         $containsValue = false;
         foreach ($request->schedule as $item) {
             if (isset($item['value'])) {
@@ -458,7 +458,7 @@ class MemberCourseController extends Controller
 
     public function store(Request $request, $id, $student_id)
     {
-//return $request;
+        //return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -790,7 +790,7 @@ class MemberCourseController extends Controller
             't_hour_rate' => 'required|numeric',
             'course_edit_type' => 'required',  // 0 => current | 1 => default
             'edit_invoice' => 'nullable',  // 0 => no edit | 1 => edit invoice
-            'count'=>'required',
+            'count' => 'required',
         ]);
 
         try {
@@ -927,33 +927,32 @@ class MemberCourseController extends Controller
                 $course_member->update($inputs);
             }
             // -------
-//            if (in_array(1, $request->course_edit_type)) {
-                if(is_null($course_member->default_course)) {
-                    $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
-                    $inputs['total_hours'] = $total_member_course_hours;
-                    $inputs['update_hours'] = $total_member_course_hours;
-                    $inputs['price'] = $total_member_course_price;
-                    $inputs['start_date'] = $request['start_date'];
-                    $inputs['family_member_id'] = $student_id;
-                    $inputs['parent_id'] = $parent->id;
-                    $inputs['status'] = 0;
-                    $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
-                    $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
-                    $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
-                    $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
-                    $filteredInputs['member_course_id'] = $member_course_id;
-                    $filteredInputs['schedule'] = $course_member->schedule;
-                    $default_course = DefaultMemberCourse::create($filteredInputs);
-                    $craeteNewDefaultCourse =true;
-                }
-                else {
+            if (is_null($course_member->default_course)) {
+                $inputs = $request->only(['duration', 'teacher_id', 'course_id',]);
+                $inputs['total_hours'] = $total_member_course_hours;
+                $inputs['update_hours'] = $total_member_course_hours;
+                $inputs['price'] = $total_member_course_price;
+                $inputs['start_date'] = $request['start_date'];
+                $inputs['family_member_id'] = $student_id;
+                $inputs['parent_id'] = $parent->id;
+                $inputs['status'] = 0;
+                $inputs['parent_hour_rate'] = $request->s_hour_rate_type == 1 ? $request->s_hour_rate : null;
+                $inputs['teacher_hour_rate'] = $request->t_hour_rate_type == 1 ? $request->t_hour_rate : null;
+                $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
+                $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
+                $filteredInputs['member_course_id'] = $member_course_id;
+                $filteredInputs['schedule'] = $course_member->schedule;
+                $default_course = DefaultMemberCourse::create($filteredInputs);
+                $craeteNewDefaultCourse = true;
+            } else {
+                if (in_array(1, $request->course_edit_type)) {
 
                     $allowedColumns = ['total_hours', 'price', 'family_member_id', 'parent_id', 'teacher_id', 'teacher_hour_rate', 'parent_hour_rate', 'schedule', 'course_id'];
                     $filteredInputs = array_intersect_key($inputs, array_flip($allowedColumns));
                     $course_member->default_course->update($filteredInputs);
-                    $craeteNewDefaultCourse =false;
+                    $craeteNewDefaultCourse = false;
                 }
-//            }
+            }
 
             // -------
             if (in_array(0, $request->course_edit_type)) {
@@ -999,16 +998,15 @@ class MemberCourseController extends Controller
             }
             // ------
             if (in_array(1, $request->course_edit_type)) {
-                    if($craeteNewDefaultCourse){
-                        // create new dwfault course when updatre
-                        $default_course->schedule = $filteredArray;
-                        $default_course->save();
-                    } else{
-                        // there is default course before
-                        $course_member->default_course->schedule = $filteredArray;
-                        $course_member->default_course->save();
-                    }
-
+                if ($craeteNewDefaultCourse) {
+                    // create new dwfault course when updatre
+                    $default_course->schedule = $filteredArray;
+                    $default_course->save();
+                } else {
+                    // there is default course before
+                    $course_member->default_course->schedule = $filteredArray;
+                    $course_member->default_course->save();
+                }
             }
             // ------
             // create sessions in member course details
@@ -1054,7 +1052,7 @@ class MemberCourseController extends Controller
                 }
             }
             // update invoice
-            if($request->edit_invoice == 1){
+            if ($request->edit_invoice == 1) {
                 if (!is_null($course_member->invoice) and $course_member->invoice->status == 0 and $course_type == 1 and in_array(0, $request->course_edit_type)) { // check if it has invoice and if it is unpaid and course type
                     $final_price = $course_member->invoice->price - $course_member->price + $total_member_course_price;
                     $course_member->invoice->update([
@@ -1891,17 +1889,16 @@ class MemberCourseController extends Controller
     {
         // return $request;
         $sliderDelete = Activity::where('id', $request->id)->get()->first();
-        if( !is_null($request->link)){
-            if($sliderDelete->log_name=="Parent"){
-                $student =route(  'management.families.show', $request->link);
+        if (!is_null($request->link)) {
+            if ($sliderDelete->log_name == "Parent") {
+                $student = route('management.families.show', $request->link);
+            } elseif ($sliderDelete->log_name == "MemberCourses") {
+                $student = route('management.CourseHistory', $request->link);
+            } elseif ($sliderDelete->log_name == "Classes") {
 
-            }elseif ($sliderDelete->log_name=="MemberCourses"){
-                $student =route( 'management.CourseHistory', $request->link);
-            }elseif ($sliderDelete->log_name=="Classes"){
-
-                $student =route(  'management.ClassHistory', $request->link);
-            }elseif ($sliderDelete->log_name=="Teacher"){
-                $student =route(  'management.teachers.show', $request->link);
+                $student = route('management.ClassHistory', $request->link);
+            } elseif ($sliderDelete->log_name == "Teacher") {
+                $student = route('management.teachers.show', $request->link);
             }
         }
 
