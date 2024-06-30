@@ -899,7 +899,9 @@ class HomeController extends Controller
 
             foreach ($sesions as $session) {
                 MemberCourseDetails::find($session->id)->update(['status' => '7']);
-                $this->automakup_classes($session);
+                if($session->parent->course_type !="0"){
+                    $this->automakup_classes($session);
+                }
             }
 
             // if (!is_null($request->teachermessage)) {
