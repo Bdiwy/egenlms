@@ -67,8 +67,8 @@ class TeacherLateReminder extends Command
                        'msge'=> $msgemail,
                    ];
                }elseif ($lang == '2'){
-                   $msg = "*تذكير بالصف*\r\n\r\n*اسم المعلم:* " . $teacherName . "\r\n*اسم الطالب:* " . $studentName . "\r\n============\r\nنود إعلامك أن لديك صفاً دراسياً ولم تنضم بعد.\r\n*أنت متأخر الآن بـ 3 دقائق.*\r\nيرجى استخدام الرابط التالي لتسجيل الدخول إلى حسابك:\r\n" . route('teacher.home') . "\r\nجزاك الله خيراً\r\n" . system_details()->company_name . " فريق الدعم";
-                   $msgemail = "اسم الطالب:<b>" . $studentName . "</b><br>نود إعلامك أن لديك صفاً دراسياً ولم تنضم بعد.</br>أنت متأخر الآن بـ 3 دقائق.</b>يرجى استخدام الرابط التالي لتسجيل الدخول إلى حسابك:<br><br>" . route('teacher.home');
+                   $msg = "*تذكير بالصف*\r\n\r\n*اسم المعلم:* " . $teacherName_ar . "\r\n*اسم الطالب:* " . $studentName_ar . "\r\n============\r\nنود إعلامك أن لديك صفاً دراسياً ولم تنضم بعد.\r\n*أنت متأخر الآن بـ 3 دقائق.*\r\nيرجى استخدام الرابط التالي لتسجيل الدخول إلى حسابك:\r\n" . route('teacher.home') . "\r\nجزاك الله خيراً\r\n" . system_details()->company_name . " فريق الدعم";
+                   $msgemail = "اسم الطالب:<b>" . $studentName_ar . "</b><br>نود إعلامك أن لديك صفاً دراسياً ولم تنضم بعد.</br>أنت متأخر الآن بـ 3 دقائق.</b>يرجى استخدام الرابط التالي لتسجيل الدخول إلى حسابك:<br><br>" . route('teacher.home');
                    $msgs = [
                        "teacher" => $teacherName_ar,
 //                    "time"=>date("g:i A", strtotime($session->teacher_time)),

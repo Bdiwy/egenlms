@@ -364,8 +364,12 @@ $(function () {
                 $(".markClassAbsent__class").hide();
             }
             $(".basicFlatpickr_reschedual").flatpickr({
-                minDate: "today",
+                // minDate: "today",
                 maxDate: $(this).data("invoice_date"),
+            });
+        }else {
+            $(".basicFlatpickr_reschedual").flatpickr({
+                // minDate: "today"
             });
         }
 
@@ -395,6 +399,10 @@ $(function () {
 
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $("#editTimeinput").val(convertedTime);
+        $(".basicFlatpickr_reschedual").flatpickr({
+            minDate: "today",
+            maxDate: "today"
+        });
     });
 
     $("#editClass_sbmtBtn").on("click", function (event) {

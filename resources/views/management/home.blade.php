@@ -315,10 +315,10 @@
                                                                data-class_time="{{ $item->student_time }}"
                                                                data-teacher_id="{{ $item->teacher_id }}"
                                                                data-duration="{{ $item->duration }}"
-                                                                @if(is_null($item->group_id))
+                                                               data-course_type="{{$item->parent->course_type}}"
+                                                                @if($item->type == 1)
                                                                data-count="{{ $item->member_course->count }}"
                                                                data-cancel_count="{{ $item->member_course->count_cancel }}"
-                                                               data-course_type="{{$item->parent->course_type}}"
                                                                @if($item->parent->course_type == 0)
                                                                    data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
                                                                @endif
