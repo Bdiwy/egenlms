@@ -523,6 +523,24 @@ class TeacherController extends Controller
 
                                     $newIndex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id));
                                     $arry[$newIndex][$formattedTime] = $new_data_v1;
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+//                                    $result = checkCourses($sched->time, strtotime("+$sched->duration minutes", strtotime($sched->time)), $member_courses, null, $member_course->family_member_id);
+//                                    if (!$result["status"]) {
+//                                        foreach ($result["conflict_teacher_schedule"] as $conflict_pair) {
+//                                            $pair1 = [$conflict_pair[0], $conflict_pair[1]];
+//                                            $pair2 = [$conflict_pair[1], $conflict_pair[0]];
+//
+//                                            if (!in_array($pair1, $conflicted_ids) && !in_array($pair2, $conflicted_ids)) {
+//                                                $conflicted_ids[] = $pair1;
+//                                                $conflicts[] = $conflict_pair[2];
+//                                            }
+//                                        }
+//
+//                                    }
+=======
+>>>>>>> Stashed changes
 
                                     $result = checkCourses($sched->time, strtotime("+$sched->duration minutes", strtotime($sched->time)), $member_courses, null, $member_course->family_member_id);
                                     if (!$result["status"]) {
@@ -537,6 +555,7 @@ class TeacherController extends Controller
                                         }
 
                                     }
+>>>>>>> f16912db01c81aade0cf8a0203033a456531a368
                                 }
                             }
 //
@@ -545,8 +564,24 @@ class TeacherController extends Controller
                 }
             }
         }
+return $arry;
+//        return [$arry, $conflicts];
+    }
 
-        return [$arry, $conflicts];
+    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
+    {
+
+        // Create a Carbon instance for the given time, day, and timezone
+        $dateTimeString = $day . ' ' . $time;
+        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
+
+        // Convert the time to the desired timezone
+        $convertedDateTime = $dateTime->setTimezone($toTimezone);
+
+        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
+        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
+
+        return $dayIndex;
     }
 
     function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
