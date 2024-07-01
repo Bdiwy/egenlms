@@ -128,7 +128,6 @@ class HomeController extends Controller
                 $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->start_date);
                 $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->end_date);
             }
-
         }
         $month_sessions = $teacher->member_course_datails()
             ->whereIn('class_status', [1, 2, 5])
@@ -179,7 +178,6 @@ class HomeController extends Controller
                 }
 
                 $taken_hours += $duration;
-
             } else if (in_array($session->status, [1, 2, 10])) {
                 if (!is_null($session->group_id)) {
                     $hour_rate = $session->hour_rate;
@@ -354,6 +352,7 @@ class HomeController extends Controller
 
                                     // Format the converted time as 'h:i a'
                                     $formattedTime = $convertedTime->format('H:i');
+
                                     $newindex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), teacher_tz($member_course->teacher_id), parent_tz($member_course->parent_id));
                                     $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
@@ -368,6 +367,22 @@ class HomeController extends Controller
             $member_courses = null;
         }
     }
+    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
+    {
+
+        // Create a Carbon instance for the given time, day, and timezone
+        $dateTimeString = $day . ' ' . $time;
+        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
+
+        // Convert the time to the desired timezone
+        $convertedDateTime = $dateTime->setTimezone($toTimezone);
+
+        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
+        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
+
+        return $dayIndex;
+    }
+
     function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
     {
 

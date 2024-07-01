@@ -523,6 +523,7 @@ class TeacherController extends Controller
 
                                     $newIndex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id));
                                     $arry[$newIndex][$formattedTime] = $new_data_v1;
+
                                     $result = checkCourses($sched->time, strtotime("+$sched->duration minutes", strtotime($sched->time)), $member_courses, null, $member_course->family_member_id);
                                     if (!$result["status"]) {
                                         foreach ($result["conflict_teacher_schedule"] as $conflict_pair) {
@@ -546,6 +547,22 @@ class TeacherController extends Controller
         }
 
         return [$arry, $conflicts];
+    }
+
+    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
+    {
+
+        // Create a Carbon instance for the given time, day, and timezone
+        $dateTimeString = $day . ' ' . $time;
+        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
+
+        // Convert the time to the desired timezone
+        $convertedDateTime = $dateTime->setTimezone($toTimezone);
+
+        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
+        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
+
+        return $dayIndex;
     }
 
     function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
@@ -1436,6 +1453,7 @@ class TeacherController extends Controller
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
                 $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
                 $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
+
                 $newIndex = $this->convertTimeAndGetDayIndex("$timeParts[0]:$timeParts[1]", day_name(day_name_fun($filteredArr['value'])), $teacher_tz, $parent->timezone);
                 $new_filter_arr_value = day_name($newIndex, 'short');
                 $timestamp = strtotime($new_filter_arr_time);
