@@ -60,6 +60,7 @@ class TeacherController extends Controller
 
         return view('management.views.' . $this->resource['view'] . '.index', compact('data', 'titleOfTable', 'resource'));
     }
+
     public function editLanguageNotify(Request $request, $id)
     {
         $request->validate([
@@ -70,6 +71,7 @@ class TeacherController extends Controller
         $data->update(['lang' => $request->lang]);
         return redirect()->back();
     }
+
     public function getRequests()
     {
         $teachers = Teacher::where('status', 'Unconfirmed')->get();
@@ -433,7 +435,9 @@ class TeacherController extends Controller
 
     public function show_schedule($id)
     {
-        $teacher_schedule = $this->getTeacherSchadule($id);
+        $teacher_data = $this->getTeacherSchadule($id);
+        $teacher_schedule = $teacher_data[0];
+        $teacher_conflict = $teacher_data[1];
         $data = Teacher::findOrFail($id);
         $resource = $this->resource;
         $resource['action'] = 'Show';
@@ -455,7 +459,8 @@ class TeacherController extends Controller
             'total_teaching_hours',
             'count_of_teacher_students',
             'list_of_teacher_students',
-            'teacher_schedule'
+            'teacher_schedule',
+            'teacher_conflict',
         ));
     }
 
@@ -479,6 +484,9 @@ class TeacherController extends Controller
             '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
+
+        $conflicts = [];
+        $conflicted_ids = [];
         if ($data->member_courses) {
             $member_courses = $data->member_courses()->whereIn('status', [0, 1, 2, 6, 7])->orderBy('status', 'DESC')->get();
             foreach ($member_courses as $member_course) {
@@ -499,7 +507,7 @@ class TeacherController extends Controller
 
                                     $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-                                    $timeParts = explode(':', $sched->time);
+                                         $timeParts = explode(':', $sched->time);
 
                                     // Create a Carbon instance for the current date and set the time
                                     // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
@@ -515,17 +523,29 @@ class TeacherController extends Controller
 
                                     $newIndex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id));
                                     $arry[$newIndex][$formattedTime] = $new_data_v1;
+                                    $result = checkCourses($sched->time, strtotime("+$sched->duration minutes", strtotime($sched->time)), $member_courses, null, $member_course->family_member_id);
+                                    if (!$result["status"]) {
+                                        foreach ($result["conflict_teacher_schedule"] as $conflict_pair) {
+                                            $pair1 = [$conflict_pair[0], $conflict_pair[1]];
+                                            $pair2 = [$conflict_pair[1], $conflict_pair[0]];
+
+                                            if (!in_array($pair1, $conflicted_ids) && !in_array($pair2, $conflicted_ids)) {
+                                                $conflicted_ids[] = $pair1;
+                                                $conflicts[] = $conflict_pair[2];
+                                            }
+                                        }
+
+                                    }
                                 }
                             }
+//
                         }
                     }
                 }
             }
-            // return $member_courses =$arry;
-            return $arry;
-        } else {
-            $member_courses = null;
         }
+
+        return [$arry, $conflicts];
     }
 
     function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
@@ -1416,15 +1436,8 @@ class TeacherController extends Controller
                 $timeParts = explode(':', $filteredArr['time']); // time according to teacher timezone
                 $currentDate = Carbon::parse("$timeParts[0]:$timeParts[1]", 'UTC'); // Current date and time
                 $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
-                if ($convertedTime->isSameDay()) {
-                    $new_filter_arr_value = $filteredArr['value'];
-                } else if ($convertedTime->isNextDay()) {
-                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
-                    $new_filter_arr_value = day_name($newindex, 'short');
-                } else {
-                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
-                    $new_filter_arr_value = day_name($newindex, 'short');
-                }
+                $newIndex = $this->convertTimeAndGetDayIndex("$timeParts[0]:$timeParts[1]", day_name(day_name_fun($filteredArr['value'])), $teacher_tz, $parent->timezone);
+                $new_filter_arr_value = day_name($newIndex, 'short');
                 $timestamp = strtotime($new_filter_arr_time);
                 $filteredArr['time'] = date("H:i", $timestamp);
                 $filteredArr['value'] = $new_filter_arr_value;
@@ -1568,16 +1581,8 @@ class TeacherController extends Controller
 
             // Format the converted time as 'h:i a'
             $formattedTime = $convertedTime->format('H:i:00');
-
-            if ($convertedTime->isSameDay()) {
-                $new_filter_arr_value = $schedual['value'];
-            } else if ($convertedTime->isNextDay()) {
-                $newindex = day_name_fun($schedual['value']) + 1;
-                $new_filter_arr_value = day_name($newindex, 'short');
-            } else {
-                $newindex = day_name_fun($schedual['value']) - 1;
-                $new_filter_arr_value = day_name($newindex, 'short');
-            }
+            $newIndex = $this->convertTimeAndGetDayIndex("$timeParts[0]:$timeParts[1]", day_name(day_name_fun($schedual['value'])), teacher_tz($memberCourse->teacher_id), $parent->timezone);
+            $new_filter_arr_value = day_name($newIndex, 'short');
 
 
             $filteredArr['value'] = $new_filter_arr_value;
@@ -1774,16 +1779,9 @@ class TeacherController extends Controller
                 $currentDate = $this->getCurrentTimeInTimezone(teacher_tz($request['teacher_id'])); // Current date and time
                 $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
                 $convertedTime = $currentDate->copy()->addHours($this->getTimezoneDiff($teacher_tz, $parent_tz));
+                $newIndex = $this->convertTimeAndGetDayIndex("$timeParts[0]:$timeParts[1]", day_name(day_name_fun($filteredArr['value'])), $teacher_tz, $parent_tz);
+                $new_filter_arr_value = day_name($newIndex, 'short');
 
-                if ($convertedTime->isSameDay()) {
-                    $new_filter_arr_value = $filteredArr['value'];
-                } else if ($convertedTime->isNextDay()) {
-                    $newindex = (day_name_fun($filteredArr['value']) + 8) % 7;
-                    $new_filter_arr_value = day_name($newindex, 'short');
-                } else {
-                    $newindex = (day_name_fun($filteredArr['value']) + 6) % 7;
-                    $new_filter_arr_value = day_name($newindex, 'short');
-                }
                 $timestamp = strtotime($new_filter_arr_time);
                 $filteredArr['time'] = date("H:i", $timestamp);
                 $filteredArr['value'] = $new_filter_arr_value;

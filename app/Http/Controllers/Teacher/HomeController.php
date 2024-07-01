@@ -354,17 +354,8 @@ class HomeController extends Controller
 
                                     // Format the converted time as 'h:i a'
                                     $formattedTime = $convertedTime->format('H:i');
-
-                                    if ($convertedTime->isSameDay()) {
-                                        $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                                    } else if ($convertedTime->isNextDay()) {
-                                        $newindex = (day_name_fun($index) + 8) % 7;
-                                        $arry[$newindex][$formattedTime] = $new_data_v1;
-                                    } else {
-                                        $newindex = (day_name_fun($index) + 6) % 7;
-                                        $arry[$newindex][$formattedTime] = $new_data_v1;
-                                    }
-                                } else {
+                                    $newindex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), teacher_tz($member_course->teacher_id), parent_tz($member_course->parent_id));
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
                             }
                         }
@@ -376,6 +367,21 @@ class HomeController extends Controller
         } else {
             $member_courses = null;
         }
+    }
+    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
+    {
+
+        // Create a Carbon instance for the given time, day, and timezone
+        $dateTimeString = $day . ' ' . $time;
+        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
+
+        // Convert the time to the desired timezone
+        $convertedDateTime = $dateTime->setTimezone($toTimezone);
+
+        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
+        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
+
+        return $dayIndex;
     }
 
     public function studentslist()
