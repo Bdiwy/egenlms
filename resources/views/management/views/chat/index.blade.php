@@ -913,7 +913,7 @@ $currentUserId = Auth::user()->id;
                                             
                                             
                                     </div>` :
-                                        `<p class="mb-0 ${isCurrentUserMessage ? 'right' : 'left'}">${message.deleted_at != null ? 
+                                        `<p class="mb-0 messagebodyfordelete ${isCurrentUserMessage ? 'right' : 'left'}">${message.deleted_at != null ? 
                                         ' <span style="color: red;">&#x2716; this message was deleted</span> <br> ' + message.content.body : message.content.body}</p>`}
                                         </div>
                                     
