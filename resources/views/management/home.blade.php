@@ -45,7 +45,7 @@
         <div class="row">
             <div class="col-md-6">
                 <div class="card">
-                       <div class="card-header collapsed ">
+                       <div class="card-header collapsed " data-card-id="regularClasses">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Regular Classes Report</h5>
@@ -59,7 +59,7 @@
             </div>
             <div class="col-md-4 my-2 my-md-0">
                 <div class="card">
-                    <div class="card-header collapsed ">
+                    <div class="card-header collapsed "  data-card-id="trialClasses">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Trial Classes Report</h5>
@@ -74,7 +74,7 @@
 
             <div class="col-md-2">
                 <div class="card">
-                    <div class="card-header collapsed ">
+                    <div class="card-header collapsed " data-card-id="helpers">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Helpers</h5>
@@ -91,7 +91,7 @@
             <!-- Tools -->
             <div class="mt-4 col-12">
                 <div class="card" >
-                    <div class="card-header collapsed ">
+                    <div class="card-header collapsed " >
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
                         <div>
                             <h5 class="card-title mb-0">Filter classes</h5>
@@ -434,7 +434,86 @@
     <!-- Main JS -->
     <script src="{{ asset('storage/assets/js/main.js') }}"></script>
     <!-- Page JS -->
-    <script src="{{ asset('storage/assets/js/cards-actions.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const collapseElementList = [].slice.call(document.querySelectorAll('.card-collapsible'));
+
+            // Function to get a cookie by name
+            function getCookie(name) {
+                let value = "; " + document.cookie;
+                let parts = value.split("; " + name + "=");
+                if (parts.length === 2) return parts.pop().split(";").shift();
+            }
+
+            // Function to set a cookie
+            function setCookie(name, value, days) {
+                let expires = "";
+                if (days) {
+                    let date = new Date();
+                    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                    expires = "; expires=" + date.toUTCString();
+                }
+                document.cookie = name + "=" + (value || "") + expires + "; path=/";
+            }
+
+            // Initialize card states based on cookies
+            let allCardsState = getCookie('allCardsState');
+            if (allCardsState === 'open') {
+                collapseElementList.forEach(function (collapseElement) {
+                    let header = collapseElement.closest('.card-header');
+                    header.classList.remove('collapsed');
+                    header.nextElementSibling.classList.add('show');
+                });
+            } else {
+                collapseElementList.forEach(function (collapseElement) {
+                    let header = collapseElement.closest('.card-header');
+                    header.classList.add('collapsed');
+                    header.nextElementSibling.classList.remove('show');
+                });
+            }
+
+            // Event listener for card header clicks
+            if (collapseElementList) {
+                collapseElementList.forEach(function (collapseElement) {
+                    collapseElement.addEventListener('click', event => {
+                        event.preventDefault();
+
+                        const allCollapses = document.querySelectorAll('.card .collapse');
+                        let shouldOpen = !collapseElement.closest('.card-header').classList.contains('collapsed');
+
+                        allCollapses.forEach(collapse => {
+                            let cardHeader = collapse.previousElementSibling;
+                            if (shouldOpen) {
+                                collapse.classList.remove('show');
+                                cardHeader.classList.add('collapsed');
+                            } else {
+                                collapse.classList.add('show');
+                                cardHeader.classList.remove('collapsed');
+                            }
+                        });
+
+                        // Toggle state of all collapse elements
+                        if (shouldOpen) {
+                            collapseElementList.forEach(function (el) {
+                                el.closest('.card').querySelector('.collapse').classList.remove('show');
+                                el.closest('.card-header').classList.add('collapsed');
+                            });
+                        } else {
+                            collapseElementList.forEach(function (el) {
+                                el.closest('.card').querySelector('.collapse').classList.add('show');
+                                el.closest('.card-header').classList.remove('collapsed');
+                            });
+                        }
+
+                        // Save the new state in the cookie
+                        setCookie('allCardsState', shouldOpen ? 'closed' : 'open', 7); // Save state in cookie for 7 days
+                    });
+                });
+            }
+        });
+    </script>
+
     <script>
         $(document).ready(function () {
 

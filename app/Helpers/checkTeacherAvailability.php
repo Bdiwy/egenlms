@@ -119,16 +119,21 @@ function checkSessions($newTime, $endTime, $sessions)
     return $result;
 }
 
-function checkCourses($newTime, $endTime, $default_courses, $includeDate)
+function checkCourses($newTime, $endTime, $default_courses, $includeDate, $student_id = null)
 {
     $result = [
         "status" => true,
         "conflicted_courses_number" => 0,
+        "conflict_teacher_schedule" => [],
         "courses" => []
     ];
+    $conflicted_ids =[];
 
     foreach ($default_courses as $course) {
         $schedule = json_decode($course->schedule);
+        if (!is_null($student_id) && $course->family_member_id == $student_id ) {
+            continue;
+        }
 
         foreach ($schedule as $schedule_day) {
             // Parse the student's schedule start time
@@ -151,15 +156,18 @@ function checkCourses($newTime, $endTime, $default_courses, $includeDate)
                 $teacherScheduleEnd = Carbon::createFromFormat('H:i', $teacherScheduleEnd->format('H:i'));
             }
 
-//            return [$newTimeCarbon, $endTimeCarbon, $teacherScheduleStart, $teacherScheduleEnd];
-
+            // Check for overlapping schedules
             if (
                 ($newTimeCarbon < $teacherScheduleEnd && $endTimeCarbon > $teacherScheduleStart)
                 || ($newTimeCarbon >= $teacherScheduleStart && $endTimeCarbon <= $teacherScheduleEnd)
             ) {
-                $message = "Teacher is not available he has a <b>Default Course Class</b> from <b>" . $teacherScheduleStart->format('l, H:i') . "</b> to <b>" . $teacherScheduleEnd->format('l, H:i') . "</b> (in teacher timezone) " . "with <a target='_blank' href='" . route('management.members.show', $course->family_member_id) . "'>" . student_name($course->family_member_id) . "</a>";
+                $message = "Teacher is not available. He has a <b>Default Course Class</b> from <b>" . $teacherScheduleStart->format('l, H:i') . "</b> to <b>" . $teacherScheduleEnd->format('l, H:i') . "</b> (in teacher timezone) " . "with <a target='_blank' href='" . route('management.members.show', $course->family_member_id) . "'>" . student_name($course->family_member_id) . "</a>";
                 $result["status"] = false;
                 $result["conflicted_courses_number"] += 1;
+                if (!is_null($student_id)){
+                    $result["conflict_teacher_schedule"][] = [$student_id, $course->family_member_id, "There is a conflict from <b>" . $teacherScheduleStart->format('l, H:i') . "</b> to <b>" . $teacherScheduleEnd->format('l, H:i') . "</b> (in teacher timezone) " . "between <a target='_blank' href='" . route('management.members.show', $student_id) . "'>" . student_name($student_id) . "</a> and " . "<a target='_blank' href='" . route('management.members.show', $course->family_member_id) . "'>" . student_name($course->family_member_id) . "</a>"];
+
+                }
                 $result["courses"][] = $message;
             }
         }

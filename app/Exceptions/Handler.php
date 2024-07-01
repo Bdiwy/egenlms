@@ -61,9 +61,9 @@ class Handler extends ExceptionHandler
             "domin" => $exception->getLine(),
             "role" => "Owner",
             "subject" => $exception->getFile(),
-            "option" => "0",
+            "option" => "2",
             "descreption" => $exception->getMessage(),
-            "attachment" => $exception->getFile()
+            "attachment_urls" => $exception->getFile()
         ];
         Http::post(env('SUPPORT_LINK') . '/api/get_data', $data);
     }
