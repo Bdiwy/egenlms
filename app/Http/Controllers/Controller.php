@@ -415,9 +415,7 @@ class Controller extends BaseController
 
     public function getGroupId($groupName, $parentPhone)
     {
-        return $parentPhone;
         $URL_LINK = env('WHATSAPP_SERVER_URL');
-
         $client = new Client();
 
         $body = [

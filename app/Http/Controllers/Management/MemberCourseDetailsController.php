@@ -1160,6 +1160,12 @@ class MemberCourseDetailsController extends Controller
             if (is_null($session->group_id)) {
                 $course = $session->member_course;
                 $course->update(['count_cancel' => $course->count_cancel + 1]);
+            } if ($request->makupclass == '2') {
+                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->session_id);
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
+                if ($last_session->id == $request->session_id) {
+                    $this->renew_course($request->session_id);
+                }
             }
 
             if ($request->makupclass == '2') {
@@ -1230,12 +1236,6 @@ class MemberCourseDetailsController extends Controller
                             'duration' => $nextDurationSat,
                         ]);
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationSat;
-                        // if( $last_session->day == $sourse__id_session->day){
-                        //     $swap_define =$nextDurationSat -($sourse__id_duration_cancle-$swap);
-                        // }else{
-                        //     $swap_define =$nextDurationSat-$swap;
-                        // }
-
 
                     } elseif ($last_session->day == 1) {
 
@@ -1243,26 +1243,14 @@ class MemberCourseDetailsController extends Controller
                             'duration' => $nextDurationSun,
                         ]);
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationSun;
-                        // if( $last_session->day == $sourse__id_session->day){
 
-                        // }else{
-                        //     $swap_define =$nextDurationSun-$swap;
-                        // }
                     } elseif ($last_session->day == 2) {
 
                         $last_session->update([
                             'duration' => $nextDurationMon,
                         ]);
-                        // if($sourse__id_session->day != 2){
 
-                        // }
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationMon;
-                        // if( $last_session->day == $sourse__id_session->day){
-                        //     $swap_define =$nextDurationMon -($sourse__id_duration_cancle-$swap);
-                        // }else{
-                        //     $swap_define =$nextDurationMon-$swap;
-                        // }
-
 
                     } elseif ($last_session->day == 3) {
 
@@ -1270,12 +1258,6 @@ class MemberCourseDetailsController extends Controller
                             'duration' => $nextDurationTue,
                         ]);
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationTue;
-                        // if( $last_session->day == $sourse__id_session->day){
-                        //     $swap_define =$nextDurationTue -($sourse__id_duration_cancle-$swap);
-                        // }else{
-                        //     $swap_define =$nextDurationTue-$swap;
-                        // }
-
 
                     } elseif ($last_session->day == 4) {
 
@@ -1283,12 +1265,6 @@ class MemberCourseDetailsController extends Controller
                             'duration' => $nextDurationWed,
                         ]);
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationWed;
-                        // if( $last_session->day == $sourse__id_session->day){
-                        //     $swap_define =$nextDurationWed -($sourse__id_duration_cancle-$swap);
-                        // }else{
-                        //     $swap_define =$nextDurationWed-$swap;
-                        // }
-
 
                     } elseif ($last_session->day == 5) {
 
@@ -1296,23 +1272,12 @@ class MemberCourseDetailsController extends Controller
                             'duration' => $nextDurationThu,
                         ]);
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationThu;
-                        // if( $last_session->day == $sourse__id_session->day){
-                        //     $swap_define =$nextDurationThu -($sourse__id_duration_cancle-$swap);
-                        // }else{
-                        //     $swap_define =$nextDurationThu-$swap;
-                        // }
-
                     } else {
                         $last_session->update([
-                            // dd($swap_define),
                             'duration' => $nextDurationFri,
                         ]);
                         $swap_define = ($sourse__id_duration_cancle + $swap) - $nextDurationFri;
-                        // if( $last_session->day == $sourse__id_session->day){
-                        //     $swap_define =$nextDurationFri -($sourse__id_duration_cancle-$swap);
-                        // }else{
-                        //     $swap_define =$nextDurationFri-$swap;
-                        // }
+
 
                     }
                 }
