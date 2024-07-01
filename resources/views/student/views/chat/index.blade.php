@@ -201,7 +201,7 @@
                             </div>
                             <div class="chat-contact-info flex-grow-1 ms-3">
                                 <h6 class="chat-contact-name text-truncate m-0">{{ $item['chat']->name }}</h6>
-                                <p class="chat-contact-status text-truncate mb-0 text-muted ">
+                                <p class="chat-contact-status text-truncate mb-0 text-muted " id="gr-{{ $item['chat']->id }}">
                                     {{ $item['lastMessage']->content['body'] ?? null }}
                                 </p>
                             </div>
