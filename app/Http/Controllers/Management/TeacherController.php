@@ -473,7 +473,7 @@ class TeacherController extends Controller
         for ($i = 0; $i < 96; $i++) {
 
             $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
-            $arr_of_hours[] = $hour;
+            $arr_of_hours[$hour] = null;
         }
         $arry_of_days = collect([
             'Sat' => $arr_of_hours, 'Sun' => $arr_of_hours, 'Mon' => $arr_of_hours,
@@ -484,6 +484,7 @@ class TeacherController extends Controller
             '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
             '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
         );
+
 
         $conflicts = [];
         $conflicted_ids = [];
@@ -507,7 +508,7 @@ class TeacherController extends Controller
 
                                     $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
-                                         $timeParts = explode(':', $sched->time);
+                                    $timeParts = explode(':', $sched->time);
 
                                     // Create a Carbon instance for the current date and set the time
                                     // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
@@ -522,82 +523,40 @@ class TeacherController extends Controller
                                     $formattedTime = $convertedTime->format('H:i');
 
                                     $newIndex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id));
-                                    $arry[$newIndex][$formattedTime] = $new_data_v1;
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-//                                    $result = checkCourses($sched->time, strtotime("+$sched->duration minutes", strtotime($sched->time)), $member_courses, null, $member_course->family_member_id);
-//                                    if (!$result["status"]) {
-//                                        foreach ($result["conflict_teacher_schedule"] as $conflict_pair) {
-//                                            $pair1 = [$conflict_pair[0], $conflict_pair[1]];
-//                                            $pair2 = [$conflict_pair[1], $conflict_pair[0]];
-//
-//                                            if (!in_array($pair1, $conflicted_ids) && !in_array($pair2, $conflicted_ids)) {
-//                                                $conflicted_ids[] = $pair1;
-//                                                $conflicts[] = $conflict_pair[2];
-//                                            }
-//                                        }
-//
-//                                    }
-=======
->>>>>>> Stashed changes
-
-                                    $result = checkCourses($sched->time, strtotime("+$sched->duration minutes", strtotime($sched->time)), $member_courses, null, $member_course->family_member_id);
-                                    if (!$result["status"]) {
-                                        foreach ($result["conflict_teacher_schedule"] as $conflict_pair) {
-                                            $pair1 = [$conflict_pair[0], $conflict_pair[1]];
-                                            $pair2 = [$conflict_pair[1], $conflict_pair[0]];
-
+                                    foreach ($arry[$newIndex] as $quart => $data) {
+                                        if (!is_null($data)) {
+                                            $pair1 = [$member_course->family_member_id, $data["student_id"]];
+                                            $pair2 = [$data["student_id"], $member_course->family_member_id];
                                             if (!in_array($pair1, $conflicted_ids) && !in_array($pair2, $conflicted_ids)) {
-                                                $conflicted_ids[] = $pair1;
-                                                $conflicts[] = $conflict_pair[2];
+
+                                                $newStart = Carbon::createFromFormat("l H:i", day_name($newIndex) . " $formattedTime");
+
+                                                $formattedTimeTimestamp = Carbon::createFromFormat("H:i", $formattedTime)->timestamp;
+                                                $newEnd = Carbon::createFromFormat("l H:i", day_name($newIndex) . " " . date("H:i", strtotime("+$sched->duration minutes", $formattedTimeTimestamp)));
+
+                                                $existingStart = Carbon::createFromFormat("l H:i", day_name($newIndex) . " $quart");
+
+                                                $quartTimestamp = Carbon::createFromFormat("H:i", $quart)->timestamp;
+                                                $existingEnd = Carbon::createFromFormat("l H:i", day_name($newIndex) . " " . date("H:i", strtotime("+" . $data['duration'] . " minutes", $quartTimestamp)));
+                                                if (
+                                                    ($newStart < $existingEnd && $newEnd > $existingStart)
+                                                    || ($newStart >= $existingStart && $newEnd <= $existingEnd)
+                                                ) {
+                                                    $conflicted_ids[] = [$member_course->family_member_id, $data["student_id"]];
+                                                    $conflicts[] = "There is a conflict from <b>" . $existingStart->format('l, H:i') . "</b> to <b>" . $existingEnd->format('l, H:i') . "</b> (in teacher timezone) " . "between <a target='_blank' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . "</a> and " . "<a target='_blank' href='" . route('management.members.show', $data["student_id"]) . "'>" . $data["student_name"] . "</a>";
+                                                }
                                             }
                                         }
-
                                     }
->>>>>>> f16912db01c81aade0cf8a0203033a456531a368
+                                    $arry[$newIndex][$formattedTime] = $new_data_v1;
                                 }
                             }
-//
                         }
                     }
                 }
             }
         }
-return $arry;
-//        return [$arry, $conflicts];
-    }
-
-    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
-    {
-
-        // Create a Carbon instance for the given time, day, and timezone
-        $dateTimeString = $day . ' ' . $time;
-        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
-
-        // Convert the time to the desired timezone
-        $convertedDateTime = $dateTime->setTimezone($toTimezone);
-
-        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
-        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
-
-        return $dayIndex;
-    }
-
-    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
-    {
-
-        // Create a Carbon instance for the given time, day, and timezone
-        $dateTimeString = $day . ' ' . $time;
-        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
-
-        // Convert the time to the desired timezone
-        $convertedDateTime = $dateTime->setTimezone($toTimezone);
-
-        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
-        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
-
-        return $dayIndex;
+        return [$arry, $conflicts];
     }
 
     function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
