@@ -61,9 +61,9 @@
                 @endif
             @endforeach
         @endforeach
-{{--        @foreach($teacher_conflict as $teacher_conflicts)--}}
-{{--            {!! $teacher_conflicts !!}<br>--}}
-{{--        @endforeach--}}
+        @foreach($teacher_conflict as $teacher_conflicts)
+            {!! $teacher_conflicts !!}<br>
+        @endforeach
         <div class="badge bg-label-dark mb-3 d-flex justify-content-evenly">
             <div class="mb-2 mt-2 justify-content-evenly">
                 <div class="badge bg-label-dark justify-content-center ms-5"

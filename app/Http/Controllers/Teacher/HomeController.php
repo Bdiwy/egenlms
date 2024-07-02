@@ -383,22 +383,6 @@ class HomeController extends Controller
         return $dayIndex;
     }
 
-    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
-    {
-
-        // Create a Carbon instance for the given time, day, and timezone
-        $dateTimeString = $day . ' ' . $time;
-        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
-
-        // Convert the time to the desired timezone
-        $convertedDateTime = $dateTime->setTimezone($toTimezone);
-
-        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
-        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
-
-        return $dayIndex;
-    }
-
     public function studentslist()
     {
         $data = MemberCourse::select('family_member_id', 'course_id', 'id')->where('teacher_id', $this->id())->whereIn('status', ['0', '1', '2', '3'])->get();
