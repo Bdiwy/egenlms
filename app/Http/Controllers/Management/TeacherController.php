@@ -543,7 +543,7 @@ class TeacherController extends Controller
                                                     || ($newStart >= $existingStart && $newEnd <= $existingEnd)
                                                 ) {
                                                     $conflicted_ids[] = [$member_course->family_member_id, $data["student_id"]];
-                                                    $conflicts[] = "There is a conflict from <b>" . $existingStart->format('l, H:i') . "</b> to <b>" . $existingEnd->format('l, H:i') . "</b> (in teacher timezone) " . "between <a target='_blank' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . "</a> and " . "<a target='_blank' href='" . route('management.members.show', $data["student_id"]) . "'>" . $data["student_name"] . "</a>";
+                                                    $conflicts[] = "There is a two  session in the same time from <b>" . $existingStart->format('l, H:i') . "</b> to <b>" . $existingEnd->format('l, H:i') . "</b> (in teacher timezone) " . "between <a target='_blank' href='" . route('management.members.show', $member_course->family_member_id) . "'>" . $member_course->family_member->name . "</a> and " . "<a target='_blank' href='" . route('management.members.show', $data["student_id"]) . "'>" . $data["student_name"] . "</a>";
                                                 }
                                             }
                                         }
