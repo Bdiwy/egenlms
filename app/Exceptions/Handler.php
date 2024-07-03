@@ -65,6 +65,8 @@ class Handler extends ExceptionHandler
             "descreption" => $exception->getMessage(),
             "attachment_urls" => $exception->getFile()
         ];
-        Http::post(env('SUPPORT_LINK') . '/api/get_data', $data);
+        if(env('APP_ENV')=="production"){
+            Http::post(env('SUPPORT_LINK') . '/api/get_data', $data);
+        }
     }
 }
