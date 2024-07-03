@@ -473,7 +473,7 @@ class MemberCourseController extends Controller
 
         try {
             DB::beginTransaction();
-            $parent = Student::find($id);
+            $parent = Student::find(0);
             $parent_hour_rate = $parent->hour_rate; # total parent hours
             $course_type = $parent->course_type;
             $max_course_duration = $request->suggested_total_hours * 60;
