@@ -134,7 +134,6 @@ class AdminController extends Controller
 
     public function index(Request $request)
     {
-        // return User::with('roles')->get();
         // Check if the 'category' parameter is provided in the URL
         $category = $request->query('role');
         if ($category == 'developer' || $category == 'owner') {

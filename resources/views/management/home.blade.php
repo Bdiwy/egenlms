@@ -347,8 +347,8 @@
                                                                 Absent Class</a>
                                                                 <a class="dropdown-item editClass"
                                                                    data-bs-toggle="modal" data-bs-target="#editClass"
-                                                                   data-class_date="{{ $today }}"
-                                                                   data-class_time="{{ $item->teacher_time }}"
+                                                                   data-class_date="{{ $item->admin_date }}"
+                                                                   data-class_time="{{ $item->admin_time }}"
                                                                    data-parent_id="{{ $item->parent_id }}"
                                                                    data-teacher_id="{{ $item->teacher_id }}"
                                                                    data-duration="{{ $item->duration }}"
