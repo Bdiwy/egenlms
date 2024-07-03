@@ -400,8 +400,8 @@ $(function () {
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $("#editTimeinput").val(convertedTime);
         $(".basicFlatpickr_reschedual").flatpickr({
-            minDate: "today",
-            maxDate: "today"
+            minDate: classDate,
+            maxDate: classDate
         });
     });
 
