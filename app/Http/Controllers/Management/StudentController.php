@@ -824,7 +824,6 @@ class StudentController extends Controller
         ]);
     }
 
-
     public function add_missing_data(Request $request, $id)
     {
         $request->validate([

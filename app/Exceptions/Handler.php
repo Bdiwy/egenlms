@@ -10,6 +10,7 @@ use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
+use App\Models\Setting;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -47,7 +48,7 @@ class Handler extends ExceptionHandler
 
     protected function sendExceptionToEndpoint(Throwable $exception)
     {
-        $system_details = system_details();
+        $system_details =Setting::first();
         $URL_LINK = env('SUPPORT_LINK');
         $client = new Client();
         $token = csrf_token();
@@ -55,7 +56,7 @@ class Handler extends ExceptionHandler
             "_token" => $token,
             "serial" => "#Dynamic_Issuse",
             "company_name" => $system_details->company_name,
-            "domin" => $system_details->domain,
+            "domin" =>$system_details->domain,
             "role" => "Owner",
             "subject" => $exception->getFile() . "\n Line: " . $exception->getLine(),
             "option" => "2",
@@ -65,7 +66,7 @@ class Handler extends ExceptionHandler
         $headers = [
             'Content-Type' => 'application/json'
         ];
-        if (env('APP_ENV') === 'production') {
+        if (app()->environment('production')) {
             $request = new GuzzleRequest("POST", $URL_LINK . '/api/get_data', $headers, json_encode($body));
             try {
                 $response = $client->send($request);

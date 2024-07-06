@@ -34,9 +34,7 @@ class ClassReminder extends Command implements ShouldQueue
     public function handle()
     {
         // Get the system timezone
-        $systemTz = system_tz();
-        // Get the current time in the system timezone without seconds
-        $currentDateTime = Carbon::parse(now($systemTz))->setSeconds(0);
+        $studentTz = system_tz();
         // Initialize the controller to send reminders
         $send = new Controller;
         // Query sessions that are active
@@ -45,18 +43,14 @@ class ClassReminder extends Command implements ShouldQueue
             ->whereIn('status', ['1', '2', '10'])
             ->get();
         // Loop through each session
-        $ar = [];
         foreach ($sessions as $session) {
-            // Get the student's timezone (assuming you have a method to fetch it)
-            $studentTz = parent_tz($session->parent_id);
-//            ($session->admin_time);
-            // Get the current time in the student's timezone without seconds
-            $studentCurrentDateTime = Carbon::parse(now($studentTz))->setSeconds(0);
+
+            // Get the current time in te student's timezone without seconds
+            $studentCurrentDateTime = Carbon::parse(now($studentTz))->setSeconds(0)->setMilliseconds(0)->setMicroseconds(0);
             // Calculate the session time in the student's timezone
             $trimmedAdminTime = explode(':', $session->admin_time);
             $trimmedAdminTime = $trimmedAdminTime[0] . ":" . $trimmedAdminTime[1];
-            $sessionDateTime = Carbon::createFromFormat('Y-m-d H:i', $session->admin_date . ' ' . $trimmedAdminTime, $systemTz)
-                ->setTimezone($studentTz)
+            $sessionDateTime = Carbon::createFromFormat('Y-m-d H:i', $session->admin_date . ' ' . $trimmedAdminTime, $studentTz)
                 ->setSeconds(0);
             // Calculate the reminder time (2 hours before the session)
             $reminderTime = $sessionDateTime->copy()->subHours(2);
