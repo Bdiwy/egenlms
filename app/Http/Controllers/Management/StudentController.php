@@ -84,11 +84,11 @@ class StudentController extends Controller
         $count = $request->sons;
         $Hour = $request->hours;
         $data_son = Student::with('familyMembers')->where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->get();
-        $familyMembersCounts =[];
-   foreach ($data_son as $value) {
-       $familyMembersCounts[] = $value->familyMembers->count();
-   }
-   $familyMembersCounts=array_unique($familyMembersCounts);
+        $familyMembersCounts = [];
+        foreach ($data_son as $value) {
+            $familyMembersCounts[] = $value->familyMembers->count();
+        }
+        $familyMembersCounts = array_unique($familyMembersCounts);
         $comparison = $request->comparison;
         $number = $request->number;
         switch ($comparison) {
@@ -126,7 +126,7 @@ class StudentController extends Controller
             if (!is_null($Hour) && $Hour != "all") {
                 $data['Active'] = Student::where('status', 'Active')->where('hour_rate', $Hour)->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
             } elseif ($Hour == "all" || is_null($Hour)) {
-                    $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
+                $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
             }
             if (!is_null($comparison) && !is_null($number)) {
                 $data['Active'] = Student::where('status', 'Active')->where('hour_rate', "$operator", "$number")->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
@@ -155,39 +155,38 @@ class StudentController extends Controller
                 $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
             }
 
-                if (!is_null($comparison_son) && !is_null($number_son)) {
-                    $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->get();
-                    foreach ($dat as $datum) {
-                        // Perform the comparison using the provided operator and number
-                        if ($operators == '==') {
-                            if ($datum->familyMembers->count() == $number_son) {
-                                $data['Active'][] = $datum;
-                            }
-                        } elseif ($operators == '>') {
-                            if ($datum->familyMembers->count() > $number_son) {
-                                $data['Active'][] = $datum;
-                            }
-                        } elseif ($operators == '<') {
-                            if ($datum->familyMembers->count() < $number_son) {
-                                $data['Active'][] = $datum;
-                            }
+            if (!is_null($comparison_son) && !is_null($number_son)) {
+                $dat = Student::with('familyMembers')->where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->get();
+                foreach ($dat as $datum) {
+                    // Perform the comparison using the provided operator and number
+                    if ($operators == '==') {
+                        if ($datum->familyMembers->count() == $number_son) {
+                            $data['Active'][] = $datum;
+                        }
+                    } elseif ($operators == '>') {
+                        if ($datum->familyMembers->count() > $number_son) {
+                            $data['Active'][] = $datum;
+                        }
+                    } elseif ($operators == '<') {
+                        if ($datum->familyMembers->count() < $number_son) {
+                            $data['Active'][] = $datum;
                         }
                     }
-                    // Convert the result into a collection
-                    $collection = collect($data['Active']);
+                }
+                // Convert the result into a collection
+                $collection = collect($data['Active']);
 
-                    // Paginate the collection
-                    $perPage = 50;
-                    $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
-                    $pagedData = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
-                    $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
-                } else {
-                    // If comparison_son or number_son is null, paginate all active students
-                    $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
-                        }
-                        $titleOfTable = "Sons Families";
+                // Paginate the collection
+                $perPage = 50;
+                $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
+                $pagedData = $collection->slice(($currentPage - 1) * $perPage, $perPage)->all();
+                $data['Active'] = new \Illuminate\Pagination\LengthAwarePaginator($pagedData, count($collection), $perPage);
+            } else {
+                // If comparison_son or number_son is null, paginate all active students
+                $data['Active'] = Student::where('status', 'Active')->orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
             }
-        else {
+            $titleOfTable = "Sons Families";
+        } else {
             $titleOfTable = "All Families";
             $data['Active'] = Student::orderBy('first_name', 'asc')->orderBy('last_name', 'asc')->orderBy('id')->paginate(50);
         }
@@ -373,10 +372,9 @@ class StudentController extends Controller
                 }
 
                 if (is_null($request->date)) {
-                    $return_date=null;
+                    $return_date = null;
                 } else {
                     $return_date = Carbon::parse($request->date, parent_tz($parent_id))->setTimezone(system_tz());
-
                 }
 
                 Stopstudent::create([
@@ -404,86 +402,96 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
-            'first_name_ar'=> 'nullable',
-            'l_name_ar'=> 'nullable',
+            'first_name_ar' => 'nullable',
+            'l_name_ar' => 'nullable',
             'user_name' => 'required|unique:students,user_name,' . $id,
             'email' => 'required|unique:teachers',
             'password' => 'nullable|min:6',
             'phone' => 'required',
-             'status' => 'required',
+            'status' => 'required',
             // 'country' => 'required',
             // 'timezone' => 'required',
+            'payment_method' => 'required',
             'group_name' => 'nullable',
             'fees' => 'required|numeric|min:0'
         ]);
 
-        $item = Student::find($id);
-        $email = $request['email'];
-        $emailArray = json_decode($email, true);
-        $firstEmail = array_shift($emailArray);
-        $emailrequest = $firstEmail['value']; /// 1
-        $otherEmails = $emailArray;
-        $other = [];
-        foreach ($otherEmails as $otherEmail) {
-            $other[] = $otherEmail['value'];
-        }
-        $else = implode(',', $other); ////// 2
+        try {
 
-        //////////////////////////// phone .///////////////////////
-        $phone = $request['phone'];
-        $phoneArray = json_decode($phone, true);
-        $firstPhone = array_shift($phoneArray);
-        $phonerequest = $firstPhone['value']; /// 1
-        $otherphons = $phoneArray;
-
-        $otherphone = [];
-        foreach ($otherphons as $otherphon) {
-            $otherphone[] = $otherphon['value'];
-        }
-        $elsephone = implode(',', $otherphone); ////// 2
-        $inputs = $request->all();
-
-        if ($inputs['course_type'] != "0") {
-            $inputs['invoice_day'] = null;
-        }
-
-        if ($request->has('password') && !empty($request->password)) {
-            passwordsUpdate::updateOrCreate(
-                ['user_id' => $id, 'user_type' => '1'],
-                ['password' => $request->password]
-            );
-        }
-
-        if ($this->isWhatsappAvailable()) {
-            if ($request->group_name != $item->group_name || $request->phone != $item->phone) {
-                if (!is_null($inputs['group_name'] && !is_null($request->phone))) {
-                    $groupID = $this->getGroupId($inputs['group_name'], json_decode($request->phone)[0]->value);
-                    $inputs['group_id'] = $groupID;
-                    $inputs['group_name'] = $request->group_name;
-                } else {
-                    $inputs['group_id'] = null;
-                    $inputs['group_name'] = null;
-                }
+            $item = Student::find($id);
+            $email = $request['email'];
+            $emailArray = json_decode($email, true);
+            $firstEmail = array_shift($emailArray);
+            $emailrequest = $firstEmail['value']; /// 1
+            $otherEmails = $emailArray;
+            $other = [];
+            foreach ($otherEmails as $otherEmail) {
+                $other[] = $otherEmail['value'];
             }
-        } else {
-            $review_inputs = [
-                "user_id" => $item->id,
-                "user_type" => 0,
-            ];
-            WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
-        }
+            $else = implode(',', $other); ////// 2
 
-        $inputs['email'] = $emailrequest;
-        $inputs['emails'] = $else;
-        $inputs['phone'] = $phonerequest;
-        $inputs['alt_phone'] = $elsephone;
-        $item->update($inputs);
-        $familystatus = FamilyMembers::where('parent_id', $id)->get();
-        foreach ($familystatus as $familystatu) {
-            $familystatu->update(['status' => $request->status]);
+            //////////////////////////// phone .///////////////////////
+            $phone = $request['phone'];
+            $phoneArray = json_decode($phone, true);
+            $firstPhone = array_shift($phoneArray);
+            $phonerequest = $firstPhone['value']; /// 1
+            $otherphons = $phoneArray;
+
+            $otherphone = [];
+            foreach ($otherphons as $otherphon) {
+                $otherphone[] = $otherphon['value'];
+            }
+            $elsephone = implode(',', $otherphone); ////// 2
+            $inputs = $request->all();
+
+            if ($inputs['course_type'] != "0") {
+                $inputs['invoice_day'] = null;
+            }
+
+            if ($request->has('password') && !empty($request->password)) {
+                passwordsUpdate::updateOrCreate(
+                    ['user_id' => $id, 'user_type' => '1'],
+                    ['password' => $request->password]
+                );
+            }
+
+            if ($this->isWhatsappAvailable()) {
+                if ($request->group_name != $item->group_name || $request->phone != $item->phone) {
+                    if (!is_null($inputs['group_name'] && !is_null($request->phone))) {
+                        $groupID = $this->getGroupId($inputs['group_name'], json_decode($request->phone)[0]->value);
+                        $inputs['group_id'] = $groupID;
+                        $inputs['group_name'] = $request->group_name;
+                    } else {
+                        $inputs['group_id'] = null;
+                        $inputs['group_name'] = null;
+                    }
+                }
+            } else {
+                $review_inputs = [
+                    "user_id" => $item->id,
+                    "user_type" => 0,
+                ];
+                WhatsappReviews::updateOrCreate($review_inputs, $review_inputs);
+            }
+
+            $inputs['email'] = $emailrequest;
+            $inputs['emails'] = $else;
+            $inputs['phone'] = $phonerequest;
+            $inputs['alt_phone'] = $elsephone;
+            $item->update($inputs);
+            $familystatus = FamilyMembers::where('parent_id', $id)->get();
+            foreach ($familystatus as $familystatu) {
+                $familystatu->update(['status' => $request->status]);
+            }
+
+            DB::commit();
+            session()->flash('success', "Updated successfully");
+            return redirect()->route($this->resource['route'] . '.show', $id);
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('Error', $e->getMessage());
+            return back();
         }
-        session()->flash('success', "Updated successfully");
-        return redirect()->route($this->resource['route'] . '.show', $id);
     }
 
     public function create()
@@ -502,8 +510,8 @@ class StudentController extends Controller
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
-            'first_name_ar'=> 'nullable',
-            'l_name_ar'=> 'nullable',
+            'first_name_ar' => 'nullable',
+            'l_name_ar' => 'nullable',
             'user_name' => 'required|unique:students|unique:teachers',
             'email' => 'required|unique:students|unique:users|unique:teachers',
             'password' => 'min:6',
@@ -514,104 +522,113 @@ class StudentController extends Controller
             'status' => 'required',
             'group_name' => 'nullable',
             'course_type' => 'required',
+            'payment_method' => 'required',
             'hour_rate' => 'required|numeric',
             'total_hour' => 'required|numeric',
             'fees' => 'required|min:0',
         ]);
 
-        if ($request->course_type == 0) {
-            $request->validate([
-                'invoice_day' => 'required',
-            ]);
-        }
+        try {
 
-        ////////////////////email .///////////////////////
-        $email = $request['email'];
-        $emailArray = json_decode($email, true);
-        $firstEmail = array_shift($emailArray);
-        $emailrequest = $firstEmail['value']; /// 1
-        $otherEmails = $emailArray;
-        $other = [];
-        foreach ($otherEmails as $otherEmail) {
-            $other[] = $otherEmail['value'];
-        }
-        $else = implode(',', $other); ////// 2
-        //////////////////////////// phone .///////////////////////
-        $phone = $request['phone'];
-        $phoneArray = json_decode($phone, true);
-        $firstPhone = array_shift($phoneArray);
-        $phonerequest = $firstPhone['value']; /// 1
-        $otherphons = $phoneArray;
-
-        $otherphone = [];
-        foreach ($otherphons as $otherphon) {
-            $otherphone[] = $otherphon['value'];
-        }
-        $elsephone = implode(',', $otherphone); ////// 2
-        // return  $phonerequest;
-        $inputs = $request->except('timezone_diff');
-
-        $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
-
-
-        $newTz = new CarbonTimeZone($request->timezone);
-        $selectTz = $newTz->toOffsetName();
-
-        $inputs['timezone_diff'] = $selectTz;
-        $inputs['first_name_ar'] = $request->first_name_ar;
-        $inputs['l_name_ar'] = $request->l_name_ar;
-        $inputs['email'] = $emailrequest;
-        $inputs['emails'] = $else;
-        $inputs['phone'] = $phonerequest;
-        $inputs['alt_phone'] = $elsephone;
-        // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
-        $newUser = Student::create($inputs);
-
-        $notifications_default_arr = ["invoice_by_whatsapp" => 1, "class_reminders_by_whatsapp" => 1, "class_updates_by_whatsapp" => 1, "course_updates_by_whatsapp" => 1, "certificate_by_whatsapp" => 1, "family_status_by_whatsapp" => 1];
-
-        foreach ($notifications_default_arr as $key => $item) {
-            $newUser->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
-        }
-
-        if ($this->isWhatsappAvailable()) {
-            if (!is_null($inputs['group_name']) && !is_null($inputs['phone'])) {
-                $groupID = $this->getGroupId($inputs['group_name'], $inputs['phone']);
-                $data = [
-                    "group_id" => $groupID,
-                    "group_name" => $request->group_name,
-                ];
-            } else {
-                $data = [
-                    "group_id" => null,
-                    "group_name" => null,
-                ];
+            if ($request->course_type == 0) {
+                $request->validate([
+                    'invoice_day' => 'required',
+                ]);
             }
-            $newUser->update($data);
-        } else {
-            $review_inputs = [
-                "user_id" => $newUser->id,
-                "user_type" => 0,
-            ];
-            WhatsappReviews::create($review_inputs);
-        }
-        $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag: 0);
-        passwordsUpdate::updateOrCreate(
-            [
-                'user_id' => $newUser->id,
-                'user_type' => '1'
-            ],
-            ['password' => $request->password]
-        );
 
-        session()->flash('success', 'New Family added');
-        return redirect()->route($this->resource['route'] . '.show', $newUser->id);
+            ////////////////////email .///////////////////////
+            $email = $request['email'];
+            $emailArray = json_decode($email, true);
+            $firstEmail = array_shift($emailArray);
+            $emailrequest = $firstEmail['value']; /// 1
+            $otherEmails = $emailArray;
+            $other = [];
+            foreach ($otherEmails as $otherEmail) {
+                $other[] = $otherEmail['value'];
+            }
+            $else = implode(',', $other); ////// 2
+            //////////////////////////// phone .///////////////////////
+            $phone = $request['phone'];
+            $phoneArray = json_decode($phone, true);
+            $firstPhone = array_shift($phoneArray);
+            $phonerequest = $firstPhone['value']; /// 1
+            $otherphons = $phoneArray;
+
+            $otherphone = [];
+            foreach ($otherphons as $otherphon) {
+                $otherphone[] = $otherphon['value'];
+            }
+            $elsephone = implode(',', $otherphone); ////// 2
+            // return  $phonerequest;
+            $inputs = $request->except('timezone_diff');
+
+            $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
+
+
+            $newTz = new CarbonTimeZone($request->timezone);
+            $selectTz = $newTz->toOffsetName();
+
+            $inputs['timezone_diff'] = $selectTz;
+            $inputs['first_name_ar'] = $request->first_name_ar;
+            $inputs['l_name_ar'] = $request->l_name_ar;
+            $inputs['email'] = $emailrequest;
+            $inputs['emails'] = $else;
+            $inputs['phone'] = $phonerequest;
+            $inputs['alt_phone'] = $elsephone;
+            // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
+            $newUser = Student::create($inputs);
+
+            $notifications_default_arr = ["invoice_by_whatsapp" => 1, "class_reminders_by_whatsapp" => 1, "class_updates_by_whatsapp" => 1, "course_updates_by_whatsapp" => 1, "certificate_by_whatsapp" => 1, "family_status_by_whatsapp" => 1];
+
+            foreach ($notifications_default_arr as $key => $item) {
+                $newUser->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
+            }
+
+            if ($this->isWhatsappAvailable()) {
+                if (!is_null($inputs['group_name']) && !is_null($inputs['phone'])) {
+                    $groupID = $this->getGroupId($inputs['group_name'], $inputs['phone']);
+                    $data = [
+                        "group_id" => $groupID,
+                        "group_name" => $request->group_name,
+                    ];
+                } else {
+                    $data = [
+                        "group_id" => null,
+                        "group_name" => null,
+                    ];
+                }
+                $newUser->update($data);
+            } else {
+                $review_inputs = [
+                    "user_id" => $newUser->id,
+                    "user_type" => 0,
+                ];
+                WhatsappReviews::create($review_inputs);
+            }
+            $this->sendFamilyStatusByAllMethods($newUser->id, $newUser->status, flag: 0);
+            passwordsUpdate::updateOrCreate(
+                [
+                    'user_id' => $newUser->id,
+                    'user_type' => '1'
+                ],
+                ['password' => $request->password]
+            );
+
+            DB::commit();
+            session()->flash('success', 'New Family added');
+            return redirect()->route($this->resource['route'] . '.show', $newUser->id);
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash('Error', $e->getMessage());
+            return back();
+        }
     }
     public function send_report_again($id)
-{
+    {
 
-    $this->sendClassUpdateByAllMethods($id, "5");
-    return redirect()->back();
-}
+        $this->sendClassUpdateByAllMethods($id, "5");
+        return redirect()->back();
+    }
 
 
     public function activate($id)
@@ -684,7 +701,7 @@ class StudentController extends Controller
         $payment_mode = Payment_mode::select('id', 'name')->get();
         $staff_members = User::select('id', 'name')->get();
         $tasks = $UserData->tasks();
-         $notes = $UserData->notes();
+        $notes = $UserData->notes();
         $resource['action'] = 'Show';
 
         $total_hours = 0;
@@ -788,25 +805,24 @@ class StudentController extends Controller
     }
 
     public function login_as_student(Request $request)
-{
-    $student = Student::find($request->id);
+    {
+        $student = Student::find($request->id);
 
-    if (is_null($student)) {
+        if (is_null($student)) {
+            return response()->json([
+                "message" => "User Not Found",
+                "status" => 0
+            ]);
+        }
+
+        // Perform the login logic here
+        Auth::guard("student")->login($student);
+
         return response()->json([
-            "message" => "User Not Found",
-            "status" => 0
+            "status" => 1,
+            "redirect_url" => route('student.home')
         ]);
     }
-
-    // Perform the login logic here
-    Auth::guard("student")->login($student);
-
-    return response()->json([
-        "status" => 1,
-        "redirect_url" => route('student.home')
-    ]);
-}
-
 
     public function add_missing_data(Request $request, $id)
     {
@@ -1009,16 +1025,16 @@ class StudentController extends Controller
             "hour_rate" => Student::select('hour_rate')->find($request->parent_id)->hour_rate ?? 0,
         ]);
     }
-public function editLanguageNotify(Request $request ,$id)
-{
-    $request->validate([
-        'id' => 'required|numeric',
-        'lang'=>'required',
-    ]);
-    $data = Student::FindOrFail($id);
-    $data->update(['lang'=>$request->lang]);
-    return redirect()->back();
-}
+    public function editLanguageNotify(Request $request, $id)
+    {
+        $request->validate([
+            'id' => 'required|numeric',
+            'lang' => 'required',
+        ]);
+        $data = Student::FindOrFail($id);
+        $data->update(['lang' => $request->lang]);
+        return redirect()->back();
+    }
     public function editTimeZoneParent($id)
     {
         $resource = $this->resource;

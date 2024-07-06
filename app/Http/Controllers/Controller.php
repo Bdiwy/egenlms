@@ -61,12 +61,10 @@ class Controller extends BaseController
             $to_date = Carbon::parse(now(system_tz()))->addDays(7)->format('Y-m-d');
             $returning = Stopstudent::orderBy('returned_at')
                 ->where('status', '1');
-
         } else {
             $returning = Stopstudent::whereBetween('returned_at', [$from_date, $to_date])
                 ->orderBy('returned_at')
                 ->where('status', '1');
-
         }
 
 
@@ -172,12 +170,10 @@ class Controller extends BaseController
             $feesR = !is_null($total_fees) ? "*Fees:* $total_fees $currency\n" : "";
             $additional = !is_null($total_adds) ? "*Additional Fees:* $total_adds $currency\n" : "";
             $discount = !is_null($total_adds) ? "*Discount:* $total_discount $currency\n" : "";
-
         } elseif ($parent->lang == '2') {
             $feesR = !is_null($total_fees) ? "*الرسوم:* $total_fees $currency\n" : "";
             $additional = !is_null($total_adds) ? "*الرسوم الإضافية:* $total_adds $currency\n" : "";
             $discount = !is_null($total_discount) ? "*الخصم:* $total_discount $currency\n" : "";
-
         } elseif ($parent->lang == '3') {
             $feesR = !is_null($total_fees) ? "*Frais:* $total_fees $currency\n" : "";
             $additional = !is_null($total_adds) ? "*Frais supplémentaires:* $total_adds $currency\n" : "";
@@ -204,7 +200,7 @@ class Controller extends BaseController
             }
         }
 
-//        return $paymentType;
+        //        return $paymentType;
         switch ($paymentType) {
             case 1:  // paypal
                 $payment_route = route('student.pay_invoices', base64_encode($invoice->serial));
@@ -238,7 +234,6 @@ class Controller extends BaseController
                 date('jS F,Y', strtotime($invoice->due_date)) . ($payment_method_details->payment_method != '3' ?
                     "\n\nKindly pay your invoice by clicking on the link below.\n\n" . $payment_route : $payment_method_details->key1)
                 . "\n\n" . system_details()->company_name . " Support team";
-
         } elseif ($parent->lang == '2') {
             $message =
                 "*$header*\n\nأهلاً وسهلاً *$parentName_ar*!\n\n*تفاصيل الفواتير:*\n\n*السعر الصافي:* $total_price $currency\n" .
@@ -268,7 +263,7 @@ class Controller extends BaseController
                 "feesR" => !is_null($total_fees) ? "$total_fees $currency\n" : "",
                 "additional" => !is_null($total_adds) ? "$total_adds $currency\n" : "",
                 "total" => ($total_custom + $invoice->price * (1 - $invoice->discount)
-                        * (1 + $invoice->fees) + $invoice->additional) . " " . $currency,
+                    * (1 + $invoice->fees) + $invoice->additional) . " " . $currency,
                 "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
             ];
         } elseif ($parent->lang == '2') {
@@ -282,7 +277,7 @@ class Controller extends BaseController
                 "feesR" => !is_null($total_fees) ? "$total_fees $currency\n" : "",
                 "additional" => !is_null($total_adds) ? "$total_adds $currency\n" : "",
                 "total" => ($total_custom + $invoice->price * (1 - $invoice->discount)
-                        * (1 + $invoice->fees) + $invoice->additional) . " " . $currency,
+                    * (1 + $invoice->fees) + $invoice->additional) . " " . $currency,
                 "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
             ];
         } elseif ($parent->lang == '3') {
@@ -296,10 +291,9 @@ class Controller extends BaseController
                 "feesR" => !is_null($total_fees) ? "$total_fees $currency\n" : "",
                 "additional" => !is_null($total_adds) ? "$total_adds $currency\n" : "",
                 "total" => ($total_custom + $invoice->price * (1 - $invoice->discount)
-                        * (1 + $invoice->fees) + $invoice->additional) . " " . $currency,
+                    * (1 + $invoice->fees) + $invoice->additional) . " " . $currency,
                 "dueDate" => date('jS F, Y', strtotime($invoice->due_date))
             ];
-
         }
         $invoicey = SystemNotify::select($system_notify, 'appnotifiy')->first();
         if ($invoicey->appnotifiy == '1') {
@@ -345,7 +339,6 @@ class Controller extends BaseController
                     if ($userSetting->key == 'invoice_reminders_by_email' && $userSetting->value == '1') {
                         // parent want invoice to email
                         Mail::to($email)->queue(new InvoiceEmail($emailData));
-
                     }
                 }
             }
@@ -357,7 +350,6 @@ class Controller extends BaseController
         } elseif ($invoicey[$system_notify] == '4') {
             // email
             Mail::to($email)->queue(new InvoiceEmail($emailData));
-
         }
     }
 
@@ -420,7 +412,7 @@ class Controller extends BaseController
 
         $body = [
             "groupName" => $groupName,
-            "parentPhone" => json_decode($parentPhone)[0]->value . "@c.us",
+            "parentPhone" => $parentPhone . "@c.us"
         ];
         $headers = [
             'Content-Type' => 'application/json'
@@ -477,7 +469,6 @@ class Controller extends BaseController
                     if ($language == '1') {
                         $appNotification = $studentName . " has a MAKE-UP session at: *" . $reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime)) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName : " you");
                         $message = "Asalam Alaikum \n*Class reminder*\n\nStudent: *" . $studentName . "* has a *MAKE-UP* session at: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* with " . ($reciever == 0 ? "teacher: *" . $teacherName . "*\n\n*Please be on time*\n\n*" : "you") . system_details()->company_name . " Support team*";
-
                     } elseif ($language == '2') {
                         // App Notification
                         $appNotification = $studentName_ar . " لديه جلسة تعويضية في: *" . ($reciever == 0 ? date('h:i A', strtotime($studentTime)) : date('h:i A', strtotime($teacherTime))) . "* مع " . ($reciever == 0 ? "المدرس: *" . $teacherName_ar : "أنت");
@@ -486,7 +477,6 @@ class Controller extends BaseController
                         // App Notification
                         $appNotification = $studentName . " a une session de RATTRAPAGE à: *" . ($reciever == 0 ? date('H:i', strtotime($studentTime)) : date('H:i', strtotime($teacherTime))) . "* avec " . ($reciever == 0 ? "le professeur: *" . $teacherName : "vous");
                         $message = "Bonjour \n*Rappel de classe*\n\nÉlève: *" . $studentName . "* a une session de *RATTRAPAGE* à: *" . ($reciever == 0 ? date('H:i', strtotime($studentTime)) : date('H:i', strtotime($teacherTime))) . "* avec " . ($reciever == 0 ? "le professeur: *" . $teacherName . "*\n\n*Veuillez être à l'heure*\n\n*" : "vous") . system_details()->company_name . " équipe de support*";
-
                     }
                 }
                 // elseif ($type == 3) {
@@ -738,13 +728,11 @@ class Controller extends BaseController
                             $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
                             $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
                             $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . "* Support team";
-
                         } elseif ($language == '2') {
                             // Arabic Messages
                             $AppMessage = "عجل، " . ($reciever == 0 ? "المعلم" : "الطالب") . " في انتظارك في غرفة الصف";
                             $whatsappMessage = ($reciever == 0 ? "السلام عليكم\n" : null) . "*تذكير بالصف*\n\n" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " *ينتظر " . ($reciever == 0 ? $studentName_ar : "أنت") . "* في غرفة الصف. يرجى الإسراع والانضمام إلى الصف\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " فريق الدعم*";
                             $emailMessage = ($reciever == 0 ? "السلام عليكم<br>" : null) . "*تذكير بالصف*<br><br>" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " *ينتظر " . ($reciever == 0 ? $studentName_ar : "أنت") . "* في غرفة الصف. يرجى الإسراع والانضمام إلى الصف<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " فريق الدعم*";
-
                         } elseif ($language == '3') {
                             // French Messages
                             $AppMessage = "Dépêchez-vous, " . ($reciever == 0 ? "le professeur" : "l'étudiant") . " vous attend dans la salle de classe";
@@ -762,7 +750,6 @@ class Controller extends BaseController
                             $AppMessage = "تم إلغاء الجلسة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " وتمت إعادة جدولتها";
                             $whatsappMessage = "*تفاصيل الدرس*\n\nجلسة *$studentName_ar* في *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* تم إلغاؤها، وستتم إعادة جدولتها في *$newData " . date('h:i A', strtotime($newTime)) . "*. يرجى أن تكون في الوقت المحدد" . ($reciever == 0 ? "\n\nجزاك الله خيرًا" : null) . "\n\n*" . system_details()->company_name . " فريق الدعم*";
                             $emailMessage = "تفاصيل الدرس<br>تم إلغاء جلسة <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>، وستتم إعادة جدولتها في <b>$newData " . date('h:i A', strtotime($newTime)) . "</b>. يرجى أن تكون في الوقت المحدد" . ($reciever == 0 ? "<br>جزاك الله خيرًا" : null) . "<br><br><b>" . system_details()->company_name . "</b> فريق الدعم";
-
                         } elseif ($language == '3') {
                             // French Messages
                             $AppMessage = "La session avec " . ($reciever == 0 ? "le professeur " . $teacherName : "l'étudiant " . $studentName) . " a été annulée et reprogrammée";
@@ -792,7 +779,6 @@ class Controller extends BaseController
                             $whatsappMessage = "*DETAILS OF LESSON*\n\n the session was ended  *Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n\n *" . system_details()->company_name . "* Support team";
                             $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
                             $emailMessage = "Assalam Alaikum <br>DETAILS OF LESSON<br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "<br>---------------<br>Attachement Details: $domain<br>" : null) . system_details()->company_name . " Support team";
-
                         } elseif ($language == '2') {
                             $whatsappMessage = "*تفاصيل الدرس*\n\nتم إنهاء الجلسة *الطالب:* $studentName_ar\n*الدورة:* {$session->course_material->name_ar}" .
                                 (!is_null($session->summary) ? "\n*ملخص الدرس:* $session->summary" : null) .
@@ -805,7 +791,6 @@ class Controller extends BaseController
                                 (!is_null($session->homework) ? "<br>---------------<br>تفاصيل الواجب المنزلي: $session->homework<br>" : null) .
                                 (!is_null($session->files) ? "<br>---------------<br>تفاصيل المرفقات: $domain<br>" : null) .
                                 "<br>*" . system_details()->company_name . "* فريق الدعم";
-
                         } elseif ($language == '3') {
                             $whatsappMessage = "*DÉTAILS DU COURS*\n\nLa session a été terminée *Étudiant:* $studentName\n*Cours:* {$session->course_material->name}" .
                                 (!is_null($session->summary) ? "\n*Résumé de la leçon:* $session->summary" : null) .
@@ -821,7 +806,6 @@ class Controller extends BaseController
                                 (!is_null($session->files) ? "<br>---------------<br>Détails des pièces jointes: $domain<br>" : null) .
                                 "<br>*" . system_details()->company_name . "* Équipe de support";
                         }
-
                     } elseif ($type == "6") {
                         if ($language == '1') {
                             // teacher absent
@@ -845,13 +829,11 @@ class Controller extends BaseController
                             $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled"; # cancel
                             $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be *made up at the end-of-course*" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
                             $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>is marked as canceled it will be made up at the end-of-course" . ($reciever == 0 ? " Please be in time<br>jazakallah khayrn" : null);
-
                         } elseif ($language == '2') {
                             // Arabic Messages
                             $AppMessage = "تم إلغاء الجلسة مع " . ($reciever == 0 ? "المعلم " . $studentName_ar : "الطالب " . $studentName_ar);
                             $whatsappMessage = "*تفاصيل الدرس*\n\nالجلسة الخاصة بـ *$studentName_ar* في *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* تم إلغاؤها، سيتم تعويضها في نهاية الدورة" . ($reciever == 0 ? "\n\nجزاكم الله خيرًا" : null);
                             $emailMessage = "تفاصيل الدرس<br>الجلسة الخاصة بـ <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> تم إلغاؤها، سيتم تعويضها في نهاية الدورة" . ($reciever == 0 ? " يرجى الحضور في الوقت المحدد<br>جزاكم الله خيرًا" : null);
-
                         } elseif ($language == '3') {
                             // French Messages
                             $AppMessage = "La session avec " . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'étudiant " . $studentName) . " a été annulée";
@@ -865,7 +847,6 @@ class Controller extends BaseController
                             $AppMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher *" . $teacherName : "Student *" . $studentName) . "* has been *REJECTED*"; # cancel
                             $whatsappMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been *REJECTED*. Please be on time.\n\njazakallah khayrn\n\n" . system_details()->company_name . " Support team";
                             $emailMessage = "Your cancel request with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been <b>REJECTED</b>. Please be on time.jazakallah khayrn <br><br><b>" . system_details()->company_name . "</b> Support team";
-
                         } elseif ($language == '2') {
                             // Arabic Messages
                             $AppMessage = "تم رفض طلب الإلغاء الخاص بك مع " . ($reciever == 0 ? "المعلم *" . $teacherName_ar : "الطالب *" . $studentName_ar) . "*";
@@ -883,7 +864,6 @@ class Controller extends BaseController
                             $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " submitted a cancel request"; # cancel
                             $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . $studentTime . "* has been requested as *CANCELED* " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.\n\njazakallah khayrn";
                             $emailMessage = "DETAILS OF LESSON<br>The session of <b>$studentName</b> at <b>" . $studentTime . "</b> has been requested as <b>CANCELED</b> at " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.<br>jazakallah khayrn";
-
                         } elseif ($language == '2') {
                             // Arabic Messages
                             $AppMessage = ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " قدم طلب إلغاء";
@@ -1036,13 +1016,11 @@ class Controller extends BaseController
                         $AppMessage = "Hurry up, " . $reciever == 0 ? "Teacher" : "Student" . " is waiting for you in class room "; # waiting
                         $whatsappMessage = ($reciever == 0 ? "Assalam Alaikum\n" : null) . "*Class reminder*\n\n" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " Support team*";
                         $emailMessage = ($reciever == 0 ? "Assalam Alaikum<br>" : null) . "*Class reminder*<br><br>" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " *is waiting for " . ($reciever == 0 ? $studentName : "you") . "* in class room Please hurry and join the class<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " Support team*";
-
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $AppMessage = "عجل، " . ($reciever == 0 ? "المعلم" : "الطالب") . " ينتظرك في الفصل"; # في انتظار
                         $whatsappMessage = ($reciever == 0 ? "السلام عليكم\n" : null) . "*تذكير بالفصل*\n\n" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " *ينتظر " . ($reciever == 0 ? $studentName : "ك") . "* في الفصل. يرجى الإسراع والانضمام إلى الفصل\n\n" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "\n\n*" . system_details()->company_name . " فريق الدعم*";
                         $emailMessage = ($reciever == 0 ? "السلام عليكم<br>" : null) . "*تذكير بالفصل*<br><br>" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " *ينتظر " . ($reciever == 0 ? $studentName : "ك") . "* في الفصل. يرجى الإسراع والانضمام إلى الفصل<br><br>" . route(($reciever == 0 ? 'student' : 'teacher') . '.session.classRoom', [base64_encode($session_id), $reciever == 0 ? '1' : '2']) . "<br><br>*" . system_details()->company_name . " فريق الدعم*";
-
                     } elseif ($language == '3') {
                         // French Messages
                         $AppMessage_fr = "Dépêchez-vous, " . ($reciever == 0 ? "l'enseignant" : "l'étudiant") . " vous attend dans la salle de classe"; # En attente
@@ -1056,7 +1034,6 @@ class Controller extends BaseController
                         $AppMessage = "Session with " . ($reciever == 0 ? "teacher " . $teacherName : "student " . $studentName) . " has been canceled and rescheduled"; # cancel
                         $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* is marked as canceled it will be made up at *" . date('Y-m-d', strtotime($newData)) . "  " . date('h:i A', strtotime($newTime)) . "* Please be in time" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
                         $emailMessage = "<b>DETAILS OF LESSON</b><br>The session of <b>$studentName</b> at <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> is marked as canceled it will be made up at" . date('Y-m-d', strtotime($newData)) . date('h:i A', strtotime($newTime)) . " Please be in time" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
-
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $newTime = date('h:i A', strtotime($newTime));
@@ -1072,14 +1049,12 @@ class Controller extends BaseController
                             ". يرجى التواجد في الوقت المحدد*" .
                             ($reciever == 0 ? "\n\nجزاكم الله خيرا" : null);
                         $emailMessage = "<b>تفاصيل الدرس</b><br>تم تعديل الدرس لـطالب <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> على أنه تم إلغاؤه وسيتم تعويضه في $newData " . $formattedTime . " يرجى التواجد في الوقت المحدد" . ($reciever == 0 ? "<br>جزاكم الله خيرا" : null);
-
                     } elseif ($language == '3') {
 
                         // French Messages
                         $AppMessage = "La session avec " . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'étudiant " . $studentName) . " a été annulée et reprogrammée"; # Annuler
                         $whatsappMessage = "*DÉTAILS DE LA LEÇON*\n\nLa session de *$studentName* à *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* est marquée comme annulée et sera reprogrammée à *$newData " . date('h:i A', strtotime($newTime)) . "* Veuillez être à l'heure" . ($reciever == 0 ? "\n\njazakallah khayrn" : null);
                         $emailMessage = "<b>DÉTAILS DE LA LEÇON</b><br>La session de <b>$studentName</b> à <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> est marquée comme annulée et sera reprogrammée à $newData " . date('h:i A', strtotime($newTime)) . " Veuillez être à l'heure" . ($reciever == 0 ? "<br>jazakallah khayrn" : null);
-
                     }
                 } elseif ($type == "4") {
                     // student absent
@@ -1087,13 +1062,11 @@ class Controller extends BaseController
                         $whatsappMessage = "*CLASS UPDATE*\n*Student : $studentName*\n\nThe teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.\n\n*There will be no Make-up class or adjustment in the invoice for this class.*\n\nPLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :\n" . route('student.privacy') . "\n\n*Note:* If you believe there was a mistake, feel free to contact us.";
                         $AppMessage = "Session has been marked as absent by student " . $studentName . " from teacher " . $teacherName;
                         $emailMessage = "<b>CLASS UPDATE</b><br><b>Student : $studentName</b><br><br>The teacher has Marked the class for $studentName as ABSENT; because, our Admins at " . system_details()->company_name . " did not receive any notice from your side at least 1 hour before the class time.<br><br><b>There will be no Make-up class or adjustment in the invoice for this class.</b><br><br>PLEASE CHECK OUT THE POLICY FOR MORE DETAILS ABOUT ABSENCES :<br>" . route('student.privacy') . "<br><br><b>Note:</b> If you believe there was a mistake, feel free to contact us.";
-
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $whatsappMessage = "*تحديث الحصة*\n*الطالب: $studentName_ar*\n\nقام المعلم بتسجيل الحصة لـ $teacherName_ar كغائب؛ لأن مشرفينا في " . system_details()->company_name . " لم يتلقوا أي إشعار من جانبكم على الأقل قبل ساعة واحدة على الأقل قبل موعد الحصة.\n\n*لن يكون هناك حصة بديل أو تعديل في الفاتورة لهذة الحصة.*\n\nيرجى الاطلاع على السياسة لمزيد من التفاصيل حول الغيابات:\n" . route('student.privacy') . "\n\n*ملاحظة:* إذا كنت تعتقد أن هناك خطأ، فلا تتردد في الاتصال بنا.";
                         $AppMessage = "تم تسجيل الحصة كغائبة من قبل الطالب $studentName_ar من المعلم $teacherName";
                         $emailMessage = "<b>تحديث الحصة</b><br><b>الطالب: $studentName_ar</b><br><br>قام المعلم بتسجيل الحصة لـ $teacherName_ar كغائب؛ لأن مشرفينا في " . system_details()->company_name . " لم يتلقوا أي إشعار من جانبكم على الأقل قبل ساعة واحدة على الأقل قبل موعد الحصة.<br><br><b>لن يكون هناك حصة بديل أو تعديل في الفاتورة لهذا الحصة.</b><br><br>يرجى الاطلاع على السياسة لمزيد من التفاصيل حول الغيابات:<br>" . route('student.privacy') . "<br><br><b>ملاحظة:</b> إذا كنت تعتقد أن هناك خطأ، فلا تتردد في الاتصال بنا.";
-
                     } elseif ($language == '3') {
                         // French Messages
                         $whatsappMessage = "*MISE À JOUR DU COURS*\n*Étudiant : $studentName*\n\nLe professeur a marqué le cours de $studentName comme absent ; parce que nos administrateurs chez " . system_details()->company_name . " n'ont pas reçu de notification de votre part au moins 1 heure avant l'heure du cours.\n\n*Il n'y aura pas de cours de rattrapage ou d'ajustement de la facture pour ce cours.*\n\nVEUILLEZ CONSULTER LA POLITIQUE POUR PLUS DE DÉTAILS SUR LES ABSENCES :\n" . route('student.privacy') . "\n\n*Remarque :* Si vous pensez qu'il y a eu une erreur, n'hésitez pas à nous contacter.";
@@ -1106,13 +1079,11 @@ class Controller extends BaseController
                         $whatsappMessage = "*DETAILS OF LESSON*\n\n the session was ended *Student :* $studentName\n*Course: {$session->course_material->name}*" . (!is_null($session->summary) ? "\n*Lesson Summary:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Homework Details:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Attachement Details:* $domain" : null) . "\n*" . system_details()->company_name . " Support team*";
                         $AppMessage = "Class with teacher" . $teacherName . " has ended class with student " . $studentName; # end class
                         $emailMessage = "<b>DETAILS OF LESSON</b><br><br>Student : $studentName<br>Course: {$session->course_material->name}" . (!is_null($session->summary) ? "<br>Lesson Summary: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>Homework Details: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>Attachement Details:</b> $domain" : null) . "\n";
-
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $whatsappMessage = "*تفاصيل الحصة*\n\nتم انتهاء الحصة *الطالب :* $studentName_ar\n*الدورة*: {$session->course_material->name_ar}" . (!is_null($session->summary) ? "\n*ملخص الحصة:* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*تفاصيل الواجب:* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*تفاصيل المرفقات:* $domain" : null) . "\n\n*" . system_details()->company_name . " فريق الدعم*";
                         $AppMessage = "انتهت الحصة مع المعلم" . $teacherName_ar . " الحصة مع الطالب " . $studentName_ar; # انتهاء الحصة
                         $emailMessage = "<b>تفاصيل الحصة</b><br><br>الطالب : $studentName_ar<br>الدورة: {$session->course_material->name_ar}" . (!is_null($session->summary) ? "<br>ملخص الحصة: $session->summary" : null) . (!is_null($session->homework) ? "<br>---------------<br>تفاصيل الواجب: $session->homework<br>" : null) . (!is_null($session->files) ? "\n---------------\n<b>تفاصيل المرفقات:</b> $domain" : null) . "<br>";
-
                     } elseif ($language == '3') {
                         // French Messages
                         $whatsappMessage = "*DÉTAILS DE LA LEÇON*\n\nLa séance est terminée *Étudiant :* $studentName\n*Cours: {$session->course_material->name}" . (!is_null($session->summary) ? "\n*Résumé de la leçon :* $session->summary" : null) . (!is_null($session->homework) ? "\n---------------\n*Détails des devoirs :* $session->homework" : null) . "\n" . (!is_null($session->files) ? "\n---------------\n*Détails de la pièce jointe :* $domain" : null) . "\n\n*" . system_details()->company_name . " Équipe de soutien*";
@@ -1125,13 +1096,11 @@ class Controller extends BaseController
                         $whatsappMessage = "*Assalamu Alikum...*\n\nPlease keep in mind that the class for *$studentName* was marked as absent from your side and there will be a deduction from your salary.\n\nPlease check out policy for more details:\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Support team";
                         $AppMessage = "Session with " . $studentName . " has been marked as absent";
                         $emailMessage = "Please keep in mind that the class for <b>$studentName</b> was marked as absent from your side and there will be a deduction from your salary.<br>Please check out policy for more details:<br>" . route('teacher.privacy') . "<br>Jzakom Allah khairan.<br>";
-
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $whatsappMessage = "*السلام عليكم...*\n\nيرجى أن تضع في اعتبارك أن الحصة لـ *$studentName_ar* تم تسجيلها كغياب من جانبك، وسيتم خصم من راتبك.\n\nيرجى الاطلاع على السياسة لمزيد من التفاصيل:\n" . route('teacher.privacy') . "\n\nجزاكم الله خيرا.\n\n" . system_details()->company_name . " فريق الدعم";
                         $AppMessage = "تم تسجيل الحصة مع " . $studentName_ar . " كغياب";
                         $emailMessage = "يرجى أن تضع في اعتبارك أن الحصة لـ <b>$studentName_ar</b> تم تسجيلها كغياب من جانبك، وسيتم خصم من راتبك.<br>يرجى الاطلاع على السياسة لمزيد من التفاصيل:<br>" . route('teacher.privacy') . "<br>جزاكم الله خيرا.";
-
                     } elseif ($language == '3') {
                         // French Messages
                         $whatsappMessage = "*Assalamu Alikum...*\n\nVeuillez garder à l'esprit que la classe pour *$studentName* a été marquée comme absente de votre part et qu'il y aura une déduction de votre salaire.\n\nVeuillez consulter la politique pour plus de détails :\n" . route('teacher.privacy') . "\n\nJzakom Allah khairan.\n\n" . system_details()->company_name . " Équipe de soutien";
@@ -1149,7 +1118,6 @@ class Controller extends BaseController
                         $AppMessage = "تم إلغاء الحصة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar);
                         $whatsappMessage = "*تفاصيل الحصة*\n\nتم تسجيل إلغاء الحصة لـ *$studentName_ar* في *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* وسيتم *إجراءها في نهاية الدورة*" . ($reciever == 0 ? "\n\nجزاك الله خيرا" : null);
                         $emailMessage = "<b>تفاصيل الحصة</b><br>تم تسجيل إلغاء الحصة لـ <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b> وسيتم إجراؤها في نهاية الدورة" . ($reciever == 0 ? " يرجى التواجد في الموعد<br>جزاك الله خيرا" : null);
-
                     } elseif ($language == '3') {
                         // French Messages
                         $AppMessage = "La session avec " . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'élève " . $studentName) . " a été annulée";
@@ -1167,9 +1135,8 @@ class Controller extends BaseController
                         $AppMessage = "تم رفض طلب إلغائك مع *" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . "*"; # cancel
                         $whatsappMessage = "تم رفض طلب إلغائك مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " يرجى الحضور في الموعد المحدد. \n\nجزاك الله خيرا\n\n" . system_details()->company_name . " فريق الدعم";
                         $emailMessage = "تم رفض طلب إلغائك مع <b>" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . "</b>. يرجى الحضور في الموعد المحدد. جزاك الله خيرا<br><br><b>";
-
                     } elseif ($language == '3') {
-// French Messages
+                        // French Messages
                         $AppMessage = "Votre demande d'annulation avec *" . ($reciever == 0 ? "l'enseignant *" . $teacherName : "l'élève *" . $studentName) . "* a été *REJETÉE"; # cancel
                         $whatsappMessage = "Votre demande d'annulation avec " . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'élève " . $studentName) . " a été *REJETÉE*. Veuillez être ponctuel.\n\nMerci beaucoup\n\n" . system_details()->company_name . " Équipe de support";
                         $emailMessage = "Votre demande d'annulation avec <b>" . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'élève " . $studentName) . "</b> a été <b>REJETÉE</b>. Veuillez être ponctuel. Merci beaucoup<br><br><b>";
@@ -1180,13 +1147,11 @@ class Controller extends BaseController
                         $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName_ar : "Student " . $studentName) . " submitted a cancel request"; # cancel
                         $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . $studentTime . "* has been requested as *CANCELED* " . (!is_null($newData) ? "at " . $newData . " " . $newTime : null) . ". You can either approve or reject this request through our mobile app.\n\njazakallah khayrn";
                         $emailMessage = "<b>DETAILS OF LESSON</b><br>The session of <b>$studentName</b> at <b>" . $studentTime . "</b> has been requested as <b>CANCELED</b> at " . (!is_null($newData) ? "at " . $newData . "\ " . $newTime : null) . ". You can either approve or reject this request through our mobile app.<br>jazakallah khayrn";
-
                     } elseif ($language == '2') {
                         // Arabic Messages
                         $AppMessage = ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . " قدّم طلب إلغاء"; # cancel
                         $whatsappMessage = "*تفاصيل الحصة*\n\nتم طلب إلغاء جلسة *$studentName_ar* في *" . $studentTime . "* " . (!is_null($newData) ? "في " . $newData . " " . $newTime : null) . ". يمكنك الموافقة على الطلب أو رفضه من خلال تطبيقنا الجوالي.\n\nجزاك الله خيرا";
                         $emailMessage = "<b>تفاصيل الحصة</b><br>تم طلب إلغاء جلسة <b>$studentName_ar</b> في <b>" . $studentTime . "</b> " . (!is_null($newData) ? "في " . $newData . " " . $newTime : null) . ". يمكنك الموافقة على الطلب أو رفضه من خلال تطبيقنا الجوالي.<br>جزاك الله خيرا";
-
                     } elseif ($language == '3') {
                         // French Messages
                         $AppMessage = ($reciever == 0 ? "Enseignant " . $teacherName : "Élève " . $studentName) . " a soumis une demande d'annulation"; # cancel
@@ -1206,7 +1171,6 @@ class Controller extends BaseController
                             "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) .
                             "لمدة *" . $new_duration . "* دقيقة";
                         $emailMessage = "<b>تفاصيل الحصة</b><br><br>تم تحديث الحصة لـ <b>$studentName_ar</b> في <b>" . ($reciever == 0 ? $studentTime : $teacherTime) . "</b>.\n" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b>" : null) . " لمدة " . $new_duration . " دقيقة";
-
                     } elseif ($language == '3') {
                         // French Messages
                         $AppMessage = "Cours avec " . ($reciever == 0 ? "Enseignant " . $teacherName : "Élève " . $studentName) . " a été mis à jour"; # cancel
@@ -1221,7 +1185,6 @@ class Controller extends BaseController
                             // Arabic Messages
                             $whatsappMessage .= "\nتم تغيير المعلم، معلمك الجديد هو *" . teacher_name($new_teacher_id) . "*";
                             $emailMessage .= "<br>تم تغيير المعلم، معلمك الجديد هو <b>" . teacher_name($new_teacher_id) . "</b>";
-
                         } elseif ($language == '3') {
                             // French Messages
                             $whatsappMessage .= "\nLe professeur a changé, votre nouveau professeur est *" . teacher_name($new_teacher_id) . "*";
@@ -1683,7 +1646,7 @@ class Controller extends BaseController
                 }
                 $course_type = $parent->course_type;
                 $max_course_duration = $default_course->total_hours * 60;
-//                $max_course_session = $default_course->total_hours;
+                //                $max_course_session = $default_course->total_hours;
                 $startDate = Carbon::parse($course_memebr_id->student_date)->addDay();
                 $currentDate = $startDate->copy();
                 $total_course_duration = 0;
@@ -1744,7 +1707,6 @@ class Controller extends BaseController
                                     $total_course_sess += 1;
                                     $total_course_session += $item['duration'];
                                     $dates[$counter]['duration'] = $item['duration'];
-
                                 }
                             } else {
                                 $total_course_duration += $item['duration'];
@@ -2256,7 +2218,6 @@ class Controller extends BaseController
             // Concatenate the "value" and "time" properties into the result string
             $student_schedule_msg_fr .= "<b>" . day_name_fr($entry['value']) . " " . date("H:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
             $student_schedule_whatsapp_fr .= "*" . day_name_fr($entry['value']) . " " . date("H:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
-
         }
         $student_schedule_msg_fr = substr($student_schedule_msg_fr, 0, -2);
         $student_schedule_whatsapp_fr = substr($student_schedule_whatsapp_fr, 0, -2);
@@ -2294,7 +2255,7 @@ class Controller extends BaseController
             $formattedTime = $time->locale('ar')->isoFormat('hh:mm A');
 
             $teacher_schedule_msg_ar .= "<b>" . day_name_ar($entry["value"]) . " " . $formattedTime . " - (" . $entry["duration"] . " دقيقة)</b>" . ", ";
-//            $teacher_schedule_msg_ar .= "<b>".day_name_ar($entry["value"]) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " دقيقة)</b>" . ", ";
+            //            $teacher_schedule_msg_ar .= "<b>".day_name_ar($entry["value"]) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " دقيقة)</b>" . ", ";
             $teacher_schedule_whatsapp_ar .= "*" . day_name_ar($entry["value"]) . " " . $formattedTime . " - (" . $entry["duration"] . " دقيقة)*" . ", ";
         }
         $teacher_schedule_msg_ar = substr($teacher_schedule_msg_ar, 0, -2);
@@ -2368,13 +2329,11 @@ class Controller extends BaseController
                     $AppMessage .= "نشط";
                     $whatsappMessage .= "*نشط*\n\n*" . system_details()->company_name . "* فريق الدعم";
                     $emailMessage .= "<b>نشط</b><br>";
-
                 } elseif ($language == '3') {
                     $AppMessage .= "Actif";
                     $whatsappMessage .= "*Actif*\n\n*" . system_details()->company_name . "* Équipe de support";
                     $emailMessage .= "<b>Actif</b><br>";
                 }
-
             } elseif ($status == 2) {
                 if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
                     $send_message_to_student_status_course = 1;
@@ -2392,7 +2351,6 @@ class Controller extends BaseController
                     $whatsappMessage .= "*Actif et impayé*\n\n*" . system_details()->company_name . "* Équipe de support";
                     $emailMessage .= "<b>Actif et impayé</b><br>";
                 }
-
             } elseif ($status == 3) {
                 if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
                     $send_message_to_student_status_course = 1;
@@ -2411,8 +2369,6 @@ class Controller extends BaseController
                     $whatsappMessage .= "*Suspendu*\n\n*" . system_details()->company_name . "* Équipe de support";
                     $emailMessage .= "<b>Suspendu</b><br>";
                 }
-
-
             } elseif ($status == 4) {
                 if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
                     $send_message_to_student_status_course = 1;
@@ -2426,13 +2382,11 @@ class Controller extends BaseController
                     $AppMessage .= "مدين";
                     $whatsappMessage .= "*مدين*\n\n*" . system_details()->company_name . "* فريق الدعم";
                     $emailMessage .= "<b>مدين</b><br>";
-
                 } elseif ($language == '3') {
                     $AppMessage .= "Endetté";
                     $whatsappMessage .= "*Endetté*\n\n*" . system_details()->company_name . "* Équipe de support";
                     $emailMessage .= "<b>Endetté</b><br>";
                 }
-
             } elseif ($status == 5) {
                 if ($drop->columnstudent1 && $drop->columnstudent5 && $reciever == 0) {
                     $send_message_to_student_end_course = 1;
@@ -2451,10 +2405,8 @@ class Controller extends BaseController
                     $whatsappMessage .= "*Terminé*\n\n*" . system_details()->company_name . "* Équipe de support";
                     $emailMessage .= "<b>Terminé</b><br>";
                 }
-
-
             } elseif ($status == 6) {
-//                $member_course->default_course->teacher_id == $member_course->teacher_id
+                //                $member_course->default_course->teacher_id == $member_course->teacher_id
                 if ($drop->columnstudent1 && $drop->columnstudent3 && $reciever == 0) {
                     $send_message_to_student_edit_course = 1;
                 }
@@ -2471,7 +2423,6 @@ class Controller extends BaseController
                         $AppMessage = "Course with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated";
                         $whatsappMessage = ($reciever == 0 ? null : "Assalam Alaikum\n") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".\nTeacher has changed and your new teacher is " . teacher_name($teacher_id) . "\n";
                         $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Course Update* with Teacher " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Teacher has changed and your new teacher is " . teacher_name($teacher_id) . "<br>";
-
                     }
                 } elseif ($language == '2') {
                     // Arabic Messages
@@ -2495,7 +2446,6 @@ class Controller extends BaseController
                         $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Mise à jour du cours* avec l'enseignant " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Le professeur a changé et votre nouveau professeur est " . teacher_name($teacher_id) . "<br>";
                     }
                 }
-
             }
             // $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
             // $emailMessage .= "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg));
@@ -2514,7 +2464,6 @@ class Controller extends BaseController
                 "teacherName" => $teacherName,
                 "schedual" => "<br>The course schedule (in your local time) is:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg) : str_replace(',', "<br>", $teacher_schedule_msg)),
             ];
-
         } elseif ($language == '2') {
             $emailData = [
                 "messageto" => $reciever == 0 ? $parentName_ar : $teacherName_ar,
@@ -2526,7 +2475,6 @@ class Controller extends BaseController
                 "schedual" => "<br>جدول الدورة (بتوقيتك المحلي) هو:<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg_ar) : str_replace(',', "<br>", $teacher_schedule_msg_ar)),
 
             ];
-
         } elseif ($language == '3') {
             $emailData = [
                 "messageto" => $reciever == 0 ? $parentName : $teacherName,
@@ -2537,7 +2485,6 @@ class Controller extends BaseController
                 "teacherName" => $teacherName,
                 "schedual" => "<br>L'emploi du temps du cours (à votre heure locale) est :<br>" . ($reciever == 0 ? str_replace(',', "<br>", $student_schedule_msg_fr) : str_replace(',', "<br>", $teacher_schedule_msg_fr)),
             ];
-
         }
 
 
@@ -2636,14 +2583,12 @@ class Controller extends BaseController
                     $AppMessage = "*Assalam Alaikum* , \n" . $parentName . "Account is Created Successfuly";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course." . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . " We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course.! ";
-
                 }
                 if ($languge == '2') {
                     // Arabic Messages
                     $AppMessage = "*السلام عليكم*، \n" . $parentName_ar . " تم إنشاء حسابك بنجاح";
                     $whatsappMessage = "*السلام عليكم*، \n" . $parentName_ar . " نحن سعداء لإعلامك أن حسابك قد تم إنشاؤه بنجاح! تهانينا على اتخاذ هذه الخطوة نحو تعزيز معرفتك ومهاراتك من خلال التسجيل في دورة جديدة." . "\n\n" . system_details()->company_name . " فريق الدعم";
                     $emailMessage = $parentName_ar . " نحن سعداء لإعلامك أن حسابك قد تم إنشاؤه بنجاح! تهانينا على اتخاذ هذه الخطوة نحو تعزيز معرفتك ومهاراتك من خلال التسجيل في دورة جديدة! ";
-
                 } elseif ($languge == '3') {
 
                     // French Messages
@@ -2657,14 +2602,12 @@ class Controller extends BaseController
                     $AppMessage = "*Assalam Alaikum* , \n" . $parentName . "Account is Active Successfuly";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course" . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . "We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course ";
-
                 }
                 if ($languge == '2') {
                     // Arabic Messages
                     $AppMessage = "*السلام عليكم*، \n" . $parentName_ar . " تم تفعيل الحساب بنجاح";
                     $whatsappMessage = "*السلام عليكم*، \n" . $parentName_ar . " نحن سعداء لإعلامك أن حسابك قد تم إنشاؤه بنجاح وأصبح نشطًا الآن! تهانينا على اتخاذ هذه الخطوة نحو تعزيز معرفتك ومهاراتك من خلال التسجيل في دورة جديدة." . "\n\n" . system_details()->company_name . " فريق الدعم";
                     $emailMessage = $parentName_ar . "نحن سعداء لإعلامك أن حسابك قد تم إنشاؤه بنجاح وأصبح نشطًا الآن! تهانينا على اتخاذ هذه الخطوة نحو تعزيز معرفتك ومهاراتك من خلال التسجيل في دورة جديدة ";
-
                 } elseif ($languge == '3') {
 
                     // French Messages
@@ -2679,14 +2622,12 @@ class Controller extends BaseController
                     $AppMessage = "*Assalam Alaikum* , \n" . $parentName . "Account has been deactivated.";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. " . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us.";
-
                 }
                 if ($languge == '2') {
                     // Arabic Messages
                     $AppMessage = "*السلام عليكم*، \n" . $parentName_ar . " تم إلغاء تنشيط الحساب.";
                     $whatsappMessage = "*السلام عليكم*، \n" . $parentName_ar . "نأسف لإبلاغكم بأن حسابك قد تم إلغاء تنشيطه. إذا كان لديك أي استفسارات أو أسئلة حول هذا الإلغاء، فلا تتردد في الاتصال بنا. " . "\n\n" . system_details()->company_name . " فريق الدعم";
                     $emailMessage = $parentName_ar . "نأسف لإبلاغكم بأن حسابك قد تم إلغاء تنشيطه. إذا كان لديك أي استفسارات أو أسئلة حول هذا الإلغاء، فلا تتردد في الاتصال بنا.";
-
                 } elseif ($languge == '3') {
 
                     // French Messages
@@ -2700,14 +2641,12 @@ class Controller extends BaseController
                     $AppMessage = "*Assalam Alaikum* , " . $parentName . "Account has been Suspended";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us" . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . "We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us ";
-
                 }
                 if ($languge == '2') {
                     // Arabic Messages
                     $AppMessage = "*السلام عليكم*، " . $parentName_ar . " تم تعليق الحساب.";
                     $whatsappMessage = "*السلام عليكم*، \n" . $parentName_ar . " نأسف لإبلاغكم بأن حسابك قد تم تعليقه. إذا كان لديك أي استفسارات أو أسئلة حول هذا التعليق، فلا تتردد في الاتصال بنا." . "\n\n" . system_details()->company_name . " فريق الدعم";
                     $emailMessage = $parentName_ar . "نأسف لإبلاغكم بأن حسابك قد تم تعليقه. إذا كان لديك أي استفسارات أو أسئلة حول هذا التعليق، فلا تتردد في الاتصال بنا";
-
                 } elseif ($languge == '3') {
 
                     // French Messages
@@ -2894,7 +2833,6 @@ class Controller extends BaseController
             $email = $setting->email_info;
         }
         Mail::to($email)->queue(new ConfirmedPaid($emailData));
-
     }
 
 
