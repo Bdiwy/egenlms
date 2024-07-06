@@ -309,7 +309,7 @@
                                 </td>
                                 <td class="actions{{ $item->id }}">
                                     <div class="d-flex">
-                                        @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
+{{--                                        @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))--}}
                                             @if($today_search == $item->teacher_date)
                                             <a type='button' class='btn btn-label-info enter_class'
                                                target='_blank'
@@ -330,7 +330,7 @@
                                                     data-students="{{$students}}">
                                                 <i class='bx bx-check me-1'></i> End class
                                             </button>
-                                        @endif
+{{--                                        @endif--}}
 
                                         @if ($today_search == $item->teacher_date)
                                             @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
@@ -392,7 +392,7 @@
                                                         Cancel</a>
                                                      @endif
                                                     @endif
-                                                    @if($item->status == 2 and !is_null($item->t_start_at))
+                                                    @if($item->status == 2 and is_null($item->s_start_at))
                                                         <a class="dropdown-item sendReminder"
                                                            data-csrf_token="{{ csrf_token() }}"
                                                            data-session_id="{{ $item->id }}"

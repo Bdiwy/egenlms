@@ -443,14 +443,15 @@ class MemberCourseDetailsController extends Controller
                             }
                         }
                         if ($student->total_hour <= $total) {
+                            foreach ($course_member_ids as $studented) {
+                                $this->renew_courseS($studented);
+                            }
                             foreach ($distinct_courses as $distinct_course) {
                                 if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
                                     $distinct_course->forceDelete();
                                 }
                             }
-                            foreach ($course_member_ids as $studented) {
-                                $this->renew_courseS($studented);
-                            }
+
                         } else {
                             if ($last_session->id == $request->class_id) {
                                 $course_member = MemberCourse::with('invoice')->find($last_session->member_course_id);
@@ -621,7 +622,7 @@ class MemberCourseDetailsController extends Controller
 
     public function mark_as_absent(Request $request)
     {
-        //            return $request;
+//                    return $request;
         $request->validate([
             'class_id' => 'required|numeric',
             'absent_by' => 'required|numeric',
@@ -646,6 +647,7 @@ class MemberCourseDetailsController extends Controller
                             ->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
                         $course_member_ids = [];
                         foreach ($distinct_course_ids as $course_id) {
+
                             $first_id = MemberCourseDetails::where('member_course_id', $course_id)->first()->id;
                             $course_member_ids[] = $first_id;
                         }
@@ -666,14 +668,15 @@ class MemberCourseDetailsController extends Controller
                             }
                         }
                         if ($student->total_hour <= $total) {
+                            foreach ($course_member_ids as $studented) {
+                                $this->renew_courseS($studented);
+                            }
                             foreach ($distinct_courses as $distinct_course) {
                                 if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
                                     $distinct_course->forceDelete();
                                 }
                             }
-                            foreach ($course_member_ids as $studented) {
-                                $this->renew_courseS($studented);
-                            }
+
                         } else {
                             if ($last_session->id == $request->class_id) {
                                 $course_member = MemberCourse::with('invoice')->find($last_session->member_course_id);
