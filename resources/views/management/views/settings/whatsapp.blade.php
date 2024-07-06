@@ -75,6 +75,8 @@
 
         <!-- English Card -->
         <div class="card me-2" style="width: 50%;">
+            <p class="text-warning mt-4 ps-3" style="font-size: 18px" >In case WhatsApp stops or there is an issue with messages, please click on the word restart and wait for a few seconds:</p>
+
             <div class="card-header d-flex align-content-center justify-content-between">
                 <div class="d-flex align-content-center">
                     <h4>WhatsApp Instructions</h4>
@@ -98,6 +100,7 @@
         </div>
         <!-- Arabic Card -->
         <div class="card ms-2" style="width: 50%; " dir="rtl">
+            <p class="text-warning mt-4 pe-3 fw-bolder " style="font-size: 18px">في حالة توقف الواتس اب او تواجد مشكلة في الرسائل برجاء الضغط علي كلمة restart والانتظار لبعض الثواني :</p>
             <div class="card-header d-flex align-content-center justify-content-between">
                 <div class="d-flex align-content-center">
                     <h4>تعليمات واتساب</h4>
