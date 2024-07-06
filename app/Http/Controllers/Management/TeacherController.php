@@ -390,7 +390,7 @@ class TeacherController extends Controller
     public function deactivate($id)
     {
         $data = Teacher::findOrFail($id);
-        $class = MemberCourseDetails::where('teacher_id', $id)->count();
+        $class = MemberCourseDetails::where('teacher_id', $id)->where('admin_date','>=',now(system_tz()))->whereIn('status',[1,2,10])->count();
         if ($class > 0) {
             session()->flash("danger", "Can't <b>Deactivate</b> teacher, still have sessions");
             return redirect()->back();

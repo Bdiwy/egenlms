@@ -806,7 +806,7 @@ class StudentController extends Controller
         "redirect_url" => route('student.home')
     ]);
 }
-    
+
 
     public function add_missing_data(Request $request, $id)
     {
