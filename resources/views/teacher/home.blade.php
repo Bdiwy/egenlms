@@ -1,28 +1,28 @@
 @php use App\Models\FamilyMembers; @endphp
 @extends('teacher.layouts.app')
 @php
-  use App\Models\Setting;
-    $user = Auth::guard('teacher')->user();
-       $setting =Setting::first();
-       $currentMonth = date('m');
-       $currentYear = date('Y');
-       if($setting->start_date > $setting->end_date && $setting->end_date != 0){
-        $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-        $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);
-       }
-       else
-       {
-        if($setting->end_date == 0){
-        $lastDayOfMonth = date('t');
-        $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-        $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $lastDayOfMonth);
-        }
-        else {
-               $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
-       $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date);
-        }
+    use App\Models\Setting;
+      $user = Auth::guard('teacher')->user();
+         $setting =Setting::first();
+         $currentMonth = date('m');
+         $currentYear = date('Y');
+         if($setting->start_date > $setting->end_date && $setting->end_date != 0){
+          $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+          $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth+1,$setting->end_date);
+         }
+         else
+         {
+          if($setting->end_date == 0){
+          $lastDayOfMonth = date('t');
+          $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+          $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $lastDayOfMonth);
+          }
+          else {
+                 $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->start_date);
+         $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth,$setting->end_date);
+          }
 
-       }
+         }
 
 @endphp
 @section('styles')
@@ -47,7 +47,7 @@
                 <div class="col-12 col-md-8 card-separator">
                     <div class="d-flex justify-content-between mb-2">
                         <h3>Welcome back, {{ $user->first_name }} 👋🏻
-                           </h3>
+                        </h3>
                     </div>
                     <div class="col-12 col-lg-7">
                         <p>Your progress this week is Awesome. let's keep it up !</p>
@@ -86,30 +86,32 @@
                     <div class="d-flex justify-content-between align-items-center">
 
 
-                        <a href="{{ url('teacher/update-result?date_range=' .$start_date . '+to+' .$end_date     . '&filter=1') }}"><div>
-
-                       {{-- <a  href="{{ url('teacher/update-result?date_range=2024-05-01+to+2024-05-31&filter=1') }}"> <div> --}}
-                       {{-- {{ $teacher_data[1]}} --}}
-                       <div >
-
-
-
-                        <h5 class="mb-2">Your Salary
-                           </h5>
-                            <p class="mb-4">Salary til today <i class="fa-solid fa-arrow-up-right-from-square"></i></p>
-                        </div>
-                        <div class="time-spending-chart">
-                            <h3 class="mb-2">{{ $teacher_data[1] }}<span
-                                    class="ms-1 text-muted">{{ $user->currency }}</span>
-                            </h3>
+                        <a href="{{ url('teacher/update-result?date_range=' .$start_date . '+to+' .$end_date     . '&filter=1') }}">
                             <div>
+
+                                {{-- <a  href="{{ url('teacher/update-result?date_range=2024-05-01+to+2024-05-31&filter=1') }}"> <div> --}}
+                                {{-- {{ $teacher_data[1]}} --}}
+                                <div>
+
+
+                                    <h5 class="mb-2">Your Salary
+                                    </h5>
+                                    <p class="mb-4">Salary til today <i
+                                            class="fa-solid fa-arrow-up-right-from-square"></i></p>
+                                </div>
+                                <div class="time-spending-chart">
+                                    <h3 class="mb-2">{{ $teacher_data[1] }}<span
+                                            class="ms-1 text-muted">{{ $user->currency }}</span>
+                                    </h3>
+                                    <div>
                                 <span class="badge bg-label-primary">Estimated:
                                     {{ $teacher_data[0] . ' ' . $user->currency }}</span>
-                                <span class="badge bg-label-danger ms-3">Fines:
+                                        <span class="badge bg-label-danger ms-3">Fines:
                                     {{ $teacher_data[2] }} {{ $user->currency }}</span>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div></a>
+                        </a>
 
                     </div>
                 </div>
@@ -288,11 +290,11 @@
                                 <td>
                                     <div>
                                         @if ($item->type == '1')
-                                        Session
+                                            Session
                                         @elseif ($item->type == '2')
-                                        Trial
+                                            Trial
                                         @else
-                                        Group
+                                            Group
                                         @endif
                                     </div>
                                     <span data-status="{{ $item->id }}">{!! getStatusBadge($item->status) !!}</span>
@@ -309,13 +311,13 @@
                                 </td>
                                 <td class="actions{{ $item->id }}">
                                     <div class="d-flex">
-{{--                                        @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))--}}
+                                        @if (($item->status == '10' or $item->status == '2') and !is_null($item->t_start_at))
                                             @if($today_search == $item->teacher_date)
-                                            <a type='button' class='btn btn-label-info enter_class'
-                                               target='_blank'
-                                               data-session_id='{{ $item->id }}' data-check='ture'
-                                               href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
-                                                    class='bx bx-door-open me-1'></i> Enter again</a>
+                                                <a type='button' class='btn btn-label-info enter_class'
+                                                   target='_blank'
+                                                   data-session_id='{{ $item->id }}' data-check='ture'
+                                                   href='{{ route('teacher.session.classRoom', [base64_encode($item->id), '2']) }}'><i
+                                                        class='bx bx-door-open me-1'></i> Enter again</a>
                                             @endif
                                             @php
                                                 if ($item->type == 3) {
@@ -330,7 +332,7 @@
                                                     data-students="{{$students}}">
                                                 <i class='bx bx-check me-1'></i> End class
                                             </button>
-{{--                                        @endif--}}
+                                        @endif
 
                                         @if ($today_search == $item->teacher_date)
                                             @if (($item->status == '1' or $item->status == '2') and is_null($item->t_start_at))
@@ -366,31 +368,31 @@
                                                     @if (($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
                                                         Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5))) and ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at) and $item->type != 3)
                                                         @if (in_array($item->type, [2, 3]))
-                                                        <a class="dropdown-item cancel__btn"
-                                                       href="javascript:void(0);"
-                                                       data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                       data-class_date="{{ $item->teacher_date }}"
-                                                       data-class_time="{{ $item->teacher_time }}"
-                                                       data-parent_id="{{ $item->parent_id }}"
-                                                       data-type="{{$item->type}}"
-                                                       data-course_type="{{$item->parent->course_type}}"
-                                                       data-class_id="{{ $item->id }}"><i
-                                                            class='bx bxs-user-x me-1'></i>
-                                                        Cancel</a>
-                                                     @elseif($item->member_course->count > $item->member_course->count_cancel ||$item->member_course->count == -1)
+                                                            <a class="dropdown-item cancel__btn"
+                                                               href="javascript:void(0);"
+                                                               data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                               data-class_date="{{ $item->teacher_date }}"
+                                                               data-class_time="{{ $item->teacher_time }}"
+                                                               data-parent_id="{{ $item->parent_id }}"
+                                                               data-type="{{$item->type}}"
+                                                               data-course_type="{{$item->parent->course_type}}"
+                                                               data-class_id="{{ $item->id }}"><i
+                                                                    class='bx bxs-user-x me-1'></i>
+                                                                Cancel</a>
+                                                        @elseif($item->member_course->count > $item->member_course->count_cancel ||$item->member_course->count == -1)
 
-                                                                <a class="dropdown-item cancel__btn"
-                                                       href="javascript:void(0);"
-                                                       data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                       data-class_date="{{ $item->teacher_date }}"
-                                                       data-class_time="{{ $item->teacher_time }}"
-                                                       data-parent_id="{{ $item->parent_id }}"
-                                                       data-type="{{$item->type}}"
-                                                       data-course_type="{{$item->parent->course_type}}"
-                                                       data-class_id="{{ $item->id }}"><i
-                                                            class='bx bxs-user-x me-1'></i>
-                                                        Cancel</a>
-                                                     @endif
+                                                            <a class="dropdown-item cancel__btn"
+                                                               href="javascript:void(0);"
+                                                               data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                               data-class_date="{{ $item->teacher_date }}"
+                                                               data-class_time="{{ $item->teacher_time }}"
+                                                               data-parent_id="{{ $item->parent_id }}"
+                                                               data-type="{{$item->type}}"
+                                                               data-course_type="{{$item->parent->course_type}}"
+                                                               data-class_id="{{ $item->id }}"><i
+                                                                    class='bx bxs-user-x me-1'></i>
+                                                                Cancel</a>
+                                                        @endif
                                                     @endif
                                                     @if($item->status == 2 and is_null($item->s_start_at))
                                                         <a class="dropdown-item sendReminder"
@@ -547,19 +549,19 @@
 
                                                             @if (($today_search == $item->teacher_date or Carbon\Carbon::parse($item->teacher_time, Auth::guard('teacher')->user()->timezone)->lessThan(
                                                                 Carbon\Carbon::parse(now(Auth::guard('teacher')->user()->timezone))->addMinutes(5))) and ($item->status == '1' or $item->status == '2') and is_null($item->t_start_at) and $item->type != 3)
-                                                             @if($item->member_course->count==0)
-                                                                        <a class="dropdown-item cancel__btn"
-                                                                           href="javascript:void(0);"
-                                                                           data-bs-toggle="modal" data-bs-target="#modalTop"
-                                                                           data-class_date="{{ $item->teacher_date }}"
-                                                                           data-class_time="{{ $item->teacher_time }}"
-                                                                           data-parent_id="{{ $item->parent_id }}"
-                                                                           data-type="{{$item->type}}"
-                                                                           data-course_type="{{$item->parent->course_type}}"
-                                                                           data-class_id="{{ $item->id }}"><i
-                                                                                class='bx bxs-user-x me-1'></i>
-                                                                            Cancel</a>
-                                                             @endif
+                                                                @if($item->member_course->count==0)
+                                                                    <a class="dropdown-item cancel__btn"
+                                                                       href="javascript:void(0);"
+                                                                       data-bs-toggle="modal" data-bs-target="#modalTop"
+                                                                       data-class_date="{{ $item->teacher_date }}"
+                                                                       data-class_time="{{ $item->teacher_time }}"
+                                                                       data-parent_id="{{ $item->parent_id }}"
+                                                                       data-type="{{$item->type}}"
+                                                                       data-course_type="{{$item->parent->course_type}}"
+                                                                       data-class_id="{{ $item->id }}"><i
+                                                                            class='bx bxs-user-x me-1'></i>
+                                                                        Cancel</a>
+                                                                @endif
                                                             @endif
 
                                                             @if($item->status == 2 and !is_null($item->t_start_at))
@@ -756,7 +758,7 @@
                 e.preventDefault()
                 let enterLink = $(this).attr('href')
                 window.open(enterLink, "_blank");
-                setTimeout(function(){
+                setTimeout(function () {
                     location.reload();
                 }, 3000);
             })
