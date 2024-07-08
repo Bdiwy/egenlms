@@ -411,42 +411,47 @@ public function getTeacherSchedule($teacher_id)
 //       return $id = Auth::guard('student')->user()->id;
         $sname = student_name($id);
         $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'ASC')->paginate(30);
+        $groupsession = GroupSessions::select('student_date', 'student_time', 'student_id', 'duration', 'status', 'session_id')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'ASC')->paginate(30);
+
         $students =FamilyMembers::where('parent_id',$parentid)->get();
-        return view('student.views.history', compact('data','students', 'sname'));
+        return view('student.views.history', compact('data', 'groupsession', 'students', 'sname'));
     }
     public function history_fillter(Request $request)
     {
         $filter = $request->filter;
-            $parentid = $this->id();
-            $students = FamilyMembers::where('parent_id', $parentid)->get();
-            // Get the student's ID from the request
-            $id = $request->id;
-            // Get the student's name
+        $parentid = $this->id();
+        $students = FamilyMembers::where('parent_id', $parentid)->get();
+        // Get the student's ID from the request
+        $id = $request->id;
+        // Get the student's name
 
-          if (is_null($filter)){
-              $sname = "All Student";
-          } else {
-              $sname = student_name($filter);
-          }
-            // Retrieve historical data if student ID is provided
-            $data = $data = MemberCourseDetails::where([
+        if (is_null($filter)) {
+            $sname = "All Student";
+        } else {
+            $sname = student_name($filter);
+        }
+        // Retrieve historical data if student ID is provided
+        $data = MemberCourseDetails::where([
+            ['status', '!=', '1'],
+            ['parent_id', $parentid]
+        ])->whereIn('class_status', ['1', '2'])
+            ->orderBy('student_date', 'DESC')
+            ->paginate(30);
+        $groupsession = GroupSessions::select('student_date', 'student_time', 'student_id', 'duration', 'status', 'session_id')->where([['status', '!=', '1'], ['parent_id', $parentid]])->orderBy('student_date', 'ASC')->paginate(30);
+
+        if ($filter) {
+            $data = MemberCourseDetails::where([
                 ['status', '!=', '1'],
-                ['parent_id', $parentid]
+                ['student_id', $filter]
             ])->whereIn('class_status', ['1', '2'])
                 ->orderBy('student_date', 'DESC')
                 ->paginate(30);
-            if ($filter) {
-                $data = MemberCourseDetails::where([
-                    ['status', '!=', '1'],
-                    ['student_id', $filter]
-                ])->whereIn('class_status', ['1', '2'])
-                    ->orderBy('student_date', 'DESC')
-                    ->paginate(30);
-            }
-            return view('student.views.history', compact('data', 'sname', 'students'));
+            $groupsession = GroupSessions::select('student_date', 'student_time', 'student_id', 'duration', 'status', 'session_id')->where([['status', '!=', '1'], ['student_id', $filter]])->orderBy('student_date', 'ASC')->paginate(30);
+
+        }
+        return view('student.views.history', compact('data', 'sname', 'students', 'groupsession'));
 
     }
-
     public function course_details($id)
     {
         // $sname = student_name($id);
