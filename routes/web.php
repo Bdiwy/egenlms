@@ -17,6 +17,11 @@ Route::get('/', function () {
     return redirect('/admin');
 });
 
+Route::get('/app-privacy', function () {
+    return view("app_privacy");
+});
+
+
 
 
 
