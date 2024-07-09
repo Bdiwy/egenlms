@@ -71,16 +71,22 @@ class Controller extends BaseController
         return $returning;
     }
 
-    public function sendNotificationWithData($title, $body, $data, $deviceTokens)
+    public function sendNotification($title, $body, $deviceTokens, $data = [], $priority = "default")
     {
-        return Larafirebase::withTitle($title)
-            ->withBody($body)
-            // ->withImage('https://firebase.google.com/images/social.png')
-            ->withAdditionalData($data)
-            ->withToken($deviceTokens) // You can use also withTopic
-            ->sendNotification();
+        foreach ($deviceTokens as $token) {
+            try {
+                Larafirebase::withTitle($title)
+                    ->withBody($body)
+                    ->withAdditionalData($data)
+                    // ->withPriority($priority)
+                    ->withToken($token) // You can use also withTopic
+                    ->sendNotification();
+            } catch (Exception $e) {
+                return $e;
+            }
+        }
+        return true;
     }
-
     /*
     public function sendPrivate($endpoint, $method, $numbers, $message)
     {
