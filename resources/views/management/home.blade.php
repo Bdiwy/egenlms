@@ -45,11 +45,11 @@
         <div class="row">
             <div class="col-md-6">
                 <div class="card">
-                       <div class="card-header collapsed " data-card-id="regularClasses">
+                    <div class="card-header collapsed " data-card-id="regularClasses">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
-                        <div>
-                            <h5 class="card-title mb-0">Regular Classes Report</h5>
-                        </div>
+                            <div>
+                                <h5 class="card-title mb-0">Regular Classes Report</h5>
+                            </div>
 
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
@@ -59,11 +59,11 @@
             </div>
             <div class="col-md-4 my-2 my-md-0">
                 <div class="card">
-                    <div class="card-header collapsed "  data-card-id="trialClasses">
+                    <div class="card-header collapsed " data-card-id="trialClasses">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
-                        <div>
-                            <h5 class="card-title mb-0">Trial Classes Report</h5>
-                        </div>
+                            <div>
+                                <h5 class="card-title mb-0">Trial Classes Report</h5>
+                            </div>
 
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
@@ -76,9 +76,9 @@
                 <div class="card">
                     <div class="card-header collapsed " data-card-id="helpers">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
-                        <div>
-                            <h5 class="card-title mb-0">Helpers</h5>
-                        </div>
+                            <div>
+                                <h5 class="card-title mb-0">Helpers</h5>
+                            </div>
 
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
@@ -90,12 +90,12 @@
 
             <!-- Tools -->
             <div class="mt-4 col-12">
-                <div class="card" >
-                    <div class="card-header collapsed " >
+                <div class="card">
+                    <div class="card-header collapsed ">
                         <a href="javascript:void(0);" class="d-flex justify-content-between card-collapsible">
-                        <div>
-                            <h5 class="card-title mb-0">Filter classes</h5>
-                        </div>
+                            <div>
+                                <h5 class="card-title mb-0">Filter classes</h5>
+                            </div>
 
                             <i class="tf-icons bx bx-chevron-down"></i></a>
                     </div>
@@ -104,8 +104,8 @@
                     <div class="card-body collapse">
                         <form action="{{ route('management.home') }}">
                             <input
-                                name="{{$type}}"
-                                value="{{$parameter}}" hidden>
+                                    name="{{$type}}"
+                                    value="{{$parameter}}" hidden>
                             <div class="row">
 
 
@@ -139,8 +139,8 @@
 
                                         @foreach ($teachers as $teacher)
                                             <option
-                                                @if (request()->has('teacher_id') && request()->teacher_id == $teacher->id) selected
-                                                @endif value="{{ $teacher->id }}">
+                                                    @if (request()->has('teacher_id') && request()->teacher_id == $teacher->id) selected
+                                                    @endif value="{{ $teacher->id }}">
                                                 {{ $teacher->first_name . ' ' . $teacher->last_name }}</option>
                                         @endforeach
                                     </select>
@@ -153,8 +153,8 @@
 
                                         @foreach ($families as $family)
                                             <option
-                                                @if (request()->has('student_id') && request()->student_id == $family->id) selected
-                                                @endif value="{{ $family->id }}">
+                                                    @if (request()->has('student_id') && request()->student_id == $family->id) selected
+                                                    @endif value="{{ $family->id }}">
                                                 {{ $family->first_name . ' ' . $family->last_name }}</option>
                                         @endforeach
                                     </select>
@@ -221,7 +221,7 @@
                                                 $isGroup = false;
                                             @endphp
                                             <a
-                                                href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
+                                                    href="{{ route('management.members.show', $item->student->id) }}">{{ $item->student->name }}</a>
                                             <div class="small">
                                                 @if($isfilter)
                                                     {{date('Y-m-d', strtotime($item->student_date))}}
@@ -233,7 +233,7 @@
                                     <td>
                                         @if (!is_null($item->teacher))
                                             <a
-                                                href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->last_name }}</a>
+                                                    href="{{ route('management.teachers.showy', $item->teacher->id) }}">{{ $item->teacher->first_name . ' ' . $item->teacher->last_name }}</a>
                                             <div class="small">@if($isfilter)
                                                     {{date('Y-m-d', strtotime($item->teacher_date))}}
                                                 @endif</div>
@@ -266,7 +266,7 @@
                                                 <a target="_blank" class="btn btn-label-success me-2"
                                                    data-session_id="{{ $item->id }}"
                                                    href="{{ route('management.session.classRoom', [base64_encode($item->id), '3']) }}"><i
-                                                        class='bx bx-door-open'></i>
+                                                            class='bx bx-door-open'></i>
                                                 </a>
                                             @endif
                                             <div class="dropdown">
@@ -277,20 +277,20 @@
                                                 </button>
                                                 <div class="dropdown-menu">
                                                     @if ($haspermissionClassAction)
-                                                    @php
-                                                                    if (is_null($item->group_id)) {
-                                                                        if ($item->parent->course_type == 0) {
-                                                                            $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
-                                                                        }
-                                                                    }
-                                                                @endphp
+                                                        @php
+                                                            if (is_null($item->group_id)) {
+                                                                if ($item->parent->course_type == 0) {
+                                                                    $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                                }
+                                                            }
+                                                        @endphp
                                                         @if(!($item->status == 1))
-                                                        <a class="dropdown-item reverseClass"
-                                                           data-csrf_token="{{ csrf_token() }}"
-                                                           data-session_id="{{ $item->id }}" href="#">
-                                                            <i class='bx bx-revision'></i>
-                                                            Reverse Action
-                                                        </a>
+                                                            <a class="dropdown-item reverseClass"
+                                                               data-csrf_token="{{ csrf_token() }}"
+                                                               data-session_id="{{ $item->id }}" href="#">
+                                                                <i class='bx bx-revision'></i>
+                                                                Reverse Action
+                                                            </a>
                                                         @endif
                                                         <a class="dropdown-item add-queue" data-bs-toggle="modal"
                                                            data-bs-target="#addQueueAction"
@@ -310,27 +310,9 @@
                                                         @endif
 
 
-                                                            <a class="dropdown-item cancelMarkClass"
-                                                               data-class_date="{{ $item->student_date }}"
-                                                               data-class_time="{{ $item->student_time }}"
-                                                               data-teacher_id="{{ $item->teacher_id }}"
-                                                               data-duration="{{ $item->duration }}"
-                                                               data-course_type="{{$item->parent->course_type}}"
-                                                                @if($item->type == 1)
-                                                               data-count="{{ $item->member_course->count }}"
-                                                               data-cancel_count="{{ $item->member_course->count_cancel }}"
-                                                               @if($item->parent->course_type == 0)
-                                                                   data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
-                                                               @endif
-                                                               @endif
-                                                               data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                               data-session_id="{{ $item->id }}"
-                                                               data-type="{{ $item->type }}"
-                                                               href="javascript:void(0);"><i class='bx bx-x'></i>
-                                                                Cancel Class</a>
+
 
                                                         @if (in_array($item->status, [1, 2]))
-
                                                             @php
                                                                 if (is_null($item->group_id)) {
                                                                     if ($item->parent->course_type == 0) {
@@ -338,34 +320,54 @@
                                                                 }
                                                                 }
                                                             @endphp
-
+                                                            @if (is_null($item->group_id))
+                                                                {
+                                                                <a class="dropdown-item cancelMarkClass"
+                                                                   data-class_date="{{ $item->student_date }}"
+                                                                   data-class_time="{{ $item->student_time }}"
+                                                                   data-teacher_id="{{ $item->teacher_id }}"
+                                                                   data-duration="{{ $item->duration }}"
+                                                                   data-course_type="{{$item->parent->course_type}}"
+                                                                   @if($item->type == 1)
+                                                                       data-count="{{ $item->member_course->count }}"
+                                                                   data-cancel_count="{{ $item->member_course->count_cancel }}"
+                                                                   @if($item->parent->course_type == 0)
+                                                                       data-invoice_date="{{$invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay()}}"
+                                                                   @endif
+                                                                   @endif
+                                                                   data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                                   data-session_id="{{ $item->id }}"
+                                                                   data-type="{{ $item->type }}"
+                                                                   href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                                    Cancel Class</a>
+                                                            @endif
                                                             <a class="dropdown-item markAsAbsent" data-bs-toggle="modal"
                                                                data-bs-target="#markAsabsent"
                                                                data-session_id="{{ $item->id }}"
                                                                data-session_type="{{$item->type}}"
                                                                href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                                 Absent Class</a>
-                                                                <a class="dropdown-item editClass"
-                                                                   data-bs-toggle="modal" data-bs-target="#editClass"
-                                                                   data-class_date="{{ $item->admin_date }}"
-                                                                   data-class_time="{{ $item->admin_time }}"
-                                                                   data-parent_id="{{ $item->parent_id }}"
-                                                                   data-teacher_id="{{ $item->teacher_id }}"
-                                                                   data-duration="{{ $item->duration }}"
-                                                                   data-session_id="{{ $item->id }}"
-                                                                   data-type="{{ $item->type }}"
-                                                                   href="javascript:void(0);"><i
+                                                            <a class="dropdown-item editClass"
+                                                               data-bs-toggle="modal" data-bs-target="#editClass"
+                                                               data-class_date="{{ $item->admin_date }}"
+                                                               data-class_time="{{ $item->admin_time }}"
+                                                               data-parent_id="{{ $item->parent_id }}"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-duration="{{ $item->duration }}"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-type="{{ $item->type }}"
+                                                               href="javascript:void(0);"><i
                                                                         class='bx bx-edit-alt'></i>
-                                                                    Edit Class</a>
-                                                                <a class="dropdown-item sendWhatsappMessage"
-                                                                                     data-bs-toggle="modal"
-                                                                                     data-bs-target="#sendWhatsappMessage"
-                                                                                     data-teacher_id="{{ $item->teacher_id }}"
-                                                                                     data-parent_id="{{ $item->parent_id }}"
-                                                                                     data-session_id="{{ $item->id }}"
-                                                                                     data-session-type="{{ $item->type }}"
-                                                                                     href="javascript:void(0);"><i class='bx bxs-send'></i>
-                                                                    Send WA Message</a>
+                                                                Edit Class</a>
+                                                            <a class="dropdown-item sendWhatsappMessage"
+                                                               data-bs-toggle="modal"
+                                                               data-bs-target="#sendWhatsappMessage"
+                                                               data-teacher_id="{{ $item->teacher_id }}"
+                                                               data-parent_id="{{ $item->parent_id }}"
+                                                               data-session_id="{{ $item->id }}"
+                                                               data-session-type="{{ $item->type }}"
+                                                               href="javascript:void(0);"><i class='bx bxs-send'></i>
+                                                                Send WA Message</a>
                                                         @endif
 
                                                     @endif
@@ -395,7 +397,7 @@
                                                     @endif
                                                     <a class="dropdown-item"
                                                        href="{{ route('management.ClassHistory', $item->id) }}"><i
-                                                            class='bx bxs-detail'></i>
+                                                                class='bx bxs-detail'></i>
                                                         More Actions</a>
                                                 </div>
                                             </div>

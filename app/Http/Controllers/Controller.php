@@ -690,7 +690,7 @@ class Controller extends BaseController
         }
     }
 
-    public function sendClassUpdateByAllMethods($session_id, $type, $newData = null, $newTime = null, $customMessage = null, $reciever = 0, $attendance = [], $new_teacher_id = null, $new_duration = null)
+    public function sendClassUpdateByAllMethods($session_id, $type, $newData = null, $newTime = null, $customMessage = null, $reciever = 0, $attendance = [], $new_teacher_id = null, $new_duration = null,$old_time=null)
     {
         // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
         // $reciever [0=>student, 1=>teacher]
@@ -878,19 +878,19 @@ class Controller extends BaseController
                     } else if ($type == "10") {
                         if ($language == '1') {
                             $AppMessage = "Class with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been updated"; # cancel
-                            $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* has been updated.\n" . "Session will be at " . (!is_null($newData) ? "*$newData* *$newTime*" : null) . " for " . $new_duration . " mins";
-                            $emailMessage = "<b>DETAILS OF LESSON</b><br><br>The session of *$studentName* at *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* has been updated.<br>" . "Session will be at " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " for " . $new_duration . " mins";
+                            $whatsappMessage = "*DETAILS OF LESSON*\n\nThe session of *$studentName* at *" . ($reciever == 0 ?  date('h:i A', strtotime($old_time)) :  date('h:i A', strtotime($old_time))) . "* has been updated.\n" . "Session will be at " . (!is_null($newData) ? "*$newData* *$newTime*" : null) . " for " . $new_duration . " mins";
+                            $emailMessage = "<b>DETAILS OF LESSON</b><br><br>The session of *$studentName* at *" . ($reciever == 0 ? date('h:i A', strtotime($old_time)) : date('h:i A', strtotime($old_time))) . "* has been updated.<br>" . "Session will be at " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " for " . $new_duration . " mins";
                         } elseif ($language == '2') {
                             // Arabic Messages
                             $newTime = date('h:i A', strtotime($newTime));
                             $AppMessage = "تم تحديث الحصة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar);
-                            $whatsappMessage = "*تفاصيل الدرس*\n\nتم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.\n" . "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) . " لمدة " . $new_duration . " دقيقة.";
-                            $emailMessage = "<b>تفاصيل الدرس</b><br><br>تم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? $studentTime : $teacherTime) . "*.<br>" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " لمدة " . $new_duration . " دقيقة.";
+                            $whatsappMessage = "*تفاصيل الدرس*\n\nتم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? date('h:i A', strtotime($old_time)) : date('h:i A', strtotime($old_time))) . "*.\n" . "ستكون الحصة في يوم " . (!is_null($newData) ? "*$newData* " : null) . " لمدة " . $new_duration . " دقيقة.";
+                            $emailMessage = "<b>تفاصيل الدرس</b><br><br>تم تحديث حصة *$studentName_ar* في الساعة *" . ($reciever == 0 ? date('h:i A', strtotime($old_time)) : date('h:i A', strtotime($old_time))) . "*.<br>" . "ستكون الحصة في " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " لمدة " . $new_duration . " دقيقة.";
                         } elseif ($language == '3') {
                             // French Messages
                             $AppMessage = "Le cours avec " . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'étudiant " . $studentName) . " a été mis à jour";
-                            $whatsappMessage = "*DÉTAILS DU COURS*\n\nLa session de *$studentName* à *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* a été mise à jour.\n" . "La session sera à " . (!is_null($newData) ? "*$newData* *$newTime*" : null) . " pour " . $new_duration . " minutes.";
-                            $emailMessage = "<b>DÉTAILS DU COURS</b><br><br>La session de *$studentName* à *" . ($reciever == 0 ? $studentTime : $teacherTime) . "* a été mise à jour.<br>" . "La session sera à " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " pour " . $new_duration . " minutes.";
+                            $whatsappMessage = "*DÉTAILS DU COURS*\n\nLa session de *$studentName* à *" . ($reciever == 0 ? date('h:i A', strtotime($old_time)) : date('h:i A', strtotime($old_time)) ). "* a été mise à jour.\n" . "La session sera à " . (!is_null($newData) ? "*$newData* *$newTime*" : null) . " pour " . $new_duration . " minutes.";
+                            $emailMessage = "<b>DÉTAILS DU COURS</b><br><br>La session de *$studentName* à *" . ($reciever == 0 ? date('h:i A', strtotime($old_time)) : date('h:i A', strtotime($old_time))) . "* a été mise à jour.<br>" . "La session sera à " . (!is_null($newData) ? "<b>$newData</b> <b>$newTime</b>" : null) . " pour " . $new_duration . " minutes.";
                         }
 
                         if (!is_null($new_teacher_id)) {
