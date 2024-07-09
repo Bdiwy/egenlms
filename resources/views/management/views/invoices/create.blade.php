@@ -430,8 +430,8 @@
                     totalCoursesDiscount / 100)) +
                 parseFloat(totalCoursesAdditionals);
 
-            $('.total_totalPrice').html('');
-            $('.total_totalPrice').html(totalPrice);
+            // $('.total_totalPrice').html('');
+            // $('.total_totalPrice').html(totalPrice);
 
             var totalPriceElements = document.querySelectorAll(".total_totalPrice");
 
@@ -454,13 +454,13 @@
             totalPrice = 0
 
             $('#select2_course_select option:selected').each(function () {
-                var dataValue = $(this).data("price");
+                var dataValue = parseFloat($(this).data("price")) || 0;
                 totalCoursesPrice += dataValue;
             });
 
-            totalCoursesFees = document.getElementById("course-invoice-item-fees").value; // courses fees
-            totalCoursesDiscount = document.getElementById("course-invoice-item-discount").value; // courses discount
-            totalCoursesAdd = document.getElementById("course-invoice-item-additional").value; // courses additional
+            totalCoursesFees = parseFloat(document.getElementById("course-invoice-item-fees").value) || 0; // courses fees
+            totalCoursesDiscount = parseFloat(document.getElementById("course-invoice-item-discount").value) || 0; // courses discount
+            totalCoursesAdd = parseFloat(document.getElementById("course-invoice-item-additional").value) || 0; // courses additional
 
             updateValues(totalCoursesPrice, totalCoursesFees, totalCoursesAdd, totalCoursesDiscount);
         }
