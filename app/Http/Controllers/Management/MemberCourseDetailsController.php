@@ -416,7 +416,7 @@ class MemberCourseDetailsController extends Controller
                     $member_course_id->groupSessions()->update(['status' => '8']);
                 } else if ($member_course_id->type == "1") {
 
-                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
+                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->where('status','1')->orderBy('student_date', 'DESC')->first();
                     $student = Student::find($last_session->parent_id);
                     if ($student->course_type == 2) {
                         $distinct_course_ids = MemberCourse::select('id')
@@ -640,7 +640,7 @@ class MemberCourseDetailsController extends Controller
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                     $member_course_id->groupSessions()->update(['status' => $request->absent_by]);
                 } else if ($member_course_id->type == "1") {
-                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
+                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->where('status','1')->orderBy('student_date', 'DESC')->first();
                     $student = Student::find($last_session->parent_id);
                     if ($student->course_type == 2) {
                         $distinct_course_ids = MemberCourse::select('id')
