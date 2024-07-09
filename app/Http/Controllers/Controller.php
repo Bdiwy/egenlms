@@ -137,15 +137,6 @@ class Controller extends BaseController
     }
 */
 
-    public function sendNotification($title, $body, $deviceTokens)
-    {
-        return Larafirebase::withTitle($title)
-            ->withBody($body)
-            // ->withImage('https://firebase.google.com/images/social.png')
-            ->withToken($deviceTokens) // You can use also withTopic
-            ->sendNotification();
-    }
-
     public function sendInvoiceNotificationByAllMethods($parent_id, $invoice_id, $type = null, $paymentType = null, $system_notify = "invoice")
     {
         $parent = Student::find($parent_id);
