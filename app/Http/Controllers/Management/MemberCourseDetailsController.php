@@ -1071,6 +1071,8 @@ class MemberCourseDetailsController extends Controller
             ]);
 
             $session = MemberCourseDetails::findOrFail($request->session_id);
+            $old_student_time=carbon::parse('H:i',$session->student_time);
+            $old_teacher_time=carbon::parse('H:i',$session->teacher_time);
             $teacher_tz = teacher_tz($request->teacher_id);
             $duration_diff = $request->duration - $session->duration;
             $request->date = $session->student_date;
@@ -1130,8 +1132,8 @@ class MemberCourseDetailsController extends Controller
                 ]);
             }
 
-            $this->sendClassUpdateByAllMethods($session->id, 10, $student_datetime->format("Y-m-d"), $student_datetime->format("H:i"), new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration);
-            $this->sendClassUpdateByAllMethods($session->id, 10, $teacher_datetime->format("Y-m-d"), $teacher_datetime->format("H:i"), reciever: 1, new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration);
+            $this->sendClassUpdateByAllMethods($session->id, 10, $student_datetime->format("Y-m-d"), $student_datetime->format("H:i"), new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration,old_time: $old_student_time);
+            $this->sendClassUpdateByAllMethods($session->id, 10, $teacher_datetime->format("Y-m-d"), $teacher_datetime->format("H:i"), reciever: 1, new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration,old_time: $old_teacher_time);
 
             DB::commit();
             session()->flash('success', "Session Updated Successfully");
