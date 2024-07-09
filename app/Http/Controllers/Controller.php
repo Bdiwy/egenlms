@@ -298,7 +298,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent->id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Invoice", "Unpaid Invoice", $fcmToken->token);
+                $this->sendNotification("Invoice", "Unpaid Invoice", json_decode($fcmToken->token), ["screen" => "invoices", "id" => "$invoice->id"], priority: "high");
             }
 
             UserNotifay::create([
@@ -523,7 +523,12 @@ class Controller extends BaseController
                     # 1=>student {||} 2=>teacher
                     $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
                     if (!is_null($fcmToken)) {
-                        $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
+                        $this->sendNotification(
+                            "Class reminder",
+                            $appNotification,
+                            json_decode($fcmToken->token),
+                            ["screen" => "home"]
+                        );
                     }
                     UserNotifay::create([
                         "user_id" => $parent_id,
@@ -644,7 +649,12 @@ class Controller extends BaseController
                 # 1=>student {||} 2=>teacher
                 $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
                 if (!is_null($fcmToken)) {
-                    $this->sendNotification("Class reminder", $appNotification, $fcmToken->token);
+                    $this->sendNotification(
+                        "Class reminder",
+                        $appNotification,
+                        json_decode($fcmToken->token),
+                        ["screen" => "home"]
+                    );
                 }
                 UserNotifay::create([
                     "user_id" => $parent_id,
@@ -946,7 +956,7 @@ class Controller extends BaseController
                     # 1=>student {||} 2=>teacher
                     $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
                     if (!is_null($fcmToken)) {
-                        $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+                        $this->sendNotification("Class notification", $AppMessage, json_decode($fcmToken->token), $add_data, priority: "high");
                     }
                     UserNotifay::create([
                         "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
@@ -1228,7 +1238,7 @@ class Controller extends BaseController
                 # 1=>student {||} 2=>teacher
                 $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
                 if (!is_null($fcmToken)) {
-                    $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+                    $this->sendNotification("Class notification", $AppMessage, json_decode($fcmToken->token), [], priority: "high");
                 }
                 UserNotifay::create([
                     "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
@@ -2492,7 +2502,7 @@ class Controller extends BaseController
             $fcmToken = fmcToken::select('token')->where([['user_id', $reciever == 0 ? $parent_id : $teacher_id], ['user_type', $reciever == 0 ? '1' : '2']])->first();
             if (!is_null($fcmToken)) {
 
-                $this->sendNotification("Course notification", $AppMessage, $fcmToken->token);
+                $this->sendNotification("Course notification", $AppMessage, json_decode($fcmToken->token));
             }
             UserNotifay::create([
                 "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
@@ -2684,7 +2694,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $parent_id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+                $this->sendNotification("Status notification", $AppMessage, json_decode($fcmToken->token), priority: "high");
             }
             UserNotifay::create([
                 "user_id" => $parent_id,
@@ -2741,7 +2751,7 @@ class Controller extends BaseController
             # 1=>student {||} 2=>teacher
             $fcmToken = fmcToken::select('token')->where([['user_id', $teacher_id], ['user_type', '1']])->first();
             if (!is_null($fcmToken)) {
-                $this->sendNotification("Class notification", $AppMessage, $fcmToken->token);
+                $this->sendNotification("Salary notification", $AppMessage, json_decode($fcmToken->token), priority: "high");
             }
             UserNotifay::create([
                 "user_id" => $teacher_id,
