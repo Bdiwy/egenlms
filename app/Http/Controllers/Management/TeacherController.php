@@ -524,7 +524,7 @@ class TeacherController extends Controller
 
                                     $newIndex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), parent_tz($member_course->parent_id), teacher_tz($member_course->teacher_id));
                                     foreach ($arry[$newIndex] as $quart => $data) {
-                                        if (!is_null($data)) {
+                                        if (!is_null($data) && !array_key_exists("availability", $data)) {
                                             $pair1 = [$member_course->family_member_id, $data["student_id"]];
                                             $pair2 = [$data["student_id"], $member_course->family_member_id];
                                             if (!in_array($pair1, $conflicted_ids) && !in_array($pair2, $conflicted_ids)) {
