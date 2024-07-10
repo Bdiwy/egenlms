@@ -321,7 +321,6 @@
                                                                 }
                                                             @endphp
                                                             @if (is_null($item->group_id))
-                                                                {
                                                                 <a class="dropdown-item cancelMarkClass"
                                                                    data-class_date="{{ $item->student_date }}"
                                                                    data-class_time="{{ $item->student_time }}"

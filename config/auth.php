@@ -59,6 +59,10 @@ return [
             'driver' => 'jwt',
             'provider' => 'teachers',
         ],
+        'management-api' => [
+            'driver' => 'jwt',
+            'provider' => 'users',
+        ],
     ],
 
     /*
@@ -126,7 +130,7 @@ return [
             'table' => 'password_resets',
             'expire' => 60,
             'throttle' => 60,
-        ],'admins' => [
+        ], 'admins' => [
             'provider' => 'admins',
             'table' => 'admins',
             'expire' => 60,
