@@ -22,10 +22,10 @@ class HomeController extends ApiBaseController
         foreach ($whatsapp_reviews as $review) {
             switch ($review->user_type) {
                 case 0:
-                    $user = Student::select('id', 'group_id', 'group_name')->find($review->user_id);
+                    $user = Student::select('id', 'group_id', 'group_name', 'phone')->find($review->user_id);
                     break;
                 case 1:
-                    $user = Teacher::select('id', 'group_id', 'group_name')->find($review->user_id);
+                    $user = Teacher::select('id', 'group_id', 'group_name', 'phone')->find($review->user_id);
                     break;
 
                 case 2:
@@ -33,7 +33,7 @@ class HomeController extends ApiBaseController
                     break;
 
                 default:
-                    $user = Student::select('id', 'group_id', 'group_name')->find($review->user_id);
+                    $user = Student::select('id', 'group_id', 'group_name', 'phone')->find($review->user_id);
             }
 
             if (!is_null($user)) {
