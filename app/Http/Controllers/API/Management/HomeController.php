@@ -36,8 +36,8 @@ class HomeController extends ApiBaseController
                     $user = Student::select('id', 'group_id', 'group_name', 'phone')->find($review->user_id);
             }
 
-            if (!is_null($user) and !($user instanceof Student)) {
-                if (!is_null($user->group_name)) {
+            if (!is_null($user)) {
+                if (!is_null($user->group_name) && !is_null($user->phone)) {
                     $groupID = $this->getGroupId($user->group_name, $user->phone);
                     $data = [
                         "group_id" => $groupID

@@ -60,4 +60,8 @@ class Invoice extends Model
     {
         return $this->hasMany(Invoice::class, 'belong_to', 'serial');
     }
+    public function payment_mode()
+    {
+        return $this->hasOne(Payment_mode::class, 'id', 'gateway');
+    }
 }

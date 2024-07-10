@@ -3,7 +3,6 @@
 use App\Http\Controllers\API\Teacher\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\Teacher\AuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,30 +18,53 @@ use App\Http\Controllers\API\Teacher\AuthController;
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
 // });
-Route::prefix('teacher')->group(function () {
-    Route::controller(AuthController::class)->group(function () {
-        Route::post('login', 'login');
-        Route::post('register', 'register');
-        Route::post('logout', 'logout');
-        Route::post('refresh', 'refresh');
-        Route::get('me', [AuthController::class, 'me']);
+Route::prefix('/teacher')->controller(HomeController::class)->group(function () {
+    Route::post('home', 'home');
+    Route::post('filter', 'filter');
+    Route::post('privacy-policy', 'privacyAndPolicy');
+
+    Route::prefix('session')->group(function () {
+        Route::post('cancel', 'cancelRequest');
+        Route::post('end', 'endClass');
+        Route::post('absent', 'absentClass');
+        Route::post('cancel/set_seen', 'set_request_seen');
+        Route::post('cancel/action', 'cancel_action');
     });
-    
-    Route::prefix('auth')->controller(HomeController::class)->group(function () {
-        Route::post('home-page', 'homePage');
-        // TimeTablePage
-        Route::get('time-table-page', 'TimeTablePage');
-        Route::post('cancel-request','cancelRequest');
-        Route::post('get-requests', 'get_request_cancel');
 
-        Route::post('set-requests', 'set_request_seen');
-        Route::post('enter-class', 'set_enter_class');
-        Route::post('end-class', 'classes_end');
-        Route::post('absent-class', 'classes_absent');
-        Route::post('approve-request', 'approve_request');
+    Route::post('notifications/get', 'getNotifications');
+    Route::post('set_seen', 'set_seen');
 
-        Route::post('save-token-fmc', 'save_token');
-        Route::get('get-all-notify', 'UserNotifay');
+    Route::post('schedule', 'getSchedule');
 
+    Route::prefix('profile')->group(function () {
+        Route::prefix('profile_family')->group(function () {
+            Route::post('profile', 'profile');
+            Route::post('profile_edit', 'profileEdit');
+            Route::post('upload_image', 'uploadProfileImage');
+        });
+        Route::prefix('profile_students')->group(function () {
+            Route::post('profile', 'studentProfile');
+            Route::post('profile_edit', 'studentProfileEdit');
+            Route::post('upload_image', 'uploadStudentProfileImage');
+        });
     });
+
+    Route::prefix('reports')->group(function () {
+        Route::post('report_details', 'reportDetails');
+        Route::post('reports_by_family', 'reportDetailFamily');
+        Route::post('reports_by_family_specific', 'reportDetailFamilyByDateAndCourse');
+        Route::post('reports_by_student', 'reportDetailStudent');
+    });
+
+    // TimeTablePage
+    Route::get('student-time-table-page', 'TimeTablePage');
+    Route::post('enter-class', 'set_enter_class');
+    Route::post('subscription', 'subscription');
+    Route::post('approve-request', 'approve_request');
+
+    Route::post('save-token-fmc', 'save_token');
+    Route::get('get-all-notify', 'UserNotifay');
+    Route::post('get_users', 'getUsers');
 });
+
+Route::post('v1/family/forms/free_trial', [HomeController::class, 'freeTrial']);
