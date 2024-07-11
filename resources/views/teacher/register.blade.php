@@ -215,8 +215,8 @@
                             <input type="hidden" name="countryCode" id="hiddenCountryCode">
                             <div class="d-flex justif-content-inline mt-4">
                                 <button type="submit" class="btn btn-primary mt-4 sbmit_btn">Submit</button>
-                                <div class="g-recaptcha ms-5" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
-                                </div>
+                                <input type="hidden" id="recaptchaToken" name="recaptcha_response">
+
 
                             </div>
                         </form>
@@ -244,8 +244,19 @@
     @include('student.includes.scripts')
     <!-- END GLOBAL MANDATORY SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script src="https://www.google.com/recaptcha/api.js?render={{env('RECAPTCHA_SITE_KEY')}}"></script>
 
+    <script>
+        grecaptcha.ready(function() {
+            document.getElementById('login-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                grecaptcha.execute('{{ env('RECAPTCHA_SITE_KEY') }}', {action: 'login'}).then(function(token) {
+                    document.getElementById('recaptchaToken').value = token;
+                    document.getElementById('login-form').submit();
+                });
+            });
+        });
+    </script>
     <script>
         $(function() {
             const input = document.querySelector("#phone");
