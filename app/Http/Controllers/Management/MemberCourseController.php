@@ -177,6 +177,7 @@ class MemberCourseController extends Controller
         // $answers = OrderImportantInfoResource::collection($order->important_questions);
         return response()->json($schedule);
     }
+
     public function getCourseSchedules($id)
     {
         $member_course = DefaultMemberCourse::withTrashed()->find($id);
@@ -185,6 +186,7 @@ class MemberCourseController extends Controller
         // $answers = OrderImportantInfoResource::collection($order->important_questions);
         return response()->json($schedule);
     }
+
     public function checkScheduleAvailability(Request $request)
     {
         //            return $request;
@@ -1073,6 +1075,7 @@ class MemberCourseController extends Controller
             return redirect()->back();
         }
     }
+
     public function store_free_course(Request $request, $id, $student_id)
     {
         // return $request;
@@ -1346,9 +1349,10 @@ class MemberCourseController extends Controller
         // return $data['UserInfo']->parent;
         return view('management.views.' . $this->resources . '.show', compact('data', 'resource'));
     }
+
     public function assignInvoice(Request $request)
     {
-        //        return $request;
+
         $request->validate([
             'invoice' => 'required',
             'course_id' => 'required',
@@ -1356,6 +1360,7 @@ class MemberCourseController extends Controller
         $course_is_select = MemberCourse::findOrFail($request->course_id);
         $course_is_select->update(['has_invoice' => $request->invoice]);
         $invoice = Invoice::findOrFail($request->invoice);
+        $invoice->update(['price' => $invoice->price + $course_is_select->price]);
         $existingCourseIds = $invoice->member_course_id ?? []; // Assuming 'courses' is the JSON column
 
         // Add the new course ID to the array if it doesn't already exist
@@ -1368,6 +1373,7 @@ class MemberCourseController extends Controller
         $invoice->save();
         return redirect()->back()->with('session', 'assign is successfully');
     }
+
     public function member_courses($id)
     {
         $UserInfo = MemberCourse::findOrFail($id);
@@ -1538,7 +1544,7 @@ class MemberCourseController extends Controller
             }
             $data_shows = MemberCourse::with(['member_course_details' => function ($query) {
                 $query->orderBy('student_date', 'ASC');
-            }])->whereIn('status', [0, 1, 2,-1])->whereIn('family_member_id', $id_student)->get();
+            }])->whereIn('status', [0, 1, 2, -1])->whereIn('family_member_id', $id_student)->get();
 
             $sum = 0;
             $array_all = [];
@@ -1758,11 +1764,11 @@ class MemberCourseController extends Controller
                     }
                 }
             }
-            $stop_s = Stop::where('student_id', $student_id)->where('note',$course_member->id)->first();
-            if($course_member->status=='-1'){
+            $stop_s = Stop::where('student_id', $student_id)->where('note', $course_member->id)->first();
+            if ($course_member->status == '-1') {
                 $inputs['status'] = $stop_s->status;
                 $stop_s->delete();
-            }else{
+            } else {
                 $inputs['status'] = $old__status;
             }
             // create member course
@@ -2076,6 +2082,7 @@ class MemberCourseController extends Controller
         session()->flash('danger', "Error");
         return redirect()->back();
     }
+
     public function mark_as_stop($id)
     {
         $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
@@ -2099,7 +2106,7 @@ class MemberCourseController extends Controller
             MemberCourseDetails::where('member_course_id', $id)->update([
                 'class_status' => '-1'
             ]);
-            MemberCourseDetails::where([['status', '1'], ['member_course_id',$id]])->forceDelete();
+            MemberCourseDetails::where([['status', '1'], ['member_course_id', $id]])->forceDelete();
             session()->flash('success', "Updated successfully");
             return redirect()->back();
         }
@@ -2107,6 +2114,7 @@ class MemberCourseController extends Controller
         session()->flash('danger', "Error");
         return redirect()->back();
     }
+
     // create_new_copy
 
     public function mark_as_completed($id)
