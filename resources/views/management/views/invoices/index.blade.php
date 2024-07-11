@@ -1,4 +1,4 @@
-@php use App\Models\Invoice; @endphp
+        @php use App\Models\Invoice; @endphp
 @php use Carbon\Carbon; @endphp
 @extends('management.layouts.app')
 @php
@@ -33,8 +33,8 @@
                         <div class="row">
 
                             <div class="d-flex flex-end ">
-                                <div class="d-flex align-items-center col-6">{{ $titleOfTable }}</div>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center col-8 h4">{{ $titleOfTable }}</div>
+                                <div class="d-flex align-items-end">
                                     <form id="myForm" action="{{ route('management.invoices.index') }}" method="GET" class="input-group d-flex align-items-center ">
                                         <input type="hidden"  name="status" value="{{ request('status') }}">
 
@@ -48,7 +48,7 @@
                                                     {{$_GET['status']}}  Invoices
                                                 @else
                                                     Filter
-                                                  @endif
+                                                @endif
                                             </span>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
@@ -114,7 +114,7 @@
                             </div>
                         </div>
                     </div>
-                    <table class="table table-striped">
+                    <table class="table table-striped mt-4">
                         <thead>
                         <tr>
                             <th scope="col" width="5%"> #</th>

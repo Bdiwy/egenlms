@@ -319,6 +319,14 @@ class FamilyMemberController extends Controller
                 }
                 MemberCourseDetails::where([['status', '1'], ['member_course_id', $course->id]])->forceDelete();
             }
+            Stopstudent::create([
+                'parent_id' => $data->parent->id,
+                'student_id' => $id,
+                'user_id' => Auth::user()->id,
+                'courses_status' => $course_status,
+                'returned_at' => $request->date,
+                'note' => $request->note
+            ]);
 
             DB::commit();
             session()->flash('success', "Stopped successfully");

@@ -74,19 +74,12 @@ class LoginController extends Controller
 
             $body = json_decode($response->getBody()->getContents());
 
-            \Log::info('reCAPTCHA response:', (array) $body);
-
             if ($body->success && $body->score >= 0.5) {
                 return true;
             } else {
-                \Log::warning('reCAPTCHA validation failed', [
-                    'score' => $body->score,
-                    'errors' => $body->{'error-codes'}
-                ]);
                 return false;
             }
         } catch (\Exception $e) {
-            \Log::error('reCAPTCHA request failed: ' . $e->getMessage());
             return false;
         }
     }

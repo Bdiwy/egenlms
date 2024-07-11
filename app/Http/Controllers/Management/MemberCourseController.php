@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Management;
 use App\Models\Conflicts;
 use App\Models\DefaultMemberCourse;
 use App\Models\Schedule_request;
+use App\Models\Stop;
 use DateTime;
 use Exception;
 use Spatie\Activitylog\Models\Activity;
@@ -1537,7 +1538,7 @@ class MemberCourseController extends Controller
             }
             $data_shows = MemberCourse::with(['member_course_details' => function ($query) {
                 $query->orderBy('student_date', 'ASC');
-            }])->whereIn('status', [0, 1, 2])->whereIn('family_member_id', $id_student)->get();
+            }])->whereIn('status', [0, 1, 2,-1])->whereIn('family_member_id', $id_student)->get();
 
             $sum = 0;
             $array_all = [];
@@ -1613,7 +1614,6 @@ class MemberCourseController extends Controller
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
     {
-        //         return $request;
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -1626,7 +1626,6 @@ class MemberCourseController extends Controller
         ]);
         try {
             DB::beginTransaction();
-
             $course_member = MemberCourse::find($member_course_id);
             $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $member_course_id)->sum('duration');
             $max_course_duration = ($request->suggested_total_hours * 60) - $usedHours;
@@ -1759,13 +1758,20 @@ class MemberCourseController extends Controller
                     }
                 }
             }
+            $stop_s = Stop::where('student_id', $student_id)->where('note',$course_member->id)->first();
+            if($course_member->status=='-1'){
+                $inputs['status'] = $stop_s->status;
+                $stop_s->delete();
+            }else{
+                $inputs['status'] = $old__status;
+            }
             // create member course
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['price'] = $total_member_course_price;
             $inputs['start_date'] = $request['start_date'];
             $inputs['teacher_id'] = $request['teacher_id'];
             $inputs['course_id'] = $request['course_id'];
-            $inputs['status'] = $old__status;
+
             $inputs['stop_at'] = null;
             if (in_array(0, $request->course_edit_type)) {
                 $course_member->update($inputs);
@@ -2020,6 +2026,8 @@ class MemberCourseController extends Controller
             $this->mark_as_active($request->member_course_id);
         } elseif ($request->input('status') == 5) {
             $this->mark_as_completed($request->member_course_id);
+        } elseif ($request->input('status') == -1) {
+            $this->mark_as_stop($request->member_course_id);
         }
         // Redirect back or return a response as needed
         return back();
@@ -2068,7 +2076,37 @@ class MemberCourseController extends Controller
         session()->flash('danger', "Error");
         return redirect()->back();
     }
+    public function mark_as_stop($id)
+    {
+        $today = Carbon::parse(now(system_tz()))->format('Y-m-d');
+        $courses = MemberCourse::find($id);
+        Stop::create([
+            'parent_id' => $courses->parent->id,
+            'student_id' => $courses->family_member->id,
+            'user_id' => Auth::user()->id,
+            'courses_status' => $courses->status,
+            'status' => $courses->status,
+            'note' => $id
+        ]);
+        $courses->update([
+            'status' => '-1',
+            'stop_at' => $today
+        ]);
+        // if($data->has_invoice != 0){
+        $this->sendCourseUpdateByAllMethods($id, -1, courseupdate: "courseupdates_student", reciever: 0);
+        // }
+        if ($courses) {
+            MemberCourseDetails::where('member_course_id', $id)->update([
+                'class_status' => '-1'
+            ]);
+            MemberCourseDetails::where([['status', '1'], ['member_course_id',$id]])->forceDelete();
+            session()->flash('success', "Updated successfully");
+            return redirect()->back();
+        }
 
+        session()->flash('danger', "Error");
+        return redirect()->back();
+    }
     // create_new_copy
 
     public function mark_as_completed($id)

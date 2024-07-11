@@ -27,8 +27,8 @@
         <div class="card">
             <div class="d-flex justify-content-between">
 
-                <h5 class="card-header">Course Details @if($cancel_alert == 1)<span class="text-danger">
-You have reached the number of cancellations allowed </span>@endif</h5>
+                <h5 class="card-header">Course Details @if($cancel_alert == 1)
+                        <span class="text-danger">You have reached the number of cancellations allowed </span>@endif</h5>
                 @if (!is_null($data->deleted_at))
                     <div class="mt-3 me-3">
                             <form
@@ -645,6 +645,9 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                             <div class="col mb-3">
                                 <input type="hidden" name="course_id" id="course_id_form" value="">
                                 <select name="status" class="form-select" id="statement">
+                                    <option value="-1" @if ($data->status == -1) disabled @endif><i
+                                            class='bx bx-check'></i>Mark as Stop
+                                    </option>
                                     <option value="2" @if ($data->status == 2) disabled @endif><i
                                             class='bx bx-check'></i>Mark as Active & Unpaid
                                     </option>
