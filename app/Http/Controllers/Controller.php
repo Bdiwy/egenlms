@@ -2212,10 +2212,13 @@ class Controller extends BaseController
         }
         $student_schedule_msg = '';
         $student_schedule_whatsapp = '';
+        $student_schedule_msg_app='';
         foreach ($arrays as $entry) {
             // Concatenate the "value" and "time" properties into the result string
             $student_schedule_msg .= "<b>" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
             $student_schedule_whatsapp .= "*" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
+            $student_schedule_msg_app .= day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)" . ", ";
+
         }
         $student_schedule_msg = substr($student_schedule_msg, 0, -2);
         $student_schedule_whatsapp = substr($student_schedule_whatsapp, 0, -2);
@@ -2241,9 +2244,13 @@ class Controller extends BaseController
         $student_schedule_whatsapp_ar = substr($student_schedule_whatsapp_ar, 0, -2);
         $teacher_schedule_msg = '';
         $teacher_schedule_whatsapp = '';
+        $teacher_schedule_msg_app = '';
         foreach ($filteredArray_new as $entry) {
             $teacher_schedule_msg .= "<b>" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)</b>" . ", ";
             $teacher_schedule_whatsapp .= "*" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)*" . ", ";
+            $teacher_schedule_msg_app .=  day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)" . ", ";
+
+
         }
         $teacher_schedule_msg = substr($teacher_schedule_msg, 0, -2);
         $teacher_schedule_whatsapp = substr($teacher_schedule_whatsapp, 0, -2);
@@ -2291,7 +2298,7 @@ class Controller extends BaseController
 
         if (is_null($customMessage)) {
             if ($language == '1') {
-                $AppMessage = "Course Update, Your course" . $courseName . "with" . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been marked as ";
+                $AppMessage = "Course Update, Your course " . $courseName . " with " . ($reciever == 0 ? "Teacher " . $teacherName : "Student " . $studentName) . " has been marked as ";
                 $whatsappMessage = "*Course Update*\nThe course you are registered \nYour course : *$courseName*\n*" . "Student " . $studentName . "*\n* has been marked as ";
                 $emailMessage = "<b>Course Update </b>";
             } elseif ($language == '2') {
@@ -2504,7 +2511,7 @@ class Controller extends BaseController
 
                 $this->sendNotification("Course notification", $AppMessage, json_decode($fcmToken->token));
             }
-            $schedual = ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));
+            $schedual = ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg_app) : str_replace(',', "\n", $teacher_schedule_msg_app));
 
             UserNotifay::create([
                 "user_id" => $reciever == 0 ? $parent_id : $teacher_id,
@@ -2589,7 +2596,7 @@ class Controller extends BaseController
             if ($flag == 0) {
                 // waiting
                 if ($languge == '1') {
-                    $AppMessage =  $parentName . "Your Account is Created Successfuly";
+                    $AppMessage =  $parentName . " Your Account is Created Successfuly";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course." . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . " We're delighted to inform you that your account has been successfully created! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course.! ";
                 }
@@ -2608,7 +2615,7 @@ class Controller extends BaseController
             } elseif ($status == "Active") {
                 // canceled class / cancel request approved
                 if ($languge == '1') {
-                    $AppMessage = $parentName . "Your Account is Active Successfuly";
+                    $AppMessage = $parentName . " Your Account is Active Successfuly";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course" . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . "We're delighted to inform you that your account has been successfully created and is now active! Congratulations on taking this step toward furthering your knowledge and skills by enrolling in a new course ";
                 }
@@ -2628,7 +2635,7 @@ class Controller extends BaseController
 
                 // canceled class / cancel request approved
                 if ($languge == '1') {
-                    $AppMessage = $parentName . "Your Account has been deactivated.";
+                    $AppMessage = $parentName . " Your Account has been deactivated.";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us. " . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . "We regret to inform you that your account has been deactivated. If you have any concerns or questions regarding this deactivation, please don't hesitate to contact us.";
                 }
@@ -2647,7 +2654,7 @@ class Controller extends BaseController
             } elseif ($status == "Suspended") {
                 // canceled class / cancel request approved
                 if ($languge == '1') {
-                    $AppMessage = $parentName . "Your Account has been Suspended";
+                    $AppMessage = $parentName . " Your Account has been Suspended";
                     $whatsappMessage = "*Assalam Alaikum* , \n" . $parentName . " We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us" . "\n\n" . system_details()->company_name . " Support team";
                     $emailMessage = $parentName . "We regret to inform you that your account has been suspended. If you have any concerns or questions regarding this suspension, please don't hesitate to contact us ";
                 }

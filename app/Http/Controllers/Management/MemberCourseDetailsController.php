@@ -1060,6 +1060,7 @@ class MemberCourseDetailsController extends Controller
 
     public function edit_one_class(Request $request)
     {
+
         try {
             DB::beginTransaction();
             $request->validate([
@@ -1071,12 +1072,14 @@ class MemberCourseDetailsController extends Controller
             ]);
 
             $session = MemberCourseDetails::findOrFail($request->session_id);
-            $old_student_time=carbon::parse('H:i',$session->student_time);
-            $old_teacher_time=carbon::parse('H:i',$session->teacher_time);
-            $teacher_tz = teacher_tz($request->teacher_id);
+            $time_student = Carbon::createFromFormat('H:i:s', $session->student_time);
+            $time_teacher = Carbon::createFromFormat('H:i:s', $session->teacher_time);
+            $old_student_time = $time_student->format('H:i');
+            $old_teacher_time=$time_teacher->format('H:i');
+             $teacher_tz = teacher_tz($request->teacher_id);
             $duration_diff = $request->duration - $session->duration;
             $request->date = $session->student_date;
-            $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+                  $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
             if ($request->teacher_id != $session->teacher_id) {
                 $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, $teacher_tz));

@@ -84,10 +84,9 @@
                             @error('register-error')
                                 <div class="mt-2">Error</div>
                             @enderror
-                            <div class="g-recaptcha mb-3 ms-3" data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
-                            </div>
+                                <input type="hidden" id="recaptchaToken" name="recaptcha_response">
 
-                            <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Submit</button>
+                                <button class="mt-4 btn btn-primary d-grid w-100" id="submit">Submit</button>
                         </form>
                     </div>
                 </div>
@@ -101,8 +100,19 @@
     <!-- END GLOBAL MANDATORY SCRIPTS -->
     <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
     <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script src="https://www.google.com/recaptcha/api.js?render={{env('RECAPTCHA_SITE_KEY')}}"></script>
 
+    <script>
+        grecaptcha.ready(function() {
+            document.getElementById('login-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                grecaptcha.execute('{{ env('RECAPTCHA_SITE_KEY') }}', {action: 'login'}).then(function(token) {
+                    document.getElementById('recaptchaToken').value = token;
+                    document.getElementById('login-form').submit();
+                });
+            });
+        });
+    </script>
     <!-- BEGIN PAGE LEVEL PLUGINS/CUSTOM SCRIPTS -->
     @yield('scripts')
 
