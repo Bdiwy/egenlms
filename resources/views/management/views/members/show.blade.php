@@ -625,6 +625,8 @@
                                                     <td>
                                                         @if ($item->status == '0')
                                                             <span class="badge bg-label-danger">Inactive</span>
+                                                        @elseif($item->status == '-1')
+                                                            <span class="badge bg-label-danger">Stop</span>
                                                         @elseif($item->status == '1')
                                                             <span class="badge bg-label-primary">Active</span>
                                                         @elseif($item->status == '2')
@@ -1104,6 +1106,8 @@
                                 <div class="col mb-3">
                                     <input type="hidden" name="course_id" id="course_id_form" value="">
                                     <select name="status" class="form-select" id="statement">
+                                        <option id="status_n1" value="-1"><i class='bx bx-check'></i>Mark as Stop
+                                        </option>
                                         <option id="status_2" value="2"><i class='bx bx-check'></i>Mark as Active &
                                             Unpaid
                                         </option>
