@@ -498,8 +498,14 @@ class MemberCourseController extends Controller
                 }
                 $condition = $currentDate->format('Y-m-d') != $invoice_date->format('Y-m-d');
             } else if ($course_type == "1") {
+                $total_courses_hour_count = $parent->member_course()->whereIn('status', [0, 1, 2])->sum('total_hours');
+                if ($total_courses_hour_count + $request->suggested_total_hours > $parent->total_hour){
+                    session()->flash('danger', "total input hours is greater than parent hours");
+                    return redirect()->back();
+                }else{
+                    $condition = $total_course_duration < $max_course_duration;
+                }
 
-                $condition = $total_course_duration < $max_course_duration;
             } else if ($course_type == "2") {
                 // subscription
                 // Add condition to check if the current date is not equal to the date after four weeks
