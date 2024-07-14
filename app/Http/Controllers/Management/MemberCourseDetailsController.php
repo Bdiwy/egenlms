@@ -679,8 +679,9 @@ class MemberCourseDetailsController extends Controller
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                     $member_course_id->groupSessions()->update(['status' => $request->absent_by]);
                 } else if ($member_course_id->type == "1") {
+                    $parent_on = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
                     $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->where('status','1')->orderBy('student_date', 'DESC')->first();
-                    $student = Student::find($last_session->parent_id);
+                    $student = Student::find($parent_on->parent_id);
                     if ($student->course_type == 2) {
                         $distinct_course_ids = MemberCourse::select('id')
                             ->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
@@ -754,11 +755,11 @@ class MemberCourseDetailsController extends Controller
                             }
 
                         } else {
-                            if ($last_session->id == $request->class_id) {
-                                $course_member = MemberCourse::with('invoice')->find($last_session->member_course_id);
-                                $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $last_session->member_course_id)->sum('duration');
+                            if ($parent_on->id == $request->class_id) {
+                                $course_member = MemberCourse::with('invoice')->find($parent_on->member_course_id);
+                                $usedHours = MemberCourseDetails::whereIn('status', ['4', '8'])->where('member_course_id', $parent_on->member_course_id)->sum('duration');
                                 $max_course_duration = ($student->total_hour * 60) - $usedHours;
-                                $parent = Student::find($last_session->parent_id,);
+                                $parent = Student::find($parent_on->parent_id,);
                                 $parent_hour_rate = $parent->hour_rate; # total parent hours
                                 $course_type = $parent->course_type;
                                 $total_hour_parent_duration = $parent->total_hour * 60;
