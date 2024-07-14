@@ -680,7 +680,7 @@ class MemberCourseDetailsController extends Controller
                     $member_course_id->groupSessions()->update(['status' => $request->absent_by]);
                 } else if ($member_course_id->type == "1") {
                     $parent_on = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
-                    
+
                     $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->where('status','1')->orderBy('student_date', 'DESC')->first();
                     $student = Student::find($parent_on->parent_id);
                     if ($student->course_type == 2) {
