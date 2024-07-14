@@ -29,7 +29,13 @@
     </h4>
     @if ( $parent->course_type == '2')
         <h5 class="text-center">Available Hours Count <span
-                    class="badge bg-primary"> {{ $available_hours_count }}</span>
+                    class="badge bg-primary">
+                @if($available_hours_count > 0)
+                    {{ $available_hours_count }}
+                @else
+                    0
+                @endif
+             </span>
         </h5>
     @elseif($parent->course_type == '0' or $parent->course_type == '1')
         <h5 class="text-center">Courses Hours Count <span

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CourseChange;
 use App\Models\DefaultMemberCourse;
 use App\Models\Dropdowncourse;
 use DateTimeZone;
@@ -1827,8 +1828,9 @@ class Controller extends BaseController
         }
     }
 
-    public function renew_courseS($class_id)
+    public function renew_courseS($class_id,&$course_changes)
     {
+
         $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'teacher_id', 'parent_id', 'status')->find($class_id);
         $old_course = MemberCourse::find($course_memebr_id->member_course_id);
         $total_sessions = MemberCourseDetails::where('member_course_id', $course_memebr_id->member_course_id)->get();
@@ -2002,41 +2004,7 @@ class Controller extends BaseController
                 $classesinputs['member_course_id'] = $new_course->id;
                 MemberCourseDetails::create($classesinputs);
             }
-            if ($parent->invoice_payment_type == '1') {
-                //It is automatic invoice
-                $prfix = substr(system_details()->company_name, 0, 2);
-                $serialNumber = $prfix . random_int(10000, 99999);
-                while (Invoice::where('serial', $serialNumber)->exists()) {
-                    $serialNumber = $prfix . random_int(10000, 99999);
-                }
-                if (!is_null($old_course->has_invoice)) {
-                    if ($old_course->has_invoice != 0) {
-                        $new_invoice = $old_course->invoice->replicate();
-                        $new_invoice->serial = $serialNumber;
-                        $new_invoice->status = 0;
-                        $new_invoice->member_course_id = ["$new_course->id"];
-                        $new_invoice->due_date = date('Y-m-d', time());
-                        $new_invoice->save();
-                        $new_course->has_invoice = $new_invoice->id;
-                        $new_course->save();
-                    } else {
-                        $invoice = new Invoice();
-                        $invoice->serial = $serialNumber;
-                        $invoice->price = $new_course->price;
-                        $invoice->additional = 0;
-                        $invoice->discount = 0;
-                        $invoice->currency = $parent->currency;
-                        $invoice->fees = $parent->fees / 100;
-                        $invoice->status = 0;
-                        $invoice->due_date = date('Y-m-d', time());
-                        $invoice->parent_id = $parent->id;
-                        $invoice->member_course_id = ["$new_course->id"];
-                        $invoice->save();
-                        $new_course->has_invoice = $invoice->id;
-                        $new_course->save();
-                    }
-                }
-            }
+            $course_changes[] = $new_course->id;
 
             $studentName = $student_name->name; // Replace with actual data
             $emailMessage = "
@@ -2459,6 +2427,23 @@ class Controller extends BaseController
                         $whatsappMessage = ($reciever == 0 ? null : "Bonjour\n") . "*Mise à jour du cours* avec l'enseignant " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".\nLe professeur a changé et votre nouveau professeur est " . teacher_name($teacher_id) . "\n";
                         $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Mise à jour du cours* avec l'enseignant " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Le professeur a changé et votre nouveau professeur est " . teacher_name($teacher_id) . "<br>";
                     }
+                }
+            }elseif ($status == 1) {
+                if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
+                    $send_message_to_student_status_course = 1;
+                }
+                if ($language == '1') {
+                    $AppMessage .= "Stop";
+                    $whatsappMessage .= "*Stop*\n\n*" . system_details()->company_name . "* Support team";
+                    $emailMessage .= "<b>Stop</b><br>";
+                } elseif ($language == '2') {
+                    $AppMessage .= "توقف";
+                    $whatsappMessage .= "*توقف*\n\n*" . system_details()->company_name . "* فريق الدعم";
+                    $emailMessage .= "<b>توقف</b><br>";
+                } elseif ($language == '3') {
+                    $AppMessage .= "arrêter";
+                    $whatsappMessage .= "*arrêter*\n\n*" . system_details()->company_name . "* Équipe de support";
+                    $emailMessage .= "<b>arrêter</b><br>";
                 }
             }
             // $whatsappMessage .= "\nThe course schedule (in your local time) is:\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_msg) : str_replace(',', "\n", $teacher_schedule_msg));

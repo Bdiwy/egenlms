@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Models\CourseChange;
 use App\Models\DefaultMemberCourse;
 use Exception;
 use notify;
@@ -443,8 +444,45 @@ class MemberCourseDetailsController extends Controller
                             }
                         }
                         if ($student->total_hour <= $total) {
+                            $course_changes = [];
                             foreach ($course_member_ids as $studented) {
-                                $this->renew_courseS($studented);
+                                $this->renew_courseS($studented,$course_changes);
+                            }
+                            // Create one invoice only at the end of the loop
+                                if (!empty($course_changes)) {
+                                $parent = Student::select('invoice_payment_type', 'currency', 'fees', 'id')->find($member_course_id->parent_id);
+
+                                if ($parent->invoice_payment_type == '1') {
+                                    // It is automatic invoice
+                                    $prfix = substr(system_details()->company_name, 0, 2);
+                                    $serialNumber = $prfix . random_int(10000, 99999);
+                                    while (Invoice::where('serial', $serialNumber)->exists()) {
+                                        $serialNumber = $prfix . random_int(10000, 99999);
+                                    }
+
+                                    $new_invoice = new Invoice();
+                                    $new_invoice->serial = $serialNumber;
+                                    $new_invoice->price = array_sum(array_map(function($id) {
+                                        $course = MemberCourse::find($id);
+                                        return $course->price;
+                                    }, $course_changes)); // Sum the prices of all new courses
+                                    $new_invoice->additional = 0;
+                                    $new_invoice->discount = 0;
+                                    $new_invoice->currency = $parent->currency;
+                                    $new_invoice->fees = $parent->fees / 100;
+                                    $new_invoice->status = 0;
+                                    $new_invoice->due_date = date('Y-m-d', time());
+                                    $new_invoice->parent_id = $parent->id;
+                                    $new_invoice->member_course_id = $course_changes; // Assign the array of course IDs
+                                    $new_invoice->save();
+
+                                    // Update each new course with the invoice ID
+                                    foreach ($course_changes as $course_id) {
+                                        $new_course = MemberCourse::find($course_id);
+                                        $new_course->has_invoice = $new_invoice->id;
+                                        $new_course->save();
+                                    }
+                                }
                             }
                             foreach ($distinct_courses as $distinct_course) {
                                 if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
@@ -668,8 +706,45 @@ class MemberCourseDetailsController extends Controller
                             }
                         }
                         if ($student->total_hour <= $total) {
+                            $course_changes = [];
                             foreach ($course_member_ids as $studented) {
-                                $this->renew_courseS($studented);
+                                $this->renew_courseS($studented,$course_changes);
+                            }
+                            // Create one invoice only at the end of the loop
+                            if (!empty($course_changes)) {
+                                $parent = Student::select('invoice_payment_type', 'currency', 'fees', 'id')->find($member_course_id->parent_id);
+
+                                if ($parent->invoice_payment_type == '1') {
+                                    // It is automatic invoice
+                                    $prfix = substr(system_details()->company_name, 0, 2);
+                                    $serialNumber = $prfix . random_int(10000, 99999);
+                                    while (Invoice::where('serial', $serialNumber)->exists()) {
+                                        $serialNumber = $prfix . random_int(10000, 99999);
+                                    }
+
+                                    $new_invoice = new Invoice();
+                                    $new_invoice->serial = $serialNumber;
+                                    $new_invoice->price = array_sum(array_map(function($id) {
+                                        $course = MemberCourse::find($id);
+                                        return $course->price;
+                                    }, $course_changes)); // Sum the prices of all new courses
+                                    $new_invoice->additional = 0;
+                                    $new_invoice->discount = 0;
+                                    $new_invoice->currency = $parent->currency;
+                                    $new_invoice->fees = $parent->fees / 100;
+                                    $new_invoice->status = 0;
+                                    $new_invoice->due_date = date('Y-m-d', time());
+                                    $new_invoice->parent_id = $parent->id;
+                                    $new_invoice->member_course_id = $course_changes; // Assign the array of course IDs
+                                    $new_invoice->save();
+
+                                    // Update each new course with the invoice ID
+                                    foreach ($course_changes as $course_id) {
+                                        $new_course = MemberCourse::find($course_id);
+                                        $new_course->has_invoice = $new_invoice->id;
+                                        $new_course->save();
+                                    }
+                                }
                             }
                             foreach ($distinct_courses as $distinct_course) {
                                 if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
@@ -2073,10 +2148,10 @@ class MemberCourseDetailsController extends Controller
                 if ($detail->status == 8 || $detail->status == 4) {
                     $dura += ($detail->duration / 60);
                 }
-                if ($val < $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
+                if ($val < $total_hpours_student || in_array($detail->status, [8,2, 5,6, 4,7,9,10,11, 3])) {
                     $val += $detail->duration;
                     $mergedDetails[] = $detail;
-                } elseif ($sumduration_attand_absent < $total_duration_parent && $counter >= $total_hpours_student || in_array($detail->status, [8, 5, 4, 3,])) {
+                } elseif ($sumduration_attand_absent < $total_duration_parent && $counter >= $total_hpours_student || in_array($detail->status, [8,2, 5,6, 4,7,9,10,11, 3])) {
                     if ($detail->status == 1) {
                         $mergedDetails[] = $detail;
                         $data->update(['update_hours' => $dura]);
