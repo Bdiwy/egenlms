@@ -732,8 +732,12 @@ class HomeController extends Controller
                     $member_course_id->groupSessions()->whereNotIn('student_id', $request->attendance)->update(['status' => '4']);
                 } else {
                     if ($member_course_id->type != "2") {
-                        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                        $last_session = $total_course__sessions->last();
+                        $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                            ->where('status', '1')
+                            ->where('student_date', '>', $member_course_id->student_date)
+                            ->orderBy('student_date', 'DESC')
+                            ->get()
+                            ->isEmpty();
                         // $student = Student::where('course_type', 2)->first();
                         $student = $session->parent;
                         $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
@@ -813,7 +817,7 @@ class HomeController extends Controller
 
                             }
                         }
-                        else if  ($last_session->id == $request->class_id && $last_session->type == "1") {
+                        else if  ($last_session) {
                             $this->renew_course($request->class_id);
                         }
                     }
@@ -864,8 +868,12 @@ class HomeController extends Controller
             $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
             if (!is_null($member_course_id)) {
 
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-                $last_session = $total_course__sessions->last();
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                    ->where('status', '1')
+                    ->where('student_date', '>', $member_course_id->student_date)
+                    ->orderBy('student_date', 'DESC')
+                    ->get()
+                    ->isEmpty();
                 $student = $session->parent;
                 $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
                 $course_member_ids = [];
@@ -943,7 +951,7 @@ class HomeController extends Controller
 
                     }
                 }
-                else if  ($last_session->id == $request->class_id && $last_session->type == "1") {
+                else if  ($last_session) {
                     $this->renew_course($request->class_id);
                 }
             }
