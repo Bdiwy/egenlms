@@ -308,10 +308,6 @@
                                                                href="javascript:void(0);"><i class='bx bx-check'></i>
                                                                 Attend Class</a>
                                                         @endif
-
-
-
-
                                                         @if (in_array($item->status, [1, 2]))
                                                             @php
                                                                 if (is_null($item->group_id)) {
