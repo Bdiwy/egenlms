@@ -530,10 +530,9 @@ class StudentController extends Controller
 
         try {
 
-            if ($request->course_type == 0) {
-                $request->validate([
-                    'invoice_day' => 'required',
-                ]);
+            if ($request->course_type == 0 && is_null($request->invoice_day)) {
+                session()->flash("danger","invoice day is required");
+                return redirect()->back()->withInput();
             }
 
             ////////////////////email .///////////////////////
