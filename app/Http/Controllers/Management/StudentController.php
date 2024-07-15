@@ -415,7 +415,10 @@ class StudentController extends Controller
             'group_name' => 'nullable',
             'fees' => 'required|numeric|min:0'
         ]);
-
+        if ($request->course_type == 0 && is_null($request->invoice_day)) {
+            session()->flash("danger","invoice day is required");
+            return redirect()->back()->withInput();
+        }
         try {
 
             $item = Student::find($id);
