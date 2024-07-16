@@ -308,18 +308,15 @@
                                                                href="javascript:void(0);"><i class='bx bx-check'></i>
                                                                 Attend Class</a>
                                                         @endif
-
-
-
-
                                                         @if (in_array($item->status, [1, 2]))
                                                             @php
                                                                 if (is_null($item->group_id)) {
                                                                     if ($item->parent->course_type == 0) {
-                                                                    $invoice_day = Carbon::now()->setDay($item->parent->invoice_day);
+                                                                    $invoice_day = Carbon::parse($item->student_date)->setDay($item->parent->invoice_day);
                                                                 }
                                                                 }
                                                             @endphp
+
                                                             @if (is_null($item->group_id))
                                                                 <a class="dropdown-item cancelMarkClass"
                                                                    data-class_date="{{ $item->student_date }}"

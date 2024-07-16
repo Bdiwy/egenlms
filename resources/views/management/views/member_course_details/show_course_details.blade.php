@@ -300,7 +300,7 @@
                                                     @php
                                                         if (is_null($item->group_id)) {
                                                             if ($item->parent->course_type == 0) {
-                                                                $invoice_day = Carbon::now()->setDay(
+                                                                $invoice_day = Carbon::parse($item->student_date)->setDay(
                                                                     $item->parent->invoice_day,
                                                                 );
                                                             }
