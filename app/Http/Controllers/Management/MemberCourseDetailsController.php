@@ -674,7 +674,7 @@ class MemberCourseDetailsController extends Controller
         ]);
         try {
             DB::beginTransaction();
-            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
+            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'student_date','parent_id', 'id')->find($request->class_id);
 
             $member_course_id->update([
                 'status' => $request->absent_by,
@@ -691,7 +691,8 @@ class MemberCourseDetailsController extends Controller
                         ->where('student_date', '>', $member_course_id->student_date)
                         ->orderBy('student_date', 'DESC')
                         ->get()
-                        ->isEmpty();                    $student = Student::find($parent_on->parent_id);
+                        ->isEmpty();
+                    $student = Student::find($parent_on->parent_id);
                     if ($student->course_type == 2) {
                         $distinct_course_ids = MemberCourse::select('id')
                             ->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
@@ -886,7 +887,7 @@ class MemberCourseDetailsController extends Controller
                                 }
                             }
                         }
-                    } else if ($last_session) {
+                    } elseif ($last_session) {
 
                         $this->renew_course($request->class_id);
                     }
