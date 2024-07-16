@@ -324,7 +324,7 @@ class MemberCourseDetailsController extends Controller
         $array_ones = [];
         $dura = 0;
         $hours =
-            $Duration = 0;
+        $Duration = 0;
         $total_hpours_student = $data->total_hours * 60;
         foreach ($array_all as $arr_one) {
 
@@ -409,7 +409,7 @@ class MemberCourseDetailsController extends Controller
                 ]);
                 $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: []);
             }
-            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
+            $member_course_id = MemberCourseDetails::select('group_id', 'type','student_date', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
 
             if (!is_null($member_course_id)) {
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
@@ -417,7 +417,12 @@ class MemberCourseDetailsController extends Controller
                     $member_course_id->groupSessions()->update(['status' => '8']);
                 } else if ($member_course_id->type == "1") {
                     $parent_on = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
-                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->where('status','1')->orderBy('student_date', 'DESC')->first();
+                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                        ->where('status', '1')
+                        ->where('student_date', '>', $member_course_id->student_date)
+                        ->orderBy('student_date', 'DESC')
+                        ->get()
+                        ->isEmpty();
                     $student = Student::find($parent_on->parent_id);
                     if ($student->course_type == 2) {
                         $distinct_course_ids = MemberCourse::select('id')
@@ -446,10 +451,10 @@ class MemberCourseDetailsController extends Controller
                         if ($student->total_hour <= $total) {
                             $course_changes = [];
                             foreach ($course_member_ids as $studented) {
-                                $this->renew_courseS($studented,$course_changes);
+                                $this->renew_courseS($studented, $course_changes);
                             }
                             // Create one invoice only at the end of the loop
-                                if (!empty($course_changes)) {
+                            if (!empty($course_changes)) {
                                 $parent = Student::select('invoice_payment_type', 'currency', 'fees', 'id')->find($member_course_id->parent_id);
 
                                 if ($parent->invoice_payment_type == '1') {
@@ -462,7 +467,7 @@ class MemberCourseDetailsController extends Controller
 
                                     $new_invoice = new Invoice();
                                     $new_invoice->serial = $serialNumber;
-                                    $new_invoice->price = array_sum(array_map(function($id) {
+                                    $new_invoice->price = array_sum(array_map(function ($id) {
                                         $course = MemberCourse::find($id);
                                         return $course->price;
                                     }, $course_changes)); // Sum the prices of all new courses
@@ -612,7 +617,7 @@ class MemberCourseDetailsController extends Controller
                                 }
                             }
                         }
-                    } else if ($last_session->id == $request->class_id) {
+                    } else if ($last_session) {
                         $this->renew_course($request->class_id);
                     }
                 }
@@ -681,8 +686,12 @@ class MemberCourseDetailsController extends Controller
                 } else if ($member_course_id->type == "1") {
                     $parent_on = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
 
-                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->where('status','1')->orderBy('student_date', 'DESC')->first();
-                    $student = Student::find($parent_on->parent_id);
+                    $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                        ->where('status', '1')
+                        ->where('student_date', '>', $member_course_id->student_date)
+                        ->orderBy('student_date', 'DESC')
+                        ->get()
+                        ->isEmpty();                    $student = Student::find($parent_on->parent_id);
                     if ($student->course_type == 2) {
                         $distinct_course_ids = MemberCourse::select('id')
                             ->where('parent_id', $student->id)->whereIn('status', [1, 2])->pluck('id');
@@ -711,7 +720,7 @@ class MemberCourseDetailsController extends Controller
                         if ($student->total_hour <= $total) {
                             $course_changes = [];
                             foreach ($course_member_ids as $studented) {
-                                $this->renew_courseS($studented,$course_changes);
+                                $this->renew_courseS($studented, $course_changes);
                             }
                             // Create one invoice only at the end of the loop
                             if (!empty($course_changes)) {
@@ -727,7 +736,7 @@ class MemberCourseDetailsController extends Controller
 
                                     $new_invoice = new Invoice();
                                     $new_invoice->serial = $serialNumber;
-                                    $new_invoice->price = array_sum(array_map(function($id) {
+                                    $new_invoice->price = array_sum(array_map(function ($id) {
                                         $course = MemberCourse::find($id);
                                         return $course->price;
                                     }, $course_changes)); // Sum the prices of all new courses
@@ -877,7 +886,7 @@ class MemberCourseDetailsController extends Controller
                                 }
                             }
                         }
-                    } else if ($last_session->id == $request->class_id) {
+                    } else if ($last_session) {
 
                         $this->renew_course($request->class_id);
                     }
@@ -1153,11 +1162,11 @@ class MemberCourseDetailsController extends Controller
             $time_student = Carbon::createFromFormat('H:i:s', $session->student_time);
             $time_teacher = Carbon::createFromFormat('H:i:s', $session->teacher_time);
             $old_student_time = $time_student->format('H:i');
-            $old_teacher_time=$time_teacher->format('H:i');
-             $teacher_tz = teacher_tz($request->teacher_id);
+            $old_teacher_time = $time_teacher->format('H:i');
+            $teacher_tz = teacher_tz($request->teacher_id);
             $duration_diff = $request->duration - $session->duration;
             $request->date = $session->student_date;
-                  $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
+            $teacher_datetime = Carbon::createFromFormat('Y-m-d H:i', "$request->date $request->time");
 
             if ($request->teacher_id != $session->teacher_id) {
                 $teacher_datetime->addHours($this->getTimezoneDiff($session->teacher->timezone, $teacher_tz));
@@ -1213,8 +1222,8 @@ class MemberCourseDetailsController extends Controller
                 ]);
             }
 
-            $this->sendClassUpdateByAllMethods($session->id, 10, $student_datetime->format("Y-m-d"), $student_datetime->format("H:i"), new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration,old_time: $old_student_time);
-            $this->sendClassUpdateByAllMethods($session->id, 10, $teacher_datetime->format("Y-m-d"), $teacher_datetime->format("H:i"), reciever: 1, new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration,old_time: $old_teacher_time);
+            $this->sendClassUpdateByAllMethods($session->id, 10, $student_datetime->format("Y-m-d"), $student_datetime->format("H:i"), new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration, old_time: $old_student_time);
+            $this->sendClassUpdateByAllMethods($session->id, 10, $teacher_datetime->format("Y-m-d"), $teacher_datetime->format("H:i"), reciever: 1, new_teacher_id: $request->teacher_id != $session->teacher_id ? $request->teacher_id : null, new_duration: $request->duration, old_time: $old_teacher_time);
 
             DB::commit();
             session()->flash('success', "Session Updated Successfully");
@@ -1227,7 +1236,7 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
-
+//return $request;
         $request->validate([
             "cancel_by" => "required|numeric",
             "session_id" => "required|numeric",
@@ -1246,23 +1255,21 @@ class MemberCourseDetailsController extends Controller
             if (is_null($session->group_id)) {
                 $course = $session->member_course;
                 $course->update(['count_cancel' => $course->count_cancel + 1]);
-            } if ($request->makupclass == '2') {
-                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->session_id);
-                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
-                if ($last_session->id == $request->session_id) {
-                    $this->renew_course($request->session_id);
-                }
             }
-
             if ($request->makupclass == '2') {
-                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->session_id);
-                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'DESC')->first();
-                if ($last_session->id == $request->session_id) {
+                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'student_date','id')->find($request->session_id);
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                    ->where('status', '1')
+                   ->where('student_date', '>', $member_course_id->student_date)
+                    ->orderBy('student_date', 'DESC')
+                    ->get()
+                    ->isEmpty();
+
+                if ($last_session) {
                     $this->renew_course($request->session_id);
                 }
-            }
 
-            if ($request->makupclass == '0') {
+            } elseif ($request->makupclass == '0') {
                 // auto make-up
 
                 $sourse__id_session = MemberCourseDetails::select('active_course_id', 'duration', 'id', 'day', 'teacher_time', 'student_time', 'class_status', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->find($request->session_id);
@@ -1512,9 +1519,7 @@ class MemberCourseDetailsController extends Controller
                     $this->sendClassUpdateByAllMethods($request->session_id, "7", null, null, null, 0);  // student
                     $this->sendClassUpdateByAllMethods($request->session_id, "7", null, null, null, 1);  // teacher
                 }
-            }
-
-            if ($request->makupclass == '1') {
+            } elseif ($request->makupclass == '1') {
                 // reschdual
                 $request->validate([
                     "date" => "required|required|date",
@@ -1691,7 +1696,7 @@ class MemberCourseDetailsController extends Controller
         $parent_hour_rate = $parent->hour_rate;
         $startDate = Carbon::createFromFormat('Y-m-d', $request['start_date']);
         $dateRange = CarbonPeriod::create($startDate->format('Y-m-d'), $startDate->addMonth(1)->format('Y-m-d'));
-        $dates = array_map(fn ($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
+        $dates = array_map(fn($date) => $date->format('Y-m-d r'), iterator_to_array($dateRange));
         $arry_of_dates = [];
         $final_schedual = [];
         $total_member_course_duration = 0;
@@ -2151,10 +2156,10 @@ class MemberCourseDetailsController extends Controller
                 if ($detail->status == 8 || $detail->status == 4) {
                     $dura += ($detail->duration / 60);
                 }
-                if ($val < $total_hpours_student || in_array($detail->status, [8,2, 5,6, 4,7,9,10,11, 3])) {
+                if ($val < $total_hpours_student || in_array($detail->status, [8, 2, 5, 6, 4, 7, 9, 10, 11, 3])) {
                     $val += $detail->duration;
                     $mergedDetails[] = $detail;
-                }elseif ($sumduration_attand_absent < $total_duration_parent && $counter >= $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
+                } elseif ($sumduration_attand_absent < $total_duration_parent && $counter >= $total_hpours_student || in_array($detail->status, [8, 5, 4, 3])) {
 
                     if ($detail->status == 1) {
                         $mergedDetails[] = $detail;
