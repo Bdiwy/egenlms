@@ -1236,7 +1236,7 @@ class MemberCourseDetailsController extends Controller
 
     public function cancel_classes_reschdual(Request $request)
     {
-
+//return $request;
         $request->validate([
             "cancel_by" => "required|numeric",
             "session_id" => "required|numeric",
@@ -1257,16 +1257,18 @@ class MemberCourseDetailsController extends Controller
                 $course->update(['count_cancel' => $course->count_cancel + 1]);
             }
             if ($request->makupclass == '2') {
-                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->session_id);
+                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'student_date','id')->find($request->session_id);
                 $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
                     ->where('status', '1')
-                    ->where('student_date', '>', $member_course_id->student_date)
+                   ->where('student_date', '>', $member_course_id->student_date)
                     ->orderBy('student_date', 'DESC')
                     ->get()
                     ->isEmpty();
+
                 if ($last_session) {
                     $this->renew_course($request->session_id);
                 }
+
             } elseif ($request->makupclass == '0') {
                 // auto make-up
 

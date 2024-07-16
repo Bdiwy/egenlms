@@ -865,7 +865,7 @@ class HomeController extends Controller
 
             $this->sendClassUpdateByAllMethods($request->class_id, "4");
             $session = MemberCourseDetails::find($request->class_id);
-            $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
+            $member_course_id = MemberCourseDetails::select('member_course_id','student_date','status')->where('id', $request->class_id)->first()->member_course_id;
             if (!is_null($member_course_id)) {
 
                 $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
