@@ -530,7 +530,7 @@ class StudentController extends Controller
             'total_hour' => 'required|numeric',
             'fees' => 'required|min:0',
         ]);
-
+//return $request;
         try {
 
             if ($request->course_type == 0 && is_null($request->invoice_day)) {
