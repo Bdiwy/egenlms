@@ -79,7 +79,7 @@ class MemberCourseController extends Controller
         $nameParts = explode(' ', $request->name);
         //        return $data = MemberCourse::orderBy('id', 'DESC')->with('parent:first_name,last_name')->paginate(100);
         if (is_null($request->name)) {
-            $data = MemberCourse::orderBy('id', 'DESC')->with(
+            $data = MemberCourse::whereNotIn('status',[6,7])->orderBy('id', 'DESC')->with(
                 ['course' => function ($query) {
                     $query->get('name');
                 }, 'teacher' => function ($query) {
@@ -89,7 +89,7 @@ class MemberCourseController extends Controller
                 }]
             )->paginate(100);
         } else {
-            $data = MemberCourse::orderBy('id', 'DESC')
+            $data = MemberCourse::whereNotIn('status',[6,7])->orderBy('id', 'DESC')
                 ->when($request->name, function ($query) use ($nameParts) {
                     $query->whereHas('teacher', function ($query) use ($nameParts) {
                         // Check if both first name and last name are provided

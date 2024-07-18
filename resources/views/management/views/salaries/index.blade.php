@@ -91,11 +91,15 @@
                             <tr>
                                 <td>{{ $counter++ }}</td>
                                 <td>
+                                    @if(!is_null($teacher_salary->teacher_id))
+                                        <a class="fw-bolder"
+                                           href="{{ route('management.teachers.showy', $teacher_salary->teacher_id) }}">
+                                            {{teacher_name($teacher_salary->teacher_id)}}
+                                        </a>
+                                    @else
+                                        <span class="badge bg-label-danger"> Deleted Teacher</span>
+                                    @endif
 
-                                    <a class="fw-bolder"
-                                       href="{{ route('management.teachers.showy', $teacher_salary->teacher_id) }}">
-                                        {{teacher_name($teacher_salary->teacher_id)}}
-                                    </a>
                                 </td>
                                 <td>{{ $teacher_salary->cash_number }}</td>
                                 <td>{{ $teacher_salary->fixed }}</td>
