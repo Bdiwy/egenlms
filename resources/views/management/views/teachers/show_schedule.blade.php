@@ -96,9 +96,10 @@
                 </div>
             </div>
         </div>
-        @foreach($teacher_conflict as $teacher_conflicts)
+        @foreach ($teacher_conflict as $teacher_conflicts)
             <div class="alert alert-warning d-flex alert-dismissible" role="alert">
-                <span class="badge badge-center rounded-pill bg-warning border-label-warning p-3 me-2"><i class='bx bx-shield-x fs-4'></i></span>
+                <span class="badge badge-center rounded-pill bg-warning border-label-warning p-3 me-2"><i
+                        class='bx bx-shield-x fs-4'></i></span>
                 <div class="d-flex flex-column ps-1">
                     <h6 class="alert-heading d-flex align-items-center mb-1">Conflict alert!!</h6>
                     <span>{!! $teacher_conflicts !!}</span>
@@ -106,7 +107,6 @@
                     </button>
                 </div>
             </div>
-
         @endforeach
         <div class="card">
             <div class="card-bady">
@@ -163,6 +163,11 @@
                                                             if (
                                                                 isset(
                                                                     $teacher_schedule[($counter + 6) % 7][$hour_query],
+                                                                ) &&
+                                                                !isset(
+                                                                    $teacher_schedule[($counter + 6) % 7][$hour_query][
+                                                                        'availability'
+                                                                    ],
                                                                 )
                                                             ) {
                                                                 $hour_rowspan =
@@ -444,7 +449,7 @@
                                                 `<span class='d-block ` +
                                                 availabilityClass + `'>` +
                                                 availabilityText + `</span>`
-                                                );
+                                            );
                                         });
 
                                         // Clear selected cells

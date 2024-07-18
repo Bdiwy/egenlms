@@ -1568,7 +1568,7 @@ class Controller extends BaseController
             $teacher_tz = $teacher->timezone; # get tz from DB
             $parent_tz = $parent->timezone; # get parent tz from DB
             $system_tz = system_tz(); # get system tz from DB
-            if ($parent->invoice_type == '2') {
+            if ($parent->invoice_type == '2' && $old_course->has_invoice != -1) {
                 // is recurring
                 $prfix = substr(system_details()->company_name, 0, 2);
                 $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -1828,7 +1828,7 @@ class Controller extends BaseController
         }
     }
 
-    public function renew_courseS($class_id,&$course_changes)
+    public function renew_courseS($class_id, &$course_changes)
     {
 
         $course_memebr_id = MemberCourseDetails::select('day', 'student_id', 'student_date', 'member_course_id', 'teacher_id', 'parent_id', 'status')->find($class_id);
@@ -2180,13 +2180,12 @@ class Controller extends BaseController
         }
         $student_schedule_msg = '';
         $student_schedule_whatsapp = '';
-        $student_schedule_msg_app='';
+        $student_schedule_msg_app = '';
         foreach ($arrays as $entry) {
             // Concatenate the "value" and "time" properties into the result string
             $student_schedule_msg .= "<b>" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
             $student_schedule_whatsapp .= "*" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
             $student_schedule_msg_app .= day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)" . ", ";
-
         }
         $student_schedule_msg = substr($student_schedule_msg, 0, -2);
         $student_schedule_whatsapp = substr($student_schedule_whatsapp, 0, -2);
@@ -2217,8 +2216,6 @@ class Controller extends BaseController
             $teacher_schedule_msg .= "<b>" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)</b>" . ", ";
             $teacher_schedule_whatsapp .= "*" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)*" . ", ";
             $teacher_schedule_msg_app .=  day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)" . ", ";
-
-
         }
         $teacher_schedule_msg = substr($teacher_schedule_msg, 0, -2);
         $teacher_schedule_whatsapp = substr($teacher_schedule_whatsapp, 0, -2);
@@ -2428,7 +2425,7 @@ class Controller extends BaseController
                         $emailMessage = ($reciever == 0 ? null : "Assalam Alaikum<br>") . "*Mise à jour du cours* avec l'enseignant " . $member_course->default_course->teacher->first_name . " " . $member_course->default_course->teacher->last_name . ".<br>Le professeur a changé et votre nouveau professeur est " . teacher_name($teacher_id) . "<br>";
                     }
                 }
-            }elseif ($status == 1) {
+            } elseif ($status == 1) {
                 if ($drop->columnstudent1 && $drop->columnstudent4 && $reciever == 0) {
                     $send_message_to_student_status_course = 1;
                 }

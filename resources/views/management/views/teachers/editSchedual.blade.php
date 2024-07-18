@@ -187,7 +187,7 @@
                                 use App\Models\Invoice;
                                    $invoice =Invoice::where('id',$memberCourse->has_invoice)->first();
                             @endphp
-                            @if($memberCourse->has_invoice != 0 && $invoice->status == '0' )
+                            @if($memberCourse->has_invoice > 0 && $invoice->status == '0' )
                                 <div>
 
                                     <label class="fw-bolder mt-3">Edit Invoice</label>
