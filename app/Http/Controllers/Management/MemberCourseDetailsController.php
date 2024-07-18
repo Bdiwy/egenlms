@@ -409,7 +409,7 @@ class MemberCourseDetailsController extends Controller
                 ]);
                 $this->sendClassUpdateByAllMethods($request->class_id, "5", attendance: []);
             }
-            $member_course_id = MemberCourseDetails::select('group_id', 'type','student_date', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
+            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'student_date', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'id')->find($request->class_id);
 
             if (!is_null($member_course_id)) {
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
@@ -674,7 +674,7 @@ class MemberCourseDetailsController extends Controller
         ]);
         try {
             DB::beginTransaction();
-            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'student_date','parent_id', 'id')->find($request->class_id);
+            $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'student_date', 'parent_id', 'id')->find($request->class_id);
 
             $member_course_id->update([
                 'status' => $request->absent_by,
@@ -1258,10 +1258,10 @@ class MemberCourseDetailsController extends Controller
                 $course->update(['count_cancel' => $course->count_cancel + 1]);
             }
             if ($request->makupclass == '2') {
-                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'student_date','id')->find($request->session_id);
+                $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'parent_id', 'student_date', 'id')->find($request->session_id);
                 $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
                     ->where('status', '1')
-                   ->where('student_date', '>', $member_course_id->student_date)
+                    ->where('student_date', '>', $member_course_id->student_date)
                     ->orderBy('student_date', 'DESC')
                     ->get()
                     ->isEmpty();

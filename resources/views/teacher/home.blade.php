@@ -23,7 +23,6 @@
           }
 
          }
-
 @endphp
 @section('styles')
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
@@ -137,6 +136,7 @@
                                     <th>Class Status</th>
                                     <th>Type</th>
                                     <th>History</th>
+                                    <th>Action</th>
                                     <th></th>
                                 </tr>
                                 </thead>

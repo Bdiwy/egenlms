@@ -112,7 +112,6 @@ class TeacherController extends Controller
 
     public function store(Request $request)
     {
-
         $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
@@ -122,7 +121,8 @@ class TeacherController extends Controller
             'email' => 'required|email|unique:users|unique:teachers',
             'password' => 'min:6',
             'phone' => 'required',
-
+            'cv_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+            'cv_certificates' => 'nullable|mimes:pdf,doc,docx|max:2048',
             'status' => 'required',
 
             'country' => 'required',
@@ -140,9 +140,16 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar', 'l_name_ar', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary', 'member_id']);
+        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar', 'l_name_ar','cv_certificates','cv_file','course_id','level','age_student', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary', 'member_id']);
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
         $newTz = new CarbonTimeZone($request->timezone);
+        $cvFilePath = $request->file('cv_file') ? $request->file('cv_file')->store('cv_files') : null;
+        $cvCertificatesPath = $request->file('cv_certificates') ? $request->file('cv_certificates')->store('cv_certificates') : null;
+        $inputs['cv_file'] = $cvFilePath;
+        $inputs['cv_certificates'] = $cvCertificatesPath;
+        $inputs['course_id'] = json_encode($request->input('course_id'));
+        $inputs['level'] = json_encode($request->input('level'));
+        $inputs['age_student'] = json_encode($request->input('age_student'));
         $selectTz = $newTz->toOffsetName();
         $inputs['timezone_diff'] = $selectTz;
         $inputs['member_id'] = json_encode($request->member_id);
@@ -204,10 +211,11 @@ class TeacherController extends Controller
         $resource['action'] = 'Create';
         $countries = DB::table('countries')->select('id', 'name')->get();
         $categories = UserCategory::where('type', 1)->get();
+        $courses = Course::get();
         //        $date = Teacher::count();
         $currency = Currency::orderBy('id')->get();
         $category = UserCategory::where('type', 1)->get();
-        return view('management.views.' . $this->resources . '.create', compact('resource', 'categories', 'currency', 'countries', 'category'));
+        return view('management.views.' . $this->resources . '.create', compact('resource', 'categories', 'courses','currency', 'countries', 'category'));
     }
 
     public function update(Request $request, $id)
@@ -217,7 +225,8 @@ class TeacherController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
-
+            'cv_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+            'cv_certificates' => 'nullable|mimes:pdf,doc,docx|max:2048',
             'email' => 'required|email|unique:teachers,email,' . $id,
             'password' => 'nullable|min:6',
             'first_name_ar' => 'nullable',
@@ -236,6 +245,7 @@ class TeacherController extends Controller
             'alt_phone' => 'nullable',
         ];
 
+
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
             session()->flash('danger', $validator->errors()->all()[0]);
@@ -248,7 +258,19 @@ class TeacherController extends Controller
             $teacher = Teacher::find($id);
             $inputs = $request->all();
 
+            if ($request->hasFile('cv_file')) {
+                $cvFilePath = $request->file('cv_file')->store('cv_files');
+                $teacher->cv_file = $cvFilePath;
+            }
 
+            if ($request->hasFile('cv_certificates')) {
+                $cvCertificatesPath = $request->file('cv_certificates')->store('cv_certificates');
+                $teacher->cv_certificates = $cvCertificatesPath;
+            }
+
+            $teacher->course_id = json_encode($request->input('course_id'));
+            $teacher->level = json_encode($request->input('level'));
+            $teacher->age_student = json_encode($request->input('age_student'));
             $inputs['member_id'] = json_encode($request->input('member_id', []));
 
             // Get all UserCategories where type is 1
@@ -289,14 +311,6 @@ class TeacherController extends Controller
 
 
             $categories = UserCategory::where('type', 1)->get();
-
-            // if ($request->image) {
-            //     if (strpos($teacher->image, '/uploads/') !== false) {
-            //         $image = str_replace(asset('') . 'storage/', '', $teacher->image);
-            //         Storage::disk('public')->delete($image);
-            //     }
-            //     $inputs['image'] = $this->uploadFile($request->image, 'users');
-            // }
             if ($request->has('password') && !empty($request->password)) {
                 passwordsUpdate::updateOrCreate(
                     ['user_id' => $id, 'user_type' => '2'],
@@ -778,10 +792,11 @@ class TeacherController extends Controller
         //            }
         //        }
         ////return $category;
+        $courses = Course::get();
         $countries = DB::table('countries')->select('id', 'name')->get();
         $currency = Currency::orderBy('id')->get();
         $date = Teacher::count();
-        return view('management.views.' . $this->resources . '.edit', compact('item', 'members', 'categories', 'resource', 'date', 'countries', 'currency'));
+        return view('management.views.' . $this->resources . '.edit', compact('item', 'members', 'courses','categories', 'resource', 'date', 'countries', 'currency'));
     }
 
     public function login_as_teacher(Request $request)

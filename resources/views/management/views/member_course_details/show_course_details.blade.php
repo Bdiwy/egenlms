@@ -489,8 +489,8 @@
                         </div>
                         <div class="row">
                             <div class="col mb-3">
-                                <label for="teacher" class="form-label">Teacher Name</label>
-                                <select name="teacher" class="form-select select2 mb-3" id="teacher">
+                                <label for="teacher" class="form-label ">Teacher Name</label>
+                                <select name="teacher" class="form-select mb-3 " id="teacher">
                                     <option value="0">Same teacher</option>
                                     @php
                                         $teachers = App\Models\Teacher::select('id', 'first_name', 'last_name')->get();
