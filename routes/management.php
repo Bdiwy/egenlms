@@ -1,51 +1,52 @@
 <?php
 
-use App\Http\Controllers\Management\ConflictContrller;
-use App\Http\Controllers\Management\ProfileController;
-use App\Http\Controllers\Management\TestController;
-use App\Http\Controllers\StartMeetingController;
-use App\Mail\BackupEmail;
-use App\Mail\ManagementEmail;
-use App\Models\DefaultMemberCourse;
-use App\Models\FamilyMembers;
-use App\Models\Setting;
 use Carbon\Carbon;
 use App\Models\OTP;
 use Carbon\Factory;
 use App\Models\User;
+use GuzzleHttp\Client;
 use App\Models\Country;
 use App\Models\Invoice;
+use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
+use App\Mail\BackupEmail;
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Models\Permission;
 use Carbon\CarbonTimeZone;
 use App\Mail\ClassReminder;
+use App\Mail\ResetPassword;
 use App\Models\UserNotifay;
 use App\Models\UserSetting;
 use App\Models\MemberCourse;
 use App\Models\SystemNotify;
 use Illuminate\Http\Request;
+use App\Mail\ManagementEmail;
+use App\Models\FamilyMembers;
 use App\Models\GroupSessions;
 use Illuminate\Support\Collection;
-
 use Illuminate\Support\Facades\DB;
+use App\Models\DefaultMemberCourse;
 use App\Models\MemberCourseDetails;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StartMeetingController;
 use App\Http\Controllers\Management\PdfController;
+use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\Management\GroupController;
+use App\Http\Controllers\Management\ConflictContrller;
+use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\StudentController;
 use App\Http\Controllers\Management\SettingsController;
 use App\Http\Controllers\Management\FamilyMemberController;
 use App\Http\Controllers\Management\StudentCategoriesController;
 use App\Http\Controllers\Management\TeacherCategoriesController;
-use App\Mail\ResetPassword;
 
 Route::get('/admin', function () {
     return redirect('/management/home');
