@@ -1564,7 +1564,7 @@ class Controller extends BaseController
             $teacher_tz = $teacher->timezone; # get tz from DB
             $parent_tz = $parent->timezone; # get parent tz from DB
             $system_tz = system_tz(); # get system tz from DB
-            if ($parent->invoice_type == '2') {
+            if ($parent->invoice_type == '2' && $old_course->has_invoice != -1) {
                 // is recurring
                 $prfix = substr(system_details()->company_name, 0, 2);
                 $serialNumber__course = $prfix . random_int(10000, 99999);
@@ -2183,7 +2183,6 @@ class Controller extends BaseController
             $student_schedule_msg .= "<b>" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)</b>" . ", ";
             $student_schedule_whatsapp .= "*" . day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)*" . ", ";
             $student_schedule_msg_app .= day_name(day_name_fun($entry['value'])) . " " . date("h:i A", strtotime($entry['time'])) . " - (" . $entry['duration'] . " mins)" . ", ";
-
         }
         $student_schedule_msg = substr($student_schedule_msg, 0, -2);
         $student_schedule_whatsapp = substr($student_schedule_whatsapp, 0, -2);
@@ -2213,8 +2212,7 @@ class Controller extends BaseController
         foreach ($filteredArray_new as $entry) {
             $teacher_schedule_msg .= "<b>" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)</b>" . ", ";
             $teacher_schedule_whatsapp .= "*" . day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)*" . ", ";
-            $teacher_schedule_msg_app .= day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)" . ", ";
-
+            $teacher_schedule_msg_app .=  day_name(day_name_fun($entry["value"])) . " " . date("h:i A", strtotime($entry["time"])) . " - (" . $entry["duration"] . " mins)" . ", ";
 
         }
         $teacher_schedule_msg = substr($teacher_schedule_msg, 0, -2);
