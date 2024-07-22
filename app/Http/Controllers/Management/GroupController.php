@@ -321,6 +321,7 @@ class GroupController extends Controller
                 $classesinputs['duration'] = $duration;
                 $classesinputs['status'] = 1; # stauts of class and trial from 1 to 11
                 $classesinputs['type'] = 3; # 1 => Class || 2 => Trial || 3 => Group
+                $classesinputs['price'] =  $request->t_hour_rate;
                 $classesinputs['class_status'] = 1; # Status of payment (course status)
                 $classesinputs['accounting_statement'] = 1; # 1 => paid || 2 => paid if continue || 3 => free (According teacher)
                 $classesinputs['active_course_id'] = $request->course_id;

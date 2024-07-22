@@ -1,5 +1,4 @@
-
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="light-style layout-navbar-fixed layout-menu-fixed" dir="ltr" data-theme="theme-default"
       data-assets-path="{{ asset('storage/assets') . '/' }}" data-template="vertical-menu-template-free">
 
@@ -60,14 +59,13 @@
         }
     </style>
 
-
-
 </head>
 
 <body>
 <!-- Layout wrapper -->
 <div class="col-12">
     <h6 class="text-muted mt-3">Homework Gallery</h6>
+
     <div id="swiper-gallery">
         <div class="swiper gallery-top">
             <div class="swiper-wrapper">
@@ -88,7 +86,7 @@
                                     height: 100%;
                                     background-image: url('{{ asset('storage/assets/img/backgrounds/pdf_filet.png') }}')">
                             <a href="{{ asset('storage/' . $imageFilename) }}" download>
-                                <span style="position: absolute; top: 10px; right: 10px; color: black;">
+                                <span  class="btn btn-primary">
                                     <i class="fa-solid fa-download"></i> PDF {{ $count++ }}
                                 </span>
                             </a>
@@ -100,8 +98,11 @@
                                     background-repeat: no-repeat;
                                     background-position: center;
                                     width: 100%;
-                                    height: 100%; background-image: url('{{ asset('storage/' . $imageFilename) }}')">
+                                    height: 100%; background-image: url('{{ asset('storage/' . $imageFilename) }}')" >
                             <span style="color: black">Slide {{ $count++ }}</span>
+                            <a href="{{ asset('storage/' . $imageFilename) }}" download>
+                                <button class="btn btn-primary" >Download</button>
+                            </a>
                         </div>
                     @endif
                 @endforeach
@@ -133,16 +134,16 @@
                                     background-position: center;
                                     width: 100%;
                                     height: 100%;background-image: url('{{ asset('storage/' . $imageFilename) }}')">
-{{--                            <span style="color: black">Slide {{ $count++ }}</span>--}}
+                            {{--                            <span style="color: black">Slide {{ $count++ }}</span>--}}
                         </div>
                     @endif
                 @endforeach
             </div>
         </div>
     </div>
+    <button onclick="downloadAllImages()" class="btn btn-primary ms-4">Download All</button>
 </div>
 <!-- / Layout wrapper -->
-
 
 <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
 @include('student.includes.scripts')
@@ -176,6 +177,27 @@
 <script src="{{ asset('storage/assets/vendor/libs/swiper/swiper.js') }}"></script>
 <script src="{{ asset('storage/assets/js/main.js') }}"></script>
 <script src="{{ asset('storage/assets/js/ui-carousel.js') }}"></script>
+
+<script>
+    function downloadAllImages() {
+        var imageFilenames = @json($imageFilenames);
+        var imageUrls = imageFilenames.map(function(filename) {
+            return '{{ asset("storage") }}/' + filename;
+        });
+
+        imageUrls.forEach(function(url, index) {
+            setTimeout(function() {
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'image' + (index + 1) + '.jpg';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }, index * 500); // Delay to avoid overloading the server
+        });
+    }
+</script>
+
 
 </body>
 

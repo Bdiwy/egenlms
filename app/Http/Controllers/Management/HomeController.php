@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Exports\CourseDetailsExport;
 use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use App\Models\Admin;
@@ -25,6 +26,7 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Constraint\Count;
 use Validator;
 
@@ -46,6 +48,11 @@ class HomeController extends Controller
         $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
         // return $teachercategory;
         return view('management.views.publicAdvertisement.create', compact('teachercategory', 'studentcategory'));
+    }
+
+    public function export()
+    {
+
     }
 
     public function public_advertisement_store(Request $request)
@@ -208,6 +215,7 @@ class HomeController extends Controller
             }
         }
 
+
         $totalClasses = 0;
         $pendingClasses = 0;
         $waitingClasses = 0;
@@ -332,9 +340,8 @@ class HomeController extends Controller
             "runningClasses" => $runningClasses,
             "waitingClasses" => $waitingClasses,
         ];
-//return $data;
+
         $returning = $this->getReturningStundents();
-        // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
         return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'today', 'stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
 
     }
@@ -899,7 +906,7 @@ class HomeController extends Controller
 
             foreach ($sesions as $session) {
                 MemberCourseDetails::find($session->id)->update(['status' => '7']);
-                if($session->parent->course_type !="0"){
+                if ($session->parent->course_type != "0") {
                     $this->automakup_classes($session);
                 }
             }

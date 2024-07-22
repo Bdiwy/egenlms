@@ -703,7 +703,7 @@ class Controller extends BaseController
     {
         // $type must in [1=>waiting, 2=>running, 3=>cancel, 4=>absent, 5=>end class]
         // $reciever [0=>student, 1=>teacher]
-
+        $setting=Setting::select('whatsapp')->first();
         $session = MemberCourseDetails::with('teacher', 'parent', 'student', 'course_material')->find($session_id);
         if ($session->type == 3) {
             if (count($attendance) > 0) {
@@ -721,6 +721,9 @@ class Controller extends BaseController
                 $teacherName_ar = $session->teacher->first_name_ar . " " . $session->teacher->l_name_ar;
                 $teacherTime = date('h:i A', strtotime($session->teacher_time));
                 $parent_id = $group_session->parent->id;
+                $sendToPhoneManagement =$setting->whatsapp;
+                $managementsendmassage =0;
+                $sendToGroupManagement = $setting->group_id;
                 $sendToGroup = $reciever == 0 ? $group_session->parent->group_id : $session->teacher->group_id;
                 $sendToPhone = $reciever == 0 ? $group_session->parent->phone : $session->teacher->phone;
                 $parentName = $group_session->parent->first_name . ' ' . $group_session->parent->last_name;
@@ -979,6 +982,10 @@ class Controller extends BaseController
                         if ($userSetting->key == 'class_updates_by_whatsapp' && $userSetting->value == '1') {
                             // parent want invoice to whatsapp
                             $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                            if ($managementsendmassage){
+                                $this->whatsappSender(["$sendToGroupManagement", "$sendToPhoneManagement"], "$whatsappMessage");
+
+                            }
                         }
 
                         if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
@@ -992,6 +999,10 @@ class Controller extends BaseController
                 } elseif ($invoicey->class_updates == '3') {
                     // whatsapp
                     $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                    if ($managementsendmassage){
+                        $this->whatsappSender(["$sendToGroupManagement", "$sendToPhoneManagement"], "$whatsappMessage");
+
+                    }
                 } elseif ($invoicey->class_updates == '4') {
                     // email
                     Mail::to($email)->queue(new ClassSession($message));
@@ -1012,12 +1023,14 @@ class Controller extends BaseController
             $teacherTime = date('h:i A', strtotime($session->teacher_time));
             $parent_id = $session->parent->id;
             $sendToGroup = $reciever == 0 ? $session->parent->group_id : $session->teacher->group_id;
+            $sendToGroupManagement = $setting->group_id;
             $sendToPhone = $reciever == 0 ? $session->parent->phone : $session->teacher->phone;
+            $sendToPhoneManagement =$setting->whatsapp;
             $parentName = $session->parent->first_name . ' ' . $session->parent->last_name;
             $parentName_ar = $session->parent->first_name_ar . ' ' . $session->parent->l_name_ar;
             $email = $reciever == 0 ? $session->parent->email : $session->teacher->email;
             $language = $reciever == 0 ? $session->parent->lang : $session->teacher->lang;
-
+            $managementsendmassage =0;
             if (is_null($customMessage)) {
                 if ($type == "1") {
                     // waiting
@@ -1146,6 +1159,7 @@ class Controller extends BaseController
                         $emailMessage = "Votre demande d'annulation avec <b>" . ($reciever == 0 ? "l'enseignant " . $teacherName : "l'élève " . $studentName) . "</b> a été <b>REJETÉE</b>. Veuillez être ponctuel. Merci beaucoup<br><br><b>";
                     }
                 } elseif ($type == "9") {
+                    $managementsendmassage = 1;
                     // cancel request
                     if ($language == '1') {
                         $AppMessage = ($reciever == 0 ? "Teacher " . $teacherName_ar : "Student " . $studentName) . " submitted a cancel request"; # cancel
@@ -1257,6 +1271,10 @@ class Controller extends BaseController
                         // parent want invoice to whatsapp
 
                         $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                        if ($managementsendmassage){
+                            $this->whatsappSender(["$sendToGroupManagement", "$sendToPhoneManagement"], "$whatsappMessage");
+
+                        }
                     }
 
                     if ($userSetting->key == 'class_updates_by_email' && $userSetting->value == '1') {
@@ -1271,6 +1289,10 @@ class Controller extends BaseController
             } elseif ($invoicey->class_updates == '3') {
                 // whatsapp
                 $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$whatsappMessage");
+                if ($managementsendmassage){
+                    $this->whatsappSender(["$sendToGroupManagement", "$sendToPhoneManagement"], "$whatsappMessage");
+
+                }
             } elseif ($invoicey->class_updates == '4') {
                 // email
                 // return $emailData['parentName'];
@@ -1807,6 +1829,16 @@ class Controller extends BaseController
                 }
 
             } else {
+                $studentName = $student_name->name; // Replace with actual data
+                $emailMessage = "
+                         The course of <b>{$studentName}</b> from Family.<br>
+                         <b>{$parentName}</b> with Teacher  <b>{$teacherName} is completed </b>   " . ($parent->invoice_type == '2' ? "<br>" : "This Family is Non-Recurring. The Course was stopped.") . "<br>
+                        ";
+                $emailData = [
+                    "message" => $emailMessage,
+                ];
+                $whatsappMessage = "*Assalamu Alikum*\n\nThe course of student *$studentName* from Family *" . $parentName . "* with Teacher *$teacherName* is completed \n*" . "This Family is Non-Recurring The Course was stopped \n\n" . system_details()->company_name . "* Support team";
+                $this->sendRecurringAndNonRecurring($email_manager, $sendToPhone, $sendToGroup, $whatsappMessage, $emailData);
             }
             $studentName = $student_name->name; // Replace with actual data
             $emailMessage = "
@@ -2035,7 +2067,7 @@ class Controller extends BaseController
         $largestStudentDate = null;
         $startDates = null;
         foreach ($course_member_ids as $index => $session) {
-            if (($session->status == 8 || $session->status == 4 || $session->status == 3) && $duyr <= $total) {
+            if (($session->status == 8 || $session->status == 4) && $duyr <= $total) {
                 $duyr = ($session->duration + $duyr * 60) / 60;
                 if ($largestStudentDate === null || $session->student_date > $largestStudentDate) {
                     $largestStudentDate = $session->student_date;
@@ -2057,7 +2089,7 @@ class Controller extends BaseController
         //   dd($parent);
         $houre_collection = 0;
         foreach ($hours as $hour) {
-            if ($hour->status == 8 || $hour->status == 4 || $hour->status == 3) {
+            if ($hour->status == 8 || $hour->status == 4) {
                 $houre_collection += $hour->duration / 60;
             }
         }
