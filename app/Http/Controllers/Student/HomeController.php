@@ -105,13 +105,13 @@ class HomeController extends Controller
 
         return view('student.home', compact('today', 'today_search', 'teachersAndStudents', 'data'));
     }
-public function attachement($id)
-{
-    // $id = "NA==";
-    $id_=base64_decode($id);
-    $session=MemberCourseDetails::find($id_);
-    return view('student.views.attachement',compact('session'));
-}
+    public function attachement($id)
+    {
+        // $id = "NA==";
+        $id_ = base64_decode($id);
+        $session = MemberCourseDetails::find($id_);
+        return view('student.views.attachement', compact('session'));
+    }
     private function getTeachersAndStudents($user_courses)
     {
         $teachersAndStudents = [];
@@ -196,7 +196,7 @@ public function attachement($id)
 
         return [$total_hours, $remaining_hours, $taken_hours, $today_sessions, $group_sessions];
     }
-/*
+    /*
     public function timetable()
     {
         $student = Auth::guard('student')->user();
@@ -245,93 +245,93 @@ public function attachement($id)
         return view('student.views.timetable', compact('data'));
     }
 */
-public function timetable()
-{
-    $id = Auth::guard('student')->user()->id;
-    $teacher_schedule = $this->getTeacherSchedule($id);
-    $data = Student::findOrFail($id);
-    $resource['action'] = 'Timetable';
+    public function timetable()
+    {
+        $id = Auth::guard('student')->user()->id;
+        $teacher_schedule = $this->getTeacherSchedule($id);
+        $data = Student::findOrFail($id);
+        $resource['action'] = 'Timetable';
 
-    return view('student.views.timetable', compact(
-        'data',
-        // 'total_teaching_hours',
-        'resource',
-        // 'count_of_teacher_students',
-        // 'list_of_teacher_students',
-        'teacher_schedule'
-    ));
-}
-
-public function getTeacherSchedule($teacher_id)
-{
-    $data = Student::find($teacher_id);
-    $arr_of_hours = [];
-
-    $startTime = strtotime('23:45');
-    for ($i = 0; $i < 96; $i++) {
-
-        $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
-        $arr_of_hours[] = $hour;
+        return view('student.views.timetable', compact(
+            'data',
+            // 'total_teaching_hours',
+            'resource',
+            // 'count_of_teacher_students',
+            // 'list_of_teacher_students',
+            'teacher_schedule'
+        ));
     }
-    $arry_of_days = collect([
-        'Sat' => $arr_of_hours, 'Sun' => $arr_of_hours, 'Mon' => $arr_of_hours,
-        'Tue' => $arr_of_hours, 'Wed' => $arr_of_hours, 'Thu' => $arr_of_hours, 'Fri' => $arr_of_hours
-    ]);
-    // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
-    $arry = array(
-        '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
-        '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
-    );
-    $courses = $data->member_course()->whereIn('status', [1, 2])->get();
-    if ($courses) {
-        $member_courses = $courses;
-        foreach ($member_courses as $member_course) {
-            $schedule = $member_course->schedule;
-            $schedule = json_decode($schedule);
-            if ($schedule) {
-                foreach ($schedule as $sched) {
-                    foreach ($arry_of_days as $index => $arry_of_day) {
-                        if (day_name_fun($sched->value) == day_name_fun($index)) {
 
-                            $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
+    public function getTeacherSchedule($teacher_id)
+    {
+        $data = Student::find($teacher_id);
+        $arr_of_hours = [];
+
+        $startTime = strtotime('23:45');
+        for ($i = 0; $i < 96; $i++) {
+
+            $hour = date('H:i', $startTime = strtotime("+15 minutes", $startTime));
+            $arr_of_hours[] = $hour;
+        }
+        $arry_of_days = collect([
+            'Sat' => $arr_of_hours, 'Sun' => $arr_of_hours, 'Mon' => $arr_of_hours,
+            'Tue' => $arr_of_hours, 'Wed' => $arr_of_hours, 'Thu' => $arr_of_hours, 'Fri' => $arr_of_hours
+        ]);
+        // $arry_of_hours=collect(['Sat'=>null,'Sun'=>null,'Mon'=>null,'Tue'=>null,'Wed'=>null,'Thu'=>null,'Fri'=>null]);
+        $arry = array(
+            '0' => $arr_of_hours, '1' => $arr_of_hours, '2' => $arr_of_hours,
+            '3' => $arr_of_hours, '4' => $arr_of_hours, '5' => $arr_of_hours, '6' => $arr_of_hours
+        );
+        $courses = $data->member_course()->whereIn('status', [1, 2])->get();
+        if ($courses) {
+            $member_courses = $courses;
+            foreach ($member_courses as $member_course) {
+                $schedule = $member_course->schedule;
+                $schedule = json_decode($schedule);
+                if ($schedule) {
+                    foreach ($schedule as $sched) {
+                        foreach ($arry_of_days as $index => $arry_of_day) {
+                            if (day_name_fun($sched->value) == day_name_fun($index)) {
+
+                                $new_data_v1 = ['student_name' => $member_course->family_member->name, 'duration' => $sched->duration, 'student_id' => $member_course->family_member_id, 'course_id' => $member_course->id, 'course_status' => $member_course->status];
 
 
-                            $timeParts = explode(':', $sched->time);
+                                $timeParts = explode(':', $sched->time);
 
-                            // Create a Carbon instance for the current date and set the time
-                            // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
-                            // $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
+                                // Create a Carbon instance for the current date and set the time
+                                // $currentDate = Carbon::now(parent_tz($member_course->parent_id)); // Current date and time
+                                // $currentDate = $this->getCurrentTimeInTimezone(parent_tz($member_course->parent_id)); // Current date and time
 
-                            // $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
+                                // $currentDate->setTime($timeParts[0], $timeParts[1], 0); // Set the time from $resq->time
 
-                            // // Convert the time to the desired timezone
-                            // $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
+                                // // Convert the time to the desired timezone
+                                // $convertedTime = $currentDate->setTimezone(teacher_tz($member_course->teacher_id));
 
-                            // Format the converted time as 'h:i a'
-                            // $formattedTime = $sched->time->format('H:i');
-                            $formattedTime = date('H:i',strtotime($sched->time));
+                                // Format the converted time as 'h:i a'
+                                // $formattedTime = $sched->time->format('H:i');
+                                $formattedTime = date('H:i', strtotime($sched->time));
 
-                            // if ($convertedTime->isSameDay()) {
-                            $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                            // } else if ($convertedTime->isNextDay()) {
-                            //     $newindex = (day_name_fun($index) + 8) % 7;
-                            //     $arry[$newindex][$formattedTime] = $new_data_v1;
-                            // } else {
-                            //     $newindex = (day_name_fun($index) + 6) % 7;
-                            //     $arry[$newindex][$formattedTime] = $new_data_v1;
-                            // }
-                        } else {
+                                // if ($convertedTime->isSameDay()) {
+                                $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
+                                // } else if ($convertedTime->isNextDay()) {
+                                //     $newindex = (day_name_fun($index) + 8) % 7;
+                                //     $arry[$newindex][$formattedTime] = $new_data_v1;
+                                // } else {
+                                //     $newindex = (day_name_fun($index) + 6) % 7;
+                                //     $arry[$newindex][$formattedTime] = $new_data_v1;
+                                // }
+                            } else {
+                            }
                         }
                     }
                 }
             }
+            // return $member_courses =$arry;
+            return $arry;
+        } else {
+            $member_courses = null;
         }
-        // return $member_courses =$arry;
-        return $arry;
-    } else {
-        $member_courses = null;
     }
-}
     public function studentslist()
     {
         $data = FamilyMembers::where('parent_id', $this->id())->get();
@@ -408,12 +408,12 @@ public function getTeacherSchedule($teacher_id)
     public function history($id)
     {
         $parentid = $this->id();
-//       return $id = Auth::guard('student')->user()->id;
+        //       return $id = Auth::guard('student')->user()->id;
         $sname = student_name($id);
         $data = MemberCourseDetails::select('student_date', 'student_time', 'active_course_id', 'student_id', 'teacher_id', 'duration', 'summary', 'homework', 'note', 'files', 'status')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'ASC')->paginate(30);
         $groupsession = GroupSessions::select('student_date', 'student_time', 'student_id', 'duration', 'status', 'session_id')->where([['status', '!=', '1'], ['student_id', $id]])->orderBy('student_date', 'ASC')->paginate(30);
 
-        $students =FamilyMembers::where('parent_id',$parentid)->get();
+        $students = FamilyMembers::where('parent_id', $parentid)->get();
         return view('student.views.history', compact('data', 'groupsession', 'students', 'sname'));
     }
     public function history_fillter(Request $request)
@@ -447,10 +447,8 @@ public function getTeacherSchedule($teacher_id)
                 ->orderBy('student_date', 'DESC')
                 ->paginate(30);
             $groupsession = GroupSessions::select('student_date', 'student_time', 'student_id', 'duration', 'status', 'session_id')->where([['status', '!=', '1'], ['student_id', $filter]])->orderBy('student_date', 'ASC')->paginate(30);
-
         }
         return view('student.views.history', compact('data', 'sname', 'students', 'groupsession'));
-
     }
     public function course_details($id)
     {
@@ -628,34 +626,54 @@ public function getTeacherSchedule($teacher_id)
         if ($payment_mode->payment_method != 2) {
             $payment_mode = Payment_mode::where('payment_method', 2)->first();
         }
-          $secdrft = $this->createStripeOrderSecetKey($data, $payment_mode->key2);
+        $secdrft = $this->createStripeOrderSecretKey($data, $payment_mode->key2);
         return view('student.views.paystripinvoice', compact('data', 'courses', 'secdrft', 'payment_mode'));
     }
 
-    public function createStripeOrderSecetKey($invoice, $secretKey)
+    public function createStripeOrderSecretKey($invoice, $secretKey)
     {
-        //        $secretKey = "rk_test_51NrHu1AYMkjVOl3OSA5yL3Z1OdNwZj7N7FoXS8KBgM9z6XhAzrd32MpCxGLRbE9UzWxh8pFJXGh7bbmZXgNaetD900Wo2vPv2l";
-
+        // Initialize Stripe client
         $stripe = new StripeClient($secretKey);
-        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
-        foreach ($invoice->manual_invoices as $invoice) {
-            $total += $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
-        }
-        $paymentIntent = $stripe->paymentIntents->create([
-            'amount' => round($total, 2) * 100,
-            'currency' => $invoice->currency,
-            // In the latest version of the API, specifying the `automatic_payment_methods` parameter is optional because Stripe enables its functionality by default.
-            //            'automatic_payment_methods' => [
-            //                'enabled' => true,
-            //            ],
-            'payment_method_types' => ['card']
-        ]);
 
+        // Calculate the total amount
+        $total = $invoice->price * (1 - $invoice->discount) * (1 + $invoice->fees) + $invoice->additional;
+        foreach ($invoice->manual_invoices as $manual_invoice) {
+            $total += $manual_invoice->price * (1 - $manual_invoice->discount) * (1 + $manual_invoice->fees) + $manual_invoice->additional;
+        }
+
+        // Check if payment intent already exists
+        if (!is_null($invoice->stripe_payment_intent_id)) {
+            // Retrieve the existing payment intent
+            $paymentIntent = $stripe->paymentIntents->retrieve($invoice->stripe_payment_intent_id);
+            // Update the payment intent amount if necessary
+            if ($paymentIntent->amount !== round($total, 2) * 100) {
+                $paymentIntent = $stripe->paymentIntents->update(
+                    $invoice->stripe_payment_intent_id,
+                    ['amount' => round($total, 2) * 100]
+                );
+            }
+        } else {
+            // Create a new payment intent
+            $paymentIntent = $stripe->paymentIntents->create([
+                'amount' => round($total, 2) * 100,
+                'currency' => $invoice->currency,
+                'payment_method_types' => ['card']
+            ]);
+
+            // Save the payment intent ID to the invoice
+            $invoice->stripe_payment_intent_id = $paymentIntent->id;
+            $invoice->save();
+        }
+
+        // Prepare the output with the client secret
         $output = [
             'clientSecret' => $paymentIntent->client_secret,
+            // 'id' => $paymentIntent->id,
         ];
+
         return json_encode($output);
     }
+
 
     public function pay_custom(Request $request)
     {
@@ -721,8 +739,8 @@ public function getTeacherSchedule($teacher_id)
                 "type" => '1',
                 "invoice_id" => $invoice->id
             ]);
-            $this->sendConfirmationInvoicesPaid($invoice->parent_id,0);
-            $this->sendConfirmationInvoicesPaid($invoice->parent_id,1);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id, 0);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id, 1);
             if ($depart) {
 
                 DB::commit();
@@ -770,7 +788,7 @@ public function getTeacherSchedule($teacher_id)
             MemberCourse::where('has_invoice', $invoice->id)->update([
                 'status' => '1'
             ]);
-            if (!is_null($invoice->member_course_id)){
+            if (!is_null($invoice->member_course_id)) {
                 MemberCourseDetails::whereIn('member_course_id', $invoice->member_course_id)->update([
                     'class_status' => '1'
                 ]);
@@ -790,8 +808,8 @@ public function getTeacherSchedule($teacher_id)
                 "type" => '1',
                 "invoice_id" => $invoice->id
             ]);
-            $this->sendConfirmationInvoicesPaid($invoice->parent_id,0);
-            $this->sendConfirmationInvoicesPaid($invoice->parent_id,1);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id, 0);
+            $this->sendConfirmationInvoicesPaid($invoice->parent_id, 1);
             if ($depart) {
 
                 DB::commit();
