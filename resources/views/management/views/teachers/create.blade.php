@@ -19,7 +19,7 @@ $resource['action'] => '#',
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>false, 'class' => 'students_form')) }}
+                {{ Form::open(array('route'=>[$resource['route']. '.store'],'files'=>true, 'class' => 'students_form')) }}
                 <div class="box-body">
                     @include('management.views.' .$resource['view']. '.form')
                 </div>

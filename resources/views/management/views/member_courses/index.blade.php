@@ -34,6 +34,9 @@
                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fa-solid fa-sort me-2"></i> <span> Filter</span>
                             </button>
+                            @permission('export-course')
+                            <a href="{{ route('management.export-courses') }}" class="btn btn-success">Export Courses</a>
+                            @endpermission
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
                                     <div class="form-check form-check-danger ms-3 mt-2 me-2">

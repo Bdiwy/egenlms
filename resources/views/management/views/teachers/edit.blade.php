@@ -15,7 +15,7 @@
         @include('management.components.header')
         <div class="card mt-4">
             <div class="card-body">
-                {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', $item->id], 'class' => 'students_form', 'files' => false)) }}
+                {{ Form::model($item, array('method' => 'PATCH', 'route' => [$resource['route'] . '.update', $item->id], 'class' => 'students_form', 'files' => true)) }}
                 @include('management.views.' .$resource['view']. '.form')
                 <button type="submit" class="btn btn-primary mt-4 sbmit_btn"> Submit</button>
                 {!!Form::close()!!}

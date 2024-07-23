@@ -130,7 +130,7 @@ class HomeController extends Controller
             }
         }
         $month_sessions = $teacher->member_course_datails()
-            ->whereIn('class_status', [1, 2, 5])
+            ->whereIn('class_status', [1,-1,3,4, 2, 5])
             ->whereDate('teacher_date', '>=', $start_date)
             ->whereDate('teacher_date', '<=', $end_date)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
@@ -169,7 +169,7 @@ class HomeController extends Controller
                         $salary_til_now += $hour_rate * $duration;
                         $estimated_salary += $hour_rate * $duration;
                     } else if ($session->accounting_statement == 2) {
-                        $courses = MemberCourse::where([['parent_id', $session->parent_id], ['family_member_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
+                        $courses = MemberCourse::where([['parent_id', $session->parent_id], ['family_member_id', $session->student_id]])->whereIn('status', [1,-1,3,4, 2, 5]);
                         if ($courses->count() > 0) {
                             $salary_til_now += $hour_rate * $duration;
                             $estimated_salary += $hour_rate * $duration;
@@ -830,7 +830,7 @@ class HomeController extends Controller
             return redirect()->route('teacher.home');
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Error, please try again');
+            session()->flash('danger', 'Error, please try again'.$e);
             return redirect()->route('teacher.home');
         }
     }

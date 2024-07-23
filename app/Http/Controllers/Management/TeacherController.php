@@ -8,7 +8,7 @@ use App\Models\UserCategory;
 use App\Models\WhatsappReviews;
 use Exception;
 use Validator;
-
+use App\Rules\UniqueEmail;
 use App\Models\Group;
 use App\Models\Trial;
 use App\Models\Course;
@@ -112,17 +112,19 @@ class TeacherController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+
+
+          $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
             'user_name' => 'required',
             'first_name_ar' => 'nullable',
             'l_name_ar' => 'nullable',
-            'email' => 'required|email|unique:users|unique:teachers',
+              'email' => 'required',
             'password' => 'min:6',
             'phone' => 'required',
-            'cv_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
-            'cv_certificates' => 'nullable|mimes:pdf,doc,docx|max:2048',
+            'cv_file' => 'nullable|mimes:pdf,doc,docx|min:2048',
+            'cv_certificates' => 'nullable|mimes:pdf,doc,docx|min:2048',
             'status' => 'required',
 
             'country' => 'required',
@@ -140,9 +142,25 @@ class TeacherController extends Controller
         ]);
 
 
-        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar', 'l_name_ar','cv_certificates','cv_file','course_id','level','age_student', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary', 'member_id']);
+        $inputs = $request->only(['group_name', 'first_name', 'first_name_ar','alt_phone', 'l_name_ar','cv_certificates','cv_file','course_id','level','age_student', 'last_name', 'user_name', 'email', 'timezone', 'password', 'phone', 'status', 'country', 'city', 'currency', 'hour_rate', 'zoom_email', 'gender', 'age', 'zoom_password', 'zoom_meeting_link', 'fine_per_hour', 'fixed_salary', 'member_id']);
         $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
         $newTz = new CarbonTimeZone($request->timezone);
+        $primaryExists = DB::table('users')->where('email', $inputs['email'])->exists() ||
+            DB::table('students')->where('email', $inputs['email'])->exists() ;
+//            DB::table('teachers')->where('email', $inputs['email'])->exists();
+
+        if ($primaryExists) {
+            session()->flash('danger', 'This email already exists: ' . $inputs['email']);
+            return redirect()->back()->withInput();
+        }
+        $primaryPhone = DB::table('users')->where('phone', $inputs['phone'])->exists() ||
+            DB::table('students')->where('phone', $inputs['phone'])->exists() ;
+//            DB::table('teachers')->where('phone', $inputs['phone'])->exists();
+
+        if ($primaryPhone) {
+            session()->flash('danger', 'This phone already exists: ' . $inputs['phone']);
+            return redirect()->back()->withInput();
+        }
         $cvFilePath = $request->file('cv_file') ? $request->file('cv_file')->store('cv_files') : null;
         $cvCertificatesPath = $request->file('cv_certificates') ? $request->file('cv_certificates')->store('cv_certificates') : null;
         $inputs['cv_file'] = $cvFilePath;
@@ -272,7 +290,22 @@ class TeacherController extends Controller
             $teacher->level = json_encode($request->input('level'));
             $teacher->age_student = json_encode($request->input('age_student'));
             $inputs['member_id'] = json_encode($request->input('member_id', []));
+            $primaryExists = DB::table('users')->where('email', $inputs['email'])->exists() ||
+                DB::table('students')->where('email', $inputs['email'])->exists() ||
+                DB::table('teachers')->where('email', $inputs['email'])->exists();
 
+            if ($primaryExists) {
+                session()->flash('danger', 'This email already exists: ' . $inputs['email']);
+                return redirect()->back()->withInput();
+            }
+            $primaryPhone = DB::table('users')->where('phone', $inputs['phone'])->exists() ||
+                DB::table('students')->where('phone', $inputs['phone'])->exists() ||
+                DB::table('teachers')->where('phone', $inputs['phone'])->exists();
+
+            if ($primaryPhone) {
+                session()->flash('danger', 'This phone already exists: ' . $inputs['phone']);
+                return redirect()->back()->withInput();
+            }
             // Get all UserCategories where type is 1
             $categories = UserCategory::where('type', 1)->get();
 
@@ -872,8 +905,7 @@ class TeacherController extends Controller
 
     public function teacher_on_vacation_store(Request $request)
     {
-        // return $request;
-        // return $request;
+
         $request->validate([
             'from' => 'required|date',
             'to' => 'required|date',
@@ -1074,6 +1106,18 @@ class TeacherController extends Controller
             }
         }
 
+        $default_courses = DefaultMemberCourse::select('id', 'teacher_id', 'parent_id', 'family_member_id', 'schedule')
+            ->where([['teacher_id', $teacherDate->id], ['member_course_id', '!=', $session->member_course_id]])
+            ->whereHas('member_course', function ($query) {
+                $query->whereIn('status', ['0', '1', '2', '3']);
+            })
+            ->get();
+        $check_sessions = MemberCourseDetails::select('id', 'parent_id', 'student_id', 'teacher_date', 'type', 'teacher_time', 'duration')
+            ->where('teacher_id', $teacherDate->id)
+            ->where('id', '!=', $session->id)
+            ->whereIn('class_status', ['0', '1', '2', '3'])
+            ->get();
+
         if ($nextValue !== null) {
             // return "Next value after '$searchValue' is: $nextValue";
             $next_schedual__day = day_code($nextValue);
@@ -1104,8 +1148,7 @@ class TeacherController extends Controller
             $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
-
-            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time, $session->duration, $default_courses, $check_sessions);
 
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher
@@ -1167,8 +1210,7 @@ class TeacherController extends Controller
             $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz); # get teacher time from student time (helper function in  public_helper.php)
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
-
-            $checkTeacher = checkAvailablitiyTeacher($sourse__id_session->teacher_id, $teacher_time, $next_schedual__duration);
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time, $session->duration, $default_courses, $check_sessions);
 
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher

@@ -154,7 +154,7 @@
                 <div class="modal-body">
                     <input type="hidden" name="class_id" class="class_id_form_add_queue">
                     <label for="">Who is absent ?</label>
-                    <select class="form-control" name="absent_by">
+                    <select class="form-control type_input" name="absent_by">
                         <option value="4">Student Absent</option>
                         <option value="3">Teacher Absent</option>
                     </select>
@@ -192,8 +192,33 @@
                                       rows="3"></textarea>
                             <small id="messageErrors" class="textqueue text-danger"></small>
                         </div>
+                    </div>
+                    <div class="markClassAbsent__class" style="display: none;">
+                        <div class="">
+                            <label class="fw-bolder mt-3">Select new date and time </label>
+                            <div>
+
+                                <div class="input-group-text badge bg-label-primary">
+                                    <input class="form-check-input" checked type="radio"
+                                           name="cancelTzType" value="1" id="flexCheckDefault145">
+                                    <label for="flexCheckDefault145" class="mt-1 ms-1"> Using Student Timezone </label>
+                                </div>
+                                <div class="input-group-text badge bg-label-warning">
+                                    <input class="form-check-input" type="radio"
+                                           name="cancelTzType" value="2" id="flexCheckDefault5266">
+                                    <label for="flexCheckDefault5266" class="mt-1 ms-1"> Using Teacher Timezone </label>
+                                </div>
+                            </div>
 
 
+                            {{-- <span class="ms-2 badge bg-primary"> (student timezone) </span> --}}
+                            <input type="date" class="form-control my-2 basicFlatpickr_reschedual" value="{{date('Y-m-d',time())}}" name="date"
+                                   id="reschadualDatas">
+                            <input type="time" name="time" class="form-control flatbicker__reschedual"
+                                   id="reschadualTimes">
+                            <small id="dateErrorss" class="textqueue text-danger"></small><br>
+                            <small id="timeErrorss" class="textqueue text-danger"></small>
+                        </div>
                     </div>
 
                 </div>
@@ -340,8 +365,6 @@
                             <small id="dateErrors" class="textqueue text-danger"></small><br>
                             <small id="timeErrors" class="textqueue text-danger"></small>
                         </div>
-
-
                     </div>
 
                 </div>

@@ -19,33 +19,32 @@
             <div class="row ">
                 <div class="row row-bordered overflow-visible g-0">
                     @forelse($shorts as $short)
-                        <div class="dropdown-shortcuts-item col">
+                        <div class="dropdown-shortcuts-item col" >
                             <div class="container">
                                 <div class="row ms-5 " style="z-index: 99999;">
-                                    <i class="bx bx-x fs-4 text-muted cursor-pointer"></i>
+                                    <a href="{{route('management.shortcuts.destroy',$short->id)}}">  <i class="bx bx-x fs-4 text-muted cursor-pointer"></i></a>
+
                                 </div>
                             </div>
                             <div>
-                                <span class="dropdown-shortcuts-icon bg-label-secondary rounded-circle mb-2">
-                                <i class="bx bx-link-alt fs-4"></i></span>
-                                <a href="{{ $short->link }}" target="_blank" class="stretched-link">
-                                    {{ $short->title }}</a>
+                                <a
+                                 href="{{ $short->link }}" target="_blank" >
+                                   <span class="dropdown-shortcuts-icon bg-label-secondary rounded-circle mb-2">
+                       <i class="bx bx-link-alt fs-4"></i></span> {{ $short->title }}</a>
                             </div>
-                            {{-- <small>Go to {{ $short->title }}</small> --}}
                         </div>
                     @empty
                         <div class="row-bordered overflow-visible col-6 g-0">
-
                             <div class="dropdown-shortcuts-item" data-bs-toggle="modal"
                                  data-bs-target="#shortcutsNavModal">
-                                <span class="dropdown-shortcuts-icon bg-label-secondary rounded-circle mb-2">
-                                    <i class="bx bx-plus fs-4"></i>
-                                </span>
+            <span class="dropdown-shortcuts-icon bg-label-secondary rounded-circle mb-2">
+                <i class="bx bx-plus fs-4"></i>
+            </span>
                                 <a href="javascript:" class="stretched-link">Add shortcuts</a>
-                                {{-- <small class="text-muted mb-0">Appointments</small> --}}
                             </div>
                         </div>
                     @endforelse
+
                 </div>
             </div>
 
@@ -53,3 +52,4 @@
     </div>
 
 </li>
+

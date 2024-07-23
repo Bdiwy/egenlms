@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Exports\CourseExport;
 use App\Models\Conflicts;
 use App\Models\DefaultMemberCourse;
 use App\Models\Schedule_request;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 use function Pest\Laravel\json;
 
 class MemberCourseController extends Controller
@@ -55,6 +57,10 @@ class MemberCourseController extends Controller
         'header' => "Families Members Courses"
     ];
 
+    public function export()
+    {
+        return Excel::download(new CourseExport, 'courses.xlsx');
+    }
     public function index($user, $id, Request $request)
     {
 
@@ -1639,6 +1645,7 @@ class MemberCourseController extends Controller
 
     public function updateActivatecourse(Request $request, $id, $student_id, $member_course_id)
     {
+
         $request->validate([
             'start_date' => 'required',
             'suggested_total_hours' => 'nullable|numeric',
@@ -1783,13 +1790,13 @@ class MemberCourseController extends Controller
                     }
                 }
             }
+
             $stop_s = Stop::where('student_id', $student_id)->where('note', $course_member->id)->first();
-            if ($course_member->status == '-1') {
-                $inputs['status'] = $stop_s->status;
-                $stop_s->delete();
-            } else {
-                $inputs['status'] = $old__status;
-            }
+             if(!is_null($stop_s)){
+                 $inputs['status'] = $stop_s->status;
+                 $stop_s->delete();
+             }
+
             // create member course
             $inputs['total_hours'] = $total_member_course_hours;
             $inputs['price'] = $total_member_course_price;
@@ -2114,16 +2121,23 @@ class MemberCourseController extends Controller
             'status' => $courses->status,
             'note' => $id
         ]);
-        $courses->update([
-            'status' => '-1',
+        $updateData = [
             'stop_at' => $today
-        ]);
+        ];
+
+        if ($courses->status == 1) {
+            $updateData['status'] = '3';
+        }elseif ($courses->status == 2){
+            $updateData['status'] = '4';
+        }
+
+        $courses->update($updateData);
         // if($data->has_invoice != 0){
         $this->sendCourseUpdateByAllMethods($id, -1, courseupdate: "courseupdates_student", reciever: 0);
         // }
         if ($courses) {
             MemberCourseDetails::where('member_course_id', $id)->update([
-                'class_status' => '-1'
+                'class_status' =>   $updateData['status'],
             ]);
             MemberCourseDetails::where([['status', '1'], ['member_course_id', $id]])->forceDelete();
             session()->flash('success', "Updated successfully");
@@ -2247,7 +2261,7 @@ class MemberCourseController extends Controller
 
     public function free_course($id, $parentID)
     {
-        // return $id;
+//         return $id;
         // $member_course = MemberCourse::find($id);
         $item = FamilyMembers::find($id);
         $courses = Course::select('id', 'name')->get();
@@ -2269,6 +2283,13 @@ class MemberCourseController extends Controller
             $total_used_hours_of_parent_member_courses += $parent_member_course->total_hours;
         }
         $available_hours_count = $parent_total_hours - $total_used_hours_of_parent_member_courses;
-        return view('management.views.' . $this->resource['view'] . '.free_course', compact('item', 'courses', 'teachers', 'resource', 'parent', 'available_hours_count', 'total_courses_hour_count', 'parent_id'));
+
+
+
+        $parent_total_hours = $parent->total_hour;
+        $parent_family_member_count = $parent->familyMembers;
+        $parent_family_member_count = count($parent_family_member_count);
+        $hours_average = $parent_total_hours / $parent_family_member_count;
+        return view('management.views.' . $this->resource['view'] . '.free_course', compact('item','hours_average', 'courses', 'teachers', 'resource', 'parent', 'available_hours_count', 'total_courses_hour_count', 'parent_id'));
     }
 }

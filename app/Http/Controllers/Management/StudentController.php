@@ -4,8 +4,15 @@ namespace App\Http\Controllers\Management;
 
 use App\Models\OTP;
 use App\Models\WhatsappReviews;
+use App\Rules\UserExists;
 use Exception;
-use Validator;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use App\Models\Student;
+use Carbon\CarbonTimeZone;
+
 use Carbon\Carbon;
 use App\Models\City;
 use App\Models\Task;
@@ -14,24 +21,21 @@ use App\Models\State;
 use App\Models\Trial;
 use App\Models\Country;
 use App\Models\Invoice;
-use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Currency;
 use App\Models\Timezone;
 use Carbon\CarbonPeriod;
 use App\Models\NewRequest;
-use Carbon\CarbonTimeZone;
 use App\Models\Stopstudent;
 use App\Models\MemberCourse;
 
 use App\Models\Payment_mode;
-use Illuminate\Http\Request;
 use App\Models\FamilyMembers;
 use App\Models\GroupSessions;
 use App\Exports\FamiliesExport;
 use App\Models\passwordsUpdate;
 use App\Models\FamilyOwnerStatus;
-use Illuminate\Support\Facades\DB;
+
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -510,13 +514,15 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+
+
+        $validated = $request->validate([
             'first_name' => 'required',
             'last_name' => 'required',
             'first_name_ar' => 'nullable',
             'l_name_ar' => 'nullable',
             'user_name' => 'required|unique:students|unique:teachers',
-            'email' => 'required|unique:students|unique:users|unique:teachers',
+            'email.*.value' => 'required|email',
             'password' => 'min:6',
             'phone' => 'required|unique:students|unique:users|unique:teachers',
             'city' => 'required',
@@ -530,46 +536,78 @@ class StudentController extends Controller
             'total_hour' => 'required|numeric',
             'fees' => 'required|min:0',
         ]);
-//return $request;
-        try {
 
+        try {
             if ($request->course_type == 0 && is_null($request->invoice_day)) {
-                session()->flash("danger","invoice day is required");
+                session()->flash("danger", "Invoice day is required");
                 return redirect()->back()->withInput();
             }
-
-            ////////////////////email .///////////////////////
-            $email = $request['email'];
+            // Process emails
+            $email = $request->input('email');
             $emailArray = json_decode($email, true);
             $firstEmail = array_shift($emailArray);
-            $emailrequest = $firstEmail['value']; /// 1
+            $emailrequest = $firstEmail['value']; // 1
             $otherEmails = $emailArray;
             $other = [];
             foreach ($otherEmails as $otherEmail) {
                 $other[] = $otherEmail['value'];
             }
-            $else = implode(',', $other); ////// 2
-            //////////////////////////// phone .///////////////////////
+            $else = implode(',', $other); // 2
+
+
+            // Check if the primary email exists in any of the tables
+            $primaryExists = DB::table('users')->where('email', $emailrequest)->exists() ||
+                DB::table('students')->where('email', $emailrequest)->exists() ||
+                DB::table('teachers')->where('email', $emailrequest)->exists();
+
+            if ($primaryExists) {
+                session()->flash('danger', 'This email already exists: ' . $emailrequest);
+                return redirect()->back()->withInput();
+            }
+
+            // Check if any of the other emails exist in any of the tables
+            $othersExist = DB::table('users')->whereIn('email', $otherEmails)->exists() ||
+                DB::table('students')->whereIn('email', $otherEmails)->exists() ||
+                DB::table('teachers')->whereIn('email', $otherEmails)->exists();
+
+            if ($othersExist) {
+                session()->flash('danger', 'One of the provided emails already exists.');
+                return redirect()->back()->withInput();
+            }
+            // Process phones
             $phone = $request['phone'];
             $phoneArray = json_decode($phone, true);
             $firstPhone = array_shift($phoneArray);
-            $phonerequest = $firstPhone['value']; /// 1
+            $phonerequest = $firstPhone['value']; // 1
             $otherphons = $phoneArray;
-
             $otherphone = [];
             foreach ($otherphons as $otherphon) {
                 $otherphone[] = $otherphon['value'];
             }
-            $elsephone = implode(',', $otherphone); ////// 2
-            // return  $phonerequest;
+            $elsephone = implode(',', $otherphone); // 2
+            $primaryPhone = DB::table('users')->where('phone', $phonerequest)->exists() ||
+                DB::table('students')->where('phone', $phonerequest)->exists() ||
+                DB::table('teachers')->where('phone', $phonerequest)->exists();
+
+            if ($primaryPhone) {
+                session()->flash('danger', 'This phone already exists: ' . $phonerequest);
+                return redirect()->back()->withInput();
+            }
+
+            // Check if any of the other phone exist in any of the tables
+            $othersPhone = DB::table('users')->whereIn('phone', $otherphons)->exists() ||
+                DB::table('students')->whereIn('phone', $otherphons)->exists() ||
+                DB::table('teachers')->whereIn('phone', $otherphons)->exists();
+
+            if ($othersPhone) {
+                session()->flash('danger', 'One of the provided phone already exists.');
+                return redirect()->back()->withInput();
+            }
+            // Prepare inputs
             $inputs = $request->except('timezone_diff');
-
             $inputs['image'] = "https://ui-avatars.com/api/?name=" . $request->first_name . "+" . $request->last_name . "&background=random&rounded=true&bold=true&uppercase=true";
-
-
             $newTz = new CarbonTimeZone($request->timezone);
             $selectTz = $newTz->toOffsetName();
-
             $inputs['timezone_diff'] = $selectTz;
             $inputs['first_name_ar'] = $request->first_name_ar;
             $inputs['l_name_ar'] = $request->l_name_ar;
@@ -577,10 +615,19 @@ class StudentController extends Controller
             $inputs['emails'] = $else;
             $inputs['phone'] = $phonerequest;
             $inputs['alt_phone'] = $elsephone;
-            // $inputs['fees'] = is_null($inputs['fees']) ? $item->fees : 0
+
+            // Create new student
             $newUser = Student::create($inputs);
 
-            $notifications_default_arr = ["invoice_by_whatsapp" => 1, "class_reminders_by_whatsapp" => 1, "class_updates_by_whatsapp" => 1, "course_updates_by_whatsapp" => 1, "certificate_by_whatsapp" => 1, "family_status_by_whatsapp" => 1];
+            // Default notification settings
+            $notifications_default_arr = [
+                "invoice_by_whatsapp" => 1,
+                "class_reminders_by_whatsapp" => 1,
+                "class_updates_by_whatsapp" => 1,
+                "course_updates_by_whatsapp" => 1,
+                "certificate_by_whatsapp" => 1,
+                "family_status_by_whatsapp" => 1
+            ];
 
             foreach ($notifications_default_arr as $key => $item) {
                 $newUser->user_notification_settings()->updateOrCreate(['key' => $key, 'value' => $item]);
