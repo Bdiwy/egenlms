@@ -3,14 +3,6 @@
 
 use App\Exports\CourseDetailsExport;
 use App\Http\Controllers\Management\ConflictContrller;
-use App\Http\Controllers\Management\ProfileController;
-use App\Http\Controllers\Management\TestController;
-use App\Http\Controllers\StartMeetingController;
-use App\Mail\BackupEmail;
-use App\Mail\ManagementEmail;
-use App\Models\DefaultMemberCourse;
-use App\Models\FamilyMembers;
-use App\Models\Setting;
 
 use Carbon\Carbon;
 use App\Models\OTP;
@@ -55,7 +47,6 @@ use App\Http\Controllers\StartMeetingController;
 use App\Http\Controllers\Management\PdfController;
 use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\Management\GroupController;
-use App\Http\Controllers\Management\ConflictContrller;
 use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\StudentController;
 use App\Http\Controllers\Management\SettingsController;
