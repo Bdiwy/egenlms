@@ -100,6 +100,7 @@
 
 @section('content')
 <!-- Content -->
+
 <div class="col-12">
     <div class="app-chat overflow-hidden card">
         <div class="row g-0">
@@ -351,7 +352,7 @@
                                 <input type="hidden" value="" name="message_id" id="message_idN2">
                                 <input type="hidden" value="hero" name="message_value" id="message_valueN2">
                                 <div class="d-flex justify-content-between">
-                                    <button type="submit" class="btn btn-primary" data-bs-dismiss="modal" >Ok!</button>
+                                    <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Ok!</button>
                                     <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
                                         it</button>
                                 </div>
@@ -359,9 +360,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
                 </div>
 
                     <!-- Chat message form -->
+                    {{-- <div class="chat-history-footer"> --}}
                     <div class="chat-history-footer" style="display: none">
                         <form method="POST" action="{{ route('student.sendMessage') }}" id="sendMessageForm"
                             class="form-send-message d-flex justify-content-between align-items-center"
