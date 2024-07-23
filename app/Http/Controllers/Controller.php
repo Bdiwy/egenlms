@@ -2436,11 +2436,11 @@ class Controller extends BaseController
                 } elseif ($language == '2') {
                     // Arabic Messages
                     if ($member_course->default_course->teacher_id == $member_course->teacher_id) {
-                        $AppMessage = "تم تحديث الدورة مع " . ($reciever == 0 ? "المعلم " . $teacherName : "الطالب " . $studentName);
+                        $AppMessage = "تم تحديث الكورس مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar);
                         $whatsappMessage = "*تحديث الدورة*\n\n الدورة الخاصة بك  *$courseName_ar* مع *" . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . "* تم تحديثها!\n-----------------------\n*جدول الدورة :*\n" . ($reciever == 0 ? str_replace(',', "\n", $student_schedule_whatsapp_ar) : str_replace(',', "\n", $teacher_schedule_whatsapp_ar)) . "\n\n*" . system_details()->company_name . "* فريق الدعم";
                         $emailMessage = ($reciever == 0 ? null : "وعليكم السلام<br>") . "<b>تحديث الدورة</b> مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar) . "<br>";
                     } else {
-                        $AppMessage_ar = "تم تحديث الدورة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar);
+                        $AppMessage = "تم تحديث الدورة مع " . ($reciever == 0 ? "المعلم " . $teacherName_ar : "الطالب " . $studentName_ar);
                         $whatsappMessage = ($reciever == 0 ? null : "وعليكم السلام\n") . "*تحديث الدورة* مع المعلم " . $member_course->default_course->teacher->first_name_ar . " " . $member_course->default_course->teacher->l_name_ar . ".\nتم تغيير المعلم ومعلمك الجديد هو " . teacher_name($teacher_id) . "\n";
                         $emailMessage = ($reciever == 0 ? null : "وعليكم السلام<br>") . "*تحديث الدورة* مع المعلم " . $member_course->default_course->teacher->first_name_ar . " " . $member_course->default_course->teacher->l_name_ar . ".<br>تم تغيير المعلم ومعلمك الجديد هو " . teacher_name($teacher_id) . "<br>";
                     }
