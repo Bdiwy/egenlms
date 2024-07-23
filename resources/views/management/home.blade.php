@@ -176,15 +176,18 @@
             <div class="col-12 mt-4">
                 <!-- Hoverable Table rows -->
                 <div class="card">
-                    <div class="card-header d-flex justify-content-between">
-                        <div>
-                            <h5 class="card-title mb-0">
-                                Classes Of
-                                <span class="badge bg-label-primary">{{ $dateViews }}</span>
-                            </h5>
-                        </div>
-
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            Classes Of
+                            <span class="badge bg-label-primary">{{ $dateViews }}</span>
+                        </h5>
+                        <form action="{{ route('management.home-details') }}" method="GET" class="mb-0">
+                            <input type="hidden" name="data" value="{{ json_encode($data) }}">
+                            <button type="submit" class="btn btn-primary">Download Excel</button>
+                        </form>
                     </div>
+
+
                     <div class="table-responsive text-nowrap">
                         <table class="table table-hover">
                             <thead>

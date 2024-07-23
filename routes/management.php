@@ -1,5 +1,17 @@
 <?php
 
+
+use App\Exports\CourseDetailsExport;
+use App\Http\Controllers\Management\ConflictContrller;
+use App\Http\Controllers\Management\ProfileController;
+use App\Http\Controllers\Management\TestController;
+use App\Http\Controllers\StartMeetingController;
+use App\Mail\BackupEmail;
+use App\Mail\ManagementEmail;
+use App\Models\DefaultMemberCourse;
+use App\Models\FamilyMembers;
+use App\Models\Setting;
+
 use Carbon\Carbon;
 use App\Models\OTP;
 use Carbon\Factory;
@@ -12,7 +24,10 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
+
+use Maatwebsite\Excel\Facades\Excel;
 use App\Mail\BackupEmail;
+
 use Nette\Utils\DateTime;
 use App\Mail\InvoiceEmail;
 use App\Models\Permission;
@@ -104,7 +119,12 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
             ]);
         }
     });
-
+    Route::get('/export', function () {
+        $data = json_decode(request()->get('data'), true); // Get the data array from the request
+        return Excel::download(new CourseDetailsExport($data), 'Dashboard_Data.xlsx');
+    })->name('home-details');
+    Route::get('export-course', 'MemberCourseController@export')->name('export-courses');
+    Route::get('export-class/{id}', 'MemberCourseDetailsController@exportclass')->name('export-classes');
     Route::get('home', 'HomeController@index')->name('home');
     Route::get('search', 'HomeController@search')->name('search');
     Route::get('get-data', 'HomeController@getdata')->name('getdata');
@@ -515,6 +535,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
 
     Route::post('shortcuts', 'HomeController@shortcuts')->name('shortcuts');
+    Route::get('/shortcuts/{id}','HomeController@destroyShortCut')->name('shortcuts.destroy');
 
 
     # Settings

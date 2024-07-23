@@ -212,6 +212,7 @@
                 </select>
             </div>
         </div>
+
         <div class="col-md-6">
             <div class="mb-0 fv-row">
                 <label class="fw-bolder mt-3">Timezone<b class="text-danger">*</b></label><small> (From UTC)</small>
@@ -334,6 +335,7 @@
             {!!Form::text('zoom_meeting_link', null, array('id' => 'zoom_meeting_link', 'placeholder'=>'Zoom Meeting link','class'=>'form-control'))!!}
         </div>
     </div>
+
     <div class="col-12 my-2">
         <hr class="">
     </div>
@@ -343,9 +345,9 @@
         </div>
     </div>
     <?php
-    $course_ids = json_decode($item->course_id, true) ?? [];
-    $levels = json_decode($item->level, true) ?? [];
-    $age_student = json_decode($item->age_student, true) ?? [];
+    $course_ids = json_decode($item->course_id ?? '[]', true) ?? [];
+    $levels = json_decode($item->level ?? '[]', true) ?? [];
+    $age_student = json_decode($item->age_student ?? '[]', true) ?? [];
     ?>
     <div class="col-md-6">
         <div class="mb-0 fv-row">
@@ -401,8 +403,6 @@
         </div>
     </div>
 
-
-    {{-- fine_per_hour --}}
 
     <div class="col-md-6">
         <div class="mb-0 fv-row ">

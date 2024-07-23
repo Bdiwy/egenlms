@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Exports\ClassesExport;
+use App\Exports\CourseExport;
 use App\Models\CourseChange;
 use App\Models\DefaultMemberCourse;
 use Exception;
+use Maatwebsite\Excel\Facades\Excel;
 use notify;
 use DateTime;
 use Validator;
@@ -51,7 +54,10 @@ class MemberCourseDetailsController extends Controller
         'action' => "",
         'header' => "Member Course Details"
     ];
-
+    public function exportclass($id)
+    {
+        return Excel::download(new ClassesExport($id), 'classes.xlsx');
+    }
     public function reversActions(Request $request)
     {
 
@@ -666,7 +672,6 @@ class MemberCourseDetailsController extends Controller
 
     public function mark_as_absent(Request $request)
     {
-//                    return $request;
         $request->validate([
             'class_id' => 'required|numeric',
             'absent_by' => 'required|numeric',
@@ -675,11 +680,115 @@ class MemberCourseDetailsController extends Controller
         try {
             DB::beginTransaction();
             $member_course_id = MemberCourseDetails::select('group_id', 'type', 'member_course_id', 'student_id', 'active_course_id', 'student_date', 'parent_id', 'id')->find($request->class_id);
-
+            $sesions = MemberCourseDetails::select('active_course_id', 'id', 'student_id', 'teacher_id', 'parent_id', 'member_course_id')->find($request->class_id);
+            if ($request->absent_by == "4" ) {
             $member_course_id->update([
                 'status' => $request->absent_by,
                 'note' => $request->note,
             ]);
+            }
+            else {
+                $member_course_id->update([
+                    'status' => $request->absent_by,
+                    'note' => $request->note,
+                ]);
+                    // reschdual
+                    $request->validate([
+                        "date" => "required|required|date",
+                        "time" => "required|date_format:H:i",
+                    ]);
+                  $classDetails = MemberCourseDetails::find($request->class_id);
+                    if ($classDetails->type == '3') {
+                        $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+                        $date = date(
+                            "Y-m-d",
+                            strtotime($request->date)
+                        );
+                        $time = date("H:i", strtotime($request->time));
+                        $teacher_tz = $teacherDate->timezone; # get tz from DB
+                        $system_tz = system_tz(); # get system tz from DB
+
+                        $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                        $system_time = convertTimezone($teacher_time, $teacher_tz, $system_tz);
+
+                        $newClass = $classDetails->replicate();
+                        $newClass->admin_date = date('Y-m-d', strtotime($system_time));
+
+                        $newClass->teacher_date = date('Y-m-d', strtotime($teacher_time));
+                        $newClass->admin_time = date('H:i', strtotime($system_time));
+                        $newClass->teacher_time = date('H:i', strtotime($teacher_time));
+                        $newClass->reschedual_from = $request->class_id;
+
+                        $newClass->status = '1';
+                        $newClass->re_status = "9";
+                        $newClass->save();
+                        foreach ($classDetails->groupSessions as $group_session) {
+                            $group_session->update([
+                                'status' => $request->absent_by,
+                            ]);
+
+                            $parentData = Student::select('timezone', 'group_id')->find($group_session->parent_id);
+                            $date = date(
+                                "Y-m-d",
+                                strtotime($request->date)
+                            );
+                            $time = date("H:i", strtotime($request->time));
+                            $parent_tz = $parentData->timezone; # get parent tz from DB
+
+                            $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                            $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+
+                            $newGroupSession = $group_session->replicate();
+                            $newGroupSession->student_date = $student_time;
+                            $newGroupSession->student_time = $student_time;
+                            $newGroupSession->class_id = $newClass->id;
+                            $newGroupSession->status = '1';
+
+                            $newGroupSession->save();
+                        }
+                    } else {
+
+                        $parentData = Student::select('timezone', 'group_id')->find($classDetails->parent_id);
+                        $teacherDate = Teacher::select('timezone', 'group_id')->find($classDetails->teacher_id);
+
+                        $date = date("Y-m-d", strtotime($request->date));
+                        $time = date("H:i", strtotime($request->time));
+                        $teacher_tz = $teacherDate->timezone; # get tz from DB
+                        $parent_tz = $parentData->timezone; # get parent tz from DB
+                        $dateyear = Carbon::parse($request->date);
+                        $shortDayName = date('D', strtotime($dateyear));
+                        if ($request->cancelTzType == '1') {
+                            // Admin enter reschedual data and time in Student Timezone
+                            $student_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                            $teacher_time = convertTimezone($student_time, $parent_tz, $teacher_tz);
+                        } else {
+                            // Admin enter reschedual data and time in Teacher Timezone
+                            $teacher_time = date('Y-m-d H:i:s', strtotime("$date $time"));
+                            $student_time = convertTimezone($teacher_time, $teacher_tz, $parent_tz);
+                        }
+                        $system_tz = system_tz(); # get system tz from DB
+                        $system_time = convertTimezone($student_time, $parent_tz, $system_tz);
+
+                        $newClass = MemberCourseDetails::find($request->class_id)->replicate();
+
+                        // MemberCourseDetails::find($request->session_id)->update([
+                        $newClass->admin_date = date('Y-m-d', strtotime($system_time));
+                        $newClass->student_date = $student_time;
+                        $newClass->teacher_date = date('Y-m-d', strtotime($teacher_time));
+                        $newClass->admin_time = date('H:i', strtotime($system_time));
+                        $newClass->student_time = $student_time;
+                        $newClass->teacher_time = date('H:i', strtotime($teacher_time));
+                        $newClass->t_start_at = null;
+                        $newClass->s_start_at = null;
+                        $newClass->reschedual_from = $request->class_id;
+                        $newClass->status = '1';
+                        $newClass->day = day_name_fun($shortDayName);
+                        $newClass->re_status = "9";
+
+                        $newClass->save();
+                            // send message two times for parent and teacher
+                        }
+            }
             if (!is_null($member_course_id)) {
                 if ($member_course_id->group_id != null && $member_course_id->type == 3) {
                     $member_course_id->groupSessions()->update(['status' => $request->absent_by]);
@@ -893,6 +1002,7 @@ class MemberCourseDetailsController extends Controller
                     }
                 }
             }
+
             if ($request->sendMessage == '1') {
                 $request->validate([
                     'message' => 'required|string',
@@ -905,6 +1015,7 @@ class MemberCourseDetailsController extends Controller
             } elseif ($request->sendMessage == '0') {
                 if ($request->absent_by == "4") {
                     $this->sendClassUpdateByAllMethods($request->class_id, "4");
+
                 } else {
                     $this->sendClassUpdateByAllMethods($request->class_id, "6", reciever: 1);
                 }
@@ -920,6 +1031,7 @@ class MemberCourseDetailsController extends Controller
             return response()->json([
                 //                'msg' => "Something is wrong try again later",
                 'msg' => $e->getMessage(),
+                'line'=>$e->getLine(),
                 'status' => 0
             ], 200);
         }

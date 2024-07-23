@@ -226,7 +226,15 @@
             </div>
         </div>
         <div class="card mt-4">
-            <h5 class="card-header">Course History</h5>
+            <div class="d-flex justify-content-between"><h5 class="card-header">Course History</h5>
+                @permission('export-classes')
+                <div class="me-3 mt-4">
+                    <a href="{{  route('management.export-classes',$data->id)}}" class="btn btn-success">Export Classes</a>
+                </div>
+                @endpermission
+
+            </div>
+
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-hover">
@@ -263,6 +271,7 @@
                                     <td> {{ $item->homework ?? '--' }} </td>
                                     <td>{{ $item->note ?? '--' }}</td>
                                     <td>
+
                                         <a href="{{ route('management.ClassHistory', $item->id) }}"
                                             data-status="{{ $item->id }}">
                                             {!! getStatusBadge($item->status) !!}<br>
@@ -326,7 +335,30 @@
                                                             }
                                                         }
                                                     @endphp
+                                                    @php
+                                                        if (is_null($item->group_id)) {
+                                                            if ($item->parent->course_type == 0) {
+                                                                $last_session = MemberCourseDetails::where(
+                                                                    'member_course_id',
+                                                                    $item->member_course_id,
+                                                                )
+                                                                    ->orderBy('student_date', 'DESC')
+                                                                    ->first();
 
+                                                                $student_date = Carbon::parse(
+                                                                    $last_session->student_date,
+                                                                );
+
+                                                                $invoice_day = $student_date
+                                                                    ->copy()
+                                                                    ->setDay($item->parent->invoice_day);
+
+                                                                if ($invoice_day->lessThan($student_date)) {
+                                                                    $invoice_day->addMonth();
+                                                                }
+                                                            }
+                                                        }
+                                                    @endphp
                                                     <a class="dropdown-item cancelMarkClass"
                                                         data-class_date="{{ $item->student_date }}"
                                                         data-class_time="{{ $item->student_time }}"
@@ -357,6 +389,10 @@
                                                         data-bs-target="#markAsabsent"
                                                         data-session_id="{{ $item->id }}"
                                                         data-session_type="{{ $item->type }}"
+                                                       @if (is_null($item->group_id)) data-course_type="{{ $item->parent->course_type }}"
+                                                       @if ($item->parent->course_type == 0)
+                                                           data-invoice_date="{{ $invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
+                                                       @endif
                                                         href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                         Absent Class</a>
                                                 @endif

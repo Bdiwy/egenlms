@@ -1,5 +1,7 @@
 @php
     use Carbon\Carbon;
+    use \App\Models\MemberCourseDetails;
+
     $haspermissionClassAction = false;
 @endphp
 
@@ -48,11 +50,27 @@
                             @endif
                             @if (in_array($data->status, [1, 2]))
 
-
                                 @php
                                     if (is_null($data->group_id)) {
                                         if ($data->parent->course_type == 0) {
-                                            $invoice_day = Carbon::now()->setDay($data->parent->invoice_day);
+                                            $last_session = MemberCourseDetails::where(
+                                                'member_course_id',
+                                                $data->member_course_id,
+                                            )
+                                                ->orderBy('student_date', 'DESC')
+                                                ->first();
+
+                                            $student_date = Carbon::parse(
+                                                $last_session->student_date,
+                                            );
+
+                                            $invoice_day = $student_date
+                                                ->copy()
+                                                ->setDay($data->parent->invoice_day);
+
+                                            if ($invoice_day->lessThan($student_date)) {
+                                                $invoice_day->addMonth();
+                                            }
                                         }
                                     }
                                 @endphp
@@ -80,6 +98,10 @@
                                 @endif
                                 <a class="dropdown-item markAsAbsent" data-bs-toggle="modal" data-bs-target="#markAsabsent"
                                     data-session_id="{{ $data->id }}" data-session_type="{{ $data->type }}"
+                                   @if (is_null($data->group_id)) data-course_type="{{ $data->parent->course_type }}"
+                                   @if ($data->parent->course_type == 0)
+                                       data-invoice_date="{{ $invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
+                                   @endif
                                     href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                     Absent Class</a>
                             @endif
@@ -603,5 +625,7 @@
 
             })
         });
+
     </script>
+
 @endsection
