@@ -492,6 +492,7 @@ $currentUserId = Auth::guard('teacher')->user()->id;
             url: 'loadGroupMessages/' + chatId,
             type: 'GET',
             success: function(response) {
+                RealTimeResponse = response ;
                 $('.chat-messages-list').empty();
                 $('#chat_id').val(chatId);
                 $('#chat_id_forsendfile').val(chatId);
