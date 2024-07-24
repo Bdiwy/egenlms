@@ -6,6 +6,7 @@
 @endphp
 
 @section('styles')
+    <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
     <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.css') }}">
     <link rel="stylesheet"
           href="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css') }}">
@@ -231,7 +232,7 @@
                     {{-- Form of add category --}}
                     {{-- <h5>Add new category</h5> --}}
                     <label for="" class="fw-bolder form-label">Salary Month</label>
-                    <select class="form-control" name="month">
+                    <select class="form-control select2" name="month">
                         @for ($i = 1; $i <= 12; $i++)
                             @php
                                 $monthNumber = $i; // Change this to the desired month number
@@ -309,6 +310,7 @@
 @endsection
 @endpermission
 @section('scripts')
+    <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js') }}"></script>
     <script src="{{ asset('storage/assets/vendor/libs/jquery-timepicker/jquery-timepicker.js') }}"></script>
