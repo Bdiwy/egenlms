@@ -125,6 +125,46 @@
         background-color: #999;
     }
 
+    .user-badge {
+    display: inline-block;
+    padding: 0.4em 0.5em;
+    font-size: 0.65em;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    margin-left: auto; /* Push the badge to the end of the row */
+    }
+    
+    .badge-management {
+        background-color: #6c757d; /* Secondary color */
+    }
+    
+    .badge-teacher {
+        background-color: #007bff; /* Primary color */
+    }
+    
+    .badge-student {
+        background-color: #17a2b8; /* Info color */
+    }
+    
+    .chat-member-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between; /* Ensure space between name and badge */
+        /* padding: 1px 0; */
+    }
+    
+    .user-photo {
+        width: 35px;
+        height: 35px;
+        margin-right: 10px;
+        border-radius: 50%;
+    }
+
 </style>
 
 @endsection
@@ -932,40 +972,46 @@ $currentUserId = Auth::user()->id;
                 
                 $('.chat-members').empty();
                 for (let i = 0; i < response.chatmembers.length; i++) {
-                let id = response.chatmembers[i].id;
-                let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
-                    response.chatmembers[i].first_name + ' ' + response.chatmembers[i].last_name;
-                let images = response.chatmembers[i].image;
-                let userType = response.chatmembers[i].user_type;
-                let link = '';
-                if (userType == 0) {
-                    link = `<span>${names}</span>`;
-                } else if (userType == 1) {
-                    link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
-                } else if (userType == 2) {
-                    link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                    let id = response.chatmembers[i].id;
+                    let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
+                        response.chatmembers[i].first_name + ' ' + response.chatmembers[i].last_name;
+                    let images = response.chatmembers[i].image;
+                    let userType = response.chatmembers[i].user_type;
+                    let link = '';
+                    let badgeClass = '';
+
+                    if (userType == 0) {
+                        link = `<span>${names}</span>`;
+                        badgeClass = 'badge-management';
+                    } else if (userType == 1) {
+                        link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                        badgeClass = 'badge-teacher';
+                    } else if (userType == 2) {
+                        link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                        badgeClass = 'badge-student';
+                    }
+                
+                    var memberstoDelete = `
+                        <option value="${id}">${names}</option>
+                    `;
+                
+                    // Set the user_id value into the hidden input field
+                    document.getElementById('user_id').value = id;
+                
+                    var members = `
+                        <ul class="list-unstyled d-grid gap-2 mt-2">
+                            <li class="chat-member-row">
+                                <img src="${images}" class="user-photo">
+                                <div>
+                                    <b>${link}</b>
+                                </div>
+                                <span class="user-badge ${badgeClass}">${userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
+                            </li>
+                        </ul>
+                    `;
+                    $('.chat-members').append(members);
+                    $('.chat-members-delete').append(memberstoDelete);
                 }
-            
-                var memberstoDelete = `
-                    <option value="${id}">${names}</option>
-                `;
-            
-                // Set the user_id value into the hidden input field
-                document.getElementById('user_id').value = id;
-            
-                var members = `
-                    <ul class="list-unstyled d-grid gap-2 mt-2">
-                        <li class="d-flex align-items-center">
-                            <img src="${images}" class="rounded-circle user-photo" style="width: 35px; height: 30px; margin-right: 10px;">
-                            <div>
-                                <b>${link}</b>
-                            </div>
-                        </li>
-                    </ul>
-                `;
-                $('.chat-members').append(members);
-                $('.chat-members-delete').append(memberstoDelete);
-            }
 
 
                 $(document).ready(function() {

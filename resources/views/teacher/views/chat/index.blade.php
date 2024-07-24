@@ -344,7 +344,6 @@
                     </form>
                     </div>
                     {{-- </div> --}}
-
                 </div>
             </div>
 
@@ -474,13 +473,41 @@
 
 @php
 $currentUserId = Auth::guard('teacher')->user()->id;
-
+$timezone =Auth::guard('teacher')->user()->timezone; 
 @endphp
 <script>
     var newMessagefromdb = '';
     var RealTimeResponse = null ;
     var filemeessage = null ;
     var currentUserId = "{{ $currentUserId }}";    
+    var timezone = "{{ $timezone }}";
+function formatDate(date, timezone) {
+    if (timezone) {
+        var options = {
+            timeZone: timezone,
+            weekday: 'short',
+            hour: 'numeric',
+            minute: 'numeric',
+            hour12: true
+        };
+        var dateTimeFormat = new Intl.DateTimeFormat('en-US', options);
+        var parts = dateTimeFormat.formatToParts(date);
+        var day = parts.find(part => part.type === 'weekday').value;
+        var hour = parts.find(part => part.type === 'hour').value;
+        var minutes = parts.find(part => part.type === 'minute').value;
+        var period = parts.find(part => part.type === 'dayPeriod').value;
+        minutes = ('0' + minutes).slice(-2);
+        return day + ' ' + hour + ':' + minutes + ' ' + period;
+    } else {
+        var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        var day = daysOfWeek[date.getDay()];
+        var hour = date.getHours() % 12 || 12;
+        var period = date.getHours() >= 12 ? 'PM' : 'AM';
+        var minutes = ('0' + date.getMinutes()).slice(-2);
+        return day + ' ' + hour + ':' + minutes + ' ' + period;
+    }
+}
+    
     function loadGroupMessages(chatId) {
         // console.log("chatId: " + chatId);
         const chatHistory = document.getElementsByClassName('chatidforrealtime');
@@ -504,9 +531,9 @@ $currentUserId = Auth::guard('teacher')->user()->id;
                     var formattedDay = daysOfWeek[createdAtDate.getDay()];
                     var formattedHour = createdAtDate.getHours() % 12 || 12;
                     var period = createdAtDate.getHours() >= 12 ? 'PM' : 'AM';
-                    var formattedTime = formattedDay + ' ' + formattedHour + ':' +
+                    var formattedTime_old = formattedDay + ' ' + formattedHour + ':' +
                         ('0' + createdAtDate.getMinutes()).slice(-2) + ' ' + period;
-
+                    var formattedTime =formatDate(createdAtDate, timezone);
                     var message = response.Chat_messages[i];
                     var isCurrentUserMessage = message.user_id == currentUserId && message.member_id == response.memberid;
                     var messageClass = isCurrentUserMessage ? 'chat-message-right' : 'chat-message-left';

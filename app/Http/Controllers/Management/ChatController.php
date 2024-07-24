@@ -97,6 +97,11 @@ class ChatController extends Controller
             $staffIds = $request->input('staff') ?: [];
             $staffIds[] = $UserIdLogin;
 
+            // Ensure system boot that have ID 1 is included
+            if (!in_array(1, $staffIds)) {
+                $staffIds[] = 1;
+            }
+    
             foreach ($staffIds as $staffId) {
                 $userId = $staffId;
                 $userType = '0';
