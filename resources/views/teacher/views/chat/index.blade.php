@@ -405,7 +405,7 @@ aria-labelledby="sendfileLabel" aria-hidden="true">
                 </div>
             </div>
         </div>
-        
+
             <div class="modal fade" id="deletemessageN2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
                 aria-labelledby="deletemessageN2" aria-hidden="true">
                 <div class="modal-dialog">
@@ -622,7 +622,7 @@ function formatDate(date, timezone) {
                                             
                                             
                                     </div>`  :
-                                                    `<p class="mb-0 messagebodyfordelete ${isCurrentUserMessage ? 'right' : 'left'}">${message.deleted_at != null ? 
+                                                    `<p class="mb-0 messagebodyfordelete ${isCurrentUserMessage ? 'right' : 'left'}" dir="auto">${message.deleted_at != null ? 
                                                     ' <span style="color: red;">&#x2716; this message was deleted</span> <br> ': message.content.body}</p>`}
                                                 </div>
                                                 <div class="text-end text-muted mt-1" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;">

@@ -587,7 +587,7 @@ $currentUserId = Auth::guard('student')->user()->id;
                                             
                                             
                                     </div>`      :
-                                            `<p class="mb-0 messagebodyfordelete ${isCurrentUserMessage ? 'right' : 'left'}">${message.deleted_at != null ? 
+                                            `<p class="mb-0 messagebodyfordelete  ${isCurrentUserMessage ? 'right' : 'left'}" dir="auto">${message.deleted_at != null ? 
                                             ' <span style="color: red;">&#x2716; this message was deleted</span> <br> ' : message.content.body}</p>`}
                                         </div>
                                         <div class="text-end text-muted mt-1" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;">
