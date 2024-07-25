@@ -95,6 +95,11 @@
     p {
         margin-bottom: 20px;
     }
+
+    .messagebodyfordelete {
+    word-wrap: break-word; 
+    max-width: 300px; 
+}
 </style>
 @endsection
 
@@ -337,6 +342,7 @@
                             </div>
                         </div>
                     </div>
+                </div>
 
                     <div class="modal fade" id="deletemessageN2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
                         aria-labelledby="deletemessageN2" aria-hidden="true">

@@ -164,6 +164,11 @@
         margin-right: 10px;
         border-radius: 50%;
     }
+    .messagebodyfordelete {
+    word-wrap: break-word; 
+    max-width: 300px; 
+}
+
 
 </style>
 

@@ -97,6 +97,11 @@
         margin-bottom: 20px;
     }
     
+    .messagebodyfordelete {
+    word-wrap: break-word; /* Ensure words break if they exceed container width */
+    max-width: 300px; /* Adjust as per your layout */
+}
+
 </style>
 @endsection
 
@@ -399,6 +404,8 @@ aria-labelledby="sendfileLabel" aria-hidden="true">
                     </div>
                 </div>
             </div>
+        </div>
+        
             <div class="modal fade" id="deletemessageN2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
                 aria-labelledby="deletemessageN2" aria-hidden="true">
                 <div class="modal-dialog">
