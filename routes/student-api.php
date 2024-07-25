@@ -1,9 +1,7 @@
 <?php
 
-use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\Student\AuthController;
 use App\Http\Controllers\API\Student\ChatApiController;
 
 /*
