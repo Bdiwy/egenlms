@@ -135,7 +135,12 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('get-parent-hour-rate', 'StudentController@getParentHourRate');
 
     Route::get('total-cancel-request', 'CancelrequestController@index')->name('total-cancel-request');
+    Route::get('total-report-request', 'CancelrequestController@indexRport')->name('total-report-request');
     Route::post('approve-request', 'CancelrequestController@approve_request');
+    Route::post('approve-report-request', 'CancelrequestController@approve_report_quest');
+    // routes/web.php
+    Route::get('/generate-pdf', 'CancelrequestController@generatePDF');
+
     Route::get('total-trial-requests', 'TrialController@getTrialRequests')->name('total-trial-requests');
     Route::get('returning', 'StudentController@returning')->name('returning-students');
     Route::get('teacher-requests', 'TeacherController@getRequests')->name('teacher-requests');

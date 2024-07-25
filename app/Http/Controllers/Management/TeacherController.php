@@ -290,17 +290,18 @@ class TeacherController extends Controller
             $teacher->level = json_encode($request->input('level'));
             $teacher->age_student = json_encode($request->input('age_student'));
             $inputs['member_id'] = json_encode($request->input('member_id', []));
-            $primaryExists = DB::table('users')->where('email', $inputs['email'])->exists() ||
-                DB::table('students')->where('email', $inputs['email'])->exists() ||
-                DB::table('teachers')->where('email', $inputs['email'])->exists();
+            $primaryExists = DB::table('users')->where('email', $inputs['email'])->where('id', '!=', $id)->exists() ||
+                DB::table('students')->where('email', $inputs['email'])->where('id', '!=', $id)->exists() ||
+                DB::table('teachers')->where('email', $inputs['email'])->where('id', '!=', $id)->exists();
 
             if ($primaryExists) {
                 session()->flash('danger', 'This email already exists: ' . $inputs['email']);
                 return redirect()->back()->withInput();
             }
-            $primaryPhone = DB::table('users')->where('phone', $inputs['phone'])->exists() ||
-                DB::table('students')->where('phone', $inputs['phone'])->exists() ||
-                DB::table('teachers')->where('phone', $inputs['phone'])->exists();
+
+            $primaryPhone = DB::table('users')->where('phone', $inputs['phone'])->where('id', '!=', $id)->exists() ||
+                DB::table('students')->where('phone', $inputs['phone'])->where('id', '!=', $id)->exists() ||
+                DB::table('teachers')->where('phone', $inputs['phone'])->where('id', '!=', $id)->exists();
 
             if ($primaryPhone) {
                 session()->flash('danger', 'This phone already exists: ' . $inputs['phone']);

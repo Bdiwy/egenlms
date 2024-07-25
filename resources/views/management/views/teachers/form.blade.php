@@ -414,17 +414,17 @@
             <div class="form-check form-check-inline">
                 <input name="age_student[]" class="form-check-input" type="checkbox" id="Checkbox1" value="1"
                        @if (isset($item) && in_array(1, $age_student)) checked @endif>
-                <label class="form-check-label" for="Checkbox1"> children (1-8)</label>
+                <label class="form-check-label" for="Checkbox1"> children (1-10)</label>
             </div>
             <div class="form-check form-check-inline">
                 <input name="age_student[]" class="form-check-input" type="checkbox" id="Checkbox2" value="2"
                        @if (isset($item) && in_array(2, $age_student)) checked @endif>
-                <label class="form-check-label" for="Checkbox2"> teens (9-16)</label>
+                <label class="form-check-label" for="Checkbox2"> teens (11-20)</label>
             </div>
             <div class="form-check form-check-inline">
                 <input name="age_student[]" class="form-check-input" type="checkbox" id="Checkbox3" value="3"
                        @if (isset($item) && in_array(3, $age_student)) checked @endif>
-                <label class="form-check-label" for="Checkbox3"> adults (greater than 17)</label>
+                <label class="form-check-label" for="Checkbox3"> adults (greater than 20)</label>
             </div>
         </div>
     </div>

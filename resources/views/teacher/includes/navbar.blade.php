@@ -25,6 +25,8 @@
 
             <!-- Notification -->
               @include('teacher.components.notification')
+            <!--/ Notification -->  <!-- Notification -->
+              @include('teacher.components.notificationreport')
             <!--/ Notification -->
 
             <!-- User -->

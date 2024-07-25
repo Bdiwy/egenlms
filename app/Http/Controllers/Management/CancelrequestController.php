@@ -3,17 +3,22 @@
 namespace App\Http\Controllers\Management;
 
 use App\Models\DefaultMemberCourse;
+use App\Models\Setting;
+use App\Models\StudentProgress;
 use Auth;
 use Carbon\Carbon;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\Class_queue;
 use App\Models\MemberCourse;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\Request;
 use App\Models\Cancel_request;
 use Illuminate\Support\Facades\DB;
 use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Storage;
 
 class CancelrequestController extends Controller
 {
@@ -29,6 +34,209 @@ class CancelrequestController extends Controller
     {
         $queues = Cancel_request::orderBy('status')->paginate(150);
         return view('management.views.cancelrequest.index', compact('queues'));
+    }
+
+    public function indexRport()
+    {
+        $queues = StudentProgress::orderBy('seen')->paginate(150);
+        return view('management.views.cancelrequest.indexReport', compact('queues'));
+    }
+
+    public function generatePDF($data)
+    {
+        // Set up Dompdf options
+        $options = new Options();
+        $options->set('isRemoteEnabled', true);
+        $dompdf = new Dompdf($options);
+        $system_details = system_details();
+//        $fullPath = asset('storage/' . $system_details->logo);
+        // HTML content for the PDF
+        $html = '
+              <!DOCTYPE html>
+              <html lang="en">
+            <head>
+                     <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Student Report</title>
+               <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    background-color: #f4f4f4;
+                    margin: 0;
+                    padding: 0;
+                }
+                .container {
+                    width: 80%;
+                    margin: 2px auto;
+                    background: #fff;
+                    padding: 2px;
+                    border-radius: 2px;
+                    box-shadow: 0 0 2px rgba(0, 0, 0, 0.1);
+                }
+                header {
+                    text-align: center;
+                    padding-bottom: 2px;
+                    border-bottom: 1px solid #ddd;
+                }
+                header img {
+                    max-width: 100px;
+                }
+                header h1 {
+                    margin: 0;
+                }
+                .student-info, .report-content {
+                    display: flex;
+                    flex-wrap: wrap;
+                    margin: 2px 0;
+                }
+                .student-info div, .report-content div {
+                    flex: 1 1 20%;
+                    padding: 2px;
+                }
+                .report-section {
+                    margin-bottom: 2px;
+                }
+                .report-section h4 {
+                    border-bottom: 1px solid #007BFF;
+                    padding-bottom: 2px;
+                    margin-bottom: 2px;
+                }
+                .achievements, .learning-objectives, .additional-support {
+                    padding-left: 20px;
+                }
+            </style>
+            </head>
+            <body>
+
+        <div class="container">
+            <header>
+                        <h5>' . htmlspecialchars($data['company_name']) . '</h5>
+                    <h1>Student Report</h1>
+
+            </header>
+            <div class="student-info">
+                <div><strong>Student Name:</strong> ' . htmlspecialchars($data['student_name']) . '</div>
+                <div><strong>Teacher Name:</strong>  ' . htmlspecialchars($data['teacher_name']) . '</div>
+                <div><strong>Month:</strong> ' . htmlspecialchars($data['month']) . '</div>
+                <div><strong>Age:</strong> ' . htmlspecialchars($data['age']) . '</div>
+            </div>
+
+            <div class="report-content">
+                <div class="report-section">
+                    <h4>Course Name: ' . htmlspecialchars($data['course_name']) . '</h4>
+                </div>
+                <div class="report-section">
+                    <h4>Achievements</h4>
+                    <div class="achievements">
+                        <ul>
+                            <li>' . htmlspecialchars($data['achievements']) . '</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="report-section">
+                    <h4>Learning Progress</h4>
+                    <p>' . htmlspecialchars($data['learning_progress']) . '</p>
+                </div>
+                <div class="report-section">
+                    <h4>Focus</h4>
+                    <p> ' . htmlspecialchars($data['focus']) . '</p>
+                </div>
+                <div class="report-section">
+                    <h4>Learning Objectives</h4>
+                    <div class="learning-objectives">
+                        <ul>
+                            <li> ' . htmlspecialchars($data['learning_objectives']) . '</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="report-section">
+                    <h4>Additional Support</h4>
+                    <div class="additional-support">
+                        <ul>
+                            <li>' . htmlspecialchars($data['additional_support']) . '</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="report-section">
+                    <h4>Punctuality</h4>
+                    <p> ' . htmlspecialchars($data['punctuality']) . '</p>
+                </div>
+                <div class="report-section">
+                    <h4>Homework Completion</h4>
+                    <p>' . htmlspecialchars($data['homework_completion']) . '</p>
+                </div>
+            </div>
+        </div>
+        </body>
+            </html>
+            ';
+
+        // Load HTML content into Dompdf
+        $dompdf->loadHtml($html);
+
+        // Set paper size and orientation
+        $dompdf->setPaper('A4', 'portrait');
+
+        // Render the PDF
+        $dompdf->render();
+
+        // Output the generated PDF to a variable
+        $output = $dompdf->output();
+
+        // Define the file name and path
+        $fileName = 'report' . time() . '.pdf';
+        $filePath = 'public/reports/' . $fileName;
+
+        // Store the file in the storage directory
+        Storage::put($filePath, $output);
+
+        // Get the URL to the stored file
+        $fileUrl = Storage::url($filePath);
+
+        // Prepend the domain to the URL
+        $fullUrl = config('app.url') . $fileUrl;
+
+        // Return the full URL
+        return $fullUrl;
+        // Return the file path of the generated PDF
+
+    }
+
+    public function approve_report_quest(Request $request)
+    {
+        $id = $request->id;
+        $cancelr = StudentProgress::find($id);
+        $setting = system_details();
+        $data = [
+            'student_name' => $cancelr->student_name,
+            'company_name' => $setting->company_name,
+            'logo' => $setting->logo,
+            'month' => $cancelr->month,
+            'age' => $cancelr->age,
+            'course_name' => $cancelr->course_name,
+            'focus' => $cancelr->focus,
+            'learning_progress' => $cancelr->learning_progress,
+            'achievements' => $cancelr->achievements,
+            'teacher_name' => teacher_name($cancelr->teacher_id),
+            'homework_completion' => $cancelr->homework_completion,
+            'punctuality' => $cancelr->punctuality,
+            'additional_support' => $cancelr->additional_support,
+            'learning_objectives' => $cancelr->learning_objectives,
+
+        ];
+
+        $filePath = $this->generatePDF($data);
+
+        if ($request->typo == '1') {
+            // is approve
+            $cancelr->update(['seen' => '1']);
+            $this->sendReport($cancelr, $filePath);  // student
+            return response()->json(["status" => '1', "msg" => "Update successfully"]);
+        } else {
+            // is rejected
+            $cancelr->update(['seen' => '2', 'message' => $request->message]);
+            return response()->json(["status" => '1', "msg" => "Reject request successfully"]);
+        }
     }
 
     public function approve_request(Request $request)
@@ -55,8 +263,8 @@ class CancelrequestController extends Controller
                 MemberCourseDetails::find($sessionID)->update([
                     'status' => $cancelBy,
                 ]);
-                $session_cancel =  MemberCourseDetails::find($sessionID);
-                $course_cancel =  MemberCourse::find($session_cancel->member_course_id);
+                $session_cancel = MemberCourseDetails::find($sessionID);
+                $course_cancel = MemberCourse::find($session_cancel->member_course_id);
                 $course_cancel->update(['count_cancel' => $course_cancel->count_cancel + 1]);
                 $this->automackeupMethod($sessionID);
 

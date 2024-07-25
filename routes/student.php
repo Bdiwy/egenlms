@@ -53,6 +53,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
             Route::get('timetable', 'HomeController@timetable')->name('timetable');
             Route::get('today-sessions', 'HomeController@showTodaySessions')->name('todaySessions');
             Route::get('studentslist', 'HomeController@studentslist')->name('studentslist');
+            Route::post('/student-progress', 'StudentProgressController@store')->name('student_progress.store');
             Route::get('library', 'HomeController@library')->name('library');
             Route::post('enter-class', 'HomeController@change_class_status');
             Route::get('billing', 'HomeController@billing')->name('billing');

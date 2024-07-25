@@ -6,6 +6,7 @@
     $requesty_classes = App\Models\Cancel_request::where('status', '0')->whereHas('memberCourseDetails', function ($query) {
         $query->whereNull('deleted_at');
     });
+    $requesty_progress = App\Models\StudentProgress::where('seen', '0');
     $trial_requests = App\Models\MemberCourseDetails::where([['class_status', '0'], ['type', '2']]);
     $teacher_requests = App\Models\Teacher::where('status', 'Unconfirmed');
     $conflicts = App\Models\Conflicts::with('conflicting_member_course', 'existing_member_course')->where('status', 0)->orderBy('id', 'ASC');
@@ -314,7 +315,60 @@
         </li>
     </ul>
 </li>
+<li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
+    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"
+       data-bs-auto-close="outside" aria-expanded="false">
+        <i class="fa-solid fa-reply"></i>
 
+        @if ($requesty_progress->count() > 0)
+            <span class="badge bg-danger rounded-pill badge-notifications">{{ $requesty_progress->count() }}</span>
+        @endif
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end py-0">
+        <li class="dropdown-menu-header border-bottom">
+            <div class="dropdown-header d-flex align-items-center py-3">
+                <h5 class="text-body mb-0 me-auto">Report request ({{ $requesty_progress->count() }})</h5>
+            </div>
+        </li>
+        @foreach ($requesty_progress->get() as $reqy)
+                <li class="dropdown-notifications-list scrollable-container">
+                    <ul class="list-group list-group-flush">
+                        <a href="{{ route('management.total-report-request') }}">
+                            <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                                <div class="d-flex">
+                                    <div class="flex-shrink-0 me-3">
+                                        <div class="avatar">
+                                            <span class="avatar-initial rounded-circle bg-label-danger">CQ</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">New Report request</h6>
+                                        <p class="mb-0">Report From ({{teacher_name($reqy->teacher_id)}})</p>
+                                        <p class="mb-0">
+                                            @if ($reqy->seen == '0')
+                                                <span class="badge bg-primary">Waiting</span>
+                                            @elseif($reqy->seen == '1')
+                                                <span class="badge bg-success">Accepted</span>
+                                            @elseif($reqy->seen == '2')
+                                                <span class="badge bg-danger">rejected</span>
+                                            @endif
+                                        </p>
+                                    </div>
+                                </div>
+                            </li>
+                        </a>
+                    </ul>
+                </li>
+        @endforeach
+        <li class="dropdown-menu-footer border-top">
+            <a href="{{ route('management.total-report-request') }}"
+               class="dropdown-item d-flex justify-content-center p-3">
+                View all requests
+            </a>
+        </li>
+    </ul>
+</li>
 
 <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-1">
     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown"

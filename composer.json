@@ -7,7 +7,7 @@
     "require": {
         "php": "^8.0.2",
         "asdh/laravel-flatpickr": "^2.0",
-        "barryvdh/laravel-dompdf": "^2.0",
+        "barryvdh/laravel-dompdf": "^2.2",
         "codedge/laravel-fpdf": "^1.12",
         "doctrine/dbal": "^3.6",
         "gg-innovative/larafirebase": "^1.0",

@@ -2823,6 +2823,21 @@ class Controller extends BaseController
             Mail::to($email)->queue(new ManagementEmail($emailData));
         }
     }
+    public function sendReport($reportData, $filePath)
+    {
+        $parent =FamilyMembers::with('parent')->where('id',$reportData->family_member_id)->first();
+        $sendToPhone =$parent->parent->phone;
+        $sendToGroup =$parent->parent->group_id;
+        if ($sendToGroup) {
+            // whatsapp
+            $this->whatsappSender(["$sendToGroup", "$sendToPhone"], "$filePath");
+        }
+//        if ($email) {
+//            // email
+//            Mail::to($email)->queue(new ManagementEmail($emailData));
+//        }
+
+    }
 
     public function sendConfirmationInvoicesPaid($invoice, $type)
     {
