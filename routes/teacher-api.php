@@ -1,8 +1,10 @@
 <?php
 
-use App\Http\Controllers\API\Teacher\HomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\Teacher\AuthController;
+use App\Http\Controllers\API\Teacher\HomeController;
+use App\Http\Controllers\API\Teacher\ChatApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -47,6 +49,13 @@ Route::prefix('/teacher')->controller(HomeController::class)->group(function () 
             Route::post('profile_edit', 'studentProfileEdit');
             Route::post('upload_image', 'uploadStudentProfileImage');
         });
+    });
+
+    Route::prefix('chat')->controller(ChatApiController::class)->group(function () {
+        Route::post('/get-chats', 'chats');
+        Route::post('/get-messages', 'loadGroupMessages');
+        Route::post('sendMessage',  'sendMessage');
+        Route::DELETE('deleteMessage', 'deleteMessage');
     });
 
     Route::prefix('reports')->group(function () {

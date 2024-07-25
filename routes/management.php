@@ -1,8 +1,6 @@
 <?php
 
-
 use App\Exports\CourseDetailsExport;
-use App\Http\Controllers\Management\ConflictContrller;
 
 use Carbon\Carbon;
 use App\Models\OTP;
@@ -16,7 +14,6 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\fmcToken;
 use Carbon\CarbonPeriod;
-
 use Maatwebsite\Excel\Facades\Excel;
 use App\Mail\BackupEmail;
 
@@ -40,13 +37,16 @@ use App\Models\DefaultMemberCourse;
 use App\Models\MemberCourseDetails;
 
 use App\Http\Controllers\Controller;
+
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartMeetingController;
 use App\Http\Controllers\Management\PdfController;
+use App\Http\Controllers\Management\ChatController;
 use App\Http\Controllers\Management\TestController;
 use App\Http\Controllers\Management\GroupController;
+use App\Http\Controllers\Management\ConflictContrller;
 use App\Http\Controllers\Management\ProfileController;
 use App\Http\Controllers\Management\StudentController;
 use App\Http\Controllers\Management\SettingsController;
@@ -575,23 +575,26 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
 
     # logout route
     Route::post('logout', 'LoginController@logout')->name('logout');
+
+    Route::get('chat',
+        [ChatController::class, 'index']
+    )->name('chat');
+    Route::post('storeGroup', [ChatController::class, 'storeGroup'])->name('storeGroup');
+    Route::get('loadGroupMessages/{chatId}', [ChatController::class, 'loadGroupMessages']);
+    Route::post('sendMessage', [ChatController::class, 'sendMessage'])->name('sendMessage');
+    Route::post('addMemberToGroup', [ChatController::class, 'addmemberToGroup'])->name('addmemberToGroup');
+    Route::DELETE('/delete-member', [ChatController::class, 'deleteMember'])->name('delete.member');
+    Route::put('/chats/edit', [ChatController::class, 'editDetailesGroup'])->name('editDataGroup');
+    Route::get('isadmin/{id}', [ChatController::class, 'isadmin']);
+    Route::DELETE('deleteMessage', [ChatController::class, 'deleteMessage'])->name('deleteMessage');
+    Route::post('/management/leave', [ChatController::class, 'leave'])->name('leave');
+    Route::post('/destroy', [ChatController::class, 'destroy'])->name('destroychat');
+    Route::get('/storage/{fielFilename}', [ChatController::class, 'downloadfile']);
+    Route::post('/save-token', [ChatController::class, 'savetoken']);
+    Route::get('firebase/messaging ', [ChatController::class, 'firebaseMessaging']);
+
+
 });
 Route::get('laratrust', function () {
     return Redirect::to('laratrust/roles-assignment');
 })->middleware('role:developer');
-
-// Route::get('/whatsapp-sender',function () {
-//     return  response()->json([
-//         'data' => App\Models\Whatsapp_sender::all(),
-//         'status' => 1
-//     ], 200);
-// });
-
-// Route::get('/whatsapp-sender-delete/{id}',function (Request $request) {
-//     App\Models\Whatsapp_sender::where('id', $request->id)->delete();
-
-//     return  response()->json([
-//         'data' =>"succfly",
-//         'status' => 1
-//     ], 200);
-// });

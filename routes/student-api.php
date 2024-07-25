@@ -3,6 +3,8 @@
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\Student\HomeController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\API\Student\AuthController;
+use App\Http\Controllers\API\Student\ChatApiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -65,6 +67,12 @@ Route::prefix('/student')->controller(HomeController::class)->group(function () 
             Route::post('profile_edit', 'studentProfileEdit');
             Route::post('upload_image', 'uploadStudentProfileImage');
         });
+    });
+    Route::prefix('auth/student')->controller(ChatApiController::class)->group(function () {
+        Route::post('/get-chats', 'chats');
+        Route::post('/get-messages', 'loadGroupMessages');
+        Route::post('sendMessage',  'sendMessage');
+        Route::DELETE('deleteMessage', 'deleteMessage');
     });
 
     Route::prefix('reports')->group(function () {

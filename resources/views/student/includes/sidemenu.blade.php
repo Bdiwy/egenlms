@@ -24,6 +24,12 @@
                 <div style="padding-left: 5px">Home</div>
             </a>
         </li>
+        <li class="menu-item {{ active_route('chat') }}">
+            <a class="menu-link" href="{{ route('student.chat') }}">
+                <i class="menu-icon fa-solid fa-comments fa-lg"></i>
+                <div> Chat </div>
+            </a>
+        </li>
 
         <!-- TimeTable -->
         <li class="menu-item {{ active_route('timetable') }}">

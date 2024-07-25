@@ -1,697 +1,1469 @@
 @permission('chat')
-    @extends('management.layouts.app')
+@extends('management.layouts.app')
 
-    @section('styles')
-        <!-- Icons -->
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/boxicons.css') }}" />
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/fontawesome.css') }}" />
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/fonts/flag-icons.css') }}" />
+@section('styles')
+<!-- Page CSS -->
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/select2/select2.css') }}" />
+<link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-chat.css') }}" />
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.1.1/socket.io.js"></script>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+    }
+    .containerr {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 70vh;
+        margin: 10;
+        padding: 100;
+    }
 
-        <!-- Core CSS -->
-        <link rel="stylesheet"
-            href="{{ asset('storage/assets/vendor/css/rtl/core.css" class="template-customizer-core-css') }}" />
-        <link rel="stylesheet"
-            href="{{ asset('storage/assets/vendor/css/rtl/theme-default.css" class="template-customizer-theme-css') }}" />
-        <link rel="stylesheet" href="{{ asset('storage/assets/css/demo.css') }}" />
+    .block-or-none {
+        display: block
+    }
 
-        <!-- Vendors CSS -->
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.css') }}" />
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/libs/bootstrap-maxlength/bootstrap-maxlength.css') }}" />
+    .x {
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 60%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
 
-        <!-- Page CSS -->
+    .chat-icon {
+        font-size: 48px;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
 
-        <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-chat.css') }}" />
-    @endsection
+    .chat-messages-list {
+        max-height: 100%;
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+
+    .chat-messages-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .chat-messages-list::-webkit-scrollbar-track {
+        background: #58667615;
+    }
+
+    .chat-messages-list::-webkit-scrollbar-thumb {
+        background-color: #696cff; 
+        border-radius: 4px;
+    }
+
+    .chat-messages-list::-webkit-scrollbar-thumb:hover {
+        background-color: #6264ed;
+    }
 
 
-    @section('content')
-        <!-- Content -->
+    .file-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
 
-        <div class="col-12">
-            <div class="app-chat overflow-hidden card">
-                <div class="row g-0">
-                    <!-- Sidebar Left -->
-                    <div class="col app-chat-sidebar-left app-sidebar overflow-hidden" id="app-chat-sidebar-left">
-                        <div
-                            class="chat-sidebar-left-user sidebar-header d-flex flex-column justify-content-center align-items-center flex-wrap p-4 mt-2">
-                            <div class="avatar avatar-xl avatar-online">
-                                <img
-                                    src="{{ asset('storage/assets/img/avatars/1.png" alt="Avatar" class="rounded-circle') }}" />
-                            </div>
-                            <h5 class="mt-3 mb-1">John Doe</h5>
-                            <small class="text-muted">UI/UX Designer</small>
-                            <i class="bx bx-x bx-sm cursor-pointer close-sidebar me-1 fs-4" data-bs-toggle="sidebar"
-                                data-overlay data-target="#app-chat-sidebar-left"></i>
+    .file-info a {
+        margin-right: 10px;
+    }
+
+    .file-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .file-info-line {
+        margin: 0;
+    }
+
+    .file-type, .file-name, .file-size {
+        margin: 0;
+        font-size: 14px;
+        color: #555;
+    }
+
+    h1, 
+    p { 
+        margin-bottom: 20px;
+    }
+    .remove-option-btn {
+        background-color: transparent;
+        border: none;
+        color: #666;
+        cursor: pointer;
+        font-size: 12px;
+        position: absolute;
+        top: 8px;
+        right: -10px;
+        padding: 0;
+    }
+    .form-select::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+        display: none;
+    }
+    .form-select {
+        scrollbar-width: thin;
+        scrollbar-color: #ccc #f4f4f4;
+    }
+    .form-select::-webkit-scrollbar-thumb {
+        background-color: #ccc;
+        border-radius: 3px;
+    }
+    
+    .form-select:hover::-webkit-scrollbar-thumb {
+        background-color: #999;
+    }
+
+    .user-badge {
+    display: inline-block;
+    padding: 0.4em 0.5em;
+    font-size: 0.65em;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    margin-left: auto; /* Push the badge to the end of the row */
+    }
+    
+    .badge-management {
+        background-color: #6c757d; /* Secondary color */
+    }
+    
+    .badge-teacher {
+        background-color: #007bff; /* Primary color */
+    }
+    
+    .badge-student {
+        background-color: #17a2b8; /* Info color */
+    }
+    
+    .chat-member-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between; /* Ensure space between name and badge */
+        /* padding: 1px 0; */
+    }
+    
+    .user-photo {
+        width: 35px;
+        height: 35px;
+        margin-right: 10px;
+        border-radius: 50%;
+    }
+    .messagebodyfordelete {
+    word-wrap: break-word; 
+    max-width: 300px; 
+}
+
+
+</style>
+
+@endsection
+
+@section('content')
+<!-- Content -->
+
+<div class="col-12">
+    <div class="app-chat overflow-hidden card">
+        <div class="row g-0">
+            <!-- Sidebar Left -->
+            <div class="col app-chat-sidebar-left app-sidebar overflow-hidden" id="app-chat-sidebar-left">
+                <div
+                    class="chat-sidebar-left-user sidebar-header d-flex flex-column justify-content-center align-items-center flex-wrap p-4 mt-2">
+                    <div class="avatar avatar-xl avatar-online">
+                        <img src="{{ Auth::user()->image }}" />
+                    </div>
+                    <h5 class="mt-3 mb-1">{{ Auth::user()->name }}</h5>
+                    <small class="text-muted">{{ Auth::user()->name }}</small>
+                    <i class="bx bx-x bx-sm cursor-pointer close-sidebar me-1 fs-4" data-bs-toggle="sidebar"
+                        data-overlay data-target="#app-chat-sidebar-left"></i>
+                </div>
+                <div class="sidebar-body px-4 pb-4">
+                    <div class="my-4">
+                        <span class="text-muted text-uppercase">Settings</span>
+                        <ul class="list-unstyled d-grid gap-2 mt-2">
+                            <li class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bx bx-check-circle me-1"></i>
+                                    <span class="align-middle">Two-step Verification</span>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="twoStepVerification" />
+                                </div>
+                            </li>
+                            <li class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bx bx-bell me-1"></i>
+                                    <span class="align-middle">Notification</span>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="switchNotification" checked />
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- /Sidebar Left-->
+
+            <!-- Chat & Contacts -->
+            <div class="col app-chat-contacts app-sidebar flex-grow-0 overflow-hidden border-end"
+                id="app-chat-contacts">
+                {{-- navbar for contacts  --}}
+                <div class="sidebar-header pt-3 px-3 mx-1">
+                    <div class="d-flex align-items-center me-3 me-lg-0">
+                        <div class="flex-shrink-0 avatar avatar-online me-2" data-bs-toggle="sidebar"
+                            data-overlay="app-overlay-ex" data-target="#app-chat-sidebar-left">
+                            <img class="user-avatar rounded-circle cursor-pointer" src="{{ Auth::user()->image }}"
+                                alt="Avatar" />
                         </div>
-                        <div class="sidebar-body px-4 pb-4">
-                            <div class="my-3">
-                                <span class="text-muted text-uppercase">About</span>
-                                <textarea id="chat-sidebar-left-user-about"
-                                    class="form-control chat-sidebar-left-user-about mt-2" rows="4" maxlength="120">
-          Dessert chocolate cake lemon drops jujubes. Biscuit cupcake ice cream bear claw brownie brownie marshmallow.</textarea>
-                            </div>
-                            <div class="my-4">
-                                <span class="text-muted text-uppercase">Status</span>
-                                <div class="d-grid gap-1 mt-2">
-                                    <div class="form-check form-check-success">
-                                        <input name="chat-user-status" class="form-check-input" type="radio" value="active"
-                                            id="user-active" checked />
-                                        <label class="form-check-label" for="user-active">Active</label>
+                        <a href="#" type="button" id="creatGroupModal" data-bs-toggle="modal"
+                            data-bs-target="#exampleModal"><i class="fa-sharp fa-solid fa-plus"></i></a>
+                        {{-- creating group --}}
+                    <div class="modal-onboarding modal fade animate__animated" id="exampleModal" tabindex="-1"
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-xl" role="document">
+                            <div class="modal-content text-center">
+                                <div class="modal-header border-0">
+                                </div>
+                                <div class="modal-body onboarding-horizontal p-0">
+                                    <div class="onboarding-content mb-0">
+                                        <h4 class="onboarding-title text-body">Creat Group</h4>
+                                        <form action="{{ route('management.storeGroup')}}" method="POST"
+                                            enctype="multipart/form-data" id="storgroup">
+                                            @csrf
+                                            <input type="hidden" name="admin_id" value="{{ Auth::user()->id }}">
+                                            <div class="row">
+                                                <div class="col-sm-6">
+                                                    <div class="mb-3">
+                                                        <label for="nameEx7" class="form-label">Group
+                                                            Name</label>
+                                                        <input class="form-control" type="text" name='name' />
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="mb-3">
+                                                        <label for="nameEx7" class="form-label">Bio</label>
+                                                        <input class="form-control teacher_name_input" type="text"
+                                                            name='bio' tabindex="0" id="nameEx7" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="mb-3">
+                                                        <label for="nameEx7" class="form-label">Image</label>
+                                                        <input type="file" name="image" id="image"
+                                                            class="form-control">
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <div class="mb-3" style="position: relative;">
+                                                        <label for="selectedOptions" class="form-label">Select Multiple Options (Staff)</label>
+                                                        <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staff[]" multiple>
+                                                            @foreach ($memberStaff as $item)
+                                                                @if ($item->id != Auth::guard('web')->user()->id)
+                                                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                                @endif
+                                                            @endforeach
+                                                        </select>
+                                                        <button type="button" id="cancelSelectionBtn" class="remove-option-btn">&#10006;</button>
+                                                    </div>
+                                                </div>                                                
+                                                <div class="col-sm-6">
+                                                    <div class="mb-3" style="position: relative;">
+                                                        <label for="selectedOptionsTeacher" class="form-label">Select Multiple Options (Teacher)</label>
+                                                        <select class="form-select user-type-selector" id="selectedOptionsTeacher" name="teachers[]" multiple>
+                                                            @foreach ($memberTeacher as $item)
+                                                                <option value="{{ $item->id }}">{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <button type="button" class="remove-option-btn">&#10006;</button>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-6">
+                                                    <div class="mb-3" style="position: relative;">
+                                                        <label for="selectedOptionsStudent" class="form-label">Select Multiple Options (Student)</label>
+                                                        <select class="form-select user-type-selector" id="selectedOptionsStudent" name="students[]" multiple>
+                                                            @foreach ($memberStudent as $item)
+                                                                <option value="{{ $item->id }}">{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <button type="button" class="remove-option-btn">&#10006;</button>
+                                                    </div>
+                                                </div>
+                                                                                                </div>
+                                                <div class="modal-footer border-0">
+                                                    <button type="button" class="btn btn-label-secondary"
+                                                        data-bs-dismiss="modal">
+                                                        Close
+                                                    </button>
+                                                    <button  type="submit" id="storgroupbtn" data-bs-dismiss="modal" class="btn btn-primary">Submit</button>
+                                                </div>
+                                            </form>
+                                        </div>
                                     </div>
-                                    <div class="form-check form-check-danger">
-                                        <input name="chat-user-status" class="form-check-input" type="radio" value="busy"
-                                            id="user-busy" />
-                                        <label class="form-check-label" for="user-busy">Busy</label>
-                                    </div>
-                                    <div class="form-check form-check-warning">
-                                        <input name="chat-user-status" class="form-check-input" type="radio" value="away"
-                                            id="user-away" />
-                                        <label class="form-check-label" for="user-away">Away</label>
-                                    </div>
-                                    <div class="form-check form-check-secondary">
-                                        <input name="chat-user-status" class="form-check-input" type="radio" value="offline"
-                                            id="user-offline" />
-                                        <label class="form-check-label" for="user-offline">Offline</label>
-                                    </div>
+
                                 </div>
                             </div>
-                            <div class="my-4">
-                                <span class="text-muted text-uppercase">Settings</span>
-                                <ul class="list-unstyled d-grid gap-2 mt-2">
-                                    <li class="d-flex justify-content-between align-items-center">
-                                        <div>
-                                            <i class="bx bx-check-circle me-1"></i>
-                                            <span class="align-middle">Two-step Verification</span>
-                                        </div>
-                                        <div class="form-check form-switch mb-0">
-                                            <input class="form-check-input" type="checkbox" id="twoStepVerification" />
-                                        </div>
-                                    </li>
-                                    <li class="d-flex justify-content-between align-items-center">
-                                        <div>
-                                            <i class="bx bx-bell me-1"></i>
-                                            <span class="align-middle">Notification</span>
-                                        </div>
-                                        <div class="form-check form-switch mb-0">
-                                            <input class="form-check-input" type="checkbox" id="switchNotification" checked />
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="d-flex mt-4">
-                                <button class="btn btn-primary" data-bs-toggle="sidebar" data-overlay
-                                    data-target="#app-chat-sidebar-left">
-                                    Logout
-                                </button>
-                            </div>
+                        </div>
+                        {{-- end of creating group --}}
+                        <div class="flex-grow-1 input-group input-group-merge rounded-pill ms-1">
+                            <span class="input-group-text" id="basic-addon-search31"><i
+                                    class="bx bx-search fs-4"></i></span>
+                            <input type="text" class="form-control chat-search-input" placeholder="Search..."
+                                aria-label="Search..." aria-describedby="basic-addon-search31" />
                         </div>
                     </div>
-                    <!-- /Sidebar Left-->
+                    <i class="bx bx-x cursor-pointer position-absolute top-0 end-0 mt-2 me-1 fs-4 d-lg-none d-block"
+                        data-overlay data-bs-toggle="sidebar" data-target="#app-chat-contacts"></i>
+                </div>
+                {{-- end of navbar for contacts  --}}
 
-                    <!-- Chat & Contacts -->
-                    <div class="col app-chat-contacts app-sidebar flex-grow-0 overflow-hidden border-end"
-                        id="app-chat-contacts">
-                        <div class="sidebar-header pt-3 px-3 mx-1">
-                            <div class="d-flex align-items-center me-3 me-lg-0">
-                                <div class="flex-shrink-0 avatar avatar-online me-2" data-bs-toggle="sidebar"
-                                    data-overlay="app-overlay-ex" data-target="#app-chat-sidebar-left">
-                                    <img class="user-avatar rounded-circle cursor-pointer"
-                                        src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar" />
+                <hr class="container-m-nx mt-3 mb-0" />
+
+                {{-- sidebar for groubs --}}
+                <div class="sidebar-body ">
+                    <!-- Chat contacts header -->
+                    <ul class="list-unstyled chat-contact-list pt-1 newchat " id="chat-list">
+                        <li class="chat-contact-list-item chat-contact-list-item-title">
+                            <h5 class="text-primary mb-0">Chats</h5>
+                            
+                        </li>
+                        {{-- @dd($chatData) --}}
+                        @if ($chatData === [])
+                        <class="list-unstyled chat-contact-list pt-1" id="chat-list" style="text-align: center;">
+
+                            <li class="list-item chat-list-item-0 " >
+                                <h6 class="text-muted mb-0 No-Chats" style='display:block;'>No Chats Found</h6>
+                            </li>
+                    </ul>
+                    @endif
+
+                    {{-- chats --}}
+                    @foreach (collect($chatData)->sortByDesc(function ($item) {
+                    return optional($item['lastMessage'])->created_at;
+                    }) as $item)
+                    <a class="d-flex align-items-center groups" onclick="loadGroupMessages({{ $item['chat']->id }}) ; ">
+
+                        <li class="chat-contact-list-item">
+                            <div class="flex-shrink-0 avatar avatar-online">
+                                <img src="{{ asset($item['chat']->image) }}" alt="Avatar" class="rounded-circle" />
+                            </div>
+                            <div class="chat-contact-info flex-grow-1 ms-3">
+                                <h6 class="chat-contact-name text-truncate m-0">{{ $item['chat']->name }}</h6>
+                                <p class="chat-contact-status text-truncate mb-0 text-muted " id="gr-{{ $item['chat']->id }}">
+                                    {{ $item['lastMessage']->content['body'] ?? null }}
+                                </p>
+                            </div>
+                            @php
+                            $totalUnreadMessagesCount = '';
+                            foreach ($unreadChatsMesages[$item['chat']->id] as $chatMessages) {
+                                if($chatMessages->user_id != Auth::user()->id) 
+                                {$totalUnreadMessagesCount ++;}
+                            }
+                            @endphp
+                            <div class="ms-auto">
+
+                                @if ($unreadChatsMesages[$item['chat']->id]->count() == 0)
+                                {{-- <span class="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20" style="display: none;"></span> --}}
+                            @else
+                            <span
+                            class="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20 chat-button seen">{{ $totalUnreadMessagesCount }}</span>
+                        </div>
+                            @endif
+
+                            <small class="text-muted mb-auto">
+                            </small>
+                    </a>
+                    </li>
+                    @endforeach
+                    </ul>
+                    <!-- /Chat  -->
+                    <!-- end of Chat contacts header -->
+
+                </div>
+                {{-- end of sidebar for groubs --}}
+
+            </div>
+            <!-- /end of Chat contacts -->
+                {{-- message-sound --}}
+
+                <audio id="messageSound" src="/message-pop.mp3" preload="auto"></audio>
+                            
+                {{-- end message-sound --}}
+
+            {{-- chat partison --}}
+
+            <div class="col app-chat-history">
+
+                <div class="chat-history-wrapper">
+                    {{-- Navebar for groub --}}
+
+                    <div class="containerr block-or-none" id="welcomMsg" style="display: block">
+                        <div class="card x">
+                            <h1>Welcome to Our Chat Application</h1>
+                            <div class="chat-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <p>Start a conversation by selecting a chat</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-history-header border-bottom " style="display: none">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex overflow-hidden align-items-center">
+                                <i class="bx bx-menu bx-sm cursor-pointer d-lg-none d-block me-2"
+                                    data-bs-toggle="sidebar" data-overlay data-target="#app-chat-contacts"></i>
+                                <div class="flex-shrink-0 avatar">
+                                    <img src="" alt="Avatar" class="rounded-circle image" data-bs-toggle="sidebar"
+                                        data-overlay data-target="#app-chat-sidebar-right" />
                                 </div>
+
+                                <div class="chat-contact-info flex-grow-1 ms-3">
+                                    <h6 class="m-0 groupName" id="groupName" data-bs-toggle="sidebar"
+                                    data-overlay data-target="#app-chat-sidebar-right"  style="cursor:default"></h6>
+                                    <small class="user-status text-muted bio"></small>
+                                </div>
+                            </div>
+
+                            {{-- Nave bar for chat call vedio and call voice and search  --}}
+                            <div class="d-flex align-items-center">
+                                {{-- <i class="bx bx-phone-call cursor-pointer d-sm-block d-none me-3 fs-4"></i>
+                                        <i class="bx bx-video cursor-pointer d-sm-block d-none me-3 fs-4"></i> --}}
                                 <div class="flex-grow-1 input-group input-group-merge rounded-pill ms-1">
                                     <span class="input-group-text" id="basic-addon-search31"><i
                                             class="bx bx-search fs-4"></i></span>
-                                    <input type="text" class="form-control chat-search-input" placeholder="Search..."
+                                            <input type="hidden" value="" id="chat_id_forsearch">
+                                    <input type="text" class="form-control chat-search-input" id="searchInput" placeholder="Search..."
                                         aria-label="Search..." aria-describedby="basic-addon-search31" />
                                 </div>
                             </div>
-                            <i class="bx bx-x cursor-pointer position-absolute top-0 end-0 mt-2 me-1 fs-4 d-lg-none d-block"
-                                data-overlay data-bs-toggle="sidebar" data-target="#app-chat-contacts"></i>
+                            
                         </div>
-                        <hr class="container-m-nx mt-3 mb-0" />
-                        <div class="sidebar-body">
-                            <!-- Chats -->
-                            <ul class="list-unstyled chat-contact-list pt-1" id="chat-list">
-                                <li class="chat-contact-list-item chat-contact-list-item-title">
-                                    <h5 class="text-primary mb-0">Chats</h5>
-                                </li>
-                                <li class="chat-contact-list-item chat-list-item-0 d-none">
-                                    <h6 class="text-muted mb-0">No Chats Found</h6>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-online">
-                                            <img src="{{ asset('storage/assets/img/avatars/13.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Waldemar Mannering</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">
-                                                Refer friends. Get rewards.
-                                            </p>
-                                        </div>
-                                        <small class="text-muted mb-auto">5 Minutes</small>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item active">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-offline">
-                                            <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Felecia Rower</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">
-                                                I will purchase it for sure. 👍
-                                            </p>
-                                        </div>
-                                        <small class="text-muted mb-auto">30 Minutes</small>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-busy">
-                                            <span class="avatar-initial rounded-circle bg-label-success">CM</span>
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Calvin Moore</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">
-                                                If it takes long you can mail inbox user
-                                            </p>
-                                        </div>
-                                        <small class="text-muted mb-auto">1 Day</small>
-                                    </a>
-                                </li>
-                            </ul>
-                            <!-- Contacts -->
-                            <ul class="list-unstyled chat-contact-list mb-0" id="contact-list">
-                                <li class="chat-contact-list-item chat-contact-list-item-title">
-                                    <h5 class="text-primary mb-0">Contacts</h5>
-                                </li>
-                                <li class="chat-contact-list-item contact-list-item-0 d-none">
-                                    <h6 class="text-muted mb-0">No Contacts Found</h6>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-offline">
-                                            <img src="{{ asset('storage/assets/img/avatars/4.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Natalie Maxwell</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">UI/UX Designer</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-busy">
-                                            <img src="{{ asset('storage/assets/img/avatars/5.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Jess Cook</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Business Analyst</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="avatar d-block flex-shrink-0">
-                                            <span class="avatar-initial rounded-circle bg-label-primary">LM</span>
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Louie Mason</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Resource Manager</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-busy">
-                                            <img src="{{ asset('storage/assets/img/avatars/7.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Krystal Norton</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Business Executive</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-offline">
-                                            <img src="{{ asset('storage/assets/img/avatars/8.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Stacy Garrison</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Marketing Ninja</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="avatar d-block flex-shrink-0">
-                                            <span class="avatar-initial rounded-circle bg-label-success">CM</span>
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Calvin Moore</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">UX Engineer</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-busy">
-                                            <img src="{{ asset('storage/assets/img/avatars/10.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Mary Giles</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Account Department</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-offline">
-                                            <img src="{{ asset('storage/assets/img/avatars/13.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Waldemar Mannering</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">AWS Support</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="avatar d-block flex-shrink-0">
-                                            <span class="avatar-initial rounded-circle bg-label-danger">AJ</span>
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Amy Johnson</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Frontend Developer</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-offline">
-                                            <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">Felecia Rower</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Cloud Engineer</p>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="chat-contact-list-item">
-                                    <a class="d-flex align-items-center">
-                                        <div class="flex-shrink-0 avatar avatar-busy">
-                                            <img src="{{ asset('storage/assets/img/avatars/11.png') }}" alt="Avatar"
-                                                class="rounded-circle" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="chat-contact-name text-truncate m-0">William Stephens</h6>
-                                            <p class="chat-contact-status text-truncate mb-0 text-muted">Backend Developer</p>
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+
                     </div>
-                    <!-- /Chat contacts -->
+                    {{-- end of Navebar for groub --}}
 
                     <!-- Chat History -->
-                    <div class="col app-chat-history">
-                        <div class="chat-history-wrapper">
-                            <div class="chat-history-header border-bottom">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div class="d-flex overflow-hidden align-items-center">
-                                        <i class="bx bx-menu bx-sm cursor-pointer d-lg-none d-block me-2"
-                                            data-bs-toggle="sidebar" data-overlay data-target="#app-chat-contacts"></i>
-                                        <div class="flex-shrink-0 avatar">
-                                            <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                class="rounded-circle" data-bs-toggle="sidebar" data-overlay
-                                                data-target="#app-chat-sidebar-right" />
-                                        </div>
-                                        <div class="chat-contact-info flex-grow-1 ms-3">
-                                            <h6 class="m-0">Felecia Rower</h6>
-                                            <small class="user-status text-muted">NextJS developer</small>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <i class="bx bx-phone-call cursor-pointer d-sm-block d-none me-3 fs-4"></i>
-                                        <i class="bx bx-video cursor-pointer d-sm-block d-none me-3 fs-4"></i>
-                                        <i class="bx bx-search cursor-pointer d-sm-block d-none me-3 fs-4"></i>
-                                        <div class="dropdown">
-                                            <button class="btn p-0" type="button" id="chat-header-actions"
-                                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                <i class="bx bx-dots-vertical-rounded fs-4"></i>
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-end"
-                                                aria-labelledby="chat-header-actions">
-                                                <a class="dropdown-item" href="javascript:void(0);">View Contact</a>
-                                                <a class="dropdown-item" href="javascript:void(0);">Mute Notifications</a>
-                                                <a class="dropdown-item" href="javascript:void(0);">Block Contact</a>
-                                                <a class="dropdown-item" href="javascript:void(0);">Clear Chat</a>
-                                                <a class="dropdown-item" href="javascript:void(0);">Report</a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="chat-history-body">
-                                <ul class="list-unstyled chat-history mb-0">
-                                    <li class="chat-message chat-message-right">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">How can we help? We're here for you! 😄</p>
-                                                </div>
-                                                <div class="text-end text-muted mt-1">
-                                                    <i class="bx bx-check-double text-success"></i>
-                                                    <small>10:00 AM</small>
-                                                </div>
-                                            </div>
-                                            <div class="user-avatar flex-shrink-0 ms-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="user-avatar flex-shrink-0 me-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">Hey John, I am looking for the best admin template.</p>
-                                                    <p class="mb-0">Could you please help me to find it out? 🤔</p>
-                                                </div>
-                                                <div class="chat-message-text mt-2">
-                                                    <p class="mb-0">It should be Bootstrap 5 compatible.</p>
-                                                </div>
-                                                <div class="text-muted mt-1">
-                                                    <small>10:02 AM</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message chat-message-right">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">Sneat has all the components you'll ever need in a app.
-                                                    </p>
-                                                </div>
-                                                <div class="text-end text-muted mt-1">
-                                                    <i class="bx bx-check-double text-success"></i>
-                                                    <small>10:03 AM</small>
-                                                </div>
-                                            </div>
-                                            <div class="user-avatar flex-shrink-0 ms-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="user-avatar flex-shrink-0 me-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">Looks clean and fresh UI. 😃</p>
-                                                </div>
-                                                <div class="chat-message-text mt-2">
-                                                    <p class="mb-0">It's perfect for my next project.</p>
-                                                </div>
-                                                <div class="chat-message-text mt-2">
-                                                    <p class="mb-0">How can I purchase it?</p>
-                                                </div>
-                                                <div class="text-muted mt-1">
-                                                    <small>10:05 AM</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message chat-message-right">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">Thanks, you can purchase it.</p>
-                                                </div>
-                                                <div class="text-end text-muted mt-1">
-                                                    <i class="bx bx-check-double text-success"></i>
-                                                    <small>10:06 AM</small>
-                                                </div>
-                                            </div>
-                                            <div class="user-avatar flex-shrink-0 ms-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="user-avatar flex-shrink-0 me-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">I will purchase it for sure. 👍</p>
-                                                </div>
-                                                <div class="chat-message-text mt-2">
-                                                    <p class="mb-0">Thanks.</p>
-                                                </div>
-                                                <div class="text-muted mt-1">
-                                                    <small>10:08 AM</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message chat-message-right">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">Great, Feel free to get in touch.</p>
-                                                </div>
-                                                <div class="text-end text-muted mt-1">
-                                                    <i class="bx bx-check-double text-success"></i>
-                                                    <small>10:10 AM</small>
-                                                </div>
-                                            </div>
-                                            <div class="user-avatar flex-shrink-0 ms-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="user-avatar flex-shrink-0 me-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                            <div class="chat-message-wrapper flex-grow-1">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">Do you have design files for Sneat?</p>
-                                                </div>
-                                                <div class="text-muted mt-1">
-                                                    <small>10:15 AM</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li class="chat-message chat-message-right">
-                                        <div class="d-flex overflow-hidden">
-                                            <div class="chat-message-wrapper flex-grow-1 w-50">
-                                                <div class="chat-message-text">
-                                                    <p class="mb-0">
-                                                        Yes that's correct documentation file, Design files are included with
-                                                        the template.
-                                                    </p>
-                                                </div>
-                                                <div class="text-end text-muted mt-1">
-                                                    <i class="bx bx-check-double"></i>
-                                                    <small>10:15 AM</small>
-                                                </div>
-                                            </div>
-                                            <div class="user-avatar flex-shrink-0 ms-3">
-                                                <div class="avatar avatar-sm">
-                                                    <img src="{{ asset('storage/assets/img/avatars/1.png') }}" alt="Avatar"
-                                                        class="rounded-circle" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                            <!-- Chat message form -->
-                            <div class="chat-history-footer">
-                                <form class="form-send-message d-flex justify-content-between align-items-center">
-                                    <input class="form-control message-input border-0 me-3 shadow-none"
-                                        placeholder="Type your message here..." />
-                                    <div class="message-actions d-flex align-items-center">
-                                        <i class="speech-to-text bx bx-microphone bx-sm cursor-pointer"></i>
-                                        <label for="attach-doc" class="form-label mb-0">
+                    <div class="chat-history-body">
+
+                        <!-- messages -->
+                        <ul class="list-unstyled chat-history mb-0 chat-messages-list chatidforrealtime"  id="chatidforrealtime">
+                            <!-- Owner Messages -->
+
+                        </ul>
+
+                    
+
+                    </div>
+
+                    <!-- /end of Chat History -->
+
+                    <!-- Chat message form -->
+                    {{-- <div class="chat-history-footer"> --}}
+                    <div class="chat-history-footer" style="display: none">
+                        <form method="POST" action="{{ route('management.sendMessage') }}" id="sendMessageForm"
+                            class="form-send-message d-flex justify-content-between align-items-center"
+                            enctype="multipart/form-data">
+                            @csrf
+                            <input class="form-control message-input border-0 me-3 shadow-none" name="body"
+                                placeholder="Type your message here..." />
+                            <input type="hidden" value="" name="chat_id" id="chat_id">
+                            <div class="message-actions d-flex align-items-center">
+                                {{-- <i class="speech-to-text bx bx-microphone bx-sm cursor-pointer"></i> --}}
+                                {{-- <i class="emoji-picker-button fas fa-microphone cursor-pointer"></i> --}}
+                                <label for="attach-doc" class="form-label mb-0">
+                                    <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#sendfile" data-chat-id="123">
                                             <i class="bx bx-paperclip bx-sm cursor-pointer mx-3"></i>
-                                            <input type="file" id="attach-doc" hidden />
-                                        </label>
-                                        <button class="btn btn-primary d-flex send-msg-btn">
-                                            <i class="bx bx-paper-plane me-md-1 me-0"></i>
-                                            <span class="align-middle d-md-inline-block d-none">Send</span>
-                                        </button>
-                                    </div>
-                                </form>
+                                        </a>
+                                </label>
+                                <button  class="btn btn-primary d-flex send-msg-btn" id="sendMessageBtn">
+                                    <i class="bx bx-paper-plane me-md-1 me-0"></i>
+                                    <span class="align-middle d-md-inline-block d-none">Send</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    {{-- </div> --}}
+
+                </div>
+            </div>
+
+            {{-- end of chat partison --}}
+
+            <!-- Sidebar Right -->
+            <div class="col app-chat-sidebar-right app-sidebar overflow-hidden" id="app-chat-sidebar-right">
+                <div
+                    class="sidebar-header d-flex flex-column justify-content-center align-items-center flex-wrap p-4 mt-2">
+                    <div class="avatar avatar-xl avatar-online">
+                        <img src="" alt="Avatar" class="rounded-circle image" />
+                    </div>
+                    <h6 class="mt-3 mb-1 groupName"></h6>
+                    <small class="text-muted bio"></small>
+                    <i class="bx bx-x bx-sm cursor-pointer close-sidebar me-1 fs-4 d-block image"
+                        data-bs-toggle="sidebar" data-overlay data-target="#app-chat-sidebar-right"></i>
+                </div>
+                <div class="sidebar-body px-4 pb-4">
+                    <span class="text-muted text-uppercase">Chat Members</span>
+                    <div class="my-4 chat-members">
+                    </div>
+
+                    <div class="mt-4 admin-options">
+
+                    </div>
+
+                </div>
+            </div>
+            <!-- /Sidebar Right -->  
+            <div class="modal fade" id="addMemberGroupmodle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+                aria-labelledby="addMemberGroupLab1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="addMemberGroupLab1">Add Member to Group</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+            <div class="modal-body">
+                <form id="addMemberGroup" action="{{ route('management.addmemberToGroup') }}" method="POST">
+                    @csrf
+                    <input type="hidden" value="" name="chat_id" id="chat_idd">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="mb-3 position-relative">
+                                <label for="selectedOptionsStaff" class="form-label">Select Multiple Options (Staff)</label>
+                                <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staffMember[]" multiple>
+                                    @foreach ($memberStaff as $item)
+                                    @if ($item->id != Auth::user()->id)
+                                    <option value="{{ $item->id }}">
+                                        {{ $item->name }}
+                                    </option>
+                                    @endif
+                                    @endforeach
+                                </select>
+                                <button type="button" class="remove-option-btn">&#10006;</button>
+                            </div>
+                        </div>
+                
+                        <div class="col-sm-6">
+                            <div class="mb-3 position-relative">
+                                <label for="selectedOptionsTeacher" class="form-label">Select Multiple Options (Teacher)</label>
+                                <select class="form-select user-type-selector" id="selectedOptionsTeacher" name="teachersMember[]" multiple>
+                                    @foreach ($memberTeacher as $item)
+                                    <option value="{{ $item->id }}">
+                                        {{ $item->first_name }} {{ $item->last_name }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                <button type="button" class="remove-option-btn">&#10006;</button>
+                            </div>
+                        </div>
+                
+                        <div class="col-sm-6">
+                            <div class="mb-3 position-relative">
+                                <label for="selectedOptionsStudent" class="form-label">Select Multiple Options (Student)</label>
+                                <select class="form-select user-type-selector" id="selectedOptionsStudent" name="studentsMembers[]" multiple>
+                                    @foreach ($memberStudent as $item)
+                                    <option value="{{ $item->id }}">
+                                        {{ $item->first_name }} {{ $item->last_name }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                <button type="button" class="remove-option-btn">&#10006;</button>
                             </div>
                         </div>
                     </div>
-                    <!-- /Chat History -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" id="addMemberGroupbtn" data-bs-dismiss="modal" class="btn btn-primary">Add New Member</button>
+                    </div>
+                </form>
+                
+            </div>
 
-                    <!-- Sidebar Right -->
-                    <div class="col app-chat-sidebar-right app-sidebar overflow-hidden" id="app-chat-sidebar-right">
-                        <div
-                            class="sidebar-header d-flex flex-column justify-content-center align-items-center flex-wrap p-4 mt-2">
-                            <div class="avatar avatar-xl avatar-online">
-                                <img src="{{ asset('storage/assets/img/avatars/2.png') }}" alt="Avatar"
-                                    class="rounded-circle" />
-                            </div>
-                            <h6 class="mt-3 mb-1">Felecia Rower</h6>
-                            <small class="text-muted">NextJS Developer</small>
-                            <i class="bx bx-x bx-sm cursor-pointer close-sidebar me-1 fs-4 d-block" data-bs-toggle="sidebar"
-                                data-overlay data-target="#app-chat-sidebar-right"></i>
+        </div>
+    </div>            
+</div>
+            
+            <div class="modal fade" id="editGroupDetailes" data-bs-backdrop="static" data-bs-keyboard="false"
+    tabindex="-1" aria-labelledby="editGroupDetailesLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="editGroupDetailesLabel">Edit Group Details</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" action="{{ route('management.editDataGroup') }}" method="POST"
+                    enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" value="" name="chat_id" id="chat_id_forEdit">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Group Name</label>
+                        <input type="text" name="name" id="name" class="form-control" placeholder="Enter group name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea name="bio" id="bio" class="form-control" rows="3" placeholder="Enter group bio"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Image</label>
+                        <input type="file" name="image" id="image" class="form-control">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <div class="modal fade" id="Deletechat" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+                aria-labelledby="Deletechat" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">?</div></div>                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="Deletechat" >Are you sure you want to <strong>DELETE THE CHAT</strong> ?</h1>
                         </div>
-                        <div class="sidebar-body px-4 pb-4">
-                            <div class="my-3">
-                                <span class="text-muted text-uppercase">About</span>
-                                <p class="mb-0 mt-2">
-                                    A Next. js developer is a software developer who uses the Next. js framework alongside
-                                    ReactJS
-                                    to build web applications.
-                                </p>
-                            </div>
-                            <div class="my-4">
-                                <span class="text-muted text-uppercase">Personal Information</span>
-                                <ul class="list-unstyled d-grid gap-2 mt-2">
-                                    <li class="d-flex align-items-center">
-                                        <i class="bx bx-envelope"></i>
-                                        <span class="align-middle ms-2">josephGreen@email.com</span>
-                                    </li>
-                                    <li class="d-flex align-items-center">
-                                        <i class="bx bx-phone-call"></i>
-                                        <span class="align-middle ms-2">+1(123) 456 - 7890</span>
-                                    </li>
-                                    <li class="d-flex align-items-center">
-                                        <i class="bx bx-time-five"></i>
-                                        <span class="align-middle ms-2">Mon - Fri 10AM - 8PM</span>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="mt-4">
-                                <span class="text-muted text-uppercase">Options</span>
-                                <ul class="list-unstyled d-grid gap-2 mt-2">
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-bookmark"></i>
-                                        <span class="align-middle ms-2">Add Tag</span>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-star"></i>
-                                        <span class="align-middle ms-2">Important Contact</span>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-image-alt"></i>
-                                        <span class="align-middle ms-2">Shared Media</span>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-trash-alt"></i>
-                                        <span class="align-middle ms-2">Delete Contact</span>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-block"></i>
-                                        <span class="align-middle ms-2">Block Contact</span>
-                                    </li>
-                                </ul>
-                            </div>
+                        <div class="modal-body">
+                            <form action="{{route('management.destroychat')}}" method="POST">
+                                @csrf
+                                {{-- @method('DELETE') --}}
+                                <input type="hidden" value="" name="chat_id" id="chat_id_destroychat">
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-primary" id="confirmDelete">Ok!</button>
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
+                                        it</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
-                    <!-- /Sidebar Right -->
+                </div>
+            </div>
 
-                    <div class="app-overlay"></div>
+            <div class="modal fade" id="leavechat" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+                aria-labelledby="leavechat" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">?</div></div>                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="leavechat" >Are you sure you want to <strong>Leave</strong> ?</h1>
+                        </div>
+                        <div class="modal-body">
+                            <form action="{{route('management.leave')}}" method="POST">
+                                @csrf
+                                {{-- @method('DELETE') --}}
+                                <input type="hidden" value="" name="chat_id" id="chat_id_forLeaveing">
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-primary" id="confirmDelete">Ok!</button>
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
+                                        it</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal fade" id="deletemessage" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+                aria-labelledby="deletemessage" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">?</div></div>                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="deletemessage" >Are you sure you want to <strong>Delete it</strong> ?</h1>
+                        </div>
+                        <div class="modal-body">
+                            <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageForm">
+                                @method('Delete')
+                                @csrf
+                                <input type="hidden" value="" name="message_id" id="message_id">
+                                <input type="hidden" value="hero" name="message_value" id="message_value">
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-primary" data-bs-dismiss="modal" >Ok!</button>
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
+                                        it</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="deletemessageN2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+                aria-labelledby="deletemessageN2" aria-hidden="true">
+                <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">?</div></div>                        <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="deletemessageN2" >Are you sure you want to <strong>Delete it</strong> ?</h1>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
+                            @method('Delete')
+                            @csrf
+                            <input type="hidden" value="" name="message_id" id="message_idN2">
+                            <input type="hidden" value="hero" name="message_value" id="message_valueN2">
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary" data-bs-dismiss="modal" >Ok!</button>
+                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
+                                    it</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
-        <!-- / Content -->
-    @endsection
 
-
-
-
-    @section('scripts')
-        <!-- Helpers -->
-        <script src="{{ asset('storage/assets/vendor/js/helpers.js') }}"></script>
-        <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
-        <!--? Template customizer: To hide customizer set displayCustomizer value false in config.js.  -->
-        <script src="{{ asset('storage/assets/vendor/js/template-customizer.js') }}"></script>
-        <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
-        <script src="{{ asset('storage/assets/js/config.js') }}"></script>
-
-
-
-        <script src="{{ asset('storage/assets/vendor/libs/jquery/jquery.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/libs/popper/popper.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/js/bootstrap.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/libs/hammer/hammer.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/libs/i18n/i18n.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/libs/typeahead-js/typeahead.js') }}"></script>
-        <script src="{{ asset('storage/assets/vendor/js/menu.js') }}"></script>
-
-        <!-- endbuild -->
-
-        <!-- Vendors JS -->
-        <script src="{{ asset('storage/assets/vendor/libs/bootstrap-maxlength/bootstrap-maxlength.js') }}"></script>
-
-        <!-- Main JS -->
-        <script src="{{ asset('storage/assets/js/main.js') }}"></script>
-
-        <!-- Page JS -->
-        <script src="{{ asset('storage/assets/js/app-chat.js') }}"></script>
-    @endsection
-@else
-    @section('content')
-        @include('management.components.header')
-        <div class="middle-content container-xxl p-0 d-flex justify-content-center">
-            <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
-                <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
-                    More Info</span>
+            <div class="modal fade" id="deleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+            aria-labelledby="deleted" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="swal2-icon swal2-question swal2-icon-show" style="display: flex;"><div class="swal2-icon-content">!!</div></div>                        <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="deletemessage" > <strong>Already deleted</strong> !</h1>
+                    </div>
+                    <div class="modal-body">
+                                <button type="submit" class="btn btn-primary" data-bs-dismiss="modal" >Ok!</button>
+                            </div>
+                    </div>
+                </div>
             </div>
         </div>
-    @endsection
+
+            <div class="modal fade" id="deletemember" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+            aria-labelledby="deletemember" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="editGroupDetailesLabel">Remove Member</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Select the member you want to remove:</p>
+                        <form action="{{route('management.delete.member')}}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" value="" name="chat_id" id="chat_iddd">
+                            <input type="hidden" value="" name="user_id" id="user_id">
+                            <select id="memberSelect" class="form-select mb-3 chat-members-delete" value="">
+                            </select>
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary" id="confirmDelete">Ok!</button>
+                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
+                                    it</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <div class="modal fade" id="sendfile" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+            aria-labelledby="sendfileLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="sendfileLabel">Send File</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Select the file you want to send:</p>
+                        <form method="POST" id="sendFileForm" action="{{ route('management.sendMessage') }}" enctype="multipart/form-data">
+                            @csrf
+                            <div class="mb-3">
+                                <input class="form-control" type="file" id="attach-doc" name="path" accept="image/jpeg, image/png, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" 
+                                onchange="previewFile()"  required />
+                                <br>
+                                <img src="#" alt="Preview" id="previewImage" style="display:none; max-width: 100%; height: auto;" />
+                                <input type="hidden" value="" name="chat_id" id="chat_id_forsendfile">
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" id="sendFileBtn" data-bs-dismiss="modal" class="btn btn-primary">Send</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+
+            <div class="app-overlay"></div>
+        </div>
+    </div>
+</div>
+<!-- / Content -->
+
+
+
+
+
+@endsection
+
+@section('scripts')
+{{-- <script src="https://kit.fontawesome.com/a076d05399.js"></script> --}}
+<script src="http://localhost:5000/client.js"></script>
+<script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
+<script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
+<!-- Page JS -->
+<script src="{{ asset('storage/assets/js/app-chat.js') }}"></script>
+
+@php
+$currentUserId = Auth::user()->id;
+@endphp
+
+{{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> --}}
+<script>
+    $(document).ready(function() {
+        $('.remove-option-btn').on('click', function() {
+            $(this).siblings('select').find('option:selected').prop('selected', false);
+        });
+    });
+</script>
+
+<script>
+    var newMessagefromdb = '';
+    var RealTimeResponse = null ;
+    var filemeessage = null;
+    var currentUserId = "{{ $currentUserId }}";
+    function loadGroupMessages(chatId) {
+        // console.log("chatId: " + chatId);
+        const chatHistory = document.getElementsByClassName('chatidforrealtime');
+        chatHistory.id=chatId;
+        $('#chat_id').val(chatId);
+        $('#chat_id_forsendfile').val(chatId);
+        $('#chat_idd').val(chatId);
+        $('#chat_iddd').val(chatId);
+        $('#chat_id_forEdit').val(chatId);
+        $('#chat_id_forsearch').val(chatId);
+        $('#chat_id_destroychat').val(chatId);
+        $('#chat_id_forLeaveing').val(chatId);
+
+        $.ajax({
+            url: 'loadGroupMessages/' + chatId,
+            type: 'GET',
+            success: function(response) {
+                RealTimeResponse = response;
+                // document.querySelector('.seen').style.display='none';
+                $('.chat-members-delete').empty();
+                $('.chat-messages-list').empty();
+                for (var i = 0; i < response.Chat_messages.length; i++) {
+                
+                var createdAtDate = new Date(response.Chat_messages[i].created_at);
+                var daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                var formattedDay = daysOfWeek[createdAtDate.getDay()];
+                var formattedHour = createdAtDate.getHours() % 12 || 12;
+                var period = createdAtDate.getHours() >= 12 ? 'PM' : 'AM';
+                var formattedTime = formattedDay + ' ' + formattedHour + ':' +
+                ('0' + createdAtDate.getMinutes()).slice(-2) + ' ' + period;
+
+                var message = response.Chat_messages[i];
+                var isCurrentUserMessage = message.user_id == currentUserId && message.member_id == response.memberid;
+                var messageClass = isCurrentUserMessage ? 'chat-message-right' : 'chat-message-left';
+                var hasFile = message.content.body.includes('.doc') || 
+                message.content.body.includes('.docx') || 
+                message.content.body.includes('.xls') || 
+                message.content.body.includes('.xlsx') || 
+                message.content.body.includes('.pdf') ||
+                (message.content.type === 'Word') ||
+                (message.content.type === 'Excel') ||
+                (message.content.type === 'PDF');
+
+                var hasImage = message.content.body.includes('.jpg') || message.content.body.includes('.png') || message.content.body.includes('.jpeg');
+                var imagePath = hasImage ? '/storage/' : '';
+                var imageFilename = message.content.path;
+                var fielFilename = message.content.path;
+                var dropdown= `<div class="dropdown">
+                <button class="btn p-0" type="button" id="chat-header-actions"
+                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="bx bx-dots-vertical-rounded fs-4"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-start" aria-labelledby="chat-header-actions">
+                    <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage(${message.id} , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
+                </div>
+                </div>`;
+                for (let i = 0; i < response.chatmembers.length; i++) {
+
+                    let id = response.chatmembers[i].id;
+                    let link = '';
+                    if (message.user_type== "0") {
+                        link = `<span>${message.name}</span>`;
+                    } else if (message.user_type == "1") {
+                        link = `<a href="/management/teachers/${message.user_id}" class="user-name">${message.name}</a>`;
+                    } else if (message.user_type == "2") {
+                        link = `<a href="/management/families/${message.user_id}" class="user-name">${message.name}</a>`;
+                    }
+                    var messageHtml = `
+                    <li class="chat-message ${messageClass} ${chatId}">
+                        <div class="d-flex overflow-hidden">
+                            ${!isCurrentUserMessage ? `
+                            <div class="user-avatar flex-shrink-0 ms-3">
+                                <div class="avatar avatar-sm" style="margin-top: 1px;">
+                                    <a href="${imagePath}${imageFilename}" target="_blank">
+                                        <img src="${message.image}" alt="${message.name}" class="rounded-circle" style="margin-left:10px;" />
+                                    </a>
+                                </div>
+                            </div>` : ''}
+                            ${isCurrentUserMessage ? dropdown :''}
+                            <div class="chat-message-wrapper flex-grow-1">
+                                <div class="chat-message-text messageid" id="${message.id}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                    <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? link : ''}</div>
+                                    ${hasImage ? `
+                                        <div>
+                                            <a  href="${imagePath}${imageFilename}" target="_blank" style="color:red;">
+                                                ${message.deleted_at == null ?
+                                                    `<img id="hero" src="${imagePath}${imageFilename}" alt="Image" style="width: 325px ; height: 225px;" />`:`<span style="color: red;">&#x2716;<b> DELETED PHOTO</b></span> <br> <center><small style="color:black;">click to open</small></center>`}
+                                                
+                                            </a>
+                                        </div>
+                                    `  : hasFile ? 
+                                    ` <div>
+                                        <div class="file-info" ${isCurrentUserMessage ? 'style="background-color: #7096FF; border-radius: 4px;"' : 'style="background-color: #E3E3E3 ; border-radius: 4px;"'}>
+                                                <a  href="/storage/${fielFilename}" target="_blank">
+                                                    ${message.deleted_at == null ?`
+                                                    ${message.content.type == 'Word' ? `
+                                                    <img width="48" height="48" src="https://img.icons8.com/stickers/100/word.png" alt="word"/>` 
+                                            : message.content.type == 'PDF' ? `
+                                            <img width="48" height="48" src="https://img.icons8.com/fluency/48/pdf-2.png" alt="pdf-2"/>
+                                            ` : message.content.type == 'Excel' ? `
+                                            <img width="48" height="48" src="https://img.icons8.com/fluency/48/xls.png" alt="xls"/>
+                                            `:''}
+                                                <div class="file-details" style="padding:10px; padding-left:3px; ">
+                                                <b><p class="file-info-line">
+                                                    <span class="file-name" ${isCurrentUserMessage ? 'style="color:white"' : 'style="color: black ; postion:center;"'}>${message.content.body}</span>
+                                                </p></b>
+                                                
+                                                <p class="file-info-line" style="text-align:left;">
+                                                    <span class="file-type"${isCurrentUserMessage ? 'style="color: #ddd ; font-size:12px;"' : 'style="color: black ;font-size:12px;"'}><small>${message.content.type}</small></span>
+                                                    <span class="file-size" ${isCurrentUserMessage ? 'style="color: #ddd ;font-size:10px;"' : 'style="color: black ; font-size:10px;"'} ><small>(${message.content.size})</small></span>
+                                                </p>`:`<span style="color: red;">&#x2716;<b> DELETED FILE</b></span> <br> <center><small style="color:black;">click to open</small></center>`}
+                                        </a>
+                                            </div>
+                                            </div>
+                                            
+                                            
+                                    </div>` :
+                                        `<p class="mb-0 messagebodyfordelete ${isCurrentUserMessage ? 'right' : 'left'}" dir="auto">${message.deleted_at != null ? 
+                                        ' <span style="color: red;">&#x2716; this message was deleted</span> <br> ' + message.content.body : message.content.body}</p>`}
+                                        </div>
+                                    
+                                    <div class="text-end text-muted mt-1" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;">
+                                    ${isCurrentUserMessage ? ' <i class="bx bx-check-double text-success"></i>' : ''}
+                                    <small>${formattedTime}</small>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>`;}
+                
+                    
+
+                $('.chat-messages-list').append(messageHtml);}
+                
+                $('.chat-members').empty();
+                for (let i = 0; i < response.chatmembers.length; i++) {
+                    let id = response.chatmembers[i].id;
+                    let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
+                        response.chatmembers[i].first_name + ' ' + response.chatmembers[i].last_name;
+                    let images = response.chatmembers[i].image;
+                    let userType = response.chatmembers[i].user_type;
+                    let link = '';
+                    let badgeClass = '';
+
+                    if (userType == 0) {
+                        link = `<span>${names}</span>`;
+                        badgeClass = 'badge-management';
+                    } else if (userType == 1) {
+                        link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                        badgeClass = 'badge-teacher';
+                    } else if (userType == 2) {
+                        link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                        badgeClass = 'badge-student';
+                    }
+                
+                    var memberstoDelete = `
+                        <option value="${id}">${names}</option>
+                    `;
+                
+                    // Set the user_id value into the hidden input field
+                    document.getElementById('user_id').value = id;
+                
+                    var members = `
+                        <ul class="list-unstyled d-grid gap-2 mt-2">
+                            <li class="chat-member-row">
+                                <img src="${images}" class="user-photo">
+                                <div>
+                                    <b>${link}</b>
+                                </div>
+                                <span class="user-badge ${badgeClass}">${userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
+                            </li>
+                        </ul>
+                    `;
+                    $('.chat-members').append(members);
+                    $('.chat-members-delete').append(memberstoDelete);
+                }
+
+
+                $(document).ready(function() {
+                    $('#confirmDelete').click(function() {
+                        var selectedUserId = $('#memberSelect').val();
+                        $('#user_id').val(selectedUserId);
+                    });
+                });
+
+                var chatMessagesList = document.querySelector('.chat-messages-list');
+                chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+                $('.image').attr('src', "{{ asset('/') }}" + response.Chat_details.image);
+                $('.groupName').html(response.Chat_details.name);
+                $('.bio').html(response.Chat_details.bio);
+                var bioElement = document.querySelector(".bio");
+                var maxLength = 20;
+                var bioText = bioElement.textContent.trim();
+                if (bioText.length > maxLength) {
+                    var truncatedBio = bioText.substring(0, maxLength) + " ...";
+                    bioElement.textContent = truncatedBio;
+                }
+                $('.chatId').html(chatId);
+                document.querySelector('.chat-history-header').style.display = 'block';
+                document.querySelector('.chat-history-footer').style.display = 'block';
+                document.querySelector('.block-or-none').style.display = 'none';
+                // document.querySelector('.seen').style.display='none';
+                $.ajax({
+                    url: 'isadmin/' + chatId,
+                    type: 'get',
+                    success: function(response) {
+                        $('.admin-options').empty();
+                        var adminOptions = `
+                            <span class="text-muted text-uppercase">Options</span>
+                                <ul class="list-unstyled d-grid gap-2 mt-2 ">
+                                
+                            <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="bx bx-user-plus"></i>
+                                        <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#addMemberGroupmodle" data-chat-id="123">
+                                            <span class="align-middle ms-2">Add Member</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="bx bx-edit"></i>
+                                        <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#editGroupDetailes" data-chat-id="123">
+                                            <span class="align-middle ms-2">Edit Group</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="bx bx-trash-alt"></i>
+                                        <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#deletemember" data-chat-id="123">
+                                            <span class="align-middle text-danger ms-2">Remove Member</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="fas fa-door-open"></i>
+                                        <a href="#" data-bs-toggle="modal"
+                                            data-bs-target="#leavechat">
+                                            <span class="align-middle ms-2 text-danger leave">leave</span>
+                                        </a>
+                                    </li>
+                                </ul>`;
+                                var SuperadminOptions = `
+                            <span class="text-muted text-uppercase">Options</span>
+                                <ul class="list-unstyled d-grid gap-2 mt-2 ">
+                                
+                            <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="bx bx-user-plus"></i>
+                                        <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#addMemberGroupmodle" data-chat-id="123">
+                                            <span class="align-middle text-success ms-2">Add Member</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="bx bx-edit"></i>
+                                        <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#editGroupDetailes" data-chat-id="123">
+                                            <span class="align-middle ms-2">Edit Group</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="bx bx-trash-alt"></i>
+                                        <a href="#" id="chat_id" data-bs-toggle="modal"
+                                            data-bs-target="#deletemember" data-chat-id="123">
+                                            <span class="align-middle text-warning ms-2">Remove Member</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="fas fa-door-open"></i>
+                                        <a href="#" data-bs-toggle="modal"
+                                            data-bs-target="#leavechat">
+                                            <span class="align-middle ms-2 text-danger leave">leave</span>
+                                        </a>
+                                    </li>
+                                    <li class="cursor-pointer d-flex align-items-center">
+                                        <i class="fas fa-minus-circle"></i>
+                                        <a href="#" data-bs-toggle="modal"
+                                            data-bs-target="#Deletechat" >
+                                            <span class="align-middle text-danger ms-2">Delete The Chat </span>
+                                        </a>
+                                    </li>
+                                </ul>`;                        
+                        if (response[0]== 'true' && response[1]== 'superadmin') {
+                                $('.admin-options').append(SuperadminOptions);
+                            }else if (response[0]== 'true') {
+                            $('.admin-options').append(adminOptions);
+                        }else {
+                            $('.admin-options').empty();
+                        }
+                    },
+            error: function(error) {
+                console.log(error);
+            }
+                })
+            },
+            complete: function() {
+                messagesRetrieving = false;
+            },
+            error: function(error) {
+                console.log(error);
+            }
+        });
+    }
+
+    
+    function hideAndClearModal(modalSelector) {
+    $(modalSelector).modal('hide');
+    $(modalSelector).find('form')[0].reset(); 
+    }
+
+    $(document).ready(function() {
+        $("#addMemberGroupbtn").on("click", function(e) {
+        event.preventDefault(); 
+        var formData = new FormData($("#addMemberGroup")[0]);
+        var modal = $(this).closest('#addMemberGroupmodle');
+
+        $.ajax({
+            url: "{{ route('management.addmemberToGroup') }}",
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                hideAndClearModal('#addMemberGroupmodle');
+                $('.chat-members').empty(); 
+                // console.log(response);
+                for (let i = 0; i < response.chatmembers.length; i++) {
+                    let id = response.chatmembers[i].id;
+                    let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
+                        response.chatmembers[i].first_name + ' ' + response.chatmembers[i].last_name;
+                    let images = response.chatmembers[i].image;
+                    let userType = response.chatmembers[i].user_type;
+                let link = '';
+                    if (userType == 0) {
+                        link = `<span>${names}</span>`;
+                    } else if (userType == 1) {
+                        link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                    } else if (userType == 2) {
+                        link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                    }
+                
+                var members = `
+                        <ul class="list-unstyled d-grid gap-2 mt-2">
+                            <li class="d-flex align-items-center">
+                                <img src="${images}" class="rounded-circle user-photo" style="width: 35px; height: 30px; margin-right: 10px;">
+                                <div>
+                                    <b>${link}</b>
+                                </div>
+                            </li>
+                        </ul>
+                    `;
+                    console.log(response.message);
+                    $('.chat-members').append(members);}
+                },
+            error: function(xhr, status, error) {
+                // Handle error
+                console.error(xhr.responseText);
+            }
+        });
+    });
+});
+
+
+
+
+function active(id) {
+
+    chatContactListItems = [].slice.call(
+        document.querySelectorAll('.chat-contact-list-item:not(.chat-contact-list-item-title)')
+    )
+    chatContactListItems.forEach(chatContactListItem => {
+    chatContactListItem.addEventListener('click', e => {
+        chatContactListItems.forEach(chatContactListItem => {
+        chatContactListItem.classList.remove('active');
+        });
+        e.currentTarget.classList.add('active');
+    });
+    });
+
+
+};
+
+
+
+$(document).ready(function() {
+        $("#storgroupbtn").on("click", function() {
+            event.preventDefault(); 
+        var formData = new FormData($("#storgroup")[0]);
+        var modal = $(this).closest('#exampleModal');
+
+        $.ajax({
+            url: "{{ route('management.storeGroup')}}",
+            type: 'POST',
+            data: formData, // Form data
+            processData: false,
+            contentType: false,
+            success: function(response) {
+            console.log(response)
+                hideAndClearModal('#exampleModal'); 
+                
+                let Newchat= `
+                <a class="d-flex align-items-center groups" onclick="  active(${response.id});  loadGroupMessages(${response.id}) ; ">
+                <li class="chat-contact-list-item ${response.id}">
+                            <div class="flex-shrink-0 avatar avatar-online">
+                                <img src="/${response.image}" alt="Avatar" class="rounded-circle">
+                            </div>
+                            <div class="chat-contact-info flex-grow-1 ms-3">
+                                <h6 class="chat-contact-name text-truncate m-0"> ${response.name}</h6>
+                                <p class="chat-contact-status text-truncate mb-0 text-muted ">
+                                    ${response.bio}
+                                </p>
+                            </div>
+                            <div class="ms-auto">
+                            </div>
+                            <small class="text-muted mb-auto">
+                            </small>
+                    </a>
+                    </li>` ;
+
+                $('.newchat').append(Newchat);
+                document.querySelector('.No-Chats').style.display='none';
+            },
+            error: function(xhr, status, error) {
+                // Handle error
+                console.error(xhr.responseText);
+            }
+        });
+    });
+});
+
+
+    
+    function previewFile() {
+    var preview = document.getElementById('previewImage');
+    var fileInput = document.getElementById('attach-doc');
+    var file = fileInput.files[0];
+    var reader = new FileReader();
+    
+    
+    reader.onloadend = function() {
+        if (file.type.startsWith('image/')) {
+            preview.src = reader.result;
+            preview.style.display = 'block';
+        } else {
+            preview.src = '';
+            preview.style.display = 'none';
+        }
+    };
+
+    if (file) {
+        reader.readAsDataURL(file);
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+}
+
+
+
+
+
+
+    
+    $(document).ready(function() {
+        $("#sendMessageBtn").on("click", function() {
+            var formData = new FormData($("#sendMessageForm")[0]);
+            event.preventDefault(); 
+            $.ajax({
+                type: "POST",
+                url: "{{ route('management.sendMessage') }}",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    newMessagefromdb = response;
+                    var chatMessagesList = document.querySelector('.chat-messages-list');
+                    chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+                    $("#sendMessageForm")[0].reset();
+                },
+                error: function(error) {
+                    console.error(error);
+                }
+            });
+        });
+    });
+
+    
+    $(document).ready(function() {
+    $("#sendFileBtn").on("click", function(event) {
+        event.preventDefault();
+        var formData = new FormData($("#sendFileForm")[0]);        
+        $.ajax({
+            type: "POST",
+            url: "{{ route('management.sendMessage') }}",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+            filemeessage = response;
+                var chatMessagesList = document.querySelector('.chat-messages-list');
+                chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+                $("#sendFileForm")[0].reset();
+                $("#previewImage").hide();
+                $("#previewImage").attr('src', 'null').hide();
+            },
+            error: function(error) {
+                console.error("AJAX Error:", error); 
+            }
+        });
+    });
+});
+
+    $(document).ready(function() {
+        $("#deletemessageForm").on("submit", function(event) {
+            event.preventDefault();
+            var formData = new FormData($(this)[0]);        
+            $.ajax({
+                url: "{{ route('management.deleteMessage') }}",
+                type: 'post', 
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    // Handle success response
+                },
+                error: function(error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        }); 
+    });
+
+    $(document).ready(function() {
+        $("#deletemessageFormRealtime").on("submit", function(event) {
+            event.preventDefault();
+            var formData = new FormData($(this)[0]);        
+            $.ajax({
+                url: "{{ route('management.deleteMessage') }}",
+                type: 'post', 
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    // Handle success response
+                },
+                error: function(error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        }); 
+    });
+
+
+function deleteMessage(messageId, messagevalue) {
+    // console.log(messageId);
+    resetMessageFields();
+    $('#message_valueN2').val(messagevalue);
+    $('#message_idN2').val(messageId); 
+}
+function resetMessageFields() {
+    $('#message_valueN2').val('');
+    $('#message_idN2').val(''); 
+}
+
+
+            function searchMessages() {
+            var query = document.getElementById('searchInput').value.toLowerCase();
+            var messages = document.getElementsByClassName('chat-message');
+            for (var i = 0; i < messages.length; i++) {
+                var messageText = messages[i].innerText.toLowerCase();
+                if (query === '') { 
+                    messages[i].style.display = 'block';
+                    var chatMessagesList = document.querySelector('.chat-messages-list');
+                    chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+                    var inputValue = document.getElementById('chat_id_forsearch').value;
+                    loadGroupMessages(inputValue); 
+                } else if (messageText.includes(query)) {
+                    messages[i].style.display = 'block';
+                    var chatMessagesList = document.querySelector('.chat-messages-list');
+                    chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+                } else {
+                    messages[i].style.display = 'none';
+                }
+    }
+}
+
+document.getElementById('searchInput').addEventListener('input', searchMessages);
+
+
+
+$('.leave').on('click', function(e) {
+            e.preventDefault();
+            var form = $(this).parents('form');
+            Swal.fire({
+                html: `Are you sure you want to <strong>Delete</strong> ?`,
+                icon: "question",
+                buttonsStyling: false,
+                showCancelButton: true,
+                confirmButtonText: "Ok!",
+                cancelButtonText: 'Nope, cancel it',
+                customClass: {
+                    confirmButton: "btn btn-primary mr-2",
+                    cancelButton: "btn btn-danger ml-3"
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+
+
+
+</script>
+@endsection
+@else
+@section('content')
+@include('management.components.header')
+<div class="middle-content container-xxl p-0 d-flex justify-content-center">
+    <div class="badge bg-label-warning mt-2 mb-2 ms-2 me-2">
+        <span class="mt-2 mb-2">You Don't Have Permission To View This Page<br><br>Contact Your Owner For
+            More Info</span>
+    </div>
+</div>
+@endsection
 @endpermission
