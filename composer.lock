@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4ee527520ec03ae4176a613ab0858c4a",
+    "content-hash": "1a34d9f8017db60ebad9f349af0adf67",
     "packages": [
         {
             "name": "asdh/laravel-flatpickr",

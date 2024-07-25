@@ -121,33 +121,33 @@
             <form class="modal-content" action="{{route('teacher.feedback')}}" method="POST">
                 @csrf
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalTopTitle">Feedback about your teacher</h5>
+                    <h5 class="modal-title fw-bolder mt-3" id="modalTopTitle">Feedback about your teacher</h5>
                 </div>
                 <div class="modal-body">
                     <input class="form-control" type="hidden" id="student_name" name="student_name" required>
                     <input class="form-control" type="hidden" id="teacher_name" name="teacher_name" required>
 
-                    <label for="teacher_rating">How would you rate your teacher?</label>
+                    <label for="teacher_rating " class="fw-bolder mt-3">How would you rate your teacher?</label>
                     <input class="form-control" type="range" id="teacher_rating" name="teacher_rating" min="1" max="5" step="1" value="3">
                     <span class="form-control" id="rating_value">3</span>
 
-                    <label for="class_interactive">To what extent is the class interactive?</label>
+                    <label for="class_interactive"  class="fw-bolder mt-3">To what extent is the class interactive?</label>
                     <input class="form-control" type="range" id="class_interactive" name="class_interactive" min="1" max="5" step="1" value="3">
                     <span class="form-control" id="interactive_value">3</span>
 
-                    <label for="see_hear">Can you see and hear your teacher very well? *</label>
+                    <label for="see_hear"  class="fw-bolder mt-3">Can you see and hear your teacher very well? *</label>
                     <select class="form-control" id="see_hear" name="see_hear" required>
                         <option value="yes">Yes</option>
                         <option value="no">No</option>
                     </select>
 
-                    <label for="like_teacher">What do you like about your teacher & his/her teaching style? *</label>
+                    <label for="like_teacher"  class="fw-bolder mt-3">What do you like about your teacher & his/her teaching style? *</label>
                     <textarea class="form-control" id="like_teacher" name="like_teacher" rows="4" cols="50" required></textarea>
 
-                    <label for="complain">Do you complain about anything? (so that we work on improving it). *</label>
+                    <label for="complain"  class="fw-bolder mt-3">Do you complain about anything? (so that we work on improving it). *</label>
                     <textarea class="form-control" id="complain" name="complain" rows="4" cols="50" required></textarea>
 
-                    <label for="additional_comment">Additional comment (optional):</label>
+                    <label for="additional_comment"  class="fw-bolder mt-3">Additional comment (optional):</label>
                     <textarea class="form-control" id="additional_comment" name="additional_comment" rows="4" cols="50"></textarea>
                 </div>
                 <div class="modal-footer">

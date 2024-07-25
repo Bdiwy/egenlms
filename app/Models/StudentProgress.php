@@ -22,5 +22,7 @@ class StudentProgress extends Model
         'course_name',
         'age',
         'student_name',
+        'teacher_id',
+        'seen',
     ];
 }

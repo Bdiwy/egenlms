@@ -21,6 +21,7 @@ class StudentProgressController extends Controller
             'rescheduled_sessions' => 'required',
             'month' => 'required',
             'course_name' => 'required',
+            'teacher_id' => 'required',
         ]);
 
         // Check if the report for the given month and family member exists
@@ -34,10 +35,11 @@ class StudentProgressController extends Controller
 
         if ($existMonthBefore) {
             session()->flash('danger', "This report already exists for the given month.");
-            return redirect()->back();
+            return redirect()->back()->withInput();
         }
         // Create
         StudentProgress::create([
+            'teacher_id'=>$request->teacher_id,
             'student_name' => $student->name,
             'age' => $student->age,
             'course_name' => $request->course_name,

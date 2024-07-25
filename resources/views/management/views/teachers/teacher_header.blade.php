@@ -153,9 +153,9 @@
                         $age_student = json_decode($data->age_student, true);
 
                         $age_descriptions = [
-                            1 => 'children (1-8)',
-                            2 => 'teens (9-16)',
-                            3 => 'adults (greater than 17)',
+                            1 => 'children (1-10)',
+                            2 => 'teens (11-20)',
+                            3 => 'adults (greater than 20)',
                         ];
 
                         $age_descriptions_list = [];
@@ -211,6 +211,24 @@
                     <span>{!! (is_null($data->hour_rate)?'
                             <span class="badge bg-danger">Not added</span>
                             ':$data->hour_rate.' '.$data->currency) !!}</span>
+                </li>
+                <li>
+                    <i class="fa-solid fa-file"></i><span class="fw-bold  "> CV File: </span>
+                    @if (!is_null($data->cv_file))
+                        <a class="" href="{{ asset('storage/cv_files/' .  $data->cv_file) }}"
+                           target="_blank">File (cv)</a>
+                    @else
+                        <span class="badge bg-danger">Not added</span>
+                    @endif
+                </li>
+                <li>
+                    <i class="fa-regular fa-file"></i><span class="fw-bold  "> Certificates: </span>
+                    @if (!is_null($data->cv_certificates))
+                        <a class="" href="{{ asset('storage/cv_certificates/' .  $data->cv_certificates) }}"
+                           target="_blank">File (certificates)</a>
+                    @else
+                        <span class="badge bg-danger">Not added</span>
+                    @endif
                 </li>
 
             </ul>
