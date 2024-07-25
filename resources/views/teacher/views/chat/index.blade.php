@@ -98,8 +98,6 @@
     }
     
 </style>
-<script>  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";</script>
-<script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
 @endsection
 
 @section('content')
@@ -347,6 +345,38 @@
                 </div>
             </div>
 
+
+{{-- end of chat partison --}}
+<div class="modal fade" id="sendfile" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+aria-labelledby="sendfileLabel" aria-hidden="true">
+<div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h1 class="modal-title fs-5" id="sendfileLabel">Send File</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <p>Select the file you want to send:</p>
+            <form method="POST" id="sendFileForm" action="{{ route('teacher.sendMessage') }}" enctype="multipart/form-data">
+                @csrf
+                <div class="mb-3">
+                    <input class="form-control" type="file" id="attach-doc" name="path" accept="image/jpeg, image/png, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" 
+                    onchange="previewFile()"  required />
+                    <br>
+                    <img src="#" alt="Preview" id="previewImage" style="display:none; max-width: 100%; height: auto;" />
+                    <input type="hidden" value="" name="chat_id" id="chat_id_forsendfile">
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button type="submit" id="sendFileBtn" data-bs-dismiss="modal" class="btn btn-primary">Send</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+
+
             <div class="modal fade" id="deletemessage" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
                 aria-labelledby="deletemessage" aria-hidden="true">
                 <div class="modal-dialog">
@@ -377,7 +407,7 @@
                     <h1 class="modal-title fs-5" id="deletemessageN2" >Are you sure you want to <strong>Delete it</strong> ?</h1>
                 </div>
                 <div class="modal-body">
-                    <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
+                    <form action="{{route('teacher.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
                         @method('Delete')
                         @csrf
                         <input type="hidden" value="" name="message_id" id="message_idN2">
@@ -394,36 +424,7 @@
         </div>
 
 
-            {{-- end of chat partison --}}
-            <div class="modal fade" id="sendfile" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-            aria-labelledby="sendfileLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h1 class="modal-title fs-5" id="sendfileLabel">Send File</h1>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Select the file you want to send:</p>
-                        <form method="POST" id="sendFileForm" action="{{ route('management.sendMessage') }}" enctype="multipart/form-data">
-                            @csrf
-                            <div class="mb-3">
-                                <input class="form-control" type="file" id="attach-doc" name="path" accept="image/jpeg, image/png, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" 
-                                onchange="previewFile()" required />
-                                <br>
-                                <img src="#" alt="Preview" id="previewImage" style="display:none; max-width: 100%; height: auto;" />
-                                <input type="hidden" value="" name="chat_id" id="chat_id_forsendfile">
-                            </div>
-                            <div class="d-flex justify-content-between">
-                                <button type="submit" id="sendFileBtn" data-bs-dismiss="modal" class="btn btn-primary">Send</button>
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
+            
             <!-- Sidebar Right -->
             <div class="col app-chat-sidebar-right app-sidebar overflow-hidden" id="app-chat-sidebar-right">
                 <div
@@ -522,7 +523,6 @@ function formatDate(date, timezone) {
                 RealTimeResponse = response ;
                 $('.chat-messages-list').empty();
                 $('#chat_id').val(chatId);
-                $('#chat_id_forsendfile').val(chatId);
                 $('#chat_id_forsearch').val(chatId);
 
                 for (var i = 0; i < response.Chat_messages.length; i++) {

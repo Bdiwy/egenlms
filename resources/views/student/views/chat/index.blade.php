@@ -346,7 +346,7 @@
                             <h1 class="modal-title fs-5" id="deletemessageN2" >Are you sure you want to <strong>Delete it</strong> ?</h1>
                         </div>
                         <div class="modal-body">
-                            <form action="{{route('management.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
+                            <form action="{{route('student.deleteMessage')}}" method="post" id="deletemessageFormRealtime">
                                 @method('Delete')
                                 @csrf
                                 <input type="hidden" value="" name="message_id" id="message_idN2">
@@ -406,7 +406,7 @@
                     </div>
                     <div class="modal-body">
                         <p>Select the file you want to send:</p>
-                        <form method="POST" id="sendFileForm" action="{{ route('management.sendMessage') }}" enctype="multipart/form-data">
+                        <form method="POST" id="sendFileForm" action="{{ route('student.sendMessage') }}" enctype="multipart/form-data">
                             @csrf
                             <div class="mb-3">
                                 <input class="form-control" type="file" id="attach-doc" name="path" accept="image/jpeg, image/png, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/pdf, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" 
@@ -734,7 +734,7 @@ $(document).ready(function() {
             event.preventDefault();
             var formData = new FormData($(this)[0]);        
             $.ajax({
-                url: "{{ route('management.deleteMessage') }}",
+                url: "{{ route('student.deleteMessage') }}",
                 type: 'post', 
                 data: formData,
                 processData: false,
