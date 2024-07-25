@@ -61,6 +61,7 @@
                 @endif
             @endforeach
         @endforeach
+
         <div class="badge bg-label-dark mb-3 d-flex justify-content-evenly">
             <div class="mb-2 mt-2 justify-content-evenly">
                 <div class="badge bg-label-dark justify-content-center ms-5"
@@ -95,6 +96,18 @@
                 </div>
             </div>
         </div>
+        @foreach ($teacher_conflict as $teacher_conflicts)
+            <div class="alert alert-warning d-flex alert-dismissible" role="alert">
+                <span class="badge badge-center rounded-pill bg-warning border-label-warning p-3 me-2"><i
+                        class='bx bx-shield-x fs-4'></i></span>
+                <div class="d-flex flex-column ps-1">
+                    <h6 class="alert-heading d-flex align-items-center mb-1">Conflict alert!!</h6>
+                    <span>{!! $teacher_conflicts !!}</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                    </button>
+                </div>
+            </div>
+        @endforeach
         <div class="card">
             <div class="card-bady">
                 <div class="table-responsive">
@@ -150,6 +163,11 @@
                                                             if (
                                                                 isset(
                                                                     $teacher_schedule[($counter + 6) % 7][$hour_query],
+                                                                ) &&
+                                                                !isset(
+                                                                    $teacher_schedule[($counter + 6) % 7][$hour_query][
+                                                                        'availability'
+                                                                    ],
                                                                 )
                                                             ) {
                                                                 $hour_rowspan =
@@ -431,7 +449,7 @@
                                                 `<span class='d-block ` +
                                                 availabilityClass + `'>` +
                                                 availabilityText + `</span>`
-                                                );
+                                            );
                                         });
 
                                         // Clear selected cells

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Management;
 
+use App\Exports\CourseDetailsExport;
 use App\Models\DefaultMemberCourse;
 use Carbon\Carbon;
 use App\Models\Admin;
@@ -25,6 +26,7 @@ use App\Models\MemberCourseDetails;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Constraint\Count;
 use Validator;
 
@@ -39,12 +41,18 @@ class HomeController extends Controller
         'action' => "",
         'header' => "home"
     ];
+
     public function public_advertisement()
     {
         $teachercategory = UserCategory::where([['status', 'Active'], ['type', '1']])->get();
         $studentcategory = UserCategory::where([['status', 'Active'], ['type', '2']])->get();
         // return $teachercategory;
-        return view('management.views.publicAdvertisement.create', compact('teachercategory','studentcategory'));
+        return view('management.views.publicAdvertisement.create', compact('teachercategory', 'studentcategory'));
+    }
+
+    public function export()
+    {
+
     }
 
     public function public_advertisement_store(Request $request)
@@ -62,13 +70,13 @@ class HomeController extends Controller
 
         try {
             DB::beginTransaction();
-                $advertis = Advertis::create([
-                    'type'=>$request->type,
-                    'message'=>$request->message,
-                    'teachers'=>$jsonTeacherIds,
-                    'students'=>$jsonStudentIds,
-                ]);
-                // return $advertis;
+            $advertis = Advertis::create([
+                'type' => $request->type,
+                'message' => $request->message,
+                'teachers' => $jsonTeacherIds,
+                'students' => $jsonStudentIds,
+            ]);
+            // return $advertis;
             DB::commit();
             session()->flash('success', "Sent successfully");
             return back();
@@ -79,6 +87,7 @@ class HomeController extends Controller
             return back();
         }
     }
+
     public function index(Request $request)
     {
 
@@ -108,7 +117,7 @@ class HomeController extends Controller
                 $to_date = $array_of_dates[1];
             }
             $flatpicker = "['" . $from_date . "','" . $to_date . "']";
-            $dateViews = $from_date . " : " . $to_date ;
+            $dateViews = $from_date . " : " . $to_date;
             $filter = "&date_range=$from_date+to+$to_date&from_time={$request->from_time}&to_time={$request->to_time}&teacher_id={$request->teacher_id}&student_id={$request->student_id}";
 
             $const_data = MemberCourseDetails::when($request->filled('date_range'), function ($query) use ($from_date, $to_date) {
@@ -205,6 +214,7 @@ class HomeController extends Controller
                     break;
             }
         }
+
 
         $totalClasses = 0;
         $pendingClasses = 0;
@@ -330,10 +340,9 @@ class HomeController extends Controller
             "runningClasses" => $runningClasses,
             "waitingClasses" => $waitingClasses,
         ];
-//return $data;
+
         $returning = $this->getReturningStundents();
-        // return view('management.home', compact('resource', 'teachers', 'families', 'data'));
-        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'today','stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
+        return view('management.home', compact('isfilter', 'flatpicker', 'resource', 'teachers', 'families', 'today', 'stat', 'data', 'returning', 'parameter', 'type', 'filter', 'dateViews'));
 
     }
 
@@ -762,45 +771,66 @@ class HomeController extends Controller
                 "msg" => "Failed, Check for missing inputs!"
             ]);
         }
+        try {
 
-        $session = MemberCourseDetails::with('parent', 'teacher')->select('id', 'teacher_id', 'parent_id', 'type', 'group_id')->find($request->class_id);
-        if (is_null($session)) {
-            return response()->json([
-                "status" => 0,
-                "msg" => "Invalid Session Id, try again later"
-            ]);
-        }
-        if (is_null($request->send_student) and is_null($request->send_teacher)) {
-            return response()->json([
-                "status" => 0,
-                "msg" => "Select at least 1 reciever (Student, Teacher or both)"
-            ]);
-        }
-        $data = null;
-        if ($request->send_student == 'on') {
-            if ($session->type == 3) {
-                $group_sessions = $session->groupSessions;
-                foreach ($group_sessions as $group_session) {
-                    $data = $this->whatsappSender([$group_session->parent->group_id, $group_session->parent->phone],
+            $session = MemberCourseDetails::with('parent', 'teacher')->select('id', 'teacher_id', 'parent_id', 'type', 'group_id')->find($request->class_id);
+            if (is_null($session)) {
+                return response()->json([
+                    "status" => 0,
+                    "msg" => "Invalid Session Id, try again later"
+                ]);
+            }
+            if (is_null($request->send_student) and is_null($request->send_teacher)) {
+                return response()->json([
+                    "status" => 0,
+                    "msg" => "Select at least 1 reciever (Student, Teacher or both)"
+                ]);
+            }
+            $data = null;
+            if ($request->send_student == 'on') {
+                if (is_null($session->parent->group_id) || is_null($session->parent->group_name || is_null($session->parent->phone))) {
+                    return response()->json([
+                        'msg' => "Group name or Phone number may be missing",
+                        'status' => 0
+                    ]);
+                }
+                if ($session->type == 3) {
+                    $group_sessions = $session->groupSessions;
+                    foreach ($group_sessions as $group_session) {
+                        $data = $this->whatsappSender([$group_session->parent->group_id, $group_session->parent->phone],
+                            "$request->wa_message", "veryhigh");
+                    }
+                } else {
+                    $data = $this->whatsappSender([$session->parent->group_id, $session->parent->phone],
                         "$request->wa_message", "veryhigh");
                 }
-            } else {
-                $data = $this->whatsappSender([$session->parent->group_id, $session->parent->phone],
-                    "$request->wa_message", "veryhigh");
             }
-        }
-        if ($request->send_teacher == 'on') {
-            $data = $this->whatsappSender([$session->teacher->group_id, $session->teacher->phone],
-                "$request->wa_message",
-                "veryhigh");
+            if ($request->send_teacher == 'on') {
+                if (is_null($session->teacher->group_id) || is_null($session->teacher->group_name) || is_null($session->teacher->phone)) {
+                    return response()->json([
+                        'msg' => "Group name or Phone number may be missing",
+                        'status' => 0
+                    ]);
+                }
+                $data = $this->whatsappSender([$session->teacher->group_id, $session->teacher->phone],
+                    "$request->wa_message",
+                    "veryhigh");
+
+            }
+
+            if (!is_null($data)) {
+                return response()->json([
+                    'msg' => "Sent successfully",
+                    'status' => 1
+                ], 200);
+            }
+        } catch (Exception $e) {
+            return response()->json([
+                'msg' => $e->getMessage(),
+                'status' => 0
+            ]);
         }
 
-        if (!is_null($data)) {
-            return response()->json([
-                'msg' => "Sent successfully",
-                'status' => 1
-            ], 200);
-        }
     }
 
     public function trial(Request $request)
@@ -876,7 +906,9 @@ class HomeController extends Controller
 
             foreach ($sesions as $session) {
                 MemberCourseDetails::find($session->id)->update(['status' => '7']);
-                $this->automakup_classes($session);
+                if ($session->parent->course_type != "0") {
+                    $this->automakup_classes($session);
+                }
             }
 
             // if (!is_null($request->teachermessage)) {
@@ -984,7 +1016,7 @@ class HomeController extends Controller
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
 
-            $checkTeacher = checkAvailablitiyTeacher($teacher_time,$next_schedual__duration,$default__schedual,$total_course__sessions,null);
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time, $next_schedual__duration, $default__schedual, $total_course__sessions, null);
 
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher
@@ -1047,7 +1079,7 @@ class HomeController extends Controller
             $system_time = convertTimezone($student_time, $parent_tz, $system_tz); # get system time from student time (helper function in  public_helper.php)
 
 
-            $checkTeacher = checkAvailablitiyTeacher($teacher_time,$next_schedual__duration,$default__schedual,$total_course__sessions,null);
+            $checkTeacher = checkAvailablitiyTeacher($teacher_time, $next_schedual__duration, $default__schedual, $total_course__sessions, null);
             if ($checkTeacher[0]) {
                 # this is mean no classes found in this date and time according to teacher
                 $classesinputs['parent_id'] = $sourse__id_session->parent_id;
@@ -1088,8 +1120,8 @@ class HomeController extends Controller
 
         if ($main_validator->fails()) {
             return response()->json([
-               "msg" => "Type is required",
-               "status" => 0
+                "msg" => "Type is required",
+                "status" => 0
             ], 200);
         }
 

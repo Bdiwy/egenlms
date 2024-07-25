@@ -67,11 +67,12 @@
         <label class="fw-bolder mt-3 col-6">Parent age<small> [optional]</small></label>
         <div class="col-md-6">
             @php
-                $mainEmail = isset($item->email) ? $item->email . ',' : '';
+                $mainEmail = isset($item->email) ? $item->email : '';
                 $otherEmails = isset($item->emails) ? $item->emails : '';
+                $emailValue = $mainEmail . ($otherEmails ? ', ' . $otherEmails : '');
             @endphp
             <input id="TagifyBasic1" class="form-control" name="email" placeholder="Press Enter To Add More  Email(s)"
-                   value="{{ $mainEmail . $otherEmails }}"/>
+                   value="{{ old('email', $emailValue) }}"/>
         </div>
         <div class="col-md-6">
             {!! Form::number('age', null, ['id' => 'age', 'placeholder' => 'Age', 'class' => 'form-control']) !!}
@@ -80,12 +81,13 @@
     <div class=" row col-md-12">
         <div class="col-md-3">
             <label class="fw-bolder mt-3">Parent gender</label><small> [optional]</small>
-            <select name="gender" id="gender" class="form-select" data-mce-placeholder="Select gender"
+            <select name="gender" id="gender" class="form-select select2" data-mce-placeholder="Select gender"
                     data-control="select2" data-hide-search="true" data-placeholder="Choose gender">
                 <option disabled selected>Choose gender</option>
 
-                <option @if (isset($item) && $item->gender == 'male') selected @endif value="male">Male</option>
-                <option @if (isset($item) && $item->gender == 'female') selected @endif value="female">Female</option>
+
+                <option value="male" @if (old('gender', isset($item) ? $item->gender : '') == 'male') selected @endif>Male</option>
+                <option value="female" @if (old('gender', isset($item) ? $item->gender : '') == 'female') selected @endif>Female</option>
             </select>
         </div>
 
@@ -134,13 +136,12 @@
                             value="Deactive"> Deactive
                     </option>
                 </select>
-            </div>S
+            </div>
         @endif
         <div class="col-md-6">
             <label for="TagifyBasic" class="fw-bolde mt-3 col-6">Phone</label>
-            <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More  Phone(s)"
-                   value="{{ isset($item->phone) ? $item->phone : '' }}{{ isset($item->alt_phone) ? ', ' . $item->alt_phone : '' }}"/>
-            {{-- </div> --}}
+            <input id="TagifyBasic" class="form-control" name="phone" placeholder="Press Enter To Add More Phone(s)"
+                   value="{{ old('phone', isset($item->phone) ? $item->phone : '') }}{{ old('alt_phone', isset($item->alt_phone) ? ', ' . $item->alt_phone : '') }}"/>
         </div>
     </div>
 

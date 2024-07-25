@@ -128,10 +128,9 @@ class HomeController extends Controller
                 $start_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->start_date);
                 $end_date = sprintf("%04d-%02d-%02d", $currentYear, $currentMonth, $setting->end_date);
             }
-
         }
         $month_sessions = $teacher->member_course_datails()
-            ->whereIn('class_status', [1, 2, 5])
+            ->whereIn('class_status', [1,-1,3,4, 2, 5])
             ->whereDate('teacher_date', '>=', $start_date)
             ->whereDate('teacher_date', '<=', $end_date)
             ->leftJoin('groups', 'member_course_details.group_id', '=', 'groups.id')
@@ -164,13 +163,16 @@ class HomeController extends Controller
                 }
                 if (is_null($session->group_id) and !is_null($session->price)) {
                     $salary_til_now += $session->price;
+                    $estimated_salary += $session->price;
                 } else {
                     if ($session->accounting_statement == 1) {
                         $salary_til_now += $hour_rate * $duration;
+                        $estimated_salary += $hour_rate * $duration;
                     } else if ($session->accounting_statement == 2) {
-                        $courses = MemberCourse::where([['parent_id', $session->parent_id], ['family_member_id', $session->student_id]])->whereIn('status', [1, 2, 5]);
+                        $courses = MemberCourse::where([['parent_id', $session->parent_id], ['family_member_id', $session->student_id]])->whereIn('status', [1,-1,3,4, 2, 5]);
                         if ($courses->count() > 0) {
                             $salary_til_now += $hour_rate * $duration;
+                            $estimated_salary += $hour_rate * $duration;
                         }
                     }
                 }
@@ -183,14 +185,13 @@ class HomeController extends Controller
                     $hour_rate = $t_hour_rate;
                 }
                 $remaining_hours += $duration;
-//                $estimated_salary += $hour_rate * $duration;
+                $estimated_salary += $hour_rate * $duration;
             } else if ($session->status == 3) {
                 $fines += $teacher->fine_per_hour;
                 $salary_til_now -= $teacher->fine_per_hour;
+                $estimated_salary -= $teacher->fine_per_hour;
             }
-            $estimated_salary += $hour_rate * $duration;
         }
-//        $estimated_salary;
         return [$estimated_salary, $salary_til_now, $fines, $total_hours, $remaining_hours, $taken_hours];
     }
 
@@ -352,16 +353,8 @@ class HomeController extends Controller
                                     // Format the converted time as 'h:i a'
                                     $formattedTime = $convertedTime->format('H:i');
 
-                                    if ($convertedTime->isSameDay()) {
-                                        $arry[day_name_fun($index)][$formattedTime] = $new_data_v1;
-                                    } else if ($convertedTime->isNextDay()) {
-                                        $newindex = (day_name_fun($index) + 8) % 7;
-                                        $arry[$newindex][$formattedTime] = $new_data_v1;
-                                    } else {
-                                        $newindex = (day_name_fun($index) + 6) % 7;
-                                        $arry[$newindex][$formattedTime] = $new_data_v1;
-                                    }
-                                } else {
+                                    $newindex = $this->convertTimeAndGetDayIndex(date("H:i", strtotime($sched->time)), day_name(day_name_fun($sched->value)), teacher_tz($member_course->teacher_id), parent_tz($member_course->parent_id));
+                                    $arry[$newindex][$formattedTime] = $new_data_v1;
                                 }
                             }
                         }
@@ -373,6 +366,21 @@ class HomeController extends Controller
         } else {
             $member_courses = null;
         }
+    }
+    function convertTimeAndGetDayIndex($time, $day, $fromTimezone, $toTimezone)
+    {
+
+        // Create a Carbon instance for the given time, day, and timezone
+        $dateTimeString = $day . ' ' . $time;
+        $dateTime = Carbon::createFromFormat('l H:i', $dateTimeString, $fromTimezone);
+
+        // Convert the time to the desired timezone
+        $convertedDateTime = $dateTime->setTimezone($toTimezone);
+
+        // Get the day of the week index (0 for Saturday, 1 for Sunday, etc.)
+        $dayIndex = ($convertedDateTime->dayOfWeek + 1) % 7;
+
+        return $dayIndex;
     }
 
     public function studentslist()
@@ -724,8 +732,12 @@ class HomeController extends Controller
                     $member_course_id->groupSessions()->whereNotIn('student_id', $request->attendance)->update(['status' => '4']);
                 } else {
                     if ($member_course_id->type != "2") {
-                        $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)->orderBy('student_date', 'ASC')->get();
-                        $last_session = $total_course__sessions->last();
+                        $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                            ->where('status', '1')
+                            ->where('student_date', '>', $member_course_id->student_date)
+                            ->orderBy('student_date', 'DESC')
+                            ->get()
+                            ->isEmpty();
                         // $student = Student::where('course_type', 2)->first();
                         $student = $session->parent;
                         $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
@@ -746,6 +758,7 @@ class HomeController extends Controller
                         $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
 
                         if ($student->course_type == 2) {
+
                             $distinct_courses = MemberCourseDetails::where('parent_id', $student->id)->get();
                             foreach ($distinct_courses as $distinct_course) {
                                 if ($distinct_course->status == 1) {
@@ -756,20 +769,55 @@ class HomeController extends Controller
                                     }
                                 }
                             }
-                            if ($student->total_hour == $total) {
+                            if ($student->total_hour <= $total) {
+                                $course_changes = [];
+                                foreach ($course_member_ids as $studented) {
+                                    $this->renew_courseS($studented,$course_changes);
+                                }
+                                if (!empty($course_changes)) {
+                                    $parent = Student::select('invoice_payment_type', 'currency', 'fees', 'id')->find($member_course_id->parent_id);
 
+                                    if ($parent->invoice_payment_type == '1') {
+                                        // It is automatic invoice
+                                        $prfix = substr(system_details()->company_name, 0, 2);
+                                        $serialNumber = $prfix . random_int(10000, 99999);
+                                        while (Invoice::where('serial', $serialNumber)->exists()) {
+                                            $serialNumber = $prfix . random_int(10000, 99999);
+                                        }
+
+                                        $new_invoice = new Invoice();
+                                        $new_invoice->serial = $serialNumber;
+                                        $new_invoice->price = array_sum(array_map(function($id) {
+                                            $course = MemberCourse::find($id);
+                                            return $course->price;
+                                        }, $course_changes)); // Sum the prices of all new courses
+                                        $new_invoice->additional = 0;
+                                        $new_invoice->discount = 0;
+                                        $new_invoice->currency = $parent->currency;
+                                        $new_invoice->fees = $parent->fees / 100;
+                                        $new_invoice->status = 0;
+                                        $new_invoice->due_date = date('Y-m-d', time());
+                                        $new_invoice->parent_id = $parent->id;
+                                        $new_invoice->member_course_id = $course_changes; // Assign the array of course IDs
+                                        $new_invoice->save();
+
+                                        // Update each new course with the invoice ID
+                                        foreach ($course_changes as $course_id) {
+                                            $new_course = MemberCourse::find($course_id);
+                                            $new_course->has_invoice = $new_invoice->id;
+                                            $new_course->save();
+                                        }
+                                    }
+                                }
                                 foreach ($distinct_courses as $distinct_course) {
-                                    if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
+                                    if ($distinct_course->status == 1) {
                                         $distinct_course->forceDelete();
                                     }
                                 }
-                                foreach ($course_member_ids as $studented) {
 
-                                    $this->renew_courseS($studented);
-                                }
                             }
                         }
-                        if ($last_session->id == $request->class_id && $last_session->type == "1") {
+                        else if  ($last_session) {
                             $this->renew_course($request->class_id);
                         }
                     }
@@ -782,7 +830,7 @@ class HomeController extends Controller
             return redirect()->route('teacher.home');
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Error, please try again');
+            session()->flash('danger', 'Error, please try again'.$e);
             return redirect()->route('teacher.home');
         }
     }
@@ -817,11 +865,15 @@ class HomeController extends Controller
 
             $this->sendClassUpdateByAllMethods($request->class_id, "4");
             $session = MemberCourseDetails::find($request->class_id);
-            $member_course_id = MemberCourseDetails::select('member_course_id')->where('id', $request->class_id)->first()->member_course_id;
+            $member_course_id = MemberCourseDetails::select('member_course_id','student_date','status')->where('id', $request->class_id)->first();
             if (!is_null($member_course_id)) {
 
-                $total_course__sessions = MemberCourseDetails::where('member_course_id', $member_course_id)->orderBy('student_date', 'ASC')->get();
-                $last_session = $total_course__sessions->last();
+                $last_session = MemberCourseDetails::where('member_course_id', $member_course_id->member_course_id)
+                    ->where('status', '1')
+                    ->where('student_date', '>', $member_course_id->student_date)
+                    ->orderBy('student_date', 'DESC')
+                    ->get()
+                    ->isEmpty();
                 $student = $session->parent;
                 $distinct_course_ids = MemberCourse::select('id')->where('parent_id', $student->id)->where('status', '!=', '5')->pluck('id');
                 $course_member_ids = [];
@@ -851,20 +903,55 @@ class HomeController extends Controller
                             }
                         }
                     }
-                    if ($student->total_hour == $total) {
+                    if ($student->total_hour <= $total) {
+                        $course_changes = [];
+                        foreach ($course_member_ids as $studented) {
+                            $this->renew_courseS($studented,$course_changes);
+                        }
+                        if (!empty($course_changes)) {
+                            $parent = Student::select('invoice_payment_type', 'currency', 'fees', 'id')->find($member_course_id->parent_id);
 
+                            if ($parent->invoice_payment_type == '1') {
+                                // It is automatic invoice
+                                $prfix = substr(system_details()->company_name, 0, 2);
+                                $serialNumber = $prfix . random_int(10000, 99999);
+                                while (Invoice::where('serial', $serialNumber)->exists()) {
+                                    $serialNumber = $prfix . random_int(10000, 99999);
+                                }
+
+                                $new_invoice = new Invoice();
+                                $new_invoice->serial = $serialNumber;
+                                $new_invoice->price = array_sum(array_map(function($id) {
+                                    $course = MemberCourse::find($id);
+                                    return $course->price;
+                                }, $course_changes)); // Sum the prices of all new courses
+                                $new_invoice->additional = 0;
+                                $new_invoice->discount = 0;
+                                $new_invoice->currency = $parent->currency;
+                                $new_invoice->fees = $parent->fees / 100;
+                                $new_invoice->status = 0;
+                                $new_invoice->due_date = date('Y-m-d', time());
+                                $new_invoice->parent_id = $parent->id;
+                                $new_invoice->member_course_id = $course_changes; // Assign the array of course IDs
+                                $new_invoice->save();
+
+                                // Update each new course with the invoice ID
+                                foreach ($course_changes as $course_id) {
+                                    $new_course = MemberCourse::find($course_id);
+                                    $new_course->has_invoice = $new_invoice->id;
+                                    $new_course->save();
+                                }
+                            }
+                        }
                         foreach ($distinct_courses as $distinct_course) {
                             if ($distinct_course->status != 8 && $distinct_course->status != 4 && $distinct_course->status != 3 && $distinct_course->status != 5) {
                                 $distinct_course->forceDelete();
                             }
                         }
-                        foreach ($course_member_ids as $studented) {
 
-                            $this->renew_courseS($studented);
-                        }
                     }
                 }
-                if ($last_session->id == $request->class_id && $last_session->type == "1") {
+                else if  ($last_session) {
                     $this->renew_course($request->class_id);
                 }
             }
@@ -874,7 +961,7 @@ class HomeController extends Controller
             return redirect()->route('teacher.home');
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash('danger', 'Error marking class as absent. Please try again.');
+            session()->flash('danger', 'Error marking class as absent. Please try again.'.$e->getLine());
             return redirect()->route('teacher.home');
         }
     }

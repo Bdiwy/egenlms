@@ -26,15 +26,12 @@ class MemberCourse extends Model
 
     public function getCauser()
     {
-        // Detect the guard name based on your conditions (e.g., user roles)
-
-
-        if (Auth::guard('teacher')->check()) {
-            return Auth::guard('teacher')->user();
+        if (Auth::check()) {
+            return Auth::user();
         } elseif (Auth::guard('student')->check()) {
             return Auth::guard('student')->user();
         } else {
-            return Auth::user();
+            return Auth::guard('teacher')->user();
         }
 
         return null; // Return null if no valid guard is detected

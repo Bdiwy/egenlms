@@ -121,11 +121,9 @@
                         @error('register-error')
                         <div class="mt-2">Error</div>
                         @enderror
-                        <div class="g-recaptcha mb-3" style="margin-left: 6rem;"
-                             data-sitekey="{{env('RECAPTCHA_SITE_KEY')}}">
-                        </div>
+                            <input type="hidden" id="recaptchaToken" name="recaptcha_response">
 
-                        <button class="mt-4 btn btn-primary d-grid w-100" type="submit" id="signup">Sign up</button>
+                            <button class="mt-4 btn btn-primary d-grid w-100" type="submit" id="signup">Sign up</button>
 
                         <input type="hidden" name="countryCode" id="hiddenCountryCode">
                         <input type="hidden" name="phone" id="hiddenPhone">
@@ -152,8 +150,19 @@
 <script src="https://cdn.jsdelivr.net/npm/libphonenumber-js@1.10.56/bundle/libphonenumber-js.min.js"></script>
 <script src="{{ asset('storage/assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
 <script src="{{ asset('storage/assets/js/extended-ui-sweetalert2.js') }}"></script>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script src="https://www.google.com/recaptcha/api.js?render={{env('RECAPTCHA_SITE_KEY')}}"></script>
 
+<script>
+    grecaptcha.ready(function() {
+        document.getElementById('login-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            grecaptcha.execute('{{ env('RECAPTCHA_SITE_KEY') }}', {action: 'login'}).then(function(token) {
+                document.getElementById('recaptchaToken').value = token;
+                document.getElementById('login-form').submit();
+            });
+        });
+    });
+</script>
 <script type="module">
     $(function () {
         const input = document.querySelector("#visiblephone");

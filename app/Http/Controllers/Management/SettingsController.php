@@ -180,9 +180,9 @@ class SettingsController extends Controller
             $innputs['domain'] = $request->domain;
         }
         if ($this->isWhatsappAvailable()) {
-            if ($request->group_name != $bank->group_name) {
+            if ($request->group_name != $bank->group_name || $request->whatsapp != $bank->whatsapp) {
                 if (!is_null($innputs['group_name'])) {
-                    $groupID = $this->getGroupId($innputs['group_name']);
+                    $groupID = $this->getGroupId($innputs['group_name'], $request->whatsapp);
                     if (is_null($groupID)) {
                         return back()->with('danger', 'Connected Whatsapp Number Is Not In The Provided Group Name')->withInput();
                     }

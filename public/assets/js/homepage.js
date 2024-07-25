@@ -79,6 +79,21 @@ $(function () {
         }); // ajax
     }
 
+
+    // $(".markAsAbsent").on("click", function (e) {
+    //
+    //     e.preventDefault();
+
+    //
+    //     var classDate = $(this).data("class_date");
+    //     var ClassTime = $(this).data("class_time");
+    //     // alert(session_class_id);
+    //     $(".class_id_form_add_queue").val(session_class_id);
+    //     $("#reschadualDatas").val(classDate);
+    //     var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
+    //     $("#reschadualTimes").val(convertedTime);
+    // });
+
     $(".basicFlatpickr").flatpickr();
     $(".basicFlatpickr_reschedual").flatpickr();
     $(".flatbicker__reschedual").flatpickr({
@@ -205,15 +220,41 @@ $(function () {
             $(".markabsent_e").hide();
         }
     });
+
+
     $(".markAsAbsent").on("click", function (e) {
-        e.preventDefault();
+        e.preventDefault(); // Prevent the default action of the click event
+
+        // Event listener for the change event on .type_input elements
+        $(".type_input").on("change", function () {
+            var session_type = $(this).val();
+            if (session_type == 3) {
+                $(".markClassAbsent__class").show(); // Show the element
+            } else {
+                $(".markClassAbsent__class").hide(); // Hide the element
+            }
+        });
+
+        // Initialize flatpickr based on the course type
+        if ($(this).data("course_type") == 0) {
+            $(".basicFlatpickr_reschedual").flatpickr({
+                maxDate: $(this).data("invoice_date"), // Set maxDate
+            });
+        } else {
+            $(".basicFlatpickr_reschedual").flatpickr();
+        }
+
         var session_class_id = $(this).data("session_id");
+
+        // Remove option if session type is 3
         if ($(this).data("session_type") == 3) {
             $("select[name='absent_by'] option[value='4']").remove();
         }
-        // alert(session_class_id);
+
+        // Set the value of the hidden input to session_class_id
         $(".class_id_form_add_queue").val(session_class_id);
     });
+
     $("#markAsabsent_form").on("submit", function (e) {
         e.preventDefault();
         saveWithAjax(
@@ -354,7 +395,7 @@ $(function () {
         } else {
             $("#check_cancel").attr("style", "display:none")
         }
-        if ($(this).data("course_type") == 0 ||1 ||2) {
+        if ($(this).data("course_type") == 0) {
             $("#flexCheckDefault5").attr("disabled", true);
             $("#flexCheckDefault5").attr("checked", false);
             $("#flexCheckDefault6").attr("checked", true);
@@ -364,8 +405,12 @@ $(function () {
                 $(".markClassAbsent__class").hide();
             }
             $(".basicFlatpickr_reschedual").flatpickr({
-                minDate: "today",
+                // minDate: "today",
                 maxDate: $(this).data("invoice_date"),
+            });
+        }else {
+            $(".basicFlatpickr_reschedual").flatpickr({
+                // minDate: "today"
             });
         }
 
@@ -395,6 +440,10 @@ $(function () {
 
         var convertedTime = moment(ClassTime, "HH:mm").format("HH:mm");
         $("#editTimeinput").val(convertedTime);
+        $(".basicFlatpickr_reschedual").flatpickr({
+            minDate: classDate,
+            maxDate: classDate
+        });
     });
 
     $("#editClass_sbmtBtn").on("click", function (event) {

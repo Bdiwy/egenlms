@@ -41,7 +41,7 @@
                                             $students[] = $hour['student_name'];
                                             $student_counter++;
                                         }
-                                @endphp ?>
+                                @endphp
             @endif
         @endforeach
     @endforeach

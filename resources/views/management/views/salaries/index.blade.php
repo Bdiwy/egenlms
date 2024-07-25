@@ -79,6 +79,8 @@
                             <th>Trials Attended</th>
                             <th title="Trials Student Absent">T-S-Absent</th>
                             <th title="Trials Teacher Absent">T-T-Absent</th>
+                            <th title="Group Attend">G-Absent</th>
+                            <th title=" Group Teacher Absent">G-T-Absent</th>
                             <th>Fine</th>
                             <th>Gift</th>
                             <th>TOTAL</th>
@@ -91,11 +93,15 @@
                             <tr>
                                 <td>{{ $counter++ }}</td>
                                 <td>
+                                    @if(!is_null($teacher_salary->teacher_id))
+                                        <a class="fw-bolder"
+                                           href="{{ route('management.teachers.showy', $teacher_salary->teacher_id) }}">
+                                            {{teacher_name($teacher_salary->teacher_id)}}
+                                        </a>
+                                    @else
+                                        <span class="badge bg-label-danger"> Deleted Teacher</span>
+                                    @endif
 
-                                    <a class="fw-bolder"
-                                       href="{{ route('management.teachers.showy', $teacher_salary->teacher_id) }}">
-                                        {{teacher_name($teacher_salary->teacher_id)}}
-                                    </a>
                                 </td>
                                 <td>{{ $teacher_salary->cash_number }}</td>
                                 <td>{{ $teacher_salary->fixed }}</td>
@@ -121,8 +127,12 @@
                                     {{ convertFloatToHours($teacher_salary->student_absent_hours_trial) }}
                                 </td>
                                 <td>
-                                    ({{ $teacher_salary->teacher_absent_number_trial }})
-                                    {{ convertFloatToHours($teacher_salary->teacher_absent_hours_trial) }}
+                                    ({{ $teacher_salary->attended_hours_group }})
+                                    {{ convertFloatToHours($teacher_salary->attended_hours_group) }}
+                                </td>
+                                <td>
+                                    ({{ $teacher_salary->teacher_absent_hour_group }})
+                                    {{ convertFloatToHours($teacher_salary->teacher_absent_hour_group) }}
                                 </td>
                                 <td>{{ $teacher_salary->fine }}</td>
                                 <td>{{ $teacher_salary->gift }}</td>

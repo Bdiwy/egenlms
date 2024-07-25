@@ -1,7 +1,9 @@
-@php use Carbon\Carbon;
- $cancel_alert = 0;
- @endphp
-@if($count_cancle >= $data->count && $data->count > -1)
+@php
+    use Carbon\Carbon;
+    use App\Models\MemberCourseDetails;
+    $cancel_alert = 0;
+@endphp
+@if ($count_cancle >= $data->count && $data->count > -1)
     @php
         $cancel_alert = 1;
     @endphp
@@ -27,22 +29,25 @@
         <div class="card">
             <div class="d-flex justify-content-between">
 
-                <h5 class="card-header">Course Details @if($cancel_alert == 1)<span class="text-danger">
-You have reached the number of cancellations allowed </span>@endif</h5>
+                <h5 class="card-header">Course Details @if ($cancel_alert == 1)
+                        <span class="text-danger">You have reached the number of cancellations allowed </span>
+                    @endif
+                </h5>
                 @if (!is_null($data->deleted_at))
                     <div class="mt-3 me-3">
-                            <form
-                                action="{{ route('management.members.member_course.restore', [$data->parent_id, $data->family_member_id, $data->id]) }}"
-                                class="btn btn-label-primary deletForm" method="POST">
-                                @csrf
-                                @method('PUT')
-                                <a href="javascript:" class="dropdown-item restoreStud">
-                                    <i class="fa-solid fa-rotate-right"></i>
-                                    Restore
-                                </a>
-                            </form>
+                        <form
+                            action="{{ route('management.members.member_course.restore', [$data->parent_id, $data->family_member_id, $data->id]) }}"
+                            class="btn btn-label-primary deletForm" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <a href="javascript:" class="dropdown-item restoreStud">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                Restore
+                            </a>
+                        </form>
 
-                            <form action="{{ route('management.members.member_courses.destroy', [$data->parent_id, $data->family_member_id, $data->id]) }}"
+                        <form
+                            action="{{ route('management.members.member_courses.destroy', [$data->parent_id, $data->family_member_id, $data->id]) }}"
                             class="btn btn-label-danger deletForm" method="POST">
                             @csrf
                             @method('DELETE')
@@ -50,7 +55,7 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                                 <i class="fa-regular fa-trash-can"></i>
                                 Force Delete
                             </a>
-                            </form>
+                        </form>
 
                     </div>
                 @else
@@ -73,20 +78,20 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                                 @permission('add-free-class')
                                     <li>
                                         <a href="#" class="dropdown-item free_course"
-                                            data-free_course="{{ $data->id }}"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#basicModal"><i
-                                                class='bx bx-plus'></i>
+                                            data-free_course="{{ $data->id }}" data-bs-toggle="modal"
+                                            data-bs-target="#basicModal"><i class='bx bx-plus'></i>
                                             Add Classes</a>
 
                                     </li>
                                 @endpermission
-                                <li>
-                                    <a href=""></a>
-                                    <a href="{{ route('management.defaultCourseHistory', $data->id) }}"
-                                        class="dropdown-item course_status">
-                                        <i class='bx bxs-calendar'></i> Show Default Course</a>
-                                </li>
+                                @if ($data->has_invoice != -1)
+                                    <li>
+                                        <a href=""></a>
+                                        <a href="{{ route('management.defaultCourseHistory', $data->id) }}"
+                                            class="dropdown-item course_status">
+                                            <i class='bx bxs-calendar'></i> Show Default Course</a>
+                                    </li>
+                                @endif
                                 @permission('edit-course-status')
                                     <li>
                                         <a href="#" class="dropdown-item course_status"
@@ -221,7 +226,15 @@ You have reached the number of cancellations allowed </span>@endif</h5>
             </div>
         </div>
         <div class="card mt-4">
-            <h5 class="card-header">Course History</h5>
+            <div class="d-flex justify-content-between"><h5 class="card-header">Course History</h5>
+                @permission('export-classes')
+                <div class="me-3 mt-4">
+                    <a href="{{  route('management.export-classes',$data->id)}}" class="btn btn-success">Export Classes</a>
+                </div>
+                @endpermission
+
+            </div>
+
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-hover">
@@ -258,6 +271,7 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                                     <td> {{ $item->homework ?? '--' }} </td>
                                     <td>{{ $item->note ?? '--' }}</td>
                                     <td>
+
                                         <a href="{{ route('management.ClassHistory', $item->id) }}"
                                             data-status="{{ $item->id }}">
                                             {!! getStatusBadge($item->status) !!}<br>
@@ -300,26 +314,64 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                                                     @php
                                                         if (is_null($item->group_id)) {
                                                             if ($item->parent->course_type == 0) {
-                                                                $invoice_day = Carbon::now()->setDay(
-                                                                    $item->parent->invoice_day,
+                                                                $last_session = MemberCourseDetails::where(
+                                                                    'member_course_id',
+                                                                    $item->member_course_id,
+                                                                )
+                                                                    ->orderBy('student_date', 'DESC')
+                                                                    ->first();
+
+                                                                $student_date = Carbon::parse(
+                                                                    $last_session->student_date,
                                                                 );
+
+                                                                $invoice_day = $student_date
+                                                                    ->copy()
+                                                                    ->setDay($item->parent->invoice_day);
+
+                                                                if ($invoice_day->lessThan($student_date)) {
+                                                                    $invoice_day->addMonth();
+                                                                }
                                                             }
                                                         }
                                                     @endphp
+                                                    @php
+                                                        if (is_null($item->group_id)) {
+                                                            if ($item->parent->course_type == 0) {
+                                                                $last_session = MemberCourseDetails::where(
+                                                                    'member_course_id',
+                                                                    $item->member_course_id,
+                                                                )
+                                                                    ->orderBy('student_date', 'DESC')
+                                                                    ->first();
 
+                                                                $student_date = Carbon::parse(
+                                                                    $last_session->student_date,
+                                                                );
+
+                                                                $invoice_day = $student_date
+                                                                    ->copy()
+                                                                    ->setDay($item->parent->invoice_day);
+
+                                                                if ($invoice_day->lessThan($student_date)) {
+                                                                    $invoice_day->addMonth();
+                                                                }
+                                                            }
+                                                        }
+                                                    @endphp
                                                     <a class="dropdown-item cancelMarkClass"
-                                                       data-class_date="{{ $item->student_date }}"
-                                                       data-class_time="{{ $item->student_time }}"
-                                                       data-teacher_id="{{ $item->teacher_id }}"
-                                                       data-duration="{{ $item->duration }}"
-                                                       @if (is_null($item->group_id)) data-course_type="{{ $item->parent->course_type }}"
+                                                        data-class_date="{{ $item->student_date }}"
+                                                        data-class_time="{{ $item->student_time }}"
+                                                        data-teacher_id="{{ $item->teacher_id }}"
+                                                        data-duration="{{ $item->duration }}"
+                                                        @if (is_null($item->group_id)) data-course_type="{{ $item->parent->course_type }}"
                                                        @if ($item->parent->course_type == 0)
                                                            data-invoice_date="{{ $invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
-                                                       @endif
-                                                       data-bs-toggle="modal" data-bs-target="#cancelClass"
-                                                       data-session_id="{{ $item->id }}"
-                                                       data-type="{{ $item->type }}"
-                                                       href="javascript:void(0);"><i class='bx bx-x'></i>
+                                                        @endif
+                                                        data-bs-toggle="modal" data-bs-target="#cancelClass"
+                                                        data-session_id="{{ $item->id }}"
+                                                        data-type="{{ $item->type }}"
+                                                        href="javascript:void(0);"><i class='bx bx-x'></i>
                                                         Cancel Class</a>
                                                     @if ($item->type != 3)
                                                         <a class="dropdown-item editClass" data-bs-toggle="modal"
@@ -337,6 +389,10 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                                                         data-bs-target="#markAsabsent"
                                                         data-session_id="{{ $item->id }}"
                                                         data-session_type="{{ $item->type }}"
+                                                       @if (is_null($item->group_id)) data-course_type="{{ $item->parent->course_type }}"
+                                                       @if ($item->parent->course_type == 0)
+                                                           data-invoice_date="{{ $invoice_day->lessThan(Carbon::now()) ? $invoice_day->addMonth()->subDay() : $invoice_day->subDay() }}" @endif
+                                                       @endif
                                                         href="javascript:void(0);"><i class='bx bxs-user-x'></i>
                                                         Absent Class</a>
                                                 @endif
@@ -438,21 +494,19 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalLabel1">Add Lesson <span
                                 class="badge bg-label-primary">Student Timezone</span></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-12 mb-3">
                                 <label for="roleEx7" class="form-label">Date</label>
                                 <input type="date" class="form-control basicFlatpickr_add_classes"
-                                       value="{{ old('date') }}" name="date" placeholder="YYYY-MM-DD"
-                                       id="roleEx7">
+                                    value="{{ old('date') }}" name="date" placeholder="YYYY-MM-DD" id="roleEx7">
                             </div>
                             <div class="col-12 mb-3">
                                 <label for="roleEx7w" class="form-label">Time</label>
                                 <input type="time" class="form-control timeFlatpickr" name="time"
-                                       value="{{ old('time') }}" placeholder="H:m" id="roleEx7w">
+                                    value="{{ old('time') }}" placeholder="H:m" id="roleEx7w">
                             </div>
 
                             <div class="col-12 mb-3">
@@ -471,15 +525,11 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                         </div>
                         <div class="row">
                             <div class="col mb-3">
-                                <label for="teacher" class="form-label">Teacher Name</label>
-                                <select name="teacher" class="form-select select2 mb-3" id="teacher">
+                                <label for="teacher" class="form-label ">Teacher Name</label>
+                                <select name="teacher" class="form-select mb-3 " id="teacher">
                                     <option value="0">Same teacher</option>
                                     @php
-                                        $teachers = App\Models\Teacher::select(
-                                            'id',
-                                            'first_name',
-                                            'last_name',
-                                        )->get();
+                                        $teachers = App\Models\Teacher::select('id', 'first_name', 'last_name')->get();
                                     @endphp
                                     @foreach ($teachers as $teacher)
                                         <option value="{{ $teacher->id }}">{{ $teacher->first_name }}
@@ -510,7 +560,7 @@ You have reached the number of cancellations allowed </span>@endif</h5>
         </div>
         <!-- Form with Image horizontal Modal -->
         <div class="modal-onboarding modal fade animate__animated" id="onboardHorizontalImageModal" tabindex="-1"
-             aria-hidden="true">
+            aria-hidden="true">
             <div class="modal-dialog modal-xl" role="document">
                 <div class="modal-content text-center">
                     <div class="modal-header border-0">
@@ -518,9 +568,9 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                     <div class="modal-body onboarding-horizontal p-0">
                         <div class="onboarding-media">
                             <img src="../../assets/img/illustrations/boy-verify-email-light.png"
-                                 alt="boy-verify-email-light" width="273" class="img-fluid"
-                                 data-app-dark-img="illustrations/boy-verify-email-dark.png"
-                                 data-app-light-img="illustrations/boy-verify-email-light.png" />
+                                alt="boy-verify-email-light" width="273" class="img-fluid"
+                                data-app-dark-img="illustrations/boy-verify-email-dark.png"
+                                data-app-light-img="illustrations/boy-verify-email-light.png" />
                         </div>
                         <div class="onboarding-content mb-0">
                             <h4 class="onboarding-title text-body">Certificate information</h4>
@@ -536,19 +586,19 @@ You have reached the number of cancellations allowed </span>@endif</h5>
 
                                     <input type="hidden" name="family_member_id" value="{{ $data->id }}">
                                     <input type="hidden" name="member_course_id" id="member_course_id"
-                                           class="member_course_id_input" value="">
+                                        class="member_course_id_input" value="">
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Student Name</label>
                                             <input class="form-control" type="text" name='student_name'
-                                                   value="{{ student_name($data->id) }}" />
+                                                value="{{ student_name($data->id) }}" />
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="mb-3">
                                             <label for="nameEx7" class="form-label">Teacher Name</label>
                                             <input class="form-control teacher_name_input" type="text"
-                                                   name='teacher_name' tabindex="0" id="nameEx7" />
+                                                name='teacher_name' tabindex="0" id="nameEx7" />
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -561,8 +611,8 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                                         <div class="mb-3">
                                             <label for="roleEx7" class="form-label">Date</label>
                                             <input type="date" name="date_certificate"
-                                                   class="form-control flatpickrdate" placeholder="YYYY-MM-DD"
-                                                   id="flatpickr-date">
+                                                class="form-control flatpickrdate" placeholder="YYYY-MM-DD"
+                                                id="flatpickr-date">
                                         </div>
                                     </div>
                                 </div>
@@ -645,6 +695,9 @@ You have reached the number of cancellations allowed </span>@endif</h5>
                             <div class="col mb-3">
                                 <input type="hidden" name="course_id" id="course_id_form" value="">
                                 <select name="status" class="form-select" id="statement">
+                                    <option value="-1" @if ($data->status == -1) disabled @endif><i
+                                            class='bx bx-check'></i>Mark as Stop
+                                    </option>
                                     <option value="2" @if ($data->status == 2) disabled @endif><i
                                             class='bx bx-check'></i>Mark as Active & Unpaid
                                     </option>
@@ -668,11 +721,13 @@ You have reached the number of cancellations allowed </span>@endif</h5>
     </div>
     @php
         $lastDayOfMonth = Carbon::now()->endOfMonth();
-        $currentDate = Carbon::now()->startOfMonth()->addDays($data->parent->invoice_day - 1);
+        $currentDate = Carbon::now()
+            ->startOfMonth()
+            ->addDays($data->parent->invoice_day - 1);
         if ($data->parent->invoice_day < $lastDayOfMonth->day) {
-        $currentDate->addMonth();
-        $resultDate = $currentDate->toDateString();
-    }
+            $currentDate->addMonth();
+            $resultDate = $currentDate->toDateString();
+        }
     @endphp
 
     @include('management.components.model_homepage__btn_Actions')
@@ -956,7 +1011,7 @@ You have reached the number of cancellations allowed </span>@endif</h5>
 
             $('.basicFlatpickr_add_classes').flatpickr({
                 minDate: "today",
-                maxDate: "{{$resultDate}}"
+                maxDate: "{{ $resultDate }}"
             });
 
             $('.flatpickrdate').flatpickr({
@@ -1124,5 +1179,4 @@ You have reached the number of cancellations allowed </span>@endif</h5>
             })
         });
     </script>
-
 @endsection

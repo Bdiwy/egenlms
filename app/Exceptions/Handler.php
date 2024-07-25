@@ -3,30 +3,26 @@
 namespace App\Exceptions;
 
 use Exception;
-use Illuminate\Bus\Queueable;
-use Illuminate\Queue\SerializesModels;
-
-use Illuminate\Session\TokenMismatchException;
-use Illuminate\Support\Facades\Mail;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use App\Models\Setting;
 use Throwable;
-
-use Illuminate\Support\Facades\Http;
-
-use App\Models\Teacher;
-use App\Mail\Devoloper;
-use Symfony\Component\HttpFoundation\Response;
 
 class Handler extends ExceptionHandler
 {
-    use Queueable, SerializesModels;
-
     protected $levels = [
         //
     ];
+
     protected $dontReport = [
         //
     ];
+
     protected $dontFlash = [
         'current_password',
         'password',
@@ -42,7 +38,7 @@ class Handler extends ExceptionHandler
         });
     }
 
-    public function report($exception)
+    public function report(Throwable $exception)
     {
         if ($this->shouldReport($exception)) {
             $this->sendExceptionToEndpoint($exception);
@@ -52,19 +48,39 @@ class Handler extends ExceptionHandler
 
     protected function sendExceptionToEndpoint(Throwable $exception)
     {
+        $system_details =Setting::first();
+        $URL_LINK = env('SUPPORT_LINK');
+        $client = new Client();
         $token = csrf_token();
-
-        $data = [
+        $body = [
             "_token" => $token,
             "serial" => "#Dynamic_Issuse",
-            "company_name" => env('APP_NAME'),
-            "domin" => $exception->getLine(),
+            "company_name" => $system_details->company_name,
+            "domin" =>$system_details->domain,
             "role" => "Owner",
-            "subject" => $exception->getFile(),
-            "option" => "0",
+            "subject" => $exception->getFile() . "\n Line: " . $exception->getLine(),
+            "option" => "2",
             "descreption" => $exception->getMessage(),
-            "attachment" => $exception->getFile()
+            "attachment_urls" => $exception->getFile()
         ];
-        Http::post(env('SUPPORT_LINK') . '/api/get_data', $data);
+        $headers = [
+            'Content-Type' => 'application/json'
+        ];
+        if (app()->environment('production')) {
+            $request = new GuzzleRequest("POST", $URL_LINK . '/api/get_data', $headers, json_encode($body));
+            try {
+                $response = $client->send($request);
+                $returned = json_decode($response->getBody()->getContents());
+                if ($returned->status == 404) {
+                    return null;
+                }
+                return $returned; // Return the response
+            } catch (RequestException $e) {
+                return null;
+            }
+        }
+
     }
+
+
 }

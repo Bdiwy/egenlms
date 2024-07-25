@@ -2,7 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Management\SupportController;
+use App\Http\Controllers\API\AuthController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -25,8 +25,22 @@ use App\Http\Controllers\Management\SupportController;
 
 
 
+use App\Http\Controllers\Management\SupportController;
 use App\Http\Controllers\API\Management\HomeController;
 use App\Http\Controllers\Management\NewRequestController;
+
+Route::prefix('auth')->controller(AuthController::class)->group(function () {
+    Route::post('login', 'login');
+    Route::post('logout', 'logout');
+    Route::post('refresh', 'refresh');
+    Route::post('register', 'register');
+    Route::post('delete_account', 'deleteAccount');
+    Route::post('forgot-password', 'forgotPassword');
+    Route::post('update-password', 'updatePassword');
+    Route::post('verify-phone', 'verifyPhone');
+    Route::post('resend-otp', 'resendOTP');
+    Route::post('save-token', 'saveToken');
+});
 
 Route::prefix('whatsapp')->post('reviews', [HomeController::class, 'whatsappReviews']);
 
