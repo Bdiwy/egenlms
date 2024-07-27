@@ -18,6 +18,7 @@ class ChatsMembers extends Model
       'user_id',
       'is_admin',
       'FCM_Token',
+      'user_type'
     ];
     public $timestamps = true;
 

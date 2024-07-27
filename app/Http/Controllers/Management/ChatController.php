@@ -562,7 +562,11 @@ class ChatController extends Controller
         $user_id = Auth::user()->id;
         ChatsMembers::where('chat_id', $chat_id)
         ->where('user_id', $user_id)
-        ->delete();
+        ->forceDelete();
+        $new_admin = ChatsMembers::where('chat_id', $chat_id)
+        ->where('user_type', "0")
+        ->first();
+        $new_admin->is_admin=1 ; 
         // return 'fnann' ; 
         return back()->with('success' , 'You leaved successfully !!') ;
     }

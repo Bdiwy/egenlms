@@ -580,7 +580,7 @@ $currentUserId = Auth::guard('student')->user()->id;
                                                 <p class="file-info-line" style="text-align:left;">
                                                     <span class="file-type"${isCurrentUserMessage ? 'style="color: #ddd ; font-size:12px;"' : 'style="color: black ;font-size:12px;"'}><small>${message.content.type}</small></span>
                                                     <span class="file-size" ${isCurrentUserMessage ? 'style="color: #ddd ;font-size:10px;"' : 'style="color: black ; font-size:10px;"'} ><small>(${message.content.size})</small></span>
-                                                </p>`:`<a  href="#">`+`<span style="color: red;">&#x2716;<b> DELETED FILE</b></span> <br> <center><small style="color:black;">click to open</small></center>`}
+                                                </p>`:`<a  href="#">`+`<span style="color: red;">&#x2716;<b> DELETED FILE</b></span> <br>`}
                                         </a>
                                             </div>
                                             </div>
