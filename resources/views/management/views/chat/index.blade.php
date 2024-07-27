@@ -601,8 +601,7 @@
     </div>            
 </div>
             
-<div class="modal fade" id="editGroupDetailes" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-    aria-labelledby="editGroupDetailesLabel" aria-hidden="true">
+<div class="modal fade" id="editGroupDetailes" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="editGroupDetailesLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -610,24 +609,22 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="editForm" action="{{ route('management.editDataGroup') }}" method="POST"
-                    enctype="multipart/form-data">
+                <form id="editForm" action="{{ route('management.editDataGroup') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
-                    <input type="hidden" name="chat_id" id="chat_id_forEdit">
+                    <input type="hidden" value="" name="chat_id" id="chat_id_forEdit">
                     <div class="mb-3">
                         <label for="name" class="form-label">Group Name</label>
                         <input type="text" name="name" id="name" class="form-control" placeholder="Enter group name">
                     </div>
                     <div class="mb-3">
                         <label for="bio" class="form-label">Bio</label>
-                        <textarea name="bio" id="bio" class="form-control" rows="3"
-                            placeholder="Enter group bio"></textarea>
+                        <textarea name="bio" id="bio" class="form-control" rows="3" placeholder="Enter group bio"></textarea>
                     </div>
                     <div class="mb-3">
                         <label for="image" class="form-label">Image</label>
                         <input type="file" name="image" id="image" class="form-control">
-                        <img id="groupImagePreview" src="" alt="Group Image" class="img-fluid mt-3">
+                        <img id="groupImagePreview" src="" alt="Group Image" class="mt-3 rounded-circle image">
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -638,6 +635,7 @@
         </div>
     </div>
 </div>
+
             <div class="modal fade" id="Deletechat" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
                 aria-labelledby="Deletechat" aria-hidden="true">
                 <div class="modal-dialog">
@@ -839,15 +837,15 @@ $currentUserId = Auth::user()->id;
     });
 </script>
 <script>
-    $(document).ready(function() {
-    // Open edit modal and populate form
-    $('.edit-group').on('click', function(e) {
-        console.log('workinnng');
+$(document).ready(function() {
+    // Use event delegation to attach the event to dynamically added elements
+    $(document).on('click', '#editforgroup', function(e) {
+        console.log('working');
         e.preventDefault();
         var chatId = $(this).data('chat-id');
 
         $.ajax({
-            url: '/chats/' + chatId + '/edit',
+            url: 'chats/' + chatId + '/edit',
             type: 'GET',
             success: function(response) {
                 if (response.success) {
@@ -870,7 +868,6 @@ $currentUserId = Auth::user()->id;
     $('#editForm').on('submit', function(e) {
         e.preventDefault();
         var formData = new FormData(this);
-        var chatId = $('#chat_id_forEdit').val();
 
         $.ajax({
             url: '{{ route("management.editDataGroup") }}',
@@ -884,6 +881,7 @@ $currentUserId = Auth::user()->id;
                     alert(response.message);
 
                     // Update the UI with the new details
+                    var chatId = $('#chat_id_forEdit').val();
                     $('li.edit-group[data-chat-id="' + chatId + '"]').closest('.chat-item').find('.chat-contact-name').text($('#name').val());
                     $('li.edit-group[data-chat-id="' + chatId + '"]').closest('.chat-item').find('.groupName').text($('#name').val());
                     $('li.edit-group[data-chat-id="' + chatId + '"]').closest('.chat-item').find('.image').attr('src', $('#groupImagePreview').attr('src'));
@@ -1145,7 +1143,7 @@ $currentUserId = Auth::user()->id;
                                     <span class="align-middle text-success ms-2">Add Member</span>
                                 </a>
                             </li>
-                            <li class="cursor-pointer d-flex align-items-center edit-group" data-chat-id="${response.chat_id}">
+                            <li class="cursor-pointer d-flex align-items-center " id="editforgroup" data-chat-id="${response.chat_id}">
                                 <i class="bx bx-edit"></i>
                                 <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#editGroupDetailes" data-chat-id="123">
                                     <span class="align-middle ms-2">Edit Group</span>

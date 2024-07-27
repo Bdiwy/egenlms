@@ -590,7 +590,7 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::post('addMemberToGroup', [ChatController::class, 'addmemberToGroup'])->name('addmemberToGroup');
     Route::DELETE('/delete-member', [ChatController::class, 'deleteMember'])->name('delete.member');
     Route::put('/chats/edit', [ChatController::class, 'editDetailesGroup'])->name('editDataGroup');
-    Route::get('/chats/{id}/edit', [ChatController::class, 'getGroupDetails']);
+    Route::get('/chats/{id}/edit', [ChatController::class, 'getGroupDetails'])->name('getGroupDetails');
     Route::get('isadmin/{id}', [ChatController::class, 'isadmin']);
     Route::DELETE('deleteMessage', [ChatController::class, 'deleteMessage'])->name('deleteMessage');
     Route::post('/management/leave', [ChatController::class, 'leave'])->name('leave');
