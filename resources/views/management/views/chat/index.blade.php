@@ -908,13 +908,21 @@ $currentUserId = Auth::user()->id;
                     } else if (message.user_type == "2") {
                         link = `<a href="/management/families/${message.user_id}" class="user-name">${message.name}</a>`;
                     }
+
+                    var profileLink = '';
+                    if (message.user_type == "1") {
+                        profileLink = `/management/teachers/${message.user_id}`;
+                    } else if (message.user_type == "2") {
+                        profileLink = `/management/families/${message.user_id}`;
+                    }
+
                     var messageHtml = `
                     <li class="chat-message ${messageClass} ${chatId}">
                         <div class="d-flex overflow-hidden">
                             ${!isCurrentUserMessage ? `
                             <div class="user-avatar flex-shrink-0 ms-3">
                                 <div class="avatar avatar-sm" style="margin-top: 1px;">
-                                    <a href="${imagePath}${imageFilename}" target="_blank">
+                                    <a href="${profileLink}" target="_blank">
                                         <img src="${message.image}" alt="${message.name}" class="rounded-circle" style="margin-left:10px;" />
                                     </a>
                                 </div>
