@@ -110,7 +110,7 @@ class ChatController extends Controller
                     'chat_id' => $chat_id,
                     'user_id' => $userId,
                     'user_type' => $userType,
-                    'is_admin' => 1, 
+                    'is_admin' =>  $userId == Auth::guard('web')->user()->id ? 1 : 0, 
                 ]);
             }
 

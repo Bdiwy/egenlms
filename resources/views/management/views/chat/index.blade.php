@@ -139,6 +139,10 @@
     margin-left: auto; /* Push the badge to the end of the row */
     }
     
+    .badge-owner {
+        background-color: #82d287; /* Secondary color */
+    }
+    
     .badge-management {
         background-color: #6c757d; /* Secondary color */
     }
@@ -1056,10 +1060,13 @@ $(document).ready(function() {
                     let userType = response.chatmembers[i].user_type;
                     let link = '';
                     let badgeClass = '';
-
-                    if(userType == 0 && response.chatmembers[i].user_id == 1){
-                        return;
-                    }else if (userType == 0) {
+                    if(userType == 0 && response.chatmembers[i].name == "System Bot" ){
+                        continue;
+                    }else if (userType == 0 && response.Chat_members[i].is_admin == 1) {
+                        link = `<span>${names}</span>`;
+                        badgeClass = 'badge-owner';
+                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                    } else if (userType == 0) {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-management';
                         var memberstoDelete = `<option value="${id}-0">${names}</option>`;
@@ -1088,7 +1095,7 @@ $(document).ready(function() {
                                 <div>
                                     <b>${link}</b>
                                 </div>
-                                <span class="user-badge ${badgeClass}">${userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
+                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
                             </li>
                         </ul>
                     `;
