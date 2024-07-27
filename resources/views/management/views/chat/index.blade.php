@@ -274,9 +274,11 @@
                                                         <label for="selectedOptions" class="form-label">Select Multiple Options (Staff)</label>
                                                         <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staff[]" multiple>
                                                             @foreach ($memberStaff as $item)
-                                                                @if ($item->id != Auth::guard('web')->user()->id)
-                                                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                                                @endif
+                                                            @if ($item->id != Auth::guard('web')->user()->id)
+                                                            @if ($item->id != 1)
+                                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                            @endif
+                                                            @endif
                                                             @endforeach
                                                         </select>
                                                         <button type="button" id="cancelSelectionBtn" class="remove-option-btn">&#10006;</button>
@@ -993,7 +995,9 @@ $currentUserId = Auth::user()->id;
                     let link = '';
                     let badgeClass = '';
 
-                    if (userType == 0) {
+                    if(userType == 0 && response.chatmembers[i].user_id == 1){
+                        return;
+                    }else if (userType == 0) {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-management';
                         var memberstoDelete = `<option value="${id}-0">${names}</option>`;
