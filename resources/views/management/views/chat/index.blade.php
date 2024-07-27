@@ -1061,85 +1061,53 @@ $currentUserId = Auth::user()->id;
                     success: function(response) {
                         $('.admin-options').empty();
                         var adminOptions = `
-                            <span class="text-muted text-uppercase">Options</span>
-                                <ul class="list-unstyled d-grid gap-2 mt-2 ">
-                                
+                        <span class="text-muted text-uppercase">Options</span>
+                        <ul class="list-unstyled d-grid gap-2 mt-2">
+                            <li class="text-danger">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span class="ms-2">Sorry, you are not a super admin in this group.</span>
+                            </li>
+                        </ul>`;
+                    var superAdminOptions = `
+                        <span class="text-muted text-uppercase">Options</span>
+                        <ul class="list-unstyled d-grid gap-2 mt-2">
                             <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-user-plus"></i>
-                                        <a href="#" id="chat_id" data-bs-toggle="modal"
-                                            data-bs-target="#addMemberGroupmodle" data-chat-id="123">
-                                            <span class="align-middle ms-2">Add Member</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-edit"></i>
-                                        <a href="#" id="chat_id" data-bs-toggle="modal"
-                                            data-bs-target="#editGroupDetailes" data-chat-id="123">
-                                            <span class="align-middle ms-2">Edit Group</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-trash-alt"></i>
-                                        <a href="#" id="chat_id" data-bs-toggle="modal"
-                                            data-bs-target="#deletemember" data-chat-id="123">
-                                            <span class="align-middle text-danger ms-2">Remove Member</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="fas fa-door-open"></i>
-                                        <a href="#" data-bs-toggle="modal"
-                                            data-bs-target="#leavechat">
-                                            <span class="align-middle ms-2 text-danger leave">leave</span>
-                                        </a>
-                                    </li>
-                                </ul>`;
-                                var SuperadminOptions = `
-                            <span class="text-muted text-uppercase">Options</span>
-                                <ul class="list-unstyled d-grid gap-2 mt-2 ">
-                                
+                                <i class="bx bx-user-plus"></i>
+                                <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#addMemberGroupmodle" data-chat-id="123">
+                                    <span class="align-middle text-success ms-2">Add Member</span>
+                                </a>
+                            </li>
                             <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-user-plus"></i>
-                                        <a href="#" id="chat_id" data-bs-toggle="modal"
-                                            data-bs-target="#addMemberGroupmodle" data-chat-id="123">
-                                            <span class="align-middle text-success ms-2">Add Member</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-edit"></i>
-                                        <a href="#" id="chat_id" data-bs-toggle="modal"
-                                            data-bs-target="#editGroupDetailes" data-chat-id="123">
-                                            <span class="align-middle ms-2">Edit Group</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="bx bx-trash-alt"></i>
-                                        <a href="#" id="chat_id" data-bs-toggle="modal"
-                                            data-bs-target="#deletemember" data-chat-id="123">
-                                            <span class="align-middle text-warning ms-2">Remove Member</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="fas fa-door-open"></i>
-                                        <a href="#" data-bs-toggle="modal"
-                                            data-bs-target="#leavechat">
-                                            <span class="align-middle ms-2 text-danger leave">leave</span>
-                                        </a>
-                                    </li>
-                                    <li class="cursor-pointer d-flex align-items-center">
-                                        <i class="fas fa-minus-circle"></i>
-                                        <a href="#" data-bs-toggle="modal"
-                                            data-bs-target="#Deletechat" >
-                                            <span class="align-middle text-danger ms-2">Delete The Chat </span>
-                                        </a>
-                                    </li>
-                                </ul>`;                        
-                        if (response[0]== 'true' && response[1]== 'superadmin') {
-                                $('.admin-options').append(SuperadminOptions);
-                            }else if (response[0]== 'true') {
-                            $('.admin-options').append(adminOptions);
-                        }else {
-                            $('.admin-options').empty();
-                        }
+                                <i class="bx bx-edit"></i>
+                                <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#editGroupDetailes" data-chat-id="123">
+                                    <span class="align-middle ms-2">Edit Group</span>
+                                </a>
+                            </li>
+                            <li class="cursor-pointer d-flex align-items-center">
+                                <i class="bx bx-trash-alt"></i>
+                                <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#deletemember" data-chat-id="123">
+                                    <span class="align-middle text-warning ms-2">Remove Member</span>
+                                </a>
+                            </li>
+                            <li class="cursor-pointer d-flex align-items-center">
+                                <i class="fas fa-door-open"></i>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#leavechat">
+                                    <span class="align-middle ms-2 text-danger leave">Leave</span>
+                                </a>
+                            </li>
+                            <li class="cursor-pointer d-flex align-items-center">
+                                <i class="fas fa-minus-circle"></i>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#Deletechat">
+                                    <span class="align-middle text-danger ms-2">Delete The Chat</span>
+                                </a>
+                            </li>
+                        </ul>`;
+                    
+                    if (response.isSuperAdmin) {
+                        $('.admin-options').html(superAdminOptions);
+                    } else {
+                        $('.admin-options').html(adminOptions);
+                    }
                     },
             error: function(error) {
                 console.log(error);

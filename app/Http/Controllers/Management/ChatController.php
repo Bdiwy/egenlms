@@ -631,25 +631,27 @@ class ChatController extends Controller
         }
 
         
-        public function isadmin($id) 
+        public function isadmin($id)
         {
-            $is_admin=ChatsMembers::where('user_id',Auth::user()->id)
-            ->where('chat_id',$id)
-            ->select('is_admin')
-            ->first();
-            $SuperAdmin = Chats::findOrFail($id)->select('admin_id')->first();
-            if($is_admin->is_admin===1)
-            {
-                $syperadmincheck= $SuperAdmin->admin_id == auth::user()->id; 
-                if($syperadmincheck)
-                {
-                    return ["true",'superadmin'];    
+            $is_admin = ChatsMembers::where('user_id', Auth::user()->id)
+                ->where('chat_id', $id)
+                ->select('is_admin')
+                ->first();
+                
+            $SuperAdmin = Chats::where('id', $id)
+                ->select('admin_id')
+                ->first();
+        
+            if ($is_admin && $is_admin->is_admin === 1) {
+                if ($SuperAdmin && $SuperAdmin->admin_id == Auth::user()->id) {
+                    return response()->json(['isAdmin' => true, 'isSuperAdmin' => true]);
                 }
-                return "true";
+                return response()->json(['isAdmin' => true, 'isSuperAdmin' => false]);
             }
-            else
-            {return "false"; }
+        
+            return response()->json(['isAdmin' => false, 'isSuperAdmin' => false]);
         }
+        
 
 
         public function savetoken(Request $req)
