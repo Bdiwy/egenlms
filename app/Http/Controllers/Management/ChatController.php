@@ -556,20 +556,26 @@ class ChatController extends Controller
     }
 
     public function leave(Request $request)
-    {
-        
-        $chat_id = $request->chat_id;
-        $user_id = Auth::user()->id;
-        ChatsMembers::where('chat_id', $chat_id)
+{
+    $chat_id = $request->chat_id;
+    $user_id = Auth::user()->id;
+    
+    ChatsMembers::where('chat_id', $chat_id)
         ->where('user_id', $user_id)
         ->forceDelete();
-        $new_admin = ChatsMembers::where('chat_id', $chat_id)
+    
+    $new_admin = ChatsMembers::where('chat_id', $chat_id)
         ->where('user_type', "0")
         ->first();
-        $new_admin->is_admin=1 ; 
-        // return 'fnann' ; 
-        return back()->with('success' , 'You leaved successfully !!') ;
+    
+    if ($new_admin) {
+        $new_admin->is_admin = 1; 
+        $new_admin->save(); 
     }
+
+    return back()->with('success', 'You left successfully!');
+}
+
 
     public function destroy(Request $request)
     {
