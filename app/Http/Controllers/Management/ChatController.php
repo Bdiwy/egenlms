@@ -532,28 +532,31 @@ class ChatController extends Controller
     }
     public function deleteMember(Request $request)
     {
-        // dd($request->user_id);
-        
         $chat_id = $request->input('chat_id');
-        $user_id = $request->user_id;
+        
+        list($user_id, $user_type) = explode('-', $request->input('user_data'));
+    
         $isAdmin = ChatsMembers::where('chat_id', $chat_id)
-        ->where('user_id', $user_id)
-        ->select('is_admin')
-        ->first();
-
+            ->where('user_id', $user_id)
+            ->where('user_type', $user_type)
+            ->select('is_admin')
+            ->first();
+    
         if ($isAdmin === null) {
             return back()->with('danger', 'User not found in chat');
-        }        
-        if ($isAdmin->is_admin== 1) {
-            return back()->with('danger' , 'Its Admin not member ,cant delete!!') ;
+        }
+    
+        if ($isAdmin->is_admin == 1) {
+            return back()->with('danger', 'Cannot delete an admin user!');
         } else {
-        
             ChatsMembers::where('chat_id', $chat_id)
-            ->where('user_id', $user_id)
-            ->delete();
-            return back()->with('success' , 'Member deleted successfully') ;
+                ->where('user_id', $user_id)
+                ->where('user_type', $user_type)
+                ->delete();
+            return back()->with('success', 'Member deleted successfully');
         }
     }
+    
 
     public function leave(Request $request)
 {

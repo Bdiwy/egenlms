@@ -759,7 +759,7 @@
                             @method('DELETE')
                             <input type="hidden" value="" name="chat_id" id="chat_iddd">
                             <input type="hidden" value="" name="user_id" id="user_id">
-                            <select id="memberSelect" class="form-select mb-3 chat-members-delete" value="">
+                            <select id="memberSelect" class="form-select mb-3 chat-members-delete" name="user_data" value="">
                             </select>
                             <div class="d-flex justify-content-between">
                                 <button type="submit" class="btn btn-primary" id="confirmDelete">Ok!</button>
@@ -996,20 +996,24 @@ $currentUserId = Auth::user()->id;
                     if (userType == 0) {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-management';
+                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
                     } else if (userType == 1) {
                         link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                        var memberstoDelete = `<option value="${id}-1>${names}</option>`;
+
                         badgeClass = 'badge-teacher';
                     } else if (userType == 2) {
                         link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                        var memberstoDelete = `<option value="${id}-2">${names}</option>`;
                         badgeClass = 'badge-student';
                     }
                 
-                    var memberstoDelete = `
-                        <option value="${id}">${names}</option>
-                    `;
+                    // var memberstoDelete = `
+                    //     <option value="${id}">${names}</option>
+                    // `;
                 
                     // Set the user_id value into the hidden input field
-                    document.getElementById('user_id').value = id;
+                    // document.getElementById('user_id').value = id;
                 
                     var members = `
                         <ul class="list-unstyled d-grid gap-2 mt-2">
