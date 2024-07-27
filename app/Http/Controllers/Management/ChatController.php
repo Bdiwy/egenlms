@@ -588,40 +588,53 @@ class ChatController extends Controller
         return back()->with('success' , 'Chat deleted successfully !!') ;
     }
 
-    public function editDetailesGroup(GroupEditRequest $request)
-    {   
-        
+    public function getGroupDetails($id)
+    {
         try {
-
-        $chatId = $request->input('chat_id');
-    
-        $chatDetails = DB::table('chats')
-            ->where('id', $chatId)
-            ->first();
-    
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('images'), $imageName);
-            $imagePath = 'images/' . $imageName;
-        } else {
-            $imagePath = $chatDetails->image; 
+            $chatDetails = DB::table('chats')->where('id', $id)->first();
+            if (!$chatDetails) {
+                return response()->json(['success' => false, 'message' => 'Group not found'], 404);
+            }
+            return response()->json([
+                'success' => true,
+                'group' => [
+                    'name' => $chatDetails->name,
+                    'bio' => $chatDetails->bio,
+                    'image' => asset($chatDetails->image),
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
-    
-        $updatedData = DB::table('chats')
-            ->where('id', $chatId)
-            ->update([
+    }
+
+    public function editDetailesGroup(GroupEditRequest $request)
+    {
+        try {
+            $chatId = $request->input('chat_id');
+            $chatDetails = DB::table('chats')->where('id', $chatId)->first();
+
+            if ($request->hasFile('image')) {
+                $image = $request->file('image');
+                $imageName = time() . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('images'), $imageName);
+                $imagePath = 'images/' . $imageName;
+            } else {
+                $imagePath = $chatDetails->image;
+            }
+
+            DB::table('chats')->where('id', $chatId)->update([
                 'name' => $request->input('name') ?? $chatDetails->name,
                 'bio' => $request->input('bio') ?? $chatDetails->bio,
                 'image' => $imagePath,
             ]);
-    
-        return back()->with('success', 'Chat details updated successfully');
-    
-    } catch (\Exception $e) {
-        return back()->with('danger', $e->getMessage());
-    }
+
+            return response()->json(['success' => true, 'message' => 'Chat details updated successfully']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
+    }
+
 
         public function deleteMessage(Request $request)
         {
@@ -644,12 +657,12 @@ class ChatController extends Controller
         
             if ($is_admin && $is_admin->is_admin === 1) {
                 if ($SuperAdmin && $SuperAdmin->admin_id == Auth::user()->id) {
-                    return response()->json(['isAdmin' => true, 'isSuperAdmin' => true]);
+                    return response()->json(['isAdmin' => true, 'isSuperAdmin' => true ,'chat_id' => $id ]);
                 }
-                return response()->json(['isAdmin' => true, 'isSuperAdmin' => false]);
+                return response()->json(['isAdmin' => true, 'isSuperAdmin' => false ,'chat_id' => $id]);
             }
         
-            return response()->json(['isAdmin' => false, 'isSuperAdmin' => false]);
+            return response()->json(['isAdmin' => false, 'isSuperAdmin' => false ,'chat_id' => $id]);
         }
         
 
