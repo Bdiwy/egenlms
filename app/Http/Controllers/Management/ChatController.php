@@ -561,9 +561,9 @@ class ChatController extends Controller
     {
         $chat_id = $request->input('chat_id');
         $user_id = $request->input('user_data');
-        $user_type = 0 ;
+        $user_type = "0" ;
     
-        $isAdmin = ChatsMembers::where('chat_id', $chat_id)
+         $isAdmin = ChatsMembers::where('chat_id', $chat_id)
             ->where('user_type', $user_type)
             ->where('user_id', $user_id)
             ->select('is_admin')
@@ -578,11 +578,12 @@ class ChatController extends Controller
         }else if ($isAdmin->is_admin == 2) {
             return back()->with('danger', 'Already an admin user!');
         }else if ($isAdmin->is_admin == 0) {
-            ChatsMembers::where('chat_id', $chat_id)
+            $newadmin =ChatsMembers::where('chat_id', $chat_id)
                 ->where('user_id', $user_id)
                 ->where('user_type', $user_type)
-                ->update(['is_admin'=> 2]);
-            return back()->with('success', 'Make Admin successfully');
+                ->first();
+            $newadmin->update(['is_admin'=> 2]);
+                return back()->with('success', 'Make Admin successfully');
         }
     }
     
@@ -684,7 +685,7 @@ class ChatController extends Controller
                 ->select('admin_id')
                 ->first();
         
-            if ($is_admin && $is_admin->is_admin === 1) {
+            if ($is_admin && $is_admin->is_admin === 1 || $is_admin->is_admin === 2) {
                 if ($SuperAdmin && $SuperAdmin->admin_id == Auth::user()->id) {
                     return response()->json(['isAdmin' => true, 'isSuperAdmin' => true ,'chat_id' => $id ]);
                 }

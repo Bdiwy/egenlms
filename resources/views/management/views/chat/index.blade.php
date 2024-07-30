@@ -140,7 +140,10 @@
     }
     
     .badge-owner {
-        background-color: #82d287; /* Secondary color */
+        background-color: #b5bb00; /* Secondary color */
+    }
+    .badge-admin {
+        background-color: #9c9c44b1; /* Secondary color */
     }
     
     .badge-management {
@@ -1096,6 +1099,10 @@ $(document).ready(function() {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-owner';
                         var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                    } else if (userType == 0 && response.Chat_members[i].is_admin == 2) {
+                        link = `<span>${names}</span>`;
+                        badgeClass = 'badge-admin';
+                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
                     } else if (userType == 0) {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-management';
@@ -1131,7 +1138,7 @@ $(document).ready(function() {
                                 <div>
                                     <b>${link}</b>
                                 </div>
-                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
+                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 && badgeClass == 'badge-admin'? 'Admin'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
                             </li>
                         </ul>
                     `;
@@ -1189,7 +1196,7 @@ $(document).ready(function() {
                             <li class="cursor-pointer d-flex align-items-center">
                                 <i class="fa fa-level-up"></i>
                                 <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#addadminGroupmodle" data-chat-id="123">
-                                    <span class="align-middle text-success ms-2">Make Admin</span>
+                                    <span class="align-middle ms-2">Make Admin</span>
                                 </a>
                             </li>
                             <li class="cursor-pointer d-flex align-items-center " id="editforgroup" data-chat-id="${response.chat_id}">
