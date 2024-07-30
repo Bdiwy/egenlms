@@ -556,6 +556,35 @@ class ChatController extends Controller
             return back()->with('success', 'Member deleted successfully');
         }
     }
+
+    public function makeAdmin(Request $request)
+    {
+        $chat_id = $request->input('chat_id');
+        $user_id = $request->input('user_data');
+        $user_type = 0 ;
+    
+        $isAdmin = ChatsMembers::where('chat_id', $chat_id)
+            ->where('user_type', $user_type)
+            ->where('user_id', $user_id)
+            ->select('is_admin')
+            ->first();
+    
+        if ($isAdmin == null) {
+            return back()->with('danger', 'User not found in chat');
+        }
+    
+        if ($isAdmin->is_admin == 1) {
+            return back()->with('danger', 'Already an Owner user!');
+        }else if ($isAdmin->is_admin == 2) {
+            return back()->with('danger', 'Already an admin user!');
+        }else if ($isAdmin->is_admin == 0) {
+            ChatsMembers::where('chat_id', $chat_id)
+                ->where('user_id', $user_id)
+                ->where('user_type', $user_type)
+                ->update(['is_admin'=> 2]);
+            return back()->with('success', 'Make Admin successfully');
+        }
+    }
     
 
     public function leave(Request $request)

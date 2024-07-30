@@ -604,6 +604,33 @@
         </div>
     </div>            
 </div>
+
+<div class="modal fade" id="addadminGroupmodle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+aria-labelledby="deletemember" aria-hidden="true">
+<div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h1 class="modal-title fs-5" id="addadminGroupmodle">Make Group Admin</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <p>Select the member you want to make them admin:</p>
+            <form action="{{route('management.make.admin')}}" method="POST">
+                @csrf
+                <input type="hidden" value="" name="chat_id" id="chat_iddd">
+                <input type="hidden" value="" name="user_id" id="user_id">
+                <select id="memberSelect" class="form-select mb-3 chat-members-make-admin" name="user_data" value="">
+                </select>
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary" id="confirmDelete">Ok!</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Nope, cancel
+                        it</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
             
 <div class="modal fade" id="editGroupDetailes" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="editGroupDetailesLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -929,6 +956,7 @@ $(document).ready(function() {
                 RealTimeResponse = response;
                 // document.querySelector('.seen').style.display='none';
                 $('.chat-members-delete').empty();
+                $('.chat-members-make-admin').empty();
                 $('.chat-messages-list').empty();
                 for (var i = 0; i < response.Chat_messages.length; i++) {
                 
@@ -1052,6 +1080,7 @@ $(document).ready(function() {
                 $('.chat-messages-list').append(messageHtml);}
                 
                 $('.chat-members').empty();
+                let addedMemberValues = new Set();
                 for (let i = 0; i < response.chatmembers.length; i++) {
                     let id = response.chatmembers[i].id;
                     let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
@@ -1060,6 +1089,7 @@ $(document).ready(function() {
                     let userType = response.chatmembers[i].user_type;
                     let link = '';
                     let badgeClass = '';
+                    let memberValue = `${id}-${userType}`;
                     if(userType == 0 && response.chatmembers[i].name == "System Bot" ){
                         continue;
                     }else if (userType == 0 && response.Chat_members[i].is_admin == 1) {
@@ -1070,6 +1100,12 @@ $(document).ready(function() {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-management';
                         var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                        var memberstoAdmin = `<option value="${id}">${names}</option>`;
+                        if (!addedMemberValues.has(memberValue)) {
+                            $('.chat-members-make-admin').append(memberstoAdmin);
+                            addedMemberValues.add(memberValue);
+                        }
+
                     } else if (userType == 1) {
                         link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
                         var memberstoDelete = `<option value="${id}-1>${names}</option>`;
@@ -1148,6 +1184,12 @@ $(document).ready(function() {
                                 <i class="bx bx-user-plus"></i>
                                 <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#addMemberGroupmodle" data-chat-id="123">
                                     <span class="align-middle text-success ms-2">Add Member</span>
+                                </a>
+                            </li>
+                            <li class="cursor-pointer d-flex align-items-center">
+                                <i class="fa fa-level-up"></i>
+                                <a href="#" id="chat_id" data-bs-toggle="modal" data-bs-target="#addadminGroupmodle" data-chat-id="123">
+                                    <span class="align-middle text-success ms-2">Make Admin</span>
                                 </a>
                             </li>
                             <li class="cursor-pointer d-flex align-items-center " id="editforgroup" data-chat-id="${response.chat_id}">
