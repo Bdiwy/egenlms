@@ -78,11 +78,11 @@ class ChatController extends Controller
             if ($request->hasFile('image')) {
                 $image = $request->file('image');
                 $imageName = time() . '.' . $image->getClientOriginalExtension();
-                $image->move(public_path('images'), $imageName);
+                $image->move(storage_path('images'), $imageName);
                 $imagePath = 'images/' . $imageName;
             }else
             {
-                $imagePath = 'storage/assets/g.jpg';
+                $imagePath = 'storage/chats/g.jpg';
             }
 
             $chat_id = DB::table('chats')->insertGetId([

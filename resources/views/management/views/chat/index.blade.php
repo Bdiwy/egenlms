@@ -143,7 +143,7 @@
         background-color: #b5bb00; /* Secondary color */
     }
     .badge-admin {
-        background-color: #9c9c44b1; /* Secondary color */
+        background-color: #a0a0a0; /* Secondary color */
     }
     
     .badge-management {
@@ -1274,20 +1274,42 @@ $(document).ready(function() {
                     let images = response.chatmembers[i].image;
                     let userType = response.chatmembers[i].user_type;
                 let link = '';
-                    if (userType == 0) {
+                if(userType == 0 && response.chatmembers[i].name == "System Bot" ){
+                        continue;
+                    }else if (userType == 0 && response.chatmembers[i].is_admin == 1) {
                         link = `<span>${names}</span>`;
+                        badgeClass = 'badge-owner';
+                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                    } else if (userType == 0 && response.chatmembers[i].is_admin == 2) {
+                        link = `<span>${names}</span>`;
+                        badgeClass = 'badge-admin';
+                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                    } else if (userType == 0) {
+                        link = `<span>${names}</span>`;
+                        badgeClass = 'badge-management';
+                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                        var memberstoAdmin = `<option value="${id}">${names}</option>`;
+                        if (!addedMemberValues.has(memberValue)) {
+                            $('.chat-members-make-admin').append(memberstoAdmin);
+                            addedMemberValues.add(memberValue);
+                        }
+
                     } else if (userType == 1) {
                         link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                        var memberstoDelete = `<option value="${id}-1>${names}</option>`;
+
+                        badgeClass = 'badge-teacher';
                     } else if (userType == 2) {
                         link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                        var memberstoDelete = `<option value="${id}-2">${names}</option>`;
+                        badgeClass = 'badge-student';
                     }
-                
                 var members = `
                         <ul class="list-unstyled d-grid gap-2 mt-2">
                             <li class="d-flex align-items-center">
                                 <img src="${images}" class="rounded-circle user-photo" style="width: 35px; height: 30px; margin-right: 10px;">
                                 <div>
-                                    <b>${link}</b>
+                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 && badgeClass == 'badge-admin'? 'Admin'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
                                 </div>
                             </li>
                         </ul>
