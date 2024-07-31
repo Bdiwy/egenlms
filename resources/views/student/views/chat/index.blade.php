@@ -483,6 +483,7 @@ $currentUserId = Auth::guard('student')->user()->id;
     var newMessagefromdb = null ;
     var RealTimeResponse = null ;
     var filemeessage = null;
+    var user_type = 2 ;
     var currentUserId = "{{ $currentUserId }}";    
     function loadGroupMessages(chatId) {
         // console.log("chatId: " + chatId);

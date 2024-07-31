@@ -938,6 +938,7 @@ $(document).ready(function() {
     var newMessagefromdb = null;
     var RealTimeResponse = null ;
     var filemeessage = null;
+    var user_type = 0 ;
     var currentUserId = "{{ $currentUserId }}";
     function loadGroupMessages(chatId) {
         // console.log("chatId: " + chatId);

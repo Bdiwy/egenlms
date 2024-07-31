@@ -487,6 +487,7 @@ $timezone =Auth::guard('teacher')->user()->timezone;
     var newMessagefromdb = null;
     var RealTimeResponse = null ;
     var filemeessage = null ;
+    var user_type = 1 ;
     var currentUserId = "{{ $currentUserId }}";    
     var timezone = "{{ $timezone }}";
 function formatDate(date, timezone) {
