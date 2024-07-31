@@ -480,7 +480,7 @@ $currentUserId = Auth::guard('student')->user()->id;
 
 @endphp
 <script>
-    var newMessagefromdb = '';
+    var newMessagefromdb = null ;
     var RealTimeResponse = null ;
     var filemeessage = null;
     var currentUserId = "{{ $currentUserId }}";    

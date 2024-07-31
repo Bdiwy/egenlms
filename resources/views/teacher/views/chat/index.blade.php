@@ -484,7 +484,7 @@ $currentUserId = Auth::guard('teacher')->user()->id;
 $timezone =Auth::guard('teacher')->user()->timezone; 
 @endphp
 <script>
-    var newMessagefromdb = '';
+    var newMessagefromdb = null;
     var RealTimeResponse = null ;
     var filemeessage = null ;
     var currentUserId = "{{ $currentUserId }}";    

@@ -935,7 +935,7 @@ $(document).ready(function() {
 
 </script>
 <script>
-    var newMessagefromdb = '';
+    var newMessagefromdb = null;
     var RealTimeResponse = null ;
     var filemeessage = null;
     var currentUserId = "{{ $currentUserId }}";
