@@ -282,7 +282,7 @@
                                                         <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staff[]" multiple>
                                                             @foreach ($memberStaff as $item)
                                                             @if ($item->id != Auth::guard('web')->user()->id)
-                                                            @if ($item->id != 1)
+                                                            @if ($item->name != "System Bot")
                                                             <option value="{{ $item->id }}">{{ $item->name }}</option>
                                                             @endif
                                                             @endif
@@ -558,9 +558,9 @@
                                 <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staffMember[]" multiple>
                                     @foreach ($memberStaff as $item)
                                     @if ($item->id != Auth::user()->id)
-                                    <option value="{{ $item->id }}">
-                                        {{ $item->name }}
-                                    </option>
+                                    @if ($item->name != "System Bot")
+                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                    @endif
                                     @endif
                                     @endforeach
                                 </select>
