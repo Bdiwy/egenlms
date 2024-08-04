@@ -96,6 +96,52 @@
     p {
         margin-bottom: 20px;
     }
+    .user-badge {
+    display: inline-block;
+    padding: 0.4em 0.5em;
+    font-size: 0.65em;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    margin-left: auto; /* Push the badge to the end of the row */
+    }
+    
+    .badge-owner {
+        background-color: #b5bb00; /* Secondary color */
+    }
+    .badge-admin {
+        background-color: #a0a0a0; /* Secondary color */
+    }
+    
+    .badge-management {
+        background-color: #6c757d; /* Secondary color */
+    }
+    
+    .badge-teacher {
+        background-color: #007bff; /* Primary color */
+    }
+    
+    .badge-student {
+        background-color: #17a2b8; /* Info color */
+    }
+    
+    .chat-member-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between; /* Ensure space between name and badge */
+        /* padding: 1px 0; */
+    }
+    
+    .user-photo {
+        width: 35px;
+        height: 35px;
+        margin-right: 10px;
+        border-radius: 50%;
+    }
     
     .messagebodyfordelete {
     word-wrap: break-word; /* Ensure words break if they exceed container width */
@@ -641,17 +687,47 @@ function formatDate(date, timezone) {
                         let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
                             response.chatmembers[i].first_name + ' ' + response.chatmembers[i].last_name;
                         let images = response.chatmembers[i].image;
+                        let userType = response.chatmembers[i].user_type;
+                        let link = '';
+                        let badgeClass = '';
+                        if(userType == 0 && response.chatmembers[i].name == "System Bot" ){
+                        continue;
+                        }else if (userType == 0 && response.Chat_members[i].is_admin == 1) {
+                            link = `<span>${names}</span>`;
+                            badgeClass = 'badge-owner';
+                            var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                        } else if (userType == 0 && response.Chat_members[i].is_admin == 2) {
+                            link = `<span>${names}</span>`;
+                            badgeClass = 'badge-admin';
+                            var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                        } else if (userType == 0) {
+                            link = `<span>${names}</span>`;
+                            badgeClass = 'badge-management';
+                            var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                        
+                        } else if (userType == 1) {
+                            link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                            var memberstoDelete = `<option value="${id}-1>${names}</option>`;
+                        
+                            badgeClass = 'badge-teacher';
+                        } else if (userType == 2) {
+                        link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                        var memberstoDelete = `<option value="${id}-2">${names}</option>`;
+                        badgeClass = 'badge-student';
+                    }
                         var members = `
                             <ul class="list-unstyled d-grid gap-2 mt-2">
-                                <li class="d-flex align-items-center">
-                                    <img src="${images}" class="rounded-circle user-photo" style="width: 35px; height: 30px; margin-right: 10px;">
-                                    <div>
-                                        <b><span>${names}</span></b>
-                                    </div>
-                                </li>
-                            </ul> `;
+                            <li class="chat-member-row">
+                                <img src="${images}" class="user-photo">
+                                <div>
+                                    <b>${names}</b>
+                                </div>
+                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 && badgeClass == 'badge-admin'? 'Admin'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
+                            </li>
+                        </ul>`;
                     $('.chat-members').append(members);
-                }          }
+                }
+            }
     
     
                 var chatMessagesList = document.querySelector('.chat-messages-list');

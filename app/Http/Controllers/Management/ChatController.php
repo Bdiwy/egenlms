@@ -399,7 +399,7 @@ class ChatController extends Controller
                         'chat_id'   => $chat_id,
                         'user_id'   => $userId,
                         'user_type' => '0',
-                        'is_admin' => '1',
+                        'is_admin' => '0',
                         'deleted_at' => null,
                     ]);
 
@@ -552,7 +552,7 @@ class ChatController extends Controller
             ChatsMembers::where('chat_id', $chat_id)
                 ->where('user_id', $user_id)
                 ->where('user_type', $user_type)
-                ->delete();
+                ->forceDelete();
             return back()->with('success', 'Member deleted successfully');
         }
     }

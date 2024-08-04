@@ -657,8 +657,8 @@ aria-labelledby="deletemember" aria-hidden="true">
                     </div>
                     <div class="mb-3">
                         <label for="image" class="form-label">Image</label>
-                        <input type="file" name="image" id="image" class="form-control">
-                        <img id="groupImagePreview" src="" alt="Group Image" class="mt-3 rounded-circle image">
+                        <input type="file" name="image" id="image" class="form-control" >
+                        <img id="groupImagePreview" src="" alt="Group Image" style="width: -webkit-fill-available ;" class="mt-3 rounded-circle image">
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -792,7 +792,7 @@ aria-labelledby="deletemember" aria-hidden="true">
                         <form action="{{route('management.delete.member')}}" method="POST">
                             @csrf
                             @method('DELETE')
-                            <input type="hidden" value="" name="chat_id" id="chat_iddd">
+                            <input type="hidden" value="" name="chat_id" id="chat_id_fordeleteMember">
                             <input type="hidden" value="" name="user_id" id="user_id">
                             <select id="memberSelect" class="form-select mb-3 chat-members-delete" name="user_data" value="">
                             </select>
@@ -952,6 +952,7 @@ $(document).ready(function() {
         $('#chat_id_forsearch').val(chatId);
         $('#chat_id_destroychat').val(chatId);
         $('#chat_id_forLeaveing').val(chatId);
+        $('#chat_id_fordeleteMember').val(chatId);
 
         $.ajax({
             url: 'loadGroupMessages/' + chatId,
@@ -1099,7 +1100,7 @@ $(document).ready(function() {
                     }else if (userType == 0 && response.Chat_members[i].is_admin == 1) {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-owner';
-                        var memberstoDelete = `<option value="${id}-0">${names}</option>`;
+                        // var memberstoDelete = `<option value="${id}-0">${names}</option>`;
                     } else if (userType == 0 && response.Chat_members[i].is_admin == 2) {
                         link = `<span>${names}</span>`;
                         badgeClass = 'badge-admin';
@@ -1265,6 +1266,7 @@ $(document).ready(function() {
             processData: false,
             contentType: false,
             success: function(response) {
+                console.log(response);
                 hideAndClearModal('#addMemberGroupmodle');
                 $('.chat-members').empty(); 
                 // console.log(response);
