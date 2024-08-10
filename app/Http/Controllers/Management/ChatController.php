@@ -82,7 +82,7 @@ class ChatController extends Controller
                 $imagePath = 'images/' . $imageName;
             }else
             {
-                $imagePath = 'storage/chats/g.jpg';
+                $imagePath = 'storage/chats/groupphoto.jpg';
             }
 
             $chat_id = DB::table('chats')->insertGetId([
