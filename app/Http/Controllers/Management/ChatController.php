@@ -82,7 +82,14 @@ class ChatController extends Controller
                 $imagePath = 'images/' . $imageName;
             }else
             {
-                $imagePath = 'storage/chats/groupphoto.jpg';
+                $imageName = 'groupphoto.jpg';
+                $imagePath = public_path('storage/chats/' . $imageName);
+                if (!file_exists($imagePath)) {
+                    $externalImageUrl = 'https://img.freepik.com/free-vector/people-communicating-via-social-media_74855-5551.jpg?w=1060&t=st=1723255648~exp=1723256248~hmac=4c5f6b224e970b85673a7c6ea63fc4afc26552557f47318d17e9c116484ccb02';
+                    $imageContent = file_get_contents($externalImageUrl);
+                    file_put_contents($imagePath, $imageContent);
+                }
+                $imagePath = 'storage/chats/' . $imageName;
             }
 
             $chat_id = DB::table('chats')->insertGetId([
