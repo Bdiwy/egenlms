@@ -276,7 +276,7 @@
                                                             class="form-control">
                                                     </div>
                                                 </div>
-                                                <div class="col-sm-6">
+                                                <div class="col-sm-6 d-none">
                                                     <div class="mb-3" style="position: relative;">
                                                         <label for="selectedOptions" class="form-label">Select Multiple Options (Staff)</label>
                                                         <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staff[]" multiple>
@@ -290,8 +290,21 @@
                                                         </select>
                                                         <button type="button" id="cancelSelectionBtn" class="remove-option-btn">&#10006;</button>
                                                     </div>
-                                                </div>                                                
-                                                <div class="col-sm-6">
+                                                </div>  
+                                                <div class="col-6">
+                                                    <label for="" class="form-label d-block">Select Multiple Options (Staff)</label>
+                                                    <select id="selected2OptionsStaff" class="select2 form-select form-conntrol"
+                                                            data-placeholder="Select Staff Members" multiple name="staff[]">
+                                                        @foreach ($memberStaff as $item)
+                                                        @if ($item->id != Auth::guard('web')->user()->id)
+                                                        @if ($item->name != "System Bot")
+                                                        <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                        @endif
+                                                        @endif
+                                                        @endforeach
+                                                    </select>
+                                                </div>                                              
+                                                <div class="col-sm-6 d-none">
                                                     <div class="mb-3" style="position: relative;">
                                                         <label for="selectedOptionsTeacher" class="form-label">Select Multiple Options (Teacher)</label>
                                                         <select class="form-select user-type-selector" id="selectedOptionsTeacher" name="teachers[]" multiple>
@@ -303,7 +316,16 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-sm-6">
+                                                <div class="col-6">
+                                                    <label for="" class="form-label d-block">Select Multiple Options (Teacher)</label>
+                                                    <select id="selected2OptionsTeacher" class="select2 form-select form-conntrol"
+                                                            data-placeholder="Select Teacher Members" multiple name="teachers[]">
+                                                            @foreach ($memberTeacher as $item)
+                                                            <option value="{{ $item->id }}">{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                            @endforeach
+                                                    </select>
+                                                </div>
+                                                <div class="col-sm-6 d-none">
                                                     <div class="mb-3" style="position: relative;">
                                                         <label for="selectedOptionsStudent" class="form-label">Select Multiple Options (Student)</label>
                                                         <select class="form-select user-type-selector" id="selectedOptionsStudent" name="students[]" multiple>
@@ -314,7 +336,16 @@
                                                         <button type="button" class="remove-option-btn">&#10006;</button>
                                                     </div>
                                                 </div>
-                                                                                                </div>
+                                                <div class="col-6">
+                                                    <label for="" class="form-label d-block">Select Multiple Options (Student)</label>
+                                                    <select id="selected2OptionsStudent" class="select2 form-select form-conntrol"
+                                                            data-placeholder="Select Student Members" multiple name="students[]">
+                                                            @foreach ($memberStudent as $item)
+                                                            <option value="{{ $item->id }}">{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                            @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
                                                 <div class="modal-footer border-0">
                                                     <button type="button" class="btn btn-label-secondary"
                                                         data-bs-dismiss="modal">
@@ -868,6 +899,15 @@ $currentUserId = Auth::user()->id;
         $('.remove-option-btn').on('click', function() {
             $(this).siblings('select').find('option:selected').prop('selected', false);
         });
+    });
+    $(document).ready(function () {
+            $('#selected2OptionsStaff').select2();
+    });
+    $(document).ready(function () {
+            $('#selected2OptionsStudent').select2();
+    });
+    $(document).ready(function () {
+            $('#selected2OptionsTeacher').select2();
     });
 </script>
 <script>
