@@ -578,61 +578,92 @@
                             <h1 class="modal-title fs-5" id="addMemberGroupLab1">Add Member to Group</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-            <div class="modal-body">
-                <form id="addMemberGroup" action="{{ route('management.addmemberToGroup') }}" method="POST">
-                    @csrf
-                    <input type="hidden" value="" name="chat_id" id="chat_idd">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="mb-3 position-relative">
-                                <label for="selectedOptionsStaff" class="form-label">Select Multiple Options (Staff)</label>
-                                <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staffMember[]" multiple>
-                                    @foreach ($memberStaff as $item)
-                                    @if ($item->id != Auth::user()->id)
-                                    @if ($item->name != "System Bot")
-                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                    @endif
-                                    @endif
-                                    @endforeach
-                                </select>
-                                <button type="button" class="remove-option-btn">&#10006;</button>
-                            </div>
-                        </div>
-                
-                        <div class="col-sm-6">
-                            <div class="mb-3 position-relative">
-                                <label for="selectedOptionsTeacher" class="form-label">Select Multiple Options (Teacher)</label>
-                                <select class="form-select user-type-selector" id="selectedOptionsTeacher" name="teachersMember[]" multiple>
-                                    @foreach ($memberTeacher as $item)
-                                    <option value="{{ $item->id }}">
-                                        {{ $item->first_name }} {{ $item->last_name }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                                <button type="button" class="remove-option-btn">&#10006;</button>
-                            </div>
-                        </div>
-                
-                        <div class="col-sm-6">
-                            <div class="mb-3 position-relative">
-                                <label for="selectedOptionsStudent" class="form-label">Select Multiple Options (Student)</label>
-                                <select class="form-select user-type-selector" id="selectedOptionsStudent" name="studentsMembers[]" multiple>
-                                    @foreach ($memberStudent as $item)
-                                    <option value="{{ $item->id }}">
-                                        {{ $item->first_name }} {{ $item->last_name }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                                <button type="button" class="remove-option-btn">&#10006;</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" id="addMemberGroupbtn" data-bs-dismiss="modal" class="btn btn-primary">Add New Member</button>
-                    </div>
-                </form>
-                
+                        <div class="modal-body">
+                            <form id="addMemberGroup" action="{{ route('management.addmemberToGroup') }}" method="POST">
+                                @csrf
+                                <input type="hidden" value="" name="chat_id" id="chat_idd">
+                                <div class="row">
+                                    <div class="col-sm-6 d-none">
+                                        <div class="mb-3 position-relative">
+                                            <label for="selectedOptionsStaff" class="form-label">Select Multiple Options (Staff)</label>
+                                            <select class="form-select user-type-selector" id="selectedOptionsStaff" name="staffMember[]" multiple>
+                                                @foreach ($memberStaff as $item)
+                                                @if ($item->id != Auth::user()->id)
+                                                @if ($item->name != "System Bot")
+                                                <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                @endif
+                                                @endif
+                                                @endforeach
+                                            </select>
+                                            <button type="button" class="remove-option-btn">&#10006;</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="" class="form-label d-block">Select Multiple Options (Staff)</label>
+                                        <select id="selected2OptionsAddStaff" class="select2 form-select form-conntrol"
+                                                data-placeholder="Select Staff Members" multiple name="staff[]">
+                                            @foreach ($memberStaff as $item)
+                                            @if ($item->id != Auth::guard('web')->user()->id)
+                                            @if ($item->name != "System Bot")
+                                            <option value="{{ $item->id }}" selected>{{ $item->name }}</option>
+                                            @endif
+                                            @endif
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6 d-none">
+                                        <div class="mb-3 position-relative">
+                                            <label for="selectedOptionsTeacher" class="form-label">Select Multiple Options (Teacher)</label>
+                                            <select class="form-select user-type-selector" id="selectedOptionsTeacher" name="teachersMember[]" multiple>
+                                                @foreach ($memberTeacher as $item)
+                                                <option value="{{ $item->id }}">
+                                                    {{ $item->first_name }} {{ $item->last_name }}
+                                                </option>
+                                                @endforeach
+                                            </select>
+                                            <button type="button" class="remove-option-btn">&#10006;</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="" class="form-label d-block">Select Multiple Options (Teacher)</label>
+                                        <select id="selected2OptionsAddTeacher" class="select2 form-select form-conntrol"
+                                                data-placeholder="Select Teacher Members" multiple name="teachers[]">
+                                                @foreach ($memberTeacher as $item)
+                                                <option value="{{ $item->id }}" selected>{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6 d-none">
+                                        <div class="mb-3 position-relative">
+                                            <label for="selectedOptionsStudent" class="form-label">Select Multiple Options (Student)</label>
+                                            <select class="form-select user-type-selector" id="selectedOptionsStudent" name="studentsMembers[]" multiple>
+                                                @foreach ($memberStudent as $item)
+                                                <option value="{{ $item->id }}">
+                                                    {{ $item->first_name }} {{ $item->last_name }}
+                                                </option>
+                                                @endforeach
+                                            </select>
+                                            <button type="button" class="remove-option-btn">&#10006;</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-sm-6">
+                                    <label for="" class="form-label d-block">Select Multiple Options (Student)</label>
+                                    <select id="selected2OptionsAddStudent" class="select2 form-select form-conntrol"
+                                            data-placeholder="Select Student Members" multiple name="students[]">
+                                            @foreach ($memberStudent as $item)
+                                            <option value="{{ $item->id }}" selected>{{ $item->first_name }} {{ $item->last_name }}</option>
+                                            @endforeach
+                                    </select>
+                                </div>
+                                    
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    <button type="submit" id="addMemberGroupbtn" data-bs-dismiss="modal" class="btn btn-primary">Add New Member</button>
+                                </div>
+                            </form>
+
             </div>
 
         </div>
@@ -908,6 +939,15 @@ $currentUserId = Auth::user()->id;
     });
     $(document).ready(function () {
             $('#selected2OptionsTeacher').select2();
+    });
+    $(document).ready(function () {
+            $('#selected2OptionsAddStaff').select2();
+    });
+    $(document).ready(function () {
+            $('#selected2OptionsAddStudent').select2();
+    });
+    $(document).ready(function () {
+            $('#selected2OptionsAddTeacher').select2();
     });
 </script>
 <script>
