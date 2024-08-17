@@ -671,7 +671,7 @@
 </div>
 
 <div class="modal fade" id="addadminGroupmodle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-aria-labelledby="deletemember" aria-hidden="true">
+aria-labelledby="addadminGroupmodle" aria-hidden="true">
 <div class="modal-dialog">
     <div class="modal-content">
         <div class="modal-header">
@@ -841,7 +841,7 @@ aria-labelledby="deletemember" aria-hidden="true">
             </div>
         </div>
 
-            <div class="modal fade" id="deletemember" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        <div class="modal fade" id="deletemember" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
             aria-labelledby="deletemember" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -851,7 +851,7 @@ aria-labelledby="deletemember" aria-hidden="true">
                     </div>
                     <div class="modal-body">
                         <p>Select the member you want to remove:</p>
-                        <form action="{{route('management.delete.member')}}" method="POST">
+                        <form id="remove_form" action="{{route('management.delete.member')}}" method="POST">
                             @csrf
                             @method('DELETE')
                             <input type="hidden" value="" name="chat_id" id="chat_id_fordeleteMember">
@@ -1660,6 +1660,32 @@ $('.leave').on('click', function(e) {
                 }
             });
         });
+
+$(document).ready(function() {
+    $(document).on("submit", "#remove_form", function(e) {
+        e.preventDefault(); 
+        var form = $(this); 
+        var formData = new FormData(form[0]); 
+
+        $.ajax({
+            url: form.attr('action'),
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    $('#deletemember').modal('hide'); 
+                } else {
+                    alert('Failed to remove member');
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('An error occurred');
+            }
+        });
+    });
+});
 
 
 
