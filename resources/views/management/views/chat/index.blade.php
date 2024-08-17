@@ -298,7 +298,7 @@
                                                         @foreach ($memberStaff as $item)
                                                         @if ($item->id != Auth::guard('web')->user()->id)
                                                         @if ($item->name != "System Bot")
-                                                        <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                        <option value="{{ $item->id }}" selected>{{ $item->name }}</option>
                                                         @endif
                                                         @endif
                                                         @endforeach
@@ -321,7 +321,7 @@
                                                     <select id="selected2OptionsTeacher" class="select2 form-select form-conntrol"
                                                             data-placeholder="Select Teacher Members" multiple name="teachers[]">
                                                             @foreach ($memberTeacher as $item)
-                                                            <option value="{{ $item->id }}">{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                            <option value="{{ $item->id }}" selected>{{ $item->first_name }} {{ $item->last_name }}</option>
                                                             @endforeach
                                                     </select>
                                                 </div>
@@ -341,7 +341,7 @@
                                                     <select id="selected2OptionsStudent" class="select2 form-select form-conntrol"
                                                             data-placeholder="Select Student Members" multiple name="students[]">
                                                             @foreach ($memberStudent as $item)
-                                                            <option value="{{ $item->id }}">{{ $item->first_name }} {{ $item->last_name }}</option>
+                                                            <option value="{{ $item->id }}" selected>{{ $item->first_name }} {{ $item->last_name }}</option>
                                                             @endforeach
                                                     </select>
                                                 </div>
