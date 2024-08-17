@@ -519,17 +519,17 @@
 <script src="{{ asset('storage/assets/vendor/libs/select2/select2.js') }}"></script>
 <!-- Page JS -->
 <script src="{{ asset('storage/assets/js/app-chat.js') }}"></script>
-
 @php
 $currentUserId = Auth::guard('student')->user()->id;
-
+$timezone =Auth::guard('student')->user()->timezone; 
 @endphp
 <script>
     var newMessagefromdb = null ;
     var RealTimeResponse = null ;
     var filemeessage = null;
     var user_type = 2 ;
-    var currentUserId = "{{ $currentUserId }}";    
+    var currentUserId = "{{ $currentUserId }}";
+    var timezone = "{{ $timezone }}" ;    
     function loadGroupMessages(chatId) {
         // console.log("chatId: " + chatId);
         const chatHistory = document.getElementsByClassName('chatidforrealtime');

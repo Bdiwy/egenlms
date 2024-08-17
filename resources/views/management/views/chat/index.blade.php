@@ -980,6 +980,7 @@ $(document).ready(function() {
     var filemeessage = null;
     var user_type = 0 ;
     var currentUserId = "{{ $currentUserId }}";
+    var timezone = null ;
     function loadGroupMessages(chatId) {
         // console.log("chatId: " + chatId);
         const chatHistory = document.getElementsByClassName('chatidforrealtime');
