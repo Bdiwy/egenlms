@@ -1310,7 +1310,7 @@ $(document).ready(function() {
                 console.log(response);
                 hideAndClearModal('#addMemberGroupmodle');
                 $('.chat-members').empty(); 
-                // console.log(response);
+                console.log(response);
                 for (let i = 0; i < response.chatmembers.length; i++) {
                     let id = response.chatmembers[i].id;
                     let names = response.chatmembers[i].name !== undefined ? response.chatmembers[i].name :
@@ -1333,10 +1333,10 @@ $(document).ready(function() {
                         badgeClass = 'badge-management';
                         var memberstoDelete = `<option value="${id}-0">${names}</option>`;
                         var memberstoAdmin = `<option value="${id}">${names}</option>`;
-                        if (!addedMemberValues.has(memberValue)) {
-                            $('.chat-members-make-admin').append(memberstoAdmin);
-                            addedMemberValues.add(memberValue);
-                        }
+                        // if (!addedMemberValues.has(memberValue)) {
+                        //     $('.chat-members-make-admin').append(memberstoAdmin);
+                        //     addedMemberValues.add(memberValue);
+                        // }
 
                     } else if (userType == 1) {
                         link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
@@ -1348,13 +1348,14 @@ $(document).ready(function() {
                         var memberstoDelete = `<option value="${id}-2">${names}</option>`;
                         badgeClass = 'badge-student';
                     }
-                var members = `
+                    var members = `
                         <ul class="list-unstyled d-grid gap-2 mt-2">
-                            <li class="d-flex align-items-center">
-                                <img src="${images}" class="rounded-circle user-photo" style="width: 35px; height: 30px; margin-right: 10px;">
+                            <li class="chat-member-row">
+                                <img src="${images}" class="user-photo">
                                 <div>
-                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 && badgeClass == 'badge-admin'? 'Admin'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
+                                    <b>${link}</b>
                                 </div>
+                                <span class="user-badge ${badgeClass}">${userType == 0 && badgeClass == 'badge-owner'? 'Owner'  : userType == 0 && badgeClass == 'badge-admin'? 'Admin'  : userType == 0 ? 'Management' : userType == 1 ? 'Teacher' : 'Student'}</span>
                             </li>
                         </ul>
                     `;
