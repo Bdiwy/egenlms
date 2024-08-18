@@ -50,20 +50,44 @@
     }
 
     .chat-messages-list::-webkit-scrollbar {
-        width: 8px;
+    width: 8px;
     }
-
+    
     .chat-messages-list::-webkit-scrollbar-track {
-        background: #58667615;
+        background: #f0f0f0;
     }
-
+    
     .chat-messages-list::-webkit-scrollbar-thumb {
-        background-color: #696cff; 
+        background-color: #007bff;
         border-radius: 4px;
+        transition: background-color 0.3s;
     }
-
+    
     .chat-messages-list::-webkit-scrollbar-thumb:hover {
-        background-color: #6264ed;
+        background-color: #0056b3; 
+    }
+    
+    .form-select {
+        scrollbar-width: thin; 
+        scrollbar-color: #007bff #f0f0f0; 
+    }
+    
+    .form-select::-webkit-scrollbar {
+        width: 5px;
+    }
+    
+    .form-select::-webkit-scrollbar-track {
+        background: #f0f0f0; 
+    }
+    
+    .form-select::-webkit-scrollbar-thumb {
+        background-color: #007bff; 
+        border-radius: 3px;
+        transition: background-color 0.3s; 
+    }
+    
+    .form-select::-webkit-scrollbar-thumb:hover {
+        background-color: #0056b3; 
     }
 
     .file-info {
@@ -523,6 +547,25 @@
 $currentUserId = Auth::guard('student')->user()->id;
 $timezone =Auth::guard('student')->user()->timezone; 
 @endphp
+<script>
+     function handleCustomScrolling(element) {
+      element.addEventListener('wheel', function(event) {
+        event.preventDefault();
+        this.scrollTop += event.deltaY;
+      }, { passive: false });
+    }
+
+    const chatMessagesList = document.querySelector('.chat-messages-list');
+    const formSelect = document.querySelector('.form-select');
+
+    if (chatMessagesList) {
+      handleCustomScrolling(chatMessagesList);
+    }
+
+    if (formSelect) {
+      handleCustomScrolling(formSelect);
+    }
+</script>
 <script>
     var newMessagefromdb = null ;
     var RealTimeResponse = null ;

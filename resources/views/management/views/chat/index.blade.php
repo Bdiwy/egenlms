@@ -8,124 +8,138 @@
 <link rel="stylesheet" href="{{ asset('storage/assets/vendor/css/pages/app-chat.css') }}" />
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.1.1/socket.io.js"></script>
 <style>
-    body {
-        margin: 0;
-        padding: 0;
-    }
-    .containerr {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 70vh;
-        margin: 10;
-        padding: 100;
-    }
+    /* Reset default body margins and padding */
+body {
+    margin: 0;
+    padding: 0;
+}
 
-    .block-or-none {
-        display: block
-    }
+/* Center align the container */
+.containerr {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 70vh;
+    margin: 10px; /* Added px for clarity */
+    padding: 100px; /* Added px for clarity */
+}
 
-    .x {
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        max-width: 60%;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-    }
+/* Default display block for the element */
+.block-or-none {
+    display: block;
+}
 
-    .chat-icon {
-        font-size: 48px;
-        color: #007bff;
-        margin-bottom: 20px;
-    }
+/* Styling for the main block */
+.x {
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 60%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
 
-    .chat-messages-list {
-        max-height: 100%;
-        overflow-y: auto;
-        box-sizing: border-box;
-    }
+/* Chat icon styling */
+.chat-icon {
+    font-size: 48px;
+    color: #007bff;
+    margin-bottom: 20px;
+}
+
+/* Styling for the chat messages list */
+.chat-messages-list {
+    max-height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
 
     .chat-messages-list::-webkit-scrollbar {
         width: 8px;
     }
-
+    
     .chat-messages-list::-webkit-scrollbar-track {
         background: #58667615;
     }
-
+    
     .chat-messages-list::-webkit-scrollbar-thumb {
         background-color: #696cff; 
         border-radius: 4px;
     }
-
+    
     .chat-messages-list::-webkit-scrollbar-thumb:hover {
         background-color: #6264ed;
-    }
+}
 
+/* File info section styling */
+.file-info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
 
-    .file-info {
-        display: flex;
-        align-items: center;
-        margin-bottom: 10px;
-    }
+.file-info a {
+    margin-right: 10px;
+}
 
-    .file-info a {
-        margin-right: 10px;
-    }
+.file-details {
+    display: flex;
+    flex-direction: column;
+}
 
-    .file-details {
-        display: flex;
-        flex-direction: column;
-    }
+.file-info-line {
+    margin: 0;
+}
 
-    .file-info-line {
-        margin: 0;
-    }
+.file-type, .file-name, .file-size {
+    margin: 0;
+    font-size: 14px;
+    color: #555;
+}
 
-    .file-type, .file-name, .file-size {
-        margin: 0;
-        font-size: 14px;
-        color: #555;
-    }
+/* Heading and paragraph styling */
+h1, p { 
+    margin-bottom: 20px;
+}
 
-    h1, 
-    p { 
-        margin-bottom: 20px;
-    }
-    .remove-option-btn {
-        background-color: transparent;
-        border: none;
-        color: #666;
-        cursor: pointer;
-        font-size: 12px;
-        position: absolute;
-        top: 8px;
-        right: -10px;
-        padding: 0;
-    }
-    .form-select::-webkit-scrollbar {
-        width: 5px;
-        height: 5px;
-        display: none;
-    }
-    .form-select {
-        scrollbar-width: thin;
-        scrollbar-color: #ccc #f4f4f4;
-    }
-    .form-select::-webkit-scrollbar-thumb {
-        background-color: #ccc;
-        border-radius: 3px;
-    }
-    
-    .form-select:hover::-webkit-scrollbar-thumb {
-        background-color: #999;
-    }
+/* Remove option button styling */
+.remove-option-btn {
+    background-color: transparent;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 12px;
+    position: absolute;
+    top: 8px;
+    right: -10px;
+    padding: 0;
+}
 
-    .user-badge {
+/* Custom scrollbar styles for .form-select */
+.form-select {
+    scrollbar-width: thin;
+    scrollbar-color: #ccc #f4f4f4;
+}
+
+/* Hide default scrollbar for .form-select */
+.form-select::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.form-select::-webkit-scrollbar-thumb {
+    background-color: #ccc;
+    border-radius: 3px;
+}
+
+.form-select::-webkit-scrollbar-thumb:hover {
+    background-color: #999;
+}
+
+/* User badge styling */
+.user-badge {
     display: inline-block;
     padding: 0.4em 0.5em;
     font-size: 0.65em;
@@ -137,45 +151,35 @@
     vertical-align: baseline;
     border-radius: 0.25rem;
     margin-left: auto; /* Push the badge to the end of the row */
-    }
-    
-    .badge-owner {
-        background-color: #b5bb00; /* Secondary color */
-    }
-    .badge-admin {
-        background-color: #a0a0a0; /* Secondary color */
-    }
-    
-    .badge-management {
-        background-color: #6c757d; /* Secondary color */
-    }
-    
-    .badge-teacher {
-        background-color: #007bff; /* Primary color */
-    }
-    
-    .badge-student {
-        background-color: #17a2b8; /* Info color */
-    }
-    
-    .chat-member-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between; /* Ensure space between name and badge */
-        /* padding: 1px 0; */
-    }
-    
-    .user-photo {
-        width: 35px;
-        height: 35px;
-        margin-right: 10px;
-        border-radius: 50%;
-    }
-    .messagebodyfordelete {
+}
+
+/* Badge color variations */
+.badge-owner { background-color: #b5bb00; }
+.badge-admin { background-color: #a0a0a0; }
+.badge-management { background-color: #6c757d; }
+.badge-teacher { background-color: #007bff; }
+.badge-student { background-color: #17a2b8; }
+
+/* Chat member row styling */
+.chat-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Ensure space between name and badge */
+}
+
+/* User photo styling */
+.user-photo {
+    width: 35px;
+    height: 35px;
+    margin-right: 10px;
+    border-radius: 50%;
+}
+
+/* Message body styling for deletion */
+.messagebodyfordelete {
     word-wrap: break-word; 
     max-width: 300px; 
 }
-
 
 </style>
 
@@ -949,6 +953,25 @@ $currentUserId = Auth::user()->id;
     $(document).ready(function () {
             $('#selected2OptionsAddTeacher').select2();
     });
+</script>
+<script>
+     function handleCustomScrolling(element) {
+      element.addEventListener('wheel', function(event) {
+        event.preventDefault();
+        this.scrollTop += event.deltaY;
+      }, { passive: false });
+    }
+
+    const chatMessagesList = document.querySelector('.chat-messages-list');
+    const formSelect = document.querySelector('.form-select');
+
+    if (chatMessagesList) {
+      handleCustomScrolling(chatMessagesList);
+    }
+
+    if (formSelect) {
+      handleCustomScrolling(formSelect);
+    }
 </script>
 <script>
 $(document).ready(function() {
