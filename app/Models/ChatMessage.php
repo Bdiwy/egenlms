@@ -21,7 +21,8 @@ class ChatMessage extends Model
       'user_type',
       'user_id',
       'content',
-      'seen'
+      'seen',
+      'tempid'
     ];
     protected $casts = [
       'content' => 'json',

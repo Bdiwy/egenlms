@@ -255,11 +255,17 @@ class ChatController extends Controller
         }
     }
     public function deleteMessage(Request $request)
-        {
-            $messageId= $request->message_id;
-            $deleteMessage = ChatMessage::where('id',$messageId)->delete();
-            return back()->with('success' , 'the message deleted successfully');
+    {
+        $messageId = $request->message_id;
+    
+        if (strpos($messageId, 'msg') === 0) {
+            $deleteMessage = ChatMessage::where('tempid', $messageId)->delete();
+        } else {
+            $deleteMessage = ChatMessage::where('id', $messageId)->delete();
         }
+        return back()->with('success', 'The message was deleted successfully');
+    }
+    
 
 }
 

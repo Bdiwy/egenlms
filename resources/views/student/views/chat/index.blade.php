@@ -783,6 +783,7 @@ $timezone =Auth::guard('student')->user()->timezone;
     $(document).ready(function() {
         $("#sendMessageBtn").on("click", function() {
             var formData = new FormData($("#sendMessageForm")[0]);
+            formData.append('tempid',tempid);
             $.ajax({
                 type: "POST",
                 url: "{{ route('student.sendMessage') }}",

@@ -347,6 +347,7 @@ class ChatController extends Controller
             $seenMessage = [$chatId->id => '0'];
 
             $chatMessage = new ChatMessage();
+            $chatMessage->tempid = $request->input('tempid');
             $chatMessage->member_id = $chatId->id;
             $chatMessage->chat_id = $request->input('chat_id');
             $chatMessage->content = $contentData;
@@ -498,25 +499,22 @@ class ChatController extends Controller
             $Chat_members = ChatsMembers::where('chat_id', $chat_id)->get();
             foreach ($Chat_members as $member) {
                 $userData = null;
-                $s = null; 
+                $chatDetails = null; 
                 if ($member->user_type == 0) {
                     $userData = User::where('id', $member->user_id)->first();
-                    $s = ChatsMembers::where('user_id', $member->user_id)
+                    $chatDetails = ChatsMembers::where('user_id', $member->user_id)
                         ->where('chat_id', $chat_id)
-                        ->select('id') 
-                        ->first()->id;
+                        ->first();
                 } else if ($member->user_type == 1) {
                     $userData = Teacher::where('id', $member->user_id)->first();
-                    $s = ChatsMembers::where('user_id', $member->user_id)
+                    $chatDetails = ChatsMembers::where('user_id', $member->user_id)
                     ->where('chat_id', $chat_id)
-                    ->select('id')
-                    ->first()->id;
+                    ->first();
             } else if ($member->user_type == 2) {
                 $userData = Student::where('id', $member->user_id)->first();
-                $s = ChatsMembers::where('user_id', $member->user_id)
+                $chatDetails = ChatsMembers::where('user_id', $member->user_id)
                     ->where('chat_id', $chat_id)
-                    ->select('id') 
-                    ->first()->id;
+                    ->first();
             }
         
             if ($userData) {
@@ -525,7 +523,8 @@ class ChatController extends Controller
                     'name' => $userData->name ?? $userData->first_name . ' ' . $userData->last_name,
                     'image' => $userData->image,
                     'user_type' => $member->user_type,
-                    'memberid' => $s 
+                    'memberid' => $chatDetails->id ,
+                    'is_admin' => $chatDetails->is_admin 
                 ];
             }
         }
@@ -673,13 +672,18 @@ class ChatController extends Controller
     }
 
 
-        public function deleteMessage(Request $request)
-        {
-            $messageId= $request->message_id;
-            $deleteMessage = ChatMessage::where('id',$messageId)->delete();
-            return back()->with('success' , 'the message deleted successfully');
+    public function deleteMessage(Request $request)
+    {
+        $messageId = $request->message_id;
+    
+        if (strpos($messageId, 'msg') === 0) {
+            $deleteMessage = ChatMessage::where('tempid', $messageId)->delete();
+        } else {
+            $deleteMessage = ChatMessage::where('id', $messageId)->delete();
         }
-
+        return back()->with('success', 'The message was deleted successfully');
+    }
+    
         
         public function isadmin($id)
         {
