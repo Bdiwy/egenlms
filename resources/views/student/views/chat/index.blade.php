@@ -632,9 +632,7 @@ $timezone =Auth::guard('student')->user()->timezone;
                                     ${!isCurrentUserMessage ? `
                                     <div class="user-avatar flex-shrink-0 ms-3">
                                         <div class="avatar avatar-sm" style="margin-top: 1px;">
-                                            <a href="${imagePath}${imageFilename}" target="_blank">
                                                 <img src="${message.image}" alt="${message.name}" class="rounded-circle" style="margin-left:10px;" />
-                                            </a>
                                         </div>
                                     </div>` : ''}
                                 ${isCurrentUserMessage ? dropdown : ''}
@@ -713,12 +711,12 @@ $timezone =Auth::guard('student')->user()->timezone;
                             badgeClass = 'badge-management';
                             var memberstoDelete = `<option value="${id}-0">${names}</option>`;
                         } else if (userType == 1) {
-                            link = `<a href="/management/teachers/${id}" class="user-name">${names}</a>`;
+                            link =`<span>${names}</span>`;
                             var memberstoDelete = `<option value="${id}-1>${names}</option>`;
                         
                             badgeClass = 'badge-teacher';
                         } else if (userType == 2) {
-                            link = `<a href="/management/families/${id}" class="user-name">${names}</a>`;
+                            link = `<span>${names}</span>`;
                             var memberstoDelete = `<option value="${id}-2">${names}</option>`;
                             badgeClass = 'badge-student';
                         }
