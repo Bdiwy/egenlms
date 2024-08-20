@@ -382,7 +382,7 @@ h1, p {
                                 {$totalUnreadMessagesCount ++;}
                             }
                             @endphp
-                            <div class="ms-auto">
+                            <div class="ms-auto" group-seen-id="{{ $item['chat']->id }}">
 
                                 @if ($unreadChatsMesages[$item['chat']->id]->count() == 0)
                                 {{-- <span class="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20" style="display: none;"></span> --}}
@@ -980,6 +980,7 @@ $(document).ready(function() {
     var currentUserId = "{{ $currentUserId }}";
     var timezone = null ;
     function loadGroupMessages(chatId) {
+    $('div[group-seen-id="' + chatId + '"]').empty();
         // console.log("chatId: " + chatId);
         const chatHistory = document.getElementsByClassName('chatidforrealtime');
         chatHistory.id=chatId;
