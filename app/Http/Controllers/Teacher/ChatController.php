@@ -120,6 +120,7 @@ class ChatController extends Controller
             $seenMessage = [$chatId->id => '1'];
 
             $chatMessage = new ChatMessage();
+            $chatMessage->tempid = $request->input('tempid');
             $chatMessage->member_id = $chatId->id;
             $chatMessage->chat_id = $request->input('chat_id');
             $chatMessage->content = $contentData;

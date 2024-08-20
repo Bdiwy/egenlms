@@ -790,6 +790,7 @@ function formatDate(date, timezone) {
         $("#sendMessageBtn").on("click", function() {
             var formData = new FormData($("#sendMessageForm")[0]);
             formData.append('tempid',tempid);
+            event.preventDefault(); 
             $.ajax({
                 type: "POST",
                 url: "{{ route('teacher.sendMessage') }}",
