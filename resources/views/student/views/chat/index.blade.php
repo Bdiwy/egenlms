@@ -609,7 +609,6 @@ $timezone =Auth::guard('student')->user()->timezone;
                         (message.content.type === 'Word') ||
                         (message.content.type === 'Excel') ||
                         (message.content.type === 'PDF');
-
                     
                         var hasImage = message.content.body.includes('.jpg') || message.content.body.includes('.png') || message.content.body.includes('.jpeg');
                         var imagePath = hasImage ? '/storage/' : '';
@@ -637,7 +636,7 @@ $timezone =Auth::guard('student')->user()->timezone;
                                     </div>` : ''}
                                 ${isCurrentUserMessage ? dropdown : ''}
                                 <div class="chat-message-wrapper flex-grow-1">
-                                    <div class="chat-message-text" id="${message.id}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                    <div class="chat-message-text" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                         <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? message.name : ''}</div>
                                         ${hasImage ? `
                                             <div>

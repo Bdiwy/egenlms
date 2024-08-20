@@ -1058,7 +1058,7 @@ $(document).ready(function() {
                     }
 
                     var messageHtml = `
-                    <li class="chat-message ${messageClass} ${chatId}">
+                    <li class="chat-message ${messageClass} ${chatId}" ">
                         <div class="d-flex overflow-hidden">
                             ${!isCurrentUserMessage ? `
                             <div class="user-avatar flex-shrink-0 ms-3">
@@ -1070,7 +1070,7 @@ $(document).ready(function() {
                             </div>` : ''}
                             ${isCurrentUserMessage ? dropdown :''}
                             <div class="chat-message-wrapper flex-grow-1">
-                                <div class="chat-message-text messageid" id="${message.id}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                <div class="chat-message-text messageid" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                     <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? link : ''}</div>
                                     ${hasImage ? `
                                         <div>

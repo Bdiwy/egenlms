@@ -189,6 +189,7 @@ class ChatController extends Controller
         if ($message) {
             $Messages[] = [
                 'id' => $data->id,
+                'tempid' => $data->tempid,
                 'name' => $message->name ?? $message->first_name . ' ' . $message->last_name,
                 'image' => $message->image,
                 'user_type' => $data->user_type,

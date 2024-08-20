@@ -663,7 +663,7 @@ function formatDate(date, timezone) {
                 
 
                                 var messageHtml = `
-                                <li class="chat-message ${messageClass}">
+                                <li class="chat-message ${messageClass}" >
                                     <div class="d-flex overflow-hidden">
                                         ${!isCurrentUserMessage ? `
                                         <div class="user-avatar flex-shrink-0 ms-3">
@@ -673,7 +673,7 @@ function formatDate(date, timezone) {
                                         </div>` : ''}
                                         ${isCurrentUserMessage ? dropdown : ''}
                                         <div class="chat-message-wrapper flex-grow-1">
-                                            <div class="chat-message-text" id="${message.id}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                            <div class="chat-message-text" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                                 <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? message.name : ''}</div>
                                                 ${hasImage ? `
                                                     <div>
