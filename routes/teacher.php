@@ -96,3 +96,4 @@ Route::prefix('teacher')->namespace('Teacher')->name('teacher.')->middleware(['t
     Route::post('sendMessage', [ChatController::class, 'sendMessage'])->name('sendMessage');
     Route::DELETE('deleteMessage', [ChatController::class, 'deleteMessage'])->name('deleteMessage');
 });
+Route::post('/teacher/message-seen ', [ChatController::class, 'messageseen']);

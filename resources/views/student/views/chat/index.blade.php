@@ -531,6 +531,8 @@
         </div>
     </div>
 </div>
+
+
 <!-- / Content -->
 <input type="hidden" value="helo" id="filedata">
 @endsection
@@ -570,10 +572,12 @@ $timezone =Auth::guard('student')->user()->timezone;
     var newMessagefromdb = null ;
     var RealTimeResponse = null ;
     var filemeessage = null;
+    var currentGroup = null ;
     var user_type = 2 ;
     var currentUserId = "{{ $currentUserId }}";
     var timezone = "{{ $timezone }}" ;    
     function loadGroupMessages(chatId) {
+        currentGroup = chatId ;
         $('div[group-seen-id="' + chatId + '"]').empty();
         const chatHistory = document.getElementsByClassName('chatidforrealtime');
         chatHistory.id=chatId;
@@ -620,7 +624,7 @@ $timezone =Auth::guard('student')->user()->timezone;
                                 <i class="bx bx-dots-vertical-rounded fs-4"></i>
                                 </button>
                             <div class="dropdown-menu dropdown-menu-start" aria-labelledby="chat-header-actions">
-                                <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage(${message.id} , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
+                                <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage('${message.tempid}' , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
                         </div>
                         </div>`;
                         for (let i = 0; i < response.chatmembers.length; i++) {
@@ -636,7 +640,7 @@ $timezone =Auth::guard('student')->user()->timezone;
                                     </div>` : ''}
                                 ${isCurrentUserMessage ? dropdown : ''}
                                 <div class="chat-message-wrapper flex-grow-1">
-                                    <div class="chat-message-text" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                    <div class="chat-message-text ${message.tempid}" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                         <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? message.name : ''}</div>
                                         ${hasImage ? `
                                             <div>
@@ -647,7 +651,7 @@ $timezone =Auth::guard('student')->user()->timezone;
                                                 </a>
                                             </div>
                                         ` : hasFile ? 
-                                    `<div>
+                                        `<div>
                                         <div class="file-info" ${isCurrentUserMessage ? 'style="background-color: #7096FF; border-radius: 4px;"' : 'style="background-color: #E3E3E3 ; border-radius: 4px;"'}>
                                                 <a  href="/storage/${fielFilename}" target="_blank">
                                                     ${message.deleted_at == null ?`
@@ -884,8 +888,9 @@ function resetMessageFields() {
 
 $(document).ready(function() {
     $("#sendFileBtn").on("click", function(event) {
-        event.preventDefault();
-        var formData = new FormData($("#sendFileForm")[0]);        
+        var formData = new FormData($("#sendFileForm")[0]);
+        formData.append('tempid',tempid);
+        event.preventDefault();        
         $.ajax({
             type: "POST",
             url: "{{ route('student.sendMessage') }}",

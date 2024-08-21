@@ -72,6 +72,7 @@ Route::prefix('student')->namespace('Student')->name('student.')->group(function
         Route::post('sendMessage', [ChatController::class, 'sendMessage'])->name('sendMessage');
         Route::DELETE('deleteMessage', [ChatController::class, 'deleteMessage'])->name('deleteMessage'); 
     });
+    Route::post('/message-seen ', [ChatController::class, 'messageseen']);
 });
 
 Route::prefix('student')->namespace('Student')->name('student.')->group(function () {

@@ -831,7 +831,6 @@ aria-labelledby="addadminGroupmodle" aria-hidden="true">
 
 
 
-
 @endsection
 
 @section('scripts')
@@ -976,10 +975,12 @@ $(document).ready(function() {
     var newMessagefromdb = null;
     var RealTimeResponse = null ;
     var filemeessage = null;
+    var currentGroup = null ;
     var user_type = 0 ;
     var currentUserId = "{{ $currentUserId }}";
     var timezone = null ;
     function loadGroupMessages(chatId) {
+        currentGroup = chatId ;
     $('div[group-seen-id="' + chatId + '"]').empty();
         // console.log("chatId: " + chatId);
         const chatHistory = document.getElementsByClassName('chatidforrealtime');
@@ -1035,7 +1036,7 @@ $(document).ready(function() {
                     <i class="bx bx-dots-vertical-rounded fs-4"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-start" aria-labelledby="chat-header-actions">
-                    <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage(${message.id} , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
+                    <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage('${message.tempid}' , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
                 </div>
                 </div>`;
                 for (let i = 0; i < response.chatmembers.length; i++) {
@@ -1070,7 +1071,7 @@ $(document).ready(function() {
                             </div>` : ''}
                             ${isCurrentUserMessage ? dropdown :''}
                             <div class="chat-message-wrapper flex-grow-1">
-                                <div class="chat-message-text messageid" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                <div class="chat-message-text messageid ${message.tempid}" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                     <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? link : ''}</div>
                                     ${hasImage ? `
                                         <div>
@@ -1497,8 +1498,9 @@ $(document).ready(function() {
     
     $(document).ready(function() {
     $("#sendFileBtn").on("click", function(event) {
-        event.preventDefault();
-        var formData = new FormData($("#sendFileForm")[0]);        
+        var formData = new FormData($("#sendFileForm")[0]); 
+        formData.append('tempid',tempid);
+        event.preventDefault();        
         $.ajax({
             type: "POST",
             url: "{{ route('management.sendMessage') }}",

@@ -7,7 +7,6 @@ use App\Models\Chats;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\ChatMessage;
-use App\Models\MessageSeen;
 use App\Models\ChatsMembers;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -242,15 +241,16 @@ class ChatController extends Controller
             }
         }
     }
-
-
-        // return $chatmembers ;
-
         return  response()->json(array(
             'Chat_details' => $Chat_details, 'Chat_members' => $Chat_members,
             'Chat_messages' => $Messages, 'chatId' => $chatId, 'chatmembers' => $chatmembers ,
             'memberid'=>$member_id , 'userdata'=>$userdata ,'userType'=> 1 
         ));
+    }
+
+    public function messageseen(Request $request)
+    {
+        return $request ;
     }
 
     public function deleteMessage(Request $request)

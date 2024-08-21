@@ -576,6 +576,7 @@ $timezone =Auth::guard('teacher')->user()->timezone;
     var newMessagefromdb = null;
     var RealTimeResponse = null ;
     var filemeessage = null ;
+    var currentGroup = null ;
     var user_type = 1 ;
     var currentUserId = "{{ $currentUserId }}";    
     var timezone = "{{ $timezone }}";
@@ -607,6 +608,7 @@ function formatDate(date, timezone) {
 }
     
     function loadGroupMessages(chatId) {
+        currentGroup = chatId ;
         $('div[group-seen-id="' + chatId + '"]').empty();
         const chatHistory = document.getElementsByClassName('chatidforrealtime');
         chatHistory.id=chatId;
@@ -652,7 +654,7 @@ function formatDate(date, timezone) {
                                         <i class="bx bx-dots-vertical-rounded fs-4"></i>
                                     </button>
                                     <div class="dropdown-menu dropdown-menu-start" aria-labelledby="chat-header-actions">
-                                        <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage(${message.id} , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
+                                        <a href="javascript:void(0)"  style="color:red; text-align:center;" data-bs-toggle="modal" data-bs-target="#deletemessageN2" onclick="deleteMessage('${message.tempid}' , '${message.content.body}')"> <i class="bx bx-trash-alt"></i>Delete </a>
                                     </div>
                                 </div>`;
 
@@ -673,7 +675,7 @@ function formatDate(date, timezone) {
                                         </div>` : ''}
                                         ${isCurrentUserMessage ? dropdown : ''}
                                         <div class="chat-message-wrapper flex-grow-1">
-                                            <div class="chat-message-text" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
+                                            <div class="chat-message-text ${message.tempid}" id="${message.tempid}" style="${isCurrentUserMessage ? 'margin-right:20px' : 'margin-left:20px'} ;" >
                                                 <div class="chat-sender-name text-muted mb-1" style="cursor: pointer;">${!isCurrentUserMessage ? message.name : ''}</div>
                                                 ${hasImage ? `
                                                     <div>
@@ -925,8 +927,9 @@ document.getElementById('searchInput').addEventListener('input', searchMessages)
 
 $(document).ready(function() {
     $("#sendFileBtn").on("click", function(event) {
-        event.preventDefault();
-        var formData = new FormData($("#sendFileForm")[0]);        
+        var formData = new FormData($("#sendFileForm")[0]); 
+        formData.append('tempid',tempid);
+        event.preventDefault();        
         $.ajax({
             type: "POST",
             url: "{{ route('teacher.sendMessage') }}",

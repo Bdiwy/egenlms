@@ -599,9 +599,8 @@ Route::prefix('management')->namespace('Management')->name('management.')->middl
     Route::get('/storage/{fielFilename}', [ChatController::class, 'downloadfile']);
     Route::post('/save-token', [ChatController::class, 'savetoken']);
     Route::get('firebase/messaging ', [ChatController::class, 'firebaseMessaging']);
-
-
 });
 Route::get('laratrust', function () {
     return Redirect::to('laratrust/roles-assignment');
 })->middleware('role:developer');
+Route::post('/management/message-seen ', [ChatController::class, 'messageseen']);

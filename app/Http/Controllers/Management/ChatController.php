@@ -708,7 +708,10 @@ class ChatController extends Controller
         }
         
 
-
+        public function messageseen(Request $request)
+        {
+            return $request ;
+        }
         public function savetoken(Request $req)
         {
             $input =$req->all() ;

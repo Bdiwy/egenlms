@@ -256,6 +256,10 @@ class ChatController extends Controller
             ], 500);
         }
     }
+    public function messageseen(Request $request)
+    {
+        return 'herooo' ;
+    }
     public function deleteMessage(Request $request)
     {
         $messageId = $request->message_id;
