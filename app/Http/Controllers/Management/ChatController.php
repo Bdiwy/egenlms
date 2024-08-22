@@ -710,7 +710,40 @@ class ChatController extends Controller
 
         public function messageseen(Request $request)
         {
-            return $request ;
+        try {
+            $chatId = $request->input('chatId');
+            $user_id = $request->input('user_id');
+            $chats = chats::find($chatId);
+            $member_id = ChatsMembers::where('user_id', $user_id)
+                        ->where('user_type', '0')
+                        ->where('chat_id', $chatId)
+                        ->select('id')->first()->id;
+            foreach ($chats->messages as $message) {
+                $arrayCovet = $message->seen;
+                if (is_array($arrayCovet)) {
+                if (!array_key_exists($member_id, $arrayCovet)) {
+                    $newSeen = $arrayCovet;
+                    $newSeen[$member_id] = '0';
+                    
+                    ChatMessage::where('id', $message->id)->update([
+                        'seen'  => $newSeen
+                    ]);
+                    } else {
+                    if ($arrayCovet[$member_id] != '0') {
+                        $newSeen = $arrayCovet;
+                        $newSeen[$member_id] = '0';
+                        
+                    ChatMessage::where('id', $message->id)->update([
+                            'seen'  => $newSeen
+                            ]);
+                        }
+                    }
+                }
+            }
+            return response()->json(['success' => true]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
         }
         public function savetoken(Request $req)
         {

@@ -569,6 +569,7 @@ $timezone =Auth::guard('student')->user()->timezone;
     }
 </script>
 <script>
+    var _token = @json(csrf_token());
     var newMessagefromdb = null ;
     var RealTimeResponse = null ;
     var filemeessage = null;
@@ -793,7 +794,6 @@ $timezone =Auth::guard('student')->user()->timezone;
                 contentType: false,
                 success: function(response) {
                     newMessagefromdb = response;
-                    console.log(response);
                     var chatMessagesList = document.querySelector('.chat-messages-list');
                     chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
                     // $('.last-message').html(response.content.body);
