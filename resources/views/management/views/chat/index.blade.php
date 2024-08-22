@@ -972,6 +972,7 @@ $(document).ready(function() {
 
 </script>
 <script>
+    var appUrl = "{{ env('APP_URL') }}";
     var _token = @json(csrf_token());
     var newMessagefromdb = null;
     var RealTimeResponse = null ;
